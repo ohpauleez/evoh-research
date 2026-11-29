@@ -1,0 +1,21 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Replace with the absolute path to the built checkout or installed package.
+  "plugins": ["/absolute/path/to/asta-plugins/integrations/opencode"],
+  "agents": {
+    "asta-research": {
+      "description": "Scientific research using selected Asta skills",
+      "mode": "all",
+      "permissions": [
+        { "action": "skill", "resource": "asta-*", "effect": "allow" },
+        { "action": "read", "resource": ".asta/**", "effect": "allow" },
+        { "action": "edit", "resource": ".asta/**", "effect": "allow" },
+        { "action": "read", "resource": "~/.asta/**", "effect": "allow" },
+        { "action": "edit", "resource": "~/.asta/**", "effect": "allow" },
+        { "action": "shell", "resource": "asta *", "effect": "allow" },
+        { "action": "shell", "resource": "uv tool install *", "effect": "ask" },
+        { "action": "shell", "resource": "git push *", "effect": "ask" },
+      ],
+    },
+  },
+}

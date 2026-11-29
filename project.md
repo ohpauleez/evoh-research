@@ -1,0 +1,206 @@
+# Goal
+
+Develop a useful daily-working agent harness for general software engineering and verifiable algorithm optimization that learns from experience, conducts directed experiments, and improves both task solutions and its own operation. OpenCode is the working harness for the initial research; an OpenCode extension is an acceptable project outcome. Harness2 and compositional-generalization work such as the harness-cg reference in `concept.md` provide preferred architectural guidance, subject to empirical evaluation.
+
+The main thesis is that an agent can become more capable and efficient through accumulated experience, directed experimentation, and improvements to its harness, rather than relying only on larger pretrained models or additional curated training data. A higher-order harness coordinates general models, adaptive memory, world models, runtime learning, multi-model routing, task-level discovery, and harness-level recursion. These mechanisms may reinforce one another, but their individual contributions and interactions must be demonstrated.
+
+The project prioritizes a useful prototype throughout development. Controlled experiments should establish which techniques improve daily work, which benefits persist on subsequent tasks, and which combinations justify their complexity and complete resource cost. A successful result includes an operational harness and an evidence-backed account of effective mechanisms, limitations, negative findings, and operating conditions.
+
+Construction follows the same discovery-driven process that the harness is intended to support: study prior work, formulate falsifiable hypotheses, design and conduct experiments, record results, and use evidence to guide iteration. A research notebook connects questions, protocols, versioned artifacts, observations, assessments, and subsequent decisions.
+
+# Background
+
+## Sources and project state
+
+- [concept.md](concept.md) is the primary vision and source of the approved thesis and hypotheses.
+- [Alternative interpretation](docs/recursive-agent-hypotheses-and-experiments.md) supplies additional candidate mechanisms and experiments. Its literature attributions, numerical results, model availability, and benchmark descriptions require source validation; they are not established project evidence.
+- No completed experimental work is recorded at project initialization.
+- The user approved the initial thesis, nine-hypothesis framing, and three initial work items. Additional hypotheses below are research candidates, not established findings or separately approved work items.
+
+## Scope and resources
+
+- Initial domains: software engineering in general and verifiable algorithm optimization. Java is the preferred research language; TypeScript, Python, and Rust are also candidates when they provide a stronger test case for a particular question. Specific repositories, task streams, and optimization workloads remain to be selected.
+- Local hardware assumption: a modern GPU with 16–24 GB VRAM, a modern CPU, and 32–64 GB RAM.
+- Rented virtual machines, including AWS EC2, may support experiments requiring additional capacity. AWS spending should target USD 30 per day or less, accounted for separately from model-provider usage. Candidate instance types include g6.xlarge, g5.xlarge, and c6g.2xlarge; select instances and operating hours using workload needs and current regional pricing.
+- Model-provider usage should aim for less than USD 100 per day.
+- OpenCode is the initial working harness. Extension boundaries and instrumentation feasibility are research inputs, not assumed implementation capabilities.
+- Exact model sizes, quantization, context lengths, simultaneous residency, and online-update schedules should follow measured hardware feasibility. Several individually feasible models may not fit or train concurrently.
+- A useful daily-working prototype takes priority, with experiments demonstrating component usefulness and integration effects along the way.
+
+## Core hypotheses and critical research questions
+
+### H1 — Experience-driven computation produces durable learning
+
+At a fixed external-data budget, computation devoted to exploration, replay, and adaptation improves future performance more than using that computation only for immediate inference.
+
+- Which computations produce persistent gains: replay, simulated rollouts, evolutionary search, online updates, or repeated reasoning?
+- Do gains transfer to unseen tasks and survive distribution changes?
+- How do returns compare with additional curated data and additional inference under comparable budgets?
+
+Scaling computation instead of data still involves experience-generated data. Measure data sources, reuse, and compute separately.
+
+### H2 — Small adaptive models can serve as effective agent memory
+
+A small, continually updated memory model improves retention and use of experience relative to conventional episodic storage and retrieval.
+
+- What belongs in parameters versus an explicit store: facts, procedures, trajectories, value estimates, or abstractions?
+- Can updates be sample-efficient while preserving older knowledge and correcting changed facts?
+- When do always-on, domain-specific, or composite memory models outperform a single model or retrieval-only memory?
+
+### H3 — Runtime RL improves how experience is used
+
+Learning memory and decision policies from task outcomes improves long-horizon performance beyond merely retaining more history.
+
+- Which decisions benefit most: writing, retrieving, forgetting, routing, planning, or experiment selection?
+- How can delayed rewards be attributed to memory choices and harness actions?
+- Do gains survive sparse feedback and nonstationarity, and exceed supervised, heuristic, or bandit alternatives?
+
+### H4 — World models improve planning and learning efficiency
+
+Learned transition models and counterfactual simulation improve real-environment decisions and reduce exploration cost.
+
+- Which representations and prediction targets matter for successful planning?
+- When does simulated experience transfer, and when do model errors compound or become exploitable?
+- Do specialized, composed, or online-adapted models improve planning beyond a general model, direct execution, or symbolic simulation?
+
+Prediction accuracy and downstream planning value are distinct outcomes.
+
+### H5 — Learned multi-model orchestration improves the quality–cost tradeoff
+
+Local-first specialized models, selective escalation, and cross-model review improve outcomes per unit cost relative to fixed routing.
+
+- What signals reliably identify a need for assistance or review?
+- Does diversity catch meaningful errors, or introduce correlated judgments and extra overhead?
+- What benefits remain after counting inference, adaptation, latency, energy, and provider calls?
+
+### H6 — Continuous evolutionary exploration generates useful discoveries
+
+A task-directed background discovery loop produces verified improvements that justify its resource consumption.
+
+- Which problems support trustworthy fitness functions, invariants, or other evaluation signals?
+- How should exploration balance current tasks, reusable discoveries, and uncertain opportunities?
+- Do gains persist on independent evaluation and exceed equal-budget repeated sampling or search?
+
+### H7 — Harness-level recursion creates transferable improvements
+
+Evolving harness policies and mechanisms improves future tasks beyond task-level solution search alone.
+
+- Which parts should evolve: prompts, tools, workflows, routing, memory policies, learning rules, or harness code?
+- How can improvements be distinguished from task-specific overfitting and evaluation changes?
+- Do improvements transfer across tasks and models after counting their discovery cost?
+
+### H8 — Composed learned components produce positive interactions
+
+Memory, world models, RL, and recursive search together produce benefits beyond their isolated contributions.
+
+- Which combinations are complementary, redundant, or destabilizing?
+- Can reusable options, abstractions, symbolic constraints, and domain models support compositional generalization?
+- Does the combined system outperform simpler alternatives on new task compositions under matched budgets?
+
+### H9 — Autonomic control sustains effective operation
+
+A MAPE-K-style controller enhanced with learning adapts configuration, recovers from failures, and optimizes resource use while preserving critical properties.
+
+- What observable behavior establishes self-configuration, self-healing, self-optimization, self-learning, and self-awareness?
+- Which decisions need explicit rules or checkable invariants, and which benefit from learned control?
+- Does control improve recovery and sustained performance under resource changes, tool failures, and model drift?
+
+Self-awareness means measurable self-assessment, such as calibrated capability, uncertainty, resource-state, and failure estimates.
+
+## Assessment of the alternative interpretation
+
+The alternative document contributes useful comparisons, but often turns architectural possibilities into universal claims. The research should test those stronger claims rather than adopt them as premises.
+
+| Interpretation | Assessment and research consequence |
+| --- | --- |
+| Specialized orchestration is required or best; core weights remain frozen. | The concept permits online learning, SFT, LoRA, NetworkIDBD, and other updates. Frozen-generator designs are a comparison arm, not a requirement. Compare update locations and simpler architectures. |
+| Constant memory context guarantees invariant compute and no forgetting over arbitrary horizons. | Bounded context does not guarantee bounded training, storage, retrieval, or end-to-end cost. Finite-capacity memory can lose information. Study capacity, retention, correction, and update costs over increasing horizons. |
+| MeMo-style parametric memory and MEM1-style compact state are interchangeable. | Parameter updates and recurrent/context-state updates are different interventions and need separate experimental conditions. Validate each source's actual mechanism. |
+| The displayed utility update guarantees Bellman convergence. | Q ← Q + α(r − Q) is an immediate-reward exponential averaging update; it lacks a bootstrapped next-state value. It does not establish general TD-control convergence. Constant step sizes, selective observation, noisy credit assignment, and drift require separate analysis. |
+| Value-aware memory has no primary failure mode. | Stale values, selection bias, sparse coverage, lucky successes, misleading rewards, and loss of relevant candidates remain possible. Compare relevance-plus-value with uncertainty-aware and recency-aware alternatives. |
+| Generated memory reflections can immediately inherit reliable stored Q-values. | New reflections require identity, provenance, and a method for assigning or estimating utility. Similarity alone does not justify transferring a stored trajectory's value to generated advice. |
+| Residual reuse transfers directly from smooth latent dynamics to software execution. | Its assumptions may fail at branches, exceptions, permissions, and discrete state changes. Language-model and JEPA representations are not automatically interchangeable; paired counterfactual outcomes require controlled environments. |
+| Zero new parameters or no provider calls imply negligible cost. | Frozen prediction still requires model calls, encoding, state handling, and possibly expensive execution. Weight adaptation also requires optimizer state and synchronization. Measure complete costs. |
+| MAPE-K implements OaK and establishes adaptive properties. | These are distinct architectural ideas. Monitor/analyze/plan/execute structure alone does not demonstrate learned options, predictive knowledge, recovery, or useful learning. Test their incremental contributions. |
+| Formal tooling guarantees arbitrary recursive edits are correct. | Evidence applies to stated properties under explicit assumptions and scope. Critical controller transitions and algorithm invariants are tractable targets; broad correctness remains an empirical and specification question. |
+| Named benchmarks, numerical gains, and target percentages validate this project's roadmap. | Validate sources and suitability. Published results do not transfer automatically. Repeated-task cumulative success can rise without learning; generic reasoning scores do not establish repository maintenance or verified optimization ability. Set thresholds after baseline measurement. |
+
+## Additional candidate hypotheses and experiments
+
+These candidates refine H2–H9 and belong in the initial hypothesis map and baseline-design discussion. They do not imply a commitment to implement every technique.
+
+### A1 — Hybrid memory has a useful capacity–cost operating region (H2, H3)
+
+Combining bounded summaries or parametric memory with a provenance-preserving episodic store improves retention and correction enough to justify its added cost.
+
+- Questions: At what horizon and knowledge diversity does compression lose necessary detail? Can changed facts be corrected without destroying reusable procedures?
+- Candidate experiment: compare no persistent memory, bounded summaries, semantic retrieval, value-aware retrieval, adaptive parametric memory, and selected hybrids on longitudinal repository work with controlled knowledge changes. Track future-task success, retention, correction, and total update/query/storage cost. Keep parametric updates and compact-state updates separate.
+
+### A2 — Contextual, uncertainty-aware utility beats raw historical reward (H3)
+
+Utility estimates conditioned on task context, uncertainty, and recency select better memories than scalar historical success values under drift.
+
+- Questions: Can nearly identical successful and buggy traces be distinguished? Do annotated failures and recovery lessons help more than success-only replay? How should untested generated reflections be valued?
+- Candidate experiment: introduce matched near-miss trajectories, noisy outcomes, and dependency changes; compare semantic retrieval, reward averaging, contextual value estimates, and exploration-aware selection. Track retrieval relevance, future-task outcomes, adaptation lag, and provenance errors. Any proposed normalization or threshold is itself an intervention to evaluate.
+
+### A3 — Selective lookahead beats universal learned simulation (H4, H5)
+
+A planner that chooses among direct execution, symbolic/reference execution, learned prediction, and abstention improves outcomes per cost over always using a world model.
+
+- Questions: Which operations are cheaper to execute than predict? Does calibrated uncertainty identify discontinuities and unreliable rollout depth?
+- Candidate experiment: use resettable execution environments with both routine operations and branches, exceptions, and permission changes. Compare no lookahead, direct/reference lookahead, frozen learned prediction, and selective routing. Establish representation compatibility and residual-reuse validity in a small test before adding dual-rate adaptation. Measure exact state agreement, action ranking, invalid-state rate, real planning success, and cost; latent R² alone is insufficient.
+
+### A4 — Background study has positive net value under resource contention (H5, H6, H7)
+
+Budget-aware study scheduling yields future-task gains that exceed both its resource cost and its impact on interactive work.
+
+- Questions: When should study run, pause, or use rented capacity? Are gains better explained by more samples or by persistent harness changes?
+- Candidate experiment: compare no study, naive continuous study, idle-only study, and budget-aware study on the same longitudinal workload. Count interactive tail latency, GPU/RAM pressure, provider and VM spending, verified improvements, and transfer after study stops.
+
+### A5 — Evaluator-grounded recursion transfers better than proxy-only recursion (H7, H8)
+
+Task and harness recursion using independent checks produces more transferable improvements than relying only on model judgments or self-generated proxies.
+
+- Questions: How closely do contrastive/model assessments agree with independent outcomes? Does task-plus-harness recursion produce a positive interaction rather than merely consume more search budget?
+- Candidate experiment: cross task recursion on/off with persistent harness learning on/off, keeping evaluation budgets comparable. Contrast proxy-only and independently checked selection on repository tasks and algorithm workloads. Evaluate held-out repositories and new task compositions; count discovery cost, regressions, correctness, and optimization gains separately.
+
+### A6 — Learned options and explicit invariants improve recovery beyond a control scaffold (H8, H9)
+
+Reusable learned procedures and small checkable controller properties improve adaptation beyond a MAPE-K-labelled heuristic controller.
+
+- Questions: Which options transfer across repositories? Which controller properties remain stable across learned policy updates?
+- Candidate experiment: compare heuristic recovery, learned action selection, and learned reusable options under controlled tool/dependency failures. Measure detection and recovery time, recovery success, resource overruns, and compliance with specifically stated invariants. Use an executable reference or formal model where it provides direct evidence.
+
+## Research progression and evidence principles
+
+1. Establish a hypothesis/evidence map and select concrete task streams and optimization workloads.
+2. Establish reproducible OpenCode baselines and instrumentation, including the unchanged daily-working configuration as a practical comparator.
+3. Add useful mechanisms incrementally, using controlled comparisons to distinguish memory, learning, routing, and planning contributions.
+4. Compare task discovery and persistent harness improvement, then study promising interactions and sustained adaptation.
+5. Let measured usefulness, transfer, reliability, and complete cost determine integration and further research.
+
+Use matched-budget comparisons for attribution and quality–cost curves for practical value. Count exploration, replay, training, simulation, evaluation, storage, local resources, provider calls, and rented infrastructure. Separate immediate search gains from learning retained on future tasks.
+
+Maintain independent evaluation tasks and assessment criteria. Repeated attempts must have equal budgets; cumulative solve-once scores alone do not establish learning. Record repeated-run variation, effect sizes, negative results, and regressions. Daily-work traces provide ecological evidence, while resettable task streams support controlled comparisons.
+
+For algorithm optimization, establish semantic correctness or stated error bounds independently of performance measurements, and report speed/resource gains on held-out inputs. For software engineering, measure independently assessed task completion, regressions, turnaround time, and human intervention. Choose benchmark instances after validating availability, semantics, licenses, costs, and relevance; the alternative document's benchmark list is a candidate source list.
+
+Identify critical properties before choosing formal tools. Keep claims connected to explicit assumptions, checkable artifacts, and observed implementation behavior. Candidate properties include budget accounting and specific harness-update/recovery transitions; algorithm properties depend on the selected domain.
+
+## Open decisions
+
+- Specific repositories, initial task streams, and verifiable optimization problems, with Java preferred and other languages selected for experimental fit.
+- AWS region, instance selection, and preferred use of rented capacity within the USD 30/day target.
+- First useful prototype milestone and research horizon.
+- Precise relationship between the user's “cg-harness” wording and the `harness-cg` reference in the concept; confirm during source mapping.
+- Which additional candidate experiments should become separate work items after the initial research foundation.
+
+# Completed Work
+
+No completed work items are recorded yet.
+
+# Pending Work
+
+- [research-hypothesis-map](work/research-hypothesis-map/README.md) (status: pending-plan) — Establish testable hypotheses, operational definitions, and an evidence map of relevant prior work.
+- [initial-domain-selection](work/initial-domain-selection/README.md) (status: pending-plan) — Select initial software-engineering task streams and verifiable algorithm-optimization workloads within the available resources.
+- [experimental-baseline-design](work/experimental-baseline-design/README.md) (status: pending-plan) — Define OpenCode baseline comparisons, resource accounting, evaluation independence, and research-notebook requirements.
