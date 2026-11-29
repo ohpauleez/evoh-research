@@ -199,10 +199,9 @@ Identify critical properties before choosing formal tools. Keep claims connected
 
 # Completed Work
 
-No completed work items are recorded yet.
+- [research-hypothesis-map](work/research-hypothesis-map/README.md) — Establish testable hypotheses, operational definitions, and an evidence map of relevant prior work.
 
 # Pending Work
 
-- [research-hypothesis-map](work/research-hypothesis-map/README.md) (status: done) — Establish testable hypotheses, operational definitions, and an evidence map of relevant prior work.
 - [initial-domain-selection](work/initial-domain-selection/README.md) (status: pending-plan) — Select initial software-engineering task streams and verifiable algorithm-optimization workloads within the available resources.
 - [experimental-baseline-design](work/experimental-baseline-design/README.md) (status: pending-plan) — Define OpenCode baseline comparisons, resource accounting, evaluation independence, and research-notebook requirements.

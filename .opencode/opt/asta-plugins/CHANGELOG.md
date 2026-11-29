@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix the shared save-work indexing command by placing the document CLI's global `--root` option before `add`.
+
 - Add a native OpenCode V2 adapter with all 27 Asta skills hidden but explicitly callable by default, project-local individual/bundle visibility controls, an `asta-skills` CLI and `/asta-skills` command, CLI diagnostics/setup, portable handoff IDs and bundled supporting resources. Preserve the Claude distribution and support explicit OpenCode transcript exports in research-challenge submissions.
 
 - Workspace repo setup makes a repo internal when the request came from a chat channel anyone in the organization can join, and private for a private channel, a direct message or a request from elsewhere, unless the request says which; it never makes one public by default.

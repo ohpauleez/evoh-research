@@ -104,6 +104,12 @@ Plan review: approved on attempt 1 after checking the on-disk plan for concreten
 
 # Save Work
 
+**Indexed on 2026-11-29.** Added this README to `work/index.yaml` with document ID `U3R2EphCSb` using `asta documents --root work add`, and moved the work item into Completed Work in `project.md`. Paused at the user's request for the research and engineering team's review and commit.
+
+**Blocker resolved on 2026-11-29.** [Diagnosis and verification](../../docs/asta-document-indexing.md) identified read-only host uv directories, heavyweight default PyTorch dependencies, and incorrect `--root` ordering in the shared save-work command. The sandbox wrapper supplies a persistent writable tool store, `asta-documents` 0.4.2 was installed there with CPU-only PyTorch, and the source/generated skill command is corrected to `asta documents --root work add ...`. Real add/list/name-search tests passed inside bubblewrap, and the completed research was subsequently indexed successfully.
+
+Historical failure record:
+
 Closeout is pending Asta document indexing. The installed Asta CLI is version 0.130.0, but `asta documents add` could not install its missing `asta-documents` dependency. First attempt: `error: Could not create temporary file; cause: Read-only file system (os error 30) at path "/home/paul/.local/share/uv/tools/.tmpDZOiYq"`, followed by `Error: Could not find or install asta-documents`. After loading the Asta CLI/documents instructions, a second attempt set writable `UV_TOOL_DIR`, `UV_TOOL_BIN_DIR`, and `UV_CACHE_DIR` under `/tmp/opencode/` and added the tool bin directory to PATH; dependency installation timed out after 120000 ms. These temporary paths are tooling/cache locations, not research-reference storage.
 
 Stopped after two failed save attempts per the run workflow. The research item remains `done` in Pending Work so the router will prioritize saving it next. No work index was fabricated, and no commit or move to Completed Work was made. Existing staged submodule entries remain staged. Retry closeout when the document-tool dependency can be installed or is available.

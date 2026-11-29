@@ -26,14 +26,14 @@ Closes out finished work: updates `project.md`, indexes the work READMEs so they
 2. **Index each one.** For each finished item:
    ```bash
    README_PATH="$(pwd)/work/<slug>/README.md"
-   asta documents add "file://${README_PATH}" \
-     --root work \
+   asta documents --root work add "file://${README_PATH}" \
      --name="<one-line summary from project.md>" \
      --summary="<paste the Goal section's first paragraph>" \
      --tags="asta-assistant,work,<slug>" \
      --mime-type="text/markdown"
    ```
    If `work/index.yaml` does not exist yet, the first `asta documents add` will create it.
+   `--root` is a global document-CLI option: place it before `add`, not after the document URL.
 
 3. **Update `project.md`.** For each finished item, move its line from Pending Work to Completed Work. Drop the `(status: ...)` marker on the Completed Work line.
 
