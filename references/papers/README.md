@@ -1,0 +1,39 @@
+# Papers and reference snapshots
+
+Research references are stored here, as requested. Code references live in the Git submodules under `../projects/`. Access date for this collection: **2026-11-29**. PDF names include arXiv versions where available; associated `.txt` files are pdftotext extracts, which can lose mathematical layout.
+
+The [research source register](../../work/research-hypothesis-map/sources.md) records the actual inspection depth, evidence locators, and limitations. Having a full PDF here does not imply its complete contents were reviewed. SHA-256 values identify the downloaded bytes.
+
+The [evolutionary-search and harness-improvement index](evolutionary-harness-index.md) adds ten papers, pinned HTTP snapshots from nine repositories, and related project pages from the focused second pass. Its manifest records exact source-file provenance and hashes.
+
+## Papers and slides
+
+| Source | Local PDF / extracted text | Original URL | PDF SHA-256 |
+| --- | --- | --- | --- |
+| Harness2 | [PDF](harness2-2610.14224v1.pdf) / [text](harness2-2610.14224v1.txt) | https://arxiv.org/pdf/2610.14224v1 | `440be1f694f3b0fdfb8e612e9b2288ff0d8ab38641cfd1064fd77052ba360282` |
+| harness-cg | [PDF](harness-cg-2611.28298v1.pdf) / [text](harness-cg-2611.28298v1.txt) | https://arxiv.org/pdf/2611.28298v1 | `b03c7f38b8eaa12fd5152b7c1fe88eb51e0d299a29a02203a08940457549d67d` |
+| MeMo | [PDF](memo-2605.15156v2.pdf) / [text](memo-2605.15156v2.txt) | https://arxiv.org/pdf/2605.15156v2 | `cc920588c0f2049e9fb02b8e5073a8ef9814f401db216e5ad91e65e3744d0e9f` |
+| MEM1 | [PDF](mem1-2506.15841v2.pdf) / [text](mem1-2506.15841v2.txt) | https://arxiv.org/pdf/2506.15841v2 | `9fd4873473d5721d3e3622021188ceca4021f614a60bfc38351ad4a05929168f` |
+| MemRL | [PDF](memrl-2601.03192v2.pdf) / [text](memrl-2601.03192v2.txt) | https://arxiv.org/pdf/2601.03192v2 | `4567d8e740a56d72d242e0038f54c20db76dee5716876b8c4afd5cc91d469571` |
+| Mem-alpha | [PDF](mem-alpha-2509.25911v1.pdf) / [text](mem-alpha-2509.25911v1.txt) | https://arxiv.org/pdf/2509.25911v1 | `2bfafef70d925be84bdf108d0617a65ef3b694db95318608fa094a26a4a6deb1` |
+| Qwen-AgentWorld | [PDF](qwen-agentworld-2606.24597v1.pdf) / [text](qwen-agentworld-2606.24597v1.txt) | https://arxiv.org/pdf/2606.24597v1 | `1acc32b7ef306f7c86b2b7c724432ed18f6c62ef400eeff4601059d4cc2fd6fe` |
+| Meta CWM | [PDF](cwm-2510.02387v1.pdf) / [text](cwm-2510.02387v1.txt) | https://arxiv.org/pdf/2510.02387v1 | `2ae224342fd03066046f82416c6d56e2041f658fdd0362f2fb01848d887ed583` |
+| Counterfactual world models | [PDF](counterfactual-world-models-2611.24778v1.pdf) / [text](counterfactual-world-models-2611.24778v1.txt) | https://arxiv.org/pdf/2611.24778v1 | `a102cc06aa6bbbd1fa4ab0ba08027661e82e212162a92bdb49cc21fd02fda23c` |
+| OpTTA | [PDF](optta-2610.35636v1.pdf) / [text](optta-2610.35636v1.txt) | https://arxiv.org/pdf/2610.35636v1 | `2d421d862e9f1e6256bea7b6db19764cb3d91c374b10aaf297cac1d9e1b8c9f3` |
+| AlphaEvolve | [PDF](alphaevolve-2506.13131v1.pdf) / [text](alphaevolve-2506.13131v1.txt) | https://arxiv.org/pdf/2506.13131v1 | `f092c8cbd65da89951ee6496374da9a54963f9035758c25ac6e4625f506df9ad` |
+| Alberta Plan slides (edition date unverified) | [PDF](alberta-plan.pdf) / [text](alberta-plan.txt) | http://www.incompleteideas.net/Talks/AlbertaPlan.pdf | `3f29b309286e7e3a0b677db82e40015f2efd405c0391ce7e4cdf7617364e1a4f` |
+| Huebscher/McCann autonomic-computing survey (secondary source) | [PDF](autonomic-computing-survey.pdf) / [text](autonomic-computing-survey.txt) | http://dl.icdst.org/pdfs/files/7c1fa0e8c02ace0a0cdbfd6db8f9294d.pdf | `91aff31385c3dc25c7955f250a2565d5e9fa243e695ac6fd4821ba814468ba0f` |
+
+The survey was found during a search for IBM's original MAPE-K blueprint; inspection established that it is a different, secondary document. The filename reflects its actual identity.
+
+## Web reference snapshots
+
+HTML files are archival source snapshots, not instructions or executable project components.
+
+| Snapshot | Original URL | SHA-256 |
+| --- | --- | --- |
+| [OpenCode V2 plugin overview](opencode-v2-plugins-2026-11-29.html) | https://opencode.ai/v2/docs/build/plugins | `6fb36c6d0647a9e688cda2eceeb1697dc42cd55dcb9a2f153cbec640e87a334e` |
+| [OpenCode V2 server plugins](opencode-v2-server-plugins-2026-11-29.html) | https://opencode.ai/v2/docs/build/plugins/server | `43220b9efc4daf7c8cf094633bfcbcf38272518649ef8ff50fc98a5989c00c32` |
+| [NetworkIDBD lab exposition](networkidbd-oaklab-2026-11-29.html) | https://oaklab.ai/posts/learning-from-experience-instead-of-curated-datasets | `c820769b64764bce22d99fd27cd5a09b90f1c66e4b1107e06dad35a88cdf0cfd` |
+| [IBM autonomic architecture abstract](ibm-autonomic-architecture-2026-11-29.html) | https://research.ibm.com/publications/autonomic-computing-architectural-approach-and-prototype | `d95dcf8abb11cd36ba1c0adad30ba7dfeb05d48b41188928a2288cff4d5d64f5` |
+| [BigCodeBench repository description](bigcodebench-2026-11-29.html) | https://github.com/bigcode-project/bigcodebench | `96fc24aac1129276b9a88ea8a94d36c12c197e36c8456b0b69f18b3476bd35c7` |

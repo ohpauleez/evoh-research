@@ -14,6 +14,8 @@ Construction follows the same discovery-driven process that the harness is inten
 
 - [concept.md](concept.md) is the primary vision and source of the approved thesis and hypotheses.
 - [Alternative interpretation](docs/recursive-agent-hypotheses-and-experiments.md) supplies additional candidate mechanisms and experiments. Its literature attributions, numerical results, model availability, and benchmark descriptions require source validation; they are not established project evidence.
+- Downloaded papers and similar reference snapshots are stored in [references/papers/](references/papers/README.md); referenced codebases live in Git submodules under `references/projects/`. Preserve source identity, version/access date, and evidence locators.
+- The [focused evolutionary-search and harness-improvement review](work/research-hypothesis-map/evolutionary-harness-review.md) supplements the initial map with S19–S30 evidence and E1–E8 experiment candidates. These candidates refine existing hypotheses and do not constitute separately approved implementation work items.
 - No completed experimental work is recorded at project initialization.
 - The user approved the initial thesis, nine-hypothesis framing, and three initial work items. Additional hypotheses below are research candidates, not established findings or separately approved work items.
 
@@ -192,7 +194,7 @@ Identify critical properties before choosing formal tools. Keep claims connected
 - Specific repositories, initial task streams, and verifiable optimization problems, with Java preferred and other languages selected for experimental fit.
 - AWS region, instance selection, and preferred use of rented capacity within the USD 30/day target.
 - First useful prototype milestone and research horizon.
-- Precise relationship between the user's “cg-harness” wording and the `harness-cg` reference in the concept; confirm during source mapping.
+- The initial source map resolved “cg-harness” to MIT CSAIL's `harness-cg`, also the concept's linked neurosymbolic-harness paper; future work should use that canonical identity.
 - Which additional candidate experiments should become separate work items after the initial research foundation.
 
 # Completed Work
@@ -201,6 +203,6 @@ No completed work items are recorded yet.
 
 # Pending Work
 
-- [research-hypothesis-map](work/research-hypothesis-map/README.md) (status: pending-plan) — Establish testable hypotheses, operational definitions, and an evidence map of relevant prior work.
+- [research-hypothesis-map](work/research-hypothesis-map/README.md) (status: done) — Establish testable hypotheses, operational definitions, and an evidence map of relevant prior work.
 - [initial-domain-selection](work/initial-domain-selection/README.md) (status: pending-plan) — Select initial software-engineering task streams and verifiable algorithm-optimization workloads within the available resources.
 - [experimental-baseline-design](work/experimental-baseline-design/README.md) (status: pending-plan) — Define OpenCode baseline comparisons, resource accounting, evaluation independence, and research-notebook requirements.

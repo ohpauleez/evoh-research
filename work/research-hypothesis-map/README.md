@@ -1,6 +1,7 @@
 ---
 slug: research-hypothesis-map
-status: pending-plan
+status: done
+plan_review_attempts: 1
 ---
 
 # Goal
@@ -13,6 +14,96 @@ The result should guide incremental development of a useful OpenCode-based proto
 
 # Instructions
 
+1. **Record inputs and provenance.** Use `read` on `project.md`, `concept.md`, and `docs/recursive-agent-hypotheses-and-experiments.md`. Use `shell` with `git submodule status`, `git -C references/projects/harness2 rev-parse HEAD`, and `git -C references/projects/harness-cg rev-parse HEAD`. Inspect both reference READMEs using `read`; locate relevant implementation and evaluation code with `glob` and `grep`, then read selected files. Preserve reference checkouts and existing staged changes. Create `work/research-hypothesis-map/sources.md` using `patch`, recording access date, URL/path, version or commit, source type, and exact evidence locators. There are no prior completed work inputs.
+
+2. **Build a bounded primary-source evidence set.** Use `webfetch` on the original linked sources for Harness2 (`https://arxiv.org/abs/2610.14224`), MeMo (`https://arxiv.org/abs/2605.15156`), MEM1 (`https://arxiv.org/abs/2506.15841`), MemRL (`https://arxiv.org/abs/2601.03192`), Mem-alpha (`https://arxiv.org/abs/2509.25911`), Qwen-AgentWorld (`https://arxiv.org/abs/2606.24597`), Meta CWM (`https://arxiv.org/abs/2510.02387`), counterfactual world models (`https://arxiv.org/abs/2611.24778`), OpTTA (`https://arxiv.org/abs/2610.35636`), AlphaEvolve (`https://arxiv.org/abs/2506.13131`), and the Alberta Plan (`http://www.incompleteideas.net/Talks/AlbertaPlan.pdf`). The local harness-cg README determines its canonical paper link. Follow available HTML/full-text and official repository links when abstracts cannot establish a claim. Use `websearch` only to locate missing original sources, NetworkIDBD, or an original autonomic-computing/MAPE-K source. For OpenCode extension feasibility, load `skill` with `id: opencode` and fetch `https://opencode.ai/v2/docs/build/plugins` and any necessary linked V2 documentation. Record unavailable, redirected, mismatched, or abstract-only sources explicitly. Do not infer evidence from titles, secondary summaries, or unrelated identifiers. Prioritize these sources; other concept references can be catalogued as deferred rather than expanding into an exhaustive survey. Download a PDF only when needed using `shell` with `curl -L --fail --output /tmp/opencode/<source-id>.pdf <exact-url>` and inspect it with `read` or an available PDF text extractor. Never execute downloaded code. Update `sources.md` with verified identity, mechanism, evaluation scope, limitations, and evidence strength for each source.
+
+3. **Audit the alternative interpretation at claim level.** Create `work/research-hypothesis-map/claim-audit.md` using `patch`. Assign stable C01-style identifiers to the significant factual, mathematical, architectural, numerical, and benchmark claims in the alternative document, with original line/section locators. Include all numerical gains and success thresholds, memory-capacity guarantees, MeMo/MEM1 equivalence, displayed reward update and convergence, generated-reflection utility assignment, residual-reuse assumptions and software applicability, CWM/JEPA compatibility, zero-cost claims, MAPE-K/OaK equivalence, recursion/evaluator claims, and verification scope. Classify each as supported within a stated scope, overstated, contradicted by an inspected source, mathematically unjustified, unverified, or proposed target. Cite `sources.md` IDs and exact source locators, give a corrected bounded claim, and state the experimental implication. Source absence is not evidence of falsehood. Check benchmark semantics against primary benchmark descriptions where needed; if unavailable, label them unverified. Analyze Q ← Q + α(r − Q) as written separately from what MemRL actually implements. Derive the assumptions needed for residual reuse and explain discontinuous execution boundaries without asserting a universal impossibility.
+
+4. **Produce the hypothesis map.** Create `work/research-hypothesis-map/hypothesis-map.md` using `patch`, retaining H1–H9 and A1–A6 identifiers. For each core hypothesis include: bounded operational claim; critical research questions; intervention/update location; strongest simple comparator; observable outcomes and complete-cost measures; minimal falsification experiment; confounders and failure modes; independent evaluation and transfer requirements; primary-source support with locators; and evidence gaps. Cross-reference A1–A6 to their parent hypotheses and identify overlap versus genuinely new discriminating questions. Define durable learning, parametric memory, compact state, episodic utility, world-model prediction, planning value, model routing, task recursion, persistent harness learning, compositional generalization, and operational self-awareness. Separate published evidence, mathematical reasoning, and project proposals. Include an update-location comparison (generator parameters, auxiliary parameters, explicit memory values, compact state, harness artifacts) and a task/generalization split that distinguishes repeated attempts from retained learning.
+
+5. **Connect research to a useful prototype.** Add a prioritized candidate-experiment table to `hypothesis-map.md`: memory/utility comparison, task-versus-harness recursion, selective execution lookahead, routing/review, background scheduling, and options/recovery. Each entry states which hypothesis it discriminates, its minimum useful integration, prerequisites, independent outcome check, and full-cost comparison. Prioritize Java software-engineering and verifiable algorithm workloads; name TypeScript/Python/Rust as alternatives by experimental fit without selecting final repositories or writing detailed protocols. Respect 16–24 GB VRAM, 32–64 GB RAM, provider usage below USD 100/day, and AWS target at most USD 30/day. Model sizes and simultaneous residency are estimates to measure, not assumed feasibility. Record feasible OpenCode extension surfaces supported by inspected V2 documentation, and gaps needing later instrumentation design. Resolve the harness-cg naming question using the actual reference identity. Leave infrastructure provisioning and runtime experiments to later work.
+
+6. **Validate traceability and summarize.** Use `shell` with a small Python standard-library check to verify H1–H9 and A1–A6 coverage, existence of local Markdown links, and that cited source/claim IDs are defined; inspect results and fix issues using `patch`. Manually check that every numerical or paper-specific assertion has an evidence locator or explicit unverified label, and that no execution findings are fabricated. Fill `# Results` with links to the three artifacts, source coverage, significant corrections, unresolved gaps, and implications for `initial-domain-selection` and `experimental-baseline-design`. Do not rewrite their goals or statuses. Leave `# Assessment` to review-work. Hand off by loading `skill` with `id: asta-assistant-review-work` for slug `research-hypothesis-map`; this work is complete only after outcome review.
+
+## Acceptance criteria
+
+- H1–H9 and A1–A6 have traceable definitions, questions, comparators, falsifiers, and evidence gaps.
+- Both pinned reference codebases inform the map with concrete file locators; conceptual similarity is not presented as implemented behavior.
+- The alternative document's consequential claims and numerical assertions are audited, with unsupported claims distinguished from disproven ones.
+- Literature availability and source-identity mismatches are explicit, and no unavailable claim is presented as independently verified.
+- Recommendations support incremental daily usefulness, Java-first domain selection, controlled generalization assessment, and separate provider/AWS cost accounting.
+- Research synthesis deliverables are documentation in this work directory; papers and similar reference snapshots are stored in `references/papers/` per the user's instruction during execution. No models are trained, cloud resources provisioned, or additional submodules added.
+
 # Results
 
+## Summary
+
+Completed a bounded primary-source and reference-code study for the approved H1–H9 hypotheses and A1–A6 refinements. Produced operational definitions, simple comparators, falsification experiments, evidence gaps, and a prioritized path to a useful Java-first OpenCode prototype. Audited 28 consequential claims in the alternative interpretation. This is source inspection and research synthesis, not experimental validation of the proposed agent.
+
+## Artifacts
+
+- [sources.md](sources.md) — S01–S18 first-pass source/provenance records, supplemented by S19–S30 in the focused second pass, with inspection depth, pinned-code locators, and local reference links.
+- [claim-audit.md](claim-audit.md) — C01–C28 first-pass corrections, mathematical clarifications, and C29–C35 focused-pass accounting/interpretation checks.
+- [hypothesis-map.md](hypothesis-map.md) — H1–H9 and A1–A6 claims, questions, comparators, falsifiers, outcomes, and prototype priorities.
+- [Reference index](../../references/papers/README.md) — 13 PDFs with extracted text and five HTML reference snapshots, original URLs, access date, and SHA-256 hashes.
+- [Focused second-pass review](evolutionary-harness-review.md) — evolutionary-search/harness-improvement comparison, Java/OpenCode pilot shortlists, and E1–E8 experiment candidates.
+- [Second-pass reference index](../../references/papers/evolutionary-harness-index.md) — ten additional papers, nine pinned HTTP repository snapshots, three project-page snapshots, and a 96-file provenance/hash manifest.
+- [Reference collector](collect-search-references.py) — reproducible download/archive procedure for the focused pass.
+
+## Step-by-step
+
+1. Read project/concept/alternative inputs and verified both submodule commits. Inspected Harness2 recursion, library, OpenCode substrate, and benchmark documentation, plus harness-cg's RLM environment and scored-chain composition. Found that the concept's neurosymbolic paper and harness-cg repository refer to the same MIT CSAIL work.
+2. Retrieved the ten planned arXiv abstract pages plus the harness-cg paper found through search. Inspected selected full text for MeMo, MEM1, MemRL, counterfactual world models, OpTTA, and harness-cg, and selected Alberta Plan slides. Inspected official OpenCode V2 plugin documentation, Oak Lab's NetworkIDBD exposition, an IBM autonomic-architecture abstract, and BigCodeBench's primary README. Other literature remains explicitly deferred; the map does not pretend to be exhaustive.
+3. Audited numerical and mechanism claims, including the two different LAB benchmarks, MEM1-specific performance ratios, memory-capacity guarantees, MemRL scoring/update assumptions, residual reuse, OpTTA timing/schedule, benchmark semantics, and scoped verification claims.
+4. Defined all nine core hypotheses with independent outcomes, transfer conditions, complete cost, and falsifiers. Mapped all six refinements to their parents. Separated generator/auxiliary parameters, compact state, explicit utility, and harness artifacts as update locations.
+5. Prioritized explicit memory/utility and bounded task/harness refinement, followed by routing, selective lookahead, background study, and learned options/recovery. Documented feasible V2 extension surfaces and unresolved instrumentation/model feasibility. Java remains preferred; no final repository or workload was chosen here.
+6. Validation passed: H1–H9 and A1–A6 coverage; S01–S18 and C01–C28 definitions/references; local Markdown links; all 18 reference-file hashes; and PDF headers for all 13 PDFs. Paper-specific assertions have scoped source locators or explicit unverified labels. Regional prices, thresholds, and local model performance were not inferred.
+
+## Deviations and tool failures
+
+- Reference storage was initially planned under `/tmp/opencode/`. During execution the user requested `references/papers/`; all downloaded PDF/text files were moved there, remaining papers downloaded directly there, and five related web snapshots saved there. The reference index and source register record durable paths. This instruction supersedes the temporary-file path in step 2 for future execution.
+- The generic do-work artifact convention mentions `data/`, while this approved plan names three Markdown files at the work-directory root. Those exact plan paths were used; shared primary references use the user's designated directory.
+- Alberta Plan `webfetch` returned: `Unsupported fetched file content type: application/pdf`. The plan's explicit curl/pdftotext fallback succeeded.
+- A search result presented as an IBM blueprint downloaded successfully but inspection revealed a Huebscher/McCann survey. It was correctly labelled secondary and renamed; original-blueprint full text remains unverified. An original IBM architecture abstract supplied bounded primary context.
+- The harness-cg README did not supply the requested canonical paper link. Search located arXiv:2611.28298; the paper explicitly linked the reference repository and MIT CSAIL affiliation. This justified the planned missing-source discovery fallback.
+- One status-update patch failed before changing files: `patch verification failed: Failed to find expected lines in /home/paul/scratch/evoh/project.md: (status: ready) — Establish testable hypotheses`. A corrected patch using the full Pending Work line succeeded.
+- Plan review occurred in the same agent session and is not independent-review evidence. Outcome review must report the same limitation if no separate reviewer is used.
+
+## Implications for subsequent work
+
+`initial-domain-selection` should choose longitudinal Java repository tasks and independently checked bounded algorithms, with held-out transfer and changed-fact probes. `experimental-baseline-design` should establish an unchanged OpenCode baseline, matched attempts/full-cost controls, separate memory update mechanisms, independent evaluation, and provider/AWS accounting. Both work items retain their goals and pending-plan statuses.
+
+## Focused second pass requested by the user
+
+The user requested further study of evolutionary search and harness improvement after asking why relevant concept references were deferred. Inspected selected primary-paper methods, evaluations, limitations, and pinned source/configuration/result snapshots for OpenEvolve, CodeEvolve, ShinkaEvolve, LEVI, LoongFlow, EvoHarness-RL, Gödel Agent, Prime Agent, and Millennium Harness, with AlphaResearch context and directly linked Continual Harness/GEPA comparators. AlphaEvolve and Harness2 selection/accounting were reinspected. This expands the evidence map; it does not rerun the published experiments or select a final implementation stack.
+
+Findings: CodeEvolve supplies a Java/JFR target-selection pattern; LEVI's diversity/routing/proxy interventions and Shinka's novelty/bandit mechanisms have bounded comparative evidence; LoongFlow's PES cost units need separation. EvoHarness-RL trains coordination rather than rewriting code, and its evaluation protocols/training resource requirements differ from inference-only persistent refinement. Prime and Millennium provide concrete persistence/evaluator-integrity patterns and important limitations. The review adds E1–E8 discriminating experiments and updates C18 and H6–H9 evidence. A descriptive recalculation of CodeEvolve's published hotspot ratios gives mean 15.22×, median 1.85×, and geometric mean 3.48×; these are not application-wide measurements.
+
+All new references were saved directly in `references/papers/`. Nine repositories were inspected through pinned HTTP snapshots, preserving the two-submodule inventory. The new collection contains ten PDFs/text/abstract sets, 27 selected source/document/result snapshots, repository identity/head/tree/README records, and three project pages (96 files). Checks passed for all 96 hashes, nine pinned repository identities/source URLs, S01–S30/C01–C35/H1–H9/A1–A6/E1–E8 coverage and citations, local Markdown links, authored Markdown whitespace, collector Python syntax, and `git diff --check`. `git submodule status` confirmed the same two pinned submodules. The prior Asta save blocker was not retried during this user-directed research pass; the item remains `done` awaiting bookkeeping closeout.
+
 # Assessment
+
+## Verdict
+
+accomplished
+
+## Reasoning
+
+The artifacts answer the Goal: all approved hypotheses and candidate refinements have operational questions, competing approaches, falsification comparisons, source support, and explicit evidence gaps. Both pinned repositories supply concrete implementation locators. The claim audit separates scoped author-reported results, unsupported extrapolations, mathematical deductions, and proposed targets, and the prototype recommendations respect Java-first scope and the local/provider/AWS resource envelope.
+
+All named artifacts exist at the explicit plan paths or the user-directed reference directory. The storage and source-discovery deviations are documented. Spot-checks of MemRL Eqs. (3)–(7), its Appendix A assumptions, and OpTTA Eq. (8) match the audit; earlier code and benchmark locators match the source register. Coverage/link/hash checks passed, and `git diff --check` passed. Review corrected the Results' arXiv-page count from eleven planned pages to ten plus the separately located harness-cg paper. Remaining literature and implementation-feasibility gaps are bounded follow-up inputs, not missing evidence presented as findings. This assessment was a same-session disk-based review, not independent human or separate-agent validation.
+
+## Recommended next status
+
+done
+
+# Review Notes
+
+Plan review: approved on attempt 1 after checking the on-disk plan for concreteness, tool fit, dependencies, artifact paths, scope, and realism. Primary-source inspection is bounded, unavailable evidence has an explicit fallback, and implementation experiments remain outside this documentation work item. Review was performed in the same agent session, not by an independent reviewer.
+
+# Save Work
+
+Closeout is pending Asta document indexing. The installed Asta CLI is version 0.130.0, but `asta documents add` could not install its missing `asta-documents` dependency. First attempt: `error: Could not create temporary file; cause: Read-only file system (os error 30) at path "/home/paul/.local/share/uv/tools/.tmpDZOiYq"`, followed by `Error: Could not find or install asta-documents`. After loading the Asta CLI/documents instructions, a second attempt set writable `UV_TOOL_DIR`, `UV_TOOL_BIN_DIR`, and `UV_CACHE_DIR` under `/tmp/opencode/` and added the tool bin directory to PATH; dependency installation timed out after 120000 ms. These temporary paths are tooling/cache locations, not research-reference storage.
+
+Stopped after two failed save attempts per the run workflow. The research item remains `done` in Pending Work so the router will prioritize saving it next. No work index was fabricated, and no commit or move to Completed Work was made. Existing staged submodule entries remain staged. Retry closeout when the document-tool dependency can be installed or is available.
