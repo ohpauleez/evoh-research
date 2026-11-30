@@ -202,6 +202,13 @@ Evidence levels: **code inspected**, **selected full text inspected**, **abstrac
 - [Paper PDF](../../references/papers/gepa-2507.19457v2.pdf), https://arxiv.org/abs/2507.19457v2 — Lakshya A. Agrawal et al., *GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning*. Added as a direct mechanism/comparator for S22 and harness improvement. Abstract and selected full text inspected: §§2–3 evaluation/feedback setup and Pareto-based reflection. No GEPA repository clone or implementation inspection performed.
 - Source supports feedback-rich prompt optimization for compound LM systems, and bounded task-specific comparisons to GRPO. Reflection-model priors/cost and development metadata are part of a fair project comparison; headline rollout ratios do not establish universal superiority.
 
+## S31 — H-JEPA: hierarchical world models for visual planning
+
+- [Project site](https://h-jepa.com/), [paper](https://arxiv.org/abs/2610.06805), [repository](https://github.com/kevinghst/H-JEPA).
+- Wancong Zhang et al., *H-JEPA: End-to-End Learning of Hierarchical World Models for Visual Planning*. Abstract and official project site inspected on 2026-11-30; paper version v2.
+- Locators: paper abstract; project-site “Hierarchical predictive learning” and “Hierarchical planning” sections. Learns action-conditioned JEPA hierarchies with level-specific latent spaces and prediction timescales; planning proceeds top-down through latent subgoals.
+- Relevance: H4 and H8, as a candidate mechanism for hierarchical prediction and planning. Reported evaluations concern visual navigation, manipulation, and offline robot trajectories; applicability to software-engineering tasks remains a research question.
+
 ## Deferred evidence and retrieval boundaries
 
 The initial pass deferred LEVI, LoongFlow, EvoHarness-RL, ShinkaEvolve, OpenEvolve, and other evolutionary/harness references. The focused second pass now covers these as S19–S30; see [review](evolutionary-harness-review.md). Metis, LIFE, OptiLLM, Strands, and other broader concept sources remain outside the inspected evidence set. HLE, AIME/Math-500, and physical simulators are potential auxiliary diagnostics, not selected primary project domains. Published benchmark feasibility and regional AWS prices require later checks.

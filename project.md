@@ -175,6 +175,13 @@ Reusable learned procedures and small checkable controller properties improve ad
 - Questions: Which options transfer across repositories? Which controller properties remain stable across learned policy updates?
 - Candidate experiment: compare heuristic recovery, learned action selection, and learned reusable options under controlled tool/dependency failures. Measure detection and recovery time, recovery success, resource overruns, and compliance with specifically stated invariants. Use an executable reference or formal model where it provides direct evidence.
 
+### A7 — Composed world models add planning value beyond a single predictor (H4, H8)
+
+Composing a general predictor with compact domain-specific or hierarchical world models improves software-engineering planning outcomes per unit cost relative to the best single predictor.
+
+- Questions: Which bounded software transitions admit useful compact JEPA-style representations? Which state, action, and subgoal interfaces allow separately trained predictors to compose reliably? Do hierarchical prediction and subgoal planning, as in H-JEPA, add value when software state changes at separated timescales?
+- Candidate experiment: after A3 establishes where learned prediction is preferable to direct execution, use a resettable environment with an exact reference oracle. Cross a general predictor (on/off) with a compact specialized predictor (on/off) under a fixed composition rule and matched budgets; evaluate a jointly learned hierarchy as a separate arm. Measure transition validity, action ranking, real task success, held-out transfer, and complete training, inference, and planning cost, including peak memory. Learned routing among predictors belongs to A3. Test counterfactual residual reuse and OpTTA-style adaptation separately only after composition proves useful; visual-domain results and small parameter counts do not establish software-domain value.
+
 ## Research progression and evidence principles
 
 1. Establish a hypothesis/evidence map and select concrete task streams and optimization workloads.
