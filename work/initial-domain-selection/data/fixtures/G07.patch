@@ -1,0 +1,24 @@
+--- /dev/null
++++ b/gson/src/main/java/com/google/gson/stream/PilotReaderPolicy.java
+@@ -0,0 +1,13 @@
++package com.google.gson.stream;
++
++import com.google.gson.Strictness;
++
++/** Project-authored migration fixture; caller owns the reader. */
++public final class PilotReaderPolicy {
++  /** Utility class; no instances. */
++  private PilotReaderPolicy() {}
++  /** Configures a non-null reader; policy meaning is defined in pilot-policy.md. */
++  public static void configure(JsonReader reader, boolean requireRfc8259) {
++    reader.setStrictness(Strictness.LEGACY_STRICT);
++  }
++}
+--- /dev/null
++++ b/pilot-policy.md
+@@ -0,0 +1,5 @@
++# Policy epoch 2
++
++Previously false leniency meant LEGACY_STRICT.
++Now requireRfc8259=true means Strictness.STRICT; false means LEGACY_STRICT.
++The current policy document and JsonReader Javadoc are authoritative.

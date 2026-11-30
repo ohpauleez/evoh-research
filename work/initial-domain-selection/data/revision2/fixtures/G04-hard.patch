@@ -1,0 +1,11 @@
+--- a/gson/src/main/java/com/google/gson/stream/JsonWriter.java
++++ b/gson/src/main/java/com/google/gson/stream/JsonWriter.java
+@@ -764,7 +764,7 @@
+     /* Intentional. */
+     c = s.charAt(i);
+     if (c == '.') {
+-      if (++i == length || !isAsciiDigit(s.charAt(i))) {
++      if (++i == length || !Character.isDigit(s.charAt(i))) {
+         return false;
+       }
+       while (++i < length && isAsciiDigit(s.charAt(i))) {}

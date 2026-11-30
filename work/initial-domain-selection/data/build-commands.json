@@ -1,0 +1,6 @@
+{
+  "scope": "Clean compile of production and test sources followed by a targeted development test; not full-suite validation",
+  "gson": {"commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac", "module": "gson", "command": "mvn -B -ntp -Dmaven.repo.local=$ROOT/.opencode/tooling/domain-selection/m2 -pl gson -am clean test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false"},
+  "jackson-core": {"commit": "65af7eac00362fbf0ef400b6017f88e85e62afd2", "module": ".", "command": "./mvnw -B -ntp -Dmaven.repo.local=$ROOT/.opencode/tooling/domain-selection/m2 clean test -Dtest=Base64VariantTest"},
+  "limits": {"per_command_seconds": 900, "java_heap_gib": 4, "concurrent_builds": 1}
+}

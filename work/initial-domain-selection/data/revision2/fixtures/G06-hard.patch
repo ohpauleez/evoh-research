@@ -1,0 +1,11 @@
+--- a/gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java
++++ b/gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java
+@@ -81,7 +81,7 @@
+ 
+   private void put(JsonElement value) {
+     if (pendingName != null) {
+-      if (!value.isJsonNull() || getSerializeNulls()) {
++      if (getSerializeNulls()) {
+         JsonObject object = (JsonObject) peek();
+         object.add(pendingName, value);
+       }

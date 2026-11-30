@@ -1,0 +1,119 @@
+Picked up JAVA_TOOL_OPTIONS: -Xmx4g
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------------< evoh.replay:replay >-------------------------
+[INFO] Building replay 1
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ replay ---
+[WARNING] Using platform encoding (UTF-8 actually) to copy filtered resources, i.e. build is platform dependent!
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.16.0:compile (default-compile) @ replay ---
+[INFO] Recompiling the module because of changed source code.
+[WARNING] File encoding has not been set, using platform encoding UTF-8, i.e. build is platform dependent!
+[INFO] Compiling 93 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ replay ---
+[WARNING] Using platform encoding (UTF-8 actually) to copy filtered resources, i.e. build is platform dependent!
+[INFO] skip non existing resourceDirectory /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.16.0:testCompile (default-testCompile) @ replay ---
+[INFO] Recompiling the module because of changed dependency.
+[WARNING] File encoding has not been set, using platform encoding UTF-8, i.e. build is platform dependent!
+[INFO] Compiling 82 source files with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/src/test/java/com/google/gson/common/MoreAsserts.java: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/src/test/java/com/google/gson/common/MoreAsserts.java uses or overrides a deprecated API.
+[INFO] /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/src/test/java/com/google/gson/common/MoreAsserts.java: Recompile with -Xlint:deprecation for details.
+[INFO] /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/src/test/java/com/google/gson/functional/TypeVariableTest.java: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/src/test/java/com/google/gson/functional/TypeVariableTest.java uses unchecked or unsafe operations.
+[INFO] /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/src/test/java/com/google/gson/functional/TypeVariableTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.6.1:test (default-test) @ replay ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Xmx4g
+[INFO] Running com.google.gson.functional.TypeVariableTest
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.042 s <<< FAILURE! -- in com.google.gson.functional.TypeVariableTest
+[ERROR] com.google.gson.functional.TypeVariableTest.testSingle -- Time elapsed: 0.035 s <<< ERROR!
+java.lang.UnsupportedOperationException: 
+Expecting parameterized type, got class com.google.gson.functional.TypeVariableTest$Bar.
+ Are you missing the use of TypeToken idiom?
+ See http://sites.google.com/site/gson/gson-user-guide#TOC-Serializing-and-Deserializing-Gener
+	at com.google.gson.TypeInfoFactory.getActualType(TypeInfoFactory.java:94)
+	at com.google.gson.TypeInfoFactory.getTypeInfoForField(TypeInfoFactory.java:54)
+	at com.google.gson.ObjectNavigator.navigateClassFields(ObjectNavigator.java:156)
+	at com.google.gson.ObjectNavigator.accept(ObjectNavigator.java:131)
+	at com.google.gson.JsonSerializationContextDefault.serialize(JsonSerializationContextDefault.java:56)
+	at com.google.gson.Gson.toJsonTree(Gson.java:231)
+	at com.google.gson.Gson.toJson(Gson.java:271)
+	at com.google.gson.Gson.toJson(Gson.java:251)
+	at com.google.gson.functional.TypeVariableTest.testSingle(TypeVariableTest.java:41)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at junit.framework.TestCase.runTest(TestCase.java:177)
+	at junit.framework.TestCase.runBare(TestCase.java:142)
+	at junit.framework.TestResult$1.protect(TestResult.java:122)
+	at junit.framework.TestResult.runProtected(TestResult.java:142)
+	at junit.framework.TestResult.run(TestResult.java:125)
+	at junit.framework.TestCase.run(TestCase.java:130)
+	at junit.framework.TestSuite.runTest(TestSuite.java:241)
+	at junit.framework.TestSuite.run(TestSuite.java:236)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Errors: 
+[ERROR]   TypeVariableTest.testSingle:41 » UnsupportedOperation Expecting parameterized type, got class com.google.gson.functional.TypeVariableTest$Bar.
+ Are you missing the use of TypeToken idiom?
+ See http://sites.google.com/site/gson/gson-user-guide#TOC-Serializing-and-Deserializing-Gener
+[INFO] 
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.034 s
+[INFO] Finished at: 2026-11-29T17:26:50-05:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project replay: 
+[ERROR] 
+[ERROR] See /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+Command exited with non-zero status 1
+	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection /home/paul/scratch/evoh/.opencode/tooling/domain-selection --chdir /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson mvn -B -ntp -o -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 test -Dtest=com.google.gson.functional.TypeVariableTest#testSingle"
+	User time (seconds): 15.09
+	System time (seconds): 0.65
+	Percent of CPU this job got: 600%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.62
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 471112
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 165904
+	Voluntary context switches: 65623
+	Involuntary context switches: 273
+	Swaps: 0
+	File system inputs: 17080
+	File system outputs: 4856
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

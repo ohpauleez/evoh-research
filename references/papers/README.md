@@ -6,6 +6,8 @@ The [research source register](../../work/research-hypothesis-map/sources.md) re
 
 The [evolutionary-search and harness-improvement index](evolutionary-harness-index.md) adds ten papers, pinned HTTP snapshots from nine repositories, and related project pages from the focused second pass. Its manifest records exact source-file provenance and hashes.
 
+The [initial domain-selection archive](initial-domain-selection/README.md) adds bounded public-Java repository/benchmark snapshots, semantic references, and timestamped resource-pricing data; its source register separates inspection from execution.
+
 ## Papers and slides
 
 | Source | Local PDF / extracted text | Original URL | PDF SHA-256 |

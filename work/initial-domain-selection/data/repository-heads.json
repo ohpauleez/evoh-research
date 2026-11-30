@@ -1,0 +1,44 @@
+[
+  {
+    "source": "D01",
+    "repo": "apache/commons-lang",
+    "commit": "150202040e2eec357c7153f9e027fbde4a0d3daa",
+    "date": "2026-11-29T15:39:16Z",
+    "message": "Clarify StopWatch Javadoc and test consecutive splits\n\nCorrect lifecycle restrictions, split history, elapsed-time and\ntimestamp\ndescriptions, and callback state requirements.\n\nAdd coverage for consecutive unlabeled splits. Runtime behavior is\nunchanged.\n\nAssisted-By: OpenAI Codex"
+  },
+  {
+    "source": "D02",
+    "repo": "apache/commons-collections",
+    "commit": "ca86c78df00c31d378a72a121b0cab393afafa19",
+    "date": "2026-11-28T13:51:33Z",
+    "message": "Bump actions/dependency-review-action from 5.0.0 to 5.0.1"
+  },
+  {
+    "source": "D03",
+    "repo": "google/gson",
+    "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+    "date": "2026-11-28T16:16:07Z",
+    "message": "Replace regex number validation in JsonWriter with explicit logic (#3178)\n\n* Replace regex number validation in JsonWriter with char scan\n\nReplace `VALID_JSON_NUMBER_PATTERN.matcher(string).matches()` in\n`JsonWriter.value(Number)` with a zero-allocation `isValidJsonNumber`\nmethod implementing the same RFC 8259 section 6 number grammar.\n\nWhen JSON is parsed into a `JsonElement` hierarchy and later serialized\nback out, numeric values remain `LazilyParsedNumber` instances, which\nmust be validated on every `JsonWriter.value(Number)` call. Replacing\n`java.util.regex.Matcher` avoids allocating a `Matcher` and its internal\ngroup arrays on every number and eliminates regex engine overhead.\n\n* Explain why JsonWriterTest uses nested loops instead of TestParameterInjector"
+  },
+  {
+    "source": "D04",
+    "repo": "FasterXML/jackson-core",
+    "commit": "61fe015fcaf7cf842a976d37dbb39b2f1db295f3",
+    "date": "2026-11-26T23:05:07Z",
+    "message": "Follow-up to #1831: rename test, add YAML comment cases (#1842)"
+  },
+  {
+    "source": "D05",
+    "repo": "rjust/defects4j",
+    "commit": "8c16da8230843cdc918eaf4ddb449637f02b83c6",
+    "date": "2026-04-07T08:58:28Z",
+    "message": "Bugfix: git tag without user interaction (#663)"
+  },
+  {
+    "source": "D06",
+    "repo": "bigcode-project/bigcodebench",
+    "commit": "09dd993f46c3fbf3a799465bb96d524edcb0b199",
+    "date": "2025-10-15T08:47:33Z",
+    "message": "Update README.md"
+  }
+]

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "D4J-Gson-1",
+    "tier": "hard",
+    "provenance": {
+      "bug.id": "1",
+      "revision.id.buggy": "4413c299ea09c57b94af8647eec901554c2f5c50",
+      "revision.id.fixed": "c6a4f55d1a9b191dbbd958c366091e567191ccab",
+      "report.id": "40",
+      "report.url": "https://github.com/google/gson/issues/40"
+    },
+    "check_selectors": [
+      "com.google.gson.functional.TypeVariableTest#testSingle"
+    ],
+    "test_hashes": {
+      "gson/src/test/java/com/google/gson/functional/TypeVariableTest.java": "7cdf8d5223923b7546ae00f0ef344a1cde03271ffb8de8d42742faa67e1f5c70"
+    },
+    "failure_type": "java.lang.UnsupportedOperationException",
+    "fault_log": "work/initial-domain-selection/data/revision2/logs/d4j-replay-Gson-1-buggy.txt",
+    "repair_log": "work/initial-domain-selection/data/revision2/logs/d4j-replay-Gson-1-fixed.txt",
+    "accepted": true,
+    "solver_brief": "Serializing a concrete subclass that inherits a generic field fails even when the subclass binds that field to Integer and the instance holds an integer value. Reproduce this inheritance-dependent failure and restore serialization that preserves the inherited field value without changing ordinary-class behavior.",
+    "brief_provenance": {
+      "brief": "Serializing a concrete subclass that inherits a generic field fails even when the subclass binds that field to Integer and the instance holds an integer value. Reproduce this inheritance-dependent failure and restore serialization that preserves the inherited field value without changing ordinary-class behavior.",
+      "source_id": "D13",
+      "snapshot": "references/papers/initial-domain-selection/D13-gson-issue-40.json",
+      "sha256": "71deef451148fad9ef61b50a66f0743592ae8ab5dd9abec1d24371723cfc8753",
+      "scope": "Serialization is the calibrated endpoint; the issue also reports deserialization. Its incomplete JSON example is not used verbatim."
+    },
+    "visible_checks": [
+      "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o compile"
+    ],
+    "working_directory": "gson",
+    "difficulty_status": "historical, not empirically measured with a solver",
+    "source_history_and_tests_visible_to_solver": false
+  },
+  {
+    "id": "D4J-JacksonCore-1",
+    "tier": "hard",
+    "provenance": {
+      "bug.id": "1",
+      "revision.id.buggy": "a9e5c9f99bcc16d734251f682758004a3ecc3a1b",
+      "revision.id.fixed": "b40ac81d4a81736e2b7536b14db4ad070b598d2e",
+      "report.id": "98",
+      "report.url": "https://github.com/FasterXML/jackson-core/issues/98"
+    },
+    "check_selectors": [
+      "com.fasterxml.jackson.core.json.TestParserNonStandard#testAllowNaN"
+    ],
+    "test_hashes": {
+      "src/test/java/com/fasterxml/jackson/core/json/TestParserNonStandard.java": "ca00a5c9794ca31642bf30e26a13db1ac9bf942b2a1f6d672641ff9db524a855"
+    },
+    "failure_type": "junit.framework.AssertionFailedError",
+    "fault_log": "work/initial-domain-selection/data/revision2/logs/d4j-replay-JacksonCore-1-buggy.txt",
+    "repair_log": "work/initial-domain-selection/data/revision2/logs/d4j-replay-JacksonCore-1-fixed.txt",
+    "accepted": true,
+    "solver_brief": "With non-numeric-number parsing enabled, NaN is returned as a floating-point token, but requesting a BigDecimal value produces an inappropriate low-level conversion failure. Reproduce this accessor sequence and restore consistent parser error reporting while preserving ordinary numeric reads.",
+    "brief_provenance": {
+      "brief": "With non-numeric-number parsing enabled, NaN is returned as a floating-point token, but requesting a BigDecimal value produces an inappropriate low-level conversion failure. Reproduce this accessor sequence and restore consistent parser error reporting while preserving ordinary numeric reads.",
+      "source_id": "D14",
+      "snapshot": "references/papers/initial-domain-selection/D14-jackson-issue-98.json",
+      "sha256": "3cc09e653a575b92b999115f27fda70ba014c1f43795e9ed678a831a5adf60f5",
+      "scope": "The reporter's suggested exception is not adopted as a new grading rule; the unchanged calibrated parser-diagnostic test remains authoritative."
+    },
+    "visible_checks": [
+      "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o compile"
+    ],
+    "working_directory": ".",
+    "difficulty_status": "historical, not empirically measured with a solver",
+    "source_history_and_tests_visible_to_solver": false
+  }
+]

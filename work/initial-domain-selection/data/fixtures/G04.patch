@@ -1,0 +1,11 @@
+--- a/gson/src/main/java/com/google/gson/stream/JsonWriter.java
++++ b/gson/src/main/java/com/google/gson/stream/JsonWriter.java
+@@ -796,7 +796,7 @@
+   }
+ 
+   private static boolean isAsciiDigit(char c) {
+-    return c >= '0' && c <= '9';
++    return Character.isDigit(c);
+   }
+ 
+   private void string(String value) throws IOException {

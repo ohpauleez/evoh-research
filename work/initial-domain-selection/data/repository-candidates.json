@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "criteria": ["daily_usefulness", "task_supply", "outcome_checks", "transfer", "local_practicality"],
+  "tie_breaks": ["total_desc", "outcome_checks_desc", "local_practicality_desc", "upstream_url_asc"],
+  "candidates": [
+    {"source": "D03", "repository": "gson", "upstream": "https://github.com/google/gson", "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac", "eligible": true, "scores": [2,2,2,2,2], "total": 10, "roles": ["daily-anchor", "controlled-source"], "evidence": "repository-selection.md; archived README/build/source/issues; logs/gson-baseline.json"},
+    {"source": "D04", "repository": "jackson-core", "upstream": "https://github.com/FasterXML/jackson-core", "commit": "65af7eac00362fbf0ef400b6017f88e85e62afd2", "inspected_head": "61fe015fcaf7cf842a976d37dbb39b2f1db295f3", "eligible": true, "scores": [2,2,2,2,1], "total": 9, "roles": ["controlled-transfer"], "evidence": "repository-selection.md; release 3.3.0 avoids snapshot parent; logs/jackson-core-baseline.json; compatibility warnings retained"},
+    {"source": "D01", "repository": "commons-lang", "upstream": "https://github.com/apache/commons-lang", "commit": "150202040e2eec357c7153f9e027fbde4a0d3daa", "eligible": true, "scores": [2,1,2,2,1], "total": 8, "roles": ["reserve"], "evidence": "repository-selection.md; Maven/Java and test source docs; GitHub issues disabled; JIRA mining/build deferred"},
+    {"source": "D02", "repository": "commons-collections", "upstream": "https://github.com/apache/commons-collections", "commit": "ca86c78df00c31d378a72a121b0cab393afafa19", "eligible": true, "scores": [1,1,2,2,1], "total": 7, "roles": ["secondary-reserve"], "evidence": "repository-selection.md; collection contracts and test docs; GitHub issues disabled; JIRA mining/build deferred"}
+  ],
+  "eligibility_scope": "Source/document eligibility for reserves; selected modules have actual build evidence. No private service/data required for selected smoke checks."
+}

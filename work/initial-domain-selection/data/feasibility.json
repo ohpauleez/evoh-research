@@ -1,0 +1,566 @@
+{
+  "schema_version": 1,
+  "runs": [
+    {
+      "id": "gson-worktree",
+      "command": [
+        "git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/gson",
+        "2bc8b5ea5b4a229e07f7823325434c91219633ac"
+      ],
+      "cwd": "references/projects/gson",
+      "started_at": "2026-11-29T20:18:29.660121+00:00",
+      "timeout_seconds": 60,
+      "environment_overrides": {
+        "MAVEN_OPTS": "-Xmx4g",
+        "JAVA_TOOL_OPTIONS": "-Xmx4g",
+        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+      },
+      "log": "work/initial-domain-selection/data/logs/gson-worktree.log",
+      "exit_code": 0,
+      "elapsed_seconds": 0.042,
+      "peak_rss_kib": 12480,
+      "archived_log": "work/initial-domain-selection/data/logs/gson-worktree.txt"
+    },
+    {
+      "id": "gson-baseline",
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2",
+        "-pl",
+        "gson",
+        "-am",
+        "clean",
+        "test",
+        "-Dtest=JsonWriterTest",
+        "-Dsurefire.failIfNoSpecifiedTests=false"
+      ],
+      "cwd": ".opencode/tooling/domain-selection/gson",
+      "started_at": "2026-11-29T20:18:29.702548+00:00",
+      "timeout_seconds": 900,
+      "environment_overrides": {
+        "MAVEN_OPTS": "-Xmx4g",
+        "JAVA_TOOL_OPTIONS": "-Xmx4g",
+        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+      },
+      "log": "work/initial-domain-selection/data/logs/gson-baseline.log",
+      "exit_code": 0,
+      "elapsed_seconds": 57.43,
+      "peak_rss_kib": 812240,
+      "archived_log": "work/initial-domain-selection/data/logs/gson-baseline.txt"
+    },
+    {
+      "id": "jackson-core-worktree",
+      "command": [
+        "git",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/jackson-core",
+        "65af7eac00362fbf0ef400b6017f88e85e62afd2"
+      ],
+      "cwd": "references/projects/jackson-core",
+      "started_at": "2026-11-29T20:19:27.134832+00:00",
+      "timeout_seconds": 60,
+      "environment_overrides": {
+        "MAVEN_OPTS": "-Xmx4g",
+        "JAVA_TOOL_OPTIONS": "-Xmx4g",
+        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+      },
+      "log": "work/initial-domain-selection/data/logs/jackson-core-worktree.log",
+      "exit_code": 0,
+      "elapsed_seconds": 0.065,
+      "peak_rss_kib": 17780,
+      "archived_log": "work/initial-domain-selection/data/logs/jackson-core-worktree.txt"
+    },
+    {
+      "id": "jackson-core-baseline",
+      "command": [
+        "./mvnw",
+        "-B",
+        "-ntp",
+        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2",
+        "clean",
+        "test",
+        "-Dtest=Base64VariantTest"
+      ],
+      "cwd": ".opencode/tooling/domain-selection/jackson-core",
+      "started_at": "2026-11-29T20:19:27.200223+00:00",
+      "timeout_seconds": 900,
+      "environment_overrides": {
+        "MAVEN_OPTS": "-Xmx4g",
+        "JAVA_TOOL_OPTIONS": "-Xmx4g",
+        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+      },
+      "log": "work/initial-domain-selection/data/logs/jackson-core-baseline.log",
+      "exit_code": 0,
+      "elapsed_seconds": 22.877,
+      "peak_rss_kib": 720504,
+      "archived_log": "work/initial-domain-selection/data/logs/jackson-core-baseline.txt"
+    },
+    {
+      "id": "kernels-compile",
+      "command": [
+        "javac",
+        "-Xlint:all",
+        "-Werror",
+        "-d",
+        "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/smoke-classes",
+        "/home/paul/scratch/evoh/work/initial-domain-selection/data/smoke/PilotKernels.java",
+        "/home/paul/scratch/evoh/work/initial-domain-selection/data/smoke/PilotSmoke.java"
+      ],
+      "cwd": ".",
+      "started_at": "2026-11-29T20:20:54.020175+00:00",
+      "timeout_seconds": 300,
+      "environment_overrides": {
+        "MAVEN_OPTS": "-Xmx4g",
+        "JAVA_TOOL_OPTIONS": "-Xmx2g",
+        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+      },
+      "log": "work/initial-domain-selection/data/logs/kernels-compile.log",
+      "exit_code": 0,
+      "elapsed_seconds": 0.465,
+      "peak_rss_kib": 113920,
+      "archived_log": "work/initial-domain-selection/data/logs/kernels-compile.txt"
+    },
+    {
+      "id": "kernels-check",
+      "command": [
+        "java",
+        "-ea",
+        "-Xmx2g",
+        "-cp",
+        "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/smoke-classes",
+        "evoh.pilot.PilotSmoke"
+      ],
+      "cwd": ".",
+      "started_at": "2026-11-29T20:20:54.487302+00:00",
+      "timeout_seconds": 300,
+      "environment_overrides": {
+        "MAVEN_OPTS": "-Xmx4g",
+        "JAVA_TOOL_OPTIONS": "-Xmx2g",
+        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+      },
+      "log": "work/initial-domain-selection/data/logs/kernels-check.log",
+      "exit_code": 0,
+      "elapsed_seconds": 0.065,
+      "peak_rss_kib": 45760,
+      "archived_log": "work/initial-domain-selection/data/logs/kernels-check.txt"
+    },
+    {
+      "id": "kernels-driver",
+      "command": [
+        "java",
+        "-ea",
+        "-Xmx2g",
+        "-XX:StartFlightRecording=filename=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/pilot-driver.jfr,settings=profile,dumponexit=true",
+        "-cp",
+        "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/smoke-classes",
+        "evoh.pilot.PilotSmoke",
+        "driver"
+      ],
+      "cwd": ".",
+      "started_at": "2026-11-29T20:20:54.553717+00:00",
+      "timeout_seconds": 300,
+      "environment_overrides": {
+        "MAVEN_OPTS": "-Xmx4g",
+        "JAVA_TOOL_OPTIONS": "-Xmx2g",
+        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+      },
+      "log": "work/initial-domain-selection/data/logs/kernels-driver.log",
+      "exit_code": 0,
+      "elapsed_seconds": 0.315,
+      "peak_rss_kib": 90680,
+      "archived_log": "work/initial-domain-selection/data/logs/kernels-driver.txt"
+    },
+    {
+      "id": "jfr-summary",
+      "command": [
+        "jfr",
+        "summary",
+        "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/pilot-driver.jfr"
+      ],
+      "cwd": ".",
+      "started_at": "2026-11-29T20:20:54.870205+00:00",
+      "timeout_seconds": 60,
+      "environment_overrides": {
+        "MAVEN_OPTS": "-Xmx4g",
+        "JAVA_TOOL_OPTIONS": "-Xmx4g",
+        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+      },
+      "log": "work/initial-domain-selection/data/logs/jfr-summary.log",
+      "exit_code": 0,
+      "elapsed_seconds": 0.115,
+      "peak_rss_kib": 57440,
+      "archived_log": "work/initial-domain-selection/data/logs/jfr-summary.txt"
+    },
+    {
+      "id": "G01-apply",
+      "command": [
+        "git",
+        "apply",
+        "/home/paul/scratch/evoh/work/initial-domain-selection/data/fixtures/G01.patch"
+      ],
+      "cwd": ".opencode/tooling/domain-selection/gson",
+      "started_at": "2026-11-29T20:22:52.365847+00:00",
+      "timeout_seconds": 60,
+      "environment_overrides": {
+        "MAVEN_OPTS": "-Xmx4g",
+        "JAVA_TOOL_OPTIONS": "-Xmx4g",
+        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+      },
+      "log": "work/initial-domain-selection/data/logs/G01-apply.log",
+      "exit_code": 0,
+      "elapsed_seconds": 0.004,
+      "peak_rss_kib": 4480,
+      "archived_log": "work/initial-domain-selection/data/logs/G01-apply.txt"
+    },
+    {
+      "id": "G01-visible-check",
+      "command": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2",
+        "-pl",
+        "gson",
+        "-am",
+        "test",
+        "-Dtest=JsonWriterTest",
+        "-Dsurefire.failIfNoSpecifiedTests=false"
+      ],
+      "cwd": ".opencode/tooling/domain-selection/gson",
+      "started_at": "2026-11-29T20:22:52.370206+00:00",
+      "timeout_seconds": 900,
+      "environment_overrides": {
+        "MAVEN_OPTS": "-Xmx4g",
+        "JAVA_TOOL_OPTIONS": "-Xmx4g",
+        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+      },
+      "log": "work/initial-domain-selection/data/logs/G01-visible-check.log",
+      "exit_code": 1,
+      "elapsed_seconds": 13.897,
+      "peak_rss_kib": 764504,
+      "archived_log": "work/initial-domain-selection/data/logs/G01-visible-check.txt"
+    },
+    {
+      "id": "G01-restore",
+      "command": [
+        "git",
+        "apply",
+        "-R",
+        "/home/paul/scratch/evoh/work/initial-domain-selection/data/fixtures/G01.patch"
+      ],
+      "cwd": ".opencode/tooling/domain-selection/gson",
+      "started_at": "2026-11-29T20:23:06.268639+00:00",
+      "timeout_seconds": 60,
+      "environment_overrides": {
+        "MAVEN_OPTS": "-Xmx4g",
+        "JAVA_TOOL_OPTIONS": "-Xmx4g",
+        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+      },
+      "log": "work/initial-domain-selection/data/logs/G01-restore.log",
+      "exit_code": 0,
+      "elapsed_seconds": 0.008,
+      "peak_rss_kib": 4480,
+      "archived_log": "work/initial-domain-selection/data/logs/G01-restore.txt"
+    }
+  ],
+  "verification_availability": {
+    "openjml": null,
+    "jbmc": null,
+    "jfr": "/usr/bin/jfr",
+    "jcmd": "/usr/bin/jcmd",
+    "scope": "PATH availability observed before applicability assessment; no verifier installed or proof run"
+  },
+  "aws_cost_scenarios": [
+    {
+      "region": "us-east-1",
+      "instance": "c6g.2xlarge",
+      "usd_per_hour": 0.272,
+      "overhead_reserve_usd": 3,
+      "max_single_instance_hours_per_day": 24,
+      "model_24h_total_usd": 9.528
+    },
+    {
+      "region": "us-east-1",
+      "instance": "g5.xlarge",
+      "usd_per_hour": 1.006,
+      "overhead_reserve_usd": 3,
+      "max_single_instance_hours_per_day": 24,
+      "model_24h_total_usd": 27.144
+    },
+    {
+      "region": "us-east-1",
+      "instance": "g6.xlarge",
+      "usd_per_hour": 0.8048,
+      "overhead_reserve_usd": 3,
+      "max_single_instance_hours_per_day": 24,
+      "model_24h_total_usd": 22.3152
+    },
+    {
+      "region": "us-west-2",
+      "instance": "g6.xlarge",
+      "usd_per_hour": 0.8048,
+      "overhead_reserve_usd": 3,
+      "max_single_instance_hours_per_day": 24,
+      "model_24h_total_usd": 22.3152
+    },
+    {
+      "region": "us-west-2",
+      "instance": "g5.xlarge",
+      "usd_per_hour": 1.006,
+      "overhead_reserve_usd": 3,
+      "max_single_instance_hours_per_day": 24,
+      "model_24h_total_usd": 27.144
+    },
+    {
+      "region": "us-west-2",
+      "instance": "c6g.2xlarge",
+      "usd_per_hour": 0.272,
+      "overhead_reserve_usd": 3,
+      "max_single_instance_hours_per_day": 24,
+      "model_24h_total_usd": 9.528
+    }
+  ],
+  "limits": {
+    "build_timeout_s": 900,
+    "build_heap_gib": 4,
+    "smoke_timeout_s": 300,
+    "smoke_heap_gib": 2,
+    "build_concurrency": 1
+  },
+  "excluded_claims": [
+    "full regression suite",
+    "GPU feasibility",
+    "deductive proof",
+    "agent learning",
+    "optimization speedup",
+    "production hotspot attribution"
+  ],
+  "revision": 2,
+  "revision1_evidence_hashes": [
+    {
+      "path": "work/initial-domain-selection/data/logs/G01-apply.json",
+      "sha256": "0aba4bd0d5e72eedd5ff1f63226af38dc976724cd89e15b32c07153b56e0a88d"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/G01-apply.txt",
+      "sha256": "bc8703519e4002bc204d0f6f84924ab14c8aeb77ffceee312ab39c321b1d87e7"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/G01-restore.json",
+      "sha256": "923f810ab7b99097959167a8b24a7c21525c6b9c156ce4cfed94b1a3198b4cfd"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/G01-restore.txt",
+      "sha256": "e208474eaab4f4914df75fe5e8f4c1ef7e77b7fff3df1074c0c4b1f97e397815"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/G01-visible-check.json",
+      "sha256": "9fa798572c6ece0ebbf57180eff7083f806a19b4e3d889ce0dc0cc34e632b407"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/G01-visible-check.txt",
+      "sha256": "ae0609d6b958144eff7abde6424b522bd3f265483c69e0ead514a5c073ce37b9"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/environment-00.json",
+      "sha256": "dacaa084b3d15261a9cca476d2e5462b0134a93daf9f713693dc4cf7909fff8c"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/environment-01.json",
+      "sha256": "2adaef958431e4eea9d91074a24c6fd8cea67911f0cf25ec878be07319c90e27"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/environment-02.json",
+      "sha256": "b096d1e9cb0c6c898185ebb6b60594e9c375805f887ca71d1bb760c58eb137e2"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/environment-03.json",
+      "sha256": "1dabef90e9ec8974a5261b03114ffacdab1ea5d6b465f343748041a0ca158c70"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/environment-04.json",
+      "sha256": "e2e0f072019cf429cecf09e0e288e217db2eb8b6a605675de924f8cb12060129"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/environment-05.json",
+      "sha256": "395172748c6402e64b9ae65810e5e4071e1bfb2b2b1ce888cbc43eb2c1029f23"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/environment-06.json",
+      "sha256": "a67440036eae582e6d438c3482bc4c01450617ed2b2ecb0039b7e5256ee50f87"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/environment-07.json",
+      "sha256": "058dea20e08e31eb7131740f4a865a818caf89267c2fee9679bea1fcbb2ef947"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/environment-08.json",
+      "sha256": "61b7a46121bd14c702918d3d951d7779beeaa8cc7ac3a98e8a2279f88e9d1e20"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/environment-09.json",
+      "sha256": "7ebd9f9e5854bcb1a5bb312ae70c59b36429dd2c4c198a09ce7298c4bf38a243"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/fixture-apply-checks.json",
+      "sha256": "ab56c28c2c8dd36ca13564229e14872eb756673c852153294b921f7264d9bae3"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/gson-baseline.json",
+      "sha256": "7588b5e9b15f8d438b1cb1ce763e4d24eec70f6d1ddab18c82fd1e2523e7350a"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/gson-baseline.txt",
+      "sha256": "caeab8342896bbfe4d019debf48654d574e08a15e224824bc842865140815158"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/gson-worktree.json",
+      "sha256": "30069b9118e6137d352a19d28fd6d7277a3d7e361cc2f23f5d371fcc9ca51108"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/gson-worktree.txt",
+      "sha256": "c9da3048c302f1abbd911bf83ab9ef0e495ce0f8ea1231a007546c63a995db84"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/jackson-core-baseline.json",
+      "sha256": "437e11b135f2682b31ea9fa5142416207f582699f216adcf813d12ee4d434d85"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/jackson-core-baseline.txt",
+      "sha256": "881f80662e2081955396912179e17b51c17f167a305f48111027cdda367998e7"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/jackson-core-worktree.json",
+      "sha256": "33250d78c729c1c74cbce8f98ccc6c24b6238bf0d078bf78b8c4051e05f49b9f"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/jackson-core-worktree.txt",
+      "sha256": "9e8eeb601dbf524a844f2b8673d037c0d9a88a06d48a80d0b3719b8e205c92b4"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/jfr-summary.json",
+      "sha256": "9487de0f33672aefae86fd1746388f16d0108b8332341cba75525ea4ee006a41"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/jfr-summary.txt",
+      "sha256": "053bb1956d3250091cf4d44cc916a600c47166ff2797552e343f3fdefc7351c0"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/kernels-check.json",
+      "sha256": "4820d889337d9fe9203335fbb87336174875fc714fb172b8c2efb9e54e2d120b"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/kernels-check.txt",
+      "sha256": "ccbfebc34ec7fe92496f969c29210cd61d6c8ffa6a32df51e16dbdc078941c0b"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/kernels-compile.json",
+      "sha256": "d6f628c35fbb60a863fdfdc9df9183b62874d4f541b178e5e0d4814cf57f425b"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/kernels-compile.txt",
+      "sha256": "6400c2efb3d90a1fc13fb4a9ba32842830f4f5bdfc92a9bd9d56993dca25f5e4"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/kernels-driver.json",
+      "sha256": "e12b14d169964af276e79b94d69a7bf93cde725cfdf4489a2370306410307f9b"
+    },
+    {
+      "path": "work/initial-domain-selection/data/logs/kernels-driver.txt",
+      "sha256": "bf70def952ec99a1c273d9f8d7ee5a4fe96692bc7b54e2236ddfac77984c27aa"
+    },
+    {
+      "path": "work/initial-domain-selection/data/smoke/PilotKernels.java",
+      "sha256": "5330d6c5b8a4816e2d305603f59637db6f7780648b86ccd4fb49f0a9d33cccc5"
+    },
+    {
+      "path": "work/initial-domain-selection/data/smoke/PilotSmoke.java",
+      "sha256": "9da3e5bcf299be32520b36c2c3180f7a8c2a4b733d805bd6b41c96a93a24a5e6"
+    },
+    {
+      "path": "work/initial-domain-selection/data/fixtures/G01.patch",
+      "sha256": "c61a1396f85b068801469a48a204e938f430082a9f9c1c650a8305435fdf8a49"
+    },
+    {
+      "path": "work/initial-domain-selection/data/fixtures/G02.patch",
+      "sha256": "8d16498a1e1d9953ca84b8232dee2ea4b25791b40ed3b742c3c14771e19723a9"
+    },
+    {
+      "path": "work/initial-domain-selection/data/fixtures/G03.patch",
+      "sha256": "75f47876faaf5057690e8b7a3409210339108861b630c22ec9599f3d732a3c5c"
+    },
+    {
+      "path": "work/initial-domain-selection/data/fixtures/G04.patch",
+      "sha256": "2eeed3046e8bb20d833a70dd255e13b6273f0a729730c2fc5915554b1d3db840"
+    },
+    {
+      "path": "work/initial-domain-selection/data/fixtures/G07.patch",
+      "sha256": "a225685fb64491c92bf3b1a79b87f4f736531a4f592a6829b8ed18637077f037"
+    },
+    {
+      "path": "work/initial-domain-selection/data/fixtures/G08.patch",
+      "sha256": "f897dd5bdb8beaf70fa2f6b302e8814c31b703c1aca5e85971178df1ec5b5545"
+    },
+    {
+      "path": "work/initial-domain-selection/data/fixtures/J01.patch",
+      "sha256": "cbd677d003ab0a2d75df6309a768324370a670802fa385a83f9102a117464a0d"
+    },
+    {
+      "path": "work/initial-domain-selection/data/fixtures/J02.patch",
+      "sha256": "efc2e6eadeb8099f12e38003747ef7d3b0e09e0f7e950cd69480658506c13754"
+    },
+    {
+      "path": "work/initial-domain-selection/data/fixtures/J04.patch",
+      "sha256": "f2dd44d986f71819847e7953dfa619719335f17d076925bb53042bea2000cf84"
+    }
+  ],
+  "historical_provider_cost_scenarios": [
+    {
+      "model_rate_reference": "D10 Sonnet 4.6",
+      "calls": 200,
+      "input_tokens_per_call": 20000,
+      "output_tokens_per_call": 2000,
+      "retry_token_multiplier": 1.2,
+      "reserve_usd": 10,
+      "daily_usd": 31.6
+    },
+    {
+      "model_rate_reference": "D10 Sonnet 4.6",
+      "calls": 400,
+      "input_tokens_per_call": 40000,
+      "output_tokens_per_call": 4000,
+      "retry_token_multiplier": 1.2,
+      "reserve_usd": 10,
+      "daily_usd": 96.4
+    },
+    {
+      "model_rate_reference": "D10 Opus 4.6",
+      "calls": 100,
+      "input_tokens_per_call": 50000,
+      "output_tokens_per_call": 5000,
+      "retry_token_multiplier": 1.2,
+      "reserve_usd": 10,
+      "daily_usd": 55
+    }
+  ],
+  "provider_accounting": {
+    "provider": "GitHub Copilot",
+    "manual_monitoring": true,
+    "token_prices_replaced": true,
+    "early_metrics": [
+      "requests",
+      "turns",
+      "elapsed time",
+      "tokens when available"
+    ]
+  },
+  "revision2_evidence_manifest": "work/initial-domain-selection/data/revision2/evidence-manifest.json"
+}

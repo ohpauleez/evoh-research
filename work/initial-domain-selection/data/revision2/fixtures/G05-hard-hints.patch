@@ -1,0 +1,1793 @@
+--- a/gson/src/main/java/com/google/gson/stream/JsonReader.java
++++ b/gson/src/main/java/com/google/gson/stream/JsonReader.java
+@@ -27,187 +27,187 @@
+ import java.util.Arrays;
+ import java.util.Objects;
+ 
+-/**
+- * Reads a JSON (<a href="https://www.ietf.org/rfc/rfc8259.txt">RFC 8259</a>) encoded value as a
+- * stream of tokens. This stream includes both literal values (strings, numbers, booleans, and
+- * nulls) as well as the begin and end delimiters of objects and arrays. The tokens are traversed in
+- * depth-first order, the same order that they appear in the JSON document. Within JSON objects,
+- * name/value pairs are represented by a single token.
+- *
+- * <h2>Parsing JSON</h2>
+- *
+- * To create a recursive descent parser for your own JSON streams, first create an entry point
+- * method that creates a {@code JsonReader}.
+- *
+- * <p>Next, create handler methods for each structure in your JSON text. You'll need a method for
+- * each object type and for each array type.
+- *
+- * <ul>
+- *   <li>Within <strong>array handling</strong> methods, first call {@link #beginArray} to consume
+- *       the array's opening bracket. Then create a while loop that accumulates values, terminating
+- *       when {@link #hasNext} is false. Finally, read the array's closing bracket by calling {@link
+- *       #endArray}.
+- *   <li>Within <strong>object handling</strong> methods, first call {@link #beginObject} to consume
+- *       the object's opening brace. Then create a while loop that assigns values to local variables
+- *       based on their name. This loop should terminate when {@link #hasNext} is false. Finally,
+- *       read the object's closing brace by calling {@link #endObject}.
+- * </ul>
+- *
+- * <p>When a nested object or array is encountered, delegate to the corresponding handler method.
+- *
+- * <p>When an unknown name is encountered, strict parsers should fail with an exception. Lenient
+- * parsers should call {@link #skipValue()} to recursively skip the value's nested tokens, which may
+- * otherwise conflict.
+- *
+- * <p>If a value may be null, you should first check using {@link #peek()}. Null literals can be
+- * consumed using either {@link #nextNull()} or {@link #skipValue()}.
+- *
+- * <h2>Configuration</h2>
+- *
+- * The behavior of this reader can be customized with the following methods:
+- *
+- * <ul>
+- *   <li>{@link #setStrictness(Strictness)}, the default is {@link Strictness#LEGACY_STRICT}
+- *   <li>{@link #setNestingLimit(int)}, the default is {@value #DEFAULT_NESTING_LIMIT}
+- * </ul>
+- *
+- * The default configuration of {@code JsonReader} instances used internally by the {@link
+- * com.google.gson.Gson} class differs, and can be adjusted with the various {@link
+- * com.google.gson.GsonBuilder} methods.
+- *
+- * <h2>Example</h2>
+- *
+- * Suppose we'd like to parse a stream of messages such as the following:
+- *
+- * <pre>{@code
+- * [
+- *   {
+- *     "id": 912345678901,
+- *     "text": "How do I read a JSON stream in Java?",
+- *     "geo": null,
+- *     "user": {
+- *       "name": "json_newb",
+- *       "followers_count": 41
+- *      }
+- *   },
+- *   {
+- *     "id": 912345678902,
+- *     "text": "@json_newb just use JsonReader!",
+- *     "geo": [50.454722, -104.606667],
+- *     "user": {
+- *       "name": "jesse",
+- *       "followers_count": 2
+- *     }
+- *   }
+- * ]
+- * }</pre>
+- *
+- * This code implements the parser for the above structure:
+- *
+- * <pre>{@code
+- * public List<Message> readJsonStream(InputStream in) throws IOException {
+- *   JsonReader reader = new JsonReader(new InputStreamReader(in, "UTF-8"));
+- *   try {
+- *     return readMessagesArray(reader);
+- *   } finally {
+- *     reader.close();
+- *   }
+- * }
+- *
+- * public List<Message> readMessagesArray(JsonReader reader) throws IOException {
+- *   List<Message> messages = new ArrayList<>();
+- *
+- *   reader.beginArray();
+- *   while (reader.hasNext()) {
+- *     messages.add(readMessage(reader));
+- *   }
+- *   reader.endArray();
+- *   return messages;
+- * }
+- *
+- * public Message readMessage(JsonReader reader) throws IOException {
+- *   long id = -1;
+- *   String text = null;
+- *   User user = null;
+- *   List<Double> geo = null;
+- *
+- *   reader.beginObject();
+- *   while (reader.hasNext()) {
+- *     String name = reader.nextName();
+- *     if (name.equals("id")) {
+- *       id = reader.nextLong();
+- *     } else if (name.equals("text")) {
+- *       text = reader.nextString();
+- *     } else if (name.equals("geo") && reader.peek() != JsonToken.NULL) {
+- *       geo = readDoublesArray(reader);
+- *     } else if (name.equals("user")) {
+- *       user = readUser(reader);
+- *     } else {
+- *       reader.skipValue();
+- *     }
+- *   }
+- *   reader.endObject();
+- *   return new Message(id, text, user, geo);
+- * }
+- *
+- * public List<Double> readDoublesArray(JsonReader reader) throws IOException {
+- *   List<Double> doubles = new ArrayList<>();
+- *
+- *   reader.beginArray();
+- *   while (reader.hasNext()) {
+- *     doubles.add(reader.nextDouble());
+- *   }
+- *   reader.endArray();
+- *   return doubles;
+- * }
+- *
+- * public User readUser(JsonReader reader) throws IOException {
+- *   String username = null;
+- *   int followersCount = -1;
+- *
+- *   reader.beginObject();
+- *   while (reader.hasNext()) {
+- *     String name = reader.nextName();
+- *     if (name.equals("name")) {
+- *       username = reader.nextString();
+- *     } else if (name.equals("followers_count")) {
+- *       followersCount = reader.nextInt();
+- *     } else {
+- *       reader.skipValue();
+- *     }
+- *   }
+- *   reader.endObject();
+- *   return new User(username, followersCount);
+- * }
+- * }</pre>
+- *
+- * <h2>Number Handling</h2>
+- *
+- * This reader permits numeric values to be read as strings and string values to be read as numbers.
+- * For example, both elements of the JSON array {@code [1, "1"]} may be read using either {@link
+- * #nextInt} or {@link #nextString}. This behavior is intended to prevent lossy numeric conversions:
+- * double is JavaScript's only numeric type and very large values like {@code 9007199254740993}
+- * cannot be represented exactly on that platform. To minimize precision loss, extremely large
+- * values should be written and read as strings in JSON.
+- *
+- * <h2 id="nonexecuteprefix">Non-Execute Prefix</h2>
+- *
+- * Web servers that serve private data using JSON may be vulnerable to <a
+- * href="http://en.wikipedia.org/wiki/JSON#Cross-site_request_forgery">Cross-site request
+- * forgery</a> attacks. In such an attack, a malicious site gains access to a private JSON file by
+- * executing it with an HTML {@code <script>} tag.
+- *
+- * <p>Prefixing JSON files with <code>")]}'\n"</code> makes them non-executable by {@code <script>}
+- * tags, disarming the attack. Since the prefix is malformed JSON, strict parsing fails when it is
+- * encountered. This class permits the non-execute prefix when {@linkplain
+- * #setStrictness(Strictness) lenient parsing} is enabled.
+- *
+- * <p>Each {@code JsonReader} may be used to read a single JSON stream. Instances of this class are
+- * not thread safe.
+- *
+- * @author Jesse Wilson
+- * @since 1.6
+- */
++/* Context withheld for the hard presentation. */
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
+ public class JsonReader implements Closeable {
+   private static final long MIN_INCOMPLETE_INTEGER = Long.MIN_VALUE / 10;
+ 
+@@ -223,20 +223,20 @@
+   private static final int PEEKED_DOUBLE_QUOTED = 9;
+   private static final int PEEKED_UNQUOTED = 10;
+ 
+-  /** When this is returned, the string value is stored in peekedString. */
++  /* Context withheld for the hard presentation. */
+   private static final int PEEKED_BUFFERED = 11;
+ 
+   private static final int PEEKED_SINGLE_QUOTED_NAME = 12;
+   private static final int PEEKED_DOUBLE_QUOTED_NAME = 13;
+   private static final int PEEKED_UNQUOTED_NAME = 14;
+ 
+-  /** When this is returned, the integer value is stored in peekedLong. */
++  /* Context withheld for the hard presentation. */
+   private static final int PEEKED_LONG = 15;
+ 
+   private static final int PEEKED_NUMBER = 16;
+   private static final int PEEKED_EOF = 17;
+ 
+-  /* State machine when parsing numbers */
++  /* Context withheld for the hard presentation. */
+   private static final int NUMBER_CHAR_NONE = 0;
+   private static final int NUMBER_CHAR_SIGN = 1;
+   private static final int NUMBER_CHAR_DIGIT = 2;
+@@ -246,22 +246,22 @@
+   private static final int NUMBER_CHAR_EXP_SIGN = 6;
+   private static final int NUMBER_CHAR_EXP_DIGIT = 7;
+ 
+-  /** The input JSON. */
++  /* Context withheld for the hard presentation. */
+   private final Reader in;
+ 
+   private Strictness strictness = Strictness.LEGACY_STRICT;
+-  // Default nesting limit is based on
+-  // https://github.com/square/moshi/blob/parent-1.15.0/moshi/src/main/java/com/squareup/moshi/JsonReader.java#L228-L230
++  /* Context withheld for the hard presentation. */
++  /* Context withheld for the hard presentation. */
+   static final int DEFAULT_NESTING_LIMIT = 255;
+   private int nestingLimit = DEFAULT_NESTING_LIMIT;
+ 
+   static final int BUFFER_SIZE = 1024;
+ 
+-  /**
+-   * Use a manual buffer to easily read and unread upcoming characters, and also so we can create
+-   * strings without an intermediate StringBuilder. We decode literals directly out of this buffer,
+-   * so it must be at least as long as the longest token that can be reported as a number.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
+   private final char[] buffer = new char[BUFFER_SIZE];
+ 
+   private int pos = 0;
+@@ -274,25 +274,25 @@
+ 
+   int peeked = PEEKED_NONE;
+ 
+-  /**
+-   * A peeked value that was composed entirely of digits with an optional leading dash. Positive
+-   * values may not have a leading 0.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
+   private long peekedLong;
+ 
+-  /**
+-   * The number of characters in a peeked number literal. Increment 'pos' by this after reading a
+-   * number.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
+   private int peekedNumberLength;
+ 
+-  /**
+-   * A peeked string that should be parsed on the next double, long or string. This is populated
+-   * before a numeric value is parsed and used if that parsing fails.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
+   private String peekedString;
+ 
+-  /** The nesting stack. Using a manual array rather than an ArrayList saves 20%. */
++  /* Context withheld for the hard presentation. */
+   private int[] stack = new int[32];
+ 
+   private int stackSize = 0;
+@@ -301,150 +301,150 @@
+     stack[stackSize++] = JsonScope.EMPTY_DOCUMENT;
+   }
+ 
+-  /*
+-   * The path members. It corresponds directly to stack: At indices where the
+-   * stack contains an object (EMPTY_OBJECT, DANGLING_NAME or NONEMPTY_OBJECT),
+-   * pathNames contains the name at this scope. Where it contains an array
+-   * (EMPTY_ARRAY, NONEMPTY_ARRAY) pathIndices contains the current index in
+-   * that array. Otherwise the value is undefined, and we take advantage of that
+-   * by incrementing pathIndices when doing so isn't useful.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
++
++
++
+   private String[] pathNames = new String[32];
+   private int[] pathIndices = new int[32];
+ 
+-  /**
+-   * Whether {@link JsonReaderInternalAccess#promoteNameToValue} converted the current property name
+-   * to a value without recording it in {@link #pathNames} yet.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
+   private boolean promotedName;
+ 
+-  /** Creates a new instance that reads a JSON-encoded stream from {@code in}. */
++  /* Context withheld for the hard presentation. */
+   public JsonReader(Reader in) {
+     this.in = Objects.requireNonNull(in, "in == null");
+   }
+ 
+-  /**
+-   * Sets the strictness of this reader.
+-   *
+-   * @deprecated Please use {@link #setStrictness(Strictness)} instead. {@code
+-   *     JsonReader.setLenient(true)} should be replaced by {@code
+-   *     JsonReader.setStrictness(Strictness.LENIENT)} and {@code JsonReader.setLenient(false)}
+-   *     should be replaced by {@code JsonReader.setStrictness(Strictness.LEGACY_STRICT)}.<br>
+-   *     However, if you used {@code setLenient(false)} before, you might prefer {@link
+-   *     Strictness#STRICT} now instead.
+-   * @param lenient whether this reader should be lenient. If true, the strictness is set to {@link
+-   *     Strictness#LENIENT}. If false, the strictness is set to {@link Strictness#LEGACY_STRICT}.
+-   * @see #setStrictness(Strictness)
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
++
++
++
++
++
++
++
++
+   @Deprecated
+-  // Don't specify @InlineMe, so caller with `setLenient(false)` becomes aware of new
+-  // Strictness.STRICT
++  /* Context withheld for the hard presentation. */
++  /* Context withheld for the hard presentation. */
+   @SuppressWarnings("InlineMeSuggester")
+   public final void setLenient(boolean lenient) {
+     setStrictness(lenient ? Strictness.LENIENT : Strictness.LEGACY_STRICT);
+   }
+ 
+-  /**
+-   * Returns true if the {@link Strictness} of this reader is equal to {@link Strictness#LENIENT}.
+-   *
+-   * @see #getStrictness()
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
+   public final boolean isLenient() {
+     return strictness == Strictness.LENIENT;
+   }
+ 
+-  /**
+-   * Configures how liberal this parser is in what it accepts.
+-   *
+-   * <p>In {@linkplain Strictness#STRICT strict} mode, the parser only accepts JSON in accordance
+-   * with <a href="https://www.ietf.org/rfc/rfc8259.txt">RFC 8259</a>. In {@linkplain
+-   * Strictness#LEGACY_STRICT legacy strict} mode (the default), only JSON in accordance with the
+-   * RFC 8259 is accepted, with a few exceptions denoted below for backwards compatibility reasons.
+-   * In {@linkplain Strictness#LENIENT lenient} mode, all sort of non-spec compliant JSON is
+-   * accepted (see below).
+-   *
+-   * <dl>
+-   *   <dt>{@link Strictness#STRICT}
+-   *   <dd>In strict mode, only input compliant with RFC 8259 is accepted.<br>
+-   *       Incomplete and invalid Unicode surrogate pairs are rejected. The chars of a surrogate
+-   *       pair must either exist both as raw {@code char} or both as Unicode escape, a mix of a raw
+-   *       surrogate char and an escaped surrogate char is not considered a valid pair.
+-   *   <dt>{@link Strictness#LEGACY_STRICT}
+-   *   <dd>In legacy strict mode, the following departures from RFC 8259 are accepted:
+-   *       <ul>
+-   *         <li>JsonReader allows the literals {@code true}, {@code false} and {@code null} to have
+-   *             any capitalization, for example {@code fAlSe} or {@code NULL}
+-   *         <li>JsonReader supports the escape sequence {@code \'}, representing a {@code '}
+-   *             (single-quote)
+-   *         <li>JsonReader supports the escape sequence <code>\<i>LF</i></code> (with {@code LF}
+-   *             being the Unicode character {@code U+000A}), resulting in a {@code LF} within the
+-   *             read JSON string
+-   *         <li>JsonReader allows unescaped control characters ({@code U+0000} through {@code
+-   *             U+001F})
+-   *         <li>JsonReader allows incomplete and invalid Unicode surrogate pairs and emits them as
+-   *             is in the read value.
+-   *       </ul>
+-   *   <dt>{@link Strictness#LENIENT}
+-   *   <dd>In lenient mode, all input that is accepted in legacy strict mode is accepted in addition
+-   *       to the following departures from RFC 8259:
+-   *       <ul>
+-   *         <li>Streams that start with the <a href="#nonexecuteprefix">non-execute prefix</a>,
+-   *             <code>")]}'\n"</code>
+-   *         <li>Streams that include multiple top-level values. With legacy strict or strict
+-   *             parsing, each stream must contain exactly one top-level value.
+-   *         <li>Numbers may be {@link Double#isNaN() NaNs} or {@link Double#isInfinite()
+-   *             infinities} represented by {@code NaN} and {@code (-)Infinity} respectively.
+-   *         <li>End of line comments starting with {@code //} or {@code #} and ending with a
+-   *             newline character.
+-   *         <li>C-style comments starting with {@code /*} and ending with {@code *}{@code /}. Such
+-   *             comments may not be nested.
+-   *         <li>Names that are unquoted or {@code 'single quoted'}.
+-   *         <li>Strings that are unquoted or {@code 'single quoted'}.
+-   *         <li>Array elements separated by {@code ;} instead of {@code ,}.
+-   *         <li>Unnecessary array separators. These are interpreted as if null was the omitted
+-   *             value.
+-   *         <li>Names and values separated by {@code =} or {@code =>} instead of {@code :}.
+-   *         <li>Name/value pairs separated by {@code ;} instead of {@code ,}.
+-   *       </ul>
+-   * </dl>
+-   *
+-   * @param strictness the new strictness value of this reader. May not be {@code null}.
+-   * @see #getStrictness()
+-   * @since 2.11.0
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
+   public final void setStrictness(Strictness strictness) {
+     Objects.requireNonNull(strictness);
+     this.strictness = strictness;
+   }
+ 
+-  /**
+-   * Returns the {@linkplain Strictness strictness} of this reader.
+-   *
+-   * @see #setStrictness(Strictness)
+-   * @since 2.11.0
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
++
+   public final Strictness getStrictness() {
+     return strictness;
+   }
+ 
+-  /**
+-   * Sets the nesting limit of this reader.
+-   *
+-   * <p>The nesting limit defines how many JSON arrays or objects may be open at the same time. For
+-   * example a nesting limit of 0 means no arrays or objects may be opened at all, a nesting limit
+-   * of 1 means one array or object may be open at the same time, and so on. So a nesting limit of 3
+-   * allows reading the JSON data <code>[{"a":[true]}]</code>, but for a nesting limit of 2 it would
+-   * fail at the inner {@code [true]}.
+-   *
+-   * <p>The nesting limit can help to protect against a {@link StackOverflowError} when recursive
+-   * {@link com.google.gson.TypeAdapter} implementations process deeply nested JSON data.
+-   *
+-   * <p>The default nesting limit is {@value #DEFAULT_NESTING_LIMIT}.
+-   *
+-   * @throws IllegalArgumentException if the nesting limit is negative.
+-   * @since 2.12.0
+-   * @see #getNestingLimit()
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
+   public final void setNestingLimit(int limit) {
+     if (limit < 0) {
+       throw new IllegalArgumentException("Invalid nesting limit: " + limit);
+@@ -452,22 +452,22 @@
+     this.nestingLimit = limit;
+   }
+ 
+-  /**
+-   * Returns the nesting limit of this reader.
+-   *
+-   * @since 2.12.0
+-   * @see #setNestingLimit(int)
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
++
+   public final int getNestingLimit() {
+     return nestingLimit;
+   }
+ 
+-  /**
+-   * Consumes the next token from the JSON stream and asserts that it is the beginning of a new
+-   * array.
+-   *
+-   * @throws IllegalStateException if the next token is not the beginning of an array.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
++
+   public void beginArray() throws IOException {
+     int p = peeked;
+     if (p == PEEKED_NONE) {
+@@ -482,12 +482,12 @@
+     }
+   }
+ 
+-  /**
+-   * Consumes the next token from the JSON stream and asserts that it is the end of the current
+-   * array.
+-   *
+-   * @throws IllegalStateException if the next token is not the end of an array.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
++
+   public void endArray() throws IOException {
+     int p = peeked;
+     if (p == PEEKED_NONE) {
+@@ -502,12 +502,12 @@
+     }
+   }
+ 
+-  /**
+-   * Consumes the next token from the JSON stream and asserts that it is the beginning of a new
+-   * object.
+-   *
+-   * @throws IllegalStateException if the next token is not the beginning of an object.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
++
+   public void beginObject() throws IOException {
+     int p = peeked;
+     if (p == PEEKED_NONE) {
+@@ -521,12 +521,12 @@
+     }
+   }
+ 
+-  /**
+-   * Consumes the next token from the JSON stream and asserts that it is the end of the current
+-   * object.
+-   *
+-   * @throws IllegalStateException if the next token is not the end of an object.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
++
+   public void endObject() throws IOException {
+     int p = peeked;
+     if (p == PEEKED_NONE) {
+@@ -534,7 +534,7 @@
+     }
+     if (p == PEEKED_END_OBJECT) {
+       stackSize--;
+-      pathNames[stackSize] = null; // Free the last path name so that it can be garbage collected!
++      pathNames[stackSize] = null; /* Context withheld for the hard presentation. */
+       pathIndices[stackSize - 1]++;
+       peeked = PEEKED_NONE;
+     } else {
+@@ -542,7 +542,7 @@
+     }
+   }
+ 
+-  /** Returns true if the current array or object has another element. */
++  /* Context withheld for the hard presentation. */
+   public boolean hasNext() throws IOException {
+     int p = peeked;
+     if (p == PEEKED_NONE) {
+@@ -551,7 +551,7 @@
+     return p != PEEKED_END_OBJECT && p != PEEKED_END_ARRAY && p != PEEKED_EOF;
+   }
+ 
+-  /** Returns the type of the next token without consuming it. */
++  /* Context withheld for the hard presentation. */
+   public JsonToken peek() throws IOException {
+     int p = peeked;
+     if (p == PEEKED_NONE) {
+@@ -600,14 +600,14 @@
+         break;
+       case JsonScope.NONEMPTY_ARRAY:
+         {
+-          // Look for a comma before the next element.
++          /* Context withheld for the hard presentation. */
+           int c = nextNonWhitespace(true);
+           switch (c) {
+             case ']':
+               peeked = PEEKED_END_ARRAY;
+               return peeked;
+             case ';':
+-              checkLenient(); // fall-through
++              checkLenient(); /* Context withheld for the hard presentation. */
+             case ',':
+               break;
+             default:
+@@ -619,7 +619,7 @@
+       case JsonScope.NONEMPTY_OBJECT:
+         {
+           stack[stackSize - 1] = JsonScope.DANGLING_NAME;
+-          // Look for a comma before the next element.
++          /* Context withheld for the hard presentation. */
+           if (peekStack == JsonScope.NONEMPTY_OBJECT) {
+             int c = nextNonWhitespace(true);
+             switch (c) {
+@@ -627,7 +627,7 @@
+                 peeked = PEEKED_END_OBJECT;
+                 return peeked;
+               case ';':
+-                checkLenient(); // fall-through
++                checkLenient(); /* Context withheld for the hard presentation. */
+               case ',':
+                 break;
+               default:
+@@ -652,7 +652,7 @@
+               }
+             default:
+               checkLenient();
+-              pos--; // Don't consume the first character in an unquoted string.
++              pos--; /* Context withheld for the hard presentation. */
+               if (isLiteral((char) c)) {
+                 peeked = PEEKED_UNQUOTED_NAME;
+                 return peeked;
+@@ -664,7 +664,7 @@
+       case JsonScope.DANGLING_NAME:
+         {
+           stack[stackSize - 1] = JsonScope.NONEMPTY_OBJECT;
+-          // Look for a colon before the value.
++          /* Context withheld for the hard presentation. */
+           int c = nextNonWhitespace(true);
+           switch (c) {
+             case ':':
+@@ -711,10 +711,10 @@
+           peeked = PEEKED_END_ARRAY;
+           return peeked;
+         }
+-      // fall-through to handle ",]"
++      /* Context withheld for the hard presentation. */
+       case ';':
+       case ',':
+-        // In lenient mode, a 0-length literal in an array means 'null'.
++        /* Context withheld for the hard presentation. */
+         if (peekStack == JsonScope.EMPTY_ARRAY || peekStack == JsonScope.NONEMPTY_ARRAY) {
+           checkLenient();
+           pos--;
+@@ -737,7 +737,7 @@
+         peeked = PEEKED_BEGIN_OBJECT;
+         return peeked;
+       default:
+-        pos--; // Don't consume the first character in a literal value.
++        pos--; /* Context withheld for the hard presentation. */
+     }
+ 
+     int result = peekKeyword();
+@@ -760,13 +760,13 @@
+   }
+ 
+   private int peekKeyword() throws IOException {
+-    // Figure out which keyword we're matching against by its first character.
++    /* Context withheld for the hard presentation. */
+     char c = buffer[pos];
+     String keyword;
+     String keywordUpper;
+     int peeking;
+ 
+-    // Look at the first letter to determine what keyword we are trying to match.
++    /* Context withheld for the hard presentation. */
+     switch (c) {
+       case 't':
+       case 'T':
+@@ -790,10 +790,10 @@
+         return PEEKED_NONE;
+     }
+ 
+-    // Uppercased keywords are not allowed in STRICT mode
++    /* Context withheld for the hard presentation. */
+     boolean allowsUpperCased = strictness != Strictness.STRICT;
+ 
+-    // Confirm that chars [0..length) match the keyword.
++    /* Context withheld for the hard presentation. */
+     int length = keyword.length();
+     for (int i = 0; i < length; i++) {
+       if (pos + i >= limit && !fillBuffer(i + 1)) {
+@@ -807,22 +807,22 @@
+     }
+ 
+     if ((pos + length < limit || fillBuffer(length + 1)) && isLiteral(buffer[pos + length])) {
+-      return PEEKED_NONE; // Don't match trues, falsey or nullsoft!
+-    }
+-
+-    // We've found the keyword followed either by EOF or by a non-literal character.
++      return PEEKED_NONE; /* Context withheld for the hard presentation. */
++    }
++
++    /* Context withheld for the hard presentation. */
+     pos += length;
+     peeked = peeking;
+     return peeked;
+   }
+ 
+   private int peekNumber() throws IOException {
+-    // Like nextNonWhitespace, this uses locals 'p' and 'l' to save inner-loop field access.
++    /* Context withheld for the hard presentation. */
+     char[] buffer = this.buffer;
+     int p = pos;
+     int l = limit;
+ 
+-    long value = 0; // Negative to accommodate Long.MIN_VALUE more easily.
++    long value = 0; /* Context withheld for the hard presentation. */
+     boolean negative = false;
+     boolean fitsInLong = true;
+     int last = NUMBER_CHAR_NONE;
+@@ -833,8 +833,8 @@
+     for (; true; i++) {
+       if (p + i == l) {
+         if (i == buffer.length) {
+-          // Though this looks like a well-formed number, it's too long to continue reading. Give up
+-          // and let the application handle this as an unquoted literal.
++          /* Context withheld for the hard presentation. */
++          /* Context withheld for the hard presentation. */
+           return PEEKED_NONE;
+         }
+         if (!fillBuffer(i + 1)) {
+@@ -891,7 +891,7 @@
+             last = NUMBER_CHAR_DIGIT;
+           } else if (last == NUMBER_CHAR_DIGIT) {
+             if (fitsInLong && value == 0) {
+-              return PEEKED_NONE; // Leading '0' prefix is not allowed (since it could be octal).
++              return PEEKED_NONE; /* Context withheld for the hard presentation. */
+             }
+             long newValue = value * 10 - (c - '0');
+             fitsInLong &=
+@@ -906,9 +906,9 @@
+       }
+     }
+ 
+-    // We've read a complete number. Decide if it's a PEEKED_LONG or a PEEKED_NUMBER.
+-    // Don't store -0 as long; user might want to read it as double -0.0
+-    // Don't try to convert Long.MIN_VALUE to positive long; it would overflow MAX_VALUE
++    /* Context withheld for the hard presentation. */
++    /* Context withheld for the hard presentation. */
++    /* Context withheld for the hard presentation. */
+     if (last == NUMBER_CHAR_DIGIT
+         && fitsInLong
+         && (value != Long.MIN_VALUE || negative)
+@@ -936,7 +936,7 @@
+       case ';':
+       case '#':
+       case '=':
+-        checkLenient(); // fall-through
++        checkLenient(); /* Context withheld for the hard presentation. */
+       case '{':
+       case '}':
+       case '[':
+@@ -954,11 +954,11 @@
+     }
+   }
+ 
+-  /**
+-   * Returns the next token, a {@link JsonToken#NAME property name}, and consumes it.
+-   *
+-   * @throws IllegalStateException if the next token is not a property name.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
+   public String nextName() throws IOException {
+     int p = peeked;
+     if (p == PEEKED_NONE) {
+@@ -983,7 +983,7 @@
+     return result;
+   }
+ 
+-  /** Records a promoted property name in the JSON path after it has been consumed as a value. */
++  /* Context withheld for the hard presentation. */
+   private void recordPromotedName(String name) {
+     if (promotedName) {
+       pathNames[stackSize - 1] = name;
+@@ -991,12 +991,12 @@
+     }
+   }
+ 
+-  /**
+-   * Returns the {@link JsonToken#STRING string} value of the next token, consuming it. If the next
+-   * token is a number, this method will return its string form.
+-   *
+-   * @throws IllegalStateException if the next token is not a string.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
++
+   public String nextString() throws IOException {
+     int p = peeked;
+     if (p == PEEKED_NONE) {
+@@ -1033,11 +1033,11 @@
+     return result;
+   }
+ 
+-  /**
+-   * Returns the {@link JsonToken#BOOLEAN boolean} value of the next token, consuming it.
+-   *
+-   * @throws IllegalStateException if the next token is not a boolean.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
+   public boolean nextBoolean() throws IOException {
+     int p = peeked;
+     if (p == PEEKED_NONE) {
+@@ -1057,11 +1057,11 @@
+     }
+   }
+ 
+-  /**
+-   * Consumes the next token from the JSON stream and asserts that it is a literal null.
+-   *
+-   * @throws IllegalStateException if the next token is not a JSON null.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
+   public void nextNull() throws IOException {
+     int p = peeked;
+     if (p == PEEKED_NONE) {
+@@ -1075,16 +1075,16 @@
+     }
+   }
+ 
+-  /**
+-   * Returns the {@link JsonToken#NUMBER double} value of the next token, consuming it. If the next
+-   * token is a string, this method will attempt to parse it as a double using {@link
+-   * Double#parseDouble(String)}.
+-   *
+-   * @throws IllegalStateException if the next token is neither a number nor a string.
+-   * @throws NumberFormatException if the next literal value cannot be parsed as a double.
+-   * @throws MalformedJsonException if the next literal value is NaN or Infinity and this reader is
+-   *     not {@link #setStrictness(Strictness) lenient}.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
++
++
++
++
++
+   public double nextDouble() throws IOException {
+     int p = peeked;
+     if (p == PEEKED_NONE) {
+@@ -1134,15 +1134,15 @@
+     return result;
+   }
+ 
+-  /**
+-   * Returns the {@link JsonToken#NUMBER long} value of the next token, consuming it. If the next
+-   * token is a string, this method will attempt to parse it as a long. If the next token's numeric
+-   * value cannot be exactly represented by a Java {@code long}, this method throws.
+-   *
+-   * @throws IllegalStateException if the next token is neither a number nor a string.
+-   * @throws NumberFormatException if the next literal value cannot be parsed as a number, or
+-   *     exactly represented as a long.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
++
++
++
++
+   public long nextLong() throws IOException {
+     int p = peeked;
+     if (p == PEEKED_NONE) {
+@@ -1174,7 +1174,7 @@
+           recordPromotedName(peekedString);
+           return result;
+         } catch (NumberFormatException ignored) {
+-          // Fall back to parse as a double below.
++          /* Context withheld for the hard presentation. */
+         }
+         break;
+       default:
+@@ -1192,7 +1192,7 @@
+       throw rethrown;
+     }
+     long result = (long) asDouble;
+-    if (result != asDouble) { // Make sure no precision was lost casting to 'long'.
++    if (result != asDouble) { /* Context withheld for the hard presentation. */
+       throw new NumberFormatException("Expected a long but was " + peekedString + locationString());
+     }
+     String literal = peekedString;
+@@ -1203,21 +1203,21 @@
+     return result;
+   }
+ 
+-  /**
+-   * Consumer for a JSON string (value or object member name).
+-   *
+-   * @param <T> the result type built by the consumer
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
+   private interface JsonStringConsumer<T> {
+     void append(char c);
+ 
+     void append(char[] chars, int offset, int len);
+ 
+-    /** Appends the given final chars, and returns the complete result. */
++    /* Context withheld for the hard presentation. */
+     T appendFinal(char[] chars, int offset, int len);
+   }
+ 
+-  /** JSON string consumer which builds a {@code String}. */
++  /* Context withheld for the hard presentation. */
+   private static class JsonStringBuilder implements JsonStringConsumer<String> {
+     private StringBuilder builder = null;
+ 
+@@ -1232,8 +1232,8 @@
+     @Override
+     public void append(char[] chars, int offset, int len) {
+       if (builder == null) {
+-        // `* 2` assumes that after the first append (caused by escape sequence or buffer refill)
+-        // roughly the same amount of chars will follow
++        /* Context withheld for the hard presentation. */
++        /* Context withheld for the hard presentation. */
+         builder = new StringBuilder(Math.max(len * 2, 16));
+       }
+       builder.append(chars, offset, len);
+@@ -1250,7 +1250,7 @@
+     }
+   }
+ 
+-  /** JSON string consumer which ignores the value, and builds nothing as result. */
++  /* Context withheld for the hard presentation. */
+   private static class JsonStringIgnorer implements JsonStringConsumer<Void> {
+     static final JsonStringIgnorer INSTANCE = new JsonStringIgnorer();
+ 
+@@ -1270,21 +1270,21 @@
+     return nextQuotedValue(quote, new JsonStringBuilder());
+   }
+ 
+-  /**
+-   * Reads the string up to but not including {@code quote}, unescaping any character escape
+-   * sequences encountered along the way. The opening quote should have already been read. This
+-   * consumes the closing quote, but does not include it in the read string.
+-   *
+-   * @param quote either ' or ".
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
++
++
+   private <T> T nextQuotedValue(char quote, JsonStringConsumer<T> consumer) throws IOException {
+-    // Like nextNonWhitespace, this uses locals 'p' and 'l' to save inner-loop field access.
++    /* Context withheld for the hard presentation. */
+     char[] buffer = this.buffer;
+     boolean expectingLowSurrogate = false;
+     while (true) {
+       int p = pos;
+       int l = limit;
+-      /* the index of the first character not yet appended to the builder. */
++      /* Context withheld for the hard presentation. */
+       int start = p;
+       while (p < l) {
+         char c = buffer[p++];
+@@ -1337,7 +1337,7 @@
+     return nextUnquotedValue(new JsonStringBuilder());
+   }
+ 
+-  /** Reads an unquoted value as a string. */
++  /* Context withheld for the hard presentation. */
+   private <T> T nextUnquotedValue(JsonStringConsumer<T> consumer) throws IOException {
+     int i = 0;
+ 
+@@ -1363,11 +1363,11 @@
+           case '\n':
+             break findNonLiteralCharacter;
+           default:
+-            // skip character to be included in string value
+-        }
+-      }
+-
+-      // Attempt to load the entire literal into the buffer at once.
++            /* Context withheld for the hard presentation. */
++        }
++      }
++
++      /* Context withheld for the hard presentation. */
+       if (i < buffer.length) {
+         if (fillBuffer(i + 1)) {
+           continue;
+@@ -1397,15 +1397,15 @@
+     Void unused = nextUnquotedValue(JsonStringIgnorer.INSTANCE);
+   }
+ 
+-  /**
+-   * Returns the {@link JsonToken#NUMBER int} value of the next token, consuming it. If the next
+-   * token is a string, this method will attempt to parse it as an int. If the next token's numeric
+-   * value cannot be exactly represented by a Java {@code int}, this method throws.
+-   *
+-   * @throws IllegalStateException if the next token is neither a number nor a string.
+-   * @throws NumberFormatException if the next literal value cannot be parsed as a number, or
+-   *     exactly represented as an int.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
++
++
++
++
+   public int nextInt() throws IOException {
+     int p = peeked;
+     if (p == PEEKED_NONE) {
+@@ -1415,7 +1415,7 @@
+     int result;
+     if (p == PEEKED_LONG) {
+       result = (int) peekedLong;
+-      if (peekedLong != result) { // Make sure no precision was lost casting to 'int'.
++      if (peekedLong != result) { /* Context withheld for the hard presentation. */
+         throw new NumberFormatException("Expected an int but was " + peekedLong + locationString());
+       }
+       peeked = PEEKED_NONE;
+@@ -1440,7 +1440,7 @@
+         recordPromotedName(peekedString);
+         return result;
+       } catch (NumberFormatException ignored) {
+-        // Fall back to parse as a double below.
++        /* Context withheld for the hard presentation. */
+       }
+     } else {
+       throw unexpectedTokenError("an int");
+@@ -1457,7 +1457,7 @@
+       throw rethrown;
+     }
+     result = (int) asDouble;
+-    if (result != asDouble) { // Make sure no precision was lost casting to 'int'.
++    if (result != asDouble) { /* Context withheld for the hard presentation. */
+       throw new NumberFormatException("Expected an int but was " + peekedString + locationString());
+     }
+     String literal = peekedString;
+@@ -1468,12 +1468,12 @@
+     return result;
+   }
+ 
+-  /**
+-   * Closes this JSON reader and the underlying {@link Reader}.
+-   *
+-   * <p>Using the JSON reader after it has been closed will throw an {@link IllegalStateException}
+-   * in most cases.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
++
+   @Override
+   public void close() throws IOException {
+     peeked = PEEKED_NONE;
+@@ -1482,22 +1482,22 @@
+     in.close();
+   }
+ 
+-  /**
+-   * Skips the next value recursively. This method is intended for use when the JSON token stream
+-   * contains unrecognized or unhandled values.
+-   *
+-   * <p>The behavior depends on the type of the next JSON token:
+-   *
+-   * <ul>
+-   *   <li>Start of a JSON array or object: It and all of its nested values are skipped.
+-   *   <li>Primitive value (for example a JSON number): The primitive value is skipped.
+-   *   <li>Property name: Only the name but not the value of the property is skipped. {@code
+-   *       skipValue()} has to be called again to skip the property value as well.
+-   *   <li>End of a JSON array or object: Only this end token is skipped.
+-   *   <li>End of JSON document: Skipping has no effect, the next token continues to be the end of
+-   *       the document.
+-   * </ul>
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
+   public void skipValue() throws IOException {
+     int count = 0;
+     do {
+@@ -1520,10 +1520,10 @@
+           count--;
+           break;
+         case PEEKED_END_OBJECT:
+-          // Only update when object end is explicitly skipped, otherwise stack is not updated
+-          // anyways
++          /* Context withheld for the hard presentation. */
++          /* Context withheld for the hard presentation. */
+           if (count == 0) {
+-            // Free the last path name so that it can be garbage collected
++            /* Context withheld for the hard presentation. */
+             pathNames[stackSize - 1] = null;
+           }
+           stackSize--;
+@@ -1540,21 +1540,21 @@
+           break;
+         case PEEKED_UNQUOTED_NAME:
+           skipUnquotedValue();
+-          // Only update when name is explicitly skipped, otherwise stack is not updated anyways
++          /* Context withheld for the hard presentation. */
+           if (count == 0) {
+             pathNames[stackSize - 1] = "<skipped>";
+           }
+           break;
+         case PEEKED_SINGLE_QUOTED_NAME:
+           skipQuotedValue('\'');
+-          // Only update when name is explicitly skipped, otherwise stack is not updated anyways
++          /* Context withheld for the hard presentation. */
+           if (count == 0) {
+             pathNames[stackSize - 1] = "<skipped>";
+           }
+           break;
+         case PEEKED_DOUBLE_QUOTED_NAME:
+           skipQuotedValue('"');
+-          // Only update when name is explicitly skipped, otherwise stack is not updated anyways
++          /* Context withheld for the hard presentation. */
+           if (count == 0) {
+             pathNames[stackSize - 1] = "<skipped>";
+           }
+@@ -1563,11 +1563,11 @@
+           pos += peekedNumberLength;
+           break;
+         case PEEKED_EOF:
+-          // Do nothing
++          /* Context withheld for the hard presentation. */
+           return;
+         default:
+-          // For all other tokens there is nothing to do; token has already been consumed from
+-          // underlying reader
++          /* Context withheld for the hard presentation. */
++          /* Context withheld for the hard presentation. */
+       }
+       peeked = PEEKED_NONE;
+     } while (count > 0);
+@@ -1577,7 +1577,7 @@
+   }
+ 
+   private void push(int newTop) throws MalformedJsonException {
+-    // - 1 because stack contains as first element either EMPTY_DOCUMENT or NONEMPTY_DOCUMENT
++    /* Context withheld for the hard presentation. */
+     if (stackSize - 1 >= nestingLimit) {
+       throw new MalformedJsonException(
+           "Nesting limit " + nestingLimit + " reached" + locationString());
+@@ -1592,10 +1592,10 @@
+     stack[stackSize++] = newTop;
+   }
+ 
+-  /**
+-   * Returns true once {@code limit - pos >= minimum}. If the data is exhausted before that many
+-   * characters are available, this returns false.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
+   private boolean fillBuffer(int minimum) throws IOException {
+     char[] buffer = this.buffer;
+     lineStart -= pos;
+@@ -1612,7 +1612,7 @@
+     while ((total = in.read(buffer, limit, buffer.length - limit)) != -1) {
+       limit += total;
+ 
+-      // if this is the first read, consume an optional byte order mark (BOM) if it exists
++      /* Context withheld for the hard presentation. */
+       if (bufferStart == 0 && pos == 0 && limit > 0 && buffer[0] == '\ufeff') {
+         pos++;
+         lineStart++;
+@@ -1626,20 +1626,20 @@
+     return false;
+   }
+ 
+-  /**
+-   * Returns the next character in the stream that is neither whitespace nor a part of a comment.
+-   * When this returns, the returned character is always at {@code buffer[pos-1]}; this means the
+-   * caller can always push back the returned character by decrementing {@code pos}.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
+   private int nextNonWhitespace(boolean throwOnEof) throws IOException {
+-    /*
+-     * This code uses ugly local variables 'p' and 'l' representing the 'pos'
+-     * and 'limit' fields respectively. Using locals rather than fields saves
+-     * a few field reads for each whitespace character in a pretty-printed
+-     * document, resulting in a 5% speedup. We need to flush 'p' to its field
+-     * before any (potentially indirect) call to fillBuffer() and reread both
+-     * 'p' and 'l' after any (potentially indirect) call to the same method.
+-     */
++    /* Context withheld for the hard presentation. */
++
++
++
++
++
++
++
+     char[] buffer = this.buffer;
+     int p = pos;
+     int l = limit;
+@@ -1665,9 +1665,9 @@
+       if (c == '/') {
+         pos = p;
+         if (p == l) {
+-          pos--; // push back '/' so it's still in the buffer when this method returns
++          pos--; /* Context withheld for the hard presentation. */
+           boolean charsLoaded = fillBuffer(2);
+-          pos++; // consume the '/' again
++          pos++; /* Context withheld for the hard presentation. */
+           if (!charsLoaded) {
+             return c;
+           }
+@@ -1677,7 +1677,7 @@
+         char peek = buffer[pos];
+         switch (peek) {
+           case '*':
+-            // skip a /* c-style comment */
++            /* Context withheld for the hard presentation. */
+             pos++;
+             if (!skipTo("*/")) {
+               throw syntaxError("Unterminated comment");
+@@ -1687,7 +1687,7 @@
+             continue;
+ 
+           case '/':
+-            // skip a // end-of-line comment
++            /* Context withheld for the hard presentation. */
+             pos++;
+             skipToEndOfLine();
+             p = pos;
+@@ -1699,11 +1699,11 @@
+         }
+       } else if (c == '#') {
+         pos = p;
+-        /*
+-         * Skip a # hash end-of-line comment. The JSON RFC doesn't
+-         * specify this behavior, but it's required to parse
+-         * existing documents. See http://b/2571423.
+-         */
++        /* Context withheld for the hard presentation. */
++
++
++
++
+         checkLenient();
+         skipToEndOfLine();
+         p = pos;
+@@ -1727,10 +1727,10 @@
+     }
+   }
+ 
+-  /**
+-   * Advances the position until after the next newline character. If the line is terminated by
+-   * "\r\n", the '\n' must be consumed as whitespace by the caller.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
+   private void skipToEndOfLine() throws IOException {
+     while (pos < limit || fillBuffer(1)) {
+       char c = buffer[pos++];
+@@ -1744,9 +1744,9 @@
+     }
+   }
+ 
+-  /**
+-   * @param toFind a string to search for. Must not contain a newline.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
+   private boolean skipTo(String toFind) throws IOException {
+     int length = toFind.length();
+     outer:
+@@ -1785,7 +1785,7 @@
+         case JsonScope.EMPTY_ARRAY:
+         case JsonScope.NONEMPTY_ARRAY:
+           int pathIndex = pathIndices[i];
+-          // If index is last path element it points to next array element; have to decrement
++          /* Context withheld for the hard presentation. */
+           if (usePreviousPath && pathIndex > 0 && i == stackSize - 1) {
+             pathIndex--;
+           }
+@@ -1810,54 +1810,54 @@
+     return result.toString();
+   }
+ 
+-  /**
+-   * Returns a <a href="https://goessner.net/articles/JsonPath/">JSONPath</a> in <i>dot-notation</i>
+-   * to the next (or current) location in the JSON document. That means:
+-   *
+-   * <ul>
+-   *   <li>For JSON arrays the path points to the index of the next element (even if there are no
+-   *       further elements).
+-   *   <li>For JSON objects the path points to the last property, or to the current property if its
+-   *       name has already been consumed.
+-   * </ul>
+-   *
+-   * <p>This method can be useful to add additional context to exception messages <i>before</i> a
+-   * value is consumed, for example when the {@linkplain #peek() peeked} token is unexpected.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
++
++
++
++
++
++
++
++
++
+   public String getPath() {
+     return getPath(false);
+   }
+ 
+-  /**
+-   * Returns a <a href="https://goessner.net/articles/JsonPath/">JSONPath</a> in <i>dot-notation</i>
+-   * to the previous (or current) location in the JSON document. That means:
+-   *
+-   * <ul>
+-   *   <li>For JSON arrays the path points to the index of the previous element.<br>
+-   *       If no element has been consumed yet it uses the index 0 (even if there are no elements).
+-   *   <li>For JSON objects the path points to the last property, or to the current property if its
+-   *       name has already been consumed.
+-   * </ul>
+-   *
+-   * <p>This method can be useful to add additional context to exception messages <i>after</i> a
+-   * value has been consumed.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
++
++
++
++
++
++
++
++
++
+   public String getPreviousPath() {
+     return getPath(true);
+   }
+ 
+-  /**
+-   * Returns the 0-based character offset of the current position in the JSON stream, or {@code -1}
+-   * if not reading from a character stream.
+-   *
+-   * @return the character offset from the beginning of the stream, or {@code -1}
+-   * @since 2.15.0
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
++
++
+   public long getCharacterOffset() {
+     return bufferStart + pos;
+   }
+ 
+-  /** Reads the {@code XXXX} part of a JSON Unicode <code>&bsol;uXXXX</code> escape. */
++  /* Context withheld for the hard presentation. */
+   private char readUnicodeEscapeHex() throws IOException {
+     if (pos + 4 > limit && !fillBuffer(4)) {
+       throw syntaxError("Unterminated escape sequence");
+@@ -1880,18 +1880,18 @@
+     return (char) result;
+   }
+ 
+-  /**
+-   * Unescapes the character identified by the character or characters that immediately follow a
+-   * backslash. The backslash '\' should have already been read. This supports both Unicode escapes
+-   * "u000A" and two-character escapes "\n".
+-   *
+-   * <p>For {@link Strictness#STRICT}: If the escape is a Unicode escape for a high surrogate char,
+-   * requires that another Unicode escape for the low surrogate follows and consumes it. Throws an
+-   * exception for unpaired surrogate chars, and for an escaped high surrogate followed by an
+-   * unescaped low surrogate.
+-   *
+-   * @throws MalformedJsonException if the escape sequence is malformed
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
++
++
++
++
++
++
++
++
+   @SuppressWarnings("fallthrough")
+   private void readEscapeCharacter(JsonStringConsumer<?> consumer) throws IOException {
+     if (pos == limit && !fillBuffer(1)) {
+@@ -1908,7 +1908,7 @@
+             throw syntaxError("Unpaired low surrogate char");
+           }
+ 
+-          // For high surrogate try to read the subsequent escaped low surrogate
++          /* Context withheld for the hard presentation. */
+           char highSurrogate = result;
+           if ((pos + 6 > limit && !fillBuffer(6))
+               || buffer[pos] != '\\'
+@@ -1953,7 +1953,7 @@
+         }
+         lineNumber++;
+         lineStart = pos;
+-      // fall-through
++      /* Context withheld for the hard presentation. */
+ 
+       case '\'':
+         if (strictness == Strictness.STRICT) {
+@@ -1965,15 +1965,15 @@
+         consumer.append(escaped);
+         break;
+       default:
+-        // throw error when none of the above cases are matched
++        /* Context withheld for the hard presentation. */
+         throw syntaxError("Invalid escape sequence");
+     }
+   }
+ 
+-  /**
+-   * Throws a new {@link MalformedJsonException} with the given message and information about the
+-   * current location.
+-   */
++  /* Context withheld for the hard presentation. */
++
++
++
+   private MalformedJsonException syntaxError(String message) throws MalformedJsonException {
+     throw new MalformedJsonException(
+         message + locationString() + "\nSee " + TroubleshootingGuide.createUrl("malformed-json"));
+@@ -1993,9 +1993,9 @@
+             + TroubleshootingGuide.createUrl(troubleshootingId));
+   }
+ 
+-  /** Consumes the non-execute prefix if it exists. */
++  /* Context withheld for the hard presentation. */
+   private void consumeNonExecutePrefix() throws IOException {
+-    // fast-forward through the leading whitespace
++    /* Context withheld for the hard presentation. */
+     int unused = nextNonWhitespace(true);
+     pos--;
+ 
+@@ -2010,10 +2010,10 @@
+         || buf[p + 2] != '}'
+         || buf[p + 3] != '\''
+         || buf[p + 4] != '\n') {
+-      return; // not a security token!
+-    }
+-
+-    // we consumed a security token!
++      return; /* Context withheld for the hard presentation. */
++    }
++
++    /* Context withheld for the hard presentation. */
+     pos += 5;
+   }
+ 
+@@ -2049,7 +2049,7 @@
+               default:
+                 throw reader.unexpectedTokenError("a name");
+             }
+-            // Remember to update the JSON path once this name is consumed as a value (#1768).
++            /* Context withheld for the hard presentation. */
+             reader.promotedName = true;
+           }
+         };

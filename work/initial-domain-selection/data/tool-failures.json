@@ -1,0 +1,10 @@
+{
+  "failures": [
+    {"step": "lock", "error": "patch verification failed: Failed to find expected lines in project.md: - [initial-domain-selection](work/initial-domain-selection/README.md) (status: ready)", "resolution": "Retried with the full Pending Work line; first patch changed no files."},
+    {"step": "AWS data parse", "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0x8b in position 1: invalid start byte", "resolution": "Response was gzip-compressed. Collector now decompresses gzip before archive hashing/parsing; original unsuccessful parse did not supply prices."},
+    {"step": "G08 overlay applicability", "error": "AssertionError: error: patch failed: .mvn/jvm.config:1\nerror: .mvn/jvm.config: patch does not apply", "resolution": "Source uses CRLF. Generator now preserves source newline bytes; all nine overlay checks subsequently passed."}
+  ],
+  "expected_negative_result": "G01 test exit 1 is an intentionally injected regression detected by tests, not an environment/build defect.",
+  "environment_failures": "Missing gradle, failing lscpu in sandbox and unavailable GPU driver are recorded verbatim in environment command logs.",
+  "http_gaps": "Archive manifest retains each 404 for alternate license/contribution/AGENTS filenames; actual license filenames and linked guidance were inspected."
+}

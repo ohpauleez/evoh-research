@@ -10,6 +10,9 @@ These repositories are Git submodules pinned to the commits inspected for the re
 | [shinkaevolve](shinkaevolve/) | https://github.com/SakanaAI/ShinkaEvolve | `d9d53e81591ff585275bf65145a88245d05a0db6` | Parent selection, novelty filtering, adaptive model selection, and search workflows. |
 | [levi](levi/) | https://github.com/ttanv/levi | `341bd17d78c85441502d1d20663755d7748e9902` | Diverse initialization, behavioral archives, mutation routing, and proxy evaluation. |
 | [prime-agent](prime-agent/) | https://github.com/PrimeIntellect-ai/prime-agent | `546aacfa3ed50e89bea6bd535909b74f2eb2d189` | Persistent harness state, refinement, provenance, and recovery. |
+| [gson](gson/) | https://github.com/google/gson | `2bc8b5ea5b4a229e07f7823325434c91219633ac` | Public-Java daily anchor and controlled source task stream; domain-selection build evidence. |
+| [jackson-core](jackson-core/) | https://github.com/FasterXML/jackson-core | `65af7eac00362fbf0ef400b6017f88e85e62afd2` | Jackson Core 3.3.0 release; controlled cross-repository transfer stream with stable release parent. |
+| [defects4j](defects4j/) | https://github.com/rjust/defects4j | `8c16da8230843cdc918eaf4ddb449637f02b83c6` | Pinned historical bug metadata/framework; revision-2 modern-JDK framework and direct-replay trials. |
 
 After cloning the parent project, initialize its references:
 

@@ -1,0 +1,70 @@
+Picked up JAVA_TOOL_OPTIONS: -Xmx4g
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Gson Parent                                                        [pom]
+[INFO] Gson                                                               [jar]
+[INFO] 
+[INFO] ------------------< com.google.code.gson:gson-parent >------------------
+[INFO] Building Gson Parent 2.15.1-SNAPSHOT                               [1/2]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-versions) @ gson-parent ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] 
+[INFO] ---------------------< com.google.code.gson:gson >----------------------
+[INFO] Building Gson 2.15.1-SNAPSHOT                                      [2/2]
+[INFO]   from gson/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-versions) @ gson ---
+[INFO] 
+[INFO] --- templating:3.1.1:filter-sources (filtering-java-templates) @ gson ---
+[INFO] Copying files with filtering to temporary directory.
+[INFO] Copying 1 resource from src/main/java-templates to target/templates-tmp2649117663
+[INFO] Copied 1 files to output directory: /work/gson/target/generated-sources/java-templates
+[INFO] Source directory: /work/gson/target/generated-sources/java-templates added.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ gson ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ gson ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 88 source files with javac [debug deprecation release 8] to target/classes
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Gson Parent 2.15.1-SNAPSHOT:
+[INFO] 
+[INFO] Gson Parent ........................................ SUCCESS [  0.179 s]
+[INFO] Gson ............................................... SUCCESS [  4.913 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.188 s
+[INFO] Finished at: 2026-11-30T06:17:02-05:00
+[INFO] ------------------------------------------------------------------------
+	Command being timed: "bwrap --unshare-net --ro-bind /usr/bin /usr/bin --ro-bind /usr/share/maven /usr/share/maven --ro-bind /usr/share/java /usr/share/java --ro-bind /usr/lib/jvm /usr/lib/jvm --ro-bind /usr/lib/x86_64-linux-gnu /usr/lib/x86_64-linux-gnu --ro-bind /lib/x86_64-linux-gnu /lib/x86_64-linux-gnu --ro-bind /bin /bin --ro-bind /etc /etc --ro-bind-try /lib64 /lib64 --dev /dev --proc /proc --tmpfs /tmp --dir /tmp/home --bind /tmp/opencode/evoh-hard-veycww4v /work --ro-bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/m2-answer-free /cache --ro-bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15 /maven --setenv HOME /tmp/home --setenv MAVEN_USER_HOME /tmp/home/.m2 --setenv MAVEN_HOME /maven --setenv MAVEN_REPO /cache --setenv JAVA_HOME /usr/lib/jvm/java-21-openjdk-amd64 --setenv PATH /maven/bin:/usr/lib/jvm/java-21-openjdk-amd64/bin:/usr/bin:/bin --chdir /work /maven/bin/mvn -B -ntp -o -Dmaven.repo.local=/cache -pl gson -am compile"
+	User time (seconds): 27.49
+	System time (seconds): 1.00
+	Percent of CPU this job got: 478%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:05.95
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 548660
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 195669
+	Voluntary context switches: 103680
+	Involuntary context switches: 1745
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 16
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

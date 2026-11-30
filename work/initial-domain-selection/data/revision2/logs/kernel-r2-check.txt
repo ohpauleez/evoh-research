@@ -1,0 +1,31 @@
+Picked up JAVA_TOOL_OPTIONS: -Xmx2g
+{"negative_control":"topk-drops-duplicates","rejected_by":"top-k equality"}
+{"negative_control":"topk-mutates-input","rejected_by":"top-k input changed"}
+{"negative_control":"topk-aliases-input","rejected_by":"top-k alias"}
+{"negative_control":"union-keeps-touching","rejected_by":"union equality"}
+{"negative_control":"union-endpoint-off-by-one","rejected_by":"union equality"}
+{"negative_control":"union-keeps-empty","rejected_by":"union equality"}
+{"seed":20261129,"random_cases_per_workload":100,"edge_cases_topk":3,"edge_cases_union":4,"metamorphic":"permutation,union-idempotence,duplicates","negative_controls_rejected":6,"status":"PASS"}
+	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/optimization-drivers /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/optimization-drivers --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection /home/paul/scratch/evoh/.opencode/tooling/domain-selection --chdir /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/optimization-drivers /usr/lib/jvm/java-21-openjdk-amd64/bin/java -ea -Xmx2g -cp /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/optimization-drivers/classes evoh.pilot.PilotSmoke"
+	User time (seconds): 0.05
+	System time (seconds): 0.03
+	Percent of CPU this job got: 125%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.07
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 48424
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 6890
+	Voluntary context switches: 334
+	Involuntary context switches: 12
+	Swaps: 0
+	File system inputs: 40
+	File system outputs: 8
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

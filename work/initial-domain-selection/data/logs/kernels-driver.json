@@ -1,0 +1,25 @@
+{
+  "id": "kernels-driver",
+  "command": [
+    "java",
+    "-ea",
+    "-Xmx2g",
+    "-XX:StartFlightRecording=filename=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/pilot-driver.jfr,settings=profile,dumponexit=true",
+    "-cp",
+    "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/smoke-classes",
+    "evoh.pilot.PilotSmoke",
+    "driver"
+  ],
+  "cwd": ".",
+  "started_at": "2026-11-29T20:20:54.553717+00:00",
+  "timeout_seconds": 300,
+  "environment_overrides": {
+    "MAVEN_OPTS": "-Xmx4g",
+    "JAVA_TOOL_OPTIONS": "-Xmx2g",
+    "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+  },
+  "log": "work/initial-domain-selection/data/logs/kernels-driver.log",
+  "exit_code": 0,
+  "elapsed_seconds": 0.315,
+  "peak_rss_kib": 90680
+}

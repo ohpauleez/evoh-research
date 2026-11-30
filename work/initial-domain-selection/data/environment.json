@@ -1,0 +1,113 @@
+{
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+  "cpu_count": 20,
+  "assumed_gpu_vram_gib": [
+    16,
+    24
+  ],
+  "assumed_ram_gib": [
+    32,
+    64
+  ],
+  "commands": [
+    {
+      "command": [
+        "git",
+        "status",
+        "--short"
+      ],
+      "exit_code": 0,
+      "stdout": " M project.md\n M work/initial-domain-selection/README.md\n?? bw-opencode\n?? bw-opencode-podman\n?? work/initial-domain-selection/collect-evidence.py\n",
+      "stderr": "",
+      "log": "work/initial-domain-selection/data/logs/environment-00.json"
+    },
+    {
+      "command": [
+        "git",
+        "submodule",
+        "status"
+      ],
+      "exit_code": 0,
+      "stdout": " 5272afdcb25a156c1b9b89cb479ae0604af249d7 references/projects/harness-cg (heads/main)\n 6868817518876de8fd170c6a8354daca273b6191 references/projects/harness2 (heads/main)\n 341bd17d78c85441502d1d20663755d7748e9902 references/projects/levi (v0.1.1)\n 01cb16ad23d40de836f58ecaf9283318bd4d52c6 references/projects/openevolve (v0.4.1-28-g01cb16a)\n 546aacfa3ed50e89bea6bd535909b74f2eb2d189 references/projects/prime-agent (v0.10.5-127-g546aacfa3)\n d9d53e81591ff585275bf65145a88245d05a0db6 references/projects/shinkaevolve (v0.0.8-105-gd9d53e8)\n",
+      "stderr": "",
+      "log": "work/initial-domain-selection/data/logs/environment-01.json"
+    },
+    {
+      "command": [
+        "java",
+        "-version"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "openjdk version \"25.0.5.1\" 2026-11-17\nOpenJDK Runtime Environment (build 25.0.5.1+2-1-24.04.1-Ubuntu)\nOpenJDK 64-Bit Server VM (build 25.0.5.1+2-1-24.04.1-Ubuntu, mixed mode, sharing)\n",
+      "log": "work/initial-domain-selection/data/logs/environment-02.json"
+    },
+    {
+      "command": [
+        "javac",
+        "-version"
+      ],
+      "exit_code": 0,
+      "stdout": "javac 25.0.5.1\n",
+      "stderr": "",
+      "log": "work/initial-domain-selection/data/logs/environment-03.json"
+    },
+    {
+      "command": [
+        "mvn",
+        "-version"
+      ],
+      "exit_code": 0,
+      "stdout": "\u001b[1mApache Maven 3.8.7\u001b[m\nMaven home: /usr/share/maven\nJava version: 25.0.5.1, vendor: Ubuntu, runtime: /usr/lib/jvm/java-25-openjdk-amd64\nDefault locale: en_US, platform encoding: UTF-8\nOS name: \"linux\", version: \"6.8.0-138-generic\", arch: \"amd64\", family: \"unix\"\n",
+      "stderr": "",
+      "log": "work/initial-domain-selection/data/logs/environment-04.json"
+    },
+    {
+      "command": [
+        "gradle",
+        "--version"
+      ],
+      "exit_code": null,
+      "error": "[Errno 2] No such file or directory: 'gradle'",
+      "log": "work/initial-domain-selection/data/logs/environment-05.json"
+    },
+    {
+      "command": [
+        "python3",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "Python 3.12.3\n",
+      "stderr": "",
+      "log": "work/initial-domain-selection/data/logs/environment-06.json"
+    },
+    {
+      "command": [
+        "lscpu"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "lscpu: failed to determine number of CPUs: /sys/devices/system/cpu/possible: No such file or directory\n",
+      "log": "work/initial-domain-selection/data/logs/environment-07.json"
+    },
+    {
+      "command": [
+        "free",
+        "-b"
+      ],
+      "exit_code": 0,
+      "stdout": "               total        used        free      shared  buff/cache   available\nMem:     33209446400 23060144128  1861382144  7666319360 15508701184 10149302272\nSwap:     2147479552  2147205120      274432\n",
+      "stderr": "",
+      "log": "work/initial-domain-selection/data/logs/environment-08.json"
+    },
+    {
+      "command": [
+        "nvidia-smi"
+      ],
+      "exit_code": 9,
+      "stdout": "NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.\n\n",
+      "stderr": "",
+      "log": "work/initial-domain-selection/data/logs/environment-09.json"
+    }
+  ]
+}

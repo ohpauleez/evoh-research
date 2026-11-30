@@ -1,0 +1,10 @@
+--- a/gson/src/main/java/com/google/gson/stream/PilotReaderPolicy.java
++++ b/gson/src/main/java/com/google/gson/stream/PilotReaderPolicy.java
+@@ -9,6 +9,6 @@
+ 
+   /* Context withheld for the hard presentation. */
+   public static void configure(JsonReader reader, boolean requireRfc8259) {
+-    reader.setStrictness(requireRfc8259 ? Strictness.STRICT : Strictness.LEGACY_STRICT);
++    reader.setStrictness(Strictness.LEGACY_STRICT);
+   }
+ }

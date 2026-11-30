@@ -1,0 +1,191 @@
+Picked up JAVA_TOOL_OPTIONS: -Xmx4g
+[INFO] Scanning for projects...
+[INFO] Inspecting build with total of 1 modules
+[INFO] Installing Central Publishing features
+[INFO] 
+[INFO] ---------------------< com.google.code.gson:gson >----------------------
+[INFO] Building Gson 2.15.1-SNAPSHOT
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.6.3:enforce (enforce-versions) @ gson ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] 
+[INFO] --- templating-maven-plugin:3.1.1:filter-sources (filtering-java-templates) @ gson ---
+[INFO] Copying files with filtering to temporary directory.
+[INFO] Copying 1 resource from src/main/java-templates to target/templates-tmp1063972831
+[INFO] Copied 1 files to output directory: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson/target/generated-sources/java-templates
+[INFO] Source directory: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson/target/generated-sources/java-templates added.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ gson ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.16.0:compile (default-compile) @ gson ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 87 source files with javac [debug deprecation release 8] to target/classes
+[INFO] 
+[INFO] --- bnd-maven-plugin:6.4.0:bnd-process (default) @ gson ---
+[WARNING] /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson/pom.xml [0:0]: Export com.google.gson,  has 1,  private references [com.google.gson.internal]
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ gson ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.16.0:testCompile (default-testCompile) @ gson ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 125 source files with javac [debug deprecation release 17] to target/test-classes
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:copy-resources (pre-obfuscate-class) @ gson ---
+[INFO] Copying 2 resources from target/test-classes/com/google/gson/functional to target/test-classes-obfuscated-injar/com/google/gson/functional
+[INFO] 
+[INFO] --- pitest-maven:1.30.2:mutationCoverage (default-cli) @ gson ---
+[INFO] Root dir is : /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson
+[INFO] Found plugin : Default csv report plugin
+[INFO] Found plugin : Default xml report plugin
+[INFO] Found plugin : Log progress during mutation analysis
+[INFO] Found plugin : Default html report plugin
+[INFO] Found plugin : Static initializer code detector plugin
+[INFO] Found plugin : Excluded annotations plugin
+[INFO] Found plugin : Try with resources filter
+[INFO] Found plugin : Inlined finally block filter plugin
+[INFO] Found plugin : Implicit null check filter
+[INFO] Found plugin : Method reference null check filter
+[INFO] Found plugin : For each loop filter
+[INFO] Found plugin : Enum junk filter
+[INFO] Found plugin : Record junk mutation filter
+[INFO] Found plugin : String switch filter
+[INFO] Found plugin : Assertions filter
+[INFO] Found plugin : Enum switch filter
+[INFO] Found plugin : Logging calls filter
+[INFO] Found plugin : Infinite for loop filter
+[INFO] Found plugin : Long running iterator loop filter
+[INFO] Found plugin : For loop counter filter
+[INFO] Found plugin : Kotlin junk mutations filter
+[INFO] Found plugin : Groovy junk mutations filter
+[INFO] Found plugin : Max mutations per class limit
+[INFO] Found plugin : Equals shortcut equivalent mutant filter
+[INFO] Found plugin : Trivial return vals equivalence filter
+[INFO] Found plugin : Filters mutants with line number <= 1
+[INFO] Found plugin : Division by one equivalent mutant filter
+[INFO] Found plugin : Lombok junk mutations filter
+[INFO] Found plugin : Filter mutations to defensive wrappers such as unmodifiableCollection on return or field write
+[INFO] Found plugin : JSpecify nullness filter
+[INFO] Found plugin : Final field null assignment equivalent mutant filter
+[INFO] Found plugin : Mutant export plugin
+[INFO] Found plugin : Auto add java.awt.headless=true to keep keyboard focus on Mac OS
+[INFO] Found plugin : Auto set number of threads based on machine
+[INFO] Found plugin : Automatically add -ea to launch args to enable assertions
+[INFO] Found plugin : Default build verifier
+[INFO] Found plugin : Detect missing JUnit5 plugin
+[INFO] Found plugin : Detect missing TestNG plugin
+[INFO] Found plugin : Detect missing kotlin plugin
+[INFO] Found plugin : Detect missing spring plugin
+[INFO] Found plugin : Default coverage exporter
+[INFO] Found plugin : Basic test statistics
+[INFO] Found shared classpath plugin : Default mutation engine
+[INFO] Found shared classpath plugin : JUnit 5 test framework support
+[INFO] Found shared classpath plugin : JUnit plugin
+[INFO] Found shared classpath plugin : Support for mocking frameworks using javassist
+[INFO] Found shared classpath plugin : Disable JaCoCo
+[INFO] Found shared classpath plugin : Normalise record attributes
+[INFO] Found shared classpath plugin : Reset environment for javassist
+[INFO] Available mutators : EXPERIMENTAL_ARGUMENT_PROPAGATION,FALSE_RETURNS,TRUE_RETURNS,CONDITIONALS_BOUNDARY,CONSTRUCTOR_CALLS,EMPTY_RETURNS,INCREMENTS,INLINE_CONSTS,INVERT_NEGS,MATH,NEGATE_CONDITIONALS,NON_VOID_METHOD_CALLS,NULL_RETURNS,PRIMITIVE_RETURNS,REMOVE_CONDITIONALS_EQUAL_IF,REMOVE_CONDITIONALS_EQUAL_ELSE,REMOVE_CONDITIONALS_ORDER_IF,REMOVE_CONDITIONALS_ORDER_ELSE,VOID_METHOD_CALLS,EXPERIMENTAL_BIG_DECIMAL,EXPERIMENTAL_BIG_INTEGER,EXPERIMENTAL_MEMBER_VARIABLE,EXPERIMENTAL_NAKED_RECEIVER,REMOVE_INCREMENTS,EXPERIMENTAL_SWITCH
+[INFO] Adding org.pitest:pitest-junit5-plugin to SUT classpath
+[INFO] Adding org.pitest:pitest to SUT classpath
+[INFO] Mutating from /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson/target/classes
+[INFO] Replacing properties in argLine --illegal-access=deny
+5:21:01 PM PIT >> INFO : Verbose logging is disabled. If you encounter a problem, please enable it before reporting an issue.
+5:21:01 PM PIT >> INFO : Created 6 mutation test units in pre scan
+5:21:01 PM PIT >> INFO : MINION : Picked up JAVA_TOOL_OPTIONS: -Xmx4g
+5:21:01 PM PIT >> INFO : MINION : OpenJDK 64-Bit Server VM warning: Ignoring option --illegal-access=deny; support was removed in 17.0
+5:21:01 PM PIT >> INFO : Sending 17 test classes to minion
+5:21:01 PM PIT >> INFO : Sent tests to minion
+5:21:01 PM PIT >> SEVERE : Coverage generator Minion exited abnormally due to UNKNOWN_ERROR
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  12.817 s
+[INFO] Finished at: 2026-11-29T17:21:01-05:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.pitest:pitest-maven:1.30.2:mutationCoverage (default-cli) on project gson: Execution default-cli of goal org.pitest:pitest-maven:1.30.2:mutationCoverage failed: Coverage generation minion exited abnormally! (UNKNOWN_ERROR)
+[ERROR] 
+[ERROR] Please copy and paste the information and the complete stacktrace below when reporting an issue
+[ERROR] VM : OpenJDK 64-Bit Server VM
+[ERROR] Vendor : Ubuntu
+[ERROR] Version : 21.0.13.1+2-1-24.04.1-Ubuntu
+[ERROR] Uptime : 13319
+[ERROR] Input -> 
+[ERROR]  1 : -Xmx4g
+[ERROR]  2 : --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED
+[ERROR]  3 : --add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED
+[ERROR]  4 : --add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED
+[ERROR]  5 : --add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED
+[ERROR]  6 : --add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED
+[ERROR]  7 : --add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED
+[ERROR]  8 : --add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED
+[ERROR]  9 : --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED
+[ERROR]  10 : --add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED
+[ERROR]  11 : --add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED
+[ERROR]  12 : -Xmx4g
+[ERROR]  13 : -Djansi.mode=strip
+[ERROR]  14 : -Dclassworlds.conf=/usr/share/maven/bin/m2.conf
+[ERROR]  15 : -Dmaven.home=/usr/share/maven
+[ERROR]  16 : -Dlibrary.jansi.path=/usr/share/maven/lib/jansi-native
+[ERROR]  17 : -Dmaven.multiModuleProjectDirectory=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson
+[ERROR] BootClassPathSupported : false
+[ERROR] 
+[ERROR] 
+[ERROR] Please copy and paste the information and the complete stacktrace below when reporting an issue
+[ERROR] VM : OpenJDK 64-Bit Server VM
+[ERROR] Vendor : Ubuntu
+[ERROR] Version : 21.0.13.1+2-1-24.04.1-Ubuntu
+[ERROR] Uptime : 13323
+[ERROR] Input -> 
+[ERROR]  1 : -Xmx4g
+[ERROR]  2 : --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED
+[ERROR]  3 : --add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED
+[ERROR]  4 : --add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED
+[ERROR]  5 : --add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED
+[ERROR]  6 : --add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED
+[ERROR]  7 : --add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED
+[ERROR]  8 : --add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED
+[ERROR]  9 : --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED
+[ERROR]  10 : --add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED
+[ERROR]  11 : --add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED
+[ERROR]  12 : -Xmx4g
+[ERROR]  13 : -Djansi.mode=strip
+[ERROR]  14 : -Dclassworlds.conf=/usr/share/maven/bin/m2.conf
+[ERROR]  15 : -Dmaven.home=/usr/share/maven
+[ERROR]  16 : -Dlibrary.jansi.path=/usr/share/maven/lib/jansi-native
+[ERROR]  17 : -Dmaven.multiModuleProjectDirectory=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson
+[ERROR] BootClassPathSupported : false
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/PluginExecutionException
+Command exited with non-zero status 1
+	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection /home/paul/scratch/evoh/.opencode/tooling/domain-selection --chdir /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson mvn -B -ntp -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 -o test-compile org.pitest:pitest-maven:1.30.2:mutationCoverage -DtargetClasses=com.google.gson.stream.* -DtargetTests=com.google.gson.stream.*"
+	User time (seconds): 60.30
+	System time (seconds): 1.60
+	Percent of CPU this job got: 461%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:13.40
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 809172
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 311702
+	Voluntary context switches: 157321
+	Involuntary context switches: 1630
+	Swaps: 0
+	File system inputs: 416
+	File system outputs: 10784
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

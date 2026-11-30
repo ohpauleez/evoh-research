@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta charset="utf-8">
+    <title>Quickstart for maven users</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO"
+          crossorigin="anonymous">
+
+    <link href="https://use.fontawesome.com/releases/v5.5.0/css/all.css"
+          rel="stylesheet"
+          integrity="sha384-B4dIYHKNBt8Bc12p+WXckhzcICo0wtJAoU8YZTY5qE0Id1GSseTk6S+L3BlXeVIU"
+          crossorigin="anonymous"
+    >
+
+    <link href="/css/pit.css" rel="stylesheet">
+    <link href="/css/rouge-code-highlighting-theme.css" rel="stylesheet">
+
+    <link rel="shortcut icon" href="/images/favicon.png">
+
+  <body>
+
+    <!-- Navbar
+    ================================================== -->
+    <nav class="navbar navbar-dark bg-dark navbar-expand-sm fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">Pitest</a>
+            <button class="navbar-toggler"
+                    type="button"
+                    data-toggle="collapse"
+                    data-target=".navbar-collapse">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav mr-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/quickstart/">Quickstart</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/faq/">FAQ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/downloads">Downloads</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/links">Links</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="https://blog.pitest.org">Blog</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+<div class="row pitdoc">
+<div class="col-md-12">
+
+<section>
+    <div class="improve">
+        <a href="https://github.com/hcoles/pitest-site/edit/gh-pages/quickstart/maven.markdown">
+            <i class="far fa-edit"></i>&nbsp;Improve this page</a>
+    </div>
+    <h1 id="maven-quick-start">Maven Quick Start</h1>
+
+<h2 id="installation">Installation</h2>
+
+<p>PIT is available from <a href="https://search.maven.org/#search|ga|1|a%3A%22pitest-maven%22">maven central</a>
+since version 0.20.</p>
+
+<h2 id="getting-started">Getting started</h2>
+
+<p>Add the plugin to build/plugins in your pom.xml</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;plugin&gt;</span>
+    <span class="nt">&lt;groupId&gt;</span>org.pitest<span class="nt">&lt;/groupId&gt;</span>
+    <span class="nt">&lt;artifactId&gt;</span>pitest-maven<span class="nt">&lt;/artifactId&gt;</span>
+    <span class="nt">&lt;version&gt;</span>LATEST<span class="nt">&lt;/version&gt;</span>
+<span class="nt">&lt;/plugin&gt;</span>
+</code></pre></div></div>
+
+<p><strong>That’s it, you’re up and running.</strong></p>
+
+<p>By default pitest will mutate all code in your project. You can limit which code is mutated and which tests are run using <code class="language-plaintext highlighter-rouge">targetClasses</code> and <code class="language-plaintext highlighter-rouge">targetTests</code>. Be sure to read the <a href="#globs">globs</a> section if you want to use exact class names.</p>
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;plugin&gt;</span>
+    <span class="nt">&lt;groupId&gt;</span>org.pitest<span class="nt">&lt;/groupId&gt;</span>
+    <span class="nt">&lt;artifactId&gt;</span>pitest-maven<span class="nt">&lt;/artifactId&gt;</span>
+    <span class="nt">&lt;version&gt;</span>LATEST<span class="nt">&lt;/version&gt;</span>
+    <span class="nt">&lt;configuration&gt;</span>
+        <span class="c">&lt;!-- no longer required --&gt;</span>
+        <span class="nt">&lt;targetClasses&gt;</span>
+            <span class="nt">&lt;param&gt;</span>com.your.package.root.want.to.mutate*<span class="nt">&lt;/param&gt;</span>
+        <span class="nt">&lt;/targetClasses&gt;</span>
+        <span class="c">&lt;!-- no longer required --&gt;</span>
+        <span class="nt">&lt;targetTests&gt;</span>
+            <span class="nt">&lt;param&gt;</span>com.your.package.root*<span class="nt">&lt;/param&gt;</span>
+        <span class="nt">&lt;/targetTests&gt;</span>
+    <span class="nt">&lt;/configuration&gt;</span>
+<span class="nt">&lt;/plugin&gt;</span>
+</code></pre></div></div>
+
+<p>If no <code class="language-plaintext highlighter-rouge">targetClasses</code> are provided in versions before 1.2.0, pitest assumes that your classes live in a package matching your projects group id. In 1.2.0 and later versions pitest will scan your project to determine which classes are present.</p>
+
+<p>PIT provides two goals</p>
+
+<h3 id="mutationcoverage-goal">mutationCoverage goal</h3>
+
+<p>The mutation coverage goal analyses all classes in the codebase that match the target tests and target classes filters.</p>
+
+<p>It can be run directly from the command-line</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mvn test-compile org.pitest:pitest-maven:mutationCoverage
+</code></pre></div></div>
+
+<p>This will output an html report to <strong>target/pit-reports/YYYYMMDDHHMI</strong>.</p>
+
+<p>To speed-up repeated analysis of the same codebase set the <code class="language-plaintext highlighter-rouge">withHistory</code> parameter to true.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mvn <span class="nt">-DwithHistory</span> test-compile org.pitest:pitest-maven:mutationCoverage
+</code></pre></div></div>
+
+<h2 id="-globs"><a name="globs" id="globs"></a> Globs</h2>
+
+<p>Globs are pretty simple and will work as expected as long as you match packages (like <code class="language-plaintext highlighter-rouge">com.your.package.root.want.to.mutate*</code>). But if you match exact class names, inner classes won’t be included. If you need them you’ll have to either add a ‘*’ at the end of the glob to also match them (<code class="language-plaintext highlighter-rouge">com.package.Class*</code> instead of <code class="language-plaintext highlighter-rouge">com.package.Class</code>) or to add another rule for it (<code class="language-plaintext highlighter-rouge">com.package.Class.*</code> in addition to <code class="language-plaintext highlighter-rouge">com.package.Class</code>).</p>
+
+<h2 id="dry-run-mode">Dry Run Mode</h2>
+
+<p>Introduced in 1.17.3, dry run mode configures pitest to gather coverage for all tests, and generate all mutants, without running any tests against the mutants.</p>
+
+<p>This mode can be useful when first setting up pitest to iron out any problems pitest has with the test suite.</p>
+
+<p>To set dry run mode from within the pom add.</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;dryRun&gt;</span>true<span class="nt">&lt;/dryRun&gt;</span>
+</code></pre></div></div>
+
+<p>Or from the command line set <code class="language-plaintext highlighter-rouge">pit.dryRun</code></p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mvn <span class="nt">-Ppitest</span> <span class="nt">-Dpit</span>.dryRun<span class="o">=</span><span class="nb">true test</span>
+</code></pre></div></div>
+
+<h2 id="cross-module-tests">Cross module tests</h2>
+
+<p>By default, pitest assumes that the unit tests for your code live in the same maven module as the code.</p>
+
+<p>Since 1.17.1 limited support is available for projects where unit tests are within different modules, but this must be explicitly configured.</p>
+
+<p>If the property <code class="language-plaintext highlighter-rouge">crossModule</code> is set for a module, then pitest will mutate both code within that module and the code of any modules from the same project that the module depends on.</p>
+
+<p>It is important to understand that this could result in multiple results for each class. If your project has three modules</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>common
+a
+b
+</code></pre></div></div>
+
+<p>Where a and b both depend on common, then if common contained a single class named <code class="language-plaintext highlighter-rouge">Foo</code>, there would be three results for <code class="language-plaintext highlighter-rouge">Foo</code>. One in the report for <code class="language-plaintext highlighter-rouge">common</code>, and one each in the reports for the <code class="language-plaintext highlighter-rouge">a</code> and <code class="language-plaintext highlighter-rouge">b</code> modules (assuming <code class="language-plaintext highlighter-rouge">crossModule</code> had been set for true in both cases).</p>
+
+<p>If report aggregation is used without ensuring that each class is reported only once, the results are undefined.</p>
+
+<p>To ensure each class is reported only once, the user must configure the project to match their test strategy.</p>
+
+<p>If all the tests for <code class="language-plaintext highlighter-rouge">common</code> are contained in <code class="language-plaintext highlighter-rouge">a</code>, and <code class="language-plaintext highlighter-rouge">b</code> simply uses the code in common, then <code class="language-plaintext highlighter-rouge">crossModule</code> should be set for <code class="language-plaintext highlighter-rouge">a</code> only. If the relationship is more complicated, the <code class="language-plaintext highlighter-rouge">targetClasses</code> and <code class="language-plaintext highlighter-rouge">targetClasses</code> parameters must be set for each module so that only the intended code is mutated.</p>
+
+<h2 id="other-options">Other options</h2>
+
+<p>PIT tries to work sensibly out of the box, but also provides many configuration options.</p>
+
+<p>The number of threads and list of mutation operators are both worth having a play with.</p>
+
+<h3 id="features">features</h3>
+
+<p>List of pitest features to enable or disable. Available options are shown in the console output when verbose logging is enabled. Additional features may be added by pitest plugins.</p>
+
+<p>Some features are enabled by default and must be disabled with <code class="language-plaintext highlighter-rouge">-featureName</code>, others must be enabled explicitly with <code class="language-plaintext highlighter-rouge">+featureName</code>.</p>
+
+<p>For example</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;features&gt;</span>
+  <span class="nt">&lt;feature&gt;</span>-frecord<span class="nt">&lt;/feature&gt;</span>
+  <span class="nt">&lt;feature&gt;</span>+auto_threads<span class="nt">&lt;/feature&gt;</span>
+<span class="nt">&lt;/features&gt;</span>
+</code></pre></div></div>
+
+<p>Will disable the filtering of junk mutations in code the compiler generates to support Java records, and enable the automatic setting of the number of threads based on the number of cores reported by the current machine.</p>
+
+<h3 id="extrafeatures">extraFeatures</h3>
+
+<p>List of additional features to enable or disable. This parameter allows additional features to be activated from the command-line or build scripts without overwriting
+existing configuration.</p>
+
+<p>e.g.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  mvn <span class="nt">-Ppitest</span> <span class="nt">-DextraFeatures</span><span class="o">=</span><span class="s2">"+GIT(from[HEAD~1]), +arcmutate_history(run_tests[false])"</span> test-compile
+</code></pre></div></div>
+
+<p>Here the parameter is used to activate arcmutate’s git integration and history implementations without unintentionally
+deactivating features already enabled within the pom.xml.</p>
+
+<h3 id="reportsdirectory">reportsDirectory</h3>
+
+<p>Output directory for the reports</p>
+
+<h3 id="targetclasses">targetClasses</h3>
+
+<p>The classes to be mutated. This is expressed as a list of <a href="#globs">globs</a>.</p>
+
+<p>For example</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;targetClasses&gt;</span>
+    <span class="nt">&lt;param&gt;</span>com.mycompany.*<span class="nt">&lt;/param&gt;</span>
+<span class="nt">&lt;/targetClasses&gt;</span>
+</code></pre></div></div>
+
+<p>or</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;targetClasses&gt;</span>
+    <span class="nt">&lt;param&gt;</span>com.mycompany.package.*<span class="nt">&lt;/param&gt;</span>
+    <span class="nt">&lt;param&gt;</span>com.mycompany.packageB.Foo*<span class="nt">&lt;/param&gt;</span>
+    <span class="nt">&lt;param&gt;</span>com.partner.*<span class="nt">&lt;/param&gt;</span>
+<span class="nt">&lt;/targetClasses&gt;</span>
+</code></pre></div></div>
+
+<p>If no targetClasses are supplied pitest will automatically determine what to mutate.</p>
+
+<p>Before 1.2.0 pitest assumed that all code lives in a package matching the maven group id. In 1.2.0 and later versions, the classes to mutate are determined by scanning the maven output directory.</p>
+
+<h3 id="targettests">targetTests</h3>
+
+<p>A list of globs can be supplied to this parameter to limit the tests available to be run.</p>
+
+<p>This parameter can be used to point PIT to a top level suite or suites. Custom suites such as <a href="https://johanneslink.net/projects/cpsuite.jsp">ClassPathSuite</a> 
+are supported. Tests found via these suites can also be limited by the distance filter (see below).</p>
+
+<h3 id="maxdependencydistance">maxDependencyDistance</h3>
+
+<p><strong>Removed in 1.9.0</strong></p>
+
+<p><del>PIT can optionally apply an additional filter to the supplied tests, such that only tests a certain distance from a mutated class will be considered for running. e.g A test that directly calls a method on a mutated class has a distance of 1, a test that calls a method on a class that uses the mutee as an implementation detail has a distance of 2 etc.</del></p>
+
+<p><del>This filter will not work for tests that utilise classes via interfaces, reflection or other methods where the dependencies between classes cannot be determined from the byte code.</del></p>
+
+<p><del>The distance filter is particularly useful when performing a targeted mutation test of a subset of classes within a large project as it avoids the overheads of calculating the times and coverage of tests that cannot exercise the mutees.</del></p>
+
+<h3 id="threads">threads</h3>
+
+<p>The number of threads to use when mutation testing. By default a single thread will be used.</p>
+
+<h3 id="mutatestaticinitializers">mutateStaticInitializers</h3>
+
+<p><strong>Support for mutating static initializers was removed in pitest 1.3.0</strong></p>
+
+<p><del>Whether or not to create mutations in static initializers. Defaults to false.</del></p>
+
+<h3 id="mutators">mutators</h3>
+
+<p>List of mutation operators to apply.</p>
+
+<p>for example</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;configuration&gt;</span>
+    <span class="nt">&lt;mutators&gt;</span>
+        <span class="nt">&lt;mutator&gt;</span>CONSTRUCTOR_CALLS<span class="nt">&lt;/mutator&gt;</span>
+        <span class="nt">&lt;mutator&gt;</span>NON_VOID_METHOD_CALLS<span class="nt">&lt;/mutator&gt;</span>
+    <span class="nt">&lt;/mutators&gt;</span>
+<span class="nt">&lt;/configuration&gt;</span>
+</code></pre></div></div>
+
+<p>For details of the available mutators and the default set applied see <a href="/quickstart/mutators/">mutation operators</a>.</p>
+
+<h3 id="excludedmethods">excludedMethods</h3>
+
+<p>List of globs to match against method names. Methods matching the
+globs will be excluded from mutation.</p>
+
+<h3 id="excludedclasses">excludedClasses</h3>
+
+<p>List of <a href="#globs">globs</a> to match against class names. Matching classes will be excluded from mutation.</p>
+
+<p>Prior to 1.3.0 matching test classes were also not run. From 1.3.0 onwards tests are excluded with the excludedTests parameter</p>
+
+<h3 id="excludedtestclasses">excludedTestClasses</h3>
+
+<p>List of <a href="#globs">globs</a> to match against test class names. Matching tests will not be run (note if a suite includes an
+excluded class, then it will “leak” back in).</p>
+
+<h3 id="avoidcallsto">avoidCallsTo</h3>
+
+<p>List of packages and classes which are to be considered outside the scope of mutation. Any lines
+of code containing calls to these classes will not be mutated.</p>
+
+<p>If a list is not explicitly supplied then PIT will default to a list of common logging
+packages as follows</p>
+
+<ul>
+  <li>java.util.logging</li>
+  <li>org.apache.log4j</li>
+  <li>org.slf4j</li>
+  <li>org.apache.commons.logging</li>
+</ul>
+
+<p>So, the configuration section must look like:</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;avoidCallsTo&gt;</span>
+    <span class="nt">&lt;avoidCallsTo&gt;</span>java.util.logging<span class="nt">&lt;/avoidCallsTo&gt;</span>
+    <span class="nt">&lt;avoidCallsTo&gt;</span>org.apache.log4j<span class="nt">&lt;/avoidCallsTo&gt;</span>
+    <span class="nt">&lt;avoidCallsTo&gt;</span>org.slf4j<span class="nt">&lt;/avoidCallsTo&gt;</span>
+    <span class="nt">&lt;avoidCallsTo&gt;</span>org.apache.commons.logging<span class="nt">&lt;/avoidCallsTo&gt;</span>
+<span class="nt">&lt;/avoidCallsTo&gt;</span>
+</code></pre></div></div>
+
+<p>If the feature <code class="language-plaintext highlighter-rouge">FLOGCALL</code> is disabled, this parameter is ignored and logging calls are also mutated.</p>
+
+<h3 id="verbose">verbose</h3>
+
+<p>Output verbose logging. Defaults to off/false.</p>
+
+<h3 id="timeoutfactor">timeoutFactor</h3>
+
+<p>A factor to apply to the normal runtime of a test when considering if it is stuck in an infinite loop.</p>
+
+<p>Defaults to 1.25</p>
+
+<h3 id="timeoutconstant">timeoutConstant</h3>
+
+<p>Constant amount of additional time, in milliseconds, to allow a test to run for (after the application of the timeoutFactor) before
+considering it to be stuck in an infinite loop.</p>
+
+<p>Defaults to 4000</p>
+
+<h3 id="maxmutationsperclass">maxMutationsPerClass</h3>
+
+<p>This parameter was removed in release 1.2.3 and has been replaced by the <code class="language-plaintext highlighter-rouge">CLASSLIMIT</code> feature.</p>
+
+<p>This can be configured as follows</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">features</span><span class="o">=</span><span class="s2">"+CLASSLIMIT(limit[42])"</span>
+</code></pre></div></div>
+
+<p><del>The maximum number of mutations to create per class. Use 0 or -ve number to set no limit.</del></p>
+
+<h3 id="jvmargs">jvmArgs</h3>
+
+<p>List of arguments to use when PIT launches child processes. This is most commonly used to increase the amount of memory available
+to the process, but may be used to pass any valid JVM argument.</p>
+
+<p>For example when running on OpenJDK 7 the it is sometimes necessary to disable the split verifier.</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;jvmArgs&gt;</span>
+    <span class="nt">&lt;jvmArg&gt;</span>-XX:-UseSplitVerifier<span class="nt">&lt;/jvmArg&gt;</span>
+<span class="nt">&lt;/jvmArgs&gt;</span>
+</code></pre></div></div>
+
+<h3 id="jvm">jvm</h3>
+
+<p>The path to the java executable to be used to launch test with. If none is supplied defaults to the one pointed to by <code class="language-plaintext highlighter-rouge">JAVA_HOME</code>.</p>
+
+<h3 id="outputformats">outputFormats</h3>
+
+<p>List of formats in which to write mutation results as the mutations are analysed. Supported formats are HTML, XML, CSV.</p>
+
+<p>Defaults to HTML.</p>
+
+<h3 id="failwhennomutations">failWhenNoMutations</h3>
+
+<p>Whether to throw error when no mutations found.</p>
+
+<p>Defaults to true.</p>
+
+<h3 id="excludedgroups">excludedGroups</h3>
+
+<p>List of TestNG groups or JUnit Categories to exclude from mutation analysis.</p>
+
+<h3 id="includedgroups">includedGroups</h3>
+
+<p>List of TestNG groups or JUnit Categories to include in mutation analysis.</p>
+
+<h3 id="mutationunitsize">mutationUnitSize</h3>
+
+<p>Maximum number of mutations to include in a single analysis unit.</p>
+
+<p>Defaults to 0 (unlimited)</p>
+
+<h3 id="exportlinecoverage">exportLineCoverage</h3>
+
+<p>Export line coverage data.</p>
+
+<p>Defaults to false</p>
+
+<h3 id="mutationengine">mutationEngine</h3>
+
+<p>Engine to use when generating mutations. Additional engines may be added via plugins.</p>
+
+<p>Defaults to gregor</p>
+
+<h3 id="testplugin">testPlugin</h3>
+
+<p><strong>No longer required</strong>. Test plugins are now selected automatically.</p>
+
+<h3 id="additionalclasspathelements">additionalClasspathElements</h3>
+
+<p>List of additional classpath entries to use when looking for tests and mutable code.
+These will be used in addition to the classpath with which PIT is launched.</p>
+
+<h3 id="detectinlinedcode">detectInlinedCode</h3>
+
+<p>Enabled by default since 0.29.</p>
+
+<p>Indicates if PIT should attempt to detect the inlined code generated by the java compiler in order to implement
+finally blocks. Each copy of the inlined code would normally be mutated separately, resulting in multiple
+identical looking mutations. When inlined code detection is enabled PIT will attempt to spot inlined code and create
+only a single mutation that mutates all affected instructions simultaneously.</p>
+
+<p>The algorithm cannot easily distinguish between inlined copies of code, and genuine duplicate instructions
+on the same line within a finally block.</p>
+
+<p>In the case of any doubt PIT will act cautiously and assume that the code is not inlined.</p>
+
+<p>This will be detected as two separate inlined instructions</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">finally</span> <span class="o">{</span>
+    <span class="kt">int</span><span class="o">++;</span>
+    <span class="kt">int</span><span class="o">++;</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>But this will look confusing so PIT will assume no in-lining is taking place.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">finally</span> <span class="o">{</span>
+    <span class="kt">int</span><span class="o">++;</span> <span class="kt">int</span><span class="o">++;</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>This sort of pattern might not be common with integer addition, but things like string concatenation are likely to produce multiple similar instructions on the same line.</p>
+
+<p>Defaults to false.</p>
+
+<h3 id="timestampedreports">timestampedReports</h3>
+
+<p>When set to true, PIT will create a date and time stamped folder for each output each time it runs.</p>
+
+<p>Defaults to false.</p>
+
+<h3 id="mutationthreshold">mutationThreshold</h3>
+
+<p>Mutation score threshold at which to fail the build. This is a percentage (0-100) representing the fraction of killed mutations out of all mutations.</p>
+
+<p>When <code class="language-plaintext highlighter-rouge">thresholdPrecision</code> is set to a value greater than 0, decimal values are supported (e.g. <code class="language-plaintext highlighter-rouge">61.5</code>). With the default precision of 0, only integer values are used.</p>
+
+<p>Please bear in mind that your build may contain equivalent mutations. Careful thought must therefore be given when selecting a threshold.</p>
+
+<h3 id="coveragethreshold">coverageThreshold</h3>
+
+<p>Line coverage threshold at which to fail the build. This is a percentage (0-100) representing the fraction of the project covered by tests.</p>
+
+<p>When <code class="language-plaintext highlighter-rouge">thresholdPrecision</code> is set to a value greater than 0, decimal values are supported (e.g. <code class="language-plaintext highlighter-rouge">85.5</code>). With the default precision of 0, only integer values are used.</p>
+
+<h3 id="teststrengththreshold">testStrengthThreshold</h3>
+
+<p>Test strength score threshold at which to fail the build. This is a percentage (0-100) representing the test strength (killed / (killed + survived), excluding mutants where no coverage information is available).</p>
+
+<p>When <code class="language-plaintext highlighter-rouge">thresholdPrecision</code> is set to a value greater than 0, decimal values are supported. With the default precision of 0, only integer values are used.</p>
+
+<h3 id="the-integer-threshold-blind-spot">The integer threshold blind spot</h3>
+
+<p>The <code class="language-plaintext highlighter-rouge">coverageThreshold</code>, <code class="language-plaintext highlighter-rouge">mutationThreshold</code>, and <code class="language-plaintext highlighter-rouge">testStrengthThreshold</code> parameters default to integer percentages. This creates a blind spot where coverage can silently regress without triggering a build failure.</p>
+
+<p>Consider a project with 10,000 lines and 6,147 covered (line coverage <strong>61.47%</strong>). With <code class="language-plaintext highlighter-rouge">&lt;coverageThreshold&gt;61&lt;/coverageThreshold&gt;</code>, the score rounds to 61 and the build passes. But small changes produce surprising results:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(i.)   Lose 97 covered lines (6,147 -&gt; 6,050):
+       actual = 60.50%  -&gt;  rounds to 61%  -&gt;  build PASSES
+       A silent regression of nearly 100 lines.
+
+(ii.)  Add 163 untested lines:
+       actual = 60.50%  -&gt;  rounds to 61%  -&gt;  build PASSES
+       163 lines with no tests, no problem.
+
+(iii.) Add 164 untested lines:
+       actual = 60.49%  -&gt;  rounds to 60%  -&gt;  build FAILS
+       Just 1 line difference from the scenario above.
+
+(iv.)  Add 50 covered lines (6,147 -&gt; 6,197):
+       actual = 61.97%  -&gt;  rounds to 62%  -&gt;  jumps a whole percent
+       A single percentage point jump for 50 lines.
+</code></pre></div></div>
+
+<p>With integer thresholds, the blind spot is approximately <strong>1 full percentage point</strong>. In a project with 10,000 lines, that means up to ~100 lines of coverage can silently drift without the threshold noticing.</p>
+
+<p>The <code class="language-plaintext highlighter-rouge">thresholdPrecision</code> parameter solves this problem.</p>
+
+<h3 id="thresholdprecision">thresholdPrecision</h3>
+
+<p>Number of decimal places to use when computing and comparing threshold values for <code class="language-plaintext highlighter-rouge">mutationThreshold</code>, <code class="language-plaintext highlighter-rouge">coverageThreshold</code>, and <code class="language-plaintext highlighter-rouge">testStrengthThreshold</code>.</p>
+
+<p>Defaults to 0 (integer percentages, fully backward compatible).</p>
+
+<p>Setting this to a higher value enables finer-grained threshold enforcement. With <code class="language-plaintext highlighter-rouge">thresholdPrecision=1</code>, the project above would report coverage as <code class="language-plaintext highlighter-rouge">61.4</code> instead of <code class="language-plaintext highlighter-rouge">61</code>, and a threshold of <code class="language-plaintext highlighter-rouge">61.5</code> would correctly catch a drop to <code class="language-plaintext highlighter-rouge">61.1</code>.</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;configuration&gt;</span>
+    <span class="nt">&lt;coverageThreshold&gt;</span>61.5<span class="nt">&lt;/coverageThreshold&gt;</span>
+    <span class="nt">&lt;thresholdPrecision&gt;</span>1<span class="nt">&lt;/thresholdPrecision&gt;</span>
+<span class="nt">&lt;/configuration&gt;</span>
+</code></pre></div></div>
+
+<h3 id="historyinputfile">historyInputFile</h3>
+
+<p>Path to a file containing history information for <a href="/quickstart/incremental_analysis/">incremental analysis</a>.</p>
+
+<h3 id="historyoutputfile">historyOutputFile</h3>
+
+<p>Path to write history information for <a href="/quickstart/incremental_analysis/">incremental analysis</a>. May be the same as historyInputFile.</p>
+
+<h3 id="withhistory">withHistory</h3>
+
+<p>Sets the history input and output files to point a project specific file within the temp directory.</p>
+
+<p>This is a convenient way of using history files to speed up local analysis.</p>
+
+<h3 id="skip">skip</h3>
+
+<p>You can skip the launch by adding the parameter <code class="language-plaintext highlighter-rouge">skip</code> on <code class="language-plaintext highlighter-rouge">configuration</code> section:</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;configuration&gt;</span>
+    <span class="nt">&lt;skip&gt;</span>true<span class="nt">&lt;/skip&gt;</span>
+<span class="nt">&lt;/configuration&gt;</span>
+</code></pre></div></div>
+
+<p>It’s very useful on maven module: when you need to skip an entire module, you can add this setting on the declaration of the plugin to ignore it.</p>
+
+<h3 id="fullmutationmatrix">fullMutationMatrix</h3>
+
+<p>When set to true causes pitest to continue processing after a test fails and record addition failing tests when XML output is enabled. This is a partially supported feature added due to demand from the research community. Other pitest features are not guaranteed to work correctly when it is enabled.</p>
+
+<p>Defaults to false.</p>
+
+<h2 id="reporting-goal">Reporting Goal</h2>
+<h3 id="introduction">Introduction</h3>
+<p>Starting with version 1.1.6, the pit maven plugin has a maven report goal.  This goal should only be invoked as part of the maven site lifecycle.  To execute this goal, the <code class="language-plaintext highlighter-rouge">mutationCoverage</code> goal must have already been executed to produce an HTML report (i.e. the <code class="language-plaintext highlighter-rouge">outputFormat</code> parameter must have HTML in it if the parameter is specified.  The report goal then copies the latest HTML report to the site directory.  If multiple reports exist (as in the case where <code class="language-plaintext highlighter-rouge">timestampedReports</code> is set to true), then only the report with the latest create time is used.</p>
+
+<p>To generate the pit site report, set up the pitest-maven plugin in the project’s pom as explained in the Getting Started section above and the <code class="language-plaintext highlighter-rouge">&lt;reporting&gt;</code> section as explained below.  Then, execute both the <code class="language-plaintext highlighter-rouge">mutationCoverage</code> goal and the site lifecycle.  For example:</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>mvn clean org.pitest:pitest-maven:mutationCoverage site
+</code></pre></div></div>
+
+<h3 id="pom-configuration">POM Configuration</h3>
+<p>The following configuration is the minimum required to generate the pit site report:</p>
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;reporting&gt;</span>
+    <span class="nt">&lt;plugins&gt;</span>
+        <span class="nt">&lt;plugin&gt;</span>
+            <span class="nt">&lt;groupId&gt;</span>org.pitest<span class="nt">&lt;/groupId&gt;</span>
+            <span class="nt">&lt;artifactId&gt;</span>pitest-maven<span class="nt">&lt;/artifactId&gt;</span>
+            <span class="nt">&lt;version&gt;</span>LATEST<span class="nt">&lt;/version&gt;</span>
+            <span class="nt">&lt;reportSets&gt;</span>
+                <span class="nt">&lt;reportSet&gt;</span>
+                    <span class="nt">&lt;reports&gt;</span>
+                        <span class="nt">&lt;report&gt;</span>report<span class="nt">&lt;/report&gt;</span>
+                    <span class="nt">&lt;/reports&gt;</span>
+                <span class="nt">&lt;/reportSet&gt;</span>
+            <span class="nt">&lt;/reportSets&gt;</span>
+        <span class="nt">&lt;/plugin&gt;</span>
+    <span class="nt">&lt;/plugins&gt;</span>
+<span class="nt">&lt;/reporting&gt;</span>
+</code></pre></div></div>
+
+<h4 id="additional-parameters">Additional Parameters</h4>
+<p>Additional parameters exist to customize the generation of the report.  They are:</p>
+
+<h5 id="skip-1">skip</h5>
+<ul>
+  <li>Boolean indicating if the report generation should be skipped.</li>
+  <li>Default is <code class="language-plaintext highlighter-rouge">false</code></li>
+  <li>User Property is <code class="language-plaintext highlighter-rouge">${pit.report.skip}</code></li>
+</ul>
+
+<h5 id="reportsdirectory-1">reportsDirectory</h5>
+<ul>
+  <li>Indicates where the <code class="language-plaintext highlighter-rouge">mutationCoverage</code> goal wrote the pit HTML reports.  This parameter does not need to be set unless the <code class="language-plaintext highlighter-rouge">reportsDirectory</code> parameter was set during the execution of the <code class="language-plaintext highlighter-rouge">mutationCoverage</code> goal.  The value in this parameter must be an absolute path to the directory where the pit HTML report is located.</li>
+  <li>Default is <code class="language-plaintext highlighter-rouge">${project.build.directory}/pit-reports</code></li>
+  <li>User property is <code class="language-plaintext highlighter-rouge">${reportsDirectory}</code></li>
+</ul>
+
+<h5 id="sourcedataformats">sourceDataFormats</h5>
+<ul>
+  <li>List of strings specifying what data files should be read for the generation of the site report.  Currently, the only supported value is “HTML” thus this parameter should not be used.  Future versions of the pitest-maven plugin may implement other source data formats (i.e. XML or CSV).</li>
+  <li>Default is “HTML”</li>
+  <li>User property is <code class="language-plaintext highlighter-rouge">${pit.report.sourceDataFormats}</code></li>
+</ul>
+
+<h5 id="sitereportname">siteReportName</h5>
+<ul>
+  <li>String that determines the name of the pit report that displays in the “Project Reports” section of the generated maven site.</li>
+  <li>Default is “PIT Test Report”</li>
+  <li>User property is <code class="language-plaintext highlighter-rouge">${pit.report.name}</code></li>
+</ul>
+
+<h5 id="sitereportdescription">siteReportDescription</h5>
+<ul>
+  <li>String that determines the “Description” of the pit report in the “Project Reports” section of the generated maven site.</li>
+  <li>Default is “Report of the pit test coverage”</li>
+  <li>User property is <code class="language-plaintext highlighter-rouge">${pit.report.description}</code></li>
+</ul>
+
+<h5 id="sitereportdirectory">siteReportDirectory</h5>
+<ul>
+  <li>String that determines the name of the sub-directory under the directory where the maven site is written (usually target/site).</li>
+  <li>Default value is “pit-reports” which means the pit report will be written to <code class="language-plaintext highlighter-rouge">target/site/pit-reports</code></li>
+  <li>User property is <code class="language-plaintext highlighter-rouge">${pit.report.outputdir}</code></li>
+</ul>
+
+<h5 id="example-showing-all-options">Example Showing All Options</h5>
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;reporting&gt;</span>
+    <span class="nt">&lt;plugins&gt;</span>
+        <span class="nt">&lt;plugin&gt;</span>
+            <span class="nt">&lt;groupId&gt;</span>org.pitest<span class="nt">&lt;/groupId&gt;</span>
+            <span class="nt">&lt;artifactId&gt;</span>pitest-maven<span class="nt">&lt;/artifactId&gt;</span>
+            <span class="nt">&lt;version&gt;</span>LATEST<span class="nt">&lt;/version&gt;</span>
+            <span class="nt">&lt;configuration&gt;</span>
+                <span class="nt">&lt;skip&gt;</span>false<span class="nt">&lt;/skip&gt;</span>
+                <span class="nt">&lt;reportsDirectory&gt;</span>${project.build.directory}/pit-custom-output-dir<span class="nt">&lt;/reportsDirectory&gt;</span>
+                <span class="nt">&lt;sourceDataFormats&gt;</span>
+                    <span class="nt">&lt;sourceDataFormat&gt;</span>HTML<span class="nt">&lt;/sourceDataFormat&gt;</span>
+                <span class="nt">&lt;/sourceDataFormats&gt;</span>
+                <span class="nt">&lt;siteReportName&gt;</span>my-pit-report-name<span class="nt">&lt;/siteReportName&gt;</span>
+                <span class="nt">&lt;siteReportDescription&gt;</span>my pit report custom description<span class="nt">&lt;/siteReportDescription&gt;</span>
+                <span class="nt">&lt;siteReportDirectory&gt;</span>pit-custom-site-directory<span class="nt">&lt;/siteReportDirectory&gt;</span>
+            <span class="nt">&lt;/configuration&gt;</span>
+            <span class="nt">&lt;reportSets&gt;</span>
+                <span class="nt">&lt;reportSet&gt;</span>
+                    <span class="nt">&lt;reports&gt;</span>
+                        <span class="nt">&lt;report&gt;</span>report<span class="nt">&lt;/report&gt;</span>
+                    <span class="nt">&lt;/reports&gt;</span>
+                <span class="nt">&lt;/reportSet&gt;</span>
+            <span class="nt">&lt;/reportSets&gt;</span>
+        <span class="nt">&lt;/plugin&gt;</span>
+    <span class="nt">&lt;/plugins&gt;</span>
+<span class="nt">&lt;/reporting&gt;</span>
+</code></pre></div></div>
+
+<h3 id="handling-projects-composed-of-multiple-maven-modules-pitmp">Handling projects composed of multiple Maven modules (PitMP)</h3>
+<p><a href="https://github.com/STAMP-project/pitmp-maven-plugin">PitMP (PIT for Multi-module Project)</a> is a Maven plugin to run
+PIT on multi-module projects.</p>
+
+<p>By default, PIT mutates only the classes defined in the same module as the test suite.</p>
+
+<p>Meanwhile, PitMP runs PIT on a complete project: the test suites are executed against the mutants generated in all classes of the project. In return, it produces a global mutation score for the project.
+The key rationale for the plugin is that some projects include test cases that are meant to assess the correctness of code regions that are in other modules.</p>
+
+<p>PitMP extends PIT, it doesn’t rewrite PIT features. So, all PIT properties can be used. PitMP runs test suite as PIT does, just extending the list of classes to be
+mutated to the whole project tree, instead of mutating only the classes of
+the test suite module.</p>
+
+<p>PitMP is available in <a href="https://search.maven.org">Maven Central</a>, and source and
+documentation are available in <a href="https://github.com/STAMP-project/pitmp-maven-plugin">PitMP github</a>.</p>
+
+<h3 id="integrating-pitest-into-pull-requests">Integrating pitest into pull requests</h3>
+
+<p><a href="https://www.arcmutate.com">Arcmutate</a> provides pull request integration and other advanced features.</p>
+
+</section>
+</div>
+</div>
+</div>
+
+
+    <!-- Footer
+    ================================================== -->
+    <footer class="footer">
+      <div class="container">
+        <p>The content of this website is licensed under a <a href="http://creativecommons.org/licenses/by-nc-sa/3.0/">Creative Commons License</a></p>
+
+        <ul class="footer-links">
+          <li><a href="/privacy">privacy information</a></li>
+          <li class="muted">≈</li>
+          <li><a href="/about">about</a></li>
+          <li class="muted">≈</li>
+          <li><a href="/how_to_help">help</a></li>
+          <li class="muted">≈</li>
+          <li><a rel="me" href="https://mastodon.me.uk/@hjc">mastodon</a></li>
+        </ul>
+      </div>
+    </footer>
+
+    <!-- Le javascript
+    ================================================== -->
+    <!-- Placed at the end of the document so the pages load faster -->
+    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"
+            integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo"
+            crossorigin="anonymous">
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js"
+            integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49"
+            crossorigin="anonymous">
+    </script>
+
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js"
+            integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy"
+            crossorigin="anonymous">
+    </script>
+
+    <!-- Analytics
+    ================================================== -->
+<script type="text/javascript">
+
+  var _gaq = _gaq || [];
+  _gaq.push(['_setAccount', 'UA-21734044-1']);
+  _gaq.push(['_trackPageview']);
+
+  (function() {
+    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+  })();
+
+</script>
+
+<script type="text/javascript">
+  window.___gcfg = {lang: 'en-GB'};
+
+  (function() {
+    var po = document.createElement('script'); po.type = 'text/javascript'; po.async = true;
+    po.src = 'https://apis.google.com/js/plusone.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(po, s);
+  })();
+</script>
+
+
+  
+
+</body></html>

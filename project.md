@@ -21,10 +21,12 @@ Construction follows the same discovery-driven process that the harness is inten
 
 ## Scope and resources
 
-- Initial domains: software engineering in general and verifiable algorithm optimization. Java is the preferred research language; TypeScript, Python, and Rust are also candidates when they provide a stronger test case for a particular question. Specific repositories, task streams, and optimization workloads remain to be selected.
+- Initial domains: software engineering in general and verifiable algorithm optimization. Java is preferred; TypeScript, Python and Rust remain alternatives by experimental fit. The [revised small pilot](work/initial-domain-selection/selection.md) uses Gson and Jackson Core 3.3.0, separates easy cost-oriented and hard solve-rate task presentations, and adds verified historical task sources. Top-k/interval union are evaluator fixtures; optimization targets now include Gson number scanning, Jackson Base64 encoding and vector-assisted UTF-8 validation.
+- The user approved the supplementary [verified event-kernel engineering case](work/verified-event-kernel-feasibility/case.md) on 2026-11-30: a bounded modern-Java scheduler/retry task family with a JML/OpenJML core, independent reference/history evidence, proof-integrity gates and separate verified-completion reporting. Its five candidate task types are pending toolchain/proof feasibility and calibration; no proof or learner result is claimed.
 - Local hardware assumption: a modern GPU with 16–24 GB VRAM, a modern CPU, and 32–64 GB RAM.
 - Rented virtual machines, including AWS EC2, may support experiments requiring additional capacity. AWS spending should target USD 30 per day or less, accounted for separately from model-provider usage. Candidate instance types include g6.xlarge, g5.xlarge, and c6g.2xlarge; select instances and operating hours using workload needs and current regional pricing.
-- Model-provider usage should aim for less than USD 100 per day.
+- Model-provider usage should aim for less than USD 100 per day. Current provider usage is GitHub Copilot, watched manually by the team; early experiments track requests/turns/time and available tokens rather than assuming Anthropic per-token billing.
+- Controlled task/tool execution is offline in fresh workspaces outside this research repository. Copilot inference transport is brokered separately; source archives, grader material and upstream retrieval are unavailable to the solver. The revision demonstrates bounded offline-build feasibility with a sanitized cache and documented build-only adaptations; full solver enforcement remains baseline-design work.
 - OpenCode is the initial working harness. Extension boundaries and instrumentation feasibility are research inputs, not assumed implementation capabilities.
 - Exact model sizes, quantization, context lengths, simultaneous residency, and online-update schedules should follow measured hardware feasibility. Several individually feasible models may not fit or train concurrently.
 - A useful daily-working prototype takes priority, with experiments demonstrating component usefulness and integration effects along the way.
@@ -191,17 +193,19 @@ Identify critical properties before choosing formal tools. Keep claims connected
 
 ## Open decisions
 
-- Specific repositories, initial task streams, and verifiable optimization problems, with Java preferred and other languages selected for experimental fit.
+- Full solver/evaluator isolation and independent final suites for the calibrated pilot; exact comparison/delay schedules and empirical difficulty selection. J03 remains an excluded candidate, and PIT-derived tasks require semantic/triviality curation beyond mutation status.
+- VEK toolchain/core feasibility, fixed semantic contracts and task instances; proof/behavior completion criteria, supported-subset boundaries and integration with the baseline comparisons. The case's eight property IDs and five candidate tasks define scope, not passing proof evidence.
 - AWS region, instance selection, and preferred use of rented capacity within the USD 30/day target.
-- First useful prototype milestone and research horizon.
+- Implementation schedule and research horizon for the selected first milestone: unchanged OpenCode on validated development tasks with independent outcomes, raw traces and full-cost records, followed by an experience-reuse comparison.
 - The initial source map resolved “cg-harness” to MIT CSAIL's `harness-cg`, also the concept's linked neurosymbolic-harness paper; future work should use that canonical identity.
 - Which additional candidate experiments should become separate work items after the initial research foundation.
 
 # Completed Work
 
 - [research-hypothesis-map](work/research-hypothesis-map/README.md) — Establish testable hypotheses, operational definitions, and an evidence map of relevant prior work.
+- [initial-domain-selection](work/initial-domain-selection/README.md) — Select and calibrate the Java pilot, including independently reviewed module-wide hard presentations, historical briefs, portable offline commands and bounded task/optimization trials.
 
 # Pending Work
 
-- [initial-domain-selection](work/initial-domain-selection/README.md) (status: pending-plan) — Select initial software-engineering task streams and verifiable algorithm-optimization workloads within the available resources.
+- [verified-event-kernel-feasibility](work/verified-event-kernel-feasibility/README.md) (status: pending-plan) — Establish bounded modern-Java/JML toolchain, semantic proof and independent behavioral-check feasibility for the supplementary verified event-kernel case.
 - [experimental-baseline-design](work/experimental-baseline-design/README.md) (status: pending-plan) — Define OpenCode baseline comparisons, resource accounting, evaluation independence, and research-notebook requirements.

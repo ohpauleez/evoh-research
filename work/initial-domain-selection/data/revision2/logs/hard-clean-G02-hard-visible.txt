@@ -1,0 +1,70 @@
+Picked up JAVA_TOOL_OPTIONS: -Xmx4g
+[INFO] Scanning for projects...
+[INFO] Inspecting build with total of 2 modules
+[INFO] Installing Central Publishing features
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Gson Parent                                                        [pom]
+[INFO] Gson                                                               [jar]
+[INFO] 
+[INFO] ------------------< com.google.code.gson:gson-parent >------------------
+[INFO] Building Gson Parent 2.15.1-SNAPSHOT                               [1/2]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.6.3:enforce (enforce-versions) @ gson-parent ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] 
+[INFO] ---------------------< com.google.code.gson:gson >----------------------
+[INFO] Building Gson 2.15.1-SNAPSHOT                                      [2/2]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.6.3:enforce (enforce-versions) @ gson ---
+[INFO] 
+[INFO] --- templating-maven-plugin:3.1.1:filter-sources (filtering-java-templates) @ gson ---
+[INFO] Copying files with filtering to temporary directory.
+[INFO] Copying 1 resource from src/main/java-templates to target/templates-tmp568509202
+[INFO] Copied 1 files to output directory: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-G02-hard/gson/target/generated-sources/java-templates
+[INFO] Source directory: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-G02-hard/gson/target/generated-sources/java-templates added.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ gson ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.16.0:compile (default-compile) @ gson ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 88 source files with javac [debug deprecation release 8] to target/classes
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Gson Parent 2.15.1-SNAPSHOT:
+[INFO] 
+[INFO] Gson Parent ........................................ SUCCESS [  0.116 s]
+[INFO] Gson ............................................... SUCCESS [  4.913 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.287 s
+[INFO] Finished at: 2026-11-29T17:59:50-05:00
+[INFO] ------------------------------------------------------------------------
+	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-G02-hard /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-G02-hard --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection /home/paul/scratch/evoh/.opencode/tooling/domain-selection --chdir /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-G02-hard mvn -B -ntp -o -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 -pl gson -am compile"
+	User time (seconds): 28.48
+	System time (seconds): 1.13
+	Percent of CPU this job got: 499%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:05.92
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 632460
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 211422
+	Voluntary context switches: 116886
+	Involuntary context switches: 1309
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 2384
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -1,0 +1,11 @@
+--- a/gson/src/main/java/com/google/gson/stream/JsonWriter.java
++++ b/gson/src/main/java/com/google/gson/stream/JsonWriter.java
+@@ -800,7 +800,7 @@
+   }
+ 
+   private void string(String value) throws IOException {
+-    String[] replacements = htmlSafe ? HTML_SAFE_REPLACEMENT_CHARS : REPLACEMENT_CHARS;
++    String[] replacements = REPLACEMENT_CHARS;
+     out.write('\"');
+     int last = 0;
+     int length = value.length();

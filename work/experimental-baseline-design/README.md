@@ -13,6 +13,12 @@ Use the approved hypotheses and additional candidate questions in `project.md` t
 
 # Instructions
 
+## Inputs and dependencies
+
+Include the user-approved supplementary [verified event-kernel case](../verified-event-kernel-feasibility/case.md) alongside the current calibrated Java pilot, with its own task-family outcomes and reporting. [verified-event-kernel-feasibility](../verified-event-kernel-feasibility/README.md) supplies the supported toolchain/core, actual proof-integrity controls and calibration recommendations before VEK is scored. Baseline planning may identify shared orchestration/counter requirements in parallel, but must label missing VEK feasibility evidence as a dependency.
+
+For VEK, freeze public semantic contracts while allowing sound proof-supporting invariants/assertions; keep reference implementations and final assessment material evaluator-side. Use verified task completion jointly with independent behavior/regression checks, report scoped partial/tool-failure results, and preserve matched model/tool/info budgets across learning arms. Any comparison of verifier availability is separate from a comparison of retained learning. Specification-authoring/design tasks require a separate independent adequacy rubric.
+
 # Results
 
 # Assessment

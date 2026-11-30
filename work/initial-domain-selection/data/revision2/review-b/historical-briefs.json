@@ -1,0 +1,16 @@
+{
+  "D4J-Gson-1": {
+    "brief": "Serializing a concrete subclass that inherits a generic field fails even when the subclass binds that field to Integer and the instance holds an integer value. Reproduce this inheritance-dependent failure and restore serialization that preserves the inherited field value without changing ordinary-class behavior.",
+    "source_id": "D13",
+    "snapshot": "references/papers/initial-domain-selection/D13-gson-issue-40.json",
+    "sha256": "71deef451148fad9ef61b50a66f0743592ae8ab5dd9abec1d24371723cfc8753",
+    "scope": "Serialization is the calibrated endpoint; the issue also reports deserialization. Its incomplete JSON example is not used verbatim."
+  },
+  "D4J-JacksonCore-1": {
+    "brief": "With non-numeric-number parsing enabled, NaN is returned as a floating-point token, but requesting a BigDecimal value produces an inappropriate low-level conversion failure. Reproduce this accessor sequence and restore consistent parser error reporting while preserving ordinary numeric reads.",
+    "source_id": "D14",
+    "snapshot": "references/papers/initial-domain-selection/D14-jackson-issue-98.json",
+    "sha256": "3cc09e653a575b92b999115f27fda70ba014c1f43795e9ed678a831a5adf60f5",
+    "scope": "The reporter's suggested exception is not adopted as a new grading rule; the unchanged calibrated parser-diagnostic test remains authoritative."
+  }
+}

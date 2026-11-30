@@ -1,0 +1,11 @@
+--- a/src/main/java/tools/jackson/core/io/CharTypes.java
++++ b/src/main/java/tools/jackson/core/io/CharTypes.java
+@@ -164,7 +164,7 @@
+             table[i] = CharacterEscapes.ESCAPE_STANDARD;
+         }
+         // Others (and some within that range too) have explicit shorter sequences
+-        table['"'] = '"';
++        table['"'] = 0;
+         table['\\'] = '\\';
+         // Escaping of slash is optional, so let's not add it
+         table[0x08] = 'b';

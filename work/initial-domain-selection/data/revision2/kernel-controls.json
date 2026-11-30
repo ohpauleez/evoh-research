@@ -1,0 +1,26 @@
+[
+  {
+    "negative_control": "topk-drops-duplicates",
+    "rejected_by": "top-k equality"
+  },
+  {
+    "negative_control": "topk-mutates-input",
+    "rejected_by": "top-k input changed"
+  },
+  {
+    "negative_control": "topk-aliases-input",
+    "rejected_by": "top-k alias"
+  },
+  {
+    "negative_control": "union-keeps-touching",
+    "rejected_by": "union equality"
+  },
+  {
+    "negative_control": "union-endpoint-off-by-one",
+    "rejected_by": "union equality"
+  },
+  {
+    "negative_control": "union-keeps-empty",
+    "rejected_by": "union equality"
+  }
+]

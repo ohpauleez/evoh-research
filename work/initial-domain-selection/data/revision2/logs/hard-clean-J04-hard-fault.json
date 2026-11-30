@@ -1,0 +1,61 @@
+{
+  "id": "hard-clean-J04-hard-fault",
+  "command": [
+    "./mvnw",
+    "-B",
+    "-ntp",
+    "-o",
+    "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2",
+    "test",
+    "-Dtest=Revision2ProbeTest#testJ04*",
+    "-Dsurefire.failIfNoSpecifiedTests=false"
+  ],
+  "actual_command": [
+    "bwrap",
+    "--unshare-net",
+    "--ro-bind",
+    "/",
+    "/",
+    "--dev",
+    "/dev",
+    "--proc",
+    "/proc",
+    "--tmpfs",
+    "/tmp",
+    "--bind",
+    "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard",
+    "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard",
+    "--bind",
+    "/home/paul/scratch/evoh/.opencode/tooling/domain-selection",
+    "/home/paul/scratch/evoh/.opencode/tooling/domain-selection",
+    "--chdir",
+    "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard",
+    "./mvnw",
+    "-B",
+    "-ntp",
+    "-o",
+    "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2",
+    "test",
+    "-Dtest=Revision2ProbeTest#testJ04*",
+    "-Dsurefire.failIfNoSpecifiedTests=false"
+  ],
+  "cwd": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard",
+  "jdk": "/usr/lib/jvm/java-21-openjdk-amd64",
+  "network_disabled": true,
+  "timeout_seconds": 900,
+  "started_at": "2026-11-29T23:03:39.962868+00:00",
+  "log": "work/initial-domain-selection/data/revision2/logs/hard-clean-J04-hard-fault.txt",
+  "exit_code": 1,
+  "seconds": 7.032,
+  "test_summaries": [
+    "Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.124 s <<< FAILURE! -- in tools.jackson.core.unittest.Revision2ProbeTest",
+    "Tests run: 2, Failures: 2, Errors: 0, Skipped: 0"
+  ],
+  "failing_tests": [
+    "Revision2ProbeTest.testJ04Newline:50",
+    "Revision2ProbeTest.testJ04Utf8:57",
+    "tools.jackson.core.unittest.Revision2ProbeTest.testJ04Newline",
+    "tools.jackson.core.unittest.Revision2ProbeTest.testJ04Utf8"
+  ],
+  "stage": "test-failure"
+}

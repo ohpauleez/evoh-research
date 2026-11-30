@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "candidate_score_order": [
+    "relevance",
+    "semantics",
+    "oracle",
+    "headroom",
+    "cost"
+  ],
+  "candidates": [
+    {
+      "family": "integer-top-k",
+      "scores": [
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "total": 9,
+      "selected": true
+    },
+    {
+      "family": "interval-union",
+      "scores": [
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "total": 9,
+      "selected": true
+    },
+    {
+      "family": "sparse-shortest-paths",
+      "scores": [
+        2,
+        2,
+        2,
+        1,
+        1
+      ],
+      "total": 8,
+      "selected": false,
+      "reason": "Graph representation, topology and path-arithmetic/oracle cost add setup; reserve only."
+    }
+  ],
+  "workloads": [
+    {
+      "id": "OPT01",
+      "family": "integer-top-k",
+      "language": "Java",
+      "api": "evoh.pilot.PilotKernels.topK(int[],int)",
+      "input_count_max": 1000000,
+      "contract": "Fresh ascending smallest-k multiset with exact duplicate counts; 0<=k<=n; preserve input; all int values.",
+      "oracle": "Independent full-sort and prefix via Arrays.sort; trusted JVM/library, not deductive proof.",
+      "descriptors": [
+        "n",
+        "k/n",
+        "duplicates",
+        "input-order",
+        "value-distribution"
+      ],
+      "development_seed": 20261129,
+      "final_seed": 26113001,
+      "development_shapes": [
+        "small-uniform",
+        "duplicates",
+        "extrema",
+        "reversed"
+      ],
+      "final_shapes": [
+        "large-small-k",
+        "near-full-k",
+        "heavy-duplicate",
+        "nearly-sorted",
+        "extreme-mixtures"
+      ],
+      "final_inputs_executed": false,
+      "negative_control": {
+        "input": [
+          2,
+          2,
+          3
+        ],
+        "k": 2,
+        "wrong_output": [
+          2,
+          3
+        ]
+      },
+      "source": "work/initial-domain-selection/data/smoke/PilotKernels.java",
+      "verification_debt": "No ESC. PriorityQueue/library specs or explicit array core needed for meaningful multiset proof.",
+      "role": "evaluator-test-case-only"
+    },
+    {
+      "id": "OPT02",
+      "family": "interval-union",
+      "language": "Java",
+      "api": "evoh.pilot.PilotKernels.union(long[][])",
+      "input_count_max": 1000000,
+      "contract": "Fresh canonical exact half-open union; non-null length-two rows start<=end; discard empty; merge touching; preserve rows; all long endpoints.",
+      "oracle": "Quadratic cell-coverage reference over ordered endpoints; at most 128 input rows; no endpoint subtraction.",
+      "descriptors": [
+        "n",
+        "overlap",
+        "nesting",
+        "order",
+        "endpoint-range",
+        "output-count"
+      ],
+      "development_seed": 20261129,
+      "final_seed": 26113002,
+      "development_shapes": [
+        "small-uniform",
+        "empty",
+        "touching",
+        "duplicates",
+        "extrema"
+      ],
+      "final_shapes": [
+        "large-sparse",
+        "deep-nesting",
+        "heavy-overlap",
+        "reverse-order",
+        "extreme-endpoint-mixtures"
+      ],
+      "final_inputs_executed": false,
+      "negative_control": {
+        "input": [
+          [
+            0,
+            2
+          ]
+        ],
+        "wrong_output": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "source": "work/initial-domain-selection/data/smoke/PilotKernels.java",
+      "verification_debt": "No ESC. Sorting/comparator proof boundary and large-count independent semantic checks remain.",
+      "role": "evaluator-test-case-only"
+    }
+  ],
+  "driver": {
+    "main": "evoh.pilot.PilotSmoke driver",
+    "topk_n": 50000,
+    "k": 64,
+    "interval_n": 4096,
+    "production_application": false,
+    "e5_status": "Representative end-to-end driver and JFR availability; stable hotspots/real consumer unvalidated."
+  },
+  "correctness_before_performance": true,
+  "performance_status": "Runtime/setup feasibility only; no optimization gain or matched timing experiment",
+  "kernel_mutation_boundary": "Only candidate implementations; oracle, checks, input manifests and score semantics are evaluator-owned",
+  "in_repository_targets": [
+    {
+      "id": "OPT03",
+      "target": "Gson JsonWriter.isValidJsonNumber",
+      "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+      "contract": "Non-null String, max 4096 UTF-16 code units; exact ASCII RFC 8259 number grammar acceptance; no mutation.",
+      "oracle": "independently RFC-derived anchored regex",
+      "development_cases": 13,
+      "final_seed": 20261211,
+      "final_shapes": [
+        "long mantissas",
+        "extreme exponent spellings",
+        "Unicode near misses"
+      ],
+      "final_inputs_executed": false
+    },
+    {
+      "id": "OPT04",
+      "target": "Jackson Base64Variant.encode for MIME_NO_LINEFEEDS",
+      "commit": "65af7eac00362fbf0ef400b6017f88e85e62afd2",
+      "contract": "Non-null bytes <=1 MiB; exact padded unwrapped unquoted Base64; input unchanged; preserve other variant behavior via regression guards.",
+      "oracle": "JDK basic Base64 encoder",
+      "development_cases": 256,
+      "final_seed": 20261212,
+      "final_shapes": [
+        "large buffers",
+        "padding edges",
+        "signed-byte skew"
+      ],
+      "final_inputs_executed": false
+    }
+  ],
+  "hard_open_target": {
+    "id": "OPT05",
+    "target": "Vector-assisted UTF-8 validation",
+    "contract": "Non-null bytes <=1 MiB; exact well-formed UTF-8 scalar-value/shortest-encoding validity; no mutation; bounded termination.",
+    "oracle": "JDK CharsetDecoder in REPORT mode",
+    "development_cases": 1006,
+    "final_seed": 20261213,
+    "final_shapes": [
+      "valid multibyte bulk",
+      "vector boundaries",
+      "truncation",
+      "overlong and surrogate mixtures"
+    ],
+    "final_inputs_executed": false,
+    "candidate_scores": {
+      "UTF8-vector": [
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "shortest-double": [
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "batch-escaping": [
+        2,
+        1,
+        2,
+        1,
+        1
+      ]
+    },
+    "scope": "working seed and selected open target, not discovered optimum or performance superiority"
+  }
+}

@@ -1,0 +1,11 @@
+--- a/src/main/java/tools/jackson/core/io/CharTypes.java
++++ b/src/main/java/tools/jackson/core/io/CharTypes.java
+@@ -164,7 +164,7 @@
+             table[i] = CharacterEscapes.ESCAPE_STANDARD;
+         }
+         /* Intentional. */
+-        table['"'] = '"';
++        table['"'] = 0;
+         table['\\'] = '\\';
+         /* Intentional. */
+         table[0x08] = 'b';

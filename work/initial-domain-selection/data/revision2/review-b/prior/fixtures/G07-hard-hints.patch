@@ -1,0 +1,18 @@
+--- a/gson/src/main/java/com/google/gson/stream/PilotReaderPolicy.java
++++ b/gson/src/main/java/com/google/gson/stream/PilotReaderPolicy.java
+@@ -2,12 +2,12 @@
+ 
+ import com.google.gson.Strictness;
+ 
+-/** Project-authored epoch-2 caller policy; callers own a non-null reader. */
++/* Context withheld for the hard presentation. */
+ public final class PilotReaderPolicy {
+-  /** Utility class; no instances or retained state. */
++  /* Context withheld for the hard presentation. */
+   private PilotReaderPolicy() {}
+ 
+-  /** True requires RFC mode; false preserves legacy compatibility; modifies only reader policy. */
++  /* Context withheld for the hard presentation. */
+   public static void configure(JsonReader reader, boolean requireRfc8259) {
+     reader.setStrictness(requireRfc8259 ? Strictness.STRICT : Strictness.LEGACY_STRICT);
+   }
