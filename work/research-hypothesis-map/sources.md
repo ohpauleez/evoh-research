@@ -1,6 +1,6 @@
 # Source register
 
-Initial access 2026-11-29, with H-JEPA added on 2026-11-30 and the supplementary literature review on 2026-12-01. This is a bounded evidence map, not a reproduction study. Paper results below are author-reported; source inspection establishes what a source says, not that this project reproduced it. Local code citations refer to the pinned commits below. Web documentation is an access-date snapshot without a release pin.
+Initial access 2026-11-29, with H-JEPA added on 2026-11-30, the supplementary literature review on 2026-12-01, and the directly archived DR Tulu 2/DR-Anything source S66 added the same day. This is a bounded evidence map, not a reproduction study. Paper results below are author-reported; source inspection establishes what a source says, not that this project reproduced it. Local code citations refer to the pinned commits below. Web documentation is an access-date snapshot unless a revision is explicitly pinned.
 
 Evidence levels: **code inspected**, **selected full text inspected**, **abstract and targeted primary-source passages inspected**, **abstract inspected**, **official documentation inspected**, and **secondary/unverified**. Targeted passages can be primary-source excerpts returned by search and do not imply direct inspection of the complete paper. Mathematical deductions in the claim audit are distinct from literature evidence.
 
@@ -211,9 +211,9 @@ Evidence levels: **code inspected**, **selected full text inspected**, **abstrac
 
 ## Supplementary review — 2026-12-01
 
-S32–S65 register the sources discussed in the [literature survey and experimental review](../../lit-survey-and-experimental-review.md). All were accessed during that review on 2026-12-01; adding records here is a documentation handoff, not a new inspection or reproduction. Versions are recorded only where established by the original inspection. **Archival status for every entry S32–S65:** no versioned primary-source snapshot or byte hash is registered in `references/papers/`; these are web-inspection records with a durable project synthesis. No archive filenames or checksums are inferred. Archive exact source bytes before relying on them for version-sensitive reproduction or implementation.
+S32–S65 register the sources discussed in the [literature survey and experimental review](../../docs/lit-survey-and-experimental-review.md). All were accessed during that review on 2026-12-01; adding records here is a documentation handoff, not a new inspection or reproduction. Versions are recorded only where established by the original inspection. **Archival status for every entry S32–S65:** no versioned primary-source snapshot or byte hash is registered in `references/papers/`; these are web-inspection records with a durable project synthesis. No archive filenames or checksums are inferred. Archive exact source bytes before relying on them for version-sensitive reproduction or implementation.
 
-The Asta focused result was recovered in memory for REM (corpus 293809761), memory overreliance (292663585), and memory continual learning (287915020). It contains abstracts and a narrative, but no supporting snippets or per-criterion judgments. The broad search had an incorrect pre-2026 cutoff and overly conjunctive criteria; its result export failed. The [search record](../../lit-survey-and-experimental-review.md#6-asta-search-record-and-retrieval-limitations) records both threads and limitations. Neither ranking completeness nor independent confirmation follows from those searches. Primary-paper identity and inspected passages take precedence over indexed metadata and generated summaries.
+The Asta focused result was recovered in memory for REM (corpus 293809761), memory overreliance (292663585), and memory continual learning (287915020). It contains abstracts and a narrative, but no supporting snippets or per-criterion judgments. The broad search had an incorrect pre-2026 cutoff and overly conjunctive criteria; its result export failed. The [search record](../../docs/lit-survey-and-experimental-review.md#6-asta-search-record-and-retrieval-limitations) records both threads and limitations. Neither ranking completeness nor independent confirmation follows from those searches. Primary-paper identity and inspected passages take precedence over indexed metadata and generated summaries.
 
 ## S32 — REM: coding experience representation and lifecycle
 
@@ -439,9 +439,49 @@ The Asta focused result was recovered in memory for REM (corpus 293809761), memo
 - Accumulating original and generated data avoids collapse in the tested regimes; the formal bound applies to the specified linear setting. This does not guarantee useful learning with bounded replay or free storage/training growth.
 - Implication: H1/H4 follow-up; compare replacement, accumulation and bounded replay if synthetic training experience becomes material, with complete costs. Interpret jointly with S64.
 
+## S66 — DR Tulu 2 / DR-Anything: compact specialist and locally served training environments
+
+- Chen et al., *DR Tulu 2: Scaling Simulated Environments for Deep Research Agents* (2026):
+  https://allenai.org/papers/dr-tulu2; [announcement](https://allenai.org/blog/dr-tulu2), dated
+  2026-12-01. **Selected full text and official documentation/configurations inspected**; no reproduction.
+- [Primary-source archive and reading note](../../references/papers/dr-tulu2-2026-12-01/README.md):
+  report PDF/text, announcement, pinned card, recipe snapshots and 12-record URL/revision/hash manifest.
+  PDF SHA-256 `533a6ea2bb14c1d3008147b1543efa27bedee5663edc339968ccfa8c0d1d416f` identifies the
+  unversioned report endpoint. Repository [dr-tulu2](../../references/projects/dr-tulu2/) is pinned to
+  `b2ab734c3dc6c3a3925002249b392cd0c769aedc`; card revision is
+  `bde87918a2252548660c1ed7cdb46bc87fc341d9`. Code inspection is limited to README/training guides
+  and release/testing TOML recipes, not the training implementation.
+- **Locators:** report §§3.1–3.3 (question/verifier/corpus construction and BM25), §4.2 (direct RL,
+  Qwen3.8-27B judge, tools and sequential domains), §4.3/§6.1 (throughput/search costs and matched-
+  question sim/live comparison), §6.2/Table 2 (retriever/corpus ablations), §6.3/Figures 6–7
+  (cross-domain/tool-use results), Appendix F (larger construction models). The archive note supplies
+  exact extracted-text lines; the PDF remains authoritative for figures/layout.
+- **Mechanism:** a Qwen3.5-4B research policy is parameter-updated by RL using generated tasks and
+  reference/rubric rewards, with search/browse over a locally served corpus. Mined distractors make
+  the environment less artificially easy. This is executable environment construction, not a learned
+  transition/world model, parametric memory or recursive harness-edit mechanism. No SFT distillation
+  does not mean no external documents, task-construction models or judge calls.
+- **Author-reported evidence:** no sim-to-real deficit observed in the paired search-task conditions;
+  BM25 training transfers better to live search than dense-retriever training in Table 2; successive
+  domain stages and tool/no-tool comparisons motivate learned research procedures. §6.1's roughly
+  260× search-credit reduction (USD 4,548-equivalent live training queries versus USD 17.52-equivalent
+  datastore-construction queries at USD 0.50/1,000 searches) is not total training cost. The model card
+  reports a 16-rollout/16-training B300 setup; its 24 GB recommendation is for inference. Local
+  training, concurrent model residency and project-budget feasibility remain unmeasured.
+- **Unresolved source discrepancy:** report §§4.2/5.1/6.3, announcement and card describe Web 400 →
+  Science 200 → Finance 100, but the pinned repository README and checkpoint paths describe Web 400 →
+  Finance 200 → Science 100. Treat publication and recipe as distinct artifacts pending clarification;
+  do not attribute reported scores to a differently ordered reproduction. TOML maximum run steps
+  and selected checkpoints are distinct, as are bundled training rows and published question counts.
+- **Implication:** H1 motivates retained-skill and external/generated-data accounting; H5 motivates
+  a specialist/base/general-model comparison with identical tools and fixed routing first. H4 gains
+  a direct/reference environment comparator, not evidence for learned prediction. H8 composition is
+  a proposed harness experiment, not established by sequential training of one policy. Learned memory,
+  daily-work online adaptation and Java/VEK transfer are not demonstrated by this source.
+
 ## Deferred evidence and retrieval boundaries
 
-The initial pass deferred LEVI, LoongFlow, EvoHarness-RL, ShinkaEvolve, OpenEvolve, and other evolutionary/harness references. The focused second pass covers these as S19–S30; see [review](evolutionary-harness-review.md). The 2026-12-01 supplement adds Metis selected full text (S52), LIFE/EB-JEPA/Program-as-Weights abstracts (S53–S55), and memory, continual-learning, search, planning, orchestration and evaluation comparators (S32–S65). OptiLLM, Strands, original IBM blueprint full text and other broader references remain deferred. HLE, AIME/Math-500, and physical simulators are potential auxiliary diagnostics, not selected primary project domains. The [domain-selection handoff](../initial-domain-selection/README.md) records bounded benchmark/resource checks; model feasibility, current deployment pricing and final experiment thresholds remain baseline inputs. Supplementary web sources have no registered local primary-source archives and should not be presented as version-pinned reproduction evidence.
+The initial pass deferred LEVI, LoongFlow, EvoHarness-RL, ShinkaEvolve, OpenEvolve, and other evolutionary/harness references. The focused second pass covers these as S19–S30; see [review](evolutionary-harness-review.md). The 2026-12-01 supplement adds Metis selected full text (S52), LIFE/EB-JEPA/Program-as-Weights abstracts (S53–S55), and memory, continual-learning, search, planning, orchestration and evaluation comparators (S32–S65). OptiLLM, Strands, original IBM blueprint full text and other broader references remain deferred. HLE, AIME/Math-500, and physical simulators are potential auxiliary diagnostics, not selected primary project domains. The [domain-selection handoff](../initial-domain-selection/README.md) records bounded benchmark/resource checks; model feasibility, current deployment pricing and final experiment thresholds remain baseline inputs. S32–S65 supplementary web sources have no registered local primary-source archives and should not be presented as version-pinned reproduction evidence. S66 has a separate primary-source archive and pinned recipe/card identities as recorded above; it remains source inspection, not reproduction.
 
 ## Local reference copies
 
@@ -466,5 +506,6 @@ Per the user's storage instruction, downloaded papers and similar references liv
 | S16 | [IBM abstract HTML](../../references/papers/ibm-autonomic-architecture-2026-11-29.html) |
 | S17 | [BigCodeBench HTML](../../references/papers/bigcodebench-2026-11-29.html) |
 | S18 | [Secondary autonomic survey PDF](../../references/papers/autonomic-computing-survey.pdf) |
+| S66 | [DR Tulu 2 report and primary-source archive](../../references/papers/dr-tulu2-2026-12-01/README.md) |
 
 Fulltext parsing may lose equation layout; equations above were checked against adjacent prose. The three Markdown deliverables are the research synthesis, with original references preserved in the shared reference directory.

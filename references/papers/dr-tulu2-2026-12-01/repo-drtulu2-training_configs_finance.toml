@@ -1,0 +1,187 @@
+# Training questions, corpus, and BM25 index: https://huggingface.co/datasets/allenai/dr-tulu2-finance
+max_steps = 300
+output_dir = "/runs/finance"
+clean_output_dir = false
+
+[trainer]
+enable_token_export = false
+
+[trainer.loss]
+type = "default"
+aggregation = "group_token_mean"
+kl_tau = 0.0
+dppo_mask_low = 0.2
+dppo_mask_high = 0.2
+
+[trainer.model]
+name = "/runs/general-web/weights/step_400"
+seq_len = 524288
+cp = 1
+dp_replicate = 16
+cp_style = "ulysses"
+ac_offloading = "None"
+fsdp_cpu_offload = false
+optim_cpu_offload = false
+optimization_dtype = "bfloat16"
+reduce_dtype = "bfloat16"
+attn = "flash_attention_2"
+impl = "auto"
+
+[trainer.model.ac]
+mode = "full"
+freq = 1
+
+[trainer.optim]
+type = "adamw"
+lr = 4e-06
+max_norm = 1.0
+weight_decay = 0.0
+eps = 1e-12
+betas1 = 0.95
+betas2 = 0.95
+
+[trainer.scheduler]
+type = "constant"
+
+[trainer.ckpt]
+
+[trainer.ckpt.weights]
+
+[wandb]
+project = "search-agent"
+name = "drtulu2-finance"
+tags = ["prime-rl", "sec", "finance", "webterminal", "16-16-1", "bf16-optim", "bf16-reduce", "lr-4e-6", "adam-betas-0.95-0.95", "eps-1e-12", "missing-final-penalty-1", "fa2", "group-token-mean", "group-sampling", "mask", "legacy-bm25", "from-bc-mask-step400", "sequential"]
+
+[orchestrator]
+batch_size = 256
+group_size = 32
+seq_len = 131072
+max_off_policy_steps = 4
+oversampling_factor = 2
+max_inflight_episodes = 512
+
+[orchestrator.wandb.log_extras]
+samples = false
+
+[orchestrator.model]
+name = "/runs/general-web/weights/step_400"
+
+[orchestrator.train]
+
+[orchestrator.train.sampling]
+max_completion_tokens = 32768
+temperature = 1.0
+
+[orchestrator.train.sampling.extra_body]
+top_p = 1.0
+top_k = -1
+min_p = 0.0
+
+[orchestrator.train.sampling.extra_body.chat_template_kwargs]
+enable_thinking = true
+
+[[orchestrator.train.source]]
+name = "finance-webterminal-train"
+
+[orchestrator.train.source.serve.pool]
+type = "static"
+num_workers = 32
+
+[orchestrator.train.source.legacy]
+id = "drtulu2.training.environment"
+
+[orchestrator.train.source.legacy.args]
+dataset = "/datasets/finance/questions.jsonl"
+split = "train"
+search_server_url = "http://127.0.0.1:1212/search"
+terminal_server_url = "http://127.0.0.1:1212/terminal"
+local_search_model_path = "localsearch:finance"
+judge_prompts_path = "experiments/finance/prompts/judge-prompts.json"
+terminal_truncation = 10000
+webterminal_max_content_length = 64000
+judge_model_path = "Qwen/Qwen3.8-27B"
+judge_server_url = "http://127.0.0.1:1212/v1"
+judge_timeout = 240
+judge_max_retries = 5
+judge_mode = "extract_then_judge"
+judge_policy_model = "Qwen/Qwen3.5-4B"
+judge_seed = 42
+timeout = 65
+max_retries = 3
+max_tool_calls = 150
+max_turns = 151
+tool_stderr_penalty = 0.05
+missing_final_answer_penalty = -1.0
+token_budget_warning_fraction = 0.1
+turn_budget_warning_fraction = 0.1
+
+[orchestrator.train.source.legacy.args.prompt]
+template_path = "experiments/finance/prompts/prompt.json"
+final_warning_path = "experiments/finance/prompts/final-warning.txt"
+
+[orchestrator.train.source.legacy.args.tools.search]
+interface = "query_only"
+num_results = 10
+description_path = "experiments/finance/prompts/search-description.txt"
+
+[orchestrator.train.source.legacy.args.tools.webterminal]
+description_path = "experiments/finance/prompts/webterminal-description.txt"
+
+[orchestrator.train.source.legacy.extra_env_kwargs]
+max_total_completion_tokens = 131072
+
+[orchestrator.renderer]
+name = "qwen3.5"
+enable_thinking = true
+thinking_retention = "tool_cycle"
+
+[inference]
+gpu_memory_utilization = 0.9
+api_server_count = 16
+enable_prefix_caching = true
+seed = 0
+
+[inference.server]
+host = "0.0.0.0"
+port = 8000
+
+[inference.model]
+name = "/runs/general-web/weights/step_400"
+trust_remote_code = true
+max_model_len = 131072
+tool_call_parser = "qwen3_coder"
+reasoning_parser = "qwen3"
+dtype = "bfloat16"
+
+[inference.vllm_extra]
+language_model_only = true
+max_num_batched_tokens = 131072
+
+[inference.env_vars]
+VLLM_ATTENTION_BACKEND = "FLASH_ATTN"
+VLLM_USE_TRITON_FLASH_ATTN = "1"
+
+[inference.parallel]
+tp = 1
+dp = 16
+
+[deployment]
+type = "multi_node"
+gpus_per_node = 8
+num_train_nodes = 2
+num_infer_nodes = 2
+num_infer_replicas = 1
+
+[weight_broadcast]
+type = "nccl"
+
+[ckpt]
+interval = 10
+keep_last = 3
+keep_interval = 100
+resume_step = -1
+
+[log]
+level = "info"
+
+[file_monitor]

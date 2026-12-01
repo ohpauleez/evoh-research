@@ -52,7 +52,7 @@ Completed a bounded primary-source and reference-code study for the approved H1�
 - [Focused second-pass review](evolutionary-harness-review.md) — evolutionary-search/harness-improvement comparison, Java/OpenCode pilot shortlists, and E1–E8 experiment candidates.
 - [Second-pass reference index](../../references/papers/evolutionary-harness-index.md) — ten additional papers, nine pinned HTTP repository snapshots, three project-page snapshots, and a 96-file provenance/hash manifest.
 - [Reference collector](collect-search-references.py) — reproducible download/archive procedure for the focused pass.
-- [Supplementary literature survey and experimental review](../../lit-survey-and-experimental-review.md) — 2026-12-01 findings on memory interference, plasticity, procedural reuse, archive search, planning, routing and adaptive evaluation; new inspection records are S32–S65 in `sources.md`.
+- [Supplementary literature survey and experimental review](../../docs/lit-survey-and-experimental-review.md) — 2026-12-01 findings on memory interference, plasticity, procedural reuse, archive search, planning, routing and adaptive evaluation; new inspection records are S32–S65, with the direct S66 addition documented below.
 
 ## Step-by-step
 
@@ -87,13 +87,13 @@ All new references were saved directly in `references/papers/`. Nine repositorie
 
 ## Supplementary literature review and baseline handoff — 2026-12-01
 
-The user requested a literature-gap review, saved as [lit-survey-and-experimental-review.md](../../lit-survey-and-experimental-review.md), and approved its conceptual and documentation/baseline-handoff refinements. The nine core hypotheses and A1–A7/E1–E8 identities remain the organizing framework. This supplement records literature and design requirements, not learner-effect results or completion of the pending baseline design.
+The user requested a literature-gap review, saved as [lit-survey-and-experimental-review.md](../../docs/lit-survey-and-experimental-review.md), and approved its conceptual and documentation/baseline-handoff refinements. The nine core hypotheses and A1–A7/E1–E8 identities remain the organizing framework. This supplement records literature and design requirements, not learner-effect results or completion of the pending baseline design.
 
 ### Evidence and inspection boundaries
 
 - [Source register](sources.md): S32–S65 add URLs, established versions, evidence locators, scope and experimental implications. Selected full text was inspected for REM, *When Continual Learning Moves to Memory*, the Nature plasticity paper and Metis. Other entries retain abstract/targeted-primary-passage depth; S64/S65 remain secondary research leads for this project.
 - New primary-source byte snapshots/hashes are not registered in `references/papers/`. The prior focused-pass archive claims above apply to that earlier collection. The supplementary web review is preserved as synthesis, not falsely described as an archived reproduction bundle.
-- The [Asta search record](../../lit-survey-and-experimental-review.md#6-asta-search-record-and-retrieval-limitations) documents the broad query's date/criteria problem and export failure, and recovery of the focused three-paper memory result. No complete-coverage claim, unsupported relevance ranking or independent replication is inferred.
+- The [Asta search record](../../docs/lit-survey-and-experimental-review.md#6-asta-search-record-and-retrieval-limitations) documents the broad query's date/criteria problem and export failure, and recovery of the focused three-paper memory result. No complete-coverage claim, unsupported relevance ranking or independent replication is inferred.
 - Source-checked REM qualifications matter: its main solve-rate difference is nonsignificant, its document-only comparison is strong, its experience pool is fixed, and its small model sweep suggests recipient-dependent harm. These support comparator selection and uncertainty planning rather than an assumed effect size.
 
 ### Updated experimental implications
@@ -111,6 +111,26 @@ The user requested a literature-gap review, saved as [lit-survey-and-experimenta
 Existing calibration identities, sealed outcomes and historical assessments retain their recorded scope. New task variants, sequences and evaluators require new versioned calibration evidence. Documentation checks for this supplement cover local links, source/claim/hypothesis identifiers and whitespace; they do not requalify Java/VEK artifacts, update Asta document-index metadata or constitute an independent outcome review of the new literature synthesis.
 
 Validation result: **PASS** across the five edited Markdown files, covering 106 local links and three anchors; unique S01–S65 definitions and 34 supplementary inspection records; referenced source/claim/E1–E8 identifiers; H1–H9/A1–A7 coverage; current work statuses; and `git diff --check`. The link check found an absent historical Asta diagnosis document; its former link now explicitly records the missing path without presenting it as an available artifact.
+
+## Direct DR Tulu 2 / DR-Anything source integration — 2026-12-01
+
+At the user's request, added S66 directly rather than creating a work item. The
+[primary-source archive](../../references/papers/dr-tulu2-2026-12-01/README.md) preserves the report,
+announcement, pinned model card and selected repository recipes with hashes; code is a pinned
+[Git submodule](../../references/projects/dr-tulu2/). Inspection is selected full text plus
+documentation/configuration review, not training-code audit or experiment reproduction.
+
+Updated the concept with one brief mechanism-focused mention, the source/hypothesis map with H1/H5
+implications and H4/H8 distinctions, the literature review with a dated addendum, and baseline inputs
+with environment-fidelity, independent-evaluation and complete-cost comparisons. Recorded the real
+paper/card-versus-recipe domain-order discrepancy and kept local search-credit savings separate from
+training/inference hardware feasibility. Existing hypothesis IDs, work statuses and initial baseline
+priority are unchanged. No weights/datasets were downloaded and no training or inference was run.
+This direct source addition does not inherit the historical outcome-review verdict as an independent
+assessment of S66; archive/link/source-identity checks are recorded in its validation artifact.
+The [S66 validation record](../../references/papers/dr-tulu2-2026-12-01/validation.json) checks all
+12 source/derived hashes, seven repository snapshots, exact code/card pins, unique S01–S66 IDs
+and local links across the ten authored documents. Git whitespace checks also pass.
 
 # Assessment
 

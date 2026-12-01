@@ -15,6 +15,7 @@ These repositories are Git submodules pinned for research. The [source register]
 | [defects4j](defects4j/) | https://github.com/rjust/defects4j | `8c16da8230843cdc918eaf4ddb449637f02b83c6` | Pinned historical bug metadata/framework; revision-2 modern-JDK framework and direct-replay trials. |
 | [continual-harness](continual-harness/) | https://github.com/sethkarten/continual-harness | `3cf048511c1f488ad72a689dd4b7bb03d80204bf` | Framework for online adaptation of self-improving agents; detailed source inspection pending. |
 | [LoongFlow](LoongFlow/) | https://github.com/baidu-baige/LoongFlow | `945c78bc1554f8281aac40320b3599bd68d528d7` | Directed evolutionary-search reference from the project concept; detailed source inspection pending. |
+| [dr-tulu2](dr-tulu2/) | https://github.com/allenai/dr-tulu2 | `b2ab734c3dc6c3a3925002249b392cd0c769aedc` | Compact research policy and DR-Anything local-environment training reference (S66); selected READMEs/recipes inspected, no training or inference run. |
 
 After cloning the parent project, initialize its references:
 

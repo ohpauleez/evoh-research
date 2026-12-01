@@ -2,9 +2,9 @@
 
 **Review date:** 2026-12-01
 
-**Project inputs:** [concept.md](concept.md), [project.md](project.md)
+**Project inputs:** [concept.md](../concept.md), [project.md](../project.md)
 
-**Existing evidence:** [source register](work/research-hypothesis-map/sources.md), [evolutionary-search and harness-improvement review](work/research-hypothesis-map/evolutionary-harness-review.md)
+**Existing evidence:** [source register](../work/research-hypothesis-map/sources.md), [evolutionary-search and harness-improvement review](../work/research-hypothesis-map/evolutionary-harness-review.md)
 
 ## Executive assessment
 
@@ -222,7 +222,7 @@ The inspected Program-as-Weights v2 abstract describes compiling natural-languag
 
 ## 5. Recommended changes to the first experiments
 
-These refinements belong in the pending [experimental baseline design](work/experimental-baseline-design/README.md) discussion. They should be selected and staged according to pilot feasibility rather than implemented as a large factorial study immediately.
+These refinements belong in the pending [experimental baseline design](../work/experimental-baseline-design/README.md) discussion. They should be selected and staged according to pilot feasibility rather than implemented as a large factorial study immediately.
 
 ### 5.1 Add a strong inexpensive memory baseline
 
@@ -308,3 +308,51 @@ The primary-source qualifications above remain important. In particular, Asta's 
 - The original review did not update project hypotheses, approve new implementation tasks, or alter the existing evidence register. This document preserves the findings and analysis in one place.
 
 **Overall recommendation:** retain the incremental useful-prototype direction, but make **transfer, interference, recipient dependence, and amortized value** first-class experimental variables. These refinements are more likely to change early decisions than integrating another complete self-improvement framework.
+
+## 8. Dated addition — DR Tulu 2 / DR-Anything (2026-12-01)
+
+Added directly at the user's request after the concept acquired this reference. This supplements the
+original survey above; its earlier citation inventory, search narrative and inspection counts remain
+historical. [S66 in the source register](../work/research-hypothesis-map/sources.md)
+and the [primary-source archive](../references/papers/dr-tulu2-2026-12-01/README.md) record identities,
+hashes, exact locators and inspection limits. This is selected primary-source/configuration inspection,
+not reproduction or a new approved training experiment.
+
+### Mechanism and relevance
+
+DR Tulu 2 post-trains a Qwen3.5-4B research policy directly with RL. DR-Anything co-designs questions,
+reference answers/rubrics and a local search environment from documents and seeds; plausible mined
+distractors and BM25 retrieval create a less artificially easy search task (report §§3–4).
+
+The paired simulation/live-search training comparisons are assessed on live search (§6.1/Figure 4a).
+The authors observe no sim-to-real deficit in those conditions. Retriever/corpus ablations (§6.2,
+Table 2/Figure 4b) show that the environment which makes a task easiest at training time need not
+produce the strongest transferred skill. Sequential domains and tool/no-tool results (§6.3/Figures
+6–7) motivate investigating retained information-seeking capability, rather than only larger
+closed-book models. These findings do not establish Java repository or verified-kernel transfer.
+
+**Cost interpretation:** §6.1 compares about USD 4,548-equivalent credits for training search queries
+with USD 17.52-equivalent credits for datastore-construction queries, at USD 0.50/1,000 searches.
+The approximately 260× reduction is in **search credits**, not complete RL training. Corpus building,
+larger construction models, a Qwen3.8-27B judge, rollouts, gradients, storage and serving remain costs.
+The pinned model card reports 16 rollout plus 16 training B300 GPUs for a throughput comparison.
+Its 24 GB recommendation concerns one inference session. A two-GPU/two-update testing recipe is
+available, but neither establishes this project's local training feasibility or useful learning.
+
+**Source discrepancy:** the report/card/announcement describe Web → Science → Finance; the pinned
+repository checkpoint chain describes Web → Finance → Science. Selected checkpoints and maximum
+training-step settings are distinct quantities. Validate checkpoint and data lineage before any
+attempt to reproduce the published result; do not silently merge the two sequences.
+
+### Experimental consequences within existing hypotheses
+
+| Hypothesis | Useful input | Distinction to preserve |
+| --- | --- | --- |
+| H1 | Retained parameter-trained tool-use skill and controlled rollout environments | External documents/seeds, generated tasks and all compute remain counted; not an established fixed-data/equal-compute Java result |
+| H5 | A compact research-specialist component and base-policy comparator | Same tools/scaffold first; fixed routing before learned routing; inference versus training/co-residency feasibility |
+| H4 | Direct executable environment comparator and fidelity/distractor intervention | Local corpus execution is not a learned next-state/world model |
+| H8 | A possible reusable specialist and sequential-domain transfer lead | Composition of independent specialists and positive interactions require separate component controls |
+
+No new hypothesis or work item is needed. The first baseline remains unchanged OpenCode followed by
+bounded experience reuse. Later environment-generation or specialist trials should preserve independent
+graders/final data and charge construction, judge, rollout, update and deployment costs separately.

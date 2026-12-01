@@ -15,7 +15,22 @@ Use the approved hypotheses and additional candidate questions in `project.md` t
 
 ## Inputs and dependencies
 
-Use [project.md](../../project.md), the [updated concept](../../concept.md), the [hypothesis map](../research-hypothesis-map/hypothesis-map.md), and the [supplementary literature survey and experimental review](../../lit-survey-and-experimental-review.md) as design inputs. Trace comparator and measurement choices to hypotheses and source records, retaining the review's inspection and retrieval limitations.
+Use [project.md](../../project.md), the [updated concept](../../concept.md), the [hypothesis map](../research-hypothesis-map/hypothesis-map.md), and the [supplementary literature survey and experimental review](../../docs/lit-survey-and-experimental-review.md) as design inputs. Trace comparator and measurement choices to hypotheses and source records, retaining the review's inspection and retrieval limitations.
+
+The [S66 DR Tulu 2/DR-Anything source note](../../references/papers/dr-tulu2-2026-12-01/README.md)
+adds environment-construction and compact-specialist inputs. Distinguish an executable local task
+environment from learned world-model prediction. If simulated experience is selected, compare
+realistic distractors/task distributions and retriever/tool difficulty, and assess transfer on
+independent real execution/live information where appropriate. Freeze corpus/seed/task identities;
+generated answers/rubrics need independent outcome validation and cannot leak into final probes.
+
+For a later specialist comparison, hold tools/scaffold and inference budgets fixed across the
+starting policy, specialized policy and general model; separate task skill, fixed routing and learned
+routing. Count corpus acquisition/indexing, question/rubric synthesis, construction-model and judge
+calls, rollout/search/fetch execution, GPU updates, storage and serving. S66's search-credit savings
+are not a complete training budget. Validate hardware, dependency/data versions and the unresolved
+paper/card-versus-recipe domain order before any reproduction. This source adds no model-training
+prerequisite to the first unchanged-OpenCode/experience-reuse milestone and selects no new model pool.
 
 Include the user-approved supplementary [verified event-kernel case](../verified-event-kernel-feasibility/case.md) alongside the [current calibrated Java pilot](../initial-domain-selection/selection.md), with its own task-family outcomes and reporting. [verified-event-kernel-feasibility](../verified-event-kernel-feasibility/README.md) supplies the original narrow toolchain/core evidence. The completed [stateful calibration follow-up](../verified-event-kernel-stateful-calibration/README.md) supplies connected constructor/schedule/cancel/dispatch proofs, private storage/scalar observations, explicit owner-scoped API outcomes, exhaustion cases, nine negative and two positive control outcomes, and portable run-bound qualification. Small T01/T02 subsets are ready for empirical difficulty and final-evaluator calibration, not scored learning claims. Public wrapper/runner/controller proof gaps, independent final evaluators and empirical difficulty remain explicit boundaries; current mutations and histories are development data. Distinguish prerequisites for the selected scoring claims from separately scoped follow-on proof work.
 

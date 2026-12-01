@@ -8,6 +8,11 @@ The [evolutionary-search and harness-improvement index](evolutionary-harness-ind
 
 The [initial domain-selection archive](initial-domain-selection/README.md) adds bounded public-Java repository/benchmark snapshots, semantic references, and timestamped resource-pricing data; its source register separates inspection from execution.
 
+The [DR Tulu 2 / DR-Anything archive](dr-tulu2-2026-12-01/README.md), accessed **2026-12-01**,
+adds S66's technical report, announcement, pinned model card and repository recipes. Its manifest
+preserves versions/hashes and its reading note records selected inspection, cost scope and an
+unresolved publication/release training-order discrepancy. No model weights or datasets were downloaded.
+
 ## Papers and slides
 
 | Source | Local PDF / extracted text | Original URL | PDF SHA-256 |
@@ -23,6 +28,7 @@ The [initial domain-selection archive](initial-domain-selection/README.md) adds 
 | Counterfactual world models | [PDF](counterfactual-world-models-2611.24778v1.pdf) / [text](counterfactual-world-models-2611.24778v1.txt) | https://arxiv.org/pdf/2611.24778v1 | `a102cc06aa6bbbd1fa4ab0ba08027661e82e212162a92bdb49cc21fd02fda23c` |
 | OpTTA | [PDF](optta-2610.35636v1.pdf) / [text](optta-2610.35636v1.txt) | https://arxiv.org/pdf/2610.35636v1 | `2d421d862e9f1e6256bea7b6db19764cb3d91c374b10aaf297cac1d9e1b8c9f3` |
 | AlphaEvolve | [PDF](alphaevolve-2506.13131v1.pdf) / [text](alphaevolve-2506.13131v1.txt) | https://arxiv.org/pdf/2506.13131v1 | `f092c8cbd65da89951ee6496374da9a54963f9035758c25ac6e4625f506df9ad` |
+| DR Tulu 2 / DR-Anything (S66) | [PDF](dr-tulu2-2026-12-01/technical-report.pdf) / [text](dr-tulu2-2026-12-01/technical-report.txt) | https://allenai.org/papers/dr-tulu2 | `533a6ea2bb14c1d3008147b1543efa27bedee5663edc339968ccfa8c0d1d416f` |
 | Alberta Plan slides (edition date unverified) | [PDF](alberta-plan.pdf) / [text](alberta-plan.txt) | http://www.incompleteideas.net/Talks/AlbertaPlan.pdf | `3f29b309286e7e3a0b677db82e40015f2efd405c0391ce7e4cdf7617364e1a4f` |
 | Huebscher/McCann autonomic-computing survey (secondary source) | [PDF](autonomic-computing-survey.pdf) / [text](autonomic-computing-survey.txt) | http://dl.icdst.org/pdfs/files/7c1fa0e8c02ace0a0cdbfd6db8f9294d.pdf | `91aff31385c3dc25c7955f250a2565d5e9fa243e695ac6fd4821ba814468ba0f` |
 

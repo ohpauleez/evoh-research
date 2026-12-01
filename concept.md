@@ -12,6 +12,8 @@ The harness should also natively support multi-model configurations (cross-check
 
 Local model sizes, simultaneous residency, and update schedules will follow measured hardware feasibility. Learned routing approaches such as [RouteLLM: Learning to Route LLMs with Preference Data](https://arxiv.org/abs/2406.18665) provide a concrete comparison for selective escalation, and [NVIDIA's Switchyard](https://github.com/NVIDIA-NeMo/Switchyard) provides an additional approach to consider. Experiments will investigate when routing and cross-model review improve independently assessed outcomes after accounting for their overhead and correlated errors.
 
+[DR Tulu 2](https://allenai.org/blog/dr-tulu2) and its DR-Anything framework illustrate a complementary approach: improving a compact specialist through reinforcement learning in locally served, task-specific environments (for DR Tulu 2, that was deep research within a search environment). This motivates investigating controlled experience generation and focused models as potential reusable components of the higher-order harness, as well as highlighting cost-effective training approaches.
+
 The construction of this harness will be a study in the core principles, tools, and approaches it aims to investigate and leverage. Items will be systematically studied, experiments will be designed and conducted, results will drive further iteration, optimization, and discovery. The base loop will be driven using agent tools and skills, and an adapted "AlphaEvolve"/LoongFlow-style loop. All results will be part of a research notebook that documents the entire process.
 
 ## Elements for investigation

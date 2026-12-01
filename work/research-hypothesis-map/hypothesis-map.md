@@ -1,6 +1,6 @@
 # Research hypothesis and experiment map
 
-This map operationalizes [project H1–H9 and A1–A7](../../project.md), grounded in the [source register](sources.md) and [claim audit](claim-audit.md). The [focused evolutionary-search/harness-improvement review](evolutionary-harness-review.md) adds S19–S30 evidence and E1–E8 experiment refinements. The [2026-12-01 supplementary review](../../lit-survey-and-experimental-review.md) adds S32–S65 inspection records, stronger memory comparators and transfer/interference/evaluation distinctions. It is an experiment-selection foundation. It contains no project performance findings; source inspection and archival gaps remain explicit.
+This map operationalizes [project H1–H9 and A1–A7](../../project.md), grounded in the [source register](sources.md) and [claim audit](claim-audit.md). The [focused evolutionary-search/harness-improvement review](evolutionary-harness-review.md) adds S19–S30 evidence and E1–E8 experiment refinements. The [2026-12-01 supplementary review](../../docs/lit-survey-and-experimental-review.md) adds S32–S65 inspection records, stronger memory comparators and transfer/interference/evaluation distinctions; its dated S66 addendum introduces DR Tulu 2/DR-Anything. It is an experiment-selection foundation. It contains no project performance findings; source inspection and archival gaps remain explicit.
 
 ## Thesis and scope
 
@@ -19,6 +19,7 @@ Experience, directed experimentation, and persistent changes to an agent's memor
 | Memory-induced regression | A case succeeds without the memory intervention and fails with it under a declared paired protocol; report separately from newly solved cases and aggregate transfer. Calibrate baseline difficulty independently. |
 | Episodic utility | Explicit stored trace/advice plus estimated outcome value; retain provenance, initialization, uncertainty, and update history. S06 is a source example. |
 | World-model prediction | An action-conditioned estimate of environment transitions, separate from the tool's actual execution. Define observable state and error. |
+| Executable training environment | A controlled task/tool implementation supports rollouts by direct execution rather than a learned transition prediction. S66's local corpus/retriever is an example, with external documents and construction costs still counted. |
 | Planning value | Improvement in independently observed real outcomes or reduced real-execution cost attributable to lookahead; not latent prediction accuracy alone. |
 | Routing | A decision about model, review, prediction, or execution resources conditioned on context; measure quality, latency, calibration, and full cost. |
 | Task recursion | More refinement/search for the current task. It can improve the current answer without creating durable learning. S02 provides a mechanism. |
@@ -67,6 +68,7 @@ Separate fixed-bank studies, where matched source experience isolates representa
 - **Confounds/failures:** More attempts, memorized answers, hidden extra data, evaluator changes, and benefit that disappears when search stops.
 - **Independent transfer:** Held-out inputs/task families and a reset-state arm; repeated runs with uncertainty.
 - **Evidence/gap:** S13 Research vision motivates experience/cost; S12 supports evaluator search; S03 §§3–4 reports bounded transfer and non-transfer. S43 motivates sampling controls, S36/S37 plasticity/primacy probes and S58 separate replay-capacity/ratio comparisons. None establishes the integrated online Java system.
+- **S66 addition:** direct-RL tool-use learning in locally served research environments supplies a retained-parameter-skill example and sim/live comparator. Hold external data, task construction, training and later inference budgets explicit; this does not establish this project's fixed-data/equal-compute H1 effect or lifelong adaptation.
 
 ## H2 — Small adaptive models can serve as effective memory
 
@@ -103,6 +105,7 @@ Separate fixed-bank studies, where matched source experience isolates representa
 - **Confounds/failures:** Latent R² masks decision errors, rollout accumulation, planner exploits optimistic models, factual outcome leaks into pre-action tests.
 - **Independent transfer:** Held-out operation sequences/environment shifts; real execution provides outcomes. Residual reuse gets only information available at its declared timing.
 - **Evidence/gap:** S08/S09 abstracts motivate language execution simulation; S10 §3 bounds residual reuse; S11 §§3–5 separates objectives and resets. S44 motivates short rollouts; S45 defines planning-relative value equivalence. S54's compact demonstrations and S55's compiled artifacts do not establish online software-transition models. Java/JEPA integration and small-model feasibility remain unproven (C12–C16).
+- **S66 addition:** use exact locally served environments as direct/reference execution comparators and vary realism/distractors independently. DR-Anything does not train a world-model predictor; its search-transfer results are not learned-lookahead evidence.
 
 ## H5 — Learned orchestration improves quality per cost
 
@@ -115,6 +118,7 @@ Separate fixed-bank studies, where matched source experience isolates representa
 - **Confounds/failures:** Self-confidence uncalibrated, correlated reviewers, different token budgets, local inference billed as free, active versus total MoE parameters confused.
 - **Independent transfer:** Held-out repositories/models and errors unknown to the routing policy.
 - **Evidence/gap:** S15 documents model switching and selected-model generation, not learned routing effectiveness; S08 shows why total residency matters. S46 provides a supervised-routing comparator, S47 motivates independent-ensemble controls, and S32 shows memory value can depend on recipient configuration. End-to-end Java routing/review benefit remains a project gap.
+- **S66 addition:** candidate compact research specialist, compared with its starting policy and a general model under the same tool/scaffold and declared inference budgets. Establish component usefulness and fixed routing before learned routing. A larger offline judge/construction model is not evidence of learned inference-time orchestration; policy inference, RL training and co-residency are separate feasibility questions.
 
 ## H6 — Background discovery produces worthwhile improvements
 
@@ -151,6 +155,7 @@ Separate fixed-bank studies, where matched source experience isolates representa
 - **Confounds/failures:** Ceiling effects, different budgets, larger combined contexts, selection of already-solvable tasks, root-trajectory similarity without correct subcalls.
 - **Independent transfer:** New combinations/longer tasks and structurally similar held-out domains, not just random instances from the same templates.
 - **Evidence/gap:** S03 §§3.3, 4.1–4.3 tests transfer and explicitly identifies non-generalization. S21/S22 supply selected search ablations; S24 and S29 have bounded coordination/co-learning studies. S45/S60 inform planning and option interfaces, while S33 shows memory components can interfere. E1–E8 refine useful interaction tests. The integrated memory/world/RL/recursion benefit remains a project proposal.
+- **S66 addition:** sequential multi-domain training motivates transfer tests, not a claim that independently trained specialists have been composed successfully. Composition within the proposed harness needs component controls, cross-task evaluation and complete costs.
 
 ## H9 — Autonomic control sustains useful operation
 
