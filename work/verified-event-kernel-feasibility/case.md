@@ -1,6 +1,6 @@
 ---
 case_id: VEK
-status: approved-pending-feasibility
+status: narrow-feasibility-established-pending-calibration
 language: Java
 primary_verifier: OpenJML
 feasibility_work_item: verified-event-kernel-feasibility
@@ -8,7 +8,7 @@ feasibility_work_item: verified-event-kernel-feasibility
 
 # Verified event-kernel engineering
 
-Approved by the user on 2026-11-30 as an additional evaluation track. The case definition captures the recommendation; task instances, reference implementations, proofs and experimental results have not yet been produced. Begin with [toolchain and proof feasibility](README.md), then incorporate its evidence into [baseline design](../experimental-baseline-design/README.md).
+Approved by the user on 2026-11-30 as an additional evaluation track. This case defines the full intended scope. [Toolchain and proof feasibility](README.md) subsequently established a narrow minimum-selection/preservation proof and independent behavioral evidence; it does not establish the full case or scored task readiness. Incorporate that bounded evidence into [baseline design](../experimental-baseline-design/README.md).
 
 ## Purpose and research fit
 
@@ -137,4 +137,4 @@ If the pinned verifier cannot support the meaningful core within the bounded tri
 
 The feasibility/baseline work should produce versioned domain claims/assumptions, state/API tables, obligation/property maps, candidate code and JML, independently derived reference/history generators, actual proof/feasibility/RAC/test commands and diagnostics, retained counterexamples, code/spec/input identities, cost/resource records and an independent assessment of evidence adequacy.
 
-Before scoring the track: calibrate selected instances and incorrect controls; validate model/implementation observation agreement; freeze semantic contracts, toolchain/arithmetic/budget settings, starting snapshots and visibility; approve separate design-category criteria if used; demonstrate the mandatory proof-and-behavior success path; and document partial-result categories and unresolved boundaries. Current status is **approved, pending feasibility and calibration**.
+Before scoring the track: calibrate selected instances and incorrect controls; validate model/implementation observation agreement; freeze semantic contracts, toolchain/arithmetic/budget settings, starting snapshots and visibility; approve separate design-category criteria if used; demonstrate the mandatory proof-and-behavior success path; and document partial-result categories and unresolved boundaries. Current status is **narrow feasibility established, pending broader proofs and task calibration**; see the [scoped findings](feasibility.md).

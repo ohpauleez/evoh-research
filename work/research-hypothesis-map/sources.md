@@ -1,8 +1,8 @@
 # Source register
 
-Accessed 2026-11-29. This is a bounded evidence map, not a reproduction study. Paper results below are author-reported; source inspection establishes what a source says, not that this project reproduced it. Local code citations refer to the pinned commits below. Web documentation is an access-date snapshot without a release pin.
+Initial access 2026-11-29, with H-JEPA added on 2026-11-30 and the supplementary literature review on 2026-12-01. This is a bounded evidence map, not a reproduction study. Paper results below are author-reported; source inspection establishes what a source says, not that this project reproduced it. Local code citations refer to the pinned commits below. Web documentation is an access-date snapshot without a release pin.
 
-Evidence levels: **code inspected**, **selected full text inspected**, **abstract inspected**, **official documentation inspected**, and **secondary/unverified**. Mathematical deductions in the claim audit are distinct from literature evidence.
+Evidence levels: **code inspected**, **selected full text inspected**, **abstract and targeted primary-source passages inspected**, **abstract inspected**, **official documentation inspected**, and **secondary/unverified**. Targeted passages can be primary-source excerpts returned by search and do not imply direct inspection of the complete paper. Mathematical deductions in the claim audit are distinct from literature evidence.
 
 ## S01 — Project inputs
 
@@ -209,9 +209,239 @@ Evidence levels: **code inspected**, **selected full text inspected**, **abstrac
 - Locators: paper abstract; project-site “Hierarchical predictive learning” and “Hierarchical planning” sections. Learns action-conditioned JEPA hierarchies with level-specific latent spaces and prediction timescales; planning proceeds top-down through latent subgoals.
 - Relevance: H4 and H8, as a candidate mechanism for hierarchical prediction and planning. Reported evaluations concern visual navigation, manipulation, and offline robot trajectories; applicability to software-engineering tasks remains a research question.
 
+## Supplementary review — 2026-12-01
+
+S32–S65 register the sources discussed in the [literature survey and experimental review](../../lit-survey-and-experimental-review.md). All were accessed during that review on 2026-12-01; adding records here is a documentation handoff, not a new inspection or reproduction. Versions are recorded only where established by the original inspection. **Archival status for every entry S32–S65:** no versioned primary-source snapshot or byte hash is registered in `references/papers/`; these are web-inspection records with a durable project synthesis. No archive filenames or checksums are inferred. Archive exact source bytes before relying on them for version-sensitive reproduction or implementation.
+
+The Asta focused result was recovered in memory for REM (corpus 293809761), memory overreliance (292663585), and memory continual learning (287915020). It contains abstracts and a narrative, but no supporting snippets or per-criterion judgments. The broad search had an incorrect pre-2026 cutoff and overly conjunctive criteria; its result export failed. The [search record](../../lit-survey-and-experimental-review.md#6-asta-search-record-and-retrieval-limitations) records both threads and limitations. Neither ranking completeness nor independent confirmation follows from those searches. Primary-paper identity and inspected passages take precedence over indexed metadata and generated summaries.
+
+## S32 — REM: coding experience representation and lifecycle
+
+- Primary paper: https://arxiv.org/abs/2610.27377v1 and https://arxiv.org/html/2610.27377v1 — Chen et al., *REM: What to Store, When to Recall, What to Forget in Experience Memory for Coding Agents* (2026). **Selected full text inspected.**
+- Locators: §§3.2–3.3 write/read/recall paths; §4 setup; §§5.1, 5.4–5.5 and Tables 1–3; §6 limitations.
+- Reports 27.6% versus 24.9% resolution, paired McNemar `p = 0.22`, 17% lower cost-weighted tokens, and 26.9% for document-only. Main conditions use 99 tasks and three replicates; most model-sweep conditions have one replicate. Memory harms stronger recipients in that bounded sweep. Fixed-pool reuse does not establish sustained closed-loop accumulation; all labeled related trajectories are same-repository.
+- Implication: H2/H3/H5, A1/A2; compare structured documents before lifecycle control, separate cost/quality and recipient effects, and use development-only oracle retrieval to distinguish selection from harmful reuse.
+
+## S33 — External-memory continual learning and negative transfer
+
+- Primary paper: https://arxiv.org/abs/2604.27003v1 and https://arxiv.org/html/2604.27003v1 — Hu, Long and Wang, *When Continual Learning Moves to Memory: A Study of Experience Reuse in LLM Agents* (2026). **Selected full text inspected.**
+- Locators: §§2.2–2.4 representation/organization, transfer measures and protocol; §§3–4 and Tables 3–6; limitations.
+- Raw trajectories can win within-family but transfer worse; hard cases suffer disproportionate negative transfer; retrieval competition/dilution can impair older tasks without deleting memories. Two environments, one task pair each, one retrieval setup and two runs per condition limit generalization.
+- Implication: H1–H3, A1/A2; measure order-dependent transfer, earlier-task retention, procedural mismatch and retrieval diversity. No Java effect is established.
+
+## S34 — Experience-following and error propagation
+
+- Primary paper: https://arxiv.org/abs/2505.16067v2 — Xiong et al., *How Memory Management Impacts LLM Agents: An Empirical Study of Experience-Following Behavior* (2025). **Abstract and targeted primary-source passages inspected.**
+- Locators: abstract and §3.4, “Error Propagation in Agent Memory,” as returned in primary-source search passages.
+- Memory addition/deletion affects experience-following, propagation of erroneous traces, and misleading reuse of apparently successful executions. Success on the original task does not establish procedural applicability to a new one.
+- Implication: H2/H3, A2; record provenance and assess memory quality by later independent outcomes. This was not a full-text or repository audit.
+
+## S35 — Inference-time memory overreliance
+
+- Primary paper: https://arxiv.org/abs/2610.07311v1 — Tang et al., *Understanding and Mitigating Inference-Time Overreliance Using Agentic Memory* (2026). **Abstract inspected.**
+- Locator: abstract's controlled partial-overlap finding and MEMTRIM description. Benign, correctly stored/retrieved memory may still mislead when only part of its evidence transfers.
+- Implication: H2/H3, A2; test relevant-looking but procedurally mismatched experience and applicability-aware withholding. Detailed mitigation efficacy and software-domain applicability require deeper inspection.
+
+## S36 — Loss of plasticity in continual learning
+
+- Primary publication: https://www.nature.com/articles/s41586-024-07711-7 — Dohare et al., *Loss of plasticity in deep continual learning*, Nature 632, 768–774 (2024). Published article, **selected full text inspected**.
+- Locators: “Plasticity loss in supervised learning,” “Plasticity loss in reinforcement learning,” “Maintaining plasticity,” Figures 1–4, and Methods' continual-backpropagation algorithm.
+- Distinguishes forgetting earlier examples from loss of the ability to learn new ones. Selective low-utility-unit reinitialization and regularization/shrink-and-perturb comparisons mitigate loss in tested vision/control settings. This does not establish the remedy for language-model memory.
+- Implication: H1–H3; add fresh-learning probes after substantial adaptation alongside retention, with meaningful fresh/reset comparisons and complete costs.
+
+## S37 — Primacy bias and resets
+
+- Primary publication: https://proceedings.mlr.press/v162/nikishin22a.html; paper https://arxiv.org/abs/2205.07802v1 — Nikishin et al., *The Primacy Bias in Deep Reinforcement Learning*, ICML 2022. **Abstract and targeted primary-source passages inspected.**
+- Locators: abstract, §3 primacy-bias demonstration and reset recipe, and experimental passages concerning preserving replay while resetting networks/components.
+- Early-data overfitting can prevent use of informative later experience; resets improve results in tested Atari/control configurations, with task-dependent benefit.
+- Implication: H1/H3; track early-experience lock-in and update intensity. No generic reset schedule or agent-language-model gain is established.
+
+## S38 — ExpeL: single-attempt future-task experience reuse
+
+- Primary paper: https://arxiv.org/abs/2308.10144v3 — Zhao et al., *ExpeL: LLM Agents Are Experiential Learners*, AAAI 2024; inspected revision dated 2024-12-20. **Abstract and targeted primary-source passages inspected.**
+- Locators: §§4–4.1 experience collection and inference; §4.5; §§5.3–5.6 transfer, retries and ablations.
+- Combines successful-trajectory retrieval with distilled insights; collection includes retries, while the principal evaluation attempts unseen tasks once. Within-task reflection and cross-task reuse are distinct interventions.
+- Implication: H1–H3/H7; a non-parametric procedural-memory comparator with acquisition, synthesis and context costs charged. No Java reproduction was inspected.
+
+## S39 — ACE: incremental context adaptation
+
+- Primary paper: https://arxiv.org/abs/2510.04618 and https://arxiv.org/html/2510.04618 — Zhang et al., *Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models* (2025/2026). Exact revision was not pinned in the review. **Abstract and targeted primary-source passages inspected.**
+- Locators: §3 generator/reflector/curator, §§3.1–3.2 incremental updates/grow-and-refine, offline/online protocol descriptions, and “Limitations and Challenges.”
+- Itemized delta updates address monolithic-rewrite information loss. Usefulness depends on reflector quality, feedback and task need for domain detail; richer context is not universally useful.
+- Implication: H2/H3/H7; compare structured procedural lessons, fixed versus evolving state, and predict-then-update timing. This is not a full version-pinned audit of all headline results.
+
+## S40 — Reflexion: within-task verbal feedback
+
+- Primary paper: https://arxiv.org/abs/2303.11366v4 — Shinn et al., *Reflexion: Language Agents with Verbal Reinforcement Learning*, NeurIPS 2023. **Abstract and targeted primary-source passages inspected.**
+- Locators: actor/evaluator/self-reflection method description and trial-based task evaluation; S38's comparison explicitly distinguishes repeated task attempts from future-task reuse.
+- Implication: H1/H3/H7; comparator for feedback-conditioned retries, not evidence that repeated-task solve-once improvement demonstrates durable cross-task learning. Audit available stopping/feedback signals; see S48.
+
+## S41 — Darwin Gödel Machine: archive stepping stones
+
+- Primary paper: https://arxiv.org/abs/2505.22954; primary project exposition https://sakana.ai/dgm/ — Zhang et al., *Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents* (2025, revised 2026). Exact paper revision not pinned. **Abstract and targeted primary-source passages inspected.**
+- Locators: population-based open-ended exploration; §§4.1–4.4 setup, staged evaluation and results; cross-model/cross-benchmark transfer passages.
+- Evolving coding-agent archive permits lower-scoring ancestors to precede useful descendants. Archive maintenance/parent selection remain fixed in the described system. Development search scores and held-out transfer evidence have different roles.
+- Implication: H6–H8; separate research-archive retention from active-incumbent promotion and compare archive versus incumbent-only search under complete budgets. No implementation inspection or Java reproduction performed.
+
+## S42 — ADAS: code-defined agent design search
+
+- Primary paper: https://arxiv.org/abs/2408.08435v2 — Hu, Lu and Clune, *Automated Design of Agentic Systems*, ICLR 2025. **Abstract and targeted primary-source passages inspected.**
+- Locators: Meta Agent Search description, §4 experiments, §4.3 and Appendix A transfer.
+- Searches code-defined agents using an archive and tests selected artifacts across domains/models. Expressive search space does not establish universal discoverability; transferred artifacts do not demonstrate that the outer improvement algorithm learns.
+- Implication: H7/H8; code-edit scope and held-out artifact transfer are explicit experimental choices.
+
+## S43 — Repeated-sampling inference scaling
+
+- Primary paper: https://arxiv.org/abs/2407.21787v3 — Brown et al., *Large Language Monkeys: Scaling Inference Compute with Repeated Sampling* (2024). **Abstract and targeted primary-source passages inspected.**
+- Locators: abstract, coverage/scaling discussion, and verifier/selection limitations.
+- More samples raise solution coverage without persistent learning. Identifying a correct candidate remains a separate problem; oracle coverage is not deployable-selector accuracy.
+- Implication: H1/H6/H7; equal-budget repeated-sampling/search controls plus later-task evaluation with adaptation paused. Hidden final tests must not select current candidates.
+
+## S44 — MBPO: short model-generated rollouts
+
+- Primary paper: https://arxiv.org/abs/1906.08253v3 — Janner et al., *When to Trust Your Model: Model-Based Policy Optimization*, NeurIPS 2019; inspected revision 2021. **Abstract and targeted primary-source passages inspected.**
+- Locators: §§4.1–4.3 bounds, branched rollouts and empirical generalization approximation; rollout-horizon analysis; discussion.
+- Short rollouts branched from real experience limit compounding error and can preserve benefits; theoretical bounds alone can be too pessimistic to justify model use. Guarantees rely on their error/distribution assumptions.
+- Implication: H4, A3/A7; compare short versus long rollouts and direct/reference execution, measuring real decision value and exploitation of prediction errors.
+
+## S45 — Value-equivalent models
+
+- Primary paper: https://arxiv.org/abs/2011.03506v1 — Grimm et al., *The Value Equivalence Principle for Model-Based Reinforcement Learning*, NeurIPS 2020. **Abstract and targeted primary-source passages inspected.**
+- Locators: §3 value-equivalence definition, MLE counterexample and value-equivalence loss.
+- Models yielding the same Bellman updates for declared policy/function sets can be equivalent for planning without matching all transitions. Equivalence is relative to those sets and does not guarantee transfer to arbitrary new planning queries.
+- Implication: H4/H8; compact decision-relevant prediction targets are alternatives to full-state reconstruction, with independent checks of downstream value.
+
+## S46 — RouteLLM: supervised contextual routing
+
+- Primary paper: https://arxiv.org/abs/2406.18665 — Ong et al., *RouteLLM: Learning to Route LLMs with Preference Data* (2024/ICLR 2025). Exact revision not pinned. **Abstract and targeted primary-source passages inspected.**
+- Locators: §3.1 binary strong/weak routing formulation, §4.1 preference/augmentation data, result tables and limitations.
+- Preference-trained routers trade off quality and strong-model usage. Domain shift, label-generation costs and router variability matter; the primary formulation is not a universal multi-model sequential controller.
+- Implication: H5; supervised contextual routing is a meaningful comparator for heuristic, bandit and RL routing, using software-outcome labels where available.
+
+## S47 — Independent voting versus interactive debate
+
+- Primary paper: https://arxiv.org/abs/2508.17536; published proceedings https://proceedings.neurips.cc/paper_files/paper/2025/hash/934252acd87f254d5d4672fbde283bd2-Abstract-Conference.html — Choi, Zhu and Li, *Debate or Vote: Which Yields Better Decisions in Multi-Agent Large Language Models?*, NeurIPS 2025. Exact arXiv revision not pinned. **Abstract and targeted primary-source passages inspected.**
+- Locators: §3 debate/vote experiment and Table 1; belief-update theorem and its assumptions; heterogeneous-setting discussion.
+- Independent majority voting explains much of the gain in tested NLP settings. The martingale result is conditional on the specified update model, not an impossibility theorem for useful debate.
+- Implication: H5; compare independent review/candidate production with interaction at matched budgets, measure correlated errors, and use a code-appropriate independent outcome selector.
+
+## S48 — Intrinsic self-correction limits
+
+- Primary paper: https://arxiv.org/abs/2310.01798v2 — Huang et al., *Large Language Models Cannot Self-Correct Reasoning Yet*, ICLR 2024. **Abstract and targeted primary-source passages inspected.**
+- Locators: §§3–5 oracle stopping, matched-response comparison and prompt quality; Table 1; limitations.
+- Intrinsic self-correction without external feedback can degrade tested reasoning performance. Feedback access and equal generation budgets can change apparent gains. This does not establish a universal limitation of newer models or execution-grounded correction.
+- Implication: H6/H7; separate reflection, executable feedback and repeated sampling, with explicit stopping signals.
+
+## S49 — Ladder: adaptive evaluator exposure
+
+- Primary publication: https://proceedings.mlr.press/v37/blum15.html; paper https://arxiv.org/abs/1502.04585 — Blum and Hardt, *The Ladder: A Reliable Leaderboard for Machine Learning Competitions*, ICML 2015. Published abstract and **targeted primary-source passages inspected**; exact arXiv revision not pinned.
+- Locators: abstract; §§1, 3 and 4 leaderboard adaptation, Ladder and parameter-free variant. Repeated score access can overfit hidden labels; the paper explicitly distinguishes proved mechanisms from heuristic significance-test use under adaptivity.
+- Implication: H6/H7; count evaluator exposure, treat selection suites as development data, and retain separate final assessment. Ordinary repeated tests are not a proved reusable-holdout mechanism.
+
+## S50 — Adaptive data analysis and holdout reuse
+
+- Primary paper: https://arxiv.org/abs/1506.02629 — Dwork et al., *Generalization in Adaptive Data Analysis and Holdout Reuse* (2015). Exact revision not pinned. **Abstract inspected.**
+- Locator: abstract's adaptive-reuse setting, validation mechanism and assumptions of its generalization approach.
+- Provides a formal basis for treating analyst feedback/adaptivity as part of evaluation, with specialized reuse mechanisms rather than unlimited ordinary test reuse.
+- Implication: H6/H7; separate final assessment and exposure accounting. No specific privacy-based mechanism is selected for this project by the review.
+
+## S51 — Reward-model overoptimization
+
+- Primary publication: https://proceedings.mlr.press/v202/gao23h.html; paper https://arxiv.org/abs/2210.10760v1 — Gao, Schulman and Hilton, *Scaling Laws for Reward Model Overoptimization*, ICML 2023. **Abstract and targeted primary-source passages inspected.**
+- Locators: abstract, introduction, best-of-N versus RL setup and limitations concerning the synthetic gold/proxy reward-model setting.
+- Greater optimization against a learned proxy can reduce designated gold performance; that gold model is not independent human truth and the fitted laws are setting-specific.
+- Implication: H3/H6/H7; track independent outcome versus optimization intensity and proxy quality on novel descendants, not maximum proxy score alone.
+
+## S52 — Metis: native dynamic memory state
+
+- Primary paper: https://arxiv.org/abs/2607.26760v2 and https://arxiv.org/html/2607.26760v2 — Zhang et al., *Metis: Memory Foundation Model* (2026). **Selected full text inspected.**
+- Locators: abstract and introduction; §§2.1–2.4 native state/procedure and TTT comparison; §§3.2–3.3 local/hyper memory and update/readout.
+- Learned model weights are frozen at inference; persistent memory states update through forward computation. Fixed-size compression can lose information and blend semantics. Runtime state mutation is distinct from gradient-training the learned weights.
+- Implication: H2/A1; add a separate native-state update location with reset/persistence and capacity/correction controls. Model integration, local feasibility and Java utility remain untested.
+
+## S53 — LIFE: architectural inspiration in HPC operations
+
+- Primary paper: https://arxiv.org/abs/2604.12874v1 — Lee and Hosangadi, *LIFE -- an energy efficient advanced continual learning agentic AI framework for frontier systems* (2026). **Abstract inspected.**
+- Locator: abstract's orchestrator, Agentic Context Engineering, memory, information lattice learning and closed-loop HPC example.
+- Implication: H5/H8/H9 architectural inspiration; does not isolate a software-engineering learner effect or establish the proposed local multi-model deployment.
+
+## S54 — EB-JEPA: bounded compact world-model demonstrations
+
+- Primary paper: https://arxiv.org/abs/2602.03604v3 — Terver et al., *A Lightweight Library for Energy-Based Joint-Embedding Predictive Architectures* (2026). **Abstract inspected.**
+- Locator: abstract's single-GPU examples, CIFAR-10/Moving MNIST/Two Rooms tasks and representation-collapse ablations.
+- Implication: H4/H8; motivates compact-model feasibility tests, not established software-transition accuracy, training cost or planning value in this project's domain.
+
+## S55 — Program-as-Weights: compiled learned artifacts
+
+- Primary paper: https://arxiv.org/abs/2607.02512v2 — Zhang et al., *Program-as-Weights: A Programming Paradigm for Fuzzy Functions* (2026). **Abstract inspected.**
+- Locator: abstract's specification-to-adapter compiler, lightweight interpreter and reusable local artifact formulation.
+- Implication: H2/H4/H8 inspiration for reusable compact learned functions; not a demonstration of online software-transition learning from agent experience. Do not equate compiled adapters with a validated execution world model.
+
+## S56 — Test-time training layers
+
+- Primary paper: https://arxiv.org/abs/2407.04620v4 — Sun et al., *Learning to (Learn at Test Time): RNNs with Expressive Hidden States* (2024/ICML 2025). **Abstract and targeted primary-source passages inspected.**
+- Locators: hidden-state-as-model formulation, inner/outer-loop table and discussion of TTT-MLP memory I/O/wall-clock cost.
+- Implication: H2; within-sequence adaptation is distinct from persistent cross-task memory and requires architectural integration. FLOP efficiency alone does not establish deployment efficiency.
+
+## S57 — Titans: neural memory at test time
+
+- Primary paper: https://arxiv.org/abs/2501.00663v1 — Behrouz, Zhong and Mirrokni, *Titans: Learning to Memorize at Test Time*; also NeurIPS 2025 proceedings. **Abstract and targeted primary-source passages inspected.**
+- Locators: neural-memory and architecture descriptions in the arXiv version; published-paper conclusion/limitations passages. Section numbering differs between versions; capacity guarantees are not inferred from long-context evaluations.
+- Implication: H2; candidate neural-memory mechanisms, not a proved drop-in auxiliary service for a frozen provider model or arbitrary-horizon memory.
+
+## S58 — Replay capacity versus replay ratio
+
+- Primary publication: https://proceedings.mlr.press/v119/fedus20a.html — Fedus et al., *Revisiting Fundamentals of Experience Replay*, ICML 2020. **Published abstract inspected.**
+- Locator: abstract's separate capacity and update-to-experience-ratio interventions and algorithm-dependent outcomes.
+- Implication: H1/H3; distinguish stored experience volume, sample reuse and learning updates per collected experience. More replay compute is not presumed universally helpful.
+
+## S59 — Value of computation
+
+- Primary publication: https://doi.org/10.1016/0004-3702(91)90015-C — Russell and Wefald, *Principles of Metareasoning*, Artificial Intelligence 49 (1991). **Abstract and targeted primary-source passages inspected.**
+- Locators: rational metareasoning principles and §§4–5 value of computation, time cost and approximate control.
+- Implication: H5/H6/H9/A4; estimate computation's contribution to eventual action quality, charge estimation overhead, and compare with simple schedules. Exact metareasoning is not assumed free or tractable.
+
+## S60 — Options and temporal abstraction
+
+- Primary publication: https://doi.org/10.1016/S0004-3702(99)00052-1 — Sutton, Precup and Singh, *Between MDPs and semi-MDPs: A Framework for Temporal Abstraction in Reinforcement Learning* (1999). **Abstract and targeted primary-source passages inspected.**
+- Locators: options/temporal-abstraction formulation and planning/learning scope in the primary publication's abstract and indexed passages.
+- Implication: H8/H9/A6; define reusable procedures' initiation, internal policy and termination, then test transfer. A stored recipe alone is not evidence of learned options.
+
+## S61 — Horde and predictive knowledge
+
+- Primary publication: https://www.ifaamas.org/Proceedings/aamas2011/papers/A6_R70.pdf — Sutton et al., *Horde: A Scalable Real-time Architecture for Learning Knowledge from Unsupervised Sensorimotor Interaction*, AAMAS 2011. **Abstract and targeted primary-source passages inspected.**
+- Locators: abstract; §3 general value functions; §6 conclusion and robot/off-policy scope.
+- Implication: H8/H9; small explicit predictive questions can operationalize learned knowledge. Fixed architecture's per-step resource claims do not establish bounded cost for an indefinitely growing harness.
+
+## S62 — Shielding learned control
+
+- Primary publication: https://ojs.aaai.org/index.php/AAAI/article/view/11797; paper https://arxiv.org/abs/1708.08611v2 — Alshiekh et al., *Safe Reinforcement Learning via Shielding*, AAAI 2018. **Abstract and targeted primary-source passages inspected.**
+- Locators: shield formulation, §5 preemptive/post-posed arrangements, §§8–9 experiments and conclusion.
+- Implication: H9/A6; compare a small checkable control boundary around learned choices, measuring interventions and recovery. Claims depend on the environment abstraction, monitored interface and specified properties; no arbitrary recursive-edit guarantee follows.
+
+## S63 — SWE Context Bench: related-task evaluation
+
+- Primary paper: https://arxiv.org/abs/2602.08316v3 — Zhu et al., *SWE Context Bench: A Benchmark for Context Learning in Coding* (2026). **Abstract and targeted primary-source passages inspected.**
+- Locators: task construction and Table 1; experience-pool/evaluation description; context comparison and conclusion.
+- Describes 1,100 experience tasks and 376 related tasks across 51 repositories. Selected summary reuse helps in the reported configuration; S32 does not reproduce the same oracle-summary benefit under a different agent.
+- Implication: H1/H2 protocol reference, not an adopted pilot or a guarantee of efficacy. Revalidate availability, language/task fit, denominator/scoring policy, source overlap and evaluator independence before use.
+
+## S64 — Self-consuming generative-model feedback loops
+
+- Primary paper: https://arxiv.org/abs/2307.01850v1 — Alemohammad et al., *Self-Consuming Generative Models Go MAD*, ICLR 2024. **Abstract and targeted primary-source passages inspected; secondary research lead in this project.**
+- Locators: abstract; §2 loop regimes; §5 fresh-data loop. Main empirical evidence concerns generative image models with specified data mixtures and sampling regimes.
+- Implication: H1/H4 follow-up; track generated-data provenance and diversity. Does not prove collapse of verified interactive experience learning; interpret alongside S65.
+
+## S65 — Accumulation versus replacement of synthetic data
+
+- Primary paper: https://arxiv.org/abs/2404.01413v2 — Gerstgrasser et al., *Is Model Collapse Inevitable? Breaking the Curse of Recursion by Accumulating Real and Synthetic Data* (2024). **Abstract and targeted primary-source passages inspected; secondary research lead in this project.**
+- Locators: abstract; accumulation/replacement experiments; §3 linear-model bounded-error argument and discussion.
+- Accumulating original and generated data avoids collapse in the tested regimes; the formal bound applies to the specified linear setting. This does not guarantee useful learning with bounded replay or free storage/training growth.
+- Implication: H1/H4 follow-up; compare replacement, accumulation and bounded replay if synthetic training experience becomes material, with complete costs. Interpret jointly with S64.
+
 ## Deferred evidence and retrieval boundaries
 
-The initial pass deferred LEVI, LoongFlow, EvoHarness-RL, ShinkaEvolve, OpenEvolve, and other evolutionary/harness references. The focused second pass now covers these as S19–S30; see [review](evolutionary-harness-review.md). Metis, LIFE, OptiLLM, Strands, and other broader concept sources remain outside the inspected evidence set. HLE, AIME/Math-500, and physical simulators are potential auxiliary diagnostics, not selected primary project domains. Published benchmark feasibility and regional AWS prices require later checks.
+The initial pass deferred LEVI, LoongFlow, EvoHarness-RL, ShinkaEvolve, OpenEvolve, and other evolutionary/harness references. The focused second pass covers these as S19–S30; see [review](evolutionary-harness-review.md). The 2026-12-01 supplement adds Metis selected full text (S52), LIFE/EB-JEPA/Program-as-Weights abstracts (S53–S55), and memory, continual-learning, search, planning, orchestration and evaluation comparators (S32–S65). OptiLLM, Strands, original IBM blueprint full text and other broader references remain deferred. HLE, AIME/Math-500, and physical simulators are potential auxiliary diagnostics, not selected primary project domains. The [domain-selection handoff](../initial-domain-selection/README.md) records bounded benchmark/resource checks; model feasibility, current deployment pricing and final experiment thresholds remain baseline inputs. Supplementary web sources have no registered local primary-source archives and should not be presented as version-pinned reproduction evidence.
 
 ## Local reference copies
 

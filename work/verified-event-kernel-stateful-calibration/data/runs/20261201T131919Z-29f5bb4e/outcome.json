@@ -1,0 +1,1523 @@
+{
+  "schema_version": 2,
+  "run_id": "20261201T131919Z-29f5bb4e",
+  "status": "PASS",
+  "commands": [
+    {
+      "id": "java21-version",
+      "argv": [
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "-version"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 300,
+      "heap": "2g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {},
+      "log": "java21-version.txt",
+      "status": "FINISHED",
+      "exit_code": 0,
+      "seconds": 0.032,
+      "log_sha256": "18be6243030581f068da684db5c84a2896c54232e9b8de078eeb3bed46ea51e0"
+    },
+    {
+      "id": "java25-version",
+      "argv": [
+        "/usr/lib/jvm/java-25-openjdk-amd64/bin/java",
+        "-version"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 300,
+      "heap": "2g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {},
+      "log": "java25-version.txt",
+      "status": "FINISHED",
+      "exit_code": 0,
+      "seconds": 0.032,
+      "log_sha256": "242eca45e8cf8a49fb4f506c338007b315bd91f2055023e3555ce4d1381c075f"
+    },
+    {
+      "id": "openjml-version",
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--version"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 300,
+      "heap": "2g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {},
+      "log": "openjml-version.txt",
+      "status": "FINISHED",
+      "exit_code": 0,
+      "seconds": 0.315,
+      "log_sha256": "168b27c1822b6d40aea46dc503f23561fd38d393a4e76ab885493146fad84db7"
+    },
+    {
+      "id": "solver-version",
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "-version"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 300,
+      "heap": "2g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {},
+      "log": "solver-version.txt",
+      "status": "FINISHED",
+      "exit_code": 0,
+      "seconds": 0.009,
+      "log_sha256": "bafebd81012c15d10540659d470449d7511f84af277eed0b0076a34eab3574e5"
+    },
+    {
+      "id": "maven-version",
+      "argv": [
+        "mvn",
+        "-version"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 300,
+      "heap": "2g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {},
+      "log": "maven-version.txt",
+      "status": "FINISHED",
+      "exit_code": 0,
+      "seconds": 0.165,
+      "log_sha256": "a2e9815dfa1979a3b866eda39ce9cc7311a481f4fc5ab3d915dcda3a8fe2da59"
+    },
+    {
+      "id": "esc",
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs/src/StateKernel.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 300,
+      "heap": "2g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "inputs/src/StateKernel.java": "dd0905f3d3f328522ff37d0e31ece7e10fd42e34849501c0ca1b1a03815aa206"
+      },
+      "log": "esc.txt",
+      "status": "FINISHED",
+      "exit_code": 0,
+      "seconds": 2.469,
+      "log_sha256": "ed90aac2e58cfd2dbc87b70895130bc790a36ac502e23480268f3d360f46b925"
+    },
+    {
+      "id": "feasible",
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "--check-feasibility=all",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs/src/StateKernel.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 300,
+      "heap": "2g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "inputs/src/StateKernel.java": "dd0905f3d3f328522ff37d0e31ece7e10fd42e34849501c0ca1b1a03815aa206"
+      },
+      "log": "feasible.txt",
+      "status": "FINISHED",
+      "exit_code": 0,
+      "seconds": 9.944,
+      "log_sha256": "29a8b28351de3c0fa47b73dcd2c9fc5e7a17ce18aa4d3bf7bd1833a0fa48cc03"
+    },
+    {
+      "id": "baseline-test",
+      "argv": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-o",
+        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/vek/m2",
+        "-Dbuild.dir=/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/baseline-test",
+        "-Dmaven.compiler.fork=true",
+        "-Dmaven.compiler.executable=/usr/lib/jvm/java-21-openjdk-amd64/bin/javac",
+        "test"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 900,
+      "heap": "4g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {},
+      "log": "baseline-test.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "6848d727bde5ed958c501fba6d8e712247c6ae76eb654f351941c902089a228f",
+        "src/StateKernel.java": "dd0905f3d3f328522ff37d0e31ece7e10fd42e34849501c0ca1b1a03815aa206",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 0,
+      "seconds": 2.921,
+      "log_sha256": "4d38b8afae488f106352dc55da2b4b4bdeff12f5360ff005b24075db819f7950",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "id": "ordering-esc",
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/ordering/src/StateKernel.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 300,
+      "heap": "2g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/ordering/src/StateKernel.java": "96f999ca2cf75690aff40ccaa1a0a33b924b2295e0fe4a29d8df2789fa967470"
+      },
+      "log": "ordering-esc.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "6848d727bde5ed958c501fba6d8e712247c6ae76eb654f351941c902089a228f",
+        "src/StateKernel.java": "96f999ca2cf75690aff40ccaa1a0a33b924b2295e0fe4a29d8df2789fa967470",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 6,
+      "seconds": 4.68,
+      "log_sha256": "56f44122409d31dc99c92d212569df977359a6d0b0b6bd4c811650a1c27785ae"
+    },
+    {
+      "id": "ordering-test",
+      "argv": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-o",
+        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/vek/m2",
+        "-Dbuild.dir=/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/ordering-test",
+        "-Dmaven.compiler.fork=true",
+        "-Dmaven.compiler.executable=/usr/lib/jvm/java-21-openjdk-amd64/bin/javac",
+        "test"
+      ],
+      "cwd": "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/ordering",
+      "timeout": 900,
+      "heap": "4g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/ordering/src/StateKernel.java": "96f999ca2cf75690aff40ccaa1a0a33b924b2295e0fe4a29d8df2789fa967470"
+      },
+      "log": "ordering-test.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "6848d727bde5ed958c501fba6d8e712247c6ae76eb654f351941c902089a228f",
+        "src/StateKernel.java": "96f999ca2cf75690aff40ccaa1a0a33b924b2295e0fe4a29d8df2789fa967470",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 1,
+      "seconds": 2.821,
+      "log_sha256": "67804df76ec7bd8ce11576d7d929c9160c78b4a146efb18d3b6330fd98650532",
+      "tests": 11,
+      "failures": 5,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": [
+        {
+          "name": "vek.SchedulerTest.runnerBoundaries",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <[Observed[id=0, due=1, order=0, value=1]]> but was: <[Observed[id=1, due=1, order=1, value=2]]>"
+        },
+        {
+          "name": "vek.SchedulerTest.staleAndEqualTimeOrdering",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <Observed[id=1, due=5, order=1, value=2]> but was: <Observed[id=2, due=5, order=2, value=3]>"
+        },
+        {
+          "name": "vek.SchedulerTest.rejectionAndExhaustion",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <[Observed[id=0, due=9223372036854775807, order=0, value=1]]> but was: <[Observed[id=1, due=9223372036854775807, order=1, value=2]]>"
+        },
+        {
+          "name": "vek.HistoryTest.activeHistories",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <Observed[id=0, due=0, order=0, value=0]> but was: <Observed[id=1, due=0, order=1, value=1]>"
+        },
+        {
+          "name": "vek.HistoryTest.lifecycleHistories",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <Observed[id=0, due=0, order=0, value=0]> but was: <Observed[id=1, due=0, order=1, value=1]>"
+        }
+      ]
+    },
+    {
+      "id": "generation-esc",
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/generation/src/StateKernel.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 300,
+      "heap": "2g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/generation/src/StateKernel.java": "b1d715951f635ec69e2c987b3df8cca76b8308cd83b7817092d83261d0e4992e"
+      },
+      "log": "generation-esc.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "6848d727bde5ed958c501fba6d8e712247c6ae76eb654f351941c902089a228f",
+        "src/StateKernel.java": "b1d715951f635ec69e2c987b3df8cca76b8308cd83b7817092d83261d0e4992e",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 6,
+      "seconds": 4.024,
+      "log_sha256": "0b56f8fea6891b1a0f2f20873a8c14b974f5d9ecf8a789847496ae2a201ffbdc"
+    },
+    {
+      "id": "generation-test",
+      "argv": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-o",
+        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/vek/m2",
+        "-Dbuild.dir=/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/generation-test",
+        "-Dmaven.compiler.fork=true",
+        "-Dmaven.compiler.executable=/usr/lib/jvm/java-21-openjdk-amd64/bin/javac",
+        "test"
+      ],
+      "cwd": "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/generation",
+      "timeout": 900,
+      "heap": "4g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/generation/src/StateKernel.java": "b1d715951f635ec69e2c987b3df8cca76b8308cd83b7817092d83261d0e4992e"
+      },
+      "log": "generation-test.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "6848d727bde5ed958c501fba6d8e712247c6ae76eb654f351941c902089a228f",
+        "src/StateKernel.java": "b1d715951f635ec69e2c987b3df8cca76b8308cd83b7817092d83261d0e4992e",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 1,
+      "seconds": 3.122,
+      "log_sha256": "ebda05dfd6fed381621b0494eecd7352732fd8b9addd2e6b6884354394b58486",
+      "tests": 11,
+      "failures": 4,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": [
+        {
+          "name": "vek.SchedulerTest.ownerFutureAndMalformedHandles",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <false> but was: <true>"
+        },
+        {
+          "name": "vek.SchedulerTest.staleAndEqualTimeOrdering",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <false> but was: <true>"
+        },
+        {
+          "name": "vek.HistoryTest.activeHistories",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <false> but was: <true>"
+        },
+        {
+          "name": "vek.HistoryTest.lifecycleHistories",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <false> but was: <true>"
+        }
+      ]
+    },
+    {
+      "id": "owner-esc",
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/owner/src/StateKernel.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 300,
+      "heap": "2g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/owner/src/StateKernel.java": "e5f8ee7726b6a1ed214e7ab010e764387d55def165031d3ee9e98e778ca196a5"
+      },
+      "log": "owner-esc.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "6848d727bde5ed958c501fba6d8e712247c6ae76eb654f351941c902089a228f",
+        "src/StateKernel.java": "e5f8ee7726b6a1ed214e7ab010e764387d55def165031d3ee9e98e778ca196a5",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 6,
+      "seconds": 4.125,
+      "log_sha256": "35cd37fb1bfd2d57311075701e0e8d3629b4ef9cacf593476e510b360fa993e1"
+    },
+    {
+      "id": "owner-test",
+      "argv": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-o",
+        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/vek/m2",
+        "-Dbuild.dir=/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/owner-test",
+        "-Dmaven.compiler.fork=true",
+        "-Dmaven.compiler.executable=/usr/lib/jvm/java-21-openjdk-amd64/bin/javac",
+        "test"
+      ],
+      "cwd": "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/owner",
+      "timeout": 900,
+      "heap": "4g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/owner/src/StateKernel.java": "e5f8ee7726b6a1ed214e7ab010e764387d55def165031d3ee9e98e778ca196a5"
+      },
+      "log": "owner-test.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "6848d727bde5ed958c501fba6d8e712247c6ae76eb654f351941c902089a228f",
+        "src/StateKernel.java": "e5f8ee7726b6a1ed214e7ab010e764387d55def165031d3ee9e98e778ca196a5",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 1,
+      "seconds": 2.971,
+      "log_sha256": "354dfc09341a887b14ae57b2a22076299a31aaf45680fce8e30b62a1c64e6d64",
+      "tests": 11,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": [
+        {
+          "name": "vek.SchedulerTest.ownerFutureAndMalformedHandles",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <false> but was: <true>"
+        }
+      ]
+    },
+    {
+      "id": "atomicity-esc",
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 300,
+      "heap": "2g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/atomicity/src/StateKernel.java": "2c8f9cfb68b9005be8846dd833aba0191c34a7c27125311b78198c334604cba4"
+      },
+      "log": "atomicity-esc.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "6848d727bde5ed958c501fba6d8e712247c6ae76eb654f351941c902089a228f",
+        "src/StateKernel.java": "2c8f9cfb68b9005be8846dd833aba0191c34a7c27125311b78198c334604cba4",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 6,
+      "seconds": 10.946,
+      "log_sha256": "e8daeb1f343e353788634b06c3b16e1c64e1b328c69dcf55c62e81b8902291fd"
+    },
+    {
+      "id": "atomicity-test",
+      "argv": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-o",
+        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/vek/m2",
+        "-Dbuild.dir=/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/atomicity-test",
+        "-Dmaven.compiler.fork=true",
+        "-Dmaven.compiler.executable=/usr/lib/jvm/java-21-openjdk-amd64/bin/javac",
+        "test"
+      ],
+      "cwd": "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity",
+      "timeout": 900,
+      "heap": "4g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/atomicity/src/StateKernel.java": "2c8f9cfb68b9005be8846dd833aba0191c34a7c27125311b78198c334604cba4"
+      },
+      "log": "atomicity-test.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "6848d727bde5ed958c501fba6d8e712247c6ae76eb654f351941c902089a228f",
+        "src/StateKernel.java": "2c8f9cfb68b9005be8846dd833aba0191c34a7c27125311b78198c334604cba4",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 1,
+      "seconds": 2.921,
+      "log_sha256": "b0c0f44b322b12e817cf967acc317395a24ee6c2d35761a8d315bf2c35d5330c",
+      "tests": 11,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": [
+        {
+          "name": "vek.SchedulerTest.rejectionAndExhaustion",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "rejection atomicity ==> expected: <Diagnostic[now=0, next=1, pending=[true], due=[0], order=[0], generation=[1], values=[1]]> but was: <Diagnostic[now=0, next=2, pending=[true], due=[0], order=[0], generation=[1], values=[1]]>"
+        },
+        {
+          "name": "vek.HistoryTest.activeHistories",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "rejection atomicity ==> expected: <Diagnostic[now=0, next=1, pending=[true], due=[0], order=[0], generation=[1], values=[0]]> but was: <Diagnostic[now=0, next=2, pending=[true], due=[0], order=[0], generation=[1], values=[0]]>"
+        },
+        {
+          "name": "vek.HistoryTest.lifecycleHistories",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "rejection atomicity ==> expected: <Diagnostic[now=0, next=1, pending=[true], due=[0], order=[0], generation=[1], values=[0]]> but was: <Diagnostic[now=0, next=2, pending=[true], due=[0], order=[0], generation=[1], values=[0]]>"
+        }
+      ]
+    },
+    {
+      "id": "preservation-esc",
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/preservation/src/StateKernel.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 300,
+      "heap": "2g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/preservation/src/StateKernel.java": "efe0ff92b765fab124501ab5eacf3ebf82e91a0d12ae20459dba82edd7fa2c6c"
+      },
+      "log": "preservation-esc.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "6848d727bde5ed958c501fba6d8e712247c6ae76eb654f351941c902089a228f",
+        "src/StateKernel.java": "efe0ff92b765fab124501ab5eacf3ebf82e91a0d12ae20459dba82edd7fa2c6c",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 6,
+      "seconds": 6.484,
+      "log_sha256": "79f3136717bcec15d175384e29891fff90ead2615759564add4c8473d1c5bf0d"
+    },
+    {
+      "id": "preservation-test",
+      "argv": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-o",
+        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/vek/m2",
+        "-Dbuild.dir=/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/preservation-test",
+        "-Dmaven.compiler.fork=true",
+        "-Dmaven.compiler.executable=/usr/lib/jvm/java-21-openjdk-amd64/bin/javac",
+        "test"
+      ],
+      "cwd": "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/preservation",
+      "timeout": 900,
+      "heap": "4g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/preservation/src/StateKernel.java": "efe0ff92b765fab124501ab5eacf3ebf82e91a0d12ae20459dba82edd7fa2c6c"
+      },
+      "log": "preservation-test.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "6848d727bde5ed958c501fba6d8e712247c6ae76eb654f351941c902089a228f",
+        "src/StateKernel.java": "efe0ff92b765fab124501ab5eacf3ebf82e91a0d12ae20459dba82edd7fa2c6c",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 1,
+      "seconds": 2.82,
+      "log_sha256": "61b6780ada4f6266e3ca2e024c0f4011adde2401db8fe310db5be721c6641513",
+      "tests": 11,
+      "failures": 6,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": [
+        {
+          "name": "vek.SchedulerTest.runnerBoundaries",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <[Observed[id=0, due=1, order=0, value=1], Observed[id=1, due=1, order=1, value=2]]> but was: <[Observed[id=1, due=1, order=1, value=2]]>"
+        },
+        {
+          "name": "vek.SchedulerTest.resourceWearInteraction",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <[Observed[id=1, due=0, order=1, value=2], Observed[id=2, due=0, order=2, value=3]]> but was: <[Observed[id=2, due=0, order=2, value=3]]>"
+        },
+        {
+          "name": "vek.SchedulerTest.staleAndEqualTimeOrdering",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <[Observed[id=0, due=5, order=0, value=1], Observed[id=1, due=5, order=1, value=2]]> but was: <[Observed[id=1, due=5, order=1, value=2]]>"
+        },
+        {
+          "name": "vek.SchedulerTest.rejectionAndExhaustion",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <[Observed[id=0, due=9223372036854775807, order=0, value=1], Observed[id=1, due=9223372036854775807, order=1, value=2]]> but was: <[Observed[id=1, due=9223372036854775807, order=1, value=2]]>"
+        },
+        {
+          "name": "vek.HistoryTest.activeHistories",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <[Observed[id=0, due=0, order=0, value=0], Observed[id=1, due=0, order=1, value=1]]> but was: <[Observed[id=1, due=0, order=1, value=1]]>"
+        },
+        {
+          "name": "vek.HistoryTest.lifecycleHistories",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <[Observed[id=0, due=0, order=0, value=0], Observed[id=1, due=0, order=1, value=1]]> but was: <[Observed[id=1, due=0, order=1, value=1]]>"
+        }
+      ]
+    },
+    {
+      "id": "horizon-esc",
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/horizon/src/StateKernel.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 300,
+      "heap": "2g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/horizon/src/Scheduler.java": "6c26598d0fdcb1175ad4a380c3974ed8b7ed633d95e390444026415e18c8caab"
+      },
+      "log": "horizon-esc.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "6c26598d0fdcb1175ad4a380c3974ed8b7ed633d95e390444026415e18c8caab",
+        "src/StateKernel.java": "dd0905f3d3f328522ff37d0e31ece7e10fd42e34849501c0ca1b1a03815aa206",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 0,
+      "seconds": 2.671,
+      "log_sha256": "7ccc1e83ff172581ce65040a991f96b81b68dff1609aaf00034b1b54b57bd830"
+    },
+    {
+      "id": "horizon-test",
+      "argv": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-o",
+        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/vek/m2",
+        "-Dbuild.dir=/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/horizon-test",
+        "-Dmaven.compiler.fork=true",
+        "-Dmaven.compiler.executable=/usr/lib/jvm/java-21-openjdk-amd64/bin/javac",
+        "test"
+      ],
+      "cwd": "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/horizon",
+      "timeout": 900,
+      "heap": "4g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/horizon/src/Scheduler.java": "6c26598d0fdcb1175ad4a380c3974ed8b7ed633d95e390444026415e18c8caab"
+      },
+      "log": "horizon-test.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "6c26598d0fdcb1175ad4a380c3974ed8b7ed633d95e390444026415e18c8caab",
+        "src/StateKernel.java": "dd0905f3d3f328522ff37d0e31ece7e10fd42e34849501c0ca1b1a03815aa206",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 1,
+      "seconds": 3.221,
+      "log_sha256": "c0b192084734df5fd88bba3f5501f42cedfab8cbc085c2028ad3263489afd825",
+      "tests": 11,
+      "failures": 5,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": [
+        {
+          "name": "vek.SchedulerTest.runnerBoundaries",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <STEP_LIMIT> but was: <HORIZON>"
+        },
+        {
+          "name": "vek.SchedulerTest.rejectionAndExhaustion",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <STEP_LIMIT> but was: <HORIZON>"
+        },
+        {
+          "name": "vek.HistoryTest.activeHistories",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <STEP_LIMIT> but was: <HORIZON>"
+        },
+        {
+          "name": "vek.HistoryTest.lifecycleHistories",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <STEP_LIMIT> but was: <HORIZON>"
+        },
+        {
+          "name": "vek.RetryTest.explicitOutcomesAndCleanup",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <Result[stop=SUCCESS, attempts=3, now=2, pending=0, trace=[0, 1, 2]]> but was: <Result[stop=DEADLINE, attempts=2, now=1, pending=0, trace=[0, 1]]>"
+        }
+      ]
+    },
+    {
+      "id": "zero-steps-esc",
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/zero-steps/src/StateKernel.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 300,
+      "heap": "2g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/zero-steps/src/Scheduler.java": "d1487e0a0aaa860ed5dc80895ff63f21d22681d2ae282c0cb69daf9a40c237d3"
+      },
+      "log": "zero-steps-esc.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "d1487e0a0aaa860ed5dc80895ff63f21d22681d2ae282c0cb69daf9a40c237d3",
+        "src/StateKernel.java": "dd0905f3d3f328522ff37d0e31ece7e10fd42e34849501c0ca1b1a03815aa206",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 0,
+      "seconds": 2.621,
+      "log_sha256": "0fa79899a0019d087c2554f05c32347618c974a805442c4c74e924c43795ae08"
+    },
+    {
+      "id": "zero-steps-test",
+      "argv": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-o",
+        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/vek/m2",
+        "-Dbuild.dir=/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/zero-steps-test",
+        "-Dmaven.compiler.fork=true",
+        "-Dmaven.compiler.executable=/usr/lib/jvm/java-21-openjdk-amd64/bin/javac",
+        "test"
+      ],
+      "cwd": "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/zero-steps",
+      "timeout": 900,
+      "heap": "4g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/zero-steps/src/Scheduler.java": "d1487e0a0aaa860ed5dc80895ff63f21d22681d2ae282c0cb69daf9a40c237d3"
+      },
+      "log": "zero-steps-test.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "d1487e0a0aaa860ed5dc80895ff63f21d22681d2ae282c0cb69daf9a40c237d3",
+        "src/StateKernel.java": "dd0905f3d3f328522ff37d0e31ece7e10fd42e34849501c0ca1b1a03815aa206",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 1,
+      "seconds": 3.022,
+      "log_sha256": "015333034148e3e5885fc9e8d74efa39aae3512c0b6e6f41419cb9b58a3c3577",
+      "tests": 11,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": [
+        {
+          "name": "vek.SchedulerTest.runnerBoundaries",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <STEP_LIMIT> but was: <EMPTY>"
+        },
+        {
+          "name": "vek.HistoryTest.activeHistories",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <STEP_LIMIT> but was: <EMPTY>"
+        },
+        {
+          "name": "vek.HistoryTest.lifecycleHistories",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <STEP_LIMIT> but was: <EMPTY>"
+        }
+      ]
+    },
+    {
+      "id": "stop-precedence-esc",
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/stop-precedence/src/StateKernel.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 300,
+      "heap": "2g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/stop-precedence/src/Scheduler.java": "ec13137f32793e48f82c4435e30cf52add2d66bbcf3b9be86478f0bf2a4aca7b"
+      },
+      "log": "stop-precedence-esc.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "ec13137f32793e48f82c4435e30cf52add2d66bbcf3b9be86478f0bf2a4aca7b",
+        "src/StateKernel.java": "dd0905f3d3f328522ff37d0e31ece7e10fd42e34849501c0ca1b1a03815aa206",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 0,
+      "seconds": 2.621,
+      "log_sha256": "5a32ecd02561173fc7836f5c709f95fade9b1701bb791dec3cd9ef161220d1cf"
+    },
+    {
+      "id": "stop-precedence-test",
+      "argv": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-o",
+        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/vek/m2",
+        "-Dbuild.dir=/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/stop-precedence-test",
+        "-Dmaven.compiler.fork=true",
+        "-Dmaven.compiler.executable=/usr/lib/jvm/java-21-openjdk-amd64/bin/javac",
+        "test"
+      ],
+      "cwd": "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/stop-precedence",
+      "timeout": 900,
+      "heap": "4g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/stop-precedence/src/Scheduler.java": "ec13137f32793e48f82c4435e30cf52add2d66bbcf3b9be86478f0bf2a4aca7b"
+      },
+      "log": "stop-precedence-test.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "ec13137f32793e48f82c4435e30cf52add2d66bbcf3b9be86478f0bf2a4aca7b",
+        "src/StateKernel.java": "dd0905f3d3f328522ff37d0e31ece7e10fd42e34849501c0ca1b1a03815aa206",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 1,
+      "seconds": 3.321,
+      "log_sha256": "04fb6d99fc06587838662c55458e1ca262edbf1ca04a33f49437840e2ae6d879",
+      "tests": 11,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": [
+        {
+          "name": "vek.SchedulerTest.runnerBoundaries",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <HORIZON> but was: <STEP_LIMIT>"
+        },
+        {
+          "name": "vek.HistoryTest.activeHistories",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <EMPTY> but was: <STEP_LIMIT>"
+        },
+        {
+          "name": "vek.HistoryTest.lifecycleHistories",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "expected: <EMPTY> but was: <STEP_LIMIT>"
+        }
+      ]
+    },
+    {
+      "id": "unknown-identity-esc",
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/unknown-identity/src/StateKernel.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 300,
+      "heap": "2g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/unknown-identity/src/Scheduler.java": "38629db0c436aa684ffbf07ba660951a89927e10bda6861532627da85d289b4f"
+      },
+      "log": "unknown-identity-esc.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "38629db0c436aa684ffbf07ba660951a89927e10bda6861532627da85d289b4f",
+        "src/StateKernel.java": "dd0905f3d3f328522ff37d0e31ece7e10fd42e34849501c0ca1b1a03815aa206",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 0,
+      "seconds": 2.771,
+      "log_sha256": "49490e104f7b03297dd74db85fca4ac0d19c73dd1e7505cd544498acd22ac49c"
+    },
+    {
+      "id": "unknown-identity-test",
+      "argv": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-o",
+        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/vek/m2",
+        "-Dbuild.dir=/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/unknown-identity-test",
+        "-Dmaven.compiler.fork=true",
+        "-Dmaven.compiler.executable=/usr/lib/jvm/java-21-openjdk-amd64/bin/javac",
+        "test"
+      ],
+      "cwd": "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/unknown-identity",
+      "timeout": 900,
+      "heap": "4g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/unknown-identity/src/Scheduler.java": "38629db0c436aa684ffbf07ba660951a89927e10bda6861532627da85d289b4f"
+      },
+      "log": "unknown-identity-test.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "38629db0c436aa684ffbf07ba660951a89927e10bda6861532627da85d289b4f",
+        "src/StateKernel.java": "dd0905f3d3f328522ff37d0e31ece7e10fd42e34849501c0ca1b1a03815aa206",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 1,
+      "seconds": 3.271,
+      "log_sha256": "e5a6cabcbfbfa5fa13836b7062506b4774306cdd7348a3709e16c1f0f5dc9c06",
+      "tests": 11,
+      "failures": 8,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": [
+        {
+          "name": "vek.SchedulerTest.runnerBoundaries",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "candidate returned unknown event identity ==> expected: not <null>"
+        },
+        {
+          "name": "vek.SchedulerTest.retiredSlotDoesNotExhaustOtherSlots",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "candidate returned unknown event identity ==> expected: not <null>"
+        },
+        {
+          "name": "vek.SchedulerTest.resourceWearInteraction",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "candidate returned unknown event identity ==> expected: not <null>"
+        },
+        {
+          "name": "vek.SchedulerTest.staleAndEqualTimeOrdering",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "candidate returned unknown event identity ==> expected: not <null>"
+        },
+        {
+          "name": "vek.SchedulerTest.rejectionAndExhaustion",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "candidate returned unknown event identity ==> expected: not <null>"
+        },
+        {
+          "name": "vek.HistoryTest.activeHistories",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "candidate returned unknown event identity ==> expected: not <null>"
+        },
+        {
+          "name": "vek.HistoryTest.lifecycleHistories",
+          "type": "org.opentest4j.AssertionFailedError",
+          "message": "candidate returned unknown event identity ==> expected: not <null>"
+        },
+        {
+          "name": "vek.RetryTest.explicitOutcomesAndCleanup",
+          "type": "java.lang.AssertionError",
+          "message": "cleanup"
+        }
+      ]
+    },
+    {
+      "id": "immutable-view-esc",
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/immutable-view/src/StateKernel.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 300,
+      "heap": "2g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/immutable-view/src/Scheduler.java": "82bb6a52ea4686a282c374d969917fcbdb501a674b3763c6908d80f90365401f"
+      },
+      "log": "immutable-view-esc.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "82bb6a52ea4686a282c374d969917fcbdb501a674b3763c6908d80f90365401f",
+        "src/StateKernel.java": "dd0905f3d3f328522ff37d0e31ece7e10fd42e34849501c0ca1b1a03815aa206",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 0,
+      "seconds": 2.822,
+      "log_sha256": "a6101179c28eb5bc4370c33b662c84590eccb55c3c48bf0388e315fda40c9b5d"
+    },
+    {
+      "id": "immutable-view-test",
+      "argv": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-o",
+        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/vek/m2",
+        "-Dbuild.dir=/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/immutable-view-test",
+        "-Dmaven.compiler.fork=true",
+        "-Dmaven.compiler.executable=/usr/lib/jvm/java-21-openjdk-amd64/bin/javac",
+        "test"
+      ],
+      "cwd": "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/immutable-view",
+      "timeout": 900,
+      "heap": "4g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/immutable-view/src/Scheduler.java": "82bb6a52ea4686a282c374d969917fcbdb501a674b3763c6908d80f90365401f"
+      },
+      "log": "immutable-view-test.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "82bb6a52ea4686a282c374d969917fcbdb501a674b3763c6908d80f90365401f",
+        "src/StateKernel.java": "dd0905f3d3f328522ff37d0e31ece7e10fd42e34849501c0ca1b1a03815aa206",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 0,
+      "seconds": 3.322,
+      "log_sha256": "9f4c58d830edd608895b8defd892a2d27a09a515e10ccc93412fa1aedec1b1a5",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "id": "kernel-assertion-esc",
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/kernel-assertion/src/StateKernel.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 300,
+      "heap": "2g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/kernel-assertion/src/StateKernel.java": "27097f8206234ab7550cafb38efdf80d6119196b5a5c2e83fee491e002a1ce20"
+      },
+      "log": "kernel-assertion-esc.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "6848d727bde5ed958c501fba6d8e712247c6ae76eb654f351941c902089a228f",
+        "src/StateKernel.java": "27097f8206234ab7550cafb38efdf80d6119196b5a5c2e83fee491e002a1ce20",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 0,
+      "seconds": 2.721,
+      "log_sha256": "313d8ffdd02676500c835a43e173bad9e172ce3e8eec1b7acfb3888782a5aed4"
+    },
+    {
+      "id": "kernel-assertion-test",
+      "argv": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-o",
+        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/vek/m2",
+        "-Dbuild.dir=/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/kernel-assertion-test",
+        "-Dmaven.compiler.fork=true",
+        "-Dmaven.compiler.executable=/usr/lib/jvm/java-21-openjdk-amd64/bin/javac",
+        "test"
+      ],
+      "cwd": "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/kernel-assertion",
+      "timeout": 900,
+      "heap": "4g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {
+        "mutants/kernel-assertion/src/StateKernel.java": "27097f8206234ab7550cafb38efdf80d6119196b5a5c2e83fee491e002a1ce20"
+      },
+      "log": "kernel-assertion-test.txt",
+      "status": "FINISHED",
+      "effective_inputs": {
+        "Makefile": "443ea27f96715f2c40f8d9c62344242777ac3b46a14df859eacc4acdec94e089",
+        "archive_history.py": "cec82da95d608acd26576097d2015fa376b0d5eb239e4fe7b025333ce29b8aae",
+        "evidence_controls.py": "a47587eac4f47f5563add48ee5c4e275da5e3cac1f5f9a1dd7598afb2653611b",
+        "pom.xml": "6de47575036870e8dce492c17aa3cb8e13ac614c81b49ae459e5e5778649d800",
+        "qualify.py": "e0226e843ac18323c9234ce01d6e6d9d73a3ad882e0f4ae52f19a802fd95e356",
+        "semantics.md": "8e0c70b01e0fb859a84a32ff8d7246a1f4789c881985d6284f5459dcaef7df09",
+        "src/RetryDriver.java": "f20b2c41e7414ed308207b1842ae24264a6ec055c5b3ceaede7fdbeca59f43ed",
+        "src/Scheduler.java": "6848d727bde5ed958c501fba6d8e712247c6ae76eb654f351941c902089a228f",
+        "src/StateKernel.java": "27097f8206234ab7550cafb38efdf80d6119196b5a5c2e83fee491e002a1ce20",
+        "support/provenance.py": "616533de828b2e0bf134a7664b1004bad0cfed406504b4aa754315565809fa59",
+        "task-policy.json": "2434cea4f61ad0c9e2c07cc691f6632fcc44e2c6b495a72d66c115260927e374",
+        "task_guard.py": "719cfae233a04cb2bbb027507bedda058dcd1e123155162b3537fffc47ecb1a3",
+        "test/Compatibility.java": "0e9adc4270f5910c5075bbbcd85e7d0f24893d5f606c06bcfa87c9cfa4cf3d7f",
+        "test/HistoryTest.java": "8c4d0ca3dec38830995b667287facc85dee7f7dcd5ffcec27f30d5fca3bbb3f6",
+        "test/Reference.java": "2e32a46b1f97f33a4a64788802e1e7c4665eaf9af5f7d6c9e6292e613b22488f",
+        "test/RetryTest.java": "ee22cbbe2af1d4f8e9cdd54272ae809d496006b5e810f78bfaaa503d2d9b123a",
+        "test/SchedulerTest.java": "7c185476cfddf52b7f1e22948a960f16d814d2ec601b724c52882723ec1f75ff",
+        "verify.py": "34cc62a67c2f101fd0a9486165ed03ba412cc7b15964236f2501259ac95a2b35"
+      },
+      "exit_code": 0,
+      "seconds": 2.971,
+      "log_sha256": "00b55ded6cd91a362559543aabd7a7912c8a6be8810e0757296fdcd095b7a376",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_cases": []
+    },
+    {
+      "id": "javac25",
+      "argv": [
+        "/usr/lib/jvm/java-25-openjdk-amd64/bin/javac",
+        "-Xlint:all",
+        "-Werror",
+        "-d",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/java25",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs/src/StateKernel.java",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs/src/RetryDriver.java",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs/src/Scheduler.java",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs/test/Compatibility.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 300,
+      "heap": "2g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {},
+      "log": "javac25.txt",
+      "status": "FINISHED",
+      "exit_code": 0,
+      "seconds": 0.566,
+      "log_sha256": "8f3b13ccf988bb582378bf8fd5f49700845791b14374f9e88933b93df616f7fd"
+    },
+    {
+      "id": "java25",
+      "argv": [
+        "/usr/lib/jvm/java-25-openjdk-amd64/bin/java",
+        "-ea",
+        "-cp",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/java25",
+        "vek.Compatibility"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 300,
+      "heap": "2g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {},
+      "log": "java25.txt",
+      "status": "FINISHED",
+      "exit_code": 0,
+      "seconds": 0.065,
+      "log_sha256": "b7607598266e26292f562842a43d59cc8fd10c63aafa0f232700e0d24cb0a49b"
+    },
+    {
+      "id": "evidence-controls",
+      "argv": [
+        "/usr/bin/python3",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs/evidence_controls.py",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/sealed/20261201T131919Z-29f5bb4e"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-stateful-calibration/data/runs/20261201T131919Z-29f5bb4e/inputs",
+      "timeout": 300,
+      "heap": "2g",
+      "input_manifest_sha256": "58a3dab6b878aed91af981673deed5e857b5065fe9ee2c6b5762c19bf95fa665",
+      "actual_inputs": {},
+      "log": "evidence-controls.txt",
+      "status": "FINISHED",
+      "exit_code": 0,
+      "seconds": 0.315,
+      "log_sha256": "299e5ccca811853557138f68c5fbd381e476d8a07bd3ee041cf8916674f7982d"
+    }
+  ],
+  "error": null
+}

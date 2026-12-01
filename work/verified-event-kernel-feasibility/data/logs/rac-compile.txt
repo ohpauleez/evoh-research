@@ -1,0 +1,55 @@
+Picked up JAVA_TOOL_OPTIONS: -Xmx2g
+error: An internal JML error occurred, possibly recoverable.  Please report the bug with as much information as you can.
+  Reason: Cannot read field "sym" because "idd" is null
+  java.lang.NullPointerException: Cannot read field "sym" because "idd" is null
+  	at jdk.compiler/org.jmlspecs.openjml.esc.JmlAssertionAdder.loopHelperModifies(JmlAssertionAdder.java:19715)
+  	at jdk.compiler/org.jmlspecs.openjml.esc.JmlAssertionAdder.visitJmlForLoop(JmlAssertionAdder.java:20183)
+  	at jdk.compiler/org.jmlspecs.openjml.JmlTree$JmlForLoop.accept(JmlTree.java:2051)
+  	at jdk.compiler/com.sun.tools.javac.tree.TreeScanner.scan(TreeScanner.java:50)
+  	at jdk.compiler/org.jmlspecs.openjml.visitors.JmlTreeScanner.scan(JmlTreeScanner.java:70)
+  	at jdk.compiler/org.jmlspecs.openjml.esc.JmlAssertionAdder.convert(JmlAssertionAdder.java:1587)
+  	at jdk.compiler/org.jmlspecs.openjml.esc.JmlAssertionAdder.convertMethodBodyNoInit(JmlAssertionAdder.java:1313)
+  	at jdk.compiler/org.jmlspecs.openjml.esc.JmlAssertionAdder.visitMethodDef(JmlAssertionAdder.java:20519)
+  	at jdk.compiler/org.jmlspecs.openjml.JmlTree$JmlMethodDecl.accept(JmlTree.java:1436)
+  	at jdk.compiler/com.sun.tools.javac.tree.TreeScanner.scan(TreeScanner.java:50)
+  	at jdk.compiler/org.jmlspecs.openjml.visitors.JmlTreeScanner.scan(JmlTreeScanner.java:70)
+  	at jdk.compiler/org.jmlspecs.openjml.esc.JmlAssertionAdder.visitClassDef(JmlAssertionAdder.java:18945)
+  	at jdk.compiler/org.jmlspecs.openjml.JmlTree$JmlClassDecl.accept(JmlTree.java:1344)
+  	at jdk.compiler/com.sun.tools.javac.tree.TreeScanner.scan(TreeScanner.java:50)
+  	at jdk.compiler/org.jmlspecs.openjml.visitors.JmlTreeScanner.scan(JmlTreeScanner.java:70)
+  	at jdk.compiler/org.jmlspecs.openjml.esc.JmlAssertionAdder.convert(JmlAssertionAdder.java:1587)
+  	at jdk.compiler/com.sun.tools.javac.main.JmlCompiler.rac(JmlCompiler.java:728)
+  	at jdk.compiler/com.sun.tools.javac.main.JmlCompiler.flow(JmlCompiler.java:652)
+  	at jdk.compiler/com.sun.tools.javac.main.JavaCompiler.compile(JavaCompiler.java:971)
+  	at jdk.compiler/com.sun.tools.javac.main.JmlCompiler.compile(JmlCompiler.java:208)
+  	at jdk.compiler/com.sun.tools.javac.main.Main.compile(Main.java:337)
+  	at jdk.compiler/org.jmlspecs.openjml.Main.compile(Main.java:470)
+  	at jdk.compiler/org.jmlspecs.openjml.Main.execute(Main.java:296)
+  	at jdk.compiler/org.jmlspecs.openjml.Main.execute(Main.java:253)
+  	at jdk.compiler/org.jmlspecs.openjml.Main.main(Main.java:218)
+  	at jdk.compiler/com.sun.tools.javac.Main.main(Main.java:53)
+1 error
+Command exited with non-zero status 1
+	Command being timed: "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml --rac --show-not-executable --show-not-implemented -d /home/paul/scratch/evoh/.opencode/tooling/vek/rac-classes /home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/ArrayCore.java /home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/BehaviorControl.java"
+	User time (seconds): 6.47
+	System time (seconds): 0.34
+	Percent of CPU this job got: 465%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.46
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 203140
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 57940
+	Voluntary context switches: 19717
+	Involuntary context switches: 259
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 16
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

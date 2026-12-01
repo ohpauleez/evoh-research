@@ -1,0 +1,610 @@
+{
+  "status": "narrow-core-feasible",
+  "fully_verified_scheduler": false,
+  "proof_scope": [
+    "ArrayCore constructor",
+    "ArrayCore.first",
+    "ArrayCore.remove"
+  ],
+  "mandatory_proof": "ESC and feasibility pass; three methods, including private constructor",
+  "behavioral_scope": "5 JUnit examples plus 200 seeded jqwik histories of 200 operations (40000 operations)",
+  "record_sealed_probe": "Static identity using record construction/accessor and sealed outcome passes; no comprehensive generated-record-method proof",
+  "rac": "tool-failure: OpenJML 21.0.29 NullPointerException in loopHelperModifies during RAC compilation; no RAC success claimed",
+  "code_math": "safe",
+  "spec_math": "bigint",
+  "escapes": [],
+  "commands": [
+    {
+      "id": "esc",
+      "attempt": 2,
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/ArrayCore.java"
+      ],
+      "actual_argv": [
+        "/usr/bin/time",
+        "-v",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/ArrayCore.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+      "heap": "2g",
+      "timeout_seconds": 300,
+      "exit_code": 0,
+      "seconds": 2.068,
+      "log": "work/verified-event-kernel-feasibility/data/logs/esc-attempt2.txt",
+      "log_sha256": "10071f6070ba7169159a234bf4cdd486eca8afeb00a6aa2eb03d36e368f18cae",
+      "sources": {
+        "data/src/ArrayCore.java": "6f7d2087c19aff4e4dad7934208ab06eadb2167e9c340349e34e0a84e5c48182",
+        "data/src/Scheduler.java": "de329b212d7b253a9457ed5d8cc9de04ce5384499a422468de13bdd90aa4353c",
+        "data/src/Smoke.java": "fa5244386228b80f10b19b9e6fa9a03738ebc1716838434205baad7ac45b2173"
+      },
+      "peak_process_rss_kib": 220576,
+      "diagnostics": [
+        "  Error:        0"
+      ]
+    },
+    {
+      "id": "feasible",
+      "attempt": 2,
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "--check-feasibility=all",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/ArrayCore.java"
+      ],
+      "actual_argv": [
+        "/usr/bin/time",
+        "-v",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "--check-feasibility=all",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/ArrayCore.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+      "heap": "2g",
+      "timeout_seconds": 300,
+      "exit_code": 0,
+      "seconds": 2.721,
+      "log": "work/verified-event-kernel-feasibility/data/logs/feasible-attempt2.txt",
+      "log_sha256": "b13112d0b671c0c91496a4ca2a4125196e0c5611dda82b3a99ad4c32a22c7e0a",
+      "sources": {
+        "data/src/ArrayCore.java": "6f7d2087c19aff4e4dad7934208ab06eadb2167e9c340349e34e0a84e5c48182",
+        "data/src/Scheduler.java": "de329b212d7b253a9457ed5d8cc9de04ce5384499a422468de13bdd90aa4353c",
+        "data/src/Smoke.java": "fa5244386228b80f10b19b9e6fa9a03738ebc1716838434205baad7ac45b2173"
+      },
+      "peak_process_rss_kib": 253268,
+      "diagnostics": [
+        "  Error:        0"
+      ]
+    },
+    {
+      "id": "maven-test",
+      "attempt": 2,
+      "argv": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/vek/m2",
+        "test"
+      ],
+      "actual_argv": [
+        "/usr/bin/time",
+        "-v",
+        "mvn",
+        "-B",
+        "-ntp",
+        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/vek/m2",
+        "test"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+      "heap": "4g",
+      "timeout_seconds": 900,
+      "exit_code": 0,
+      "seconds": 2.319,
+      "log": "work/verified-event-kernel-feasibility/data/logs/maven-test-attempt2.txt",
+      "log_sha256": "cdde43b02a0f4848387cc9ec3a6459f3a1e4bd9409807d702a8431cdd1620a88",
+      "sources": {
+        "data/src/ArrayCore.java": "6f7d2087c19aff4e4dad7934208ab06eadb2167e9c340349e34e0a84e5c48182",
+        "data/src/Scheduler.java": "de329b212d7b253a9457ed5d8cc9de04ce5384499a422468de13bdd90aa4353c",
+        "data/src/Smoke.java": "fa5244386228b80f10b19b9e6fa9a03738ebc1716838434205baad7ac45b2173"
+      },
+      "peak_process_rss_kib": 276252,
+      "diagnostics": []
+    },
+    {
+      "id": "javac25",
+      "attempt": 2,
+      "argv": [
+        "/usr/lib/jvm/java-25-openjdk-amd64/bin/javac",
+        "-Xlint:all",
+        "-Werror",
+        "-d",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/jdk25-classes",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/Smoke.java",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/Scheduler.java",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/ArrayCore.java"
+      ],
+      "actual_argv": [
+        "/usr/bin/time",
+        "-v",
+        "/usr/lib/jvm/java-25-openjdk-amd64/bin/javac",
+        "-Xlint:all",
+        "-Werror",
+        "-d",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/jdk25-classes",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/Smoke.java",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/Scheduler.java",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/ArrayCore.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+      "heap": "2g",
+      "timeout_seconds": 300,
+      "exit_code": 0,
+      "seconds": 0.566,
+      "log": "work/verified-event-kernel-feasibility/data/logs/javac25-attempt2.txt",
+      "log_sha256": "c8ed9d1cece68c88668d9f46068981352d114375c90aa179e9ccbb445b061a57",
+      "sources": {
+        "data/src/ArrayCore.java": "6f7d2087c19aff4e4dad7934208ab06eadb2167e9c340349e34e0a84e5c48182",
+        "data/src/Scheduler.java": "de329b212d7b253a9457ed5d8cc9de04ce5384499a422468de13bdd90aa4353c",
+        "data/src/Smoke.java": "fa5244386228b80f10b19b9e6fa9a03738ebc1716838434205baad7ac45b2173"
+      },
+      "peak_process_rss_kib": 113600,
+      "diagnostics": []
+    },
+    {
+      "id": "java25",
+      "attempt": 2,
+      "argv": [
+        "/usr/lib/jvm/java-25-openjdk-amd64/bin/java",
+        "-ea",
+        "-cp",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/jdk25-classes",
+        "vek.Smoke"
+      ],
+      "actual_argv": [
+        "/usr/bin/time",
+        "-v",
+        "/usr/lib/jvm/java-25-openjdk-amd64/bin/java",
+        "-ea",
+        "-cp",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/jdk25-classes",
+        "vek.Smoke"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+      "heap": "2g",
+      "timeout_seconds": 300,
+      "exit_code": 0,
+      "seconds": 0.064,
+      "log": "work/verified-event-kernel-feasibility/data/logs/java25-attempt2.txt",
+      "log_sha256": "1aed0e38202669d02c0f0016f24bf533eee2fcf2dfc6d7c79a5af6ed17918ea6",
+      "sources": {
+        "data/src/ArrayCore.java": "6f7d2087c19aff4e4dad7934208ab06eadb2167e9c340349e34e0a84e5c48182",
+        "data/src/Scheduler.java": "de329b212d7b253a9457ed5d8cc9de04ce5384499a422468de13bdd90aa4353c",
+        "data/src/Smoke.java": "fa5244386228b80f10b19b9e6fa9a03738ebc1716838434205baad7ac45b2173"
+      },
+      "peak_process_rss_kib": 43680,
+      "diagnostics": []
+    },
+    {
+      "id": "control-ordering",
+      "attempt": 2,
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/ArrayCore.java"
+      ],
+      "actual_argv": [
+        "/usr/bin/time",
+        "-v",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/ArrayCore.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+      "heap": "2g",
+      "timeout_seconds": 300,
+      "exit_code": 6,
+      "seconds": 3.024,
+      "log": "work/verified-event-kernel-feasibility/data/logs/control-ordering-attempt2.txt",
+      "log_sha256": "3599e9d49e32d58183138d090e9a1ba66a75d688b5f03efe95db47b2d5ce45de",
+      "sources": {
+        "data/src/ArrayCore.java": "6f7d2087c19aff4e4dad7934208ab06eadb2167e9c340349e34e0a84e5c48182",
+        "data/src/Scheduler.java": "de329b212d7b253a9457ed5d8cc9de04ce5384499a422468de13bdd90aa4353c",
+        "data/src/Smoke.java": "fa5244386228b80f10b19b9e6fa9a03738ebc1716838434205baad7ac45b2173"
+      },
+      "expected_failure": true,
+      "peak_process_rss_kib": 235812,
+      "diagnostics": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/ArrayCore.java:23: verify: The prover cannot establish an assertion (LoopInvariant) in method first",
+        "  Error:        0"
+      ]
+    },
+    {
+      "id": "control-ordering-compile",
+      "attempt": 2,
+      "argv": [
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/javac",
+        "-d",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/classes",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/ArrayCore.java",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/BehaviorControl.java"
+      ],
+      "actual_argv": [
+        "/usr/bin/time",
+        "-v",
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/javac",
+        "-d",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/classes",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/ArrayCore.java",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/BehaviorControl.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+      "heap": "2g",
+      "timeout_seconds": 300,
+      "exit_code": 0,
+      "seconds": 0.365,
+      "log": "work/verified-event-kernel-feasibility/data/logs/control-ordering-compile-attempt2.txt",
+      "log_sha256": "41dbbc4f06d2b5a8813367383cfb3a32db473c7b2c1d21df4c76ab729beb714d",
+      "sources": {
+        "data/src/ArrayCore.java": "6f7d2087c19aff4e4dad7934208ab06eadb2167e9c340349e34e0a84e5c48182",
+        "data/src/Scheduler.java": "de329b212d7b253a9457ed5d8cc9de04ce5384499a422468de13bdd90aa4353c",
+        "data/src/Smoke.java": "fa5244386228b80f10b19b9e6fa9a03738ebc1716838434205baad7ac45b2173"
+      },
+      "peak_process_rss_kib": 88076,
+      "diagnostics": []
+    },
+    {
+      "id": "control-ordering-behavior",
+      "attempt": 2,
+      "argv": [
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "-cp",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/classes",
+        "vek.BehaviorControl",
+        "ordering"
+      ],
+      "actual_argv": [
+        "/usr/bin/time",
+        "-v",
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "-cp",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/classes",
+        "vek.BehaviorControl",
+        "ordering"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+      "heap": "2g",
+      "timeout_seconds": 300,
+      "exit_code": 1,
+      "seconds": 0.032,
+      "log": "work/verified-event-kernel-feasibility/data/logs/control-ordering-behavior-attempt2.txt",
+      "log_sha256": "843c7ed80efb31155d58ae3cfe59883943721c9f22625f5f7c19969f3a6277fd",
+      "sources": {
+        "data/src/ArrayCore.java": "6f7d2087c19aff4e4dad7934208ab06eadb2167e9c340349e34e0a84e5c48182",
+        "data/src/Scheduler.java": "de329b212d7b253a9457ed5d8cc9de04ce5384499a422468de13bdd90aa4353c",
+        "data/src/Smoke.java": "fa5244386228b80f10b19b9e6fa9a03738ebc1716838434205baad7ac45b2173"
+      },
+      "expected_failure": true,
+      "peak_process_rss_kib": 41704,
+      "diagnostics": [
+        "Exception in thread \"main\" java.lang.AssertionError: ordering"
+      ]
+    },
+    {
+      "id": "control-preservation",
+      "attempt": 2,
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java"
+      ],
+      "actual_argv": [
+        "/usr/bin/time",
+        "-v",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+      "heap": "2g",
+      "timeout_seconds": 300,
+      "exit_code": 6,
+      "seconds": 3.071,
+      "log": "work/verified-event-kernel-feasibility/data/logs/control-preservation-attempt2.txt",
+      "log_sha256": "ba42ae43d451addcd648ae60afbe088d7b72e6643f8ed19b81ed50081b525f3d",
+      "sources": {
+        "data/src/ArrayCore.java": "6f7d2087c19aff4e4dad7934208ab06eadb2167e9c340349e34e0a84e5c48182",
+        "data/src/Scheduler.java": "de329b212d7b253a9457ed5d8cc9de04ce5384499a422468de13bdd90aa4353c",
+        "data/src/Smoke.java": "fa5244386228b80f10b19b9e6fa9a03738ebc1716838434205baad7ac45b2173"
+      },
+      "expected_failure": true,
+      "peak_process_rss_kib": 219656,
+      "diagnostics": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:48: verify: The prover cannot establish an assertion (Assignable: /home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:41:) in method remove: pending[(slot + 1) % pending.length]",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:41: verify: Associated declaration: /home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:48:",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:46: verify: The prover cannot establish an assertion (Postcondition: /home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:43:) in method remove",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:43: verify: Associated declaration: /home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:46:",
+        "  Error:        0"
+      ]
+    },
+    {
+      "id": "control-preservation-compile",
+      "attempt": 2,
+      "argv": [
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/javac",
+        "-d",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/classes",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/BehaviorControl.java"
+      ],
+      "actual_argv": [
+        "/usr/bin/time",
+        "-v",
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/javac",
+        "-d",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/classes",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/BehaviorControl.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+      "heap": "2g",
+      "timeout_seconds": 300,
+      "exit_code": 0,
+      "seconds": 0.365,
+      "log": "work/verified-event-kernel-feasibility/data/logs/control-preservation-compile-attempt2.txt",
+      "log_sha256": "63831453272bb7540c761a4a26c16a94cb01de744b3c1489cba7d3f14d4c2871",
+      "sources": {
+        "data/src/ArrayCore.java": "6f7d2087c19aff4e4dad7934208ab06eadb2167e9c340349e34e0a84e5c48182",
+        "data/src/Scheduler.java": "de329b212d7b253a9457ed5d8cc9de04ce5384499a422468de13bdd90aa4353c",
+        "data/src/Smoke.java": "fa5244386228b80f10b19b9e6fa9a03738ebc1716838434205baad7ac45b2173"
+      },
+      "peak_process_rss_kib": 90648,
+      "diagnostics": []
+    },
+    {
+      "id": "control-preservation-behavior",
+      "attempt": 2,
+      "argv": [
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "-cp",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/classes",
+        "vek.BehaviorControl",
+        "preservation"
+      ],
+      "actual_argv": [
+        "/usr/bin/time",
+        "-v",
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "-cp",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/classes",
+        "vek.BehaviorControl",
+        "preservation"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+      "heap": "2g",
+      "timeout_seconds": 300,
+      "exit_code": 1,
+      "seconds": 0.065,
+      "log": "work/verified-event-kernel-feasibility/data/logs/control-preservation-behavior-attempt2.txt",
+      "log_sha256": "bf698c8df1244c70f1db488c3d1ff34215650f932d971964ce5dae1877936820",
+      "sources": {
+        "data/src/ArrayCore.java": "6f7d2087c19aff4e4dad7934208ab06eadb2167e9c340349e34e0a84e5c48182",
+        "data/src/Scheduler.java": "de329b212d7b253a9457ed5d8cc9de04ce5384499a422468de13bdd90aa4353c",
+        "data/src/Smoke.java": "fa5244386228b80f10b19b9e6fa9a03738ebc1716838434205baad7ac45b2173"
+      },
+      "expected_failure": true,
+      "peak_process_rss_kib": 42344,
+      "diagnostics": [
+        "Exception in thread \"main\" java.lang.AssertionError: preservation"
+      ]
+    },
+    {
+      "id": "control-inconsistent",
+      "attempt": 2,
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "--check-feasibility=all",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java"
+      ],
+      "actual_argv": [
+        "/usr/bin/time",
+        "-v",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "--check-feasibility=all",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+      "heap": "2g",
+      "timeout_seconds": 300,
+      "exit_code": 6,
+      "seconds": 2.069,
+      "log": "work/verified-event-kernel-feasibility/data/logs/control-inconsistent-attempt2.txt",
+      "log_sha256": "310e4b854562da8202b9006e5557d73370527a2bc89d324d7f5de8bd105b759d",
+      "sources": {
+        "data/src/ArrayCore.java": "6f7d2087c19aff4e4dad7934208ab06eadb2167e9c340349e34e0a84e5c48182",
+        "data/src/Scheduler.java": "de329b212d7b253a9457ed5d8cc9de04ce5384499a422468de13bdd90aa4353c",
+        "data/src/Smoke.java": "fa5244386228b80f10b19b9e6fa9a03738ebc1716838434205baad7ac45b2173"
+      },
+      "expected_failure": true,
+      "peak_process_rss_kib": 227472,
+      "diagnostics": [
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java:13: verify: Invariants+Preconditions appear to be contradictory in method vek.Inconsistent.impossible(int)",
+        "  Error:        0"
+      ]
+    }
+  ],
+  "optional_probes": [
+    {
+      "id": "language-probe",
+      "attempt": 1,
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/probes/LanguageProbe.java"
+      ],
+      "actual_argv": [
+        "/usr/bin/time",
+        "-v",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--esc",
+        "--progress",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--prover=z3",
+        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--timeout=60",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/probes/LanguageProbe.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+      "heap": "2g",
+      "timeout_seconds": 300,
+      "exit_code": 0,
+      "seconds": 1.768,
+      "log": "work/verified-event-kernel-feasibility/data/logs/language-probe.txt",
+      "log_sha256": "e23e7d071a6e39df804fdcfa8a58486a8125dcef23508e1cbb7ab6c05ddc7363",
+      "sources": {
+        "data/src/ArrayCore.java": "6f7d2087c19aff4e4dad7934208ab06eadb2167e9c340349e34e0a84e5c48182",
+        "data/src/Scheduler.java": "de329b212d7b253a9457ed5d8cc9de04ce5384499a422468de13bdd90aa4353c",
+        "data/src/Smoke.java": "fa5244386228b80f10b19b9e6fa9a03738ebc1716838434205baad7ac45b2173"
+      },
+      "peak_process_rss_kib": 207676,
+      "diagnostics": [
+        "  Error:        0"
+      ]
+    },
+    {
+      "id": "rac-compile",
+      "attempt": 1,
+      "argv": [
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--rac",
+        "--show-not-executable",
+        "--show-not-implemented",
+        "-d",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/rac-classes",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/ArrayCore.java",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/BehaviorControl.java"
+      ],
+      "actual_argv": [
+        "/usr/bin/time",
+        "-v",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "--rac",
+        "--show-not-executable",
+        "--show-not-implemented",
+        "-d",
+        "/home/paul/scratch/evoh/.opencode/tooling/vek/rac-classes",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/ArrayCore.java",
+        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/BehaviorControl.java"
+      ],
+      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+      "heap": "2g",
+      "timeout_seconds": 300,
+      "exit_code": 1,
+      "seconds": 1.517,
+      "log": "work/verified-event-kernel-feasibility/data/logs/rac-compile.txt",
+      "log_sha256": "b4d5228011c1a1be54ccacd6b360049148ee7d1d527dea821b3cef8737e65901",
+      "sources": {
+        "data/src/ArrayCore.java": "6f7d2087c19aff4e4dad7934208ab06eadb2167e9c340349e34e0a84e5c48182",
+        "data/src/Scheduler.java": "de329b212d7b253a9457ed5d8cc9de04ce5384499a422468de13bdd90aa4353c",
+        "data/src/Smoke.java": "fa5244386228b80f10b19b9e6fa9a03738ebc1716838434205baad7ac45b2173"
+      },
+      "peak_process_rss_kib": 203140,
+      "diagnostics": [
+        "error: An internal JML error occurred, possibly recoverable.  Please report the bug with as much information as you can."
+      ]
+    }
+  ],
+  "resource_scope": "Serial commands; 900s/4GiB Maven, 300s/2GiB narrow commands; solver timeout 60s per method. Heap cap is not a process-tree RSS/solver memory cap. RSS is maximum-process value from time -v.",
+  "deviations": [
+    "Toolchain and meaningful proof succeeded without fallback installation.",
+    "RAC was attempted as optional evidence but failed internally; ESC, feasibility and independent tests remain distinct successful evidence.",
+    "Full API, cancellation, lifecycle, time and retry controller are tested-only; narrow proof scope is not a full VEK-T01 implementation proof.",
+    "No final assessment inputs, solver experiments, cloud capacity or model training."
+  ]
+}

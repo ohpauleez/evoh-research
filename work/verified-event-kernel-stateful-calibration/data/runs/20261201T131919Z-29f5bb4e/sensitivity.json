@@ -1,0 +1,247 @@
+[
+  {
+    "id": "ordering",
+    "file": "src/StateKernel.java",
+    "old": "sequence[i] < sequence[best]",
+    "new": "sequence[i] > sequence[best]",
+    "baseline_sha256": "dd0905f3d3f328522ff37d0e31ece7e10fd42e34849501c0ca1b1a03815aa206",
+    "mutant_sha256": "96f999ca2cf75690aff40ccaa1a0a33b924b2295e0fe4a29d8df2789fa967470",
+    "esc": "rejected",
+    "positive": false,
+    "test": "assertion-rejection",
+    "expected": {
+      "id": "ordering",
+      "file": "StateKernel.java",
+      "old": "sequence[i] < sequence[best]",
+      "new": "sequence[i] > sequence[best]",
+      "method": "minimum",
+      "obligations": [
+        "LoopInvariant",
+        "Postcondition"
+      ]
+    },
+    "tests": 11,
+    "failures": 5
+  },
+  {
+    "id": "generation",
+    "file": "src/StateKernel.java",
+    "old": "|| generation[slot] != stamp",
+    "new": "",
+    "baseline_sha256": "dd0905f3d3f328522ff37d0e31ece7e10fd42e34849501c0ca1b1a03815aa206",
+    "mutant_sha256": "b1d715951f635ec69e2c987b3df8cca76b8308cd83b7817092d83261d0e4992e",
+    "esc": "rejected",
+    "positive": false,
+    "test": "assertion-rejection",
+    "expected": {
+      "id": "generation",
+      "file": "StateKernel.java",
+      "old": "|| generation[slot] != stamp",
+      "new": "",
+      "method": "cancel",
+      "obligations": [
+        "Postcondition"
+      ]
+    },
+    "tests": 11,
+    "failures": 4
+  },
+  {
+    "id": "owner",
+    "file": "src/StateKernel.java",
+    "old": "issuer != this",
+    "new": "false",
+    "baseline_sha256": "dd0905f3d3f328522ff37d0e31ece7e10fd42e34849501c0ca1b1a03815aa206",
+    "mutant_sha256": "e5f8ee7726b6a1ed214e7ab010e764387d55def165031d3ee9e98e778ca196a5",
+    "esc": "rejected",
+    "positive": false,
+    "test": "assertion-rejection",
+    "expected": {
+      "id": "owner",
+      "file": "StateKernel.java",
+      "old": "issuer != this",
+      "new": "false",
+      "method": "cancel",
+      "obligations": [
+        "Postcondition"
+      ]
+    },
+    "tests": 11,
+    "failures": 1
+  },
+  {
+    "id": "atomicity",
+    "file": "src/StateKernel.java",
+    "old": "if (time < now) {",
+    "new": "if (time < now) { nextSequence++;",
+    "baseline_sha256": "dd0905f3d3f328522ff37d0e31ece7e10fd42e34849501c0ca1b1a03815aa206",
+    "mutant_sha256": "2c8f9cfb68b9005be8846dd833aba0191c34a7c27125311b78198c334604cba4",
+    "esc": "rejected",
+    "positive": false,
+    "test": "assertion-rejection",
+    "expected": {
+      "id": "atomicity",
+      "file": "StateKernel.java",
+      "old": "if (time < now) {",
+      "new": "if (time < now) { nextSequence++;",
+      "method": "scheduleAt",
+      "obligations": [
+        "Postcondition",
+        "InvariantExit",
+        "ArithmeticOperationRange"
+      ]
+    },
+    "tests": 11,
+    "failures": 3
+  },
+  {
+    "id": "preservation",
+    "file": "src/StateKernel.java",
+    "old": "pending[slot] = true;",
+    "new": "pending[slot] = true; if (slot > 0) pending[slot - 1] = false;",
+    "baseline_sha256": "dd0905f3d3f328522ff37d0e31ece7e10fd42e34849501c0ca1b1a03815aa206",
+    "mutant_sha256": "efe0ff92b765fab124501ab5eacf3ebf82e91a0d12ae20459dba82edd7fa2c6c",
+    "esc": "rejected",
+    "positive": false,
+    "test": "assertion-rejection",
+    "expected": {
+      "id": "preservation",
+      "file": "StateKernel.java",
+      "old": "pending[slot] = true;",
+      "new": "pending[slot] = true; if (slot > 0) pending[slot - 1] = false;",
+      "method": "scheduleAt",
+      "obligations": [
+        "Postcondition",
+        "Assignable"
+      ]
+    },
+    "tests": 11,
+    "failures": 6
+  },
+  {
+    "id": "horizon",
+    "file": "src/Scheduler.java",
+    "old": "core.dueAt(slot) > horizon",
+    "new": "core.dueAt(slot) >= horizon",
+    "baseline_sha256": "6848d727bde5ed958c501fba6d8e712247c6ae76eb654f351941c902089a228f",
+    "mutant_sha256": "6c26598d0fdcb1175ad4a380c3974ed8b7ed633d95e390444026415e18c8caab",
+    "esc": "outside-core-passes",
+    "positive": false,
+    "test": "assertion-rejection",
+    "expected": {
+      "id": "horizon",
+      "file": "Scheduler.java",
+      "old": "core.dueAt(slot) > horizon",
+      "new": "core.dueAt(slot) >= horizon",
+      "method": null,
+      "obligations": []
+    },
+    "tests": 11,
+    "failures": 5
+  },
+  {
+    "id": "zero-steps",
+    "file": "src/Scheduler.java",
+    "old": "return new Run(List.of(), Stop.STEP_LIMIT);",
+    "new": "return new Run(List.of(), Stop.EMPTY);",
+    "baseline_sha256": "6848d727bde5ed958c501fba6d8e712247c6ae76eb654f351941c902089a228f",
+    "mutant_sha256": "d1487e0a0aaa860ed5dc80895ff63f21d22681d2ae282c0cb69daf9a40c237d3",
+    "esc": "outside-core-passes",
+    "positive": false,
+    "test": "assertion-rejection",
+    "expected": {
+      "id": "zero-steps",
+      "file": "Scheduler.java",
+      "old": "return new Run(List.of(), Stop.STEP_LIMIT);",
+      "new": "return new Run(List.of(), Stop.EMPTY);",
+      "method": null,
+      "obligations": []
+    },
+    "tests": 11,
+    "failures": 3
+  },
+  {
+    "id": "stop-precedence",
+    "file": "src/Scheduler.java",
+    "old": "stop == null ? Stop.STEP_LIMIT : stop",
+    "new": "Stop.STEP_LIMIT",
+    "baseline_sha256": "6848d727bde5ed958c501fba6d8e712247c6ae76eb654f351941c902089a228f",
+    "mutant_sha256": "ec13137f32793e48f82c4435e30cf52add2d66bbcf3b9be86478f0bf2a4aca7b",
+    "esc": "outside-core-passes",
+    "positive": false,
+    "test": "assertion-rejection",
+    "expected": {
+      "id": "stop-precedence",
+      "file": "Scheduler.java",
+      "old": "stop == null ? Stop.STEP_LIMIT : stop",
+      "new": "Stop.STEP_LIMIT",
+      "method": null,
+      "obligations": []
+    },
+    "tests": 11,
+    "failures": 3
+  },
+  {
+    "id": "unknown-identity",
+    "file": "src/Scheduler.java",
+    "old": "return new Handle(core, slot, core.generationAt(slot));",
+    "new": "return new Handle(new StateKernel(1, 1, 1), slot, core.generationAt(slot));",
+    "baseline_sha256": "6848d727bde5ed958c501fba6d8e712247c6ae76eb654f351941c902089a228f",
+    "mutant_sha256": "38629db0c436aa684ffbf07ba660951a89927e10bda6861532627da85d289b4f",
+    "esc": "outside-core-passes",
+    "positive": false,
+    "test": "assertion-rejection",
+    "expected": {
+      "id": "unknown-identity",
+      "file": "Scheduler.java",
+      "old": "return new Handle(core, slot, core.generationAt(slot));",
+      "new": "return new Handle(new StateKernel(1, 1, 1), slot, core.generationAt(slot));",
+      "method": null,
+      "obligations": []
+    },
+    "tests": 11,
+    "failures": 8
+  },
+  {
+    "id": "immutable-view",
+    "file": "src/Scheduler.java",
+    "old": "return List.copyOf(events);",
+    "new": "return java.util.Collections.unmodifiableList(new ArrayList<>(events));",
+    "baseline_sha256": "6848d727bde5ed958c501fba6d8e712247c6ae76eb654f351941c902089a228f",
+    "mutant_sha256": "82bb6a52ea4686a282c374d969917fcbdb501a674b3763c6908d80f90365401f",
+    "esc": "outside-core-passes",
+    "positive": true,
+    "test": "pass",
+    "expected": {
+      "id": "immutable-view",
+      "file": "Scheduler.java",
+      "old": "return List.copyOf(events);",
+      "new": "return java.util.Collections.unmodifiableList(new ArrayList<>(events));",
+      "proof": "pass",
+      "behavior": "pass"
+    },
+    "tests": 11,
+    "failures": 0
+  },
+  {
+    "id": "kernel-assertion",
+    "file": "src/StateKernel.java",
+    "old": "generation[slot]++;",
+    "new": "assert slot >= 0 && slot < capacity(); generation[slot]++;",
+    "baseline_sha256": "dd0905f3d3f328522ff37d0e31ece7e10fd42e34849501c0ca1b1a03815aa206",
+    "mutant_sha256": "27097f8206234ab7550cafb38efdf80d6119196b5a5c2e83fee491e002a1ce20",
+    "esc": "outside-core-passes",
+    "positive": true,
+    "test": "pass",
+    "expected": {
+      "id": "kernel-assertion",
+      "file": "StateKernel.java",
+      "old": "generation[slot]++;",
+      "new": "assert slot >= 0 && slot < capacity(); generation[slot]++;",
+      "proof": "pass",
+      "behavior": "pass"
+    },
+    "tests": 11,
+    "failures": 0
+  }
+]

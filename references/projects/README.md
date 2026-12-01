@@ -1,6 +1,6 @@
 # Research code references
 
-These repositories are Git submodules pinned to the commits inspected for the research. The [source register](../../work/research-hypothesis-map/sources.md) records inspection depth and evidence locators; the [focused review](../../work/research-hypothesis-map/evolutionary-harness-review.md) compares evolutionary-search and harness-improvement approaches.
+These repositories are Git submodules pinned for research. The [source register](../../work/research-hypothesis-map/sources.md) records inspection depth and evidence locators; the [focused review](../../work/research-hypothesis-map/evolutionary-harness-review.md) compares evolutionary-search and harness-improvement approaches.
 
 | Submodule | Upstream | Pinned commit | Research role |
 | --- | --- | --- | --- |
@@ -13,6 +13,8 @@ These repositories are Git submodules pinned to the commits inspected for the re
 | [gson](gson/) | https://github.com/google/gson | `2bc8b5ea5b4a229e07f7823325434c91219633ac` | Public-Java daily anchor and controlled source task stream; domain-selection build evidence. |
 | [jackson-core](jackson-core/) | https://github.com/FasterXML/jackson-core | `65af7eac00362fbf0ef400b6017f88e85e62afd2` | Jackson Core 3.3.0 release; controlled cross-repository transfer stream with stable release parent. |
 | [defects4j](defects4j/) | https://github.com/rjust/defects4j | `8c16da8230843cdc918eaf4ddb449637f02b83c6` | Pinned historical bug metadata/framework; revision-2 modern-JDK framework and direct-replay trials. |
+| [continual-harness](continual-harness/) | https://github.com/sethkarten/continual-harness | `3cf048511c1f488ad72a689dd4b7bb03d80204bf` | Framework for online adaptation of self-improving agents; detailed source inspection pending. |
+| [LoongFlow](LoongFlow/) | https://github.com/baidu-baige/LoongFlow | `945c78bc1554f8281aac40320b3599bd68d528d7` | Directed evolutionary-search reference from the project concept; detailed source inspection pending. |
 
 After cloning the parent project, initialize its references:
 

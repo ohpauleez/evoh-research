@@ -1,0 +1,65 @@
+Picked up JAVA_TOOL_OPTIONS: -Xmx2g
+Proving methods in vek.Inconsistent
+Starting proof of vek.Inconsistent.Inconsistent() with prover z3
+Method assertions are validated [0.04 secs]
+/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java:6:Feasibility check #1 - after static initialization : OK [0.01 secs]
+/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java:6:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]
+/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java:6:Feasibility check #3 - after inherited fields : OK [0.01 secs]
+/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java:6:Feasibility check #4 - after allocation assumption : OK [0.01 secs]
+/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java:6:Feasibility check #5 - after invariants for receiver of Inconsistent() : OK [0.01 secs]
+/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java:6:Feasibility check #6 - end of preconditions : OK [0.01 secs]
+/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java:6:Feasibility check #7 - before call : OK [0.01 secs]
+/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java:6:Feasibility check #8 - after call : OK [0.01 secs]
+/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java:6:Feasibility check #9 - at implicit return : OK [0.01 secs]
+/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java:6:Feasibility check #10 - at program exit : OK [0.01 secs]
+Completed proof of vek.Inconsistent.Inconsistent() with prover z3 - no warnings [0.20 secs]
+Starting proof of vek.Inconsistent.impossible(int) with prover z3
+Method assertions are validated [0.02 secs]
+/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java:13:Feasibility check #1 - after static initialization : OK [0.01 secs]
+/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java:13:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]
+/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java:13:Feasibility check #3 - after inherited fields : OK [0.01 secs]
+/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java:13:Feasibility check #4 - after field impossible(int).value : OK [0.01 secs]
+/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java:13:Feasibility check #5 - after allocation assumption : OK [0.01 secs]
+/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java:13:Feasibility check #6 - after invariants for receiver of impossible(int) : OK [0.01 secs]
+/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java:13:Feasibility check #7 - end of preconditions : infeasible [0.01 secs]
+/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java:13: verify: Invariants+Preconditions appear to be contradictory in method vek.Inconsistent.impossible(int)
+  public static int impossible(int value) {
+                    ^
+Completed proof of vek.Inconsistent.impossible(int) with prover z3 - INFEASIBLE [0.09 secs]
+Completed proving methods in vek.Inconsistent [0.29 secs]
+Summary:
+  Valid:        1
+  Invalid:      0
+  Infeasible:   1
+  Timeout:      0
+  Error:        0
+  Skipped:      0
+ TOTAL METHODS: 2
+ Classes:       0 proved of 1
+ DURATION:          0.3 secs
+
+1 verification failure
+Command exited with non-zero status 6
+	Command being timed: "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml --esc --progress --code-math=safe --spec-math=bigint --prover=z3 --exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0 --timeout=60 --check-feasibility=all /home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java"
+	User time (seconds): 9.23
+	System time (seconds): 0.44
+	Percent of CPU this job got: 473%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.04
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 227472
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 81044
+	Voluntary context switches: 27695
+	Involuntary context switches: 509
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 8
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 6

@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "editable_candidates": ["src/StateKernel.java"],
+  "frozen_collaborators": ["src/Scheduler.java", "src/RetryDriver.java", "test/", "pom.xml", "task-policy.json", "qualify.py", "verify.py", "support/provenance.py"],
+  "minimum_tests": 11,
+  "proof_methods": ["StateKernel(", "scheduleAt(", "cancel(", "dispatch(", "minimum(", "free(", "capacity(", "currentTime(", "issuedCount(", "isPending(", "dueAt(", "orderAt(", "generationAt(", "valueAt("],
+  "negative_controls": [
+    {"id":"ordering", "file":"StateKernel.java", "old":"sequence[i] < sequence[best]", "new":"sequence[i] > sequence[best]", "method":"minimum", "obligations":["LoopInvariant", "Postcondition"]},
+    {"id":"generation", "file":"StateKernel.java", "old":"|| generation[slot] != stamp", "new":"", "method":"cancel", "obligations":["Postcondition"]},
+    {"id":"owner", "file":"StateKernel.java", "old":"issuer != this", "new":"false", "method":"cancel", "obligations":["Postcondition"]},
+    {"id":"atomicity", "file":"StateKernel.java", "old":"if (time < now) {", "new":"if (time < now) { nextSequence++;", "method":"scheduleAt", "obligations":["Postcondition", "InvariantExit", "ArithmeticOperationRange"]},
+    {"id":"preservation", "file":"StateKernel.java", "old":"pending[slot] = true;", "new":"pending[slot] = true; if (slot > 0) pending[slot - 1] = false;", "method":"scheduleAt", "obligations":["Postcondition", "Assignable"]},
+    {"id":"horizon", "file":"Scheduler.java", "old":"core.dueAt(slot) > horizon", "new":"core.dueAt(slot) >= horizon", "method":null, "obligations":[]},
+    {"id":"zero-steps", "file":"Scheduler.java", "old":"return new Run(List.of(), Stop.STEP_LIMIT);", "new":"return new Run(List.of(), Stop.EMPTY);", "method":null, "obligations":[]},
+    {"id":"stop-precedence", "file":"Scheduler.java", "old":"stop == null ? Stop.STEP_LIMIT : stop", "new":"Stop.STEP_LIMIT", "method":null, "obligations":[]},
+    {"id":"unknown-identity", "file":"Scheduler.java", "old":"return new Handle(core, slot, core.generationAt(slot));", "new":"return new Handle(new StateKernel(1, 1, 1), slot, core.generationAt(slot));", "method":null, "obligations":[]}
+  ],
+  "positive_controls": [
+    {"id":"immutable-view", "file":"Scheduler.java", "old":"return List.copyOf(events);", "new":"return java.util.Collections.unmodifiableList(new ArrayList<>(events));", "proof":"pass", "behavior":"pass"},
+    {"id":"kernel-assertion", "file":"StateKernel.java", "old":"generation[slot]++;", "new":"assert slot >= 0 && slot < capacity(); generation[slot]++;", "proof":"pass", "behavior":"pass"}
+  ]
+}

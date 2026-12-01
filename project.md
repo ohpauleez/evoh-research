@@ -16,13 +16,15 @@ Construction follows the same discovery-driven process that the harness is inten
 - [Alternative interpretation](docs/recursive-agent-hypotheses-and-experiments.md) supplies additional candidate mechanisms and experiments. Its literature attributions, numerical results, model availability, and benchmark descriptions require source validation; they are not established project evidence.
 - Downloaded papers and similar reference snapshots are stored in [references/papers/](references/papers/README.md); referenced codebases live in Git submodules under `references/projects/`. Preserve source identity, version/access date, and evidence locators.
 - The [focused evolutionary-search and harness-improvement review](work/research-hypothesis-map/evolutionary-harness-review.md) supplements the initial map with S19–S30 evidence and E1–E8 experiment candidates. These candidates refine existing hypotheses and do not constitute separately approved implementation work items.
+- The [supplementary literature survey and experimental review](lit-survey-and-experimental-review.md), dated 2026-12-01, adds evidence on memory interference, learning capacity, experience-reuse baselines, planning, routing, harness archives and adaptive evaluation. The [source register](work/research-hypothesis-map/sources.md) records inspection depth, versions, locators and archival gaps. Published findings and Asta search results are literature evidence, not reproduced project results; the review's search and export limitations remain explicit.
 - No completed experimental work is recorded at project initialization.
 - The user approved the initial thesis, nine-hypothesis framing, and three initial work items. Additional hypotheses below are research candidates, not established findings or separately approved work items.
 
 ## Scope and resources
 
 - Initial domains: software engineering in general and verifiable algorithm optimization. Java is preferred; TypeScript, Python and Rust remain alternatives by experimental fit. The [revised small pilot](work/initial-domain-selection/selection.md) uses Gson and Jackson Core 3.3.0, separates easy cost-oriented and hard solve-rate task presentations, and adds verified historical task sources. Top-k/interval union are evaluator fixtures; optimization targets now include Gson number scanning, Jackson Base64 encoding and vector-assisted UTF-8 validation.
-- The user approved the supplementary [verified event-kernel engineering case](work/verified-event-kernel-feasibility/case.md) on 2026-11-30: a bounded modern-Java scheduler/retry task family with a JML/OpenJML core, independent reference/history evidence, proof-integrity gates and separate verified-completion reporting. Its five candidate task types are pending toolchain/proof feasibility and calibration; no proof or learner result is claimed.
+- The user approved the supplementary [verified event-kernel engineering case](work/verified-event-kernel-feasibility/case.md) on 2026-11-30. [Bounded feasibility](work/verified-event-kernel-feasibility/feasibility.md) now establishes minimum-selection and exact-slot-preservation proofs with OpenJML 21.0.29, independent scheduler histories and rejected controls. Full scheduler/lifecycle/controller proofs and scored-task calibration remain prerequisites; optional RAC hit a recorded tool error. No learner effect is claimed.
+- The [stateful VEK follow-up](work/verified-event-kernel-stateful-calibration/README.md) establishes connected constructor/schedule/cancel/dispatch proofs, private storage with proved scalar observations, explicit owner-scoped API outcomes, independently reachable generation exhaustion, nine unchanged-suite mutation rejections and two accepted positive controls. Its cleanup adds 400 active/lifecycle histories, frozen task boundaries, shared evidence primitives and portable/compact run-bound evidence. Public wrapper/runner/controller proof, independent final evaluators and empirical difficulty remain outside that result; small T01/T02 subsets are recommended for calibration, not scored learning claims.
 - Local hardware assumption: a modern GPU with 16–24 GB VRAM, a modern CPU, and 32–64 GB RAM.
 - Rented virtual machines, including AWS EC2, may support experiments requiring additional capacity. AWS spending should target USD 30 per day or less, accounted for separately from model-provider usage. Candidate instance types include g6.xlarge, g5.xlarge, and c6g.2xlarge; select instances and operating hours using workload needs and current regional pricing.
 - Model-provider usage should aim for less than USD 100 per day. Current provider usage is GitHub Copilot, watched manually by the team; early experiments track requests/turns/time and available tokens rather than assuming Anthropic per-token billing.
@@ -39,17 +41,21 @@ At a fixed external-data budget, computation devoted to exploration, replay, and
 
 - Which computations produce persistent gains: replay, simulated rollouts, evolutionary search, online updates, or repeated reasoning?
 - Do gains transfer to unseen tasks and survive distribution changes?
+- Does prolonged adaptation preserve the ability to learn new information as well as retain earlier knowledge?
 - How do returns compare with additional curated data and additional inference under comparable budgets?
 
 Scaling computation instead of data still involves experience-generated data. Measure data sources, reuse, and compute separately.
 
 ### H2 — Small adaptive models can serve as effective agent memory
 
-A small, continually updated memory model improves retention and use of experience relative to conventional episodic storage and retrieval.
+A small adaptive memory model, updated through auxiliary parameters or native persistent memory state, improves retention and use of experience relative to conventional episodic storage and retrieval.
+
+Gradient-updated auxiliary parameters, native dynamic memory state with frozen learned weights, compact generated/context state, and explicit episodic/procedural stores are distinct experimental conditions. Selected hybrids combine these mechanisms only with their contributions and costs identified.
 
 - What belongs in parameters versus an explicit store: facts, procedures, trajectories, value estimates, or abstractions?
 - Can updates be sample-efficient while preserving older knowledge and correcting changed facts?
 - When do always-on, domain-specific, or composite memory models outperform a single model or retrieval-only memory?
+- When does correctly retrieved experience harm a recipient model through partial applicability, stale procedures or retrieval competition? How do effects vary by recipient capability and task difficulty?
 
 ### H3 — Runtime RL improves how experience is used
 
@@ -58,12 +64,14 @@ Learning memory and decision policies from task outcomes improves long-horizon p
 - Which decisions benefit most: writing, retrieving, forgetting, routing, planning, or experiment selection?
 - How can delayed rewards be attributed to memory choices and harness actions?
 - Do gains survive sparse feedback and nonstationarity, and exceed supervised, heuristic, or bandit alternatives?
+- Can learning avoid early-experience lock-in, and how do replay capacity, learning updates per collected experience, and update timing affect later adaptation?
 
 ### H4 — World models improve planning and learning efficiency
 
 Learned transition models and counterfactual simulation improve real-environment decisions and reduce exploration cost.
 
 - Which representations and prediction targets matter for successful planning?
+- Can compact decision-relevant predictions and short rollouts provide more planning value per cost than complete-state prediction or longer simulation?
 - When does simulated experience transfer, and when do model errors compound or become exploitable?
 - Do specialized, composed, or online-adapted models improve planning beyond a general model, direct execution, or symbolic simulation?
 
@@ -75,6 +83,7 @@ Local-first specialized models, selective escalation, and cross-model review imp
 
 - What signals reliably identify a need for assistance or review?
 - Does diversity catch meaningful errors, or introduce correlated judgments and extra overhead?
+- Do runtime-RL routing policies improve on supervised contextual routing and bandits? Does interactive debate add value beyond independently produced reviews or candidates under matched budgets?
 - What benefits remain after counting inference, adaptation, latency, energy, and provider calls?
 
 ### H6 — Continuous evolutionary exploration generates useful discoveries
@@ -90,6 +99,7 @@ A task-directed background discovery loop produces verified improvements that ju
 Evolving harness policies and mechanisms improves future tasks beyond task-level solution search alone.
 
 - Which parts should evolve: prompts, tools, workflows, routing, memory policies, learning rules, or harness code?
+- When does retaining non-improving candidates as research stepping stones help future search? Separate research-archive retention from promotion to the active harness.
 - How can improvements be distinguished from task-specific overfitting and evaluation changes?
 - Do improvements transfer across tasks and models after counting their discovery cost?
 
@@ -119,7 +129,7 @@ The alternative document contributes useful comparisons, but often turns archite
 | --- | --- |
 | Specialized orchestration is required or best; core weights remain frozen. | The concept permits online learning, SFT, LoRA, NetworkIDBD, and other updates. Frozen-generator designs are a comparison arm, not a requirement. Compare update locations and simpler architectures. |
 | Constant memory context guarantees invariant compute and no forgetting over arbitrary horizons. | Bounded context does not guarantee bounded training, storage, retrieval, or end-to-end cost. Finite-capacity memory can lose information. Study capacity, retention, correction, and update costs over increasing horizons. |
-| MeMo-style parametric memory and MEM1-style compact state are interchangeable. | Parameter updates and recurrent/context-state updates are different interventions and need separate experimental conditions. Validate each source's actual mechanism. |
+| MeMo-style parametric memory and MEM1-style compact state are interchangeable. | Parameter updates, native dynamic memory state with frozen learned weights (as in Metis), and generated/context-state updates are different interventions and need separate experimental conditions. Validate each source's actual mechanism. |
 | The displayed utility update guarantees Bellman convergence. | Q ← Q + α(r − Q) is an immediate-reward exponential averaging update; it lacks a bootstrapped next-state value. It does not establish general TD-control convergence. Constant step sizes, selective observation, noisy credit assignment, and drift require separate analysis. |
 | Value-aware memory has no primary failure mode. | Stale values, selection bias, sparse coverage, lucky successes, misleading rewards, and loss of relevant candidates remain possible. Compare relevance-plus-value with uncertainty-aware and recency-aware alternatives. |
 | Generated memory reflections can immediately inherit reliable stored Q-values. | New reflections require identity, provenance, and a method for assigning or estimating utility. Similarity alone does not justify transferring a stored trajectory's value to generated advice. |
@@ -135,17 +145,17 @@ These candidates refine H2–H9 and belong in the initial hypothesis map and bas
 
 ### A1 — Hybrid memory has a useful capacity–cost operating region (H2, H3)
 
-Combining bounded summaries or parametric memory with a provenance-preserving episodic store improves retention and correction enough to justify its added cost.
+Combining bounded summaries, adaptive memory models or native dynamic memory state with a provenance-preserving episodic/procedural store improves retention and correction enough to justify its added cost.
 
-- Questions: At what horizon and knowledge diversity does compression lose necessary detail? Can changed facts be corrected without destroying reusable procedures?
-- Candidate experiment: compare no persistent memory, bounded summaries, semantic retrieval, value-aware retrieval, adaptive parametric memory, and selected hybrids on longitudinal repository work with controlled knowledge changes. Track future-task success, retention, correction, and total update/query/storage cost. Keep parametric updates and compact-state updates separate.
+- Questions: At what horizon and knowledge diversity does compression lose necessary detail? Can changed facts be corrected without destroying reusable procedures? When do structured procedural experience documents outperform ordinary retrieval or more elaborate memory control?
+- Candidate experiment: stage comparisons of no persistent memory, bounded summaries, semantic retrieval and structured procedural documents, followed by selected value-aware retrieval, gradient-updated auxiliary memory, native dynamic memory state and hybrids on longitudinal repository work with controlled knowledge changes. Track future-task success, retention, correction, memory-induced regressions, and total construction/update/query/storage cost. Keep parameter updates, native state updates and compact-context updates separate; evaluate recipient-model and difficulty effects where pilot coverage permits.
 
 ### A2 — Contextual, uncertainty-aware utility beats raw historical reward (H3)
 
 Utility estimates conditioned on task context, uncertainty, and recency select better memories than scalar historical success values under drift.
 
-- Questions: Can nearly identical successful and buggy traces be distinguished? Do annotated failures and recovery lessons help more than success-only replay? How should untested generated reflections be valued?
-- Candidate experiment: introduce matched near-miss trajectories, noisy outcomes, and dependency changes; compare semantic retrieval, reward averaging, contextual value estimates, and exploration-aware selection. Track retrieval relevance, future-task outcomes, adaptation lag, and provenance errors. Any proposed normalization or threshold is itself an intervention to evaluate.
+- Questions: Can nearly identical successful and buggy traces be distinguished? Do annotated failures and recovery lessons help more than success-only replay? How should untested generated reflections be valued? Can a policy recognize that correctly retrieved successful experience is only partly applicable and would prescribe the wrong procedure?
+- Candidate experiment: introduce matched near-miss trajectories, procedurally mismatched but relevant-looking experiences, noisy outcomes, and dependency changes; compare semantic retrieval, reward averaging, contextual value estimates, and exploration-aware selection, including selective withholding where useful. Use bounded development-only oracle-retrieval diagnostics to separate retrieval failure from harmful reuse. Track retrieval relevance, future-task outcomes, memory-induced regressions, adaptation lag, and provenance errors. Any proposed normalization or threshold is itself an intervention to evaluate.
 
 ### A3 — Selective lookahead beats universal learned simulation (H4, H5)
 
@@ -192,7 +202,11 @@ Composing a general predictor with compact domain-specific or hierarchical world
 
 Use matched-budget comparisons for attribution and quality–cost curves for practical value. Count exploration, replay, training, simulation, evaluation, storage, local resources, provider calls, and rented infrastructure. Separate immediate search gains from learning retained on future tasks.
 
+Declare the future-work horizon over which discovery, memory construction and adaptation costs are amortized, and report when gains repay those costs or fail to do so within that horizon. Separate fixed experience-bank comparisons from closed-loop experiments in which each arm generates and accumulates its own experience. Record which parameters, native states, records and harness artifacts persist, and assess later tasks with adaptation paused when testing retained learning.
+
 Maintain independent evaluation tasks and assessment criteria. Repeated attempts must have equal budgets; cumulative solve-once scores alone do not establish learning. Record repeated-run variation, effect sizes, negative results, and regressions. Daily-work traces provide ecological evidence, while resettable task streams support controlled comparisons.
+
+Counterbalance task order where experience carries across tasks, subject to declared semantic dependencies. Report beneficial transfer and memory-induced regressions separately, with recipient-model and independently calibrated difficulty strata where coverage supports them. Specify the unit of analysis and account for dependence among repeated runs of a task and tasks from the same repository when estimating uncertainty; pilot task counts are not statistical power guarantees. Repeatedly queried selection suites are development evidence even when labels remain hidden. Record evaluator exposure and reserve separate final assessment material.
 
 For algorithm optimization, establish semantic correctness or stated error bounds independently of performance measurements, and report speed/resource gains on held-out inputs. For software engineering, measure independently assessed task completion, regressions, turnaround time, and human intervention. Choose benchmark instances after validating availability, semantics, licenses, costs, and relevance; the alternative document's benchmark list is a candidate source list.
 
@@ -201,7 +215,7 @@ Identify critical properties before choosing formal tools. Keep claims connected
 ## Open decisions
 
 - Full solver/evaluator isolation and independent final suites for the calibrated pilot; exact comparison/delay schedules and empirical difficulty selection. J03 remains an excluded candidate, and PIT-derived tasks require semantic/triviality curation beyond mutation status.
-- VEK toolchain/core feasibility, fixed semantic contracts and task instances; proof/behavior completion criteria, supported-subset boundaries and integration with the baseline comparisons. The case's eight property IDs and five candidate tasks define scope, not passing proof evidence.
+- VEK public-wrapper/runner/controller proof obligations, independent final suites and canonical task instances; integrate the stateful T01/T02 proof/behavior calibration evidence into baseline design and measure difficulty. T03–T05 and the optional RAC failure remain explicit evidence debts; current mutations and histories are development data.
 - AWS region, instance selection, and preferred use of rented capacity within the USD 30/day target.
 - Implementation schedule and research horizon for the selected first milestone: unchanged OpenCode on validated development tasks with independent outcomes, raw traces and full-cost records, followed by an experience-reuse comparison.
 - The initial source map resolved “cg-harness” to MIT CSAIL's `harness-cg`, also the concept's linked neurosymbolic-harness paper; future work should use that canonical identity.
@@ -211,8 +225,9 @@ Identify critical properties before choosing formal tools. Keep claims connected
 
 - [research-hypothesis-map](work/research-hypothesis-map/README.md) — Establish testable hypotheses, operational definitions, and an evidence map of relevant prior work.
 - [initial-domain-selection](work/initial-domain-selection/README.md) — Select and calibrate the Java pilot, including independently reviewed module-wide hard presentations, historical briefs, portable offline commands and bounded task/optimization trials.
+- [verified-event-kernel-feasibility](work/verified-event-kernel-feasibility/README.md) — Establish bounded modern-Java/OpenJML toolchain feasibility, meaningful scheduler-core proofs, independent histories and proof-integrity controls.
+- [verified-event-kernel-stateful-calibration](work/verified-event-kernel-stateful-calibration/README.md) — Establish connected stateful proofs, opaque owner-scoped identities, reachable exhaustion and fault-calibrated run-bound evidence before VEK baseline scoring.
 
 # Pending Work
 
-- [verified-event-kernel-feasibility](work/verified-event-kernel-feasibility/README.md) (status: pending-plan) — Establish bounded modern-Java/JML toolchain, semantic proof and independent behavioral-check feasibility for the supplementary verified event-kernel case.
 - [experimental-baseline-design](work/experimental-baseline-design/README.md) (status: pending-plan) — Define OpenCode baseline comparisons, resource accounting, evaluation independence, and research-notebook requirements.

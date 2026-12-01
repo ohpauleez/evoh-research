@@ -1,0 +1,51 @@
+Picked up JAVA_TOOL_OPTIONS: -Xmx2g
+Proving methods in vek.ArrayCore
+Starting proof of vek.ArrayCore.ArrayCore() with prover z3
+Method assertions are validated [0.05 secs]
+Completed proof of vek.ArrayCore.ArrayCore() with prover z3 - no warnings [0.14 secs]
+Starting proof of vek.ArrayCore.first(boolean[],long[],long[]) with prover z3
+Method assertions are INVALID
+/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/ArrayCore.java:23: verify: The prover cannot establish an assertion (LoopInvariant) in method first
+    @ loop_invariant best >= 0 ==> (\forall int j; 0 <= j && j < i && pending[j];
+      ^
+Completed proof of vek.ArrayCore.first(boolean[],long[],long[]) with prover z3 - with warnings [1.34 secs]
+Starting proof of vek.ArrayCore.remove(boolean[],int) with prover z3
+Method assertions are validated [0.03 secs]
+Completed proof of vek.ArrayCore.remove(boolean[],int) with prover z3 - no warnings [0.04 secs]
+Completed proving methods in vek.ArrayCore [1.53 secs]
+Summary:
+  Valid:        2
+  Invalid:      1
+  Infeasible:   0
+  Timeout:      0
+  Error:        0
+  Skipped:      0
+ TOTAL METHODS: 3
+ Classes:       0 proved of 1
+ DURATION:          1.6 secs
+
+1 verification failure
+Command exited with non-zero status 6
+	Command being timed: "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml --esc --progress --code-math=safe --spec-math=bigint --prover=z3 --exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0 --timeout=60 /home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/ArrayCore.java"
+	User time (seconds): 8.58
+	System time (seconds): 0.43
+	Percent of CPU this job got: 288%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:03.12
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 219224
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 80979
+	Voluntary context switches: 29369
+	Involuntary context switches: 364
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 8
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 6

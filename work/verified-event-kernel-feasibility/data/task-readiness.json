@@ -1,0 +1,25 @@
+{
+  "status": "narrow-proof-and-behavior-feasibility",
+  "fully_verified_scheduler": false,
+  "scored_agent_tasks_ready": false,
+  "tasks": [
+    {"id": "VEK-T01", "recommendation": "calibrate-small-subset", "scope": "Implement minimum scan and exact-slot removal against the fixed ArrayCore contracts", "prerequisites": ["Fresh starting snapshot with implementation removed", "Private independent final cases", "Empirical difficulty", "Frozen toolchain and proof-integrity evaluator"], "not_established": "Full scheduler proof"},
+    {"id": "VEK-T02", "recommendation": "calibrate-small-subset", "scope": "Repair reversed ordering or unrelated-slot-loss faults; both fail ESC and behavior before repair", "prerequisites": ["Freeze development/retention split", "Generate canonical fault snapshots", "Do not expose repair or mutant labels to solver", "Measure difficulty"], "not_established": "Transferable learning"},
+    {"id": "VEK-T03", "recommendation": "deferred", "scope": "Lifecycle/handle extension", "prerequisites": ["Prove generation uniqueness and wrapper state invariants", "Review/version extension contract"], "not_established": "ESC proof of stale-handle exclusion across API histories"},
+    {"id": "VEK-T04", "recommendation": "deferred", "scope": "Queue optimization", "prerequisites": ["Proved abstract scheduler refinement contract", "Alternative representation", "Independent performance inputs and repeated benchmarks"], "not_established": "Speedup or semantic refinement proof"},
+    {"id": "VEK-T05", "recommendation": "deferred", "scope": "Held-out retry/deadline controller", "prerequisites": ["Frozen proof/behavior contracts", "Independently authored held-out controller", "No exposure of current demonstration to earlier tasks"], "not_established": "Controller ESC proof or compositional transfer"}
+  ],
+  "property_results": {
+    "VEK-P01": "proved minimum scan; public scheduler integration tested",
+    "VEK-P02": "proved exact pending-flag removal and unrelated flag preservation; full descriptor/API preservation tested",
+    "VEK-P03": "tested cancellation/dispatch histories; narrow remove postcondition alone is not full cancellation correctness",
+    "VEK-P04": "tested generation-qualified slot reuse and stale/repeated cancellation; no lifecycle ESC proof",
+    "VEK-P05": "tested nondecreasing time and boundary outcomes; wrapper not ESC checked",
+    "VEK-P06": "proved first is side-effect-free; full rejection atomicity tested",
+    "VEK-P07": "proved array safety in core; queue/retry/trace resource bounds tested",
+    "VEK-P08": "proved finite scan with decreasing variant and straight-line remove; bounded runner/retry behavior tested"
+  },
+  "trusted_boundary": ["OpenJML bundled JDK/specifications and Z3", "Java primitive/array semantics", "JDK collections in reference and unproved scheduler observation layer"],
+  "esc_escapes": [],
+  "exclusions": ["Concurrency", "I/O", "Wall clocks", "Callbacks/external exactly-once effects", "Allocation failure/whole-process memory guarantee", "Universal wrapper/controller correctness"]
+}

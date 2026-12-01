@@ -1,0 +1,6 @@
+{
+  "old": "pending[slot] = false;",
+  "new": "pending[slot] = false;\n        if (pending.length > 1) pending[(slot + 1) % pending.length] = false;",
+  "baseline_sha256": "6f7d2087c19aff4e4dad7934208ab06eadb2167e9c340349e34e0a84e5c48182",
+  "mutant_sha256": "4cfb63e063d35f567c821dced0acae35cce58bc139a9fc504c97b22b5ebe1ecb"
+}

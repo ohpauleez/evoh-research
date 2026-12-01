@@ -1,0 +1,96 @@
+Picked up JAVA_TOOL_OPTIONS: -Xmx2g
+Proving methods in vek.StateKernel
+Starting proof of vek.StateKernel.StateKernel(int,long,long) with prover z3
+Method assertions are validated [0.12 secs]
+Completed proof of vek.StateKernel.StateKernel(int,long,long) with prover z3 - no warnings [0.22 secs]
+Starting proof of vek.StateKernel.cancel(@Nullable Object,int,long) with prover z3
+Method assertions are validated [0.06 secs]
+Completed proof of vek.StateKernel.cancel(@Nullable Object,int,long) with prover z3 - no warnings [0.11 secs]
+Starting proof of vek.StateKernel.capacity() with prover z3
+Method assertions are validated [0.04 secs]
+Completed proof of vek.StateKernel.capacity() with prover z3 - no warnings [0.06 secs]
+Starting proof of vek.StateKernel.currentTime() with prover z3
+Method assertions are validated [0.03 secs]
+Completed proof of vek.StateKernel.currentTime() with prover z3 - no warnings [0.04 secs]
+Starting proof of vek.StateKernel.dispatch() with prover z3
+Method assertions are validated [0.07 secs]
+Completed proof of vek.StateKernel.dispatch() with prover z3 - no warnings [0.09 secs]
+Starting proof of vek.StateKernel.dueAt(int) with prover z3
+Method assertions are validated [0.03 secs]
+Completed proof of vek.StateKernel.dueAt(int) with prover z3 - no warnings [0.04 secs]
+Starting proof of vek.StateKernel.free(boolean) with prover z3
+Method assertions are validated [0.05 secs]
+Completed proof of vek.StateKernel.free(boolean) with prover z3 - no warnings [0.06 secs]
+Starting proof of vek.StateKernel.generationAt(int) with prover z3
+Method assertions are validated [0.03 secs]
+Completed proof of vek.StateKernel.generationAt(int) with prover z3 - no warnings [0.05 secs]
+Starting proof of vek.StateKernel.isPending(int) with prover z3
+Method assertions are validated [0.03 secs]
+Completed proof of vek.StateKernel.isPending(int) with prover z3 - no warnings [0.05 secs]
+Starting proof of vek.StateKernel.issuedCount() with prover z3
+Method assertions are validated [0.04 secs]
+Completed proof of vek.StateKernel.issuedCount() with prover z3 - no warnings [0.05 secs]
+Starting proof of vek.StateKernel.minimum() with prover z3
+Method assertions are validated [0.08 secs]
+Completed proof of vek.StateKernel.minimum() with prover z3 - no warnings [0.10 secs]
+Starting proof of vek.StateKernel.orderAt(int) with prover z3
+Method assertions are validated [0.03 secs]
+Completed proof of vek.StateKernel.orderAt(int) with prover z3 - no warnings [0.04 secs]
+Starting proof of vek.StateKernel.scheduleAt(long,int) with prover z3
+Method assertions are INVALID
+/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:97: verify: The prover cannot establish an assertion (ArithmeticOperationRange) in method scheduleAt: overflow in long sum
+    if (time < now) { nextSequence++;
+                                  ^
+/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:98: verify: The prover cannot establish an assertion (Postcondition: /home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:90:) in method scheduleAt
+      return -1;
+      ^
+/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:90: verify: Associated declaration: /home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:98:
+  @ ensures \result < 0 ==> nextSequence == \old(nextSequence);
+    ^
+/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:98: verify: The prover cannot establish an assertion (InvariantExit: /home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:20:) in method scheduleAt
+      return -1;
+      ^
+/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:20: verify: Associated declaration: /home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:98:
+  @ public invariant 0 <= nextSequence && nextSequence <= sequenceLimit && now >= 0;
+           ^
+Completed proof of vek.StateKernel.scheduleAt(long,int) with prover z3 - with warnings [8.04 secs]
+Starting proof of vek.StateKernel.valueAt(int) with prover z3
+Method assertions are validated [0.04 secs]
+Completed proof of vek.StateKernel.valueAt(int) with prover z3 - no warnings [0.05 secs]
+Completed proving methods in vek.StateKernel [9.00 secs]
+Summary:
+  Valid:        13
+  Invalid:      1
+  Infeasible:   0
+  Timeout:      0
+  Error:        0
+  Skipped:      0
+ TOTAL METHODS: 14
+ Classes:       0 proved of 1
+ DURATION:          9.2 secs
+
+5 verification failures
+Command exited with non-zero status 6
+	Command being timed: "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml --esc --progress --code-math=safe --spec-math=bigint --prover=z3 --exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0 --timeout=60 /home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java"
+	User time (seconds): 11.84
+	System time (seconds): 0.91
+	Percent of CPU this job got: 116%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:10.91
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 231708
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 151742
+	Voluntary context switches: 59981
+	Involuntary context switches: 616
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 32
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 6

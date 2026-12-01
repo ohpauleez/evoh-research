@@ -1,0 +1,60 @@
+Picked up JAVA_TOOL_OPTIONS: -Xmx2g
+Proving methods in vek.ArrayCore
+Starting proof of vek.ArrayCore.ArrayCore() with prover z3
+Method assertions are validated [0.04 secs]
+Completed proof of vek.ArrayCore.ArrayCore() with prover z3 - no warnings [0.13 secs]
+Starting proof of vek.ArrayCore.first(boolean[],long[],long[]) with prover z3
+Method assertions are validated [0.06 secs]
+Completed proof of vek.ArrayCore.first(boolean[],long[],long[]) with prover z3 - no warnings [0.11 secs]
+Starting proof of vek.ArrayCore.remove(boolean[],int) with prover z3
+Method assertions are INVALID
+/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:48: verify: The prover cannot establish an assertion (Assignable: /home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:41:) in method remove: pending[(slot + 1) % pending.length]
+        if (pending.length > 1) pending[(slot + 1) % pending.length] = false;
+                                                                     ^
+/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:41: verify: Associated declaration: /home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:48:
+  @ assignable pending[slot];
+    ^
+/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:46: verify: The prover cannot establish an assertion (Postcondition: /home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:43:) in method remove
+  public static void remove(boolean[] pending, int slot) {
+                     ^
+/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:43: verify: Associated declaration: /home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:46:
+  @ ensures (\forall int j; 0 <= j && j < pending.length && j != slot;
+    ^
+Completed proof of vek.ArrayCore.remove(boolean[],int) with prover z3 - with warnings [0.99 secs]
+Completed proving methods in vek.ArrayCore [1.23 secs]
+Summary:
+  Valid:        2
+  Invalid:      1
+  Infeasible:   0
+  Timeout:      0
+  Error:        0
+  Skipped:      0
+ TOTAL METHODS: 3
+ Classes:       0 proved of 1
+ DURATION:          1.3 secs
+
+4 verification failures
+Command exited with non-zero status 6
+	Command being timed: "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml --esc --progress --code-math=safe --spec-math=bigint --prover=z3 --exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0 --timeout=60 /home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java"
+	User time (seconds): 10.49
+	System time (seconds): 0.47
+	Percent of CPU this job got: 361%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:03.03
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 219656
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 86013
+	Voluntary context switches: 33956
+	Involuntary context switches: 460
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 8
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 6

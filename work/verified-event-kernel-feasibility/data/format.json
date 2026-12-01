@@ -1,0 +1,34 @@
+{
+  "tool_sha256": "25157797a0a972c2290b5bc71530c4f7ad646458025e3484412a6e5a9b8c9aa6",
+  "annotations_before": {
+    "data/src/Smoke.java": [],
+    "data/src/Scheduler.java": [],
+    "data/src/ArrayCore.java": [
+      "/*@publicnormal_behavior@requirespending.length==due.length&&due.length==sequence.length;@assignable\\nothing;@ensures-1<=\\result&&\\result<pending.length;@ensures\\result==-1<==>(\\forallintj;0<=j&&j<pending.length;!pending[j]);@ensures\\result>=0==>pending[\\result];@ensures\\result>=0==>(\\forallintj;0<=j&&j<pending.length&&pending[j];@due[\\result]<due[j]||(due[\\result]==due[j]&&sequence[\\result]<=sequence[j]));@*/",
+      "/*@loop_invariant0<=i&&i<=pending.length;@loop_invariant-1<=best&&best<i;@loop_invariantbest==-1<==>(\\forallintj;0<=j&&j<i;!pending[j]);@loop_invariantbest>=0==>pending[best];@loop_invariantbest>=0==>(\\forallintj;0<=j&&j<i&&pending[j];@due[best]<due[j]||(due[best]==due[j]&&sequence[best]<=sequence[j]));@loop_writesi,best;@decreasespending.length-i;@*/",
+      "/*@publicnormal_behavior@requires0<=slot&&slot<pending.length&&pending[slot];@assignablepending[slot];@ensures!pending[slot];@ensures(\\forallintj;0<=j&&j<pending.length&&j!=slot;@pending[j]==\\old(pending[j]));@*/"
+    ],
+    "data/test/SchedulerTest.java": [],
+    "data/test/Reference.java": [],
+    "data/controls/BehaviorControl.java": [],
+    "data/controls/Inconsistent.java": [
+      "/*@publicnormal_behavior@requiresvalue>0&&value<0;@assignable\\nothing;@ensures\\result==value;@*/"
+    ]
+  },
+  "annotations_after": {
+    "data/src/Smoke.java": [],
+    "data/src/Scheduler.java": [],
+    "data/src/ArrayCore.java": [
+      "/*@publicnormal_behavior@requirespending.length==due.length&&due.length==sequence.length;@assignable\\nothing;@ensures-1<=\\result&&\\result<pending.length;@ensures\\result==-1<==>(\\forallintj;0<=j&&j<pending.length;!pending[j]);@ensures\\result>=0==>pending[\\result];@ensures\\result>=0==>(\\forallintj;0<=j&&j<pending.length&&pending[j];@due[\\result]<due[j]||(due[\\result]==due[j]&&sequence[\\result]<=sequence[j]));@*/",
+      "/*@loop_invariant0<=i&&i<=pending.length;@loop_invariant-1<=best&&best<i;@loop_invariantbest==-1<==>(\\forallintj;0<=j&&j<i;!pending[j]);@loop_invariantbest>=0==>pending[best];@loop_invariantbest>=0==>(\\forallintj;0<=j&&j<i&&pending[j];@due[best]<due[j]||(due[best]==due[j]&&sequence[best]<=sequence[j]));@loop_writesi,best;@decreasespending.length-i;@*/",
+      "/*@publicnormal_behavior@requires0<=slot&&slot<pending.length&&pending[slot];@assignablepending[slot];@ensures!pending[slot];@ensures(\\forallintj;0<=j&&j<pending.length&&j!=slot;@pending[j]==\\old(pending[j]));@*/"
+    ],
+    "data/test/SchedulerTest.java": [],
+    "data/test/Reference.java": [],
+    "data/controls/BehaviorControl.java": [],
+    "data/controls/Inconsistent.java": [
+      "/*@publicnormal_behavior@requiresvalue>0&&value<0;@assignable\\nothing;@ensures\\result==value;@*/"
+    ]
+  },
+  "preserved": true
+}
