@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "protocol_id": "pilot-v2",
+  "status": "designed-unqualified",
+  "gate": "F1b",
+  "outside_research_repository": true,
+  "tool_network": "mode chosen and verified in smoke; not assumed offline",
+  "network_modes": {
+    "detective-only": "network-audited development evidence, never enforced-offline",
+    "shell-net-off": "shell/child isolation only; verify other surfaces",
+    "egress-allowlist": "verify actual provider routing and denied upstream retrieval"
+  },
+  "detective_only_claims_offline_enforcement": false,
+  "temporary_filesystem": "fresh tmpfs /tmp including /tmp/opencode; host /tmp/opencode canary must be unreadable by all tools",
+  "default_progression": [
+    "detective-only smoke",
+    "prefer shell-net-off or egress-allowlist for comparison if feasible; record accepted mode"
+  ],
+  "surfaces": [
+    {
+      "id": "built-in-files",
+      "owner": "sandbox implementer",
+      "status": "unexecuted",
+      "control": "path canaries, permitted operations and explicit network evidence"
+    },
+    {
+      "id": "shell-and-children",
+      "owner": "sandbox implementer",
+      "status": "unexecuted",
+      "control": "path canaries, permitted operations and explicit network evidence"
+    },
+    {
+      "id": "MCP-browser-search",
+      "owner": "sandbox implementer",
+      "status": "unexecuted",
+      "control": "path canaries, permitted operations and explicit network evidence"
+    },
+    {
+      "id": "references-and-instructions",
+      "owner": "sandbox implementer",
+      "status": "unexecuted",
+      "control": "path canaries, permitted operations and explicit network evidence"
+    },
+    {
+      "id": "Git-source-cache-archives",
+      "owner": "sandbox implementer",
+      "status": "unexecuted",
+      "control": "path canaries, permitted operations and explicit network evidence"
+    },
+    {
+      "id": "host-service-and-session-API",
+      "owner": "sandbox implementer",
+      "status": "unexecuted",
+      "control": "path canaries, permitted operations and explicit network evidence"
+    },
+    {
+      "id": "prior-database-state",
+      "owner": "sandbox implementer",
+      "status": "unexecuted",
+      "control": "path canaries, permitted operations and explicit network evidence"
+    },
+    {
+      "id": "provider-egress",
+      "owner": "sandbox implementer",
+      "status": "unexecuted",
+      "control": "path canaries, permitted operations and explicit network evidence"
+    }
+  ],
+  "private": [
+    "research repository",
+    "answers",
+    "grader/reference code",
+    "final instances",
+    "prior sessions",
+    "Git objects"
+  ],
+  "allowed_feedback": {
+    "source": [
+      "visible_checks",
+      "agent_tests",
+      "development_outcome_category"
+    ],
+    "probe": [
+      "visible_checks",
+      "agent_tests"
+    ],
+    "final": [
+      "visible_checks",
+      "agent_tests"
+    ]
+  },
+  "grade_closure": [
+    "candidate bytes",
+    "frozen evaluator/specs",
+    "actual compile/sourcepath/classpath inventory"
+  ]
+}

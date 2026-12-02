@@ -1,0 +1,121 @@
+{
+  "schema_version": 3,
+  "synthetic": true,
+  "protocol_id": "pilot-v2",
+  "ledger_id": "example-costs",
+  "account_kind": "physical-study",
+  "horizon": 5,
+  "workload_mix": "2/5 same-repository near transfer; 3/5 cross-repository transfer",
+  "physical_events": [
+    {
+      "id": "cost-acquisition",
+      "phase": "acquisition",
+      "episode_id": "example-e1",
+      "measurements": {
+        "requests": {
+          "value": 1,
+          "unit": "requests",
+          "reason": null
+        },
+        "turns": {
+          "value": null,
+          "unit": "turns",
+          "reason": "synthetic example; measurement unavailable"
+        },
+        "elapsed_seconds": {
+          "value": null,
+          "unit": "seconds",
+          "reason": "synthetic example; measurement unavailable"
+        },
+        "cpu_seconds": {
+          "value": null,
+          "unit": "seconds",
+          "reason": "synthetic example; measurement unavailable"
+        },
+        "peak_rss_bytes": {
+          "value": null,
+          "unit": "bytes",
+          "reason": "synthetic example; measurement unavailable"
+        },
+        "storage_bytes": {
+          "value": null,
+          "unit": "bytes",
+          "reason": "synthetic example; measurement unavailable"
+        },
+        "input_tokens": {
+          "value": null,
+          "unit": "tokens",
+          "reason": "synthetic example; measurement unavailable"
+        },
+        "output_tokens": {
+          "value": null,
+          "unit": "tokens",
+          "reason": "synthetic example; measurement unavailable"
+        },
+        "cached_tokens": {
+          "value": null,
+          "unit": "tokens",
+          "reason": "synthetic example; measurement unavailable"
+        },
+        "reasoning_tokens": {
+          "value": null,
+          "unit": "tokens",
+          "reason": "synthetic example; measurement unavailable"
+        },
+        "gpu_seconds": {
+          "value": null,
+          "unit": "seconds",
+          "reason": "synthetic example; measurement unavailable"
+        },
+        "energy_joules": {
+          "value": null,
+          "unit": "joules",
+          "reason": "synthetic example; measurement unavailable"
+        },
+        "provider_usd": {
+          "value": null,
+          "unit": "USD",
+          "reason": "synthetic example; measurement unavailable"
+        },
+        "aws_usd": {
+          "value": null,
+          "unit": "USD",
+          "reason": "synthetic example; measurement unavailable"
+        },
+        "steps": {
+          "value": null,
+          "unit": "steps",
+          "reason": "synthetic unknown"
+        },
+        "primary_steps": {
+          "value": null,
+          "unit": "steps",
+          "reason": "synthetic unknown"
+        }
+      },
+      "failed": true,
+      "raw_artifact": {
+        "id": "synthetic:raw-log",
+        "sha256": "51cab073f2ae70c7ee6f76161e66d751c19cd43ffe0f153d850308ab06762306"
+      }
+    }
+  ],
+  "allocations": [
+    {
+      "account": "study",
+      "event_id": "cost-acquisition",
+      "weight": 1
+    }
+  ],
+  "provider_usd": {
+    "value": null,
+    "unit": "USD",
+    "reason": "synthetic unknown; Copilot conversion unavailable"
+  },
+  "aws_usd": {
+    "value": 0,
+    "unit": "USD",
+    "reason": "no AWS used in synthetic example"
+  },
+  "budget_attestation": null
+}

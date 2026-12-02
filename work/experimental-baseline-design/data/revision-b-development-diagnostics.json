@@ -1,0 +1,15 @@
+{
+  "schema_version": 3,
+  "protocol_id": "pilot-v2",
+  "scope": "design-development validation diagnostics, not solver failures",
+  "failures": [
+    {
+      "diagnostic": "ValueError: source input drift: concept.md",
+      "resolution": "Inspected the concurrent one-sentence user edit, preserved it, and recorded explicit original/amended input hashes rather than changing the historical register."
+    },
+    {
+      "diagnostic": "ValueError: designated holdout manifest mismatch",
+      "resolution": "The schema materializer hashed a pre-version-normalization manifest. Construct the manifest with the active protocol/schema version before hashing its serialized bytes. Regenerated fixtures and validation."
+    }
+  ]
+}

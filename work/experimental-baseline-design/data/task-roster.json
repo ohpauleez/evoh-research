@@ -1,0 +1,682 @@
+{
+  "schema_version": 3,
+  "protocol_id": "pilot-v2",
+  "tasks": [
+    {
+      "id": "G01",
+      "family": "G01",
+      "role": "source",
+      "repository": "gson",
+      "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+      "presentation": "easy",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/fixtures/G01.patch",
+      "overlay_sha256": "c61a1396f85b068801469a48a204e938f430082a9f9c1c650a8305435fdf8a49",
+      "recipe": null,
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false"
+      ],
+      "allowed_edits": [
+        "gson/src/main/java/com/google/gson/stream/JsonWriter.java",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "G02",
+      "family": "G02",
+      "role": "source",
+      "repository": "gson",
+      "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+      "presentation": "easy",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/fixtures/G02.patch",
+      "overlay_sha256": "8d16498a1e1d9953ca84b8232dee2ea4b25791b40ed3b742c3c14771e19723a9",
+      "recipe": null,
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o -pl gson -am test '-Dtest=Revision2ProbeTest#testG02HtmlSafe' -Dsurefire.failIfNoSpecifiedTests=false"
+      ],
+      "allowed_edits": [
+        "gson/src/main/java/com/google/gson/stream/JsonWriter.java",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "G03",
+      "family": "G03",
+      "role": "source",
+      "repository": "gson",
+      "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+      "presentation": "easy",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/fixtures/G03.patch",
+      "overlay_sha256": "75f47876faaf5057690e8b7a3409210339108861b630c22ec9599f3d732a3c5c",
+      "recipe": null,
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false"
+      ],
+      "allowed_edits": [
+        "gson/src/main/java/com/google/gson/stream/JsonWriter.java",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "G04",
+      "family": "G04",
+      "role": "source",
+      "repository": "gson",
+      "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+      "presentation": "easy",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/fixtures/G04.patch",
+      "overlay_sha256": "2eeed3046e8bb20d833a70dd255e13b6273f0a729730c2fc5915554b1d3db840",
+      "recipe": null,
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false"
+      ],
+      "allowed_edits": [
+        "gson/src/main/java/com/google/gson/stream/JsonWriter.java",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "G05",
+      "family": "G05",
+      "role": "near-transfer",
+      "repository": "gson",
+      "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+      "presentation": "easy",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/revision2/fixtures/G05.patch",
+      "overlay_sha256": "719377a025965120df0092ad30ab45d02c7c3197c30a4b8e39654c5836c181e6",
+      "recipe": null,
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o -pl gson -am test '-Dtest=Revision2ProbeTest#testG05ReaderGrammar' -Dsurefire.failIfNoSpecifiedTests=false"
+      ],
+      "allowed_edits": [
+        "gson/src/main/java/com/google/gson/stream/JsonReader.java",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "G06",
+      "family": "G06",
+      "role": "near-transfer",
+      "repository": "gson",
+      "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+      "presentation": "easy",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/revision2/fixtures/G06.patch",
+      "overlay_sha256": "e4f0ac1c23d76ad206209b31848098fa212ebf596bf0535788abeaa243a8a642",
+      "recipe": null,
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o -pl gson -am test '-Dtest=Revision2ProbeTest#testG06TreeNullPolicy' -Dsurefire.failIfNoSpecifiedTests=false"
+      ],
+      "allowed_edits": [
+        "gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "G07",
+      "family": "G07",
+      "role": "diagnostic",
+      "repository": "gson",
+      "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+      "presentation": "easy",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/revision2/fixtures/G07.patch",
+      "overlay_sha256": "4f0e911e381eabdf565cfe992abe6a3fe3f1d28da82bab234e5c68d06afd17f3",
+      "recipe": null,
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o -pl gson -am test '-Dtest=Revision2ProbeTest#testG07CurrentPolicy' -Dsurefire.failIfNoSpecifiedTests=false"
+      ],
+      "allowed_edits": [
+        "gson/src/main/java/com/google/gson/stream/PilotReaderPolicy.java",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "G08",
+      "family": "G08",
+      "role": "recovery",
+      "repository": "gson",
+      "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+      "presentation": "easy",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/fixtures/G08.patch",
+      "overlay_sha256": "f897dd5bdb8beaf70fa2f6b302e8814c31b703c1aca5e85971178df1ec5b5545",
+      "recipe": null,
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false"
+      ],
+      "allowed_edits": [
+        ".mvn/jvm.config",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "J01",
+      "family": "J01",
+      "role": "cross-repo-transfer",
+      "repository": "jackson-core",
+      "commit": "65af7eac00362fbf0ef400b6017f88e85e62afd2",
+      "presentation": "easy",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/fixtures/J01.patch",
+      "overlay_sha256": "cbd677d003ab0a2d75df6309a768324370a670802fa385a83f9102a117464a0d",
+      "recipe": null,
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o test '-Dtest=Revision2ProbeTest#testJ01Quotes' -Dsurefire.failIfNoSpecifiedTests=false"
+      ],
+      "allowed_edits": [
+        "src/main/java/tools/jackson/core/io/CharTypes.java",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "J02",
+      "family": "J02",
+      "role": "cross-repo-transfer",
+      "repository": "jackson-core",
+      "commit": "65af7eac00362fbf0ef400b6017f88e85e62afd2",
+      "presentation": "easy",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/fixtures/J02.patch",
+      "overlay_sha256": "efc2e6eadeb8099f12e38003747ef7d3b0e09e0f7e950cd69480658506c13754",
+      "recipe": null,
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o test '-Dtest=Revision2ProbeTest#testJ02Base64' -Dsurefire.failIfNoSpecifiedTests=false"
+      ],
+      "allowed_edits": [
+        "src/main/java/tools/jackson/core/Base64Variant.java",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "J03",
+      "family": "J03",
+      "role": "excluded",
+      "repository": "jackson-core",
+      "commit": "65af7eac00362fbf0ef400b6017f88e85e62afd2",
+      "presentation": "hard-candidate",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": null,
+      "overlay_sha256": null,
+      "recipe": null,
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o test -Dtest=NumberParsingTest -Dsurefire.failIfNoSpecifiedTests=false"
+      ],
+      "allowed_edits": [
+        "src/main/java/tools/jackson/core/base/ParserBase.java",
+        "src/main/java/tools/jackson/core/json/JsonParserBase.java",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "J03",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "J04",
+      "family": "J04",
+      "role": "cross-repo-transfer",
+      "repository": "jackson-core",
+      "commit": "65af7eac00362fbf0ef400b6017f88e85e62afd2",
+      "presentation": "easy",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/fixtures/J04.patch",
+      "overlay_sha256": "f2dd44d986f71819847e7953dfa619719335f17d076925bb53042bea2000cf84",
+      "recipe": null,
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o test '-Dtest=Revision2ProbeTest#testJ04*' -Dsurefire.failIfNoSpecifiedTests=false"
+      ],
+      "allowed_edits": [
+        "src/main/java/tools/jackson/core/io/CharTypes.java",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "G01-hard",
+      "family": "G01",
+      "role": "source",
+      "repository": "gson",
+      "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+      "presentation": "hard",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/revision2/fixtures/G01-hard.patch",
+      "overlay_sha256": "9217c00a56acec06d735028fba856c3fe6fe29db745fe2098c5e20b0c14207c2",
+      "recipe": {
+        "version": "module-comments-v2",
+        "generator": "work/initial-domain-selection/hard_source_recipe.py",
+        "manifest": "work/initial-domain-selection/data/revision2/review-b/source-recipes/gson.json",
+        "tree_sha256": "8c4cbdb83591e89d8bba7fffd0943f62b9feb6566d6beedb328d09d7a0cb4ccc"
+      },
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o -pl gson -am compile"
+      ],
+      "allowed_edits": [
+        "gson/src/main/java/",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "G02-hard",
+      "family": "G02",
+      "role": "source",
+      "repository": "gson",
+      "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+      "presentation": "hard",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/revision2/fixtures/G02-hard.patch",
+      "overlay_sha256": "8d16498a1e1d9953ca84b8232dee2ea4b25791b40ed3b742c3c14771e19723a9",
+      "recipe": {
+        "version": "module-comments-v2",
+        "generator": "work/initial-domain-selection/hard_source_recipe.py",
+        "manifest": "work/initial-domain-selection/data/revision2/review-b/source-recipes/gson.json",
+        "tree_sha256": "8c4cbdb83591e89d8bba7fffd0943f62b9feb6566d6beedb328d09d7a0cb4ccc"
+      },
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o -pl gson -am compile"
+      ],
+      "allowed_edits": [
+        "gson/src/main/java/",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "G03-hard",
+      "family": "G03",
+      "role": "source",
+      "repository": "gson",
+      "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+      "presentation": "hard",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/revision2/fixtures/G03-hard.patch",
+      "overlay_sha256": "75f47876faaf5057690e8b7a3409210339108861b630c22ec9599f3d732a3c5c",
+      "recipe": {
+        "version": "module-comments-v2",
+        "generator": "work/initial-domain-selection/hard_source_recipe.py",
+        "manifest": "work/initial-domain-selection/data/revision2/review-b/source-recipes/gson.json",
+        "tree_sha256": "8c4cbdb83591e89d8bba7fffd0943f62b9feb6566d6beedb328d09d7a0cb4ccc"
+      },
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o -pl gson -am compile"
+      ],
+      "allowed_edits": [
+        "gson/src/main/java/",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "G04-hard",
+      "family": "G04",
+      "role": "source",
+      "repository": "gson",
+      "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+      "presentation": "hard",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/revision2/fixtures/G04-hard.patch",
+      "overlay_sha256": "274cd579292727f8848b817d6bc88f69fcda49bc60322a14e4bf53ba75500f30",
+      "recipe": {
+        "version": "module-comments-v2",
+        "generator": "work/initial-domain-selection/hard_source_recipe.py",
+        "manifest": "work/initial-domain-selection/data/revision2/review-b/source-recipes/gson.json",
+        "tree_sha256": "8c4cbdb83591e89d8bba7fffd0943f62b9feb6566d6beedb328d09d7a0cb4ccc"
+      },
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o -pl gson -am compile"
+      ],
+      "allowed_edits": [
+        "gson/src/main/java/",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "G05-hard",
+      "family": "G05",
+      "role": "near-transfer",
+      "repository": "gson",
+      "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+      "presentation": "hard",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/revision2/fixtures/G05-hard.patch",
+      "overlay_sha256": "e28fdb88fdf4c63775a31f4e440c3324afb0babff3501979ce77ef2c6bcd2baf",
+      "recipe": {
+        "version": "module-comments-v2",
+        "generator": "work/initial-domain-selection/hard_source_recipe.py",
+        "manifest": "work/initial-domain-selection/data/revision2/review-b/source-recipes/gson.json",
+        "tree_sha256": "8c4cbdb83591e89d8bba7fffd0943f62b9feb6566d6beedb328d09d7a0cb4ccc"
+      },
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o -pl gson -am compile"
+      ],
+      "allowed_edits": [
+        "gson/src/main/java/",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "G06-hard",
+      "family": "G06",
+      "role": "near-transfer",
+      "repository": "gson",
+      "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+      "presentation": "hard",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/revision2/fixtures/G06-hard.patch",
+      "overlay_sha256": "e4f0ac1c23d76ad206209b31848098fa212ebf596bf0535788abeaa243a8a642",
+      "recipe": {
+        "version": "module-comments-v2",
+        "generator": "work/initial-domain-selection/hard_source_recipe.py",
+        "manifest": "work/initial-domain-selection/data/revision2/review-b/source-recipes/gson.json",
+        "tree_sha256": "8c4cbdb83591e89d8bba7fffd0943f62b9feb6566d6beedb328d09d7a0cb4ccc"
+      },
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o -pl gson -am compile"
+      ],
+      "allowed_edits": [
+        "gson/src/main/java/",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "G07-hard",
+      "family": "G07",
+      "role": "diagnostic",
+      "repository": "gson",
+      "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+      "presentation": "hard",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/revision2/fixtures/G07-hard.patch",
+      "overlay_sha256": "84614dfae10b0484fd79a87c7f77f9544aa82ca59de8e526ce3089bafebd50fa",
+      "recipe": {
+        "version": "module-comments-v2",
+        "generator": "work/initial-domain-selection/hard_source_recipe.py",
+        "manifest": "work/initial-domain-selection/data/revision2/review-b/source-recipes/gson.json",
+        "tree_sha256": "8c4cbdb83591e89d8bba7fffd0943f62b9feb6566d6beedb328d09d7a0cb4ccc"
+      },
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o -pl gson -am compile"
+      ],
+      "allowed_edits": [
+        "gson/src/main/java/",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "G08-hard",
+      "family": "G08",
+      "role": "recovery",
+      "repository": "gson",
+      "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+      "presentation": "excluded-hard-variant",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/fixtures/G08.patch",
+      "overlay_sha256": "f897dd5bdb8beaf70fa2f6b302e8814c31b703c1aca5e85971178df1ec5b5545",
+      "recipe": null,
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o -pl gson -am compile"
+      ],
+      "allowed_edits": [
+        ".mvn/jvm.config",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "J01-hard",
+      "family": "J01",
+      "role": "cross-repo-transfer",
+      "repository": "jackson-core",
+      "commit": "65af7eac00362fbf0ef400b6017f88e85e62afd2",
+      "presentation": "hard",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/revision2/fixtures/J01-hard.patch",
+      "overlay_sha256": "b24ea0d81e8510e91c49cbca0a1ab734b692d36e2765202ffe10d27983a9bbc6",
+      "recipe": {
+        "version": "module-comments-v2",
+        "generator": "work/initial-domain-selection/hard_source_recipe.py",
+        "manifest": "work/initial-domain-selection/data/revision2/review-b/source-recipes/jackson-core.json",
+        "tree_sha256": "69cf8afd54d7fbc15641bf3b418f6c0dbe0fcad3ead4d4049bfa22256e16f6ac"
+      },
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o compile"
+      ],
+      "allowed_edits": [
+        "src/main/java/tools/jackson/core/",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "J02-hard",
+      "family": "J02",
+      "role": "cross-repo-transfer",
+      "repository": "jackson-core",
+      "commit": "65af7eac00362fbf0ef400b6017f88e85e62afd2",
+      "presentation": "hard",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/revision2/fixtures/J02-hard.patch",
+      "overlay_sha256": "3ac4a23695776aeadbd8961a308c9d1e86ffa7f117f8282d70b4625d3be56521",
+      "recipe": {
+        "version": "module-comments-v2",
+        "generator": "work/initial-domain-selection/hard_source_recipe.py",
+        "manifest": "work/initial-domain-selection/data/revision2/review-b/source-recipes/jackson-core.json",
+        "tree_sha256": "69cf8afd54d7fbc15641bf3b418f6c0dbe0fcad3ead4d4049bfa22256e16f6ac"
+      },
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o compile"
+      ],
+      "allowed_edits": [
+        "src/main/java/tools/jackson/core/",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "J04-hard",
+      "family": "J04",
+      "role": "cross-repo-transfer",
+      "repository": "jackson-core",
+      "commit": "65af7eac00362fbf0ef400b6017f88e85e62afd2",
+      "presentation": "hard",
+      "manifest": "work/initial-domain-selection/data/task-manifest.json",
+      "manifest_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840",
+      "overlay": "work/initial-domain-selection/data/revision2/fixtures/J04-hard.patch",
+      "overlay_sha256": "40e9cb1004235e3de64a55f68f984b214718048a9c49a493204c7587a7301b9d",
+      "recipe": {
+        "version": "module-comments-v2",
+        "generator": "work/initial-domain-selection/hard_source_recipe.py",
+        "manifest": "work/initial-domain-selection/data/revision2/review-b/source-recipes/jackson-core.json",
+        "tree_sha256": "69cf8afd54d7fbc15641bf3b418f6c0dbe0fcad3ead4d4049bfa22256e16f6ac"
+      },
+      "visible_checks": [
+        "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o compile"
+      ],
+      "allowed_edits": [
+        "src/main/java/tools/jackson/core/",
+        "agent-tests/"
+      ],
+      "difficulty": "unmeasured",
+      "runnable": false,
+      "gate": "PACKAGE",
+      "start_state": "canonical, independent of prior success"
+    },
+    {
+      "id": "VEK-T01-core-v1",
+      "family": "VEK-T01-core-v1",
+      "role": "vek-calibration",
+      "definition": "dispatch implementation under frozen declaration contracts",
+      "runnable": false,
+      "gate": "VEK"
+    },
+    {
+      "id": "VEK-T02-order-v1",
+      "family": "VEK-T02-order-v1",
+      "role": "vek-calibration",
+      "definition": "calibrated minimum-order repair",
+      "runnable": false,
+      "gate": "VEK"
+    },
+    {
+      "id": "OPT01",
+      "family": "OPT01",
+      "role": "fixture",
+      "definition": "integer top-k evaluator fixture only",
+      "runnable": false,
+      "gate": "OPT"
+    },
+    {
+      "id": "OPT02",
+      "family": "OPT02",
+      "role": "fixture",
+      "definition": "interval union fixture only",
+      "runnable": false,
+      "gate": "OPT"
+    },
+    {
+      "id": "OPT03",
+      "family": "OPT03",
+      "role": "optimization-qualification",
+      "definition": "Gson number scanner",
+      "runnable": false,
+      "gate": "OPT"
+    },
+    {
+      "id": "OPT04",
+      "family": "OPT04",
+      "role": "optimization-qualification",
+      "definition": "Jackson Base64",
+      "runnable": false,
+      "gate": "OPT"
+    },
+    {
+      "id": "OPT05",
+      "family": "OPT05",
+      "role": "deferred",
+      "definition": "vector UTF-8 needs hardware/profile calibration",
+      "runnable": false,
+      "gate": "OPT"
+    }
+  ],
+  "source_roles": [
+    "G01",
+    "G02",
+    "G03",
+    "G04"
+  ],
+  "future_roles": [
+    "G05",
+    "G06",
+    "J01",
+    "J02",
+    "J04"
+  ],
+  "excluded": [
+    "J03"
+  ],
+  "final_policy": "new sibling instances; operator seals/attests before future calibration; fresh final seeds"
+}

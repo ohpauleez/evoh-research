@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "protocol_id": "pilot-v2",
+  "installation": "unmodified stock binary; pin actual CLI and running-server versions",
+  "historical_observation": "work/experimental-baseline-design/data/configuration-observation.json",
+  "pilot_observation": "work/experimental-baseline-design/data/pilot-runtime-observation-attempt3.json",
+  "stats_query_observation": "work/experimental-baseline-design/data/pilot-stats-query-observation.json",
+  "resolved_routes": [
+    "/api/agent/{agentID}",
+    "/api/model/default",
+    "/api/skill",
+    "/api/plugin",
+    "/api/mcp",
+    "/api/reference",
+    "/api/debug/location",
+    "/api/config/shell",
+    "/api/experimental/session/stats",
+    "/api/experimental/session/{sessionID}/instructions/entries"
+  ],
+  "resolved_effective_capture": {
+    "status": "open",
+    "gate": "F1a",
+    "required": [
+      "explicit location/session",
+      "agent/model/permissions",
+      "prompt identities and coverage limits",
+      "tools/plugins/skills/MCP/references",
+      "all ancestor/global/system/managed sources",
+      "compaction/transport settings"
+    ],
+    "limits": [
+      "agent defaults are not final session request",
+      "instruction entries are API-managed only",
+      "stats are time-range aggregates, not complete request ledger"
+    ]
+  },
+  "drift_gate": "T1",
+  "drift_action": "new configuration ID; requalify affected controls; do not pool",
+  "transport": "existing Copilot provider; no custom broker required for pilot",
+  "subagents": "deny in build agent permissions",
+  "helper_models": "pin default/build/title/summary/compaction/general/explore to C1; verify actual per-model usage, do not infer fallback from absent overrides",
+  "noninteractive": "no question/ask approvals; residual request => reject/interrupt and interaction_blocked, human response => assisted",
+  "stats": "default host capture omits values; dedicated fresh database and private service may use unfiltered stats only after isolation and helper coverage validation",
+  "secrets": "redact request headers/body/credentials before archive; read-only credential mount is not concealment"
+}

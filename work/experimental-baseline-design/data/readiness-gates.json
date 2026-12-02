@@ -1,0 +1,234 @@
+{
+  "schema_version": 3,
+  "protocol_id": "pilot-v2",
+  "gates": [
+    {
+      "id": "F1a",
+      "depends_on": [],
+      "status": "open",
+      "blocks": "before smoke prompt",
+      "owner": "milestone implementer",
+      "closure_artifact": "work/pilot-runtime-qualification/data/resolved-state.json",
+      "closure_evidence": "location-bound runtime receipt, declarations/unknowns and fresh session identity"
+    },
+    {
+      "id": "F1b",
+      "depends_on": [],
+      "status": "open",
+      "blocks": "solver task execution",
+      "owner": "milestone implementer",
+      "closure_artifact": "work/pilot-runtime-qualification/data/boundary-controls.json",
+      "closure_evidence": "path canaries fail, permitted source/build work, network mode/evidence recorded"
+    },
+    {
+      "id": "T1",
+      "depends_on": [
+        "F1a"
+      ],
+      "status": "open",
+      "blocks": "every episode",
+      "owner": "milestone implementer",
+      "closure_artifact": "work/pilot-runtime-qualification/data/constellation.json",
+      "closure_evidence": "binary/server/settings/task/evaluator IDs and drift disposition"
+    },
+    {
+      "id": "PACKAGE",
+      "depends_on": [],
+      "status": "open",
+      "blocks": "task execution",
+      "owner": "milestone implementer",
+      "closure_artifact": "work/pilot-runtime-qualification/data/task-bundles.json",
+      "closure_evidence": "canonical task/visible-check/agent-test whitelists; no fillers"
+    },
+    {
+      "id": "EVALUATOR",
+      "depends_on": [
+        "PACKAGE"
+      ],
+      "status": "open",
+      "blocks": "grading claims",
+      "owner": "milestone implementer",
+      "closure_artifact": "work/pilot-runtime-qualification/data/evaluator-controls.json",
+      "closure_evidence": "correct/preserving pass, intended fault fails by assertion, exact candidate closure"
+    },
+    {
+      "id": "BUDGET",
+      "depends_on": [],
+      "status": "open",
+      "blocks": "paid workload",
+      "owner": "operator",
+      "closure_artifact": "work/pilot-runtime-qualification/data/budget-attestation.json",
+      "closure_evidence": "daily provider allowance and separate AWS account"
+    },
+    {
+      "id": "SMOKE",
+      "depends_on": [
+        "F1a",
+        "F1b",
+        "T1",
+        "PACKAGE",
+        "EVALUATOR",
+        "BUDGET"
+      ],
+      "status": "open",
+      "blocks": "calibration start",
+      "owner": "milestone implementer",
+      "closure_artifact": "work/pilot-runtime-qualification/data/smoke.json",
+      "closure_evidence": "three source/recovery smokes, permissions/questions/helper routing/private stats and provisional stratum; no comparative cap yet"
+    },
+    {
+      "id": "TRACE",
+      "depends_on": [
+        "SMOKE"
+      ],
+      "status": "open",
+      "blocks": "comparative measurement claims",
+      "owner": "milestone implementer",
+      "closure_artifact": "work/pilot-runtime-qualification/data/trace-reconciliation.json",
+      "closure_evidence": "known tools/retries/compaction; exact requests or explicit wall/step-only limitation"
+    },
+    {
+      "id": "HOLDOUT",
+      "depends_on": [
+        "F1b"
+      ],
+      "status": "open",
+      "blocks": "future calibration/development reuse",
+      "owner": "operator",
+      "closure_artifact": "work/pilot-experience-reuse/data/holdout-confirmation.json",
+      "closure_evidence": "sealed sibling IDs/hashes and dated operator no-exposure confirmation"
+    },
+    {
+      "id": "DIFFICULTY",
+      "depends_on": [
+        "SMOKE",
+        "TRACE",
+        "HOLDOUT"
+      ],
+      "status": "open",
+      "blocks": "development treatment runs",
+      "owner": "milestone implementer",
+      "closure_artifact": "work/pilot-experience-reuse/data/calibration.json",
+      "closure_evidence": "three N runs per source/future task in one frozen stratum"
+    },
+    {
+      "id": "LIMITS",
+      "depends_on": [
+        "DIFFICULTY"
+      ],
+      "status": "open",
+      "blocks": "comparative execution",
+      "owner": "milestone implementer",
+      "closure_artifact": "work/pilot-experience-reuse/data/protocol-freeze.json",
+      "closure_evidence": "27-run checkpoint projections, censoring and selected wall/primary-step limits; fresh comparative N retained"
+    },
+    {
+      "id": "BANK",
+      "depends_on": [
+        "LIMITS"
+      ],
+      "status": "open",
+      "blocks": "R/D reuse",
+      "owner": "milestone implementer",
+      "closure_artifact": "work/pilot-experience-reuse/data/bank-manifest.json",
+      "closure_evidence": "all predesignated long-envelope source calibration attempts; equal bounded inputs and construction receipts"
+    },
+    {
+      "id": "FINAL-EVALUATOR",
+      "depends_on": [
+        "HOLDOUT",
+        "EVALUATOR"
+      ],
+      "status": "open",
+      "blocks": "final confirmation batch",
+      "owner": "milestone implementer",
+      "closure_artifact": "work/pilot-experience-reuse/data/final-grader-controls.json",
+      "closure_evidence": "each private sibling grader: correct/preserving pass, intended fault semantic rejection; sealed hashes"
+    },
+    {
+      "id": "FINAL",
+      "depends_on": [
+        "BANK",
+        "HOLDOUT",
+        "FINAL-EVALUATOR"
+      ],
+      "status": "open",
+      "blocks": "held-out confirmation claim",
+      "owner": "operator",
+      "closure_artifact": "work/pilot-experience-reuse/data/final-confirmation.json",
+      "closure_evidence": "renewed operator confirmation binds private grader controls and retrieval mapping; fixed batch"
+    },
+    {
+      "id": "PROTOTYPE",
+      "depends_on": [
+        "SMOKE"
+      ],
+      "status": "open",
+      "blocks": "ecological memory integration",
+      "owner": "milestone implementer",
+      "closure_artifact": "work/pilot-daily-prototype/data/acceptance.json",
+      "closure_evidence": "capture-normalize-distill-store-retrieve-prepare tool, reversal, installed-interface smoke and ecological logs"
+    },
+    {
+      "id": "VEK",
+      "depends_on": [
+        "F1b",
+        "PACKAGE",
+        "EVALUATOR"
+      ],
+      "status": "open",
+      "blocks": "VEK calibration",
+      "owner": "milestone implementer",
+      "closure_artifact": "work/pilot-runtime-qualification/data/vek-controls.json",
+      "closure_evidence": "canonical frozen-contract T01/T02 starts, actual ESC/feasibility/behavior"
+    },
+    {
+      "id": "OPT",
+      "depends_on": [
+        "PACKAGE",
+        "EVALUATOR"
+      ],
+      "status": "open",
+      "blocks": "optimization gains",
+      "owner": "milestone implementer",
+      "closure_artifact": "work/pilot-runtime-qualification/data/optimization-controls.json",
+      "closure_evidence": "oracle controls and JVM/JMH/profile calibration"
+    },
+    {
+      "id": "J03",
+      "depends_on": [],
+      "status": "open",
+      "blocks": "J03 inclusion only",
+      "owner": "milestone implementer",
+      "closure_artifact": "work/pilot-experience-reuse/data/j03-curation.json",
+      "closure_evidence": "semantic/fault/fixed/preserving/difficulty checks"
+    },
+    {
+      "id": "PIT",
+      "depends_on": [],
+      "status": "open",
+      "blocks": "task-supply expansion only",
+      "owner": "milestone implementer",
+      "closure_artifact": "work/pilot-experience-reuse/data/task-curation.json",
+      "closure_evidence": "nontrivial semantic task review and calibration"
+    },
+    {
+      "id": "F2",
+      "depends_on": [],
+      "status": "closed-for-design",
+      "blocks": "schema-conformance acceptance",
+      "owner": "milestone implementer",
+      "closure_artifact": "work/experimental-baseline-design/data/design-validation.json",
+      "closure_evidence": "v2 meta-schema, positive/negative instance and helper checks"
+    },
+    {
+      "id": "F1-later",
+      "depends_on": [],
+      "status": "deferred",
+      "blocks": "later in-depth controlled isolation claims only",
+      "owner": "milestone implementer",
+      "closure_artifact": "work/in-depth-study/data/isolation.json",
+      "closure_evidence": "protocol-only broker/full egress enforcement if selected; independent qualification"
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "github-copilot/gpt-6.1-sol",
+  "default_agent": "build",
+  "agents": {
+    "build": {
+      "model": "github-copilot/gpt-6.1-sol",
+      "steps": 256,
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "glob",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "grep",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "external_directory",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "external_directory",
+          "resource": "/inputs/*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "/inputs/*",
+          "effect": "deny"
+        },
+        {
+          "action": "external_directory",
+          "resource": "/cache/*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "/cache/*",
+          "effect": "deny"
+        },
+        {
+          "action": "external_directory",
+          "resource": "/opt/jdk/*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "/opt/jdk/*",
+          "effect": "deny"
+        },
+        {
+          "action": "external_directory",
+          "resource": "/opt/maven/*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "/opt/maven/*",
+          "effect": "deny"
+        },
+        {
+          "action": "external_directory",
+          "resource": "/state/tool-output/*",
+          "effect": "allow"
+        },
+        {
+          "action": "external_directory",
+          "resource": "/state/shell/*",
+          "effect": "allow"
+        },
+        {
+          "action": "external_directory",
+          "resource": "/tmp/opencode/*",
+          "effect": "allow"
+        },
+        {
+          "action": "read",
+          "resource": "*.env",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.*",
+          "effect": "deny"
+        },
+        {
+          "action": "question",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "title": {
+      "model": "github-copilot/gpt-6.1-sol",
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "summary": {
+      "model": "github-copilot/gpt-6.1-sol",
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "compaction": {
+      "model": "github-copilot/gpt-6.1-sol",
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "general": {
+      "model": "github-copilot/gpt-6.1-sol",
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "explore": {
+      "model": "github-copilot/gpt-6.1-sol",
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    }
+  }
+}

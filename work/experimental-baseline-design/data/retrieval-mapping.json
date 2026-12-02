@@ -1,0 +1,403 @@
+{
+  "schema_version": 3,
+  "protocol_id": "pilot-v2",
+  "strata": {
+    "easy": [
+      {
+        "task_id": "G05",
+        "candidates": [
+          {
+            "record_id": "G01",
+            "score": 2.287847423167456
+          },
+          {
+            "record_id": "G04",
+            "score": 0.6489037435029276
+          },
+          {
+            "record_id": "G02",
+            "score": 0.0
+          },
+          {
+            "record_id": "G03",
+            "score": 0.0
+          }
+        ],
+        "selected_record_id": "G01",
+        "query_tokens": [
+          "accepts",
+          "diagnostics",
+          "integer",
+          "leading",
+          "malformed",
+          "path",
+          "reader",
+          "strict",
+          "tokens",
+          "valid",
+          "zero"
+        ],
+        "method": "brief-bm25-k1=1.2-b=0.75-stopwords-v1",
+        "oracle": "G01",
+        "run_oracle_diagnostic": false,
+        "match_note": "development pairing, not relevance proof"
+      },
+      {
+        "task_id": "G06",
+        "candidates": [
+          {
+            "record_id": "G03",
+            "score": 4.0634082146000345
+          },
+          {
+            "record_id": "G04",
+            "score": 1.1271234763902382
+          },
+          {
+            "record_id": "G01",
+            "score": 0.0
+          },
+          {
+            "record_id": "G02",
+            "score": 0.0
+          }
+        ],
+        "selected_record_id": "G03",
+        "query_tokens": [
+          "array",
+          "disabling",
+          "loses",
+          "member",
+          "members",
+          "non",
+          "null",
+          "nulls",
+          "serialization",
+          "tree",
+          "values"
+        ],
+        "method": "brief-bm25-k1=1.2-b=0.75-stopwords-v1",
+        "oracle": "G03",
+        "run_oracle_diagnostic": false,
+        "match_note": "development pairing, not relevance proof"
+      },
+      {
+        "task_id": "J01",
+        "candidates": [
+          {
+            "record_id": "G02",
+            "score": 4.795516104193953
+          },
+          {
+            "record_id": "G04",
+            "score": 0.6489037435029276
+          },
+          {
+            "record_id": "G01",
+            "score": 0.0
+          },
+          {
+            "record_id": "G03",
+            "score": 0.0
+          }
+        ],
+        "selected_record_id": "G02",
+        "query_tokens": [
+          "across",
+          "byte",
+          "changing",
+          "character",
+          "double",
+          "escaping",
+          "generators",
+          "json",
+          "output",
+          "policy",
+          "quotes",
+          "slash"
+        ],
+        "method": "brief-bm25-k1=1.2-b=0.75-stopwords-v1",
+        "oracle": null,
+        "run_oracle_diagnostic": false,
+        "match_note": "development pairing, not relevance proof"
+      },
+      {
+        "task_id": "J02",
+        "candidates": [
+          {
+            "record_id": "G02",
+            "score": 1.3411342630466123
+          },
+          {
+            "record_id": "G01",
+            "score": 0.0
+          },
+          {
+            "record_id": "G03",
+            "score": 0.0
+          },
+          {
+            "record_id": "G04",
+            "score": 0.0
+          }
+        ],
+        "selected_record_id": "G02",
+        "query_tokens": [
+          "base64",
+          "behavior",
+          "bit",
+          "bytes",
+          "exact",
+          "high",
+          "input",
+          "linefeed",
+          "output",
+          "padded",
+          "quoting",
+          "set",
+          "unpadded",
+          "variants"
+        ],
+        "method": "brief-bm25-k1=1.2-b=0.75-stopwords-v1",
+        "oracle": null,
+        "run_oracle_diagnostic": false,
+        "match_note": "weak generic-word match; report separately, no post-hoc exclusion"
+      },
+      {
+        "task_id": "J04",
+        "candidates": [
+          {
+            "record_id": "G01",
+            "score": 1.164281393194312
+          },
+          {
+            "record_id": "G04",
+            "score": 1.1271234763902382
+          },
+          {
+            "record_id": "G02",
+            "score": 0.0
+          },
+          {
+            "record_id": "G03",
+            "score": 0.0
+          }
+        ],
+        "selected_record_id": "G01",
+        "query_tokens": [
+          "8",
+          "accepted",
+          "containing",
+          "emitted",
+          "incorrectly",
+          "invalid",
+          "must",
+          "newline",
+          "repaired",
+          "strings",
+          "utf"
+        ],
+        "method": "brief-bm25-k1=1.2-b=0.75-stopwords-v1",
+        "oracle": null,
+        "run_oracle_diagnostic": false,
+        "match_note": "development pairing, not relevance proof"
+      }
+    ],
+    "hard": [
+      {
+        "task_id": "G05-hard",
+        "candidates": [
+          {
+            "record_id": "G04",
+            "score": 2.107544996486469
+          },
+          {
+            "record_id": "G02",
+            "score": 1.0945207312053966
+          },
+          {
+            "record_id": "G01",
+            "score": 0.7549127709068711
+          },
+          {
+            "record_id": "G03",
+            "score": 0.0
+          }
+        ],
+        "selected_record_id": "G04",
+        "query_tokens": [
+          "accepts",
+          "behavior",
+          "integers",
+          "malformed",
+          "numeric",
+          "parser",
+          "parsing",
+          "rejects",
+          "strict",
+          "tokens"
+        ],
+        "method": "brief-bm25-k1=1.2-b=0.75-stopwords-v1",
+        "oracle": "G01",
+        "run_oracle_diagnostic": true,
+        "match_note": "development pairing, not relevance proof"
+      },
+      {
+        "task_id": "G06-hard",
+        "candidates": [
+          {
+            "record_id": "G03",
+            "score": 3.248763874412381
+          },
+          {
+            "record_id": "G02",
+            "score": 1.2602676010180824
+          },
+          {
+            "record_id": "G04",
+            "score": 0.6747450430229557
+          },
+          {
+            "record_id": "G01",
+            "score": 0.0
+          }
+        ],
+        "selected_record_id": "G03",
+        "query_tokens": [
+          "changing",
+          "contract",
+          "disabling",
+          "json",
+          "loses",
+          "loss",
+          "members",
+          "non",
+          "null",
+          "output",
+          "public",
+          "tree"
+        ],
+        "method": "brief-bm25-k1=1.2-b=0.75-stopwords-v1",
+        "oracle": "G03",
+        "run_oracle_diagnostic": false,
+        "match_note": "development pairing, not relevance proof"
+      },
+      {
+        "task_id": "J01-hard",
+        "candidates": [
+          {
+            "record_id": "G02",
+            "score": 1.724654531714438
+          },
+          {
+            "record_id": "G01",
+            "score": 1.3112575096619106
+          },
+          {
+            "record_id": "G04",
+            "score": 1.1720089245650707
+          },
+          {
+            "record_id": "G03",
+            "score": 0.7261541891580381
+          }
+        ],
+        "selected_record_id": "G02",
+        "query_tokens": [
+          "containing",
+          "malformed",
+          "output",
+          "produce",
+          "quotes",
+          "representations",
+          "string",
+          "values"
+        ],
+        "method": "brief-bm25-k1=1.2-b=0.75-stopwords-v1",
+        "oracle": null,
+        "run_oracle_diagnostic": false,
+        "match_note": "development pairing, not relevance proof"
+      },
+      {
+        "task_id": "J02-hard",
+        "candidates": [
+          {
+            "record_id": "G02",
+            "score": 2.1890414624107932
+          },
+          {
+            "record_id": "G01",
+            "score": 0.0
+          },
+          {
+            "record_id": "G03",
+            "score": 0.0
+          },
+          {
+            "record_id": "G04",
+            "score": 0.0
+          }
+        ],
+        "selected_record_id": "G02",
+        "query_tokens": [
+          "behavior",
+          "binary",
+          "byte",
+          "encoding",
+          "incorrect",
+          "mismatch",
+          "returns",
+          "sequences",
+          "text",
+          "variant"
+        ],
+        "method": "brief-bm25-k1=1.2-b=0.75-stopwords-v1",
+        "oracle": null,
+        "run_oracle_diagnostic": false,
+        "match_note": "weak generic-word match; report separately, no post-hoc exclusion"
+      },
+      {
+        "task_id": "J04-hard",
+        "candidates": [
+          {
+            "record_id": "G04",
+            "score": 2.3440178491301413
+          },
+          {
+            "record_id": "G02",
+            "score": 1.724654531714438
+          },
+          {
+            "record_id": "G03",
+            "score": 0.7261541891580381
+          },
+          {
+            "record_id": "G01",
+            "score": 0.0
+          }
+        ],
+        "selected_record_id": "G04",
+        "query_tokens": [
+          "8",
+          "accepted",
+          "containing",
+          "incorrect",
+          "independent",
+          "input",
+          "malformed",
+          "newlines",
+          "output",
+          "produce",
+          "strings",
+          "utf"
+        ],
+        "method": "brief-bm25-k1=1.2-b=0.75-stopwords-v1",
+        "oracle": null,
+        "run_oracle_diagnostic": false,
+        "match_note": "development pairing, not relevance proof"
+      }
+    ]
+  },
+  "final_policy": "compute privately from final briefs after retrieval is frozen, bind manifest mapping receipt; no tuning",
+  "construction_policy": "construct all four documents for frozen final/daily pool; log unused development records"
+}

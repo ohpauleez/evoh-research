@@ -1,0 +1,512 @@
+{
+  "schema_version": 3,
+  "protocol_id": "pilot-v2",
+  "checked_at": "2026-12-02T14:14:17.242338+00:00",
+  "command": [
+    "work/experimental-baseline-design/validate-artifacts.py"
+  ],
+  "structural_validation": "passed",
+  "schema_validation": {
+    "status": "passed",
+    "validator": "jsonschema",
+    "version": "4.26.0",
+    "module_sha256": "a7e470e134bfd0e3c76482722260d6b1d5a099de823d61cc5cbabb06e4314c67",
+    "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+    "cases": [
+      {
+        "schema": "cost-ledger",
+        "meta_schema": "passed",
+        "positive_examples": [
+          "examples/cost-ledger.json"
+        ],
+        "negative_version": "rejected",
+        "schema_sha256": "2125b88aa2c5cc0816f73d2b9a72bbaf52a2befce414d4b8aeca658196002ca9"
+      },
+      {
+        "schema": "holdout-confirmation",
+        "meta_schema": "passed",
+        "positive_examples": [
+          "examples/holdout-confirmation.json",
+          "examples/holdout-confirmation-renewed.json"
+        ],
+        "negative_version": "rejected",
+        "schema_sha256": "e1d81880b5eac7875498d6b01d09129a7f717c38d7252fd102f87865cb033274"
+      },
+      {
+        "schema": "notebook",
+        "meta_schema": "passed",
+        "positive_examples": [
+          "examples/notebook.json",
+          "examples/notebook-D-complete.json",
+          "examples/notebook-D-no-match.json",
+          "examples/notebook-D-setup-failed.json",
+          "examples/notebook-R-complete.json",
+          "examples/notebook-S-before-candidate-failure.json",
+          "examples/notebook-S-budget-exhausted.json",
+          "examples/notebook-S-cap-before-first-submission.json",
+          "examples/notebook-S-continuation.json",
+          "examples/notebook-complete-at-step-cap.json",
+          "examples/notebook-ecological.json",
+          "examples/notebook-final-confirmation.json",
+          "examples/notebook-setup-interaction-blocked.json",
+          "examples/notebook-smoke.json"
+        ],
+        "negative_version": "rejected",
+        "schema_sha256": "9bcbe7c8646e995be74752625b61887ba66a97a6fbe77bba1d100b360c68e918"
+      },
+      {
+        "schema": "run-manifest",
+        "meta_schema": "passed",
+        "positive_examples": [
+          "examples/run-manifest.json",
+          "examples/run-manifest-interrupted.json",
+          "examples/run-manifest-passed.json",
+          "examples/run-manifest-running.json"
+        ],
+        "negative_version": "rejected",
+        "schema_sha256": "ea64a4b2a561f207b68826468af591edf6b27a521110abd1045dc209f15c8939"
+      },
+      {
+        "schema": "sealed-holdout-manifest",
+        "meta_schema": "passed",
+        "positive_examples": [
+          "examples/sealed-holdout-manifest.json"
+        ],
+        "negative_version": "rejected",
+        "schema_sha256": "7c979e25e892cf36567a808ba4ffd558b6a4a80b474ee83a641d9ed0fd8a5f0d"
+      }
+    ],
+    "conditional_positive_cases": [
+      "non-synthetic-branch wall-only completed probe with unknown requests; fixture container is synthetic"
+    ]
+  },
+  "negative_controls": [
+    {
+      "id": "excluded-task-scored",
+      "rejected": true,
+      "diagnostic": "excluded-task-scored"
+    },
+    {
+      "id": "fixed-bank-filler",
+      "rejected": true,
+      "diagnostic": "pilot scheduled fillers"
+    },
+    {
+      "id": "frozen-probe-write",
+      "rejected": true,
+      "diagnostic": "frozen-probe-write"
+    },
+    {
+      "id": "final-feedback-adaptation",
+      "rejected": true,
+      "diagnostic": "final-feedback-adaptation"
+    },
+    {
+      "id": "double-acquisition-charge",
+      "rejected": true,
+      "diagnostic": "double-acquisition-charge"
+    },
+    {
+      "id": "receipt-drift",
+      "rejected": true,
+      "diagnostic": "receipt hash drift: comparisons.md"
+    },
+    {
+      "id": "final-confirmation-not-renewed",
+      "rejected": true,
+      "diagnostic": "final confirmation not renewed"
+    },
+    {
+      "id": "holdout-protocol-mismatch",
+      "rejected": true,
+      "diagnostic": "holdout protocol mismatch"
+    },
+    {
+      "id": "holdout-manifest-mismatch",
+      "rejected": true,
+      "diagnostic": "designated holdout manifest mismatch"
+    },
+    {
+      "id": "holdout-renewal-lineage-mismatch",
+      "rejected": true,
+      "diagnostic": "renewal lineage mismatch"
+    },
+    {
+      "id": "holdout-contract-mismatch",
+      "rejected": true,
+      "diagnostic": "holdout public contract mismatch"
+    },
+    {
+      "id": "holdout-renewal-before-designation",
+      "rejected": true,
+      "diagnostic": "holdout confirmation chronology invalid"
+    },
+    {
+      "id": "holdout-renewal-after-batch",
+      "rejected": true,
+      "diagnostic": "holdout confirmation chronology invalid"
+    },
+    {
+      "id": "final-task-not-designated",
+      "rejected": true,
+      "diagnostic": "final task/start not in designated set"
+    },
+    {
+      "id": "final-start-not-designated",
+      "rejected": true,
+      "diagnostic": "final task/start not in designated set"
+    },
+    {
+      "id": "final-fault-control-not-rejected",
+      "rejected": true,
+      "diagnostic": "private final grader control missing or wrong outcome"
+    },
+    {
+      "id": "private-stats-server-mismatch",
+      "rejected": true,
+      "diagnostic": "private server PID differs from launcher receipt; do not collect stats"
+    },
+    {
+      "id": "semantic-no-match-with-positive-score",
+      "rejected": true,
+      "diagnostic": "no-match has positive retrieval score"
+    },
+    {
+      "id": "semantic-completed-probe-missing-limits",
+      "rejected": true,
+      "diagnostic": "completed comparative record lacks applicable frozen limit/network identity"
+    },
+    {
+      "id": "notebook-run-candidate-mismatch",
+      "rejected": true,
+      "diagnostic": "notebook/run candidate mismatch"
+    },
+    {
+      "id": "terminal-notebook-running-run",
+      "rejected": true,
+      "diagnostic": "notebook/run terminal outcome mismatch"
+    },
+    {
+      "id": "semantic-complete-notebook-running",
+      "rejected": true,
+      "diagnostic": "assessed notebook cannot be running"
+    },
+    {
+      "id": "semantic-S-cap-skip-missing-candidates",
+      "rejected": true,
+      "diagnostic": "first S submission receipt missing"
+    },
+    {
+      "id": "S-final-not-graded-candidate",
+      "rejected": true,
+      "diagnostic": "S final/graded candidate missing or mismatched"
+    },
+    {
+      "id": "semantic-S-allowance-only",
+      "rejected": true,
+      "diagnostic": "S stopped after first submission without fixed continuation"
+    },
+    {
+      "id": "frozen-probe-write",
+      "rejected": true,
+      "diagnostic": "v3 schema contract"
+    },
+    {
+      "id": "final-feedback-adaptation",
+      "rejected": true,
+      "diagnostic": "v3 schema contract"
+    },
+    {
+      "id": "missing-notebook-measurements",
+      "rejected": true,
+      "diagnostic": "v3 schema contract"
+    },
+    {
+      "id": "missing-ledger-measurements",
+      "rejected": true,
+      "diagnostic": "v3 schema contract"
+    },
+    {
+      "id": "missing-D-lineage",
+      "rejected": true,
+      "diagnostic": "v3 schema contract"
+    },
+    {
+      "id": "failed-contradiction",
+      "rejected": true,
+      "diagnostic": "v3 schema contract"
+    },
+    {
+      "id": "interrupted-contradiction",
+      "rejected": true,
+      "diagnostic": "v3 schema contract"
+    },
+    {
+      "id": "passed-contradiction",
+      "rejected": true,
+      "diagnostic": "v3 schema contract"
+    },
+    {
+      "id": "consulted-holdout",
+      "rejected": true,
+      "diagnostic": "v3 schema contract"
+    },
+    {
+      "id": "final-without-holdout-confirmation",
+      "rejected": true,
+      "diagnostic": "v3 schema contract"
+    },
+    {
+      "id": "unknown-without-reason",
+      "rejected": true,
+      "diagnostic": "v3 schema contract"
+    },
+    {
+      "id": "step-mode-missing-primary-step-count",
+      "rejected": true,
+      "diagnostic": "v3 schema contract"
+    },
+    {
+      "id": "passed-with-running-stop-reason",
+      "rejected": true,
+      "diagnostic": "v3 schema contract"
+    },
+    {
+      "id": "failed-with-running-stop-reason",
+      "rejected": true,
+      "diagnostic": "v3 schema contract"
+    },
+    {
+      "id": "no-match-with-positive-score",
+      "rejected": true,
+      "diagnostic": "v3 schema contract"
+    },
+    {
+      "id": "completed-real-probe-missing-limits",
+      "rejected": true,
+      "diagnostic": "v3 schema contract"
+    },
+    {
+      "id": "complete-notebook-running",
+      "rejected": true,
+      "diagnostic": "v3 schema contract"
+    },
+    {
+      "id": "completed-S-cap-skip-missing-candidates",
+      "rejected": true,
+      "diagnostic": "v3 schema contract"
+    },
+    {
+      "id": "S-allowance-only-with-budget",
+      "rejected": true,
+      "diagnostic": "v3 schema contract"
+    }
+  ],
+  "mechanical_checks": {
+    "cases": [
+      {
+        "id": "large-observation-preserves-outcome-patch-and-valid-json",
+        "result": "passed"
+      },
+      {
+        "id": "failed-source-outcomes-preserved",
+        "result": "passed"
+      },
+      {
+        "id": "multibyte-and-json-escaping-within-byte-budget",
+        "result": "passed"
+      },
+      {
+        "id": "whole-envelope-budget-includes-metadata-overhead",
+        "result": "passed"
+      },
+      {
+        "id": "oversized-patch-retains-whole-hunk-not-full-patch-claim",
+        "result": "passed"
+      },
+      {
+        "id": "oversized-nondiff-explicitly-omitted",
+        "result": "passed"
+      },
+      {
+        "id": "non-git-multifile-excerpt-not-mislabelled",
+        "result": "passed"
+      },
+      {
+        "id": "tampered-outcome-rejected",
+        "result": "rejected"
+      },
+      {
+        "id": "whole-json-prefix-rejected",
+        "result": "rejected"
+      },
+      {
+        "id": "oversized-mandatory-identity-rejected",
+        "result": "rejected"
+      },
+      {
+        "id": "invented-excerpt-rejected",
+        "result": "rejected"
+      },
+      {
+        "id": "brief-retrieval-invariant-to-tool-length-and-outcome",
+        "result": "passed"
+      },
+      {
+        "id": "stop-word-perturbation-invariant",
+        "result": "passed"
+      },
+      {
+        "id": "empty-and-zero-overlap-no-match",
+        "result": "passed"
+      },
+      {
+        "id": "retrieval-tie-deterministic",
+        "result": "passed"
+      },
+      {
+        "id": "duplicate-memory-id-rejected",
+        "result": "rejected"
+      },
+      {
+        "id": "27-run-calibration-and-wall-fallback",
+        "result": "passed"
+      },
+      {
+        "id": "future-task-latest-checkpoint-not-oracle-first-pass",
+        "result": "passed"
+      },
+      {
+        "id": "censored-calibration-retained",
+        "result": "passed"
+      },
+      {
+        "id": "smoke-sample-cannot-freeze-comparative-cap",
+        "result": "rejected"
+      },
+      {
+        "id": "mixed-stratum-cap-rejected",
+        "result": "rejected"
+      },
+      {
+        "id": "one-fixed-continuation-no-private-feedback-or-extra-round",
+        "result": "passed"
+      }
+    ],
+    "large_attachment_bytes": 2779,
+    "large_source_observation_bytes": 28319
+  },
+  "derived_allowances": {
+    "calibration_episodes": 27,
+    "comparison_N_allowance_units": 75,
+    "construction_jobs": 12,
+    "request_totals": null,
+    "reason": "comparative step/wall limits remain unassigned until all 27 calibration projections"
+  },
+  "archive_members_verified": 109,
+  "local_links_checked": 78,
+  "task_count": 30,
+  "receipt_freshness": "newly generated; verify read-only",
+  "receipt_exclusions": [
+    "README.md",
+    "data/design-validation.json",
+    "independent-review.md",
+    "pilot-independent-review.md",
+    "revision-b-independent-review.md",
+    "**/__pycache__/**"
+  ],
+  "scope": "design/synthetic mechanics only; no paid smoke/runtime qualification or treatment results",
+  "observed_source_variants": {
+    "concept.md": "96f4481458cc8efa1646cf9ac1fa9dccef7d55e0edc48fe435834edbbf7a7536"
+  },
+  "runtime_policy_checks": [
+    "documented helper/default pins",
+    "noninteractive no-ask/subagent/question policy",
+    "host stats omitted without any request",
+    "private stats PID mismatch rejected",
+    "fresh tmpfs/canary contract",
+    "frozen retrieval table recomputed from actual development briefs"
+  ],
+  "hashes": {
+    ".gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b",
+    "analysis-and-gates.md": "e656df0a6ea38e3009dc5787b8454e7696d55db1cd71ea8f85df2fb4107632c0",
+    "archive-baseline.py": "e80395ade9eebb5f3aab2ddae0a7860e74aa183e56a9959e2198ef8c79597f84",
+    "archive-pilot.py": "1d82d2ef930a591834878af27530bf4cb98093d72476574251897e9ccd23ed91",
+    "build-contracts.py": "6611d1bfeb8ce76d626bd02d2e86a942a7e65bcb74e88a25801ea5949c650965",
+    "capture-runtime-state.py": "6a418775327b63c9fd55d81f8985488647eade805bc73915f29260c6e332d164",
+    "collect-design-evidence.py": "062619753a92f0e3afddc9808f2e92414adfd36d7a24b0b4b27de9ae335151bd",
+    "comparisons.md": "769c9e2bd2677b8e18b81eece4e0929f1239aa9c1edf35eda4de244a396e215c",
+    "daily-memory-tool.md": "1cc7cabbab7a1162792fd0fe61e7aa5768fc54ff94acaee4ddfc8195cf1f577b",
+    "data/arm-contracts.json": "fc325ed66cc2947d4ae8b7c96e75771549ceebcc7119e6e6574b80b48ab602d6",
+    "data/artifact-inventory.json": "2c8479d1c64fac7c95e1f95d07b66647d14b23bd31451e8836e81b5cbf34a3d8",
+    "data/boundary-contract.json": "8555d46f7364aa7ec298095e213fb1e8f93d0851b195a436013ce58cde162281",
+    "data/configuration-contract.json": "62bdde946c3ff3135141a846ce85ee6436ce8c2c92c40d9b76af15aa9adb1beb",
+    "data/configuration-observation.json": "b23bd15dea954aa33d485a6f6bb60498a47112a7a4525b194e9a5f42ab04b5cb",
+    "data/discovery-commands.json": "79478a4d508371c13b611a30a4bf296d65b205224fde1f0cfb1971631db52778",
+    "data/discovery-notes.json": "db10f3f6e83d75b268a14c5ca52e37be5a35b160c96cd1d5de31bc779b29c9d3",
+    "data/input-amendments.json": "6e3cfbaae3d41fa4faffa7331e60c5ba44724e6adca66b8512750bed88116933",
+    "data/input-register.json": "f1d025e7f9c233d117956b5cc192a2cfa1ad9c4488fb0d2da56ef67d99f090eb",
+    "data/memory-policy.json": "561b412d62812b1f3ed0790956a655bfbbdfce745c427c348965928bf45a1e43",
+    "data/pilot-input-register.json": "03ba1970e1bf189deab9e91286ac6a8f62268b02d4a53b190184282ed22d6112",
+    "data/pilot-runtime-observation-attempt2.json": "3a7f6a8ab454dea7f68b8eb02948e53f5ab5b92bf8fa4658c69a1f204ca08b27",
+    "data/pilot-runtime-observation-attempt3.json": "ba2930113c6aa53ef78f823fdb90240d0f79a391a57c3c96b2ad1b3fa5732f67",
+    "data/pilot-runtime-observation.json": "39890b0ba53f984aacb938cc8945c06e7da978924afa38846ee3dc0d9b86edd7",
+    "data/pilot-stats-query-observation.json": "4c51cdcdee2a4b940ce1d24e9299bea7d2a8017f79ba266e9d5da18b741481fc",
+    "data/readiness-gates.json": "fe9c348e3c817fb6458989fcfdde74525ee759f344bdd132c7c5d911cfd6fb12",
+    "data/rejection-fixtures.json": "272389656045f950a9bf5887d76b9cba4e675f68ccfc6afa4bc8ccb9b22b3dcb",
+    "data/requirements.json": "0066b1a8c8f951aedd6ef2a00d91af2a3c87ed603b50b91691199a891a22a44e",
+    "data/retrieval-mapping.json": "ac1c3e930d4c3046fe525c5b956975a75b76b070d206d36c33eb4d6d26972606",
+    "data/review-b-input-register.json": "ca35b69f5d0268e73b1710ed4f47da27423dd5f89a6707101f6953b8c09f2b01",
+    "data/revision-b-development-diagnostics.json": "96ee29e99deaf505da39f9e32206dedd542729cca2d3ae2327796aefe247fe94",
+    "data/sandbox-acquisition-config.json": "fb60f6e48b958424dd7fbae627ae824e93a046bc8f74c46c64f8ef58423fda5e",
+    "data/schedule-template.json": "bc7bccc8c05550897ed3e310c02e66e08c6eb17854e54bd551f5b6b5cfddfe07",
+    "data/selector-cases.json": "ac6a3470b43ede538264d020618d298ca6208d812c4e4a988fcd3064a08dc414",
+    "data/task-roster.json": "6e4a43d02b9e7c5d5dfdf0e572ccdb2cbeaca0d371bc8aa3856ee6f481103581",
+    "evidence-adapters.md": "837fde112511264f78425f4b2af2762cbc1df74df6c7e7bcc79459715aebeb5a",
+    "examples/conditional-branch-fixtures.json": "b428c5bbd7d1c2f4b79336f01dee92c49aea49872bbf324da6ec09c0b94f5f56",
+    "examples/conditional-steps-fixture.json": "36efdb1b4723b0e8f3cb8bc962249db1d491f1cbff43c0090878f4d49e6024f1",
+    "examples/cost-ledger.json": "0db911048200357853a5ba9a75901fe3c71c90574398434a3f3ff1b56680d716",
+    "examples/holdout-confirmation-renewed.json": "9c84c09641f4d8d5fddd3b4810531a0c50ab8136fb8b1adbac9b4be2ebec585d",
+    "examples/holdout-confirmation.json": "7b0b12586288b979b2596f25292fecd7f4c1bc67546b78bfcc9fea625c0c2bd0",
+    "examples/notebook-D-complete.json": "466b4b99028c4a7147bec535688699765ed072b192ca9bd8fffdbe6ce17319e9",
+    "examples/notebook-D-no-match.json": "de0e168935905cce99e6944cc6ec6db14869904fa183eaa8d6e60f5a54fe72fb",
+    "examples/notebook-D-setup-failed.json": "a1593a3ea90d4a2355cb66bfd0e46453dbb372a49919bd93f2c43028d5d2c299",
+    "examples/notebook-R-complete.json": "b0534a0df2021e78b879972f3425fbba6e98f5705f2a3906de53832014b2febd",
+    "examples/notebook-S-before-candidate-failure.json": "6d4182f484a366b7d5e1ece4003e8c85b67ee5f49e807bf6ef250cd25791487d",
+    "examples/notebook-S-budget-exhausted.json": "2b7b83709075045505637c24e9f40824fd8daa4d9252e609e4832a1f848e4229",
+    "examples/notebook-S-cap-before-first-submission.json": "4753e033bc4d685e8026378e369df224c9aad6311305f9fa46d92bfe8b6d308c",
+    "examples/notebook-S-continuation.json": "8efb226e76c437e24f4eaf3884e5dffba20fd65239de1e8321d35870472deeb4",
+    "examples/notebook-complete-at-step-cap.json": "5248a3933b717f497a4d161572b09049198dd1819688c68dfedfb38b9deaa278",
+    "examples/notebook-ecological.json": "6aff17e0672e9836237875f81237adf2f6352c7e7a3fd043b910105769ac369d",
+    "examples/notebook-final-confirmation.json": "31b71416b9a01f03eb7d9cefdea80b30e34a7281956e41cfea7e64e1a7ff3202",
+    "examples/notebook-setup-interaction-blocked.json": "ee7f32b552c0069e4f7b023a644fd5774d50ce00b0c4ed3387015d2fb98f8e0b",
+    "examples/notebook-smoke.json": "d60aefaaf0a18b0bb74c9f481a3a2ae5a3cb45ea14ec156b8079adc55320c243",
+    "examples/notebook.json": "322ad773bb56d7111d77b6a13d09c54307b3b915510ac93dd9fc3f3ef3caefb0",
+    "examples/run-manifest-interrupted.json": "d315483ed44f527374776837c83d707fa03ac0488c31d6049ee3c2476c1af1f8",
+    "examples/run-manifest-passed.json": "5bc36de5bfac3b55361b7da133faf8d2a7e57aa037177aebd6518bda2e4eb177",
+    "examples/run-manifest-running.json": "86b2ef3552d39731096fd02f3d9dafb5495d4d5829a9be22ad98340d2ccbd56e",
+    "examples/run-manifest.json": "fbdca500ad32260b46c0ee25eacb92d04cdab14eade22b07d9a0013ff1c2b065",
+    "examples/sealed-holdout-manifest.json": "910cfd8791554244c494445ec3ffe320527d6c23b2882696e2baf4b060ff503a",
+    "history/baseline-v1.zip": "79bc511b930bce944a7eba72646ff35c8fa3bd05ac4d36863d69fa24f46aa89f",
+    "history/catalog.json": "e3462b01648c78bf8179281b6a6d0452d16ebf4da68cb55f794fba18a2c78cb0",
+    "history/pilot-v1-redacted.zip": "5b70e344f14e887273fc5663e46f988140f4ded928b138b3b4c7a0643002c839",
+    "inputs-and-decisions.md": "e0e1b8bae395c5ec440a66931351800b3214aadc58db60504d0b3a3246602fd9",
+    "isolation-and-evaluation.md": "bf3e66254fa088156f0aded783403b2e07ae5407b950c4859a7857d6ae9d9e90",
+    "memory_contract.py": "44f4fab365da562b074990debb2091aee7a21fdc0dd5665c997629778a962b7b",
+    "next-milestone.md": "03b5baa1f14a7da46bdd77825fb7ef869afef573fb243037e39d90db6ab812cd",
+    "notebook-and-costs.md": "f745c86f45076d5c203f077cfdffbf7d43e81c4cc38ff450f549cad5a3d4cc46",
+    "opencode-baseline.md": "9745fa01a679ad8e8740a17eb702cc9965fef6c994055376f90a2ce8803f525d",
+    "pilot_policy.py": "d71c08f6ba50c137a77846719f213e6c9386c8ef515ace776a0cb02846aa09f8",
+    "pilot_rules.py": "cf73d6c85b6e30c44b2633740ff44e7147e97fc34d2bb0ffc69f0ef0406320fc",
+    "protocol.md": "b9e9d90abbe23b9762556db5ba3323bdd70d761a74b4c72f3c750fce6978897c",
+    "review-disposition.md": "0cd9f9ea578a36de3029c344f3aad86731afa5386fd7cdc129a33d952cb92723",
+    "schema_contracts.py": "69c81db2387ae15bc62e4cc81dd334307227656afdcbb009336cb8f5763ec476",
+    "schemas/cost-ledger.schema.json": "2125b88aa2c5cc0816f73d2b9a72bbaf52a2befce414d4b8aeca658196002ca9",
+    "schemas/holdout-confirmation.schema.json": "e1d81880b5eac7875498d6b01d09129a7f717c38d7252fd102f87865cb033274",
+    "schemas/notebook.schema.json": "9bcbe7c8646e995be74752625b61887ba66a97a6fbe77bba1d100b360c68e918",
+    "schemas/run-manifest.schema.json": "ea64a4b2a561f207b68826468af591edf6b27a521110abd1045dc209f15c8939",
+    "schemas/sealed-holdout-manifest.schema.json": "7c979e25e892cf36567a808ba4ffd558b6a4a80b474ee83a641d9ed0fd8a5f0d",
+    "task-and-probe-protocol.md": "1ef3db9e1a5a853ae6d18c9314566ca740d32fd363dbea02903e1073f6d519a6",
+    "validate-artifacts.py": "3950a883189b7ed06b4f3d991e63223bfbb7c25c82c8669f13975bd79c8d996f"
+  }
+}

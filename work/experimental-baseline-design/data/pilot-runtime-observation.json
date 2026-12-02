@@ -1,0 +1,1559 @@
+{
+  "schema_version": 1,
+  "protocol_id": "pilot-v1",
+  "observed_at": "2026-12-01T19:49:38.741651+00:00",
+  "location": "/tmp/opencode/pilot-registry-1z2zyf9m",
+  "session_id": null,
+  "sandboxed": false,
+  "scope": "empty outside-project location on host service; no solver session/model call; does not close F1a/F1b/TRACE",
+  "instruction_entries": "not queried: no fresh solver session",
+  "routes": [
+    {
+      "argv": [
+        "opencode",
+        "api",
+        "get",
+        "/api/info"
+      ],
+      "exit_code": 0,
+      "status": "observed",
+      "value": {
+        "version": "2.0.15",
+        "pid": 122490,
+        "urls": [
+          "http://127.0.0.1:49374"
+        ],
+        "paths": {
+          "tmp": "/tmp/opencode"
+        }
+      }
+    },
+    {
+      "argv": [
+        "opencode",
+        "api",
+        "get",
+        "/api/location",
+        "--param",
+        "location[directory]=/tmp/opencode/pilot-registry-1z2zyf9m"
+      ],
+      "exit_code": 0,
+      "status": "observed",
+      "value": {
+        "directory": "/home/paul",
+        "project": {
+          "id": "e4bda74dc57da2ef92156de13156cb49334fa12e",
+          "directory": "/home/paul",
+          "canonical": "/home/paul"
+        }
+      }
+    },
+    {
+      "argv": [
+        "opencode",
+        "api",
+        "get",
+        "/api/config",
+        "--param",
+        "location[directory]=/tmp/opencode/pilot-registry-1z2zyf9m"
+      ],
+      "exit_code": 0,
+      "status": "observed",
+      "value": [
+        {
+          "type": "document",
+          "path": "/home/paul/.config/opencode/opencode.json",
+          "info": {
+            "$schema": "https://opencode.ai/config.json",
+            "default_agent": "plan",
+            "update": "disable",
+            "share": "manual",
+            "permissions": [
+              {
+                "action": "external_directory",
+                "resource": "*",
+                "effect": "ask"
+              }
+            ],
+            "snapshots": false,
+            "lsp": {
+              "alloy-lsp": {
+                "command": [
+                  "/home/paul/bin/alloy",
+                  "lsp"
+                ],
+                "extensions": [
+                  ".als"
+                ]
+              }
+            },
+            "mcp": {
+              "servers": {
+                "docfork": {
+                  "type": "remote",
+                  "url": "https://mcp.docfork.com/mcp",
+                  "disabled": true
+                },
+                "gh_grep": {
+                  "type": "remote",
+                  "url": "https://mcp.grep.app",
+                  "disabled": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "directory",
+          "path": "/home/paul/.config/opencode"
+        }
+      ]
+    },
+    {
+      "argv": [
+        "opencode",
+        "api",
+        "get",
+        "/api/agent/build",
+        "--param",
+        "location[directory]=/tmp/opencode/pilot-registry-1z2zyf9m"
+      ],
+      "exit_code": 0,
+      "status": "observed",
+      "value": {
+        "location": {
+          "directory": "/home/paul"
+        },
+        "data": {
+          "id": "build",
+          "name": "Build",
+          "request": {
+            "settings": {},
+            "headers": "<not archived>",
+            "body": "<not archived>"
+          },
+          "description": "The default agent. Executes tools based on configured permissions.",
+          "mode": "primary",
+          "hidden": false,
+          "permissions": [
+            {
+              "action": "*",
+              "resource": "*",
+              "effect": "allow"
+            },
+            {
+              "action": "external_directory",
+              "resource": "*",
+              "effect": "ask"
+            },
+            {
+              "action": "read",
+              "resource": "*.env",
+              "effect": "ask"
+            },
+            {
+              "action": "read",
+              "resource": "*.env.*",
+              "effect": "ask"
+            },
+            {
+              "action": "read",
+              "resource": "*.env.example",
+              "effect": "allow"
+            },
+            {
+              "action": "external_directory",
+              "resource": "/home/paul/.local/share/opencode/shell/*/*",
+              "effect": "allow"
+            },
+            {
+              "action": "external_directory",
+              "resource": "/home/paul/.local/share/opencode/tool-output/*",
+              "effect": "allow"
+            },
+            {
+              "action": "external_directory",
+              "resource": "/tmp/opencode/*",
+              "effect": "allow"
+            },
+            {
+              "action": "external_directory",
+              "resource": "/home/paul/.config/opencode/*",
+              "effect": "allow"
+            },
+            {
+              "action": "question",
+              "resource": "*",
+              "effect": "allow"
+            },
+            {
+              "action": "external_directory",
+              "resource": "*",
+              "effect": "ask"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "argv": [
+        "opencode",
+        "api",
+        "get",
+        "/api/model/default",
+        "--param",
+        "location[directory]=/tmp/opencode/pilot-registry-1z2zyf9m"
+      ],
+      "exit_code": 0,
+      "status": "observed",
+      "value": {
+        "location": {
+          "directory": "/home/paul"
+        },
+        "data": {
+          "id": "seaglass-alpha-free",
+          "modelID": "seaglass-alpha-free",
+          "providerID": "opencode",
+          "name": "Seaglass Alpha Free",
+          "compatibility": {
+            "reasoningField": "reasoning_content"
+          },
+          "package": "@opencode/ai/providers/openai-compatible",
+          "settings": {
+            "apiKey": "<not archived>",
+            "baseURL": "https://opencode.ai/inference/openai/v1",
+            "provider": "opencode"
+          },
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "variants": [
+            {
+              "id": "minimal",
+              "settings": {
+                "reasoningEffort": "minimal"
+              }
+            },
+            {
+              "id": "low",
+              "settings": {
+                "reasoningEffort": "low"
+              }
+            },
+            {
+              "id": "medium",
+              "settings": {
+                "reasoningEffort": "medium"
+              }
+            },
+            {
+              "id": "high",
+              "settings": {
+                "reasoningEffort": "high"
+              }
+            },
+            {
+              "id": "xhigh",
+              "settings": {
+                "reasoningEffort": "xhigh"
+              }
+            },
+            {
+              "id": "max",
+              "settings": {
+                "reasoningEffort": "max"
+              }
+            }
+          ],
+          "time": {
+            "released": 1795651200000
+          },
+          "cost": [
+            {
+              "input": 0,
+              "output": 0,
+              "cache": {
+                "read": 0,
+                "write": 0
+              }
+            }
+          ],
+          "status": "active",
+          "enabled": true,
+          "limit": {
+            "context": 1048576,
+            "output": 131072
+          }
+        }
+      }
+    },
+    {
+      "argv": [
+        "opencode",
+        "api",
+        "get",
+        "/api/skill",
+        "--param",
+        "location[directory]=/tmp/opencode/pilot-registry-1z2zyf9m"
+      ],
+      "exit_code": 0,
+      "status": "observed",
+      "value": {
+        "location": {
+          "directory": "/home/paul"
+        },
+        "data": [
+          {
+            "id": "opencode",
+            "name": "OpenCode",
+            "description": "Use this skill for any question about OpenCode itself, including how OpenCode works, using or configuring it, migrating from V1 to V2, troubleshooting it, developing plugins or integrations, using the OpenCode SDK, clients, server, or API, and contributing to the OpenCode codebase. Also use it for OpenCode agents, commands, skills, tools, permissions, MCP servers, providers, models, themes, keybinds, formatters, the CLI, TUI, desktop app, and web app.",
+            "path": "/builtin/opencode.md",
+            "content": {
+              "sha256": "402af166439621e2c774fbfa7b35be60fc3c8fdc09d09ef32f4bd58e3d4ede92",
+              "bytes": 12464,
+              "note": "content identity only; not a claim of complete assembled request coverage"
+            }
+          },
+          {
+            "id": "report",
+            "name": "Report",
+            "description": "Use when the user wants to report an opencode issue or bug. Collect standard diagnostics, add user-specific reproduction context, and publish the issue with GitHub CLI.",
+            "path": "/builtin/report.md",
+            "content": {
+              "sha256": "c3596f6199065a05c457cf12dc21cffbb73a4115f680980eff73787bf3cd2992",
+              "bytes": 4614,
+              "note": "content identity only; not a claim of complete assembled request coverage"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "argv": [
+        "opencode",
+        "api",
+        "get",
+        "/api/plugin",
+        "--param",
+        "location[directory]=/tmp/opencode/pilot-registry-1z2zyf9m"
+      ],
+      "exit_code": 0,
+      "status": "observed",
+      "value": {
+        "location": {
+          "directory": "/home/paul"
+        },
+        "data": [
+          {
+            "id": "opencode.tool.input.repair",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.config.worktree",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.browser",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.config.mcp",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.mcp.codemode.exclusion",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.wellknown",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.vcs.git",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.agent",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.plan",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.command",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.skill",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.vcs.hg",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.models.dev",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.compaction.native",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.amazon.bedrock",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.azure",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.cerebras",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.cloudflare.ai.gateway",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.cloudflare.workers.ai",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.cohere",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.digitalocean",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.gateway",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.github.copilot",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.gitlab",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.google.vertex",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.kilo",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.llmgateway",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.lmstudio",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.modal",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.nvidia",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.ollama",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.opencode",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.snowflake.cortex",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.openai",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.openrouter",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.perplexity",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.poe",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.prompt-cache-key",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.sap.ai.core",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.vercel",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.venice",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.vllm",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.xai",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.zenmux",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.provider.dynamic",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.websearch.exa",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.websearch.firecrawl",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.websearch.parallel",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.websearch.tavily",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.websearch.tinyfish",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.tool.patch",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.prompt.openai",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.prompt.anthropic",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.prompt.kimi",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.prompt.arcee",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.prompt.meta",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.prompt.identity",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.tool.edit",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.tool.glob",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.tool.grep",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.tools",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.tool.question",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.tool.read",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.tool.shell",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.tool.skill",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.tool.subagent",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.tool.webfetch",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.tool.websearch",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.tool.write",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.warming",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.config.instruction",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.config.reference",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.config.agent",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.config.command",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.config.compaction",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.config.formatter",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.config.image",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.config.location-watcher",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.config.shell",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.config.snapshot",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.config.tool-output",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.config.compatibility",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.config.skill",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.config.provider",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.config.websearch",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "opencode.config.policy",
+            "source": {
+              "type": "builtin"
+            },
+            "features": {
+              "server": true
+            },
+            "state": {
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "argv": [
+        "opencode",
+        "api",
+        "get",
+        "/api/mcp",
+        "--param",
+        "location[directory]=/tmp/opencode/pilot-registry-1z2zyf9m"
+      ],
+      "exit_code": 0,
+      "status": "observed",
+      "value": {
+        "location": {
+          "directory": "/home/paul"
+        },
+        "data": [
+          {
+            "name": "docfork",
+            "status": {
+              "status": "disabled"
+            },
+            "integrationID": "mcp_d28d2725a2539296"
+          },
+          {
+            "name": "gh_grep",
+            "status": {
+              "status": "disabled"
+            },
+            "integrationID": "mcp_dfd29455c9641a99"
+          }
+        ]
+      }
+    },
+    {
+      "argv": [
+        "opencode",
+        "api",
+        "get",
+        "/api/reference",
+        "--param",
+        "location[directory]=/tmp/opencode/pilot-registry-1z2zyf9m"
+      ],
+      "exit_code": 0,
+      "status": "observed",
+      "value": {
+        "location": {
+          "directory": "/home/paul"
+        },
+        "data": []
+      }
+    },
+    {
+      "argv": [
+        "opencode",
+        "api",
+        "get",
+        "/api/debug/location"
+      ],
+      "exit_code": 0,
+      "status": "observed",
+      "value": [
+        {
+          "directory": "/home/paul/scratch/evoh"
+        },
+        {
+          "directory": "/home/paul"
+        }
+      ]
+    },
+    {
+      "argv": [
+        "opencode",
+        "api",
+        "get",
+        "/api/config/shell"
+      ],
+      "exit_code": 0,
+      "status": "observed",
+      "value": [
+        {
+          "path": "/bin/sh",
+          "name": "sh",
+          "acceptable": true
+        },
+        {
+          "path": "/bin/bash",
+          "name": "bash",
+          "acceptable": true
+        },
+        {
+          "path": "/usr/bin/bash",
+          "name": "bash",
+          "acceptable": true
+        },
+        {
+          "path": "/bin/rbash",
+          "name": "rbash",
+          "acceptable": true
+        },
+        {
+          "path": "/usr/bin/rbash",
+          "name": "rbash",
+          "acceptable": true
+        },
+        {
+          "path": "/usr/bin/sh",
+          "name": "sh",
+          "acceptable": true
+        },
+        {
+          "path": "/bin/dash",
+          "name": "dash",
+          "acceptable": true
+        },
+        {
+          "path": "/usr/bin/dash",
+          "name": "dash",
+          "acceptable": true
+        },
+        {
+          "path": "/bin/zsh",
+          "name": "zsh",
+          "acceptable": true
+        },
+        {
+          "path": "/usr/bin/zsh",
+          "name": "zsh",
+          "acceptable": true
+        },
+        {
+          "path": "/usr/bin/tmux",
+          "name": "tmux",
+          "acceptable": true
+        }
+      ]
+    },
+    {
+      "argv": [
+        "opencode",
+        "api",
+        "get",
+        "/api/experimental/session/stats",
+        "--param",
+        "from=2026-12-01T19:49:24.247689+00:00",
+        "--param",
+        "to=2026-12-01T19:49:24.247689+00:00",
+        "--param",
+        "tools=summary"
+      ],
+      "exit_code": 0,
+      "status": "observed",
+      "value": {
+        "omitted": "unrelated host aggregate telemetry",
+        "field_types": {
+          "range": "dict",
+          "sessions": "int",
+          "subagents": "int",
+          "prompts": "int",
+          "steps": "int",
+          "tokens": "dict",
+          "cost": "float",
+          "tools": "dict",
+          "activeDays": "int",
+          "streak": "int",
+          "activity": "list",
+          "models": "list"
+        }
+      },
+      "measurement_eligible": false
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "observed_at": "2026-12-01T18:49:27.574409+00:00",
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "4ecdf22b76954c6190e58e8af086356fac27b15c\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "status",
+        "--short"
+      ],
+      "exit_code": 0,
+      "stdout": " M project.md\n M work/experimental-baseline-design/README.md\n?? plan_review.md\n?? work/experimental-baseline-design/collect-design-evidence.py\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "submodule",
+        "status"
+      ],
+      "exit_code": 0,
+      "stdout": " 945c78bc1554f8281aac40320b3599bd68d528d7 references/projects/LoongFlow (v0.0.2-6-g945c78b)\n 3cf048511c1f488ad72a689dd4b7bb03d80204bf references/projects/continual-harness (v5.0.0-1-g3cf0485)\n 8c16da8230843cdc918eaf4ddb449637f02b83c6 references/projects/defects4j (v3.0.1-7-g8c16da82)\n b2ab734c3dc6c3a3925002249b392cd0c769aedc references/projects/dr-tulu2 (heads/main)\n 2bc8b5ea5b4a229e07f7823325434c91219633ac references/projects/gson (gson-parent-2.15.0-34-g2bc8b5ea)\n 5272afdcb25a156c1b9b89cb479ae0604af249d7 references/projects/harness-cg (heads/main)\n 6868817518876de8fd170c6a8354daca273b6191 references/projects/harness2 (heads/main)\n 65af7eac00362fbf0ef400b6017f88e85e62afd2 references/projects/jackson-core (jackson-core-3.3.0)\n 341bd17d78c85441502d1d20663755d7748e9902 references/projects/levi (v0.1.1)\n 01cb16ad23d40de836f58ecaf9283318bd4d52c6 references/projects/openevolve (v0.4.1-28-g01cb16a)\n 546aacfa3ed50e89bea6bd535909b74f2eb2d189 references/projects/prime-agent (v0.10.5-127-g546aacfa3)\n d9d53e81591ff585275bf65145a88245d05a0db6 references/projects/shinkaevolve (v0.0.8-105-gd9d53e8)\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "opencode",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "opencode v2.0.15\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "opencode",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "DESCRIPTION\n  OpenCode command line interface\n\nUSAGE\n  opencode <subcommand> [flags] [<directory>]\n\nARGUMENTS\n  directory string    Directory to start OpenCode in (optional)\n\nFLAGS\n  --standalone            Run with a private server instead of the background service\n  --server string         Connect to a server URL instead of the background service\n  --auto                  Auto-approve permissions that are not explicitly denied\n  --continue, -c          Continue the last session\n  --session, -s string    Session ID to continue\n  --prompt string         Prompt to use\n\nGLOBAL FLAGS\n  --help, -h                                                          Show help information\n  --version, -v                                                       Show version information\n  --wizard                                                            Start wizard mode for a command\n  --completions <bash|zsh|fish|sh>                                    Print shell completion script (choices: bash, zsh, fish, sh)\n  --log-level <all|trace|debug|info|warn|warning|error|fatal|none>    Sets the minimum log level (choices: all, trace, debug, info, warn, warning, error, fatal, none)\n  --print-logs                                                        Print logs to stderr (server logs require --standalone)\n\nSUBCOMMANDS\n  upgrade, update    Upgrade OpenCode to the latest or a specific version\n  uninstall          Uninstall OpenCode and remove all related files\n  acp                Start an Agent Client Protocol server\n  api                Make a request to the running server\n  debug              Debugging and troubleshooting tools\n  auth               manage AI providers and credentials\n  mcp                Manage MCP (Model Context Protocol) servers\n  plugin             Manage plugins\n  models             List all available models\n  stats              Show shareable usage statistics\n  mini               Start the minimal interactive interface\n  run                Run OpenCode with a message\n  session            Manage sessions\n  service            Manage the background server\n  reload             Reload configuration\n  pair               Show server pairing information\n  serve              Start the v2 API and web server\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "opencode",
+        "run",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "DESCRIPTION\n  Run OpenCode with a message\n\nUSAGE\n  opencode run [flags] [<message...>]\n\nARGUMENTS\n  message... string    Message to send (optional)\n\nFLAGS\n  --standalone            Run with a private server instead of the background service\n  --server string         Connect to a server URL instead of the background service\n  --continue, -c          Continue the last session\n  --session, -s string    Session ID to continue\n  --fork                  Fork the session before continuing\n  --model, -m string      Model to use in the format provider/model#variant\n  --agent string          Agent to use\n  --format choice         Output format (choices: default, json)\n  --file, -f string       File to attach to the message\n  --title string          Session title\n  --thinking              Show thinking blocks\n  --auto                  Auto-approve permissions that are not explicitly denied\n\nGLOBAL FLAGS\n  --help, -h                                                          Show help information\n  --version, -v                                                       Show version information\n  --wizard                                                            Start wizard mode for a command\n  --completions <bash|zsh|fish|sh>                                    Print shell completion script (choices: bash, zsh, fish, sh)\n  --log-level <all|trace|debug|info|warn|warning|error|fatal|none>    Sets the minimum log level (choices: all, trace, debug, info, warn, warning, error, fatal, none)\n  --print-logs                                                        Print logs to stderr (server logs require --standalone)\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "opencode",
+        "api",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "DESCRIPTION\n  Make a request to the running server\n\nUSAGE\n  opencode api [flags] <operation | method path...>\n\nARGUMENTS\n  operation | method path... string OpenAPI operation ID, or an HTTP method followed by a path\n\nFLAGS\n  --standalone           Run with a private server instead of the background service\n  --server string        Connect to a server URL instead of the background service\n  --data, -d string      Request body\n  --header, -H string    Request header in name:value form\n  --param key=value      OpenAPI path or query parameter\n\nGLOBAL FLAGS\n  --help, -h                                                          Show help information\n  --version, -v                                                       Show version information\n  --wizard                                                            Start wizard mode for a command\n  --completions <bash|zsh|fish|sh>                                    Print shell completion script (choices: bash, zsh, fish, sh)\n  --log-level <all|trace|debug|info|warn|warning|error|fatal|none>    Sets the minimum log level (choices: all, trace, debug, info, warn, warning, error, fatal, none)\n  --print-logs                                                        Print logs to stderr (server logs require --standalone)\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "opencode",
+        "debug",
+        "config",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "DESCRIPTION\n  List configuration sources\n\nUSAGE\n  opencode debug config [flags]\n\nGLOBAL FLAGS\n  --help, -h                                                          Show help information\n  --version, -v                                                       Show version information\n  --wizard                                                            Start wizard mode for a command\n  --completions <bash|zsh|fish|sh>                                    Print shell completion script (choices: bash, zsh, fish, sh)\n  --log-level <all|trace|debug|info|warn|warning|error|fatal|none>    Sets the minimum log level (choices: all, trace, debug, info, warn, warning, error, fatal, none)\n  --print-logs                                                        Print logs to stderr (server logs require --standalone)\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "opencode",
+        "service",
+        "status"
+      ],
+      "exit_code": 0,
+      "stdout": "http://127.0.0.1:49374\n",
+      "stderr": ""
+    }
+  ],
+  "prior_failure": {
+    "operation": "search uv tool interpreters for jsonschema",
+    "error": "FileNotFoundError: [Errno 2] No such file or directory: '/home/paul/.local/share/uv/tools/asta-autodiscovery/bin/python'",
+    "resolution": "skip broken symlink; both live tool interpreters lacked jsonschema"
+  },
+  "interruption": "User reported server restart during discovery; recipes rebound to subsequently observed server."
+}

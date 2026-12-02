@@ -1,0 +1,158 @@
+{
+  "schema_version": 3,
+  "protocol_id": "pilot-v2",
+  "minimum_delay_episodes": 0,
+  "selected_stratum": null,
+  "stratum_gate": "SMOKE",
+  "candidate_strata": [
+    "easy",
+    "hard"
+  ],
+  "hard_rule": "append -hard to source/future IDs only",
+  "replications": {
+    "fixed": 3,
+    "automatic_extension": false
+  },
+  "expansion": "task-major, one stratum, one replicate at a time",
+  "rotation_limit": "three blocks are not a complete Latin square; drift guard only",
+  "blocks": [
+    {
+      "replicate": 1,
+      "source": [
+        "G01",
+        "G02",
+        "G03",
+        "G04"
+      ],
+      "future": [
+        "G05",
+        "G06",
+        "J01",
+        "J02",
+        "J04"
+      ],
+      "intervening": [],
+      "freeze_after_source": true,
+      "arm_order": [
+        "N",
+        "R",
+        "D",
+        "S"
+      ],
+      "probe_writes": false,
+      "feedback_to_adaptation": [],
+      "code_start_depends_on_prior_success": false
+    },
+    {
+      "replicate": 2,
+      "source": [
+        "G04",
+        "G03",
+        "G02",
+        "G01"
+      ],
+      "future": [
+        "J04",
+        "J02",
+        "J01",
+        "G06",
+        "G05"
+      ],
+      "intervening": [],
+      "freeze_after_source": true,
+      "arm_order": [
+        "R",
+        "D",
+        "S",
+        "N"
+      ],
+      "probe_writes": false,
+      "feedback_to_adaptation": [],
+      "code_start_depends_on_prior_success": false
+    },
+    {
+      "replicate": 3,
+      "source": [
+        "G01",
+        "G02",
+        "G03",
+        "G04"
+      ],
+      "future": [
+        "G05",
+        "G06",
+        "J01",
+        "J02",
+        "J04"
+      ],
+      "intervening": [],
+      "freeze_after_source": true,
+      "arm_order": [
+        "D",
+        "S",
+        "N",
+        "R"
+      ],
+      "probe_writes": false,
+      "feedback_to_adaptation": [],
+      "code_start_depends_on_prior_success": false
+    }
+  ],
+  "smoke": {
+    "tasks": [
+      "G01",
+      "G08",
+      "G04-hard"
+    ],
+    "maximum_minutes": 45,
+    "primary_step_guard": 256,
+    "exact_request_enforcement_required": false,
+    "fallback": "external wall watchdog; steps observed/soft, requests unknown; no request-matched claim",
+    "checkpoints": "after completed edit/tool boundaries; record observed request/step/time coordinate",
+    "candidate_step_milestones": [
+      20,
+      40,
+      80,
+      128,
+      256
+    ]
+  },
+  "calibration": {
+    "replicates_per_task": 3,
+    "roles": [
+      "source",
+      "near-transfer",
+      "cross-repo-transfer"
+    ],
+    "acquisition_wall_minutes": 45,
+    "acquisition_primary_step_guard": 256,
+    "candidate_wall_minutes": [
+      15,
+      30,
+      45
+    ],
+    "candidate_primary_steps": [
+      20,
+      40,
+      80,
+      128,
+      256
+    ],
+    "cap_rule": "select lexicographically by wall then steps, preserving all full-envelope solved episodes at policy-selected cap checkpoints; failures remain in denominator",
+    "checkpoint_rule": "latest completed-tool checkpoint at cap or earlier submission, never earliest hidden-correct checkpoint",
+    "hard_rule": "smoke chooses provisional stratum; all 27 selected-stratum N runs set limits; no automatic stratum switch or recollection for smaller comparative budgets",
+    "maximum_episodes": 27,
+    "reuse_source_as_banks": true
+  },
+  "diagnostics": [
+    "oracle-only-when-frozen-mapping-differs",
+    "mismatch-G03-to-G05",
+    "G07-absent",
+    "G07-stale",
+    "G07-corrected",
+    "empty-bank-reset"
+  ],
+  "diagnostic_max_episodes": 12,
+  "final_batch_replicates": 3,
+  "cost_matching": false
+}

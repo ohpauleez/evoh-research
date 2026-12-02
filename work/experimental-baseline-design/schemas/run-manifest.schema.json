@@ -1,0 +1,436 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 3
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "protocol_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "episode_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "configuration_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "running",
+        "passed",
+        "failed",
+        "interrupted"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        null,
+        "complete",
+        "semantic_failure",
+        "invalid_edit",
+        "compile_error",
+        "proof_incomplete",
+        "infeasible_specification",
+        "timeout",
+        "provider_failure",
+        "infrastructure_failure",
+        "grader_defect",
+        "interrupted",
+        "interaction_blocked"
+      ]
+    },
+    "candidate": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "id",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "input_closure": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "id",
+          "sha256"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "tool_roots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "id",
+          "sha256"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "native_schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "raw_artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "id",
+          "sha256"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "started_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ended_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "failure_diagnostic": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "evidence_class": {
+      "enum": [
+        "synthetic",
+        "smoke",
+        "pilot-development",
+        "pilot-confirmation",
+        "ecological"
+      ]
+    },
+    "network_mode": {
+      "enum": [
+        "not-applicable",
+        "detective-only",
+        "shell-net-off",
+        "egress-allowlist",
+        "daily-unrestricted"
+      ]
+    },
+    "limit_mode": {
+      "enum": [
+        "wall-only",
+        "steps-and-wall",
+        "daily-unrestricted",
+        "not-applicable"
+      ]
+    },
+    "protocol_freeze_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "stop_reason": {
+      "enum": [
+        "submitted",
+        "step_cap",
+        "wall_cap",
+        "interaction_blocked",
+        "setup_failure",
+        "provider_failure",
+        "interrupted",
+        "running"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "synthetic",
+    "protocol_id",
+    "run_id",
+    "episode_id",
+    "task_id",
+    "configuration_id",
+    "status",
+    "outcome",
+    "candidate",
+    "input_closure",
+    "tool_roots",
+    "native_schema",
+    "raw_artifacts",
+    "started_at",
+    "ended_at",
+    "failure_diagnostic",
+    "evidence_class",
+    "network_mode",
+    "limit_mode",
+    "protocol_freeze_id",
+    "stop_reason"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "passed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "candidate": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "id",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "ended_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outcome": {
+            "const": "complete"
+          },
+          "failure_diagnostic": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "ended_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "failure_diagnostic": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outcome": {
+            "enum": [
+              "semantic_failure",
+              "invalid_edit",
+              "compile_error",
+              "proof_incomplete",
+              "infeasible_specification",
+              "timeout",
+              "provider_failure",
+              "infrastructure_failure",
+              "grader_defect",
+              "interaction_blocked"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "interrupted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "ended_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "failure_diagnostic": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outcome": {
+            "const": "interrupted"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "running"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "ended_at": {
+            "type": "null"
+          },
+          "failure_diagnostic": {
+            "type": "null"
+          },
+          "outcome": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "running"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "stop_reason": {
+            "const": "running"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "passed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "stop_reason": {
+            "enum": [
+              "submitted",
+              "step_cap",
+              "wall_cap"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "interrupted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "stop_reason": {
+            "const": "interrupted"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "stop_reason": {
+            "enum": [
+              "submitted",
+              "step_cap",
+              "wall_cap",
+              "interaction_blocked",
+              "setup_failure",
+              "provider_failure"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "description": "pilot-v2 schema v3; earlier design/records remain historical"
+}
