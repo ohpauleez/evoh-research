@@ -16,6 +16,7 @@ These repositories are Git submodules pinned for research. The [source register]
 | [continual-harness](continual-harness/) | https://github.com/sethkarten/continual-harness | `3cf048511c1f488ad72a689dd4b7bb03d80204bf` | Framework for online adaptation of self-improving agents; detailed source inspection pending. |
 | [LoongFlow](LoongFlow/) | https://github.com/baidu-baige/LoongFlow | `945c78bc1554f8281aac40320b3599bd68d528d7` | Directed evolutionary-search reference from the project concept; detailed source inspection pending. |
 | [dr-tulu2](dr-tulu2/) | https://github.com/allenai/dr-tulu2 | `b2ab734c3dc6c3a3925002249b392cd0c769aedc` | Compact research policy and DR-Anything local-environment training reference (S66); selected READMEs/recipes inspected, no training or inference run. |
+| [EvoHarness-RL](EvoHarness-RL/) | https://github.com/EvoHarnessRL/EvoHarness-RL | `1c1e63a22351ee7d4cf06d339e7115ac70a6f33a` | Learned BPE workspace coordination and experience-bank reference (S24); matches the selected source snapshots inspected for the focused review. |
 
 After cloning the parent project, initialize its references:
 

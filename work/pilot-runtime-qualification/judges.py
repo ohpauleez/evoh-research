@@ -13,6 +13,7 @@ from common import DATA, HERE, JUDGES, PRIVATE, ROOT, evidence, load, redact, tr
 from runtime import Service
 from tasks import assemble, definition
 from episodes import capture_session, run_cli, sanitize_episode, session_create, unwrap
+from episode_controller import episode_guard
 
 
 def texts(value):
@@ -139,6 +140,7 @@ def parse_score(text, packet_id):
     return result
 
 
+@episode_guard(lambda:[DATA/'judging/results'],timeout=420,writer=write)
 def judge(episode_id, model):
     assert_current_allowance('judge')
     evidence.require(model in JUDGES, 'unapproved judge configuration')
@@ -204,8 +206,8 @@ def recover_scores():
             if not folder.is_dir(): continue
             original = load(folder/'outcome.json')
             evidence.verify_seal(folder)
-            if original['status'] == 'scored':
-                continue  # native valid scores need no "recovery" or adapter-error relabeling
+            if original['status'] != 'nonconforming':
+                continue  # Failed/interrupted publication cannot be promoted by format recovery.
             destination = DATA/'judging/scoring-recovery'/packet['packet_id']/folder.name
             if destination.exists():
                 evidence.verify_seal(destination)

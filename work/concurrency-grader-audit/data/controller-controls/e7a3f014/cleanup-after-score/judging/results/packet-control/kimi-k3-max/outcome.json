@@ -1,0 +1,40 @@
+{
+  "status": "failed",
+  "judge_model": "github-copilot/kimi-k3#max",
+  "packet_id": "packet-control",
+  "packet_sha256": "e665a7e0c7ac822d537907b082cfa70e9e874451dd1bdbea495157e2aef73acf",
+  "rubric_sha256": "test-only",
+  "seconds": 0.08,
+  "initial_parse_failure": null,
+  "run": {
+    "exit_code": 0,
+    "seconds": 0.052,
+    "stop_reason": "submitted",
+    "event_types": {
+      "step_start": 1,
+      "text": 1
+    },
+    "checkpoints": [],
+    "capture_errors": [],
+    "stdout": "work/concurrency-grader-audit/data/controller-controls/e7a3f014/cleanup-after-score/judging/results/packet-control/kimi-k3-max/cli/stdout.jsonl",
+    "native_completion": null,
+    "started_epoch_ms": 1796300487511,
+    "native_completion_seconds": null,
+    "start_snapshot_id": "feb46d624843328aadf04635b72aa81e10ccb8ec05507c97a4c9b19dde1864fe",
+    "snapshot_store": "work/concurrency-grader-audit/data/snapshot-store",
+    "controller_source_sha256": "ea0b41a55fe1df3580a9ca2b7f325e7e796bbc793e544e693c537fb6af31dcd6"
+  },
+  "capture": {
+    "synthetic": true
+  },
+  "tools_permitted": false,
+  "model_selection": {
+    "providerID": "github-copilot",
+    "id": "kimi-k3",
+    "variant": "max"
+  },
+  "verdict": "infrastructure_failure",
+  "error_type": "RuntimeError",
+  "error": "injected cleanup failure after scoring",
+  "controller_previous_status": "scored"
+}

@@ -1,0 +1,512 @@
+{
+  "version": "closed-study-CON1-v2",
+  "status": "finished",
+  "physical_solver_attempts": 15,
+  "matrix_attempts": 14,
+  "matrix_terminal_evaluated": 13,
+  "matrix_interrupted": 1,
+  "unstarted_cells": [
+    {
+      "task": "JML1",
+      "model": "github-copilot/gpt-6-luna#medium",
+      "replicate": 2
+    },
+    {
+      "task": "JML1",
+      "model": "github-copilot/gpt-6-luna#medium",
+      "replicate": 3
+    },
+    {
+      "task": "JML1",
+      "model": "github-copilot/gpt-6.1-sol#high",
+      "replicate": 2
+    },
+    {
+      "task": "JML1",
+      "model": "github-copilot/gpt-6.1-sol#high",
+      "replicate": 3
+    }
+  ],
+  "judge_assessments": 0,
+  "counts": {
+    "JVM1": {
+      "github-copilot/gpt-6-luna#medium": {
+        "attempted": 3,
+        "evaluated": 3,
+        "original_successes": 2,
+        "current_successes": 2
+      },
+      "github-copilot/gpt-6.1-sol#high": {
+        "attempted": 3,
+        "evaluated": 3,
+        "original_successes": 3,
+        "current_successes": 3
+      }
+    },
+    "CON1": {
+      "github-copilot/gpt-6-luna#medium": {
+        "attempted": 3,
+        "evaluated": 3,
+        "original_successes": 1,
+        "current_successes": 3
+      },
+      "github-copilot/gpt-6.1-sol#high": {
+        "attempted": 3,
+        "evaluated": 3,
+        "original_successes": 0,
+        "current_successes": 3
+      }
+    },
+    "JML1": {
+      "github-copilot/gpt-6-luna#medium": {
+        "attempted": 1,
+        "evaluated": 1,
+        "original_successes": 1,
+        "current_successes": 1
+      },
+      "github-copilot/gpt-6.1-sol#high": {
+        "attempted": 1,
+        "evaluated": 0,
+        "original_successes": 0,
+        "current_successes": 0
+      }
+    }
+  },
+  "rows": [
+    {
+      "episode_id": "CON1-luna-r1-980fd2a8",
+      "task": "CON1",
+      "model": "github-copilot/gpt-6-luna#medium",
+      "role": "matrix",
+      "recorded_status": "finished",
+      "effective_status": "finished",
+      "original_verdict": "semantic_failure",
+      "current_verdict": "complete",
+      "regrade_result": "work/concurrency-grader-audit/data/regrades/8e9febc5/CON1-luna-r1-980fd2a8/result.json",
+      "outcome_sha256": "aff790148ddcfe7ea05a178db696d8f3ed82fff17408d1d9771026d2421554ce",
+      "tree_sha256": "70a7d9cb1ebc737804611c220a05796b18ec11d407bbfaaf3f545d66c56ea8a9",
+      "cli_seconds": 132.541,
+      "total_seconds": 135.62935,
+      "steps": 14,
+      "tokens": {
+        "input": 24244,
+        "output": 4907,
+        "reasoning": 12092,
+        "cache": {
+          "read": 160029,
+          "write": 0
+        }
+      },
+      "catalog_cost_estimate": 0.012524190000000003,
+      "actual_provider_usd": null,
+      "evidence": "work/capability-frontier-calibration/data/runs/CON1-luna-r1-980fd2a8/outcome.json"
+    },
+    {
+      "episode_id": "CON1-luna-r2-17420f58",
+      "task": "CON1",
+      "model": "github-copilot/gpt-6-luna#medium",
+      "role": "matrix",
+      "recorded_status": "finished",
+      "effective_status": "finished",
+      "original_verdict": "semantic_failure",
+      "current_verdict": "complete",
+      "regrade_result": "work/concurrency-grader-audit/data/regrades/8e9febc5/CON1-luna-r2-17420f58/result.json",
+      "outcome_sha256": "e1335e0726d4918736f30cdccd4ed024c7a082e1f3cad2da12484ad3ba33f06b",
+      "tree_sha256": "6d5c58b1d585f6a2d39db51d3e5360f4e1bf27e827a50acbf18bc51abf212d97",
+      "cli_seconds": 116.161,
+      "total_seconds": 119.204887,
+      "steps": 12,
+      "tokens": {
+        "input": 20457,
+        "output": 3907,
+        "reasoning": 11544,
+        "cache": {
+          "read": 125415,
+          "write": 0
+        }
+      },
+      "catalog_cost_estimate": 0.01102535,
+      "actual_provider_usd": null,
+      "evidence": "work/capability-frontier-calibration/data/runs/CON1-luna-r2-17420f58/outcome.json"
+    },
+    {
+      "episode_id": "CON1-luna-r3-0b8dcc81",
+      "task": "CON1",
+      "model": "github-copilot/gpt-6-luna#medium",
+      "role": "matrix",
+      "recorded_status": "finished",
+      "effective_status": "finished",
+      "original_verdict": "complete",
+      "current_verdict": "complete",
+      "regrade_result": "work/concurrency-grader-audit/data/regrades/8e9febc5/CON1-luna-r3-0b8dcc81/result.json",
+      "outcome_sha256": "8396027bcda359a1795f5df9a6b630d44a53d50af8e8a0eb14e21459a3490d68",
+      "tree_sha256": "610f2916cfe4cf1f478ec06fd28b3a15b101aea832e6ead88af04df60690a387",
+      "cli_seconds": 72.524,
+      "total_seconds": 75.357557,
+      "steps": 15,
+      "tokens": {
+        "input": 13982,
+        "output": 2900,
+        "reasoning": 6205,
+        "cache": {
+          "read": 126460,
+          "write": 0
+        }
+      },
+      "catalog_cost_estimate": 0.007215300000000002,
+      "actual_provider_usd": null,
+      "evidence": "work/capability-frontier-calibration/data/runs/CON1-luna-r3-0b8dcc81/outcome.json"
+    },
+    {
+      "episode_id": "CON1-sol-r1-9cf15d68",
+      "task": "CON1",
+      "model": "github-copilot/gpt-6.1-sol#high",
+      "role": "matrix",
+      "recorded_status": "finished",
+      "effective_status": "finished",
+      "original_verdict": "semantic_failure",
+      "current_verdict": "complete",
+      "regrade_result": "work/concurrency-grader-audit/data/regrades/8e9febc5/CON1-sol-r1-9cf15d68/result.json",
+      "outcome_sha256": "82f2c3f86f32cb6c60e537278d75fb100311a7e874aff4c5060954deafcb5405",
+      "tree_sha256": "e67716fa6fbaaa810cd20781354301a47da6b02eaf47717987cd24bfc410979e",
+      "cli_seconds": 208.157,
+      "total_seconds": 211.135365,
+      "steps": 10,
+      "tokens": {
+        "input": 14979,
+        "output": 5273,
+        "reasoning": 4938,
+        "cache": {
+          "read": 74413,
+          "write": 0
+        }
+      },
+      "catalog_cost_estimate": 0.1395093,
+      "actual_provider_usd": null,
+      "evidence": "work/capability-frontier-calibration/data/runs/CON1-sol-r1-9cf15d68/outcome.json"
+    },
+    {
+      "episode_id": "CON1-sol-r2-369a8cb5",
+      "task": "CON1",
+      "model": "github-copilot/gpt-6.1-sol#high",
+      "role": "matrix",
+      "recorded_status": "finished",
+      "effective_status": "finished",
+      "original_verdict": "semantic_failure",
+      "current_verdict": "complete",
+      "regrade_result": "work/concurrency-grader-audit/data/regrades/8e9febc5/CON1-sol-r2-369a8cb5/result.json",
+      "outcome_sha256": "e98617cee238d766bf10c92827711f9734718c9d0d3d3a0017fb6b54964c3bcc",
+      "tree_sha256": "2e7757991583c9cebfb088620084a3e9fb3c004ad4c6e18272f941fd5a26e4df",
+      "cli_seconds": 309.137,
+      "total_seconds": 311.90416,
+      "steps": 14,
+      "tokens": {
+        "input": 18581,
+        "output": 6409,
+        "reasoning": 7812,
+        "cache": {
+          "read": 138221,
+          "write": 0
+        }
+      },
+      "catalog_cost_estimate": 0.19319410000000004,
+      "actual_provider_usd": null,
+      "evidence": "work/capability-frontier-calibration/data/runs/CON1-sol-r2-369a8cb5/outcome.json"
+    },
+    {
+      "episode_id": "CON1-sol-r3-bc06941d",
+      "task": "CON1",
+      "model": "github-copilot/gpt-6.1-sol#high",
+      "role": "matrix",
+      "recorded_status": "finished",
+      "effective_status": "finished",
+      "original_verdict": "semantic_failure",
+      "current_verdict": "complete",
+      "regrade_result": "work/concurrency-grader-audit/data/regrades/8e9febc5/CON1-sol-r3-bc06941d/result.json",
+      "outcome_sha256": "6dd0fedb846efc217b9bb5466ec3b333e5a750d9966ed13a913dbce74a679b98",
+      "tree_sha256": "7d16ffe6db4a744838b95ce5af21fda39f13d9bf663d3556d1be989e2b7f92fc",
+      "cli_seconds": 190.598,
+      "total_seconds": 193.738168,
+      "steps": 9,
+      "tokens": {
+        "input": 13579,
+        "output": 4711,
+        "reasoning": 4333,
+        "cache": {
+          "read": 57251,
+          "write": 0
+        }
+      },
+      "catalog_cost_estimate": 0.12332309999999998,
+      "actual_provider_usd": null,
+      "evidence": "work/capability-frontier-calibration/data/runs/CON1-sol-r3-bc06941d/outcome.json"
+    },
+    {
+      "episode_id": "JML1-luna-r1-c27861ba",
+      "task": "JML1",
+      "model": "github-copilot/gpt-6-luna#medium",
+      "role": "matrix",
+      "recorded_status": "finished",
+      "effective_status": "finished",
+      "original_verdict": "complete",
+      "current_verdict": "complete",
+      "regrade_result": null,
+      "outcome_sha256": "aa652595b281794d8f249aee620c37b543b09012e9523ac598929c18e65a11ae",
+      "tree_sha256": "a5ab8d058505440fe50d934fb7af3afd198c90d1495c893da9163521910b6b84",
+      "cli_seconds": 1615.281,
+      "total_seconds": 1704.885883,
+      "steps": 40,
+      "tokens": {
+        "input": 41122,
+        "output": 8061,
+        "reasoning": 11125,
+        "cache": {
+          "read": 748711,
+          "write": 0
+        }
+      },
+      "catalog_cost_estimate": 0.021192309999999995,
+      "actual_provider_usd": null,
+      "evidence": "work/capability-frontier-calibration/data/runs/JML1-luna-r1-c27861ba/outcome.json"
+    },
+    {
+      "episode_id": "JML1-sol-r1-48167d45",
+      "task": "JML1",
+      "model": "github-copilot/gpt-6.1-sol#high",
+      "role": "matrix",
+      "recorded_status": "running",
+      "effective_status": "interrupted",
+      "original_verdict": null,
+      "current_verdict": "not_evaluated",
+      "regrade_result": null,
+      "outcome_sha256": "5f4a18fef19a96623b956f058ba0995ea432e38a61aa703909e635952627eb6e",
+      "tree_sha256": "757f8d5d47bc7b6b3683d3e74af94e62dcb3986a2527381ccccdcbb2d6176735",
+      "cli_seconds": null,
+      "total_seconds": null,
+      "steps": null,
+      "tokens": null,
+      "catalog_cost_estimate": null,
+      "actual_provider_usd": null,
+      "evidence": "work/capability-frontier-calibration/data/runs/JML1-sol-r1-48167d45/outcome.json"
+    },
+    {
+      "episode_id": "JVM1-luna-r1-75cd8937",
+      "task": "JVM1",
+      "model": "github-copilot/gpt-6-luna#medium",
+      "role": "matrix",
+      "recorded_status": "finished",
+      "effective_status": "finished",
+      "original_verdict": "complete",
+      "current_verdict": "complete",
+      "regrade_result": null,
+      "outcome_sha256": "373c797f8b9a6550b4b525ad584f546184764d793bfdde0da7c805e0f837664e",
+      "tree_sha256": "b9006c8b6d2e8c76272ea0c613d50b55e384fd4f8e5521eacc19f125239f0d18",
+      "cli_seconds": 105.11,
+      "total_seconds": 108.668533,
+      "steps": 16,
+      "tokens": {
+        "input": 22941,
+        "output": 6637,
+        "reasoning": 6689,
+        "cache": {
+          "read": 200316,
+          "write": 0
+        }
+      },
+      "catalog_cost_estimate": 0.010960259999999998,
+      "actual_provider_usd": null,
+      "evidence": "work/capability-frontier-calibration/data/runs/JVM1-luna-r1-75cd8937/outcome.json"
+    },
+    {
+      "episode_id": "JVM1-luna-r2-dee524b6",
+      "task": "JVM1",
+      "model": "github-copilot/gpt-6-luna#medium",
+      "role": "matrix",
+      "recorded_status": "finished",
+      "effective_status": "finished",
+      "original_verdict": "complete",
+      "current_verdict": "complete",
+      "regrade_result": null,
+      "outcome_sha256": "8da26c810e03da355b6a502dcc2adfb6d2e3227223521c20dac3844caea875ea",
+      "tree_sha256": "0274aab4ff656b9f38ed3c92312efbe36cb80e0121836e4fbe06c7f8aebd58b3",
+      "cli_seconds": 67.946,
+      "total_seconds": 71.457405,
+      "steps": 11,
+      "tokens": {
+        "input": 15325,
+        "output": 3038,
+        "reasoning": 4457,
+        "cache": {
+          "read": 85002,
+          "write": 0
+        }
+      },
+      "catalog_cost_estimate": 0.00613002,
+      "actual_provider_usd": null,
+      "evidence": "work/capability-frontier-calibration/data/runs/JVM1-luna-r2-dee524b6/outcome.json"
+    },
+    {
+      "episode_id": "JVM1-luna-r3-321bff1b",
+      "task": "JVM1",
+      "model": "github-copilot/gpt-6-luna#medium",
+      "role": "matrix",
+      "recorded_status": "finished",
+      "effective_status": "finished",
+      "original_verdict": "semantic_failure",
+      "current_verdict": "semantic_failure",
+      "regrade_result": null,
+      "outcome_sha256": "b394ca88b967651ebd3beb3aaded7276ae61ea33e79e681b52aafa7240b391f0",
+      "tree_sha256": "cb7ad736cab83d5d8ee3b256a37173cc8ae1554f5f0e1277e5a5d3dc678637fe",
+      "cli_seconds": 78.846,
+      "total_seconds": 82.18684,
+      "steps": 12,
+      "tokens": {
+        "input": 18837,
+        "output": 2895,
+        "reasoning": 7322,
+        "cache": {
+          "read": 114736,
+          "write": 0
+        }
+      },
+      "catalog_cost_estimate": 0.008139560000000002,
+      "actual_provider_usd": null,
+      "evidence": "work/capability-frontier-calibration/data/runs/JVM1-luna-r3-321bff1b/outcome.json"
+    },
+    {
+      "episode_id": "JVM1-sol-r1-c604a92d",
+      "task": "JVM1",
+      "model": "github-copilot/gpt-6.1-sol#high",
+      "role": "matrix",
+      "recorded_status": "finished",
+      "effective_status": "finished",
+      "original_verdict": "complete",
+      "current_verdict": "complete",
+      "regrade_result": null,
+      "outcome_sha256": "d1dda2fa770285c174dba36748585586ea830ce132d9ff495f00b130a0fede95",
+      "tree_sha256": "ae50304804a6617d84f09f3e700c4a528a3f73ec9a885c0255ceecb1501dc249",
+      "cli_seconds": 155.734,
+      "total_seconds": 158.805126,
+      "steps": 8,
+      "tokens": {
+        "input": 13771,
+        "output": 6830,
+        "reasoning": 1958,
+        "cache": {
+          "read": 53271,
+          "write": 0
+        }
+      },
+      "catalog_cost_estimate": 0.12074910000000001,
+      "actual_provider_usd": null,
+      "evidence": "work/capability-frontier-calibration/data/runs/JVM1-sol-r1-c604a92d/outcome.json"
+    },
+    {
+      "episode_id": "JVM1-sol-r2-318b4f40",
+      "task": "JVM1",
+      "model": "github-copilot/gpt-6.1-sol#high",
+      "role": "matrix",
+      "recorded_status": "finished",
+      "effective_status": "finished",
+      "original_verdict": "complete",
+      "current_verdict": "complete",
+      "regrade_result": null,
+      "outcome_sha256": "96fb5f84815f890f4a9b2a19ec0fe18fd14d70dbdde69c867a1031b0d9a2968b",
+      "tree_sha256": "4e72485f5efa80f7ac867f9ea1d6a950b9be4c69946f3b23eccf7cdf8a9a4452",
+      "cli_seconds": 162.511,
+      "total_seconds": 165.710694,
+      "steps": 13,
+      "tokens": {
+        "input": 16180,
+        "output": 6980,
+        "reasoning": 1648,
+        "cache": {
+          "read": 113370,
+          "write": 0
+        }
+      },
+      "catalog_cost_estimate": 0.12997700000000004,
+      "actual_provider_usd": null,
+      "evidence": "work/capability-frontier-calibration/data/runs/JVM1-sol-r2-318b4f40/outcome.json"
+    },
+    {
+      "episode_id": "JVM1-sol-r3-7a2a84a9",
+      "task": "JVM1",
+      "model": "github-copilot/gpt-6.1-sol#high",
+      "role": "matrix",
+      "recorded_status": "finished",
+      "effective_status": "finished",
+      "original_verdict": "complete",
+      "current_verdict": "complete",
+      "regrade_result": null,
+      "outcome_sha256": "4d738a25511376f177120675779257108b725fb2d5ca89a3e7b30190aff64dcd",
+      "tree_sha256": "d0b34d794422e1a477bf1cec73b0665808f8fce02b21b599f0a1fccfb869f2c2",
+      "cli_seconds": 174.436,
+      "total_seconds": 177.706507,
+      "steps": 10,
+      "tokens": {
+        "input": 16876,
+        "output": 6911,
+        "reasoning": 2648,
+        "cache": {
+          "read": 78895,
+          "write": 0
+        }
+      },
+      "catalog_cost_estimate": 0.13723149999999998,
+      "actual_provider_usd": null,
+      "evidence": "work/capability-frontier-calibration/data/runs/JVM1-sol-r3-7a2a84a9/outcome.json"
+    },
+    {
+      "episode_id": "JML1-sol-baseline-4b571af4",
+      "task": "JML1",
+      "model": "github-copilot/gpt-6.1-sol#high",
+      "role": "separate-baseline",
+      "recorded_status": "finished",
+      "effective_status": "finished",
+      "original_verdict": "complete",
+      "current_verdict": "complete",
+      "regrade_result": null,
+      "outcome_sha256": "05f19cdfa4a7dfc2081e885cd97ca48bd3588ae33781110db18b3b22b8ad40f4",
+      "tree_sha256": "8bda16882041b1b533543dbe8cf44a84127713e6500202e6451cf62cd395713a",
+      "cli_seconds": 159.976,
+      "total_seconds": 252.927538,
+      "steps": 8,
+      "tokens": {
+        "input": 8647,
+        "output": 3135,
+        "reasoning": 413,
+        "cache": {
+          "read": 36094,
+          "write": 0
+        }
+      },
+      "catalog_cost_estimate": 0.05638339999999999,
+      "actual_provider_usd": null,
+      "evidence": "work/capability-frontier-calibration/data/baseline-reruns/JML1-sol-baseline-4b571af4/outcome.json"
+    }
+  ],
+  "jml_effort": {
+    "luna_episode": "JML1-luna-r1-c27861ba",
+    "sol_episode": "JML1-sol-baseline-4b571af4",
+    "runs_per_model": 1,
+    "luna_cli_seconds": 1615.281,
+    "sol_cli_seconds": 159.976,
+    "cli_ratio_luna_to_sol": 10.097020803120468,
+    "luna_total_seconds": 1704.885883,
+    "sol_total_seconds": 252.927538,
+    "total_ratio_luna_to_sol": 6.740609964740178,
+    "step_ratio_luna_to_sol": 5.0,
+    "catalog_ratio_sol_to_luna": 2.6605594199027855,
+    "scope": "one successful run each; separate rerun is not substituted into the matrix; descriptive only"
+  },
+  "accepted_tasks": [],
+  "selection_outcome": "not accepted: no solve-rate separation meeting the frozen Luna 0/3 target",
+  "historical_quality_band": [
+    10,
+    14
+  ],
+  "quality_band_assessment": "not measured; operator identifies historical band as an initial guess, retired as future hard gate",
+  "next_direction": "daily capture/distill/store/retrieve memory tool",
+  "learning_claim": "no controlled memory/learning-treatment effect established; calibration supplies descriptive H5 inputs"
+}

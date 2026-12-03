@@ -1,6 +1,6 @@
 ---
 slug: capability-frontier-calibration
-status: in-progress
+status: done
 plan_review_attempts: 1
 ---
 
@@ -10,6 +10,11 @@ Implement the three approved Java task families and measure a capability frontie
 fails three fresh runs while Sol/high mechanically succeeds in at least two of three, with a
 10–14/20 median across the three judges' scores of successful Sol runs. Accept one or more task
 instances only if observed evidence meets those frozen criteria. No task is presumed difficult.
+
+**Operator closeout, 2026-12-03:** this bounded calibration is finished. Report the negative
+selection outcome, the unrun cells and the versioned grader correction. The next direction is the
+daily memory tool. The original matrix and 10–14/20 rule remain historical; the latter was an
+initial guess, not an evidence-informed future admission threshold.
 
 # Instructions
 
@@ -69,7 +74,7 @@ daily provider target on 2026-12-02 and explicitly selected the 10–14/20 band.
    derivation and cell matrix/allowance. Add actual altered-evidence, forbidden-contract/build edit,
    wrong-packet and invented-score rejection controls. `report` writes `report.md`, `data/summary.json`
    and phase cost records including unsuccessful tasks/repairs/controls and explicit unknown billing/
-   energy/retry fields. Per-task acceptance is exactly Luna0/3, Sol≥2/3 and median successful-Sol
+   energy/retry fields. Per-task acceptance is exactly Luna 0/3, Sol ≥ 2/3 and median successful-Sol
    judge score10–14 inclusive; otherwise publish NOT ACCEPTED and reason, never manufacture a gap.
    These are development-selected instances, not holdouts or population-level model superiority.
 7. Update Results, run read-only verification/local links/JSON/whitespace checks and get a fresh-context
@@ -86,6 +91,33 @@ desired empirical outcome; absence must be reported as unmet, not redefined as s
 outcome review decides whether follow-up planning or user input is required when no task qualifies.
 
 # Results
+
+## Finished study: current adjudicated results
+
+| Task | Luna | Sol | Disposition |
+| --- | --- | --- | --- |
+| JVM1 | 2/3 | 3/3 | Luna r3 has a genuine double-slot constant-pool defect. |
+| CON1, original checker | 1/3 | 0/3 | Five false rejections required deferred cancellation refunds. |
+| CON1, corrected grader v2 | 3/3 | 3/3 | Six exact saved candidates pass a separately qualified offline regrade. |
+| JML1 | 1/1 | Separate accepted baseline: 1/1 | Original Sol r1 is interrupted; four planned cells were unstarted. |
+
+**Selection outcome: not accepted — no solve-rate separation meeting Luna 0/3.** Fifteen physical
+solver attempts include the separate Sol baseline. The original matrix has thirteen graded
+terminal candidates and one effectively interrupted controller record. No judge assessments ran.
+The operator closed the study; missing cells are not represented as executed or successful.
+
+The [closeout report](report.md), [derived summary](data/summary.json), [cost records](data/cost-ledger.json)
+and [closed-study verification](data/verification.json) reconcile the record. The
+[concurrency grader audit](../concurrency-grader-audit/README.md) retains the new checker, contract
+mapping, diverse controls, original/current verdicts and all candidate/grader hashes. The original
+grader, outcomes, protocols and sealed episode bytes remain unchanged. A hash-linked terminal
+annotation prevents the old raw running receipt from being treated as live or as a model failure.
+
+One successful JML1 run per model shows a descriptive effort difference: Luna used 1,615.281 CLI
+seconds and 40 steps; Sol used 159.976 seconds and eight steps. The CLI ratio is 10.10, while the
+end-to-end ratio is 6.74. Sol's catalog cost estimate was 2.66 times Luna's for this task; actual
+Copilot billing is unknown. This is a small-sample observation, not a population-level model or
+learning result. Current prototype work should use the [daily-memory handoff](../concurrency-grader-audit/daily-memory-handoff.md).
 
 ## Implementation and pre-solver qualification
 
@@ -115,15 +147,15 @@ or reference qualification. See [execution.md](execution.md) for entry points an
 
 Fresh-context preflight approved all three families after fourteen controls, including isolated
 concurrency faults, strict JVM structure/preservation fixtures and the deliberately false proof
-assertion. Both JML reference variants passed ESC and all42 feasibility points. The machine receipt
+assertion. Both JML reference variants passed ESC and all 42 feasibility points. The machine receipt
 `data/preflight-approval.json` binds that approval to the final task/control manifest and preserved
 review. Eleven selection-policy boundary controls passed in `data/decision-controls.json`.
 
 The fixed eighteen-episode solver matrix stopped with thirteen terminal results and an unfinished
 Sol/JML1 controller receipt; no judge assessments were run. The first sealed JVM1/Luna endpoint passed its grader and its
-packet bindings passed verification; therefore JVM1 already cannot satisfy Luna0/3. It remains in
-the predeclared matrix as negative calibration evidence. Other empirical outcomes and quality-band
-decisions remain pending; no selected frontier task is claimed at this stage.
+packet bindings passed verification; therefore JVM1 could not satisfy Luna 0/3. It remains in
+the retained matrix as negative calibration evidence. The current closeout above supersedes this
+execution narrative's provisional conclusions. Quality-band scores were never measured.
 
 ## Explicit fresh Sol/OpenJML baseline rerun
 
@@ -151,7 +183,7 @@ also passes wall-cap termination without native completion evidence.
 **The clean baseline is recorded and independently accepted:** `JML1-sol-baseline-4b571af4` completed
 normally with CLI exit0 in **159.976 seconds**, **8 primary/aggregate steps**, nine tool calls and one
 private prompt/session. The only observed model/variant was `github-copilot/gpt-6.1-sol#high`.
-Independent grading passes **4,000 behavioral cases**, **ESC (two methods valid)** and **all42 full
+Independent grading passes **4,000 behavioral cases**, **ESC (two methods valid)** and **all 42 full
 feasibility checks**, with no invalid/infeasible/timeout/error/skipped obligations. Frozen contracts
 and the original interrupted episode remain unchanged, and no owned sandbox processes remain.
 
@@ -163,6 +195,30 @@ This is one separately recorded successful baseline and the fifteenth physical s
 It carries no judge scores and does not complete the original repeated-run frontier matrix.
 
 # Assessment
+
+## Verdict
+accomplished
+
+## Reasoning
+Independent final review on 2026-12-03 explicitly loaded `asta-assistant-review-work` and accepts
+the operator-approved bounded study closeout. The desired empirical capability frontier was
+**not found**: each task has a Luna success, so no task meets the frozen Luna 0/3 requirement.
+The original repeated matrix and judge-score goal remain unmet. The operator's explicit closure
+direction makes a truthful negative report the completed deliverable; it does not turn the
+missing replications or unmeasured quality band into successful observations.
+
+Read-only verification and independent reconciliation of original outcomes, native stats and
+timestamps support 15 physical attempts, 13 graded matrix candidates, one effectively interrupted
+raw running record, four unstarted JML1 cells and zero judges. The additive CON1-v2 regrades are
+3/3 for each model, while original bytes/verdicts remain preserved; JVM1 Luna r3's two-slot defect
+and the separately accepted Sol/JML1 baseline retain their distinct meanings. Report, derived
+summary, annotation and cost records agree. The corrected JML effort ratios are descriptive,
+catalog estimates are not billing, and no controlled learning effect is established. The
+[final audit review](../concurrency-grader-audit/final-review.md) records evidence checks and the
+handoff to the daily memory tool. Completion/index bookkeeping follows independent acceptance.
+
+## Recommended next status
+done
 
 # Review Notes
 

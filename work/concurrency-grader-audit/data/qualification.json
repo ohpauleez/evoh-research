@@ -1,0 +1,72 @@
+{
+  "version": "CON1-v2",
+  "checker_sha256": "e8e11480931345020db8b3365a0f4a7c624f9d84c92387261b2ce3499a7dc132",
+  "semantics_sha256": "4b4a762da55baaa7cc77fc3ef61d8cb2bf348b1963a0da7e370ae42e13446ba4",
+  "assertion_map_sha256": "9730ad5dfd80ba6e8ac4d58b75af920a53b96dbf7916660233b19e0533bc9673",
+  "rows": [
+    {
+      "actor": "deferred-reference",
+      "expected": "complete",
+      "scenario": null,
+      "result": "work/concurrency-grader-audit/data/qualification/d8e6519a/deferred-reference/result.json"
+    },
+    {
+      "actor": "independent-eager",
+      "expected": "complete",
+      "scenario": null,
+      "result": "work/concurrency-grader-audit/data/qualification/d8e6519a/independent-eager/result.json"
+    },
+    {
+      "actor": "leak",
+      "expected": "C02_HANDOFF_PROGRESS",
+      "scenario": "handoff",
+      "result": "work/concurrency-grader-audit/data/qualification/d8e6519a/leak/result.json"
+    },
+    {
+      "actor": "fifo",
+      "expected": "C07_FIFO",
+      "scenario": "fifo",
+      "result": "work/concurrency-grader-audit/data/qualification/d8e6519a/fifo/result.json"
+    },
+    {
+      "actor": "factory-lock",
+      "expected": "C08_CALLBACK_LOCK",
+      "scenario": "factory",
+      "result": "work/concurrency-grader-audit/data/qualification/d8e6519a/factory-lock/result.json"
+    },
+    {
+      "actor": "completion-lock",
+      "expected": "C08_CALLBACK_LOCK",
+      "scenario": "callbacks",
+      "result": "work/concurrency-grader-audit/data/qualification/d8e6519a/completion-lock/result.json"
+    },
+    {
+      "actor": "exception-lock",
+      "expected": "C08_CALLBACK_LOCK",
+      "scenario": "callbacks",
+      "result": "work/concurrency-grader-audit/data/qualification/d8e6519a/exception-lock/result.json"
+    },
+    {
+      "actor": "double-return",
+      "expected": "C11_IDEMPOTENT_RETURN",
+      "scenario": "shared",
+      "result": "work/concurrency-grader-audit/data/qualification/d8e6519a/double-return/result.json"
+    },
+    {
+      "actor": "revoke",
+      "expected": "C10_RESERVED_SURVIVES",
+      "scenario": "reserved",
+      "result": "work/concurrency-grader-audit/data/qualification/d8e6519a/revoke/result.json"
+    },
+    {
+      "actor": "closed-accept",
+      "expected": "C06_CLOSED_REJECTS",
+      "scenario": "handoff",
+      "result": "work/concurrency-grader-audit/data/qualification/d8e6519a/closed-accept/result.json"
+    }
+  ],
+  "unwitnessed_history": "work/concurrency-grader-audit/data/qualification/d8e6519a/unwitnessed/result.json",
+  "original_checker_counterexample": "work/concurrency-grader-audit/data/qualification/d8e6519a/old-checker-eager/result.json",
+  "pass": true,
+  "paid_model_calls": 0
+}

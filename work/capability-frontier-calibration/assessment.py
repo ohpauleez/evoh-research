@@ -45,15 +45,25 @@ def verify_controls():
     return {'controls':len(seen),'qualified_tasks':receipt['qualified_tasks'],'status':'pass'}
 
 
-def failure(outcome):
+def failure(outcome,folder=None):
     evidence.require(outcome['status']=='failed' and outcome.get('error_type') and outcome.get('error'),'missing terminal failure')
-    return outcome
+    partial=Path(folder)/'score.json' if folder else None
+    return {**outcome,'qualified_score':False,'partial_score_sha256':evidence.sha(partial) if partial and partial.exists() else None}
 
 
 def verify_run(folder):
-    folder=Path(folder);evidence.verify_seal(folder);out=load(folder/'outcome.json')
+    folder=Path(folder)
+    annotation=DATA/'adjudications'/(folder.name+'.json')
+    if annotation.exists():
+        value=load(annotation);raw=load(folder/'outcome.json')
+        evidence.require(value['episode_id']==folder.name and raw['status']=='running'
+            and value['effective_status']=='interrupted' and value['raw_tree_sha256']==evidence.sha(folder),
+            'terminal interruption annotation does not match preserved raw evidence')
+        return {**raw,'status':'interrupted','recorded_status':'running','verdict':'not_evaluated',
+                'terminal_annotation':str(annotation.relative_to(ROOT))}
+    evidence.verify_seal(folder);out=load(folder/'outcome.json')
     evidence.require(out['task'] in FILES and out['model'] in SOLVERS and out['replicate'] in [1,2,3],'unknown solver cell')
-    if out['status']=='failed':return failure(out)
+    if out['status']=='failed':return failure(out,folder)
     evidence.require(out['status']=='finished','solver is not terminal')
     manifest=load(DATA/'manifest.json');inputs=load(folder/'inputs.json')
     evidence.require(inputs['manifest_sha256']==evidence.sha(DATA/'manifest.json')
@@ -81,6 +91,13 @@ def verify_run(folder):
     for name,digest in inputs['adapters'].items():
         path=DATA/'adapters'/(digest+'-'+Path(name).name)
         evidence.require(path.exists() and evidence.sha(path)==digest,'loaded adapter source bytes unavailable')
+    for checkpoint in out['run']['checkpoints']:
+        if checkpoint.get('format')=='canonical-delta-v1':
+            from snapshots import SnapshotStore
+            value=SnapshotStore(ROOT/checkpoint['store']).verify(checkpoint['snapshot_id'])
+            evidence.require(value['files']==checkpoint['files'] and value['candidate_identity']==checkpoint['candidate_identity'],
+                             'compact checkpoint changed')
+        else:evidence.require(inventory(ROOT/checkpoint['path'])==checkpoint['files'],'historical checkpoint changed')
     return out
 
 
@@ -112,7 +129,7 @@ def verify_judge(folder,entry):
     evidence.verify_seal(folder);out=load(folder/'outcome.json')
     evidence.require(out['judge_model'] in JUDGES and out['packet_id']==entry['packet_id']
         and out['packet_sha256']==entry['packet_sha256'] and out['rubric_sha256']==entry['rubric_sha256'],'judge packet/configuration differs')
-    if out['status']=='failed':return failure(out)
+    if out['status']=='failed':return failure(out,folder)
     evidence.require(out['status'] in ['scored','nonconforming'],'judge not terminal')
     expected={'providerID':'github-copilot','id':out['judge_model'].split('/',1)[1].split('#')[0],'variant':out['judge_model'].split('#')[1]}
     evidence.require(out['model_selection']==load(folder/'session-start.json')['model']==expected,'judge model differs')
@@ -128,6 +145,9 @@ def verify_judge(folder,entry):
 
 
 def verify(complete=True):
+    if (DATA/'closure.json').exists():
+        from closeout import verify as verify_closed
+        return verify_closed()
     freeze_inputs();verify_controls();runs=[];judges=[]
     for p in sorted((DATA/'runs').glob('*/outcome.json')):runs.append(verify_run(p.parent))
     cells=[(r['task'],r['model'],r['replicate']) for r in runs]
@@ -166,6 +186,9 @@ def task_decision(trials):
 
 
 def report(complete=True):
+    if (DATA/'closure.json').exists():
+        from closeout import report as report_closed
+        return report_closed()
     verified=verify(complete);runs=[load(p) for p in sorted((DATA/'runs').glob('*/outcome.json'))]
     mapping=load(DATA/'judging/assignment-map.json')['packets'];packets={p['episode_id']:p for p in mapping}
     rows=[];costs=[]

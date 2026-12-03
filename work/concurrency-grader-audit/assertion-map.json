@@ -1,0 +1,20 @@
+{
+  "version": "CON1-v2",
+  "contract": "work/capability-frontier-calibration/tasks/CON1/task.md",
+  "assertions": {
+    "C01_CANCEL_WINS": "Cancellation of a queued or reserved-but-not-delivered future must never leak a permit.",
+    "C02_HANDOFF_PROGRESS": "All operations must terminate when scheduled and when client/future callbacks terminate.",
+    "C03_ELIGIBLE_GRANT": "FIFO by enqueue order among noncancelled waiting requests.",
+    "C04_DELIVERY_OWNERSHIP": "A successful future completion delivers ownership; unsuccessful completion must not consume capacity.",
+    "C05_CONSERVATION": "The positive-capacity pool grants at most its configured permits.",
+    "C06_CLOSED_REJECTS": "close atomically stops new reservations and rejects queued requests, resolving them exceptionally.",
+    "C07_FIFO": "FIFO orders permit reservations under pool synchronization, not the scheduling of independent future callbacks.",
+    "C08_CALLBACK_LOCK": "User callbacks, future completion methods and the factory must run outside internal locks.",
+    "C09_COMPLETION_KIND": "close atomically stops new reservations and rejects queued requests, resolving them exceptionally.",
+    "C10_RESERVED_SURVIVES": "Reservations selected before close may finish after close, unless cancellation already won; delivered leases may still be returned.",
+    "C11_IDEMPOTENT_RETURN": "Lease.close is thread-safe/idempotent.",
+    "C12_STRESS": "The positive-capacity pool grants at most its configured permits."
+  },
+  "schedule_failure": "SCHEDULE is a harness schedule failure, not a model or intended mutant failure.",
+  "revision": "Both legal refund timings accepted; all other task obligations retained."
+}

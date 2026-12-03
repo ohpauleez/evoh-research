@@ -24,8 +24,10 @@ def canonical_start(task, version):
 def terminal_failure(folder, result):
     evidence.require(result['status']=='failed' and result.get('error_type') and result.get('error'),
                      'incomplete terminal failure diagnostics')
-    evidence.require(not (folder/'score.json').exists(),'failed attempt carries a success score')
-    return dict(result,verdict='infrastructure_failure',qualified=False)
+    partial=folder/'score.json'
+    return dict(result,verdict='infrastructure_failure',qualified=False,qualified_score=False,
+        partial_score_sha256=evidence.sha(partial) if partial.exists() else None,
+        score_disposition='unqualified partial publication' if partial.exists() else 'absent')
 
 
 def verify_episode(folder):
@@ -81,6 +83,12 @@ def verify_episode(folder):
     for path in [folder/'cli/invocation.json', folder/'session-start.json']:
         evidence.require(path.exists(), 'missing invocation/session evidence')
     for checkpoint in outcome['run']['checkpoints']:
+        if checkpoint.get('format')=='canonical-delta-v1':
+            from snapshots import SnapshotStore
+            restored=SnapshotStore(ROOT/checkpoint['store']).verify(checkpoint['snapshot_id'])
+            evidence.require(restored['files']==checkpoint['files'] and restored['candidate_identity']==checkpoint['candidate_identity'],
+                             'compact checkpoint bytes differ')
+            continue
         path=ROOT/checkpoint['path']
         evidence.require(tree(path)==checkpoint['files'] and evidence.sha(path)==checkpoint['candidate_identity'],
                          'checkpoint bytes differ from recorded stable snapshot')

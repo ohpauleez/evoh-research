@@ -1,0 +1,102 @@
+{
+  "source_sha256": "eab16eee5673fd9d5955641a36c90f946086825e05e13632e2d8e0ef58298139",
+  "assessment_sha256": "4e27695f399386a66c7314a23f6b52243cd91d2f43929232217ee1fe76b2c613",
+  "items": [
+    {
+      "id": "R01",
+      "review_finding": "CON1 enforces deferred cancellation refund",
+      "assessment_and_action": "Confirmed from contract and candidate code. An offline, fresh-copy diagnostic reproduced all seven passes: six candidates plus reference. Five candidates delivered before close; the reference and Luna r3 deferred refund. Implement a versioned grader accepting both legal schedules."
+    },
+    {
+      "id": "R02",
+      "review_finding": "All six CON1 candidates are correct",
+      "assessment_and_action": "Qualify the claim: all pass the diagnostic finite suite. Regrade exact candidates offline under the corrected oracle before reporting six accepted candidates; do not claim universal concurrency correctness."
+    },
+    {
+      "id": "R03",
+      "review_finding": "Keep original verdicts and grader identity",
+      "assessment_and_action": "Preserve every historical run, start, candidate, log, seal and frozen protocol. Publish additive regrade receipts and old/current verdict columns."
+    },
+    {
+      "id": "R04",
+      "review_finding": "Diverse correct controls",
+      "assessment_and_action": "Confirmed weakness. Add an independently structured eager-refund implementation alongside the deferred reference, and isolated invalid controls with contract mappings. Near-syntactic variants are not architectural diversity."
+    },
+    {
+      "id": "R05",
+      "review_finding": "Failure adjudication and anomaly triggers",
+      "assessment_and_action": "Adopt an assertion-to-contract map and executable repeated-assertion/rate-reversal audit signals. A rate reversal requests review; it is not evidence that the grader must be wrong."
+    },
+    {
+      "id": "R06",
+      "review_finding": "Judges are useful anomaly detectors",
+      "assessment_and_action": "Supported by the retained pilot packaging correction. Preserve scores and parsing-repair costs; prioritize score/mechanical disagreement review over treating totals as ground truth. No new judge calls are needed here."
+    },
+    {
+      "id": "R07",
+      "review_finding": "Close frontier calibration as finished",
+      "assessment_and_action": "Operator decision accepted. Produce missing report, summary and Assessment, move to Completed Work and index it. Completion means the bounded study is closed with a negative selection result, not that every planned cell ran or the desired frontier was found."
+    },
+    {
+      "id": "R08",
+      "review_finding": "Stale Sol/JML1 running receipt",
+      "assessment_and_action": "Confirmed. Add an explicit terminal interruption annotation with hashes and lineage. Readers must derive effective status from it while preserving the original receipt bytes. Native success is not a missing independent grade."
+    },
+    {
+      "id": "R09",
+      "review_finding": "Shared controller still unsafe",
+      "assessment_and_action": "Confirmed: main solve/capture uses the threaded pipe reader and lacks the rerun's complete signal/process lifecycle. Extract reusable handling and wire shared solver/judge entry points. Qualify with zero-provider signal, timeout, linger, setup/capture/grading failure and cleanup controls."
+    },
+    {
+      "id": "R10",
+      "review_finding": "Text for daily memory",
+      "assessment_and_action": "Confirmed sanitized exports redact answer text. Provide and test a retained-CLI text projection with source identity; reject marker-only sanitized exports as a transcript source. Record its user-prompt/tool-text coverage explicitly."
+    },
+    {
+      "id": "R11",
+      "review_finding": "JML1 effort difference",
+      "assessment_and_action": "Supported with corrected clocks: Luna CLI 1,615.281 s versus Sol 159.976 s (10.10x); total elapsed 1,704.886 s versus 252.928 s (6.74x); steps 40 versus 8 (5x). One successful run per model supports a descriptive observation only."
+    },
+    {
+      "id": "R12",
+      "review_finding": "Sol catalog cost roughly 10\u201320x",
+      "assessment_and_action": "Qualify: roughly 11\u201321x for paired JVM1/CON1 runs; JML1 is 2.66x. Catalog estimates are not Copilot billing; caching and sample size matter. Derive exact recorded values in the closeout."
+    },
+    {
+      "id": "R13",
+      "review_finding": "Quality band is not evidence-informed",
+      "assessment_and_action": "Operator clarification accepted. Preserve the historical 10\u201314/20 rule and its unmet outcome; retire it as a future hard gate pending measured-baseline threshold selection. Judge totals already show a ceiling on pilot tasks."
+    },
+    {
+      "id": "R14",
+      "review_finding": "No hypothesis experiments",
+      "assessment_and_action": "Qualify: these are engineering/calibration experiments and descriptive inputs to H5. They do not establish controlled memory/learning-treatment effects or validate H1\u2013H9. The next direction is the working daily memory tool."
+    },
+    {
+      "id": "R15",
+      "review_finding": "Evidence duplication",
+      "assessment_and_action": "Confirmed 304 pilot `pom.xml` paths. The pre-item `work/` measurement was about 92.1 MB (87.9 MiB), rather than the review's approximate 102 MB. Add canonical-start/delta storage for future checkpoints, with byte-exact reconstruction and tamper/path controls; retain historical bytes."
+    },
+    {
+      "id": "R16",
+      "review_finding": "Commit scope and user edits",
+      "assessment_and_action": "Commit 90b6592 does contain 8,761 changed files and 1,459,240 insertions. Use focused follow-up commits where identity permits; preserve unrelated current concept edits, deleted root reviews and tooling files. Do not rewrite existing commits."
+    },
+    {
+      "id": "R17",
+      "review_finding": "Compressed prose",
+      "assessment_and_action": "Confirmed. Write readable closeout and handoff prose and fix current summaries, retaining raw historical logs and protocol strings."
+    },
+    {
+      "id": "R18",
+      "review_finding": "Acceptance already impossible",
+      "assessment_and_action": "Confirmed: each task has a Luna success. The four unstarted JML1 cells and unrun judges cannot restore the required Luna 0/3 result. Close with explicit missing-data counts rather than spend calls to complete a disqualified selection matrix."
+    },
+    {
+      "id": "R19",
+      "review_finding": "Both graders passed every control",
+      "assessment_and_action": "True of the controls in use when each defect occurred. Later repaired pilot controls include the public Maven check. Describe the temporal scope, not a claim that the repaired grader still fails qualification."
+    }
+  ],
+  "numeric_and_historical_qualifications": "See R04 historical-vs-final JVM control, R11 clock distinction, R12 catalog ratios, R14 descriptive H5 scope and R15 current storage size."
+}

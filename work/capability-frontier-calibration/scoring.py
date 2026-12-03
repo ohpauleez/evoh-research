@@ -10,6 +10,7 @@ import uuid
 from frontier import (HERE,ROOT,DATA,PRIVATE,FILES,SOLVERS,JUDGES,evidence,load,write,inventory,
     allowance,freeze_inputs,Service,session_create,run_cli,capture_session,sanitize_episode,now)
 from judges import parse_score,cli_assessment,texts
+from episode_controller import episode_guard
 
 RUBRIC=ROOT/'work/pilot-runtime-qualification/tasks/judge-rubric.json'
 SCHEMA=ROOT/'work/pilot-runtime-qualification/judge-schema.json'
@@ -77,6 +78,7 @@ def first_answer(folder,packet_id):
     return None,None
 
 
+@episode_guard(lambda:[DATA/'judging/results'],timeout=420,writer=write)
 def judge(episode_id,model):
     allowance('judge');freeze_inputs()
     evidence.require(model in JUDGES,'unapproved judge')

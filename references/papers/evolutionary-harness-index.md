@@ -29,7 +29,7 @@ Corresponding `*-abstract.html` files preserve versioned arXiv metadata. Downloa
 | https://github.com/SakanaAI/ShinkaEvolve | `d9d53e81591ff585275bf65145a88245d05a0db6` | [README](shinkaevolve-README-d9d53e81591f.txt) |
 | https://github.com/ttanv/levi | `341bd17d78c85441502d1d20663755d7748e9902` | [README](levi-README-341bd17d78c8.txt) |
 | https://github.com/baidu-baige/LoongFlow | `945c78bc1554f8281aac40320b3599bd68d528d7` | [README](loongflow-README-945c78bc1554.txt) |
-| https://github.com/EvoHarnessRL/EvoHarness-RL | `1c1e63a22351ee7d4cf06d339e7115ac70a6f33a` | [README](evoharness-rl-README-1c1e63a22351.txt) |
+| https://github.com/EvoHarnessRL/EvoHarness-RL ([local submodule](../projects/EvoHarness-RL/)) | `1c1e63a22351ee7d4cf06d339e7115ac70a6f33a` | [README](evoharness-rl-README-1c1e63a22351.txt) |
 | https://github.com/Arvid-pku/Godel_Agent | `bbb508796be31c7140cdfc7106efd830a1324242` | [README](godel-agent-README-bbb508796be3.txt) |
 | https://github.com/PrimeIntellect-ai/prime-agent | `546aacfa3ed50e89bea6bd535909b74f2eb2d189` | [README](prime-agent-README-546aacfa3ed5.txt) |
 | https://github.com/sahibzada-allahyar/Formal-Verification-RSI | `967795ee8142a98c20f16ff8ae6fbdf638d9c9ac` | [README](millennium-harness-README-967795ee8142.txt) |

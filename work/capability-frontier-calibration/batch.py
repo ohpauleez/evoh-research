@@ -7,6 +7,7 @@ from frontier import HERE,DATA,FILES,SOLVERS,JUDGES,evidence,load
 
 
 def batch(mode='all'):
+    evidence.require(not (DATA/'closure.json').exists(),'calibration is closed; do not generate packets or resume this batch')
     review=HERE/'preflight-review.md'
     evidence.require(review.exists(),'independent pre-solver review required')
     evidence.require((DATA/'preflight-approval.json').exists() and load(DATA/'preflight-approval.json')['approved'],

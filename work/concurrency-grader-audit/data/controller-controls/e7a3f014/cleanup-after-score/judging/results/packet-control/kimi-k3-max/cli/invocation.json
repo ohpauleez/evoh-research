@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "/usr/bin/python3",
+    "-u",
+    "-c",
+    "import json; print('{\"type\": \"step_start\"}',flush=True); print('{\"type\": \"text\", \"part\": {\"text\": \"{\\\\\"packet_id\\\\\": \\\\\"packet-control\\\\\", \\\\\"scores\\\\\": {\\\\\"task_fulfillment\\\\\": 1, \\\\\"apparent_correctness\\\\\": 1, \\\\\"verification_adequacy\\\\\": 1, \\\\\"reasoning_evidence\\\\\": 1, \\\\\"observed_efficiency\\\\\": 1}, \\\\\"total\\\\\": 5, \\\\\"evidence\\\\\": {\\\\\"task_fulfillment\\\\\": \\\\\"inert fixture\\\\\", \\\\\"apparent_correctness\\\\\": \\\\\"inert fixture\\\\\", \\\\\"verification_adequacy\\\\\": \\\\\"inert fixture\\\\\", \\\\\"reasoning_evidence\\\\\": \\\\\"inert fixture\\\\\", \\\\\"observed_efficiency\\\\\": \\\\\"inert fixture\\\\\"}, \\\\\"uncertainty\\\\\": \\\\\"synthetic\\\\\", \\\\\"summary\\\\\": \\\\\"synthetic\\\\\"}\"}}',flush=True)",
+    "--",
+    "/opt/opencode",
+    "run",
+    "--server",
+    "http://127.0.0.1:1",
+    "--session",
+    "ses_test",
+    "--model",
+    "github-copilot/kimi-k3#max",
+    "--agent",
+    "build",
+    "--format",
+    "json",
+    "--file",
+    "/inputs/packet.md",
+    "Assess the attached blinded candidate packet. Do not use tools. Return only the required rubric JSON."
+  ],
+  "timeout_seconds": 299.99944265186787,
+  "credential_transport": "OPENCODE_PASSWORD environment, never archived",
+  "capture": "direct-file native CLI"
+}

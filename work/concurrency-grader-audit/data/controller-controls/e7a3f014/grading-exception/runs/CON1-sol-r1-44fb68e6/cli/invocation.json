@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "/usr/bin/python3",
+    "-u",
+    "-c",
+    "import json,time; print('{\"type\": \"step_start\", \"timestamp\": 1796300477168}',flush=True); print('{\"type\": \"tool_use\", \"part\": {\"tool\": \"read\", \"state\": {\"input\": {\"path\": \"x\"}, \"output\": \"tool text\", \"status\": \"completed\"}}}',flush=True); print('{\"type\": \"text\", \"part\": {\"text\": \"retained assistant text\"}}',flush=True)",
+    "--",
+    "/opt/opencode",
+    "run",
+    "--server",
+    "http://127.0.0.1:1",
+    "--session",
+    "ses_test",
+    "--model",
+    "github-copilot/gpt-6.1-sol#high",
+    "--agent",
+    "build",
+    "--format",
+    "json",
+    "--file",
+    "/inputs/task.md",
+    "test"
+  ],
+  "timeout_seconds": 0.8,
+  "credential_transport": "OPENCODE_PASSWORD environment, never archived",
+  "capture": "direct-file native CLI"
+}

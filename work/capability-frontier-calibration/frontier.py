@@ -20,6 +20,7 @@ import runtime
 from episodes import run_cli, session_create, capture_session, sanitize_episode
 from judges import parse_score, cli_assessment, texts
 from build_tasks import FILES, bundle, reference
+from episode_controller import episode_guard
 
 PRIVATE=Path('/tmp/opencode/evoh-capability-frontier')
 JML=ROOT/'.opencode/tooling/vek/openjml'
@@ -162,6 +163,7 @@ def initialize():
 
 
 def allowance(kind):
+    evidence.require(not (DATA/'closure.json').exists(),'calibration is closed; a new study needs its own plan and allowance')
     p=load(HERE/'protocol.json')
     evidence.require(p['allowance_date']==now()[:10],'operator allowance date expired')
     used=len(list((DATA/'runs').glob('*/outcome.json'))) if kind=='solver' else len(list((DATA/'judging/results').glob('*/*/outcome.json')))
@@ -251,6 +253,7 @@ def freeze_inputs():
     return manifest
 
 
+@episode_guard(lambda:[DATA/'runs'],writer=write)
 def solve(task,model,replicate):
     allowance('solver');manifest=freeze_inputs()
     evidence.require(task in load(DATA/'controls.json')['qualified_tasks'],'family is not mechanically qualified')

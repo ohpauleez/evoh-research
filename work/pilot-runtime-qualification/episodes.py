@@ -15,6 +15,9 @@ from common import DATA, HERE, PRIVATE, ROOT, evidence, load, redact, tree, writ
 from runtime import Service
 from tasks import TASKS, assemble, definition, export_candidate, grade, public_inputs
 from pilot_policy import CONTINUATION_PROMPT
+import sys
+sys.path.insert(0,str(ROOT/'work/support'))
+from episode_controller import episode_guard, run_cli as shared_run_cli
 
 LOADED_ADAPTERS = {name:(HERE/name).read_bytes() for name in ['episodes.py','runtime.py','tasks.py','common.py']}
 
@@ -24,84 +27,9 @@ def unwrap(value):
 
 
 def run_cli(service, prompt_file, session_id, output, timeout, model, message=None):
-    """One stock CLI invocation; no blanket approvals and no hidden evaluator feedback."""
-    output = Path(output)
-    output.mkdir(parents=True, exist_ok=True)
-    command = service.prefix()+['/opt/opencode', 'run', '--server', service.url, '--session', session_id,
-        '--model', model, '--agent', 'build', '--format', 'json']
-    if prompt_file:
-        command += ['--file', prompt_file, message or 'Complete the attached task using only the supplied workspace and tools.']
-    else:
-        command += [message or CONTINUATION_PROMPT]
-    write(output/'invocation.json', {'argv': command, 'timeout_seconds': timeout,
-                                   'credential_transport': 'OPENCODE_PASSWORD environment, never archived'})
-    start = time.monotonic()
-    stdout = (output/'stdout.jsonl').open('w')
-    stderr = (output/'stderr.txt').open('w')
-    process = subprocess.Popen(command, env=service.client_env(), stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE, stderr=stderr, text=True, bufsize=1, start_new_session=True)
-    event_types, snapshots, reader_errors = {}, [], []
-
-    def consume():
-        for line in process.stdout:
-            stdout.write(line); stdout.flush()
-            try:
-                event = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if not isinstance(event, dict):
-                continue
-            kind = str(event.get('type', event.get('event', 'unknown')))
-            event_types[kind] = event_types.get(kind, 0)+1
-            serialized = json.dumps(event)
-            completed = any(token in kind for token in ['tool.success', 'tool.failed', 'tool_use', 'tool_result']) or (
-                '"status": "completed"' in serialized and 'tool' in serialized)
-            if completed:
-                try:
-                    before = tree(service.folder)
-                    if not snapshots or before != snapshots[-1]['files']:
-                        checkpoint = output/'checkpoints'/f'{len(snapshots):04}'
-                        manifest = export_candidate(service.folder, checkpoint, before, 'G04-hard')
-                        after = tree(service.folder)
-                        if before == after:
-                            snapshots.append({'sequence': len(snapshots), 'seconds': round(time.monotonic()-start, 3),
-                                              'files': before, 'candidate_identity': manifest['tree_sha256'],
-                                              'path': str(checkpoint.relative_to(ROOT)), 'trigger': kind})
-                except Exception as error:
-                    reader_errors.append(str(error))
-    reader = threading.Thread(target=consume, daemon=True); reader.start()
-    reason = 'submitted'
-    next_check = start+5
-    while process.poll() is None:
-        elapsed = time.monotonic()-start
-        if elapsed > timeout:
-            reason = 'wall_cap'; break
-        if time.monotonic() >= next_check:
-            for suffix in ['/permission', '/form']:
-                try:
-                    pending = unwrap(service.api('/api/session/'+session_id+suffix, timeout=8))
-                    if isinstance(pending, list) and pending:
-                        write(output/'interaction-block.json', {'route': suffix, 'pending': pending})
-                        reason = 'interaction_blocked'; break
-                except Exception as error:
-                    # Monitoring failure is evidence, not proof that no interaction was pending.
-                    reader_errors.append('interaction monitor: '+str(error))
-            if reason == 'interaction_blocked': break
-            next_check = time.monotonic()+5
-        time.sleep(0.2)
-    if process.poll() is None:
-        try: service.api('/api/session/'+session_id+'/interrupt', method='post', timeout=8)
-        except Exception as error: reader_errors.append('interrupt: '+str(error))
-        os.killpg(process.pid, signal.SIGTERM)
-        try: process.wait(timeout=10)
-        except subprocess.TimeoutExpired: os.killpg(process.pid, signal.SIGKILL); process.wait()
-    reader.join(timeout=10)
-    stdout.close(); stderr.close()
-    result = {'exit_code': process.returncode, 'seconds': round(time.monotonic()-start, 3),
-              'stop_reason': reason, 'event_types': event_types, 'checkpoints': snapshots,
-              'capture_errors': reader_errors, 'stdout': str((output/'stdout.jsonl').relative_to(ROOT))}
-    write(output/'result.json', result)
-    return result
+    """Shared direct-file capture; task policy and prompts retain their previous call signature."""
+    text=message or ('Complete the attached task using only the supplied workspace and tools.' if prompt_file else CONTINUATION_PROMPT)
+    return shared_run_cli(service,prompt_file,session_id,Path(output),timeout,model,text,writer=write,root=ROOT)
 
 
 def session_create(service):
@@ -155,6 +83,7 @@ def sanitize_episode(folder, secrets):
     write(Path(folder)/'redactions.json', {'transformations': transformations})
 
 
+@episode_guard(lambda:[DATA/'runs'],writer=write)
 def solve(model, task_id):
     assert_current_allowance('solver')
     evidence.require(model in load(DATA/'models.json')['solvers'], 'unapproved solver configuration')

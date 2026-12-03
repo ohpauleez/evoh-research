@@ -1,0 +1,24 @@
+{
+  "format": "public-cli-text-v1",
+  "source_sha256": "8ec43f5ec9b2c6a8298a34200f1d16442b58441d43833f6ea3ecf5bdd5349208",
+  "prompts": [],
+  "messages": [
+    {
+      "role": "tool",
+      "tool": "read",
+      "input": {
+        "path": "x"
+      },
+      "output": "tool text",
+      "status": "completed"
+    },
+    {
+      "role": "assistant",
+      "text": "retained assistant text",
+      "message_id": null
+    }
+  ],
+  "coverage": "all retained CLI assistant text and public tool records; supplied prompts only; excludes hidden reasoning/provider state",
+  "memory_eligible": false,
+  "eligibility_note": "evidence projection; daily adapter must select eligible sessions and redact before packaging"
+}
