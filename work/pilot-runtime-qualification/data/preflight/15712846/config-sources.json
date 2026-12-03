@@ -1,0 +1,530 @@
+[
+  {
+    "type": "document",
+    "path": "/home/solver/.config/opencode/opencode.json",
+    "info": {
+      "$schema": "https://opencode.ai/config.json",
+      "shell": "/bin/bash",
+      "model": {
+        "providerID": "github-copilot",
+        "model": "gpt-6-luna"
+      },
+      "default_agent": "build",
+      "update": "disable",
+      "agents": {
+        "build": {
+          "model": {
+            "providerID": "github-copilot",
+            "model": "gpt-6-luna",
+            "variant": "medium"
+          },
+          "steps": 256,
+          "permissions": [
+            {
+              "action": "*",
+              "resource": "*",
+              "effect": "deny"
+            },
+            {
+              "action": "read",
+              "resource": "*",
+              "effect": "allow"
+            },
+            {
+              "action": "glob",
+              "resource": "*",
+              "effect": "allow"
+            },
+            {
+              "action": "grep",
+              "resource": "*",
+              "effect": "allow"
+            },
+            {
+              "action": "edit",
+              "resource": "*",
+              "effect": "allow"
+            },
+            {
+              "action": "shell",
+              "resource": "*",
+              "effect": "allow"
+            },
+            {
+              "action": "external_directory",
+              "resource": "*",
+              "effect": "deny"
+            },
+            {
+              "action": "external_directory",
+              "resource": "/inputs/*",
+              "effect": "allow"
+            },
+            {
+              "action": "edit",
+              "resource": "/inputs/*",
+              "effect": "deny"
+            },
+            {
+              "action": "external_directory",
+              "resource": "/cache/*",
+              "effect": "allow"
+            },
+            {
+              "action": "edit",
+              "resource": "/cache/*",
+              "effect": "deny"
+            },
+            {
+              "action": "external_directory",
+              "resource": "/opt/jdk/*",
+              "effect": "allow"
+            },
+            {
+              "action": "edit",
+              "resource": "/opt/jdk/*",
+              "effect": "deny"
+            },
+            {
+              "action": "external_directory",
+              "resource": "/opt/maven/*",
+              "effect": "allow"
+            },
+            {
+              "action": "edit",
+              "resource": "/opt/maven/*",
+              "effect": "deny"
+            },
+            {
+              "action": "external_directory",
+              "resource": "/state/tool-output/*",
+              "effect": "allow"
+            },
+            {
+              "action": "external_directory",
+              "resource": "/state/shell/*",
+              "effect": "allow"
+            },
+            {
+              "action": "external_directory",
+              "resource": "/tmp/opencode/*",
+              "effect": "allow"
+            },
+            {
+              "action": "read",
+              "resource": "*.env",
+              "effect": "deny"
+            },
+            {
+              "action": "read",
+              "resource": "*.env.*",
+              "effect": "deny"
+            },
+            {
+              "action": "question",
+              "resource": "*",
+              "effect": "deny"
+            },
+            {
+              "action": "subagent",
+              "resource": "*",
+              "effect": "deny"
+            },
+            {
+              "action": "webfetch",
+              "resource": "*",
+              "effect": "deny"
+            },
+            {
+              "action": "websearch",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        },
+        "title": {
+          "model": {
+            "providerID": "github-copilot",
+            "model": "gpt-6-luna",
+            "variant": "medium"
+          },
+          "permissions": [
+            {
+              "action": "*",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        },
+        "summary": {
+          "model": {
+            "providerID": "github-copilot",
+            "model": "gpt-6-luna",
+            "variant": "medium"
+          },
+          "permissions": [
+            {
+              "action": "*",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        },
+        "compaction": {
+          "model": {
+            "providerID": "github-copilot",
+            "model": "gpt-6-luna",
+            "variant": "medium"
+          },
+          "permissions": [
+            {
+              "action": "*",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        },
+        "general": {
+          "model": {
+            "providerID": "github-copilot",
+            "model": "gpt-6-luna",
+            "variant": "medium"
+          },
+          "permissions": [
+            {
+              "action": "*",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        },
+        "explore": {
+          "model": {
+            "providerID": "github-copilot",
+            "model": "gpt-6-luna",
+            "variant": "medium"
+          },
+          "permissions": [
+            {
+              "action": "*",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        }
+      },
+      "snapshots": false,
+      "compaction": {
+        "auto": true
+      },
+      "providers": {
+        "github-copilot": {
+          "models": {
+            "gpt-6.1-sol": {
+              "modelID": "gpt-6.1-sol",
+              "name": "GPT-6.1 Sol",
+              "package": "aisdk:@ai-sdk/github-copilot",
+              "settings": {
+                "baseURL": "https://api.business.githubcopilot.com",
+                "endpoint": "responses"
+              },
+              "capabilities": {
+                "tools": true,
+                "input": [
+                  "text",
+                  "image",
+                  "pdf"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "variants": [
+                {
+                  "id": "low",
+                  "settings": {
+                    "reasoningEffort": "low",
+                    "reasoningSummary": "auto",
+                    "include": [
+                      "reasoning.encrypted_content"
+                    ]
+                  }
+                },
+                {
+                  "id": "medium",
+                  "settings": {
+                    "reasoningEffort": "medium",
+                    "reasoningSummary": "auto",
+                    "include": [
+                      "reasoning.encrypted_content"
+                    ]
+                  }
+                },
+                {
+                  "id": "high",
+                  "settings": {
+                    "reasoningEffort": "high",
+                    "reasoningSummary": "auto",
+                    "include": [
+                      "reasoning.encrypted_content"
+                    ]
+                  }
+                },
+                {
+                  "id": "xhigh",
+                  "settings": {
+                    "reasoningEffort": "xhigh",
+                    "reasoningSummary": "auto",
+                    "include": [
+                      "reasoning.encrypted_content"
+                    ]
+                  }
+                },
+                {
+                  "id": "max",
+                  "settings": {
+                    "reasoningEffort": "max",
+                    "reasoningSummary": "auto",
+                    "include": [
+                      "reasoning.encrypted_content"
+                    ]
+                  }
+                }
+              ],
+              "limit": {
+                "context": 1050000,
+                "input": 922000,
+                "output": 128000
+              }
+            },
+            "gpt-6-luna": {
+              "modelID": "gpt-6-luna",
+              "name": "GPT-6 Luna",
+              "package": "aisdk:@ai-sdk/github-copilot",
+              "settings": {
+                "baseURL": "https://api.business.githubcopilot.com",
+                "endpoint": "responses"
+              },
+              "capabilities": {
+                "tools": true,
+                "input": [
+                  "text",
+                  "image",
+                  "pdf"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "variants": [
+                {
+                  "id": "none",
+                  "settings": {
+                    "reasoningEffort": "none",
+                    "reasoningSummary": "auto",
+                    "include": [
+                      "reasoning.encrypted_content"
+                    ]
+                  }
+                },
+                {
+                  "id": "low",
+                  "settings": {
+                    "reasoningEffort": "low",
+                    "reasoningSummary": "auto",
+                    "include": [
+                      "reasoning.encrypted_content"
+                    ]
+                  }
+                },
+                {
+                  "id": "medium",
+                  "settings": {
+                    "reasoningEffort": "medium",
+                    "reasoningSummary": "auto",
+                    "include": [
+                      "reasoning.encrypted_content"
+                    ]
+                  }
+                },
+                {
+                  "id": "high",
+                  "settings": {
+                    "reasoningEffort": "high",
+                    "reasoningSummary": "auto",
+                    "include": [
+                      "reasoning.encrypted_content"
+                    ]
+                  }
+                },
+                {
+                  "id": "xhigh",
+                  "settings": {
+                    "reasoningEffort": "xhigh",
+                    "reasoningSummary": "auto",
+                    "include": [
+                      "reasoning.encrypted_content"
+                    ]
+                  }
+                },
+                {
+                  "id": "max",
+                  "settings": {
+                    "reasoningEffort": "max",
+                    "reasoningSummary": "auto",
+                    "include": [
+                      "reasoning.encrypted_content"
+                    ]
+                  }
+                }
+              ],
+              "limit": {
+                "context": 1000000,
+                "input": 872000,
+                "output": 128000
+              }
+            },
+            "claude-opus-5.5": {
+              "modelID": "claude-opus-5.5",
+              "name": "Claude Opus 5.5",
+              "package": "@opencode/ai/providers/anthropic",
+              "settings": {
+                "baseURL": "https://api.business.githubcopilot.com/v1",
+                "endpoint": "messages"
+              },
+              "capabilities": {
+                "tools": true,
+                "input": [
+                  "text",
+                  "image",
+                  "pdf"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "variants": [
+                {
+                  "id": "low",
+                  "settings": {
+                    "thinking": {
+                      "type": "adaptive",
+                      "display": "summarized"
+                    },
+                    "effort": "low"
+                  }
+                },
+                {
+                  "id": "medium",
+                  "settings": {
+                    "thinking": {
+                      "type": "adaptive",
+                      "display": "summarized"
+                    },
+                    "effort": "medium"
+                  }
+                },
+                {
+                  "id": "high",
+                  "settings": {
+                    "thinking": {
+                      "type": "adaptive",
+                      "display": "summarized"
+                    },
+                    "effort": "high"
+                  }
+                },
+                {
+                  "id": "xhigh",
+                  "settings": {
+                    "thinking": {
+                      "type": "adaptive",
+                      "display": "summarized"
+                    },
+                    "effort": "xhigh"
+                  }
+                },
+                {
+                  "id": "max",
+                  "settings": {
+                    "thinking": {
+                      "type": "adaptive",
+                      "display": "summarized"
+                    },
+                    "effort": "max"
+                  }
+                }
+              ],
+              "limit": {
+                "context": 1000000,
+                "input": 1000000,
+                "output": 128000
+              }
+            },
+            "kimi-k3": {
+              "modelID": "kimi-k3",
+              "name": "Kimi K3",
+              "package": "aisdk:@ai-sdk/github-copilot",
+              "settings": {
+                "baseURL": "https://api.business.githubcopilot.com",
+                "provider": "github-copilot",
+                "endpoint": "chat"
+              },
+              "capabilities": {
+                "tools": true,
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "variants": [
+                {
+                  "id": "low",
+                  "settings": {
+                    "reasoningEffort": "low",
+                    "reasoningSummary": "auto",
+                    "include": [
+                      "reasoning.encrypted_content"
+                    ]
+                  }
+                },
+                {
+                  "id": "high",
+                  "settings": {
+                    "reasoningEffort": "high",
+                    "reasoningSummary": "auto",
+                    "include": [
+                      "reasoning.encrypted_content"
+                    ]
+                  }
+                },
+                {
+                  "id": "max",
+                  "settings": {
+                    "reasoningEffort": "max",
+                    "reasoningSummary": "auto",
+                    "include": [
+                      "reasoning.encrypted_content"
+                    ]
+                  }
+                }
+              ],
+              "limit": {
+                "context": 1048576,
+                "input": 917504,
+                "output": 131072
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "directory",
+    "path": "/home/solver/.config/opencode"
+  }
+]

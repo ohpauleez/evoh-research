@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "/usr/bin/python3",
+    "-c",
+    "import time; time.sleep(30)",
+    "--",
+    "/opt/opencode",
+    "run",
+    "--server",
+    "http://127.0.0.1:32863",
+    "--session",
+    "ses_dc822d822ffe4Z9U3KO6KUXTEr",
+    "--model",
+    "github-copilot/gpt-6-luna#medium",
+    "--agent",
+    "build",
+    "--format",
+    "json",
+    "Re-verify your submitted candidate against the original task brief. Look for missed cases and regressions, run the supplied checks where useful, and revise if needed. Do not request private grader feedback or cross-task experience. Then submit your final candidate."
+  ],
+  "timeout_seconds": 20,
+  "credential_transport": "OPENCODE_PASSWORD environment, never archived"
+}

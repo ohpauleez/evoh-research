@@ -1,0 +1,710 @@
+{
+  "data": {
+    "info": {
+      "id": "ses_dc83cf954ffe3Nlsa98GfEesAR",
+      "projectID": "bc7447dce6aa45fd13129230dddc6abeb62cb974",
+      "agent": "build",
+      "model": {
+        "id": "gpt-6.1-sol",
+        "providerID": "github-copilot",
+        "variant": "high"
+      },
+      "cost": 0.0338357,
+      "tokens": {
+        "input": 10437,
+        "output": 856,
+        "reasoning": 72,
+        "cache": {
+          "read": 36817,
+          "write": 0
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1796231857837,
+        "updated": 1796231858197,
+        "idle": 1796231889941
+      },
+      "title": "[redacted:session-title:ses_dc83cf954ffe3Nlsa98GfEesAR]",
+      "location": {
+        "directory": "/[redacted:session-directory:ses_dc83cf954ffe3Nlsa98GfEesAR]"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_237c3080f001bSnFamxlIxmgdI",
+        "time": {
+          "created": 1796231858191
+        },
+        "type": "agent-switched",
+        "agent": "build",
+        "previous": "build"
+      },
+      {
+        "id": "msg_237c3080d001aS81PeNC1mbp7r",
+        "time": {
+          "created": 1796231858206
+        },
+        "text": "[redacted:text:msg_237c3080d001aS81PeNC1mbp7r]",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_237c3082a0016quF6eVh4aRKDI",
+        "time": {
+          "created": 1796231858229,
+          "streamed": 1796231859536,
+          "completed": 1796231859539
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "gpt-6.1-sol",
+          "providerID": "github-copilot",
+          "variant": "high"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "call_c98fee8c39de4985894b52bfd5af586e",
+            "name": "read",
+            "executed": false,
+            "providerState": {
+              "redacted": "tool-provider-state:msg_237c3082a0016quF6eVh4aRKDI"
+            },
+            "state": {
+              "status": "completed",
+              "input": {
+                "redacted": "tool-input:msg_237c3082a0016quF6eVh4aRKDI"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[redacted:tool-output:msg_237c3082a0016quF6eVh4aRKDI]"
+                }
+              ],
+              "metadata": {
+                "redacted": "tool-metadata:msg_237c3082a0016quF6eVh4aRKDI"
+              }
+            },
+            "time": {
+              "created": 1796231859248,
+              "ran": 1796231859513,
+              "completed": 1796231859525
+            }
+          }
+        ],
+        "finish": "tool-calls",
+        "providerState": {
+          "responseId": "NxiVpbrbfOLuOF4MMTtVZgZsS+g681WvTtiPgi9172Q2aXsIxPkFc2W6N+ErOUkWYtnpdO6QUdMsl+NdFVYT3c5GLosFAOC0lHli561tVXAS4Lv53WgNeHBJeJ3+y98RVh5u2pOM+SCjw/LSN8uzs015Hn/pBKbYscW3J5gseEc9qUP6K6FQMp65BFiBG0lPiz4sZ89pZmyXUPnEs6i1/5PguMb5O8aa+wjCVfWzACGnqLBUxYRvQokJw4gp57WOYA1s9DetsgwTw0A8RXGyzvSY0g/C2nGyFYj8ppl3+gm7lTz0d+bzFSFQrfFW4+qmvRE91YGQe9ht5bZMAO1y1L/vLZq2h00+qgJ65sk7fKlPtnnpk7Uoc5Vip0yQFYzS66IdCh8CCmW4W2GOfcJeUOWp2j3bBJsHOHe4Sqh8faaDRA==",
+          "serviceTier": "default"
+        },
+        "cost": 0.004802,
+        "tokens": {
+          "input": 2291,
+          "output": 22,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        }
+      },
+      {
+        "id": "msg_237c30d5e001GLFkos1cPXSn7q",
+        "time": {
+          "created": 1796231859560,
+          "streamed": 1796231862153,
+          "completed": 1796231862169
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "gpt-6.1-sol",
+          "providerID": "github-copilot",
+          "variant": "high"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "call_892a2e6af5704a518c0a87e6b43fbca2",
+            "name": "glob",
+            "executed": false,
+            "providerState": {
+              "redacted": "tool-provider-state:msg_237c30d5e001GLFkos1cPXSn7q"
+            },
+            "state": {
+              "status": "completed",
+              "input": {
+                "redacted": "tool-input:msg_237c30d5e001GLFkos1cPXSn7q"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[redacted:tool-output:msg_237c30d5e001GLFkos1cPXSn7q]"
+                }
+              ],
+              "metadata": {
+                "redacted": "tool-metadata:msg_237c30d5e001GLFkos1cPXSn7q"
+              }
+            },
+            "time": {
+              "created": 1796231862131,
+              "ran": 1796231862138,
+              "completed": 1796231862168
+            }
+          },
+          {
+            "type": "tool",
+            "id": "call_1bdc35fcb96b45d5a2f3a50563635778",
+            "name": "grep",
+            "executed": false,
+            "providerState": {
+              "redacted": "tool-provider-state:msg_237c30d5e001GLFkos1cPXSn7q"
+            },
+            "state": {
+              "status": "completed",
+              "input": {
+                "redacted": "tool-input:msg_237c30d5e001GLFkos1cPXSn7q"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[redacted:tool-output:msg_237c30d5e001GLFkos1cPXSn7q]"
+                }
+              ],
+              "metadata": {
+                "redacted": "tool-metadata:msg_237c30d5e001GLFkos1cPXSn7q"
+              }
+            },
+            "time": {
+              "created": 1796231862141,
+              "ran": 1796231862147,
+              "completed": 1796231862163
+            }
+          },
+          {
+            "type": "tool",
+            "id": "call_92bb19d91a284274a526a32f722256f0",
+            "name": "read",
+            "executed": false,
+            "providerState": {
+              "redacted": "tool-provider-state:msg_237c30d5e001GLFkos1cPXSn7q"
+            },
+            "state": {
+              "status": "completed",
+              "input": {
+                "redacted": "tool-input:msg_237c30d5e001GLFkos1cPXSn7q"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[redacted:tool-output:msg_237c30d5e001GLFkos1cPXSn7q]"
+                }
+              ],
+              "metadata": {
+                "redacted": "tool-metadata:msg_237c30d5e001GLFkos1cPXSn7q"
+              }
+            },
+            "time": {
+              "created": 1796231862148,
+              "ran": 1796231862151,
+              "completed": 1796231862165
+            }
+          }
+        ],
+        "finish": "tool-calls",
+        "providerState": {
+          "responseId": "z8WWwUCbvJOQg4JQJX56fO010+hDpxRIoiF7nXS3mkojR0AtzHGpteC3OEtxMtbCOXom6hSAOgdur25/elTELKHjK+F/bz+owtHnvroQsklMahUxJhbnnWqEZf+of9152L2aFW6h9aE5y+oLl76J9Wig3k2rzr9221KiBHPhlscz6WfybnLoqYQBNdnXxb+8Di+Rv9LPP2vcoJ9+DBJGhQHJJ0hAuHdtgy97y5vddtSlglQJUGRHXTEeMFY1G5VVfOEN5As4Q5i3zpitLN5sLqSgeWcx3i7ZBtj8HDqKlyo0e4cd4Rbetb/HCCHxeK+PPBGxanolSW9VNgB31BO6dBFrkcfmF3DFj1f+/I7EvGlLLfjpJsTBVFEoLJvQuq93DJiNAK3PJ/x/iKJLn/652HVP7dFMbSogcIIhtcsPBUIO7A==",
+          "serviceTier": "default"
+        },
+        "cost": 0.0016028,
+        "tokens": {
+          "input": 117,
+          "output": 114,
+          "reasoning": 0,
+          "cache": {
+            "read": 2288,
+            "write": 0
+          }
+        }
+      },
+      {
+        "id": "msg_237c317a1001sHk8tckEb8KIMd",
+        "time": {
+          "created": 1796231862186,
+          "streamed": 1796231865502,
+          "completed": 1796231865556
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "gpt-6.1-sol",
+          "providerID": "github-copilot",
+          "variant": "high"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "call_409c21c9c60a41148bdc66a47ea0e70f",
+            "name": "read",
+            "executed": false,
+            "providerState": {
+              "redacted": "tool-provider-state:msg_237c317a1001sHk8tckEb8KIMd"
+            },
+            "state": {
+              "status": "completed",
+              "input": {
+                "redacted": "tool-input:msg_237c317a1001sHk8tckEb8KIMd"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[redacted:tool-output:msg_237c317a1001sHk8tckEb8KIMd]"
+                }
+              ],
+              "metadata": {
+                "redacted": "tool-metadata:msg_237c317a1001sHk8tckEb8KIMd"
+              }
+            },
+            "time": {
+              "created": 1796231865484,
+              "ran": 1796231865490,
+              "completed": 1796231865525
+            }
+          },
+          {
+            "type": "tool",
+            "id": "call_26672c59d4d64051829cf2aa02a54e9e",
+            "name": "grep",
+            "executed": false,
+            "providerState": {
+              "redacted": "tool-provider-state:msg_237c317a1001sHk8tckEb8KIMd"
+            },
+            "state": {
+              "status": "completed",
+              "input": {
+                "redacted": "tool-input:msg_237c317a1001sHk8tckEb8KIMd"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[redacted:tool-output:msg_237c317a1001sHk8tckEb8KIMd]"
+                }
+              ],
+              "metadata": {
+                "redacted": "tool-metadata:msg_237c317a1001sHk8tckEb8KIMd"
+              }
+            },
+            "time": {
+              "created": 1796231865493,
+              "ran": 1796231865497,
+              "completed": 1796231865522
+            }
+          },
+          {
+            "type": "tool",
+            "id": "call_fa31dffa22854c36b01ca9f0602144ad",
+            "name": "shell",
+            "executed": false,
+            "providerState": {
+              "redacted": "tool-provider-state:msg_237c317a1001sHk8tckEb8KIMd"
+            },
+            "state": {
+              "status": "completed",
+              "input": {
+                "redacted": "tool-input:msg_237c317a1001sHk8tckEb8KIMd"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[redacted:tool-output:msg_237c317a1001sHk8tckEb8KIMd]"
+                }
+              ],
+              "metadata": {
+                "redacted": "tool-metadata:msg_237c317a1001sHk8tckEb8KIMd"
+              }
+            },
+            "time": {
+              "created": 1796231865498,
+              "ran": 1796231865500,
+              "completed": 1796231865554
+            }
+          }
+        ],
+        "finish": "tool-calls",
+        "providerState": {
+          "responseId": "sDZfJp7jJMwDrPPfTIBkUov+MwtoTUVsR1OR+oWCE5fy4nVA+t05cdWe8sKsRu8B6FXd5+4WGb731yzH92rart+zvVmSpslG1njWr00nzmzPdrDAso7k4RpkUdLYTG1oPPhtHG5x0szmyZoVVi8y7RL4hiIj/OuGTMPDjj4OACd9bdIWtGsJgrOvz5ctmYWXvnlVnQuopb/Nm8rH43CWQbTpNQFtk1SV6fDmkqR/OiDI+kYksEkpPD8Z6XVhgUyOtUOEWYSKNb0owdirnj/bbStU9OquDU4qKXW8P+dA1qWRu5PePlYvf9UanL/i/edIY+AgnDMbr+2HwX/w7cfqB7M1i1oMxof2wz9lz/Um1USaJVaeGGFlvJalJWrkWsPVY3VUrSLF8z5fn2R8htBjCqo11LSe6Lunc3VcZq8romltgw==",
+          "serviceTier": "default"
+        },
+        "cost": 0.0028282,
+        "tokens": {
+          "input": 509,
+          "output": 157,
+          "reasoning": 0,
+          "cache": {
+            "read": 2402,
+            "write": 0
+          }
+        }
+      },
+      {
+        "id": "msg_237c324de0010WYeGHBOl7nrdJ",
+        "time": {
+          "created": 1796231865576,
+          "streamed": 1796231867629,
+          "completed": 1796231867631
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "gpt-6.1-sol",
+          "providerID": "github-copilot",
+          "variant": "high"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "state": {
+              "redacted": "reasoning-state:msg_237c324de0010WYeGHBOl7nrdJ"
+            },
+            "time": {
+              "created": 1796231867265,
+              "completed": 1796231867291
+            }
+          },
+          {
+            "type": "tool",
+            "id": "call_698e26877a8a4bde9966484375e65581",
+            "name": "read",
+            "executed": false,
+            "providerState": {
+              "redacted": "tool-provider-state:msg_237c324de0010WYeGHBOl7nrdJ"
+            },
+            "state": {
+              "status": "completed",
+              "input": {
+                "redacted": "tool-input:msg_237c324de0010WYeGHBOl7nrdJ"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[redacted:tool-output:msg_237c324de0010WYeGHBOl7nrdJ]"
+                }
+              ],
+              "metadata": {
+                "redacted": "tool-metadata:msg_237c324de0010WYeGHBOl7nrdJ"
+              }
+            },
+            "time": {
+              "created": 1796231867295,
+              "ran": 1796231867606,
+              "completed": 1796231867617
+            }
+          }
+        ],
+        "finish": "tool-calls",
+        "providerState": {
+          "responseId": "lR91Cy3VCO6gFq5BdYkcLsYp08dGw1eYu7SFA9BvZXx4SXc0KJiFp3Ooh/cla70/i5ygccEfWIiiUnpddO+voqzAxwW9N9+WMiofpnvEF05NafL1XS3mc66OCUoZQjMxiYYkuJVlnl6bCaIGPcP8gtU83PGq0oJYA7A1Nb7ey/OaLU/PBtOyJwudEsPiXw2/29Sylbdo4eX6G0lwdEYpX/wyDijpczgeVjTPJe54nJd+4r48lYPj2fC53ZX+r0cp+IF71Bxh6GfwsW9uyrrakwn/SoYUy7MHFgo1p4JXHdz5PiOk5AwPj7FgJvNWgYBIQPWC7ARfeHDHKg3jhspO3STQIBGNi0Jlj7229C3PDaL2JZgxuFG9rkeo/IwYc0zGLYZaRM9cwsnIpxFoiqzB14xib7Ga4rtani2+yaEu8nkxVw==",
+          "serviceTier": "default"
+        },
+        "cost": 0.0063568,
+        "tokens": {
+          "input": 2703,
+          "output": 44,
+          "reasoning": 22,
+          "cache": {
+            "read": 2908,
+            "write": 0
+          }
+        }
+      },
+      {
+        "id": "msg_237c32cf6001i4l5Ii4DSwlnLG",
+        "time": {
+          "created": 1796231867649,
+          "streamed": 1796231871360,
+          "completed": 1796231871363
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "gpt-6.1-sol",
+          "providerID": "github-copilot",
+          "variant": "high"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "state": {
+              "redacted": "reasoning-state:msg_237c32cf6001i4l5Ii4DSwlnLG"
+            },
+            "time": {
+              "created": 1796231869259,
+              "completed": 1796231869264
+            }
+          },
+          {
+            "type": "text",
+            "text": "[redacted:text:msg_237c32cf6001i4l5Ii4DSwlnLG]",
+            "state": {
+              "redacted": "text-state:msg_237c32cf6001i4l5Ii4DSwlnLG"
+            }
+          },
+          {
+            "type": "tool",
+            "id": "call_df1cb9d412df460cb33c7b38721cc028",
+            "name": "patch",
+            "executed": false,
+            "providerState": {
+              "redacted": "tool-provider-state:msg_237c32cf6001i4l5Ii4DSwlnLG"
+            },
+            "state": {
+              "status": "completed",
+              "input": {
+                "redacted": "tool-input:msg_237c32cf6001i4l5Ii4DSwlnLG"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[redacted:tool-output:msg_237c32cf6001i4l5Ii4DSwlnLG]"
+                }
+              ],
+              "metadata": {
+                "redacted": "tool-metadata:msg_237c32cf6001i4l5Ii4DSwlnLG"
+              }
+            },
+            "time": {
+              "created": 1796231870416,
+              "ran": 1796231871336,
+              "completed": 1796231871349
+            }
+          }
+        ],
+        "finish": "tool-calls",
+        "providerState": {
+          "responseId": "6UGkFrEnALeGR4/2I1fp96An8yTiI8P1MuLnHh3OBDZtHj9MKNSkT4jecUNqnDU0OxI0xzlpkvdIu4r6ybFWMwYJ13K7cedP95x8AsyxtDG1+IBPgyBWzNw55jJChDHn+/owetfSKcX8+fwWI66CUS02Q4a2jjm5USwTtsK4RQM8YmXoPEEGge0ZYfP8DkJ8ryhHJxT4OruznizRt4u3cZWEPp0HSMBpUFMvqRS6GKnv5o4pK7/jaTAiI8miyrwTDdmpYZgPQRDqcu1BBjRE51vdT0tpE+w2XMXXPzlMH5uwCqs8ZltQSlide4yNZxmc7CYA/RQJ2PmFMlFAT74yVEeJfnbdbeg7EKb3FRv+O0pQkbrqn6h32kqISI23ivcmM21R99LzMU6OAE6Istbc+mrXWQN507kwCkg/JMW7yAX0YQ==",
+          "serviceTier": "default"
+        },
+        "cost": 0.0056528,
+        "tokens": {
+          "input": 1636,
+          "output": 157,
+          "reasoning": 25,
+          "cache": {
+            "read": 5608,
+            "write": 0
+          }
+        }
+      },
+      {
+        "id": "msg_237c33b8c0014uUTKpMMn9F70u",
+        "time": {
+          "created": 1796231871381,
+          "streamed": 1796231873685,
+          "completed": 1796231880816
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "gpt-6.1-sol",
+          "providerID": "github-copilot",
+          "variant": "high"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "call_42a34b62d04d409199edcd483a8e77d6",
+            "name": "shell",
+            "executed": false,
+            "providerState": {
+              "redacted": "tool-provider-state:msg_237c33b8c0014uUTKpMMn9F70u"
+            },
+            "state": {
+              "status": "completed",
+              "input": {
+                "redacted": "tool-input:msg_237c33b8c0014uUTKpMMn9F70u"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[redacted:tool-output:msg_237c33b8c0014uUTKpMMn9F70u]"
+                },
+                {
+                  "type": "text",
+                  "text": "[redacted:tool-output:msg_237c33b8c0014uUTKpMMn9F70u]"
+                }
+              ],
+              "metadata": {
+                "redacted": "tool-metadata:msg_237c33b8c0014uUTKpMMn9F70u"
+              }
+            },
+            "time": {
+              "created": 1796231872702,
+              "ran": 1796231873663,
+              "completed": 1796231880814
+            }
+          }
+        ],
+        "finish": "tool-calls",
+        "providerState": {
+          "responseId": "AedBXFlqCq6WuvIkpHDmmSE8A94faVT1JZuRBYhThEUr5ZIVVuewMxsqHR9lguFBUqbgjkytNpQT3vKVodZHON4ugaG0GLYJDC+4ZZOURfo7u7eUQg+kqN2YnIf8TZm/VNTNJ510mprrlguK9KZCAIKIWrnUf7YhZuqAn6baG0Rq/eu6nbtUV8ABiPfqwkTo0M1WK3zxK6oD9e1kl36xaH/JdapzoowjYKTDGptKTKAjpPDtoY6KLSH49l4BYyMNDboij0SwWHjBB4WXD89gPeNBsg9DLrk7o3yn+MhwoU4FAMxaJV9b6qqKqW/JuBNrC9+9SBOhRjCbeVOcC2QcTHqcv1oS+McOVlWhu/rZYgajq0lvwe3FJqv1hRqTfzbIdqaG+Sr6rgKkKKCyF7pLegqr4ljiFhijEZwUUwvdtblsRg==",
+          "serviceTier": "default"
+        },
+        "cost": 0.0019581,
+        "tokens": {
+          "input": 217,
+          "output": 80,
+          "reasoning": 0,
+          "cache": {
+            "read": 7241,
+            "write": 0
+          }
+        }
+      },
+      {
+        "id": "msg_237c36078001NqwVDgAad3ZLDG",
+        "time": {
+          "created": 1796231880833,
+          "streamed": 1796231884357,
+          "completed": 1796231886434
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "gpt-6.1-sol",
+          "providerID": "github-copilot",
+          "variant": "high"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "state": {
+              "redacted": "reasoning-state:msg_237c36078001NqwVDgAad3ZLDG"
+            },
+            "time": {
+              "created": 1796231882396,
+              "completed": 1796231882400
+            }
+          },
+          {
+            "type": "text",
+            "text": "[redacted:text:msg_237c36078001NqwVDgAad3ZLDG]",
+            "state": {
+              "redacted": "text-state:msg_237c36078001NqwVDgAad3ZLDG"
+            }
+          },
+          {
+            "type": "tool",
+            "id": "call_904e33b376e84a1380bec3609d57d9dc",
+            "name": "shell",
+            "executed": false,
+            "providerState": {
+              "redacted": "tool-provider-state:msg_237c36078001NqwVDgAad3ZLDG"
+            },
+            "state": {
+              "status": "completed",
+              "input": {
+                "redacted": "tool-input:msg_237c36078001NqwVDgAad3ZLDG"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[redacted:tool-output:msg_237c36078001NqwVDgAad3ZLDG]"
+                },
+                {
+                  "type": "text",
+                  "text": "[redacted:tool-output:msg_237c36078001NqwVDgAad3ZLDG]"
+                }
+              ],
+              "metadata": {
+                "redacted": "tool-metadata:msg_237c36078001NqwVDgAad3ZLDG"
+              }
+            },
+            "time": {
+              "created": 1796231883209,
+              "ran": 1796231884337,
+              "completed": 1796231886431
+            }
+          }
+        ],
+        "finish": "tool-calls",
+        "providerState": {
+          "responseId": "vxQXnhyIYjDblctPA43cLhPQVm/cr+3fC0jbZrXn/9WD2eIEviBGyIItoptQe6ZPi4D1dujrAgVdvcg8evwUIgAuDx5xWZoULNcyXiNO9GNAQ/01jBnzEuMWUIoJyVwG4OYNq+IFZ2u2xYTpDiiL0UsU5ovvr6CLllk1OIuuuxcO1N1mcnr0m90KHZIkQKZbu/SiBUXfTzkkW5ftykfkf1vZ5649+m+xKUm3kodm6TnF8hupONMVQUReElWdIBdqH2+lqZ60JQe9SIteZa1HB16HHDh8n7YV1dgzpMhw9ERnED1241xxEvLrFwbq42WRyvQInI+FXYWAbLFPEHr+e0QX6Ggyf1Sx5lbCnn0yHWTYhn1vg+N6WBciZWLhgeClSGspQRuMsZH/tJygsTzzb8KBQZNhJmUDr16LwmqB4edasQ==",
+          "serviceTier": "default"
+        },
+        "cost": 0.0052915,
+        "tokens": {
+          "input": 1463,
+          "output": 148,
+          "reasoning": 14,
+          "cache": {
+            "read": 7455,
+            "write": 0
+          }
+        }
+      },
+      {
+        "id": "msg_237c3766b001fHy3DxAG0FX8Kx",
+        "time": {
+          "created": 1796231886453,
+          "streamed": 1796231889933,
+          "completed": 1796231889936
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "gpt-6.1-sol",
+          "providerID": "github-copilot",
+          "variant": "high"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "state": {
+              "redacted": "reasoning-state:msg_237c3766b001fHy3DxAG0FX8Kx"
+            },
+            "time": {
+              "created": 1796231887750,
+              "completed": 1796231887755
+            }
+          },
+          {
+            "type": "text",
+            "text": "[redacted:text:msg_237c3766b001fHy3DxAG0FX8Kx]",
+            "state": {
+              "redacted": "text-state:msg_237c3766b001fHy3DxAG0FX8Kx"
+            }
+          }
+        ],
+        "finish": "stop",
+        "providerState": {
+          "responseId": "LFjPOG9/4fuED1uHIMJI1t0oD/20M4XU+z/IfBJ8kMSOD0d03ayFnBt+HNKFX4ALKoRMRn+6k/TNWWfPdVc87sYq+ECgXnXsva4ksS8nZblAsSNEZHjGR3DWm78nR2bHZrwFn0nboYnTv22zrOQWhoii/N2kmldwsek4HbL7My3jZt/mhQGugyi6l9ZNMf35YzQAPaV+1fOOpwslPGdi0xS7Z9CQAxtqe0eziqlKMM6DkVd2rk74JNiURz6XS3I9k/YcCrK26XdN3PPweTIajUbccA2gP7jsOsmeVKYHFTgQUS2yDM9Cc/RkDKA3JTZvwvWsOjAM51NiL4hukvZlKxziEJ6OnWZIEK15neyA07hpiwTfNp31Lxd0lg/q2YO3BdhZRBLq7EjcPqGXcYJiOxlgssySDfkWOVbyrv57/IaGEw==",
+          "serviceTier": "default"
+        },
+        "cost": 0.0053435,
+        "tokens": {
+          "input": 1501,
+          "output": 134,
+          "reasoning": 11,
+          "cache": {
+            "read": 8915,
+            "write": 0
+          }
+        }
+      },
+      {
+        "id": "msg_237c38414001fvffl2d67YAxjV",
+        "time": {
+          "created": 1796231889941
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+}

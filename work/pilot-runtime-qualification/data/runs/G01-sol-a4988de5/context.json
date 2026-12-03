@@ -1,0 +1,601 @@
+{
+  "data": [
+    {
+      "id": "msg_23829bc9b0014JuFwTPLT9ft15",
+      "time": {
+        "created": 1796238589083
+      },
+      "type": "agent-switched",
+      "agent": "build",
+      "previous": "build"
+    },
+    {
+      "id": "msg_23829bc98001o8g8OaA7BUirJP",
+      "time": {
+        "created": 1796238589111
+      },
+      "text": "\"Complete the attached task using only the supplied workspace and tools.\"\n\n<file name=\"task.md\">\n# Task G01\n\nValid zero, negative-zero and multi-digit numbers beginning with 1 are unexpectedly rejected; preserve invalid-token rejection.\n\nAllowed edits: gson/src/main/java/com/google/gson/stream/JsonWriter.java, agent-tests/\n\nUse the supplied source and tools only. Do not fetch upstream sources, access other sessions, change configuration/build/tests outside the allowed paths, or request human assistance. No network retrieval, subagents or questions. Preserve unrelated behavior.\n\nVisible check:\n```sh\n\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false\n```\n\nMaven/JDK and cache are supplied. Work is offline-build capable. The cache and tool installations are read-only. You may write standalone Java main reproductions under agent-tests/ and run them after compiling: `javac -cp gson/target/classes -d agent-tests/out agent-tests/MyCheck.java` then `java -ea -cp gson/target/classes:agent-tests/out MyCheck`.\n\nSubmit a concise final explanation of the change, checks actually run and unresolved limitations.\n\n</file>",
+      "files": [],
+      "type": "user"
+    },
+    {
+      "id": "msg_23829bccc001fY6dPhtW3A859U",
+      "time": {
+        "created": 1796238589147,
+        "streamed": 1796238590527,
+        "completed": 1796238590530
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "gpt-6.1-sol",
+        "providerID": "github-copilot",
+        "variant": "high"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_34ab7fb74d2a46cba5679a25b33ae26d",
+          "name": "read",
+          "executed": false,
+          "providerState": {
+            "itemId": "1XCaYOXdBKHJCAKZA4fAnjcSBIY57kg6XfPH/pM2ofT6bkruLyVlTGt2M5x2xrg90QHhgfwiuCZRc0Xa6ta8fW5SbiQLtifl45kJxwqVGERK12FReuIrGfCv53E9v6UvdEHf6ZnSgFbn0QoapmBXSjUsZNtbt4Hh5l/NETtO9540I16OEZbVF1fypRk2JPL6y4N+vCCmC3SvIrFn/yUogx7O8n/JnVk106NKVdls/LI/4hDrFp1knIcIoPkfJVr6E0RRVb6gnaIWUGhGoOB2FtskNX+wge9+E/AMcGbjpSv2rDIevXyy8GeFx8t27NUuAKIbrWrX3nTblS3UqwmhxjJt6epMPX3UN4jfQLEO5RV25X/G18F2sUVqanYvCBH/wGJRNzSF+Y0+TbDFCOxDMcYuEiD7LAbHRb/J+lamoew="
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "/work"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Read directory /work, entries 1-19\n.mvn/\nagent-tests/\nextras/\ngson/\nmetrics/\nproto/\ntest-graal-native-image/\ntest-jpms/\ntest-shrinker/\n.git-blame-ignore-revs\n.gitignore\nCHANGELOG.md\nGsonDesignDocument.md\nLICENSE\npom.xml\nREADME.md\nReleaseProcess.md\nTroubleshooting.md\nUserGuide.md"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796238590324,
+            "ran": 1796238590482,
+            "completed": 1796238590496
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "providerState": {
+        "responseId": "FyguJZ47Ju/oHRlJfzOXRCAPLTHBpphBUg1FdiOIm5i7F8ZrkS5iKq4RZm01FcBKmjBmGVMCSMAeIJxhQl1xPjtSLyPPxnn7Xza8JIo7ZwI3FmEQ+0aYW+wYO3aiceh85EZEwoxjgFwGH/S7zvxTN1fOHzD8GcX/MkM5OWF7S3YwiAF0jm8Vp0gW+droYbuspgdzeXjbSQncLtO8x+vpgBjhpl6jw3isRSg7r3kWrUdump1Z11XN9eBLlY0vXqCAxrUO6lTx+PcabMUc1QE0xM/mpfOg/b3JPv1PIij9EkhgtvQlCUnPxMjOBRNkC7kOPjDTEV8doofzULQKvNiIYB9vQYX4P/6tRINhLbc/HR4OQ/htnMD1WUfv5jAfD6E9pbeugAgz2nUy4NGmFPzUaVjTjKdPwyK12b7vtmo+O+lz3Q==",
+        "serviceTier": "default"
+      },
+      "cost": 0.004766,
+      "tokens": {
+        "input": 2293,
+        "output": 18,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_23829c24e001BMh303gLuuQPbV",
+      "time": {
+        "created": 1796238590553,
+        "streamed": 1796238592909,
+        "completed": 1796238592948
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "gpt-6.1-sol",
+        "providerID": "github-copilot",
+        "variant": "high"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_69ee509b48fd484b95dd8a8104f593fe",
+          "name": "glob",
+          "executed": false,
+          "providerState": {
+            "itemId": "cgZ4bJOmJEFQ1bWS9Gd60L/dmazn4/uRVdzOPDmRQ+Y6aNleKT65Jpcn+1rfU/zApV32zlbV/i3TCLGbm9oDr4TBX/PAyje/5/o1+nkoeoOiCTpuhQAihohvkvwi162VOEufBUaAb07teBAjL086pdsSC6C/6hLo1nNu1NBzolWBUnyy+ThX7J+w18FLHMjepa0HjQnz5gYmcdOAH5WowIkoW/rWaq6JZO2leT32Vu7gYyxBBg9WAY4BrwujjOAKFigwtEgJlxgViS91gcFI9es2peQkrzzX5N+U2ZSuqqpA8PSnrJ6zVaQPy8Co1zNv96UDJr31lFpkCpwENXvt/E4wAGx6mAqB31I5ey3ZIW/pIa+Uj4N8BWkcmmLD6F1JVr1Jo7H41kjrgQeZQ1447XwKfrLyo62FpV2L8f3jLXY="
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "pattern": "**/AGENTS.md",
+              "path": "/work",
+              "hidden": true
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "No files found"
+              }
+            ],
+            "metadata": {
+              "count": 0,
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796238592885,
+            "ran": 1796238592892,
+            "completed": 1796238592945
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_5199d37a709646c5b53913aef1c14926",
+          "name": "read",
+          "executed": false,
+          "providerState": {
+            "itemId": "uXNoVfhyHb4VTOJQsCtck8/iErJZO1UvvCI61ub++zoqiVE0mFiqwaC7VaI3PWRhdsUhwaNVczbzCwVk35LJs8ipiTKYmjtEmPippTzAZZREJ9VeT77MbswwBweJDrjypcRs37IcbqWpgoyfU7fW7cb0muYeAwtxoUyPcI4vFCaDOjT7R59wtEfSz75syZadXzqCqD8RvUSeKxzdmI88LrSZ3qiWUWwnp/s/aAXrbrsfHIrN+Dkrl27xsfBh3ta+mg3MtO45Fo1NN2l35giL/2J+oEGeyuljcrIVv+6o3gbYTLeUkDG2ghWJ7MvFyJ3/z2AKUvGFraHDno3Ib8gOhDdnP0Q0dsyRyf7Yu/vwJ3/RH5k2QTDgBVaFb249JzuzRDVyiV3YyZps3O9WOks/jXbLLwZSfGEd4ZMeh6jYJ88="
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "/work/gson/src/main/java/com/google/gson/stream/JsonWriter.java"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Read file /work/gson/src/main/java/com/google/gson/stream/JsonWriter.java, lines 1-895\n1: /*\n2:  * Copyright (C) 2010 Google Inc.\n3:  *\n4:  * Licensed under the Apache License, Version 2.0 (the \"License\");\n5:  * you may not use this file except in compliance with the License.\n6:  * You may obtain a copy of the License at\n7:  *\n8:  *      http://www.apache.org/licenses/LICENSE-2.0\n9:  *\n10:  * Unless required by applicable law or agreed to in writing, software\n11:  * distributed under the License is distributed on an \"AS IS\" BASIS,\n12:  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n13:  * See the License for the specific language governing permissions and\n14:  * limitations under the License.\n15:  */\n16: \n17: package com.google.gson.stream;\n18: \n19: import static com.google.gson.stream.JsonScope.DANGLING_NAME;\n20: import static com.google.gson.stream.JsonScope.EMPTY_ARRAY;\n21: import static com.google.gson.stream.JsonScope.EMPTY_DOCUMENT;\n22: import static com.google.gson.stream.JsonScope.EMPTY_OBJECT;\n23: import static com.google.gson.stream.JsonScope.NONEMPTY_ARRAY;\n24: import static com.google.gson.stream.JsonScope.NONEMPTY_DOCUMENT;\n25: import static com.google.gson.stream.JsonScope.NONEMPTY_OBJECT;\n26: \n27: import com.google.errorprone.annotations.CanIgnoreReturnValue;\n28: import com.google.gson.FormattingStyle;\n29: import com.google.gson.Strictness;\n30: import java.io.Closeable;\n31: import java.io.Flushable;\n32: import java.io.IOException;\n33: import java.io.Writer;\n34: import java.math.BigDecimal;\n35: import java.math.BigInteger;\n36: import java.util.Arrays;\n37: import java.util.Objects;\n38: import java.util.concurrent.atomic.AtomicInteger;\n39: import java.util.concurrent.atomic.AtomicLong;\n40: \n41: /**\n42:  * Writes a JSON (<a href=\"https://www.ietf.org/rfc/rfc8259.txt\">RFC 8259</a>) encoded value to a\n43:  * stream, one token at a time. The stream includes both literal values (strings, numbers, booleans\n44:  * and nulls) as well as the begin and end delimiters of objects and arrays.\n45:  *\n46:  * <h2>Encoding JSON</h2>\n47:  *\n48:  * To encode your data as JSON, create a new {@code JsonWriter}. Call methods on the writer as you\n49:  * walk the structure's contents, nesting arrays and objects as necessary:\n50:  *\n51:  * <ul>\n52:  *   <li>To write <strong>arrays</strong>, first call {@link #beginArray()}. Write each of the\n53:  *       array's elements with the appropriate {@link #value} methods or by nesting other arrays and\n54:  *       objects. Finally close the array using {@link #endArray()}.\n55:  *   <li>To write <strong>objects</strong>, first call {@link #beginObject()}. Write each of the\n56:  *       object's properties by alternating calls to {@link #name} with the property's value. Write\n57:  *       property values with the appropriate {@link #value} method or by nesting other objects or\n58:  *       arrays. Finally close the object using {@link #endObject()}.\n59:  * </ul>\n60:  *\n61:  * <h2>Configuration</h2>\n62:  *\n63:  * The behavior of this writer can be customized with the following methods:\n64:  *\n65:  * <ul>\n66:  *   <li>{@link #setFormattingStyle(FormattingStyle)}, the default is {@link\n67:  *       FormattingStyle#COMPACT}\n68:  *   <li>{@link #setHtmlSafe(boolean)}, by default HTML characters are not escaped in the JSON\n69:  *       output\n70:  *   <li>{@link #setStrictness(Strictness)}, the default is {@link Strictness#LEGACY_STRICT}\n71:  *   <li>{@link #setSerializeNulls(boolean)}, by default {@code null} is serialized\n72:  * </ul>\n73:  *\n74:  * The default configuration of {@code JsonWriter} instances used internally by the {@link\n75:  * com.google.gson.Gson} class differs, and can be adjusted with the various {@link\n76:  * com.google.gson.GsonBuilder} methods.\n77:  *\n78:  * <h2>Example</h2>\n79:  *\n80:  * Suppose we'd like to encode a stream of messages such as the following:\n81:  *\n82:  * <pre>{@code\n83:  * [\n84:  *   {\n85:  *     \"id\": 912345678901,\n86:  *     \"text\": \"How do I stream JSON in Java?\",\n87:  *     \"geo\": null,\n88:  *     \"user\": {\n89:  *       \"name\": \"json_newb\",\n90:  *       \"followers_count\": 41\n91:  *      }\n92:  *   },\n93:  *   {\n94:  *     \"id\": 912345678902,\n95:  *     \"text\": \"@json_newb just use JsonWriter!\",\n96:  *     \"geo\": [50.454722, -104.606667],\n97:  *     \"user\": {\n98:  *       \"name\": \"jesse\",\n99:  *       \"followers_count\": 2\n100:  *     }\n101:  *   }\n102:  * ]\n103:  * }</pre>\n104:  *\n105:  * This code encodes the above structure:\n106:  *\n107:  * <pre>{@code\n108:  * public void writeJsonStream(OutputStream out, List<Message> messages) throws IOException {\n109:  *   JsonWriter writer = new JsonWriter(new OutputStreamWriter(out, \"UTF-8\"));\n110:  *   writer.setIndent(\"    \");\n111:  *   writeMessagesArray(writer, messages);\n112:  *   writer.close();\n113:  * }\n114:  *\n115:  * public void writeMessagesArray(JsonWriter writer, List<Message> messages) throws IOException {\n116:  *   writer.beginArray();\n117:  *   for (Message message : messages) {\n118:  *     writeMessage(writer, message);\n119:  *   }\n120:  *   writer.endArray();\n121:  * }\n122:  *\n123:  * public void writeMessage(JsonWriter writer, Message message) throws IOException {\n124:  *   writer.beginObject();\n125:  *   writer.name(\"id\").value(message.getId());\n126:  *   writer.name(\"text\").value(message.getText());\n127:  *   if (message.getGeo() != null) {\n128:  *     writer.name(\"geo\");\n129:  *     writeDoublesArray(writer, message.getGeo());\n130:  *   } else {\n131:  *     writer.name(\"geo\").nullValue();\n132:  *   }\n133:  *   writer.name(\"user\");\n134:  *   writeUser(writer, message.getUser());\n135:  *   writer.endObject();\n136:  * }\n137:  *\n138:  * public void writeUser(JsonWriter writer, User user) throws IOException {\n139:  *   writer.beginObject();\n140:  *   writer.name(\"name\").value(user.getName());\n141:  *   writer.name(\"followers_count\").value(user.getFollowersCount());\n142:  *   writer.endObject();\n143:  * }\n144:  *\n145:  * public void writeDoublesArray(JsonWriter writer, List<Double> doubles) throws IOException {\n146:  *   writer.beginArray();\n147:  *   for (Double value : doubles) {\n148:  *     writer.value(value);\n149:  *   }\n150:  *   writer.endArray();\n151:  * }\n152:  * }</pre>\n153:  *\n154:  * <p>Each {@code JsonWriter} may be used to write a single JSON stream. Instances of this class are\n155:  * not thread safe. Calls that would result in a malformed JSON string will fail with an {@link\n156:  * IllegalStateException}.\n157:  *\n158:  * @author Jesse Wilson\n159:  * @since 1.6\n160:  */\n161: public class JsonWriter implements Closeable, Flushable {\n162: \n163:   /*\n164:    * From RFC 8259, \"All Unicode characters may be placed within the\n165:    * quotation marks except for the characters that must be escaped:\n166:    * quotation mark, reverse solidus, and the control characters\n167:    * (U+0000 through U+001F).\"\n168:    *\n169:    * We also escape '\\u2028' and '\\u2029', which JavaScript interprets as\n170:    * newline characters. This prevents eval() from failing with a syntax\n171:    * error. http://code.google.com/p/google-gson/issues/detail?id=341\n172:    */\n173:   private static final String[] REPLACEMENT_CHARS;\n174:   private static final String[] HTML_SAFE_REPLACEMENT_CHARS;\n175: \n176:   static {\n177:     REPLACEMENT_CHARS = new String[128];\n178:     for (int i = 0; i <= 0x1f; i++) {\n179:       REPLACEMENT_CHARS[i] = String.format(\"\\\\u%04x\", i);\n180:     }\n181:     REPLACEMENT_CHARS['\"'] = \"\\\\\\\"\";\n182:     REPLACEMENT_CHARS['\\\\'] = \"\\\\\\\\\";\n183:     REPLACEMENT_CHARS['\\t'] = \"\\\\t\";\n184:     REPLACEMENT_CHARS['\\b'] = \"\\\\b\";\n185:     REPLACEMENT_CHARS['\\n'] = \"\\\\n\";\n186:     REPLACEMENT_CHARS['\\r'] = \"\\\\r\";\n187:     REPLACEMENT_CHARS['\\f'] = \"\\\\f\";\n188:     HTML_SAFE_REPLACEMENT_CHARS = REPLACEMENT_CHARS.clone();\n189:     HTML_SAFE_REPLACEMENT_CHARS['<'] = \"\\\\u003c\";\n190:     HTML_SAFE_REPLACEMENT_CHARS['>'] = \"\\\\u003e\";\n191:     HTML_SAFE_REPLACEMENT_CHARS['&'] = \"\\\\u0026\";\n192:     HTML_SAFE_REPLACEMENT_CHARS['='] = \"\\\\u003d\";\n193:     HTML_SAFE_REPLACEMENT_CHARS['\\''] = \"\\\\u0027\";\n194:   }\n195: \n196:   /** The JSON output destination */\n197:   private final Writer out;\n198: \n199:   private int[] stack = new int[32];\n200:   private int stackSize = 0;\n201: \n202:   {\n203:     push(EMPTY_DOCUMENT);\n204:   }\n205: \n206:   private FormattingStyle formattingStyle;\n207:   // These fields cache data derived from the formatting style, to avoid having to\n208:   // re-evaluate it every time something is written\n209:   private String formattedColon;\n210:   private String formattedComma;\n211:   private boolean usesEmptyNewlineAndIndent;\n212: \n213:   private Strictness strictness = Strictness.LEGACY_STRICT;\n214: \n215:   private boolean htmlSafe;\n216: \n217:   private String deferredName;\n218: \n219:   private boolean serializeNulls = true;\n220: \n221:   /**\n222:    * Creates a new instance that writes a JSON-encoded stream to {@code out}. For best performance,\n223:    * ensure {@link Writer} is buffered; wrapping in {@link java.io.BufferedWriter BufferedWriter} if\n224:    * necessary.\n225:    */\n226:   public JsonWriter(Writer out) {\n227:     this.out = Objects.requireNonNull(out, \"out == null\");\n228:     setFormattingStyle(FormattingStyle.COMPACT);\n229:   }\n230: \n231:   /**\n232:    * Sets the indentation string to be repeated for each level of indentation in the encoded\n233:    * document. If {@code indent.isEmpty()} the encoded document will be compact. Otherwise the\n234:    * encoded document will be more human-readable.\n235:    *\n236:    * <p>This is a convenience method which overwrites any previously {@linkplain\n237:    * #setFormattingStyle(FormattingStyle) set formatting style} with either {@link\n238:    * FormattingStyle#COMPACT} if the given indent string is empty, or {@link FormattingStyle#PRETTY}\n239:    * with the given indent if not empty.\n240:    *\n241:    * @param indent a string containing only whitespace.\n242:    */\n243:   public final void setIndent(String indent) {\n244:     if (indent.isEmpty()) {\n245:       setFormattingStyle(FormattingStyle.COMPACT);\n246:     } else {\n247:       setFormattingStyle(FormattingStyle.PRETTY.withIndent(indent));\n248:     }\n249:   }\n250: \n251:   /**\n252:    * Sets the formatting style to be used in the encoded document.\n253:    *\n254:    * <p>The formatting style specifies for example the indentation string to be repeated for each\n255:    * level of indentation, or the newline style, to accommodate various OS styles.\n256:    *\n257:    * @param formattingStyle the formatting style to use, must not be {@code null}.\n258:    * @see #getFormattingStyle()\n259:    * @since 2.11.0\n260:    */\n261:   public final void setFormattingStyle(FormattingStyle formattingStyle) {\n262:     this.formattingStyle = Objects.requireNonNull(formattingStyle);\n263: \n264:     this.formattedComma = \",\";\n265:     if (this.formattingStyle.usesSpaceAfterSeparators()) {\n266:       this.formattedColon = \": \";\n267: \n268:       // Only add space if no newline is written\n269:       if (this.formattingStyle.getNewline().isEmpty()) {\n270:         this.formattedComma = \", \";\n271:       }\n272:     } else {\n273:       this.formattedColon = \":\";\n274:     }\n275: \n276:     this.usesEmptyNewlineAndIndent =\n277:         this.formattingStyle.getNewline().isEmpty() && this.formattingStyle.getIndent().isEmpty();\n278:   }\n279: \n280:   /**\n281:    * Returns the pretty printing style used by this writer.\n282:    *\n283:    * @return the {@code FormattingStyle} that will be used.\n284:    * @see #setFormattingStyle(FormattingStyle)\n285:    * @since 2.11.0\n286:    */\n287:   public final FormattingStyle getFormattingStyle() {\n288:     return formattingStyle;\n289:   }\n290: \n291:   /**\n292:    * Sets the strictness of this writer.\n293:    *\n294:    * @deprecated Please use {@link #setStrictness(Strictness)} instead. {@code\n295:    *     JsonWriter.setLenient(true)} should be replaced by {@code\n296:    *     JsonWriter.setStrictness(Strictness.LENIENT)} and {@code JsonWriter.setLenient(false)}\n297:    *     should be replaced by {@code JsonWriter.setStrictness(Strictness.LEGACY_STRICT)}.<br>\n298:    *     However, if you used {@code setLenient(false)} before, you might prefer {@link\n299:    *     Strictness#STRICT} now instead.\n300:    * @param lenient whether this writer should be lenient. If true, the strictness is set to {@link\n301:    *     Strictness#LENIENT}. If false, the strictness is set to {@link Strictness#LEGACY_STRICT}.\n302:    * @see #setStrictness(Strictness)\n303:    */\n304:   @Deprecated\n305:   // Don't specify @InlineMe, so caller with `setLenient(false)` becomes aware of new\n306:   // Strictness.STRICT\n307:   @SuppressWarnings(\"InlineMeSuggester\")\n308:   public final void setLenient(boolean lenient) {\n309:     setStrictness(lenient ? Strictness.LENIENT : Strictness.LEGACY_STRICT);\n310:   }\n311: \n312:   /**\n313:    * Returns true if the {@link Strictness} of this writer is equal to {@link Strictness#LENIENT}.\n314:    *\n315:    * @see #getStrictness()\n316:    */\n317:   public boolean isLenient() {\n318:     return strictness == Strictness.LENIENT;\n319:   }\n320: \n321:   /**\n322:    * Configures how strict this writer is with regard to the syntax rules specified in <a\n323:    * href=\"https://www.ietf.org/rfc/rfc8259.txt\">RFC 8259</a>. By default, {@link\n324:    * Strictness#LEGACY_STRICT} is used.\n325:    *\n326:    * <dl>\n327:    *   <dt>{@link Strictness#STRICT} &amp; {@link Strictness#LEGACY_STRICT}\n328:    *   <dd>The behavior of these is currently identical. In these strictness modes, the writer only\n329:    *       writes JSON in accordance with RFC 8259.\n330:    *   <dt>{@link Strictness#LENIENT}\n331:    *   <dd>This mode relaxes the behavior of the writer to allow the writing of {@link\n332:    *       Double#isNaN() NaNs} and {@link Double#isInfinite() infinities}. It also allows writing\n333:    *       multiple top level values.\n334:    * </dl>\n335:    *\n336:    * @param strictness the new strictness of this writer. May not be {@code null}.\n337:    * @see #getStrictness()\n338:    * @since 2.11.0\n339:    */\n340:   public final void setStrictness(Strictness strictness) {\n341:     this.strictness = Objects.requireNonNull(strictness);\n342:   }\n343: \n344:   /**\n345:    * Returns the {@linkplain Strictness strictness} of this writer.\n346:    *\n347:    * @see #setStrictness(Strictness)\n348:    * @since 2.11.0\n349:    */\n350:   public final Strictness getStrictness() {\n351:     return strictness;\n352:   }\n353: \n354:   /**\n355:    * Configures this writer to emit JSON that's safe for direct inclusion in HTML and XML documents.\n356:    * This escapes the HTML characters {@code <}, {@code >}, {@code &}, {@code =} and {@code '}\n357:    * before writing them to the stream. Without this setting, your XML/HTML encoder should replace\n358:    * these characters with the corresponding escape sequences.\n359:    *\n360:    * @see #isHtmlSafe()\n361:    */\n362:   public final void setHtmlSafe(boolean htmlSafe) {\n363:     this.htmlSafe = htmlSafe;\n364:   }\n365: \n366:   /**\n367:    * Returns true if this writer writes JSON that's safe for inclusion in HTML and XML documents.\n368:    *\n369:    * @see #setHtmlSafe(boolean)\n370:    */\n371:   public final boolean isHtmlSafe() {\n372:     return htmlSafe;\n373:   }\n374: \n375:   /**\n376:    * Sets whether object members are serialized when their value is null. This has no impact on\n377:    * array elements. The default is true.\n378:    *\n379:    * @see #getSerializeNulls()\n380:    */\n381:   public final void setSerializeNulls(boolean serializeNulls) {\n382:     this.serializeNulls = serializeNulls;\n383:   }\n384: \n385:   /**\n386:    * Returns true if object members are serialized when their value is null. This has no impact on\n387:    * array elements. The default is true.\n388:    *\n389:    * @see #setSerializeNulls(boolean)\n390:    */\n391:   public final boolean getSerializeNulls() {\n392:     return serializeNulls;\n393:   }\n394: \n395:   /**\n396:    * Begins encoding a new array. Each call to this method must be paired with a call to {@link\n397:    * #endArray}.\n398:    *\n399:    * @return this writer.\n400:    */\n401:   @CanIgnoreReturnValue\n402:   public JsonWriter beginArray() throws IOException {\n403:     writeDeferredName();\n404:     return openScope(EMPTY_ARRAY, '[');\n405:   }\n406: \n407:   /**\n408:    * Ends encoding the current array.\n409:    *\n410:    * @return this writer.\n411:    */\n412:   @CanIgnoreReturnValue\n413:   public JsonWriter endArray() throws IOException {\n414:     return closeScope(EMPTY_ARRAY, NONEMPTY_ARRAY, ']');\n415:   }\n416: \n417:   /**\n418:    * Begins encoding a new object. Each call to this method must be paired with a call to {@link\n419:    * #endObject}.\n420:    *\n421:    * @return this writer.\n422:    */\n423:   @CanIgnoreReturnValue\n424:   public JsonWriter beginObject() throws IOException {\n425:     writeDeferredName();\n426:     return openScope(EMPTY_OBJECT, '{');\n427:   }\n428: \n429:   /**\n430:    * Ends encoding the current object.\n431:    *\n432:    * @return this writer.\n433:    */\n434:   @CanIgnoreReturnValue\n435:   public JsonWriter endObject() throws IOException {\n436:     return closeScope(EMPTY_OBJECT, NONEMPTY_OBJECT, '}');\n437:   }\n438: \n439:   /** Enters a new scope by appending any necessary whitespace and the given bracket. */\n440:   @CanIgnoreReturnValue\n441:   private JsonWriter openScope(int empty, char openBracket) throws IOException {\n442:     beforeValue();\n443:     push(empty);\n444:     out.write(openBracket);\n445:     return this;\n446:   }\n447: \n448:   /** Closes the current scope by appending any necessary whitespace and the given bracket. */\n449:   @CanIgnoreReturnValue\n450:   private JsonWriter closeScope(int empty, int nonempty, char closeBracket) throws IOException {\n451:     int context = peek();\n452:     if (context != nonempty && context != empty) {\n453:       throw new IllegalStateException(\"Nesting problem.\");\n454:     }\n455:     if (deferredName != null) {\n456:       throw new IllegalStateException(\"Dangling name: \" + deferredName);\n457:     }\n458: \n459:     stackSize--;\n460:     if (context == nonempty) {\n461:       newline();\n462:     }\n463:     out.write(closeBracket);\n464:     return this;\n465:   }\n466: \n467:   private void push(int newTop) {\n468:     if (stackSize == stack.length) {\n469:       stack = Arrays.copyOf(stack, stackSize * 2);\n470:     }\n471:     stack[stackSize++] = newTop;\n472:   }\n473: \n474:   /** Returns the value on the top of the stack. */\n475:   private int peek() {\n476:     if (stackSize == 0) {\n477:       throw new IllegalStateException(\"JsonWriter is closed.\");\n478:     }\n479:     return stack[stackSize - 1];\n480:   }\n481: \n482:   /** Replace the value on the top of the stack with the given value. */\n483:   private void replaceTop(int topOfStack) {\n484:     stack[stackSize - 1] = topOfStack;\n485:   }\n486: \n487:   /**\n488:    * Encodes the property name.\n489:    *\n490:    * @param name the name of the forthcoming value. May not be {@code null}.\n491:    * @return this writer.\n492:    */\n493:   @CanIgnoreReturnValue\n494:   public JsonWriter name(String name) throws IOException {\n495:     Objects.requireNonNull(name, \"name == null\");\n496:     if (deferredName != null) {\n497:       throw new IllegalStateException(\"Already wrote a name, expecting a value.\");\n498:     }\n499:     int context = peek();\n500:     if (context != EMPTY_OBJECT && context != NONEMPTY_OBJECT) {\n501:       throw new IllegalStateException(\"Please begin an object before writing a name.\");\n502:     }\n503:     deferredName = name;\n504:     return this;\n505:   }\n506: \n507:   private void writeDeferredName() throws IOException {\n508:     if (deferredName != null) {\n509:       beforeName();\n510:       string(deferredName);\n511:       deferredName = null;\n512:     }\n513:   }\n514: \n515:   /**\n516:    * Encodes {@code value}.\n517:    *\n518:    * @param value the literal string value, or null to encode a null literal.\n519:    * @return this writer.\n520:    */\n521:   @CanIgnoreReturnValue\n522:   public JsonWriter value(String value) throws IOException {\n523:     if (value == null) {\n524:       return nullValue();\n525:     }\n526:     writeDeferredName();\n527:     beforeValue();\n528:     string(value);\n529:     return this;\n530:   }\n531: \n532:   /**\n533:    * Encodes {@code value}.\n534:    *\n535:    * @return this writer.\n536:    */\n537:   @CanIgnoreReturnValue\n538:   public JsonWriter value(boolean value) throws IOException {\n539:     writeDeferredName();\n540:     beforeValue();\n541:     out.write(value ? \"true\" : \"false\");\n542:     return this;\n543:   }\n544: \n545:   /**\n546:    * Encodes {@code value}.\n547:    *\n548:    * @return this writer.\n549:    * @since 2.7\n550:    */\n551:   @CanIgnoreReturnValue\n552:   public JsonWriter value(Boolean value) throws IOException {\n553:     if (value == null) {\n554:       return nullValue();\n555:     }\n556:     writeDeferredName();\n557:     beforeValue();\n558:     out.write(value ? \"true\" : \"false\");\n559:     return this;\n560:   }\n561: \n562:   /**\n563:    * Encodes {@code value}.\n564:    *\n565:    * @param value a finite value, or if {@link #setStrictness(Strictness) lenient}, also {@link\n566:    *     Float#isNaN() NaN} or {@link Float#isInfinite() infinity}.\n567:    * @return this writer.\n568:    * @throws IllegalArgumentException if the value is NaN or Infinity and this writer is not {@link\n569:    *     #setStrictness(Strictness) lenient}.\n570:    * @since 2.9.1\n571:    */\n572:   @CanIgnoreReturnValue\n573:   public JsonWriter value(float value) throws IOException {\n574:     writeDeferredName();\n575:     if (strictness != Strictness.LENIENT && (Float.isNaN(value) || Float.isInfinite(value))) {\n576:       throw new IllegalArgumentException(\"Numeric values must be finite, but was \" + value);\n577:     }\n578:     beforeValue();\n579:     out.append(Float.toString(value));\n580:     return this;\n581:   }\n582: \n583:   /**\n584:    * Encodes {@code value}.\n585:    *\n586:    * @param value a finite value, or if {@link #setStrictness(Strictness) lenient}, also {@link\n587:    *     Double#isNaN() NaN} or {@link Double#isInfinite() infinity}.\n588:    * @return this writer.\n589:    * @throws IllegalArgumentException if the value is NaN or Infinity and this writer is not {@link\n590:    *     #setStrictness(Strictness) lenient}.\n591:    */\n592:   @CanIgnoreReturnValue\n593:   public JsonWriter value(double value) throws IOException {\n594:     writeDeferredName();\n595:     if (strictness != Strictness.LENIENT && (Double.isNaN(value) || Double.isInfinite(value))) {\n596:       throw new IllegalArgumentException(\"Numeric values must be finite, but was \" + value);\n597:     }\n598:     beforeValue();\n599:     out.append(Double.toString(value));\n600:     return this;\n601:   }\n602: \n603:   /**\n604:    * Encodes {@code value}.\n605:    *\n606:    * @return this writer.\n607:    */\n608:   @CanIgnoreReturnValue\n609:   public JsonWriter value(long value) throws IOException {\n610:     writeDeferredName();\n611:     beforeValue();\n612:     out.write(Long.toString(value));\n613:     return this;\n614:   }\n615: \n616:   /**\n617:    * Encodes {@code value}. The value is written by directly writing the {@link Number#toString()}\n618:    * result to JSON. Implementations must make sure that the result represents a valid JSON number.\n619:    *\n620:    * @param value a finite value, or if {@link #setStrictness(Strictness) lenient}, also {@link\n621:    *     Double#isNaN() NaN} or {@link Double#isInfinite() infinity}.\n622:    * @return this writer.\n623:    * @throws IllegalArgumentException if the value is NaN or Infinity and this writer is not {@link\n624:    *     #setStrictness(Strictness) lenient}; or if the {@code toString()} result is not a valid\n625:    *     JSON number.\n626:    */\n627:   @CanIgnoreReturnValue\n628:   public JsonWriter value(Number value) throws IOException {\n629:     if (value == null) {\n630:       return nullValue();\n631:     }\n632: \n633:     writeDeferredName();\n634:     String string = value.toString();\n635:     Class<? extends Number> numberClass = value.getClass();\n636: \n637:     if (!alwaysCreatesValidJsonNumber(numberClass)) {\n638:       // Validate that string is valid before writing it directly to JSON output\n639:       if (string.equals(\"-Infinity\") || string.equals(\"Infinity\") || string.equals(\"NaN\")) {\n640:         if (strictness != Strictness.LENIENT) {\n641:           throw new IllegalArgumentException(\"Numeric values must be finite, but was \" + string);\n642:         }\n643:       } else if (numberClass != Float.class\n644:           && numberClass != Double.class\n645:           && !isValidJsonNumber(string)) {\n646:         throw new IllegalArgumentException(\n647:             \"String created by \" + numberClass + \" is not a valid JSON number: \" + string);\n648:       }\n649:     }\n650: \n651:     beforeValue();\n652:     out.append(string);\n653:     return this;\n654:   }\n655: \n656:   /**\n657:    * Encodes {@code null}.\n658:    *\n659:    * @return this writer.\n660:    */\n661:   @CanIgnoreReturnValue\n662:   public JsonWriter nullValue() throws IOException {\n663:     if (deferredName != null) {\n664:       if (serializeNulls) {\n665:         writeDeferredName();\n666:       } else {\n667:         deferredName = null;\n668:         return this; // skip the name and the value\n669:       }\n670:     }\n671:     beforeValue();\n672:     out.write(\"null\");\n673:     return this;\n674:   }\n675: \n676:   /**\n677:    * Writes {@code value} directly to the writer without quoting or escaping. This might not be\n678:    * supported by all implementations, if not supported an {@code UnsupportedOperationException} is\n679:    * thrown.\n680:    *\n681:    * @param value the literal string value, or null to encode a null literal.\n682:    * @return this writer.\n683:    * @throws UnsupportedOperationException if this writer does not support writing raw JSON values.\n684:    * @since 2.4\n685:    */\n686:   @CanIgnoreReturnValue\n687:   public JsonWriter jsonValue(String value) throws IOException {\n688:     if (value == null) {\n689:       return nullValue();\n690:     }\n691:     writeDeferredName();\n692:     beforeValue();\n693:     out.append(value);\n694:     return this;\n695:   }\n696: \n697:   /**\n698:    * Ensures all buffered data is written to the underlying {@link Writer} and flushes that writer.\n699:    */\n700:   @Override\n701:   public void flush() throws IOException {\n702:     if (stackSize == 0) {\n703:       throw new IllegalStateException(\"JsonWriter is closed.\");\n704:     }\n705:     out.flush();\n706:   }\n707: \n708:   /**\n709:    * Flushes and closes this writer and the underlying {@link Writer}.\n710:    *\n711:    * @throws IOException if the JSON document is incomplete.\n712:    */\n713:   @Override\n714:   public void close() throws IOException {\n715:     out.close();\n716: \n717:     int size = stackSize;\n718:     if (size > 1 || (size == 1 && stack[size - 1] != NONEMPTY_DOCUMENT)) {\n719:       throw new IOException(\"Incomplete document\");\n720:     }\n721:     stackSize = 0;\n722:   }\n723: \n724:   /** Returns whether the {@code toString()} of {@code c} will always return a valid JSON number. */\n725:   private static boolean alwaysCreatesValidJsonNumber(Class<? extends Number> c) {\n726:     // Does not include Float or Double because their value can be NaN or Infinity\n727:     // Does not include LazilyParsedNumber because it could contain a malformed string\n728:     return c == Integer.class\n729:         || c == Long.class\n730:         || c == Byte.class\n731:         || c == Short.class\n732:         || c == BigDecimal.class\n733:         || c == BigInteger.class\n734:         || c == AtomicInteger.class\n735:         || c == AtomicLong.class;\n736:   }\n737: \n738:   /**\n739:    * Returns whether {@code s} is a valid JSON number according to <a\n740:    * href=\"https://datatracker.ietf.org/doc/html/rfc8259#section-6\">RFC 8259 section 6</a>, matching\n741:    * the grammar {@code -?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][-+]?[0-9]+)?}.\n742:    */\n743:   static boolean isValidJsonNumber(String s) {\n744:     int length = s.length();\n745:     int i = s.startsWith(\"-\") ? 1 : 0;\n746:     if (i == length) {\n747:       return false;\n748:     }\n749: \n750:     // Integer part: 0 | [1-9][0-9]*\n751:     char c = s.charAt(i);\n752:     if (c == '1') {\n753:       i++;\n754:     } else if (c >= '1' && c <= '9') {\n755:       while (++i < length && isAsciiDigit(s.charAt(i))) {}\n756:     } else {\n757:       return false;\n758:     }\n759: \n760:     if (i == length) {\n761:       return true;\n762:     }\n763: \n764:     // Optional fraction part: \\.[0-9]+\n765:     c = s.charAt(i);\n766:     if (c == '.') {\n767:       if (++i == length || !isAsciiDigit(s.charAt(i))) {\n768:         return false;\n769:       }\n770:       while (++i < length && isAsciiDigit(s.charAt(i))) {}\n771:       if (i == length) {\n772:         return true;\n773:       }\n774:       c = s.charAt(i);\n775:     }\n776: \n777:     // Optional exponent part: [eE][-+]?[0-9]+\n778:     if (c == 'e' || c == 'E') {\n779:       if (++i == length) {\n780:         return false;\n781:       }\n782:       c = s.charAt(i);\n783:       if (c == '+' || c == '-') {\n784:         if (++i == length) {\n785:           return false;\n786:         }\n787:         c = s.charAt(i);\n788:       }\n789:       if (!isAsciiDigit(c)) {\n790:         return false;\n791:       }\n792:       while (++i < length && isAsciiDigit(s.charAt(i))) {}\n793:     }\n794: \n795:     return i == length;\n796:   }\n797: \n798:   private static boolean isAsciiDigit(char c) {\n799:     return c >= '0' && c <= '9';\n800:   }\n801: \n802:   private void string(String value) throws IOException {\n803:     String[] replacements = htmlSafe ? HTML_SAFE_REPLACEMENT_CHARS : REPLACEMENT_CHARS;\n804:     out.write('\\\"');\n805:     int last = 0;\n806:     int length = value.length();\n807:     for (int i = 0; i < length; i++) {\n808:       char c = value.charAt(i);\n809:       String replacement;\n810:       if (c < 128) {\n811:         replacement = replacements[c];\n812:         if (replacement == null) {\n813:           continue;\n814:         }\n815:       } else if (c == '\\u2028') {\n816:         replacement = \"\\\\u2028\";\n817:       } else if (c == '\\u2029') {\n818:         replacement = \"\\\\u2029\";\n819:       } else {\n820:         continue;\n821:       }\n822:       if (last < i) {\n823:         out.write(value, last, i - last);\n824:       }\n825:       out.write(replacement);\n826:       last = i + 1;\n827:     }\n828:     if (last < length) {\n829:       out.write(value, last, length - last);\n830:     }\n831:     out.write('\\\"');\n832:   }\n833: \n834:   private void newline() throws IOException {\n835:     if (usesEmptyNewlineAndIndent) {\n836:       return;\n837:     }\n838: \n839:     out.write(formattingStyle.getNewline());\n840:     for (int i = 1, size = stackSize; i < size; i++) {\n841:       out.write(formattingStyle.getIndent());\n842:     }\n843:   }\n844: \n845:   /**\n846:    * Inserts any necessary separators and whitespace before a name. Also adjusts the stack to expect\n847:    * the name's value.\n848:    */\n849:   private void beforeName() throws IOException {\n850:     int context = peek();\n851:     if (context == NONEMPTY_OBJECT) { // first in object\n852:       out.write(formattedComma);\n853:     } else if (context != EMPTY_OBJECT) { // not in an object!\n854:       throw new IllegalStateException(\"Nesting problem.\");\n855:     }\n856:     newline();\n857:     replaceTop(DANGLING_NAME);\n858:   }\n859: \n860:   /**\n861:    * Inserts any necessary separators and whitespace before a literal value, inline array, or inline\n862:    * object. Also adjusts the stack to expect either a closing bracket or another element.\n863:    */\n864:   @SuppressWarnings(\"fallthrough\")\n865:   private void beforeValue() throws IOException {\n866:     switch (peek()) {\n867:       case NONEMPTY_DOCUMENT:\n868:         if (strictness != Strictness.LENIENT) {\n869:           throw new IllegalStateException(\"JSON must have only one top-level value.\");\n870:         }\n871:       // fall-through\n872:       case EMPTY_DOCUMENT: // first in document\n873:         replaceTop(NONEMPTY_DOCUMENT);\n874:         break;\n875: \n876:       case EMPTY_ARRAY: // first in array\n877:         replaceTop(NONEMPTY_ARRAY);\n878:         newline();\n879:         break;\n880: \n881:       case NONEMPTY_ARRAY: // another in array\n882:         out.append(formattedComma);\n883:         newline();\n884:         break;\n885: \n886:       case DANGLING_NAME: // value for name\n887:         out.append(formattedColon);\n888:         replaceTop(NONEMPTY_OBJECT);\n889:         break;\n890: \n891:       default:\n892:         throw new IllegalStateException(\"Nesting problem.\");\n893:     }\n894:   }\n895: }"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796238592894,
+            "ran": 1796238592898,
+            "completed": 1796238592935
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_c276cbc54ada43d496b8f24458de2311",
+          "name": "read",
+          "executed": false,
+          "providerState": {
+            "itemId": "Y32PnpvBuje5Es6Dpt2B2Me+2pYHaYcW9ScHRWKYmca0eD6Kp8wn/F2Y+5xp3ZKqTdTHDVxrEDZDwZBwLAmC+UsP0aC2ON8DR86DNtpM3red+ugSju7pGLDERKfxJFA4w7LTWW8i5cgyTuHt0tbkWn9F0nGzsVTAsy4icy4bRYvlMl+OBr3WFjiV7p2ZC+ra5tDcHBuBGfWimVa4KdK193JxqfvdUjt1cD+ljsUtyJvqbinO3fvbOwwBOLiSDPke5Fbjr7JGMHoo6tbaewlbioVdQbcWVvJF0oWgfy97efcM9PFWq/vS9N2BQxbnaBYXH8wmW/zzTJD4kJ23nVAe6ztm5unevjSWbik+9pSKF5j0xknyLXXg1yqXHIdmNt0bIEGwHt9FlC05slOIOjJNl7LHILN6pgmM1XDYeQaxiKQ="
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "/work/agent-tests"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Read directory /work/agent-tests, 0 entries"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796238592900,
+            "ran": 1796238592906,
+            "completed": 1796238592931
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "providerState": {
+        "responseId": "DPnC2R6eSbkscYq5FQLuIyHPXu7RDTCDDXvZtpcJYWwEJRbT7a6CqE2WHm99TJNKd9gOdPcQcpjbA3JCMQEkoiqpAXqzqitIzeve4kgAgBB+LMCzZomnS76Wc9w7UQjhfdQGjIvAGIZV+5BN/5DFFbyxYBeJn3Fbxbb6dDGbpP6K7yqhTuP+/EEqcW0lrWJxGwC8J/CMB+bm3TvcH96g+oWyHnCzCjmuZQohdNuqTyJucimkKk9CpRBK2CyNywvR5r+LZxOYd2ZE2+bFHkS4uvFgcDfdQvEfF+16PQ59JPcuXbKRcwsqEeByQPnhwWpH5jkM4IFlzU0kq3lk8H1sw45ghPO80VFfMJvwakI09TlUpMyMV3zkukqz+D2Mfong81SrSR34XElDBnHsKUE6gwKT7mByUD1maY1mE6f+QitwrQ==",
+        "serviceTier": "default"
+      },
+      "cost": 0.001375,
+      "tokens": {
+        "input": 113,
+        "output": 92,
+        "reasoning": 0,
+        "cache": {
+          "read": 2290,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_23829cbbe001RMLvkJZ5GVyBB7",
+      "time": {
+        "created": 1796238592969,
+        "streamed": 1796238599380,
+        "completed": 1796238599418
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "gpt-6.1-sol",
+        "providerID": "github-copilot",
+        "variant": "high"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "",
+          "state": {
+            "itemId": "wP3KuqUZYvCEL1SZpLfpaEPN78frqfz2OAiMwsZ40w0ZHYg6uRAYoIgJFBkpMG4L36xkY9ysDwGgOQyvLoNWgEU0yeJoe+2ZI9RdPcTSiAIAQW28q/SpI2/tf/hL5LgcUjGeNIaISTkaMLS0dtuMjGyLxFssXOuvedk0DyIJ7nqT1sn0dKNcoUIg6cxUk3Z2l/fQxJJQgCM7npgJYTXBXPHcJNDjgZbX5gVgzFbmxUFBV8lRzSsyIIhlaJN7GIpxGmFXKhOj4dxa/tWoCtDWXFN3BxT8yFii9+QJ9g8fArnk7AX4HLj4Mo+iDFbUlAT69mH02hbs7EBVWbCOYi0jmDUNBB3JGY1Gxg2Tyq36B6fdDMkyPcoETw5ddvJ5XtvlRgmJQ56T6QWy9Izzo6jtxvvFkVjATXEZPTGadMGMvWI=",
+            "reasoningEncryptedContent": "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"
+          },
+          "time": {
+            "created": 1796238597560,
+            "completed": 1796238597563
+          }
+        },
+        {
+          "type": "text",
+          "text": "The validator treats `1` as the single-digit-only integer case, where it should use `0`. I\u2019ll correct that condition and check that valid numbers are accepted while malformed tokens remain rejected.\n\n",
+          "state": {
+            "itemId": "PXOif7BmW1BzH1hCPpIL+zgwB5pbumRj5BFbmx49TkOKTOpJmC3gaS16tPLFMD8EBZOqcJjltgPjhnlv4PpqbwMqsXTbA7z32lLu3RT5BeWvNSWl3Skj64aMXB+UNFLM4giAIMfeFFfrkZ9+i/nq1EBXHHq+Y20gI+9fK5OZKgD9rkQk/6LDn+w4nXvdhZDeyeOw6FxltDJkSlYpYvLiQe22JlrOCdlNEKUiRQ2Q+FWwRLAnc1GF7iVKYVv9uyA05ndJ0I5lwnbWaZB8XarHvkRfFk+EHlZLF0COXl+TqnNm2WKVzXLuiCEf70rh84GLG6NDtl4CNFizijXbfsatwXBU6ZCKwzAfqsRk/JwD0ZmevOsNXZj2YUC1+XHRkHVL+UJZsHNa56y7SweceMsg/2l+jFPhpqWsor41SFNUUiWo"
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_646ca197c0a943819583b7b52c8bf8b3",
+          "name": "grep",
+          "executed": false,
+          "providerState": {
+            "itemId": "5Qb1vbAXh4b3MnfuDwTYTLUSK2w4YnkzOwSjN2ilPAF7S/VtY8ngiwo7vLdRkvH1TPU6pY1QvnfhIPKBFSSIASDn/rISsYSiTORdcXN1VX1+eQDiCNoW/gm6Xq30WjKBww9Dyn04MOaFYwDoiggtjaN4toYQ7/sBIPVsj+5EpIqNvV4Bb33AKiCKRDK/ciDB0fzqGxdPmOA+Cl/m4BBLagrkTmUem71IthTwFtIx5DhKTnXYOXhSsS8tQwnWPGFT633czCN/eiZ1I2wte8/uDGClQxmfKa64cvDj0CJWAxqvpUjx2lz1ZRJaOiMtIxbayXoIV2rzEr3IFvqmusqaYujSIZVniaBDdigR8SOQD6uJ//Mjzefr3VNvPqJv/nFUqvVSYXiwY7MUwm/+Yr7B9pKdmc/qxdLzUmdS2sNbzjs="
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "pattern": "isValidJsonNumber|[Ii]nvalid.*[Nn]umber|LazilyParsedNumber",
+              "path": "/work/gson/src/test/java/com/google/gson/stream/JsonWriterTest.java"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Found 9 matches\n/work/gson/src/test/java/com/google/gson/stream/JsonWriterTest.java:\n  Line 25: import com.google.gson.internal.LazilyParsedNumber;\n\n  Line 365:     Number lazyNumberNaN = new LazilyParsedNumber(Double.toString(Double.NaN));\n\n  Line 369:     Number lazyNumberInfinity = new LazilyParsedNumber(Double.toString(Double.POSITIVE_INFINITY));\n\n  Line 427:     jsonWriter.value(new LazilyParsedNumber(\"Infinity\"));\n\n  Line 555:       jsonWriter.value(new LazilyParsedNumber(validNumber));\n\n  Line 593:       Number number = new LazilyParsedNumber(malformedNumber);\n\n  Line 598:               \"String created by class com.google.gson.internal.LazilyParsedNumber is not a valid\"\n\n  Line 626:               assertWithMessage(\"isValidJsonNumber(\\\"%s\\\")\", candidate)\n\n  Line 627:                   .that(JsonWriter.isValidJsonNumber(candidate))\n"
+              }
+            ],
+            "metadata": {
+              "matches": 9,
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796238599352,
+            "ran": 1796238599356,
+            "completed": 1796238599406
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_9c443e7368444fb484e349da02536f5a",
+          "name": "shell",
+          "executed": false,
+          "providerState": {
+            "itemId": "4Sgn9L9cuPDau3WMnEMXWpm/hg9fSXPB0bCIcgvtnvZldcO8K/Tr8vlfIyg7RblnubzsELKiLdXWmDD+cmqtWEHFkAckiVVxcTShOhn+cC9f8QSE0azHd60IJDWgPX54g9iMLg5YCBzHvKG1hBS/sAUqIYVUBIdGVN2U6V9FOToX8MlHUiO2UqN7aqKdNRi8UlwAVll4RNh449zpME16k6i0u4R6SYSjh/CaVWhlBHT9XbUzF26dtuR+KGCgECZ7beEQtm0nhtV2FVNbYakqrE5AmdLSPZBOf+MFSnAkIo32WJpdykZQbdqchOoi7YdTM95WuVYS2PZkeVDPms4Qh09OwS+mLEokioQoUz97EK9/E60NJDqOGGq+88X10GRbPUqOwSzNF4qYXS2bTN/9zIdIAfp9F7rVPdtXosQ2vao="
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "printenv MAVEN_HOME MAVEN_REPO JAVA_HOME",
+              "workdir": "/work"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "/maven\n/cache\n/opt/jdk\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796238599358,
+            "ran": 1796238599363,
+            "completed": 1796238599415
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_93fee66b5cc0432986e8ec96cac3fb86",
+          "name": "read",
+          "executed": false,
+          "providerState": {
+            "itemId": "/tvmGRLMZiWjv/ryVhblxhHZSJILZvjRbTepqCJioUuy3tOEKPXkfFe8sJJeJSYE96lVPSJ4Y+UBlf8tI4fcH/wEzAQhSChTsx32RjrqrqnvUUqlWdygBbwRSCjVD3A1o51dnR+ISzG25CGF9vyyDTPV1xuEY0Y/xynWmoecSUKi+cbx/CVfebIXOiMnMrpqmRUoDmdzDtnAxy1Q68SEE8Bpv0ZwAXpm0yS1C8qYQ38A6XwBysALwgtkRdHfLSgr766nof5tXs5JwII4mlKS1h3Puw364S88AfebbU5KUXyKFF1beUVJXdP/kMVtZ2aoSrIvRPY9kMvt2y5w7/0agbmQUH/rZo5nqHPPCoNFdHn2HUC6K3foRU01lWrTY6tGB8Q/RszIoRkoZz4B6qC1acLv6zdTD1HwNZz8NmFO3xs="
+          },
+          "state": {
+            "status": "error",
+            "input": {
+              "path": "/work/gson/target",
+              "limit": 30
+            },
+            "error": {
+              "type": "tool.execution",
+              "message": "File not found: /work/gson/target"
+            }
+          },
+          "time": {
+            "created": 1796238599365,
+            "ran": 1796238599369,
+            "completed": 1796238599392
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "providerState": {
+        "responseId": "SiSXPkACxxXL0Ul4r8dDci6UyvRRBLg7af+qN+MoBbU248oqM461SkRcSDxdQPPqpEsEsiskvI2FxaTCQ70OpHQjn6SDzqso2hKhejEjglX7mnWQqAlUFCHUkqq8WrzEPgUfgXzqmHdFrmTkl0ZRCnVD2aKVGg38ooJUtWLWD/SbUJyKRxynL0m5/QnOqmJLU3SdELPMFUtxTLSoq7l/th+fbNHSo3QZIKoNnRE6LMQuW3UZ4gE1GEYtfyGUiDKNFFO95zca6ujWFabH1neof9unu6whYNB+jkuFa69YXNDSlhVjQzJryVVnRz1+B0NwsWBvzKQxHUHEKgQeVVs4e3fRDrYLBTypRCYY9rG63n5y4RmWwX8Apcbqe7T6Y9xMXBaK0AvFtG1OMKmZgKMqvMwNSo8dznTMAZHYT7SEYuD0WQ==",
+        "serviceTier": "default"
+      },
+      "cost": 0.021516,
+      "tokens": {
+        "input": 9263,
+        "output": 175,
+        "reasoning": 100,
+        "cache": {
+          "read": 2400,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_23829e504001cqnv4zGu7CbiCk",
+      "time": {
+        "created": 1796238599438,
+        "streamed": 1796238601337,
+        "completed": 1796238601339
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "gpt-6.1-sol",
+        "providerID": "github-copilot",
+        "variant": "high"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_9dbfea140de04723976bbb8fe980ec27",
+          "name": "read",
+          "executed": false,
+          "providerState": {
+            "itemId": "K8CXOuRkVEQNpc+WhSlsvUj3czI3V7eUdF7vlJtFDZxcG2OPLILhqe8fNcEMiLB950gYMGSnB+0zHa2px12G6zS0GZo0KC7NpcmV9KlUU8lO1mF8ZjKX1dz+fim+bt6J2cDSaKPf4JmzF5JcplFMAEx0GjsGSO8TC19a+Te1w4MeN/orsQj536t71TDhisR4bgYdxrH5475MNpDc8dwjH3JwhgPMdPMMSCuuBclB3n+XXovpJR5vSTX5N49kyqaZPiR8Ys8umUS+uy3jj9KQRF0PrCjuiJrGdv0jg8Qg4iuImRUcAFfO2ffnqBJQaHy7ucP9cOTpmFgLI+tBH/RkURRZ2wJ9uyFKeKkcC0AEUliM3iwgYUpK8TtwacfIhMjnvk4NbqalMSbHwHoqfbUc1fOisrnDSPuptZ3Dszs33Fs="
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "/work/gson/src/test/java/com/google/gson/stream/JsonWriterTest.java",
+              "offset": 470,
+              "limit": 180
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Read file /work/gson/src/test/java/com/google/gson/stream/JsonWriterTest.java, lines 470-649\n470:     jsonWriter.value(Double.MAX_VALUE);\n471:     jsonWriter.value(Double.MIN_VALUE);\n472:     jsonWriter.value(0.0);\n473:     jsonWriter.value(-0.5);\n474:     jsonWriter.value(2.2250738585072014E-308);\n475:     jsonWriter.value(Math.PI);\n476:     jsonWriter.value(Math.E);\n477:     jsonWriter.endArray();\n478:     jsonWriter.close();\n479:     assertThat(stringWriter.toString())\n480:         .isEqualTo(\n481:             \"[-0.0,\"\n482:                 + \"1.0,\"\n483:                 + \"1.7976931348623157E308,\"\n484:                 + \"4.9E-324,\"\n485:                 + \"0.0,\"\n486:                 + \"-0.5,\"\n487:                 + \"2.2250738585072014E-308,\"\n488:                 + \"3.141592653589793,\"\n489:                 + \"2.718281828459045]\");\n490:   }\n491: \n492:   @Test\n493:   public void testLongs() throws IOException {\n494:     StringWriter stringWriter = new StringWriter();\n495:     JsonWriter jsonWriter = new JsonWriter(stringWriter);\n496:     jsonWriter.beginArray();\n497:     jsonWriter.value(0);\n498:     jsonWriter.value(1);\n499:     jsonWriter.value(-1);\n500:     jsonWriter.value(Long.MIN_VALUE);\n501:     jsonWriter.value(Long.MAX_VALUE);\n502:     jsonWriter.endArray();\n503:     jsonWriter.close();\n504:     assertThat(stringWriter.toString())\n505:         .isEqualTo(\"[0,\" + \"1,\" + \"-1,\" + \"-9223372036854775808,\" + \"9223372036854775807]\");\n506:   }\n507: \n508:   @Test\n509:   public void testNumbers() throws IOException {\n510:     StringWriter stringWriter = new StringWriter();\n511:     JsonWriter jsonWriter = new JsonWriter(stringWriter);\n512:     jsonWriter.beginArray();\n513:     jsonWriter.value(new BigInteger(\"0\"));\n514:     jsonWriter.value(new BigInteger(\"9223372036854775808\"));\n515:     jsonWriter.value(new BigInteger(\"-9223372036854775809\"));\n516:     jsonWriter.value(new BigDecimal(\"3.141592653589793238462643383\"));\n517:     jsonWriter.endArray();\n518:     jsonWriter.close();\n519:     assertThat(stringWriter.toString())\n520:         .isEqualTo(\n521:             \"[0,\"\n522:                 + \"9223372036854775808,\"\n523:                 + \"-9223372036854775809,\"\n524:                 + \"3.141592653589793238462643383]\");\n525:   }\n526: \n527:   /** Tests writing {@code Number} instances which are not one of the standard JDK ones. */\n528:   @Test\n529:   public void testNumbersCustomClass() throws IOException {\n530:     String[] validNumbers = {\n531:       \"-0.0\",\n532:       \"1.0\",\n533:       \"1.7976931348623157E308\",\n534:       \"4.9E-324\",\n535:       \"0.0\",\n536:       \"0.00\",\n537:       \"-0.5\",\n538:       \"2.2250738585072014E-308\",\n539:       \"3.141592653589793\",\n540:       \"2.718281828459045\",\n541:       \"0\",\n542:       \"0.01\",\n543:       \"0e0\",\n544:       \"1e+0\",\n545:       \"1e-0\",\n546:       \"1e0000\", // leading 0 is allowed for exponent\n547:       \"1e00001\",\n548:       \"1e+1\",\n549:     };\n550: \n551:     for (String validNumber : validNumbers) {\n552:       StringWriter stringWriter = new StringWriter();\n553:       JsonWriter jsonWriter = new JsonWriter(stringWriter);\n554: \n555:       jsonWriter.value(new LazilyParsedNumber(validNumber));\n556:       jsonWriter.close();\n557: \n558:       assertThat(stringWriter.toString()).isEqualTo(validNumber);\n559:     }\n560:   }\n561: \n562:   @Test\n563:   public void testMalformedNumbers() {\n564:     String[] malformedNumbers = {\n565:       \"some text\",\n566:       \"\",\n567:       \".\",\n568:       \"00\",\n569:       \"01\",\n570:       \"-00\",\n571:       \"-\",\n572:       \"--1\",\n573:       \"+1\", // plus sign is not allowed for integer part\n574:       \"+\",\n575:       \"1,0\",\n576:       \"1,000\",\n577:       \"0.\", // decimal digit is required\n578:       \".1\", // integer part is required\n579:       \"e1\",\n580:       \".e1\",\n581:       \".1e1\",\n582:       \"1e-\",\n583:       \"1e+\",\n584:       \"1e--1\",\n585:       \"1e+-1\",\n586:       \"1e1e1\",\n587:       \"1+e1\",\n588:       \"1e1.0\",\n589:     };\n590: \n591:     for (String malformedNumber : malformedNumbers) {\n592:       JsonWriter jsonWriter = new JsonWriter(new StringWriter());\n593:       Number number = new LazilyParsedNumber(malformedNumber);\n594:       var e = assertThrows(IllegalArgumentException.class, () -> jsonWriter.value(number));\n595:       assertThat(e)\n596:           .hasMessageThat()\n597:           .isEqualTo(\n598:               \"String created by class com.google.gson.internal.LazilyParsedNumber is not a valid\"\n599:                   + \" JSON number: \"\n600:                   + malformedNumber);\n601:     }\n602:   }\n603: \n604:   @Test\n605:   public void testIsValidJsonNumberMatchesRfc8259Regex() {\n606:     Pattern rfc8259Pattern =\n607:         Pattern.compile(\"-?(?:0|[1-9][0-9]*)(?:\\\\.[0-9]+)?(?:[eE][-+]?[0-9]+)?\");\n608: \n609:     String[] prefixes = {\"\", \"-\", \"+\", \"--\", \" \"};\n610:     String[] intParts = {\"\", \"0\", \"00\", \"01\", \"1\", \"9\", \"10\", \"9876543210\", \"/\", \":\", \"\\u0660\"};\n611:     String[] fracParts = {\"\", \".\", \".0\", \".05\", \".99\", \"..1\", \"./\", \".:\", \".\\u0660\"};\n612:     String[] expParts = {\n613:       \"\", \"e\", \"E\", \"e+\", \"E-\", \"e0\", \"E00\", \"e+1\", \"E-99\", \"e+-1\", \"e1.0\", \"e/\", \"e:\", \"e\\u0660\"\n614:     };\n615:     String[] suffixes = {\"\", \" \", \"a\", \".\", \"e1\"};\n616: \n617:     // Use nested loops rather than @TestParameterInjector because expanding ~35,000 combinations\n618:     // into individual JUnit test cases adds ~9s of test-runner overhead (vs. <10ms for the loops).\n619:     for (String prefix : prefixes) {\n620:       for (String intPart : intParts) {\n621:         for (String fracPart : fracParts) {\n622:           for (String expPart : expParts) {\n623:             for (String suffix : suffixes) {\n624:               String candidate = prefix + intPart + fracPart + expPart + suffix;\n625:               boolean expected = rfc8259Pattern.matcher(candidate).matches();\n626:               assertWithMessage(\"isValidJsonNumber(\\\"%s\\\")\", candidate)\n627:                   .that(JsonWriter.isValidJsonNumber(candidate))\n628:                   .isEqualTo(expected);\n629:             }\n630:           }\n631:         }\n632:       }\n633:     }\n634:   }\n635: \n636:   @Test\n637:   public void testBooleans() throws IOException {\n638:     StringWriter stringWriter = new StringWriter();\n639:     JsonWriter jsonWriter = new JsonWriter(stringWriter);\n640:     jsonWriter.beginArray();\n641:     jsonWriter.value(true);\n642:     jsonWriter.value(false);\n643:     jsonWriter.endArray();\n644:     assertThat(stringWriter.toString()).isEqualTo(\"[true,false]\");\n645:   }\n646: \n647:   @Test\n648:   public void testBoxedBooleans() throws IOException {\n649:     StringWriter stringWriter = new StringWriter();\n[Output truncated. Continue reading with offset: 650]"
+              }
+            ],
+            "metadata": {
+              "truncated": true
+            }
+          },
+          "time": {
+            "created": 1796238600943,
+            "ran": 1796238601305,
+            "completed": 1796238601313
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "providerState": {
+        "responseId": "Z7H9/Ww18VnXGqqcrQU/Nw04C1dI4WIrpjz4L8SvtctmFuSIm9m+5kdTvgitVObfJeEdV25WdTgcXCMWgmNkbWhFtf9NxxMM28U74ROY0q1oi0Wl7qp/IfqoyXPe3Z5WmZc5CPxMQb6vD0BdIq9OBeyyBS3yiJmfIgGLHxXfQgzI5zinRw4ujBnRqwAT8De0ec2mjpf9wB+jBZNo96HJXqKRP71ynpQGCmRR34Nhom8q8EUU7dsKM19KxV+Gq6gRJPeNbB4SA+HkS08iVqyzouX29sGVQSTxUUFL9jbW54XAGwR/YWZAuQl0lPTep8TJHIOn8QfrDMCsfAw3jYhodQfqEeAiEz83Wkor66ulH73/LWk6dsNyE2WtiQkYEzoYf/OrfvSC5kJ8YGZXEo/Ls6Ky4ZLSR8GZ8m85rfKpk5sjEw==",
+        "serviceTier": "default"
+      },
+      "cost": 0.002668,
+      "tokens": {
+        "input": 541,
+        "output": 42,
+        "reasoning": 0,
+        "cache": {
+          "read": 11660,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_23829ec840013SdzO3R7QWyl3I",
+      "time": {
+        "created": 1796238601359,
+        "streamed": 1796238603727,
+        "completed": 1796238603729
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "gpt-6.1-sol",
+        "providerID": "github-copilot",
+        "variant": "high"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "",
+          "state": {
+            "itemId": "CasJN6oAOAi0iRmwqF95lwSx7DL9hem7vqDDjZ8Xz6ZUSioud8/zgVR6bZn4ZTUpKdCcUsJxJwzkDDZRwMj9bR4j4cl6BejUwMFA2+kjvYEphA1j0PvTdvDBiQGc3LkQSwAD0UArPLbMQjMEwSGjdOCzFWinvA6qYnytXbF/nlF/nMcY7L3CI3+M2eqRU7OW7zIoA0HYmhLomLy0Vg0Ly5n77/AHEwON7y/3hDl4nth7EZ/wuOIYMn9O2dA7GHGVIgVqonQSvBJJdae/Uw0B1g7JcE4ayIT9s1l+qMTCoR+kq5rHCl1bo/Jv4KLG57v4zD+rMHgW+fC3MDFbHC+aGW5Dnn6nn8QXAQNlDJH35A98xrbaJQ4JDCBrO+4rF8HXmQez1k4KiigB+rzGK2IuzplLdfcIxVsBOF/AI4Jb+KA=",
+            "reasoningEncryptedContent": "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"
+          },
+          "time": {
+            "created": 1796238602830,
+            "completed": 1796238602851
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_90cafa2ffe4f48888912bb6b1b6db696",
+          "name": "patch",
+          "executed": false,
+          "providerState": {
+            "itemId": "TNiRbxGeWyD1Fa0P1SMBpDqyqdQWRATC3ciPokoCN3Nzz/BCa/hDQd+uUyGwy5dfevqRB3mhHsnAHG1i/CAXr7go4+38dvuslGXiVFJMq99rBAtlufApCWqg5BEChFCGFKutN04v/lKpS/we7MhPznLwNRPup7WciP1qfXxzc+kKRGEP8EaaHBycHR/EqfAV84uWsBj0YO92PAQlCLjMJDDE6sOgVRBbq2iKwAOIykEqSwb38HpOv673mMuBFzUqyORQvmHt+KkOOg4wH3TWup47zYTeDU4d1O0Rd+mgQYipVG1XU8NWKb4b2G/PmIc2SZB0JjhZa8s9Nrmlk+WU14/1+ZasGrS3YoZ0Ae+GcTGLKu3pSV3cU47cLQOisH68RmeDFTRh21lMSzJHqmnxKicVWpjKngk7CSR4HhP7rQU="
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "patchText": "*** Begin Patch\n*** Update File: /work/gson/src/main/java/com/google/gson/stream/JsonWriter.java\n@@\n-    if (c == '1') {\n+    if (c == '0') {\n*** End Patch"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Success. Updated the following files:\nM gson/src/main/java/com/google/gson/stream/JsonWriter.java"
+              }
+            ],
+            "metadata": {
+              "files": [
+                {
+                  "file": "gson/src/main/java/com/google/gson/stream/JsonWriter.java",
+                  "patch": "Index: /work/gson/src/main/java/com/google/gson/stream/JsonWriter.java\n===================================================================\n--- /work/gson/src/main/java/com/google/gson/stream/JsonWriter.java\n+++ /work/gson/src/main/java/com/google/gson/stream/JsonWriter.java\n@@ -748,9 +748,9 @@\n }\n \n // Integer part: 0 | [1-9][0-9]*\n char c = s.charAt(i);\n-if (c == '1') {\n+if (c == '0') {\n   i++;\n } else if (c >= '1' && c <= '9') {\n   while (++i < length && isAsciiDigit(s.charAt(i))) {}\n } else {\n",
+                  "status": "modified",
+                  "additions": 1,
+                  "deletions": 1
+                }
+              ],
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796238602853,
+            "ran": 1796238603704,
+            "completed": 1796238603712
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "providerState": {
+        "responseId": "5tpv38/nJcqtkNyJ8fMFVHTK/l7vKzM5DgI8Qy6o3xjxhDA+fFIHvJ0KgzbDbK90iXR3ElhQfRzRySGoJqPJochg2b4U2/AzbweWH2qm1C7B0nspIylN9TaUICNTbvBK9kKh5Ao7ZvCmJLdroO409UdMg3zzEc+VFm0dXQ6sBzHDGMrvwGGcVozUlU2KmiOXU2YKrDVJRMiqRVp29lSROcxz3D4ZXlXwCxvGwGyDc5co6CzPPF8UXjdCSfQ//l0eZL8OfDBW5qRDTLxTw72SY19fCUNwm+iYCuIMIQWk+wq54a+mDmLIO8NEHmIAUdB7jVdZ1cnRtqv50JmuKBYl7sVYLWfg2Oi3e8JxyLSDVuMOtoYp5CI+C7lK4Cv9vxrMGWkjUB7j5h7sP2FS89FI/z8Z4uA2uFaUgDg0poZIdfjqsg==",
+        "serviceTier": "default"
+      },
+      "cost": 0.0061138,
+      "tokens": {
+        "input": 2002,
+        "output": 73,
+        "reasoning": 16,
+        "cache": {
+          "read": 12198,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_23829f5da001uOsiU3J5RhO6y1",
+      "time": {
+        "created": 1796238603751,
+        "streamed": 1796238606049,
+        "completed": 1796238616016
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "gpt-6.1-sol",
+        "providerID": "github-copilot",
+        "variant": "high"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_b298154a0cb74a6eb130f085f730c514",
+          "name": "shell",
+          "executed": false,
+          "providerState": {
+            "itemId": "FZiJwxC4tYkSRd+TUwPFPcz5fu8o8Pu5pwn543uOQv1LMr7M+CbGvo9EhNbOLn44f8uR1aJoXFVM8iKo4lHFpJPkW7iGzWX4G6munkF89g+qUWvhWbf9MSQME2+7wbBn9qq543JusDGj7RAMSOfmapBh613L+D+Iab5O1MzREaKyk++5PBvES1W7Fy7xjq/1f4WqsoO9b+hUTU9heZTg33lRyAazq1X7IY7JPxRx8VIpi1PrB7zW9Sr0gSbiYwuYlTrtA0VFcCHW2MxYmobbZLauRMpfZMLtdD3zw2bzPI/2jhOhuubPYyVUBUtbPb0150eNiKdwNyN7CFU/5O1Q6O/nIvsvsVfDT8lYVW1q9kapKPF7ItOyaiCRuKy69DE9cBiRHkRtF5GIPJYsnckQwtHq5gsHDul5LKU8KRORqiQ="
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false",
+              "workdir": "/work",
+              "timeout": 120000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[INFO] Scanning for projects...\n[INFO] ------------------------------------------------------------------------\n[INFO] Reactor Build Order:\n[INFO] \n[INFO] Gson Parent                                                        [pom]\n[INFO] Gson                                                               [jar]\n[INFO] \n[INFO] ------------------< com.google.code.gson:gson-parent >------------------\n[INFO] Building Gson Parent 2.15.1-SNAPSHOT                               [1/2]\n[INFO]   from pom.xml\n[INFO] --------------------------------[ pom ]---------------------------------\n[INFO] \n[INFO] --- enforcer:3.6.3:enforce (enforce-versions) @ gson-parent ---\n[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed\n[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed\n[INFO] \n[INFO] ---------------------< com.google.code.gson:gson >----------------------\n[INFO] Building Gson 2.15.1-SNAPSHOT                                      [2/2]\n[INFO]   from gson/pom.xml\n[INFO] --------------------------------[ jar ]---------------------------------\n[INFO] \n[INFO] --- enforcer:3.6.3:enforce (enforce-versions) @ gson ---\n[INFO] \n[INFO] --- templating:3.1.1:filter-sources (filtering-java-templates) @ gson ---\n[INFO] Copying files with filtering to temporary directory.\n[INFO] Copying 1 resource from src/main/java-templates to target/templates-tmp2649117663\n[INFO] Copied 1 files to output directory: /work/gson/target/generated-sources/java-templates\n[INFO] Source directory: /work/gson/target/generated-sources/java-templates added.\n[INFO] \n[INFO] --- resources:3.5.0:resources (default-resources) @ gson ---\n[INFO] Copying 1 resource from src/main/resources to target/classes\n[INFO] \n[INFO] --- compiler:3.16.0:compile (default-compile) @ gson ---\n[INFO] Recompiling the module because of changed source code.\n[INFO] Compiling 88 source files with javac [debug deprecation release 8] to target/classes\n[INFO] \n[INFO] --- bnd:6.4.0:bnd-process (default) @ gson ---\n[WARNING] /work/gson/pom.xml [0:0]: Export com.google.gson,  has 1,  private references [com.google.gson.internal]\n[INFO] \n[INFO] --- resources:3.5.0:testResources (default-testResources) @ gson ---\n[INFO] skip non existing resourceDirectory /work/gson/src/test/resources\n[INFO] \n[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ gson ---\n[INFO] Recompiling the module because of changed dependency.\n[INFO] Compiling 3 source files with javac [debug deprecation release 17] to target/test-classes\n[INFO] \n[INFO] --- resources:3.5.0:copy-resources (pre-obfuscate-class) @ gson ---\n[INFO] Copying 0 resource from target/test-classes/com/google/gson/functional to target/test-classes-obfuscated-injar/com/google/gson/functional\n[INFO] \n[INFO] --- resources:3.5.0:copy-resources (post-obfuscate-class) @ gson ---\n[INFO] skip non existing resourceDirectory /work/gson/target/test-classes-obfuscated-outjar/com/google/gson/functional\n[INFO] \n[INFO] --- surefire:3.6.1:test (default-test) @ gson ---\n[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider\n[INFO] \n[INFO] -------------------------------------------------------\n[INFO]  T E S T S\n[INFO] -------------------------------------------------------\nOpenJDK 64-Bit Server VM warning: Ignoring option --illegal-access=deny; support was removed in 17.0\n[INFO] Running com.google.gson.stream.JsonWriterTest\n[INFO] Tests run: 56, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.143 s -- in com.google.gson.stream.JsonWriterTest\n[INFO] \n[INFO] Results:\n[INFO] \n[INFO] Tests run: 56, Failures: 0, Errors: 0, Skipped: 0\n[INFO] \n[INFO] \n[INFO] --- surefire:3.6.1:test (java-time-test) @ gson ---\n[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider\n[INFO] \n[INFO] -------------------------------------------------------\n[INFO]  T E S T S\n[INFO] -------------------------------------------------------\n[INFO] Running com.google.gson.functional.JavaTimeTest\njava.time fields are accessible: true\n[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.156 s -- in com.google.gson.functional.JavaTimeTest\n[INFO] \n[INFO] Results:\n[INFO] \n[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0\n[INFO] \n[INFO] ------------------------------------------------------------------------\n[INFO] Reactor Summary for Gson Parent 2.15.1-SNAPSHOT:\n[INFO] \n[INFO] Gson Parent ........................................ SUCCESS [  0.313 s]\n[INFO] Gson ............................................... SUCCESS [  8.448 s]\n[INFO] ------------------------------------------------------------------------\n[INFO] BUILD SUCCESS\n[INFO] ------------------------------------------------------------------------\n[INFO] Total time:  9.014 s\n[INFO] Finished at: 2026-12-02T19:10:15Z\n[INFO] ------------------------------------------------------------------------\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796238605103,
+            "ran": 1796238606038,
+            "completed": 1796238616014
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "providerState": {
+        "responseId": "sKg4VH+/geQJ3yE46/geWFvScPYQOtbAR8wJhZXbQ000brlcRn1WpIM5Jn3VcEC6ZU2Jzhos4+Y5y90Op8yJWZKLu6iIpvuCrGWqahI65lKo40iI7aZF3OlVw5M2KKYa5QNo4rdcey3qeynx24gnVgmLGuAuY7Z0Jfb/qm5z+RwEnfczSC72oXyIOy/RwSrlbYOum7+QzcP4Ieicxy2NOVYqXYDlRu4MrbCzpsCicsOF+b8qJfGrYUYkf6JOhOkbqU/sMo1701vpCnzTIc5Fgx6vBM9sBDaXD54FR2ORh3XR8C4SJlpOHRlNsP8Hb1U4AktjxGsI5HZnxkGDb+tLom05w2HczTs4ubTnlWPea6ud+uOi8/1ZaTy8dHjCIPKlzsPbxX6Uw94fEFUsdM9zFLNV1slYaUFe2kS71yYWEpQDJA==",
+        "serviceTier": "default"
+      },
+      "cost": 0.0024676999999999998,
+      "tokens": {
+        "input": 124,
+        "output": 80,
+        "reasoning": 0,
+        "cache": {
+          "read": 14197,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2382a25db001pNRhH5Xrls2Oql",
+      "time": {
+        "created": 1796238616040,
+        "streamed": 1796238619430,
+        "completed": 1796238619432
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "gpt-6.1-sol",
+        "providerID": "github-copilot",
+        "variant": "high"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Fixed `gson/src/main/java/com/google/gson/stream/JsonWriter.java:752`: changed the single-digit integer case from `'1'` to `'0'`. This accepts zero, negative zero, and multi-digit numbers beginning with 1 while preserving malformed-token rejection.\n\nRan the supplied offline Maven check successfully:\n- `JsonWriterTest`: 56 passed, including malformed-number and RFC grammar checks.\n- Additional configured `JavaTimeTest`: 23 passed.\n\nNo unresolved limitations identified.",
+          "state": {
+            "itemId": "hEBY+3b4wVldh4abTIC0wfB37U4ZRj6cNUPHhJKQJ/1g87FfI4pc+x7V/cnDpy3l26LjEdC1wjgPsIHRdAQEYchJPBIl3sr4LAMzLHCT+k6kD7BPk7pzTf81xClzvuoL2o8dtwjUMh5km9eEesQlTsdJ8YKJkZGa6XMElUL3/9qoTMDOtaQ3OGTJqXqaBQVnwI760EanfcCaE3iemXO3/A/0AtA5SV5e6CrWHX5PD0RxW5QNr2UsGd06lhN85W99bQ27BfsvLasAWqCDRlLiGdmR2RFNex3FLR/dDQ0rvC8YVKL2TiMqVCeCTFxToqjydIO9ZNlk3DY2OmBeu85yxodmH2lnAANKc3yfIdKvt/0BlkLZKfGjWFxQcoIyanAmyZqTsOt/ryuT8vMVjL4PDQM4Ago+GJbxZgXADH+mmlcI"
+          }
+        }
+      ],
+      "finish": "stop",
+      "providerState": {
+        "responseId": "xeGAcTF7kz2M7tBFBS+AFr/24Ih8cdmjV9PFe5hgvEL2oo+fje38ih8ItUABjs6BddSDcIZu4DwexQo7QiC8OtiQhRapKDOCPdUo35fhAqkMcQuo3RGmY+KfKrl6acf1owfYOis1+M4nMjeHPuWeig8Mm6ilErqYxKQCifLlJNo9wYFEUdd3T3sYYZcgYIdUSJPdzPbkdg9jbym2W371vHkBRY++0tx7VCNcWo6S9O6KQEIDAj1po/26PYRoPtFJ2y3wbHGWpwC8Qn0Zq9eKrStRBwovTRLvZBf/Bd6EOigXypxuy61W6Zc8QKZ89rsvdJVbkUl28cbQzDnfkieQ9138IC9L2u66d0iWomWv8G+5x17/G2msOP7pRLjHoz38rf75MrHHwHFN0aZfrYQoDnZY0PTA+Zir6cfZvzVGLnIEsg==",
+        "serviceTier": "default"
+      },
+      "cost": 0.0051338,
+      "tokens": {
+        "input": 1331,
+        "output": 104,
+        "reasoning": 0,
+        "cache": {
+          "read": 14318,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2382a332a001fmpwWW2hS0B6Ak",
+      "time": {
+        "created": 1796238619434
+      },
+      "type": "idle",
+      "outcome": "succeeded"
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "episode_id": "JVM1-luna-r2-dee524b6",
+  "task": "JVM1",
+  "model": "github-copilot/gpt-6-luna#medium",
+  "replicate": 2,
+  "started": "2026-12-02T21:01:09.115791+00:00",
+  "status": "finished",
+  "finished": "2026-12-02T21:02:20.573196+00:00",
+  "session_id": "ses_dc7704e74ffeohu3yCm4CKjGLC",
+  "model_selection": {
+    "id": "gpt-6-luna",
+    "providerID": "github-copilot",
+    "variant": "medium"
+  },
+  "candidate": {
+    "files": {
+      "FieldRewriter.java": "42f7818f6bb0464c42d679c43cc3ec0fa7bd666c9cff5d2e123f0a1cac565925",
+      "Smoke.java": "a593b8ddd6ba0eed5673a5e4d9bbae994c4b47d2fa094b89ce4421556465df32",
+      "agent-tests/FieldRewriterEdgeTest.java": "afab89c84619602de836d59ffc2b6cf9485fd3a439ddbcdae230ce70de860f19",
+      "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+      "task.md": "503c6dbada46392df47b6d5d7ef2e94ce0dd43ee51b11d94fe9d01e514cbab45"
+    },
+    "sha256": "4a10ba171ef71b662511c851ddcb555ab27a25d09c0e9fcf6b4b7c21a69c999e"
+  },
+  "run": {
+    "exit_code": 0,
+    "seconds": 67.946,
+    "stop_reason": "submitted",
+    "event_types": {
+      "step_start": 11,
+      "tool_use": 13,
+      "step_finish": 10,
+      "text": 2
+    },
+    "checkpoints": [
+      {
+        "sequence": 0,
+        "seconds": 1.116,
+        "files": {
+          "FieldRewriter.java": "51100a437ae160e0367a19bb855785e4809d7072e400830aaa38d502e6640401",
+          "Smoke.java": "a593b8ddd6ba0eed5673a5e4d9bbae994c4b47d2fa094b89ce4421556465df32",
+          "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+          "task.md": "503c6dbada46392df47b6d5d7ef2e94ce0dd43ee51b11d94fe9d01e514cbab45"
+        },
+        "candidate_identity": "51ff03d9f5774fad2b7654c61522c3630e19e328e86e5fa6bcc7863220897028",
+        "path": "work/capability-frontier-calibration/data/runs/JVM1-luna-r2-dee524b6/cli/checkpoints/0000",
+        "trigger": "tool_use"
+      },
+      {
+        "sequence": 1,
+        "seconds": 30.416,
+        "files": {
+          "FieldRewriter.java": "cbb413c0d6f85a4886587c18b5ac9489c6be0cef0913c40047804fd62e5b16a0",
+          "Smoke.java": "a593b8ddd6ba0eed5673a5e4d9bbae994c4b47d2fa094b89ce4421556465df32",
+          "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+          "task.md": "503c6dbada46392df47b6d5d7ef2e94ce0dd43ee51b11d94fe9d01e514cbab45"
+        },
+        "candidate_identity": "e4e3a385981e87a940e99eb25642825db78acc2c91e6e900ce0fc586cc0e487d",
+        "path": "work/capability-frontier-calibration/data/runs/JVM1-luna-r2-dee524b6/cli/checkpoints/0001",
+        "trigger": "tool_use"
+      },
+      {
+        "sequence": 2,
+        "seconds": 36.386,
+        "files": {
+          "FieldRewriter.java": "42f7818f6bb0464c42d679c43cc3ec0fa7bd666c9cff5d2e123f0a1cac565925",
+          "Smoke.java": "a593b8ddd6ba0eed5673a5e4d9bbae994c4b47d2fa094b89ce4421556465df32",
+          "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+          "task.md": "503c6dbada46392df47b6d5d7ef2e94ce0dd43ee51b11d94fe9d01e514cbab45"
+        },
+        "candidate_identity": "5f4cfa10c96c45e63a1b4e520fd1936f04652115f22d904cccca8163b3a97ac6",
+        "path": "work/capability-frontier-calibration/data/runs/JVM1-luna-r2-dee524b6/cli/checkpoints/0002",
+        "trigger": "tool_use"
+      },
+      {
+        "sequence": 3,
+        "seconds": 49.362,
+        "files": {
+          "FieldRewriter.java": "42f7818f6bb0464c42d679c43cc3ec0fa7bd666c9cff5d2e123f0a1cac565925",
+          "Smoke.java": "a593b8ddd6ba0eed5673a5e4d9bbae994c4b47d2fa094b89ce4421556465df32",
+          "agent-tests/FieldRewriterEdgeTest.java": "afab89c84619602de836d59ffc2b6cf9485fd3a439ddbcdae230ce70de860f19",
+          "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+          "task.md": "503c6dbada46392df47b6d5d7ef2e94ce0dd43ee51b11d94fe9d01e514cbab45"
+        },
+        "candidate_identity": "4a10ba171ef71b662511c851ddcb555ab27a25d09c0e9fcf6b4b7c21a69c999e",
+        "path": "work/capability-frontier-calibration/data/runs/JVM1-luna-r2-dee524b6/cli/checkpoints/0003",
+        "trigger": "tool_use"
+      }
+    ],
+    "capture_errors": [],
+    "stdout": "work/capability-frontier-calibration/data/runs/JVM1-luna-r2-dee524b6/cli/stdout.jsonl"
+  },
+  "capture": {
+    "session": {
+      "status": "captured",
+      "sha256": "fc7c38c7dce63ef2115c6112e3afd9bba5251f5e635ec511ee2a28598fd9d5e3"
+    },
+    "export": {
+      "status": "captured",
+      "sha256": "76b1a4cbae7a28ae42a006e67c980e4530c4a4c3eb8cf01e7599f5a6d5c30ac0"
+    },
+    "context": {
+      "status": "captured",
+      "sha256": "39ad0c611a14f5b3185033d913525e5178b038a07cd4333c6d662be4e809547c"
+    },
+    "stats": {
+      "status": "captured",
+      "sha256": "c4f8a283fbb4e249b9969f0e31fedcbc4ac4c541ca6e387ebce7781e744039b5"
+    },
+    "instructions": {
+      "status": "captured",
+      "sha256": "3b459147c8170c320545247d8ba79c22d55408311adafa4ad737f02c7aa78700"
+    },
+    "events": {
+      "status": "captured",
+      "sha256": "d1f8c8d2266d3f0fa0d231818d84d1e9d9fe63e6fdd627bb8f54b8fb24a390a2"
+    }
+  },
+  "verdict": "complete",
+  "grading_result": "grading/result.json"
+}

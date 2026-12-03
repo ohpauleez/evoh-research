@@ -1,0 +1,63 @@
+Proving methods in Reservation
+Starting proof of Reservation.Reservation() with prover z3-5.1.0
+Method assertions are validated [0.08 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:3:Feasibility check #1 - after static initialization : OK [0.04 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:3:Feasibility check #2 - after static initial state assumption : OK [0.17 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:3:Feasibility check #3 - after inherited fields : OK [0.03 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:3:Feasibility check #4 - after allocation assumption : OK [0.03 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:3:Feasibility check #5 - after invariants for receiver of Reservation() : OK [0.05 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:3:Feasibility check #6 - end of preconditions : OK [0.18 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:3:Feasibility check #7 - before call : OK [0.17 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:3:Feasibility check #8 - after call : OK [0.05 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:3:Feasibility check #9 - at implicit return : OK [0.17 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:3:Feasibility check #10 - at program exit : OK [0.15 secs]
+Completed proof of Reservation.Reservation() with prover z3-5.1.0 - no warnings [1.22 secs]
+Starting proof of Reservation.reserveAt(long[],long[],int,int,long,long) with prover z3-5.1.0
+Method assertions are validated [0.62 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:37:Feasibility check #1 - after static initialization : OK [0.61 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:37:Feasibility check #2 - after static initial state assumption : OK [0.12 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:37:Feasibility check #3 - after inherited fields : OK [2.08 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:37:Feasibility check #4 - after field reserveAt(long[],long[],int,int,long,long).lo : OK [0.47 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:37:Feasibility check #5 - after field reserveAt(long[],long[],int,int,long,long).hi : OK [0.29 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:37:Feasibility check #6 - after field reserveAt(long[],long[],int,int,long,long).size : OK [0.22 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:37:Feasibility check #7 - after field reserveAt(long[],long[],int,int,long,long).slot : OK [0.18 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:37:Feasibility check #8 - after field reserveAt(long[],long[],int,int,long,long).from : OK [0.15 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:37: verify: Feasibility is unknown - time or memory limit reached: : Aborted feasibility check: timeout
+  public static int reserveAt(long[] lo, long[] hi, int size, int slot, long from, long to) {
+                    ^
+work/capability-frontier-calibration/reference/JML1/Reservation.java:37:Aborted feasibility check:  timeout
+work/capability-frontier-calibration/reference/JML1/Reservation.java:37: verify: Feasibility is unknown - time or memory limit reached: : Aborted feasibility check: timeout
+  public static int reserveAt(long[] lo, long[] hi, int size, int slot, long from, long to) {
+                    ^
+work/capability-frontier-calibration/reference/JML1/Reservation.java:37:Aborted feasibility check:  timeout
+work/capability-frontier-calibration/reference/JML1/Reservation.java:37:Feasibility check #11 - after invariants for receiver of reserveAt(long[],long[],int,int,long,long) : OK [1.93 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:37:Feasibility check #12 - after invariants for reserveAt(long[],long[],int,int,long,long).lo (long[]) : OK [0.17 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:37: verify: Feasibility is unknown - time or memory limit reached: : Aborted feasibility check: timeout
+  public static int reserveAt(long[] lo, long[] hi, int size, int slot, long from, long to) {
+                    ^
+work/capability-frontier-calibration/reference/JML1/Reservation.java:37:Aborted feasibility check:  timeout
+work/capability-frontier-calibration/reference/JML1/Reservation.java:37:Feasibility check #14 - end of preconditions : OK [2.74 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:39:Feasibility check #15 - at return statement : OK [6.18 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:37: verify: Feasibility is unknown - time or memory limit reached: : Aborted feasibility check: timeout
+  public static int reserveAt(long[] lo, long[] hi, int size, int slot, long from, long to) {
+                    ^
+work/capability-frontier-calibration/reference/JML1/Reservation.java:39:Aborted feasibility check:  timeout
+work/capability-frontier-calibration/reference/JML1/Reservation.java:50:Feasibility check #17 - at loop exit branch (false condition) : OK [42.43 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:50:Feasibility check #18 - at beginning of loop body : not decided (the time limit for the method's proof (--timeout-method) was reached)
+work/capability-frontier-calibration/reference/JML1/Reservation.java:37: verify: Feasibility is unknown - time or memory limit reached: the time limit for the method's proof (--timeout-method) was reached
+  public static int reserveAt(long[] lo, long[] hi, int size, int slot, long from, long to) {
+                    ^
+Completed proof of Reservation.reserveAt(long[],long[],int,int,long,long) with prover z3-5.1.0 - TIMEOUT [300.21 secs]
+Completed proving methods in Reservation [301.43 secs]
+Summary:
+  Valid:        1
+  Invalid:      0
+  Infeasible:   0
+  Timeout:      1
+  Error:        0
+  Skipped:      0
+ TOTAL METHODS: 2
+ Classes:       0 proved of 1
+ DURATION:        301.6 secs
+
+5 verification failures

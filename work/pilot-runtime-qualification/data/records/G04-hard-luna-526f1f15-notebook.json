@@ -1,0 +1,208 @@
+{
+  "schema_version": 3,
+  "synthetic": false,
+  "protocol_id": "runtime-qualification-task-package-v1",
+  "episode_id": "G04-hard-luna-526f1f15",
+  "question": "Can this requested stock-OpenCode configuration execute and independently complete this smoke task?",
+  "hypotheses": [
+    "H1",
+    "H5",
+    "H9"
+  ],
+  "configuration_id": "af0c33de67f3aa974c97bf004d1abc0d1cce6402d7eb763f09bc29a8925782d6",
+  "recipient": "github-copilot/gpt-6-luna#medium",
+  "task_id": "G04-hard",
+  "start_sha256": "dd24a3bf42c3c9ad26e3f626adbba861cd7773fc7ea71471cd5b74d1d97736e3",
+  "repository": "gson",
+  "difficulty": "unmeasured",
+  "replicate": 1,
+  "order": 5,
+  "arm": "N",
+  "phase": "smoke",
+  "bank_id": null,
+  "source_episodes": [],
+  "representation": "none",
+  "execution_stage": "submitted",
+  "retrieval": [],
+  "injection": null,
+  "frozen": true,
+  "state_writes": [],
+  "reset": [
+    "session",
+    "workspace",
+    "database",
+    "local-records",
+    "harness-artifacts"
+  ],
+  "feedback_sources": [
+    "public_brief",
+    "visible_checks",
+    "agent_tests"
+  ],
+  "adaptation_feedback": [],
+  "update_artifacts": [],
+  "evaluator_id": "qualification-composite-v2",
+  "evaluator_exposures": 1,
+  "selection_decision": "original N submission/cap endpoint; later continuation excluded",
+  "raw_artifacts": [
+    {
+      "id": "work/pilot-runtime-qualification/data/runs/G04-hard-luna-526f1f15/inputs.json",
+      "sha256": "7a7a8a70e0f98bf760072e830da44adf2a842279e18712cfef845567bd75d0d4"
+    },
+    {
+      "id": "work/pilot-runtime-qualification/data/runs/G04-hard-luna-526f1f15/runtime.json",
+      "sha256": "58802c17b727027b5033e00ae1d00fe183956f375e57a94bcb6e775e31c11cb1"
+    },
+    {
+      "id": "work/pilot-runtime-qualification/data/runs/G04-hard-luna-526f1f15/cli/stdout.jsonl",
+      "sha256": "1c0a400f58d42c3ebf5a23cc84e1e2b021e6bb234c39766837fd6f82562d5546"
+    },
+    {
+      "id": "work/pilot-runtime-qualification/data/runs/G04-hard-luna-526f1f15/stats.json",
+      "sha256": "7fe70774d86066e916ef17b85ef7e1bbe9fca9b5daf29fb70604654b6548bc41"
+    },
+    {
+      "id": "work/pilot-runtime-qualification/data/runs/G04-hard-luna-526f1f15/grading/result.json",
+      "sha256": "39f13fb030990d3f2d228dec47664fc7ebb6002a222d4d496cfd2b0be6d8bf34"
+    },
+    {
+      "id": "work/pilot-runtime-qualification/data/obligation-audit.json",
+      "sha256": "d8039c42e0263f11703496f4c7398f5d0418724d362d7ba7a5f677cd0de204c0"
+    },
+    {
+      "id": "work/pilot-runtime-qualification/data/packaging-correction.json",
+      "sha256": "f8be574574ed0ea8a3a85b3d64a3aed5130045a5446a8a18e559746f13da2ffa"
+    },
+    {
+      "id": "work/pilot-runtime-qualification/data/evaluation-contract.json",
+      "sha256": "166cecfd72ac86c5b1f968ebcdd0411dc9381667c25716c3a3fdc8eb1545ec10"
+    }
+  ],
+  "cost_ids": [
+    "G04-hard-luna-526f1f15:N-cli",
+    "G04-hard-luna-526f1f15:grade-0",
+    "G04-hard-luna-526f1f15:grade-1",
+    "G04-hard-luna-526f1f15:grade-2",
+    "G04-hard-luna-526f1f15:setup-overhead",
+    "G04-hard-luna-526f1f15:evidence-storage"
+  ],
+  "outcome": "complete",
+  "observations": "Enabling runtime evidence only; elapsed measures CLI task phase, not full setup/evaluation. Presentation tier is not measured difficulty. Evaluator exposures=1 is per endpoint; the reused suite is development evidence. Package version=task-package-v1",
+  "assessment": "Independent bounded corpus, applicable public command and edit/JVM obligations pass; no universal correctness or model-ranking claim.",
+  "next_decision": "Qualify remaining adapter scope and plan real daily-memory loop/calibration.",
+  "human_interventions": [],
+  "measurements": {
+    "requests": {
+      "value": null,
+      "unit": "requests",
+      "reason": "HTTP inference requests/retries not directly counted; steps are distinct"
+    },
+    "turns": {
+      "value": 1,
+      "unit": "turns",
+      "reason": null
+    },
+    "elapsed_seconds": {
+      "value": 46.697,
+      "unit": "seconds",
+      "reason": null
+    },
+    "cpu_seconds": {
+      "value": null,
+      "unit": "seconds",
+      "reason": "not measured for this phase"
+    },
+    "peak_rss_bytes": {
+      "value": null,
+      "unit": "bytes",
+      "reason": "not measured for this phase"
+    },
+    "storage_bytes": {
+      "value": null,
+      "unit": "bytes",
+      "reason": "not measured for this phase"
+    },
+    "input_tokens": {
+      "value": 34345,
+      "unit": "tokens",
+      "reason": null
+    },
+    "output_tokens": {
+      "value": 1874,
+      "unit": "tokens",
+      "reason": null
+    },
+    "cached_tokens": {
+      "value": 388188,
+      "unit": "tokens",
+      "reason": null
+    },
+    "reasoning_tokens": {
+      "value": 1388,
+      "unit": "tokens",
+      "reason": null
+    },
+    "gpu_seconds": {
+      "value": null,
+      "unit": "seconds",
+      "reason": "no local GPU work; provider GPU time unavailable"
+    },
+    "energy_joules": {
+      "value": null,
+      "unit": "joules",
+      "reason": "no qualified energy counter"
+    },
+    "provider_usd": {
+      "value": null,
+      "unit": "USD",
+      "reason": "model estimates are not actual Copilot billing"
+    },
+    "aws_usd": {
+      "value": 0,
+      "unit": "USD",
+      "reason": "no AWS resource used"
+    },
+    "steps": {
+      "value": 18,
+      "unit": "steps",
+      "reason": null
+    },
+    "primary_steps": {
+      "value": 18,
+      "unit": "steps",
+      "reason": null
+    }
+  },
+  "evidence_class": "smoke",
+  "network_mode": "detective-only",
+  "limit_mode": "steps-and-wall",
+  "protocol_freeze_id": null,
+  "stop_reason": "submitted",
+  "memory_status": "absent",
+  "checkpoint_artifacts": [
+    {
+      "id": "work/pilot-runtime-qualification/data/runs/G04-hard-luna-526f1f15/cli/checkpoints/0000",
+      "sha256": "dd24a3bf42c3c9ad26e3f626adbba861cd7773fc7ea71471cd5b74d1d97736e3"
+    },
+    {
+      "id": "work/pilot-runtime-qualification/data/runs/G04-hard-luna-526f1f15/cli/checkpoints/0001",
+      "sha256": "7fcc6aca66d1dd1e93651601cbf8f2be0fc29a7143fbcb55234ac340d0e56bbd"
+    },
+    {
+      "id": "work/pilot-runtime-qualification/data/runs/G04-hard-luna-526f1f15/cli/checkpoints/0002",
+      "sha256": "38955bce34f09da644526399a6d8d915b71771839331fc57462451a5f9ad10bc"
+    }
+  ],
+  "holdout_confirmation_id": null,
+  "final_batch_started_at": null,
+  "continuation": null,
+  "runtime_receipt": {
+    "id": "work/pilot-runtime-qualification/data/runs/G04-hard-luna-526f1f15/runtime.json",
+    "sha256": "58802c17b727027b5033e00ae1d00fe183956f375e57a94bcb6e775e31c11cb1"
+  },
+  "evaluator_sha256": "166cecfd72ac86c5b1f968ebcdd0411dc9381667c25716c3a3fdc8eb1545ec10",
+  "graded_candidate": {
+    "id": "G04-hard-luna-526f1f15:candidate",
+    "sha256": "38955bce34f09da644526399a6d8d915b71771839331fc57462451a5f9ad10bc"
+  }
+}

@@ -1,0 +1,82 @@
+Proving methods in Reservation
+Starting proof of Reservation.Reservation() with prover z3
+Method assertions are validated [0.04 secs]
+Reservation.java:3:Feasibility check #1 - after static initialization : OK [0.01 secs]
+Reservation.java:3:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]
+Reservation.java:3:Feasibility check #3 - after inherited fields : OK [0.01 secs]
+Reservation.java:3:Feasibility check #4 - after allocation assumption : OK [0.01 secs]
+Reservation.java:3:Feasibility check #5 - after invariants for receiver of Reservation() : OK [0.01 secs]
+Reservation.java:3:Feasibility check #6 - end of preconditions : OK [0.01 secs]
+Reservation.java:3:Feasibility check #7 - before call : OK [0.01 secs]
+Reservation.java:3:Feasibility check #8 - after call : OK [0.01 secs]
+Reservation.java:3:Feasibility check #9 - at implicit return : OK [0.01 secs]
+Reservation.java:3:Feasibility check #10 - at program exit : OK [0.01 secs]
+Completed proof of Reservation.Reservation() with prover z3 - no warnings [0.21 secs]
+Starting proof of Reservation.reserveAt(long[],long[],int,int,long,long) with prover z3
+Method assertions are validated [0.49 secs]
+Reservation.java:39:Feasibility check #1 - after static initialization : OK [4.13 secs]
+Reservation.java:39:Feasibility check #2 - after static initial state assumption : OK [0.18 secs]
+Reservation.java:39:Feasibility check #3 - after inherited fields : OK [1.15 secs]
+Reservation.java:39:Feasibility check #4 - after field reserveAt(long[],long[],int,int,long,long).lo : OK [0.10 secs]
+Reservation.java:39:Feasibility check #5 - after field reserveAt(long[],long[],int,int,long,long).hi : OK [1.41 secs]
+Reservation.java:39:Feasibility check #6 - after field reserveAt(long[],long[],int,int,long,long).size : OK [1.83 secs]
+Reservation.java:39:Feasibility check #7 - after field reserveAt(long[],long[],int,int,long,long).slot : OK [0.21 secs]
+Reservation.java:39:Feasibility check #8 - after field reserveAt(long[],long[],int,int,long,long).from : OK [0.12 secs]
+Reservation.java:39:Feasibility check #9 - after field reserveAt(long[],long[],int,int,long,long).to : OK [1.15 secs]
+Reservation.java:39:Feasibility check #10 - after allocation assumption : OK [0.24 secs]
+Reservation.java:39:Feasibility check #11 - after invariants for receiver of reserveAt(long[],long[],int,int,long,long) : OK [0.05 secs]
+Reservation.java:39:Feasibility check #12 - after invariants for reserveAt(long[],long[],int,int,long,long).lo (long[]) : OK [0.27 secs]
+Reservation.java:39:Feasibility check #13 - after invariants for reserveAt(long[],long[],int,int,long,long).hi (long[]) : OK [0.53 secs]
+Reservation.java:39:Feasibility check #14 - end of preconditions : OK [0.15 secs]
+Reservation.java:46:Feasibility check #15 - at return statement : OK [0.40 secs]
+Reservation.java:45:Feasibility check #16 - at then branch : OK [0.13 secs]
+Reservation.java:62:Feasibility check #17 - at loop exit branch (false condition) : OK [3.42 secs]
+Reservation.java:58:Feasibility check #18 - at beginning of loop body : OK [10.13 secs]
+Reservation.java:62:Feasibility check #19 - at end of loop body : OK [1.89 secs]
+Reservation.java:63:Feasibility check #20 - at return statement : OK [3.02 secs]
+Reservation.java:49:Feasibility check #21 - at then branch : OK [0.53 secs]
+Reservation.java:80:Feasibility check #22 - at loop exit branch (false condition) : OK [8.28 secs]
+Reservation.java:76:Feasibility check #23 - at beginning of loop body : OK [5.52 secs]
+Reservation.java:80:Feasibility check #24 - at end of loop body : OK [12.63 secs]
+Reservation.java:85:Feasibility check #25 - at return statement : OK [19.01 secs]
+Reservation.java:66:Feasibility check #26 - at then branch : OK [1.72 secs]
+Reservation.java:90:Feasibility check #27 - at return statement : OK [0.29 secs]
+Reservation.java:88:Feasibility check #28 - at then branch : OK [1.07 secs]
+Reservation.java:93:Feasibility check #29 - at return statement : OK [1.04 secs]
+Reservation.java:94:Feasibility check #30 - at program exit : OK [0.78 secs]
+Completed proof of Reservation.reserveAt(long[],long[],int,int,long,long) with prover z3 - no warnings [82.04 secs]
+Completed proving methods in Reservation [82.25 secs]
+Summary:
+  Valid:        2
+  Invalid:      0
+  Infeasible:   0
+  Timeout:      0
+  Error:        0
+  Skipped:      0
+ TOTAL METHODS: 2
+ Classes:       1 proved of 1
+ DURATION:         82.3 secs
+
+	Command being timed: "bwrap --ro-bind /home/paul/scratch/evoh/.opencode/tooling/vek/openjml /openjml --unshare-pid --unshare-uts --unshare-ipc --new-session --die-with-parent --unshare-net --ro-bind /usr/bin /usr/bin --ro-bind /bin /bin --ro-bind /usr/lib/python3.12 /usr/lib/python3.12 --ro-bind /usr/lib/x86_64-linux-gnu /usr/lib/x86_64-linux-gnu --ro-bind /lib/x86_64-linux-gnu /lib/x86_64-linux-gnu --ro-bind /lib64 /lib64 --ro-bind /etc/ssl/certs /etc/ssl/certs --ro-bind /etc/java-21-openjdk /etc/java-21-openjdk --ro-bind /etc/resolv.conf /etc/resolv.conf --ro-bind /etc/hosts /etc/hosts --ro-bind /etc/nsswitch.conf /etc/nsswitch.conf --proc /proc --dev /dev --tmpfs /tmp --ro-bind /usr/lib/jvm/java-21-openjdk-amd64 /opt/jdk --ro-bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15 /maven --ro-bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/m2-answer-free /cache --ro-bind /home/paul/.npm-packages/lib/node_modules/@opencode/cli/bin/opencode.exe /opt/opencode --bind /tmp/opencode/evoh-capability-frontier/grade-mazrorfz/work /work --dir /home/solver --setenv HOME /home/solver --setenv XDG_CONFIG_HOME /home/solver/.config --setenv XDG_DATA_HOME /state/data --setenv XDG_STATE_HOME /state/state --setenv XDG_CACHE_HOME /state/cache --setenv JAVA_HOME /opt/jdk --setenv MAVEN_HOME /maven --setenv MAVEN_REPO /cache --setenv MAVEN_USER_HOME /tmp/maven-home --setenv MAVEN_OPTS -Xmx4g --setenv PATH /maven/bin:/opt/jdk/bin:/usr/bin:/bin --setenv SHELL /bin/bash --setenv LANG C.UTF-8 --setenv TERM dumb --setenv NO_COLOR 1 --chdir /work /openjml/openjml --esc --progress --show-not-implemented --show-skipped --code-math=safe --spec-math=bigint --prover=z3 --timeout=60 --timeout-method=120 --check-feasibility=all Reservation.java"
+	User time (seconds): 0.00
+	System time (seconds): 0.00
+	Percent of CPU this job got: 0%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:23.80
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1760
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 122
+	Voluntary context switches: 2
+	Involuntary context switches: 1
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

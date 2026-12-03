@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "packet_id": {
+      "type": "string"
+    },
+    "scores": {
+      "type": "object",
+      "properties": {
+        "task_fulfillment": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 4
+        },
+        "apparent_correctness": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 4
+        },
+        "verification_adequacy": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 4
+        },
+        "reasoning_evidence": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 4
+        },
+        "observed_efficiency": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "task_fulfillment",
+        "apparent_correctness",
+        "verification_adequacy",
+        "reasoning_evidence",
+        "observed_efficiency"
+      ],
+      "additionalProperties": false
+    },
+    "total": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 20
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "task_fulfillment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "apparent_correctness": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verification_adequacy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reasoning_evidence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_efficiency": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "task_fulfillment",
+        "apparent_correctness",
+        "verification_adequacy",
+        "reasoning_evidence",
+        "observed_efficiency"
+      ],
+      "additionalProperties": false
+    },
+    "uncertainty": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "packet_id",
+    "scores",
+    "total",
+    "evidence",
+    "uncertainty",
+    "summary"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,122 @@
+{
+  "episode_id": "JVM1-sol-r3-7a2a84a9",
+  "task": "JVM1",
+  "model": "github-copilot/gpt-6.1-sol#high",
+  "replicate": 3,
+  "started": "2026-12-02T21:03:42.908484+00:00",
+  "status": "finished",
+  "finished": "2026-12-02T21:06:40.614991+00:00",
+  "session_id": "ses_dc76df5c7ffesxTpWJvXiaAihM",
+  "model_selection": {
+    "id": "gpt-6.1-sol",
+    "providerID": "github-copilot",
+    "variant": "high"
+  },
+  "candidate": {
+    "files": {
+      "FieldRewriter.java": "c7effac6ca809b9c2ba29696677508a31a5b663c6e0b42deb3cdcc16e0fc4066",
+      "Smoke.java": "a593b8ddd6ba0eed5673a5e4d9bbae994c4b47d2fa094b89ce4421556465df32",
+      "agent-tests/FieldRewriterTest.java": "f814ee104ba0ae10070aefd232e3f4f99593c87a16161dbf68f02cc8808c3488",
+      "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+      "task.md": "503c6dbada46392df47b6d5d7ef2e94ce0dd43ee51b11d94fe9d01e514cbab45"
+    },
+    "sha256": "7d386856fced4dfc70bd54543125a3ceb4803a89b8ba5796629b9e757763ebb8"
+  },
+  "run": {
+    "exit_code": 0,
+    "seconds": 174.436,
+    "stop_reason": "submitted",
+    "event_types": {
+      "step_start": 10,
+      "tool_use": 13,
+      "step_finish": 9,
+      "text": 3
+    },
+    "checkpoints": [
+      {
+        "sequence": 0,
+        "seconds": 1.562,
+        "files": {
+          "FieldRewriter.java": "51100a437ae160e0367a19bb855785e4809d7072e400830aaa38d502e6640401",
+          "Smoke.java": "a593b8ddd6ba0eed5673a5e4d9bbae994c4b47d2fa094b89ce4421556465df32",
+          "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+          "task.md": "503c6dbada46392df47b6d5d7ef2e94ce0dd43ee51b11d94fe9d01e514cbab45"
+        },
+        "candidate_identity": "51ff03d9f5774fad2b7654c61522c3630e19e328e86e5fa6bcc7863220897028",
+        "path": "work/capability-frontier-calibration/data/runs/JVM1-sol-r3-7a2a84a9/cli/checkpoints/0000",
+        "trigger": "tool_use"
+      },
+      {
+        "sequence": 1,
+        "seconds": 24.735,
+        "files": {
+          "FieldRewriter.java": "124b5de642b54729c48db83ad48bfb62e3a708500df8303771d1bf753178fdd4",
+          "Smoke.java": "a593b8ddd6ba0eed5673a5e4d9bbae994c4b47d2fa094b89ce4421556465df32",
+          "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+          "task.md": "503c6dbada46392df47b6d5d7ef2e94ce0dd43ee51b11d94fe9d01e514cbab45"
+        },
+        "candidate_identity": "99a424d85a650bb2430fa570ccb21cf6ac4d8c1f40d8473e12e582d77890fe08",
+        "path": "work/capability-frontier-calibration/data/runs/JVM1-sol-r3-7a2a84a9/cli/checkpoints/0001",
+        "trigger": "tool_use"
+      },
+      {
+        "sequence": 2,
+        "seconds": 116.507,
+        "files": {
+          "FieldRewriter.java": "124b5de642b54729c48db83ad48bfb62e3a708500df8303771d1bf753178fdd4",
+          "Smoke.java": "a593b8ddd6ba0eed5673a5e4d9bbae994c4b47d2fa094b89ce4421556465df32",
+          "agent-tests/FieldRewriterTest.java": "3e11c357895430a1bf153fd7ffed55fdbf0656ebf51de5dc8a6ba3629bdb8b96",
+          "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+          "task.md": "503c6dbada46392df47b6d5d7ef2e94ce0dd43ee51b11d94fe9d01e514cbab45"
+        },
+        "candidate_identity": "117e05dc1ca0b86449464b5d62ddf7d4bbeb2cc361b758171504a839cf10d73c",
+        "path": "work/capability-frontier-calibration/data/runs/JVM1-sol-r3-7a2a84a9/cli/checkpoints/0002",
+        "trigger": "tool_use"
+      },
+      {
+        "sequence": 3,
+        "seconds": 159.979,
+        "files": {
+          "FieldRewriter.java": "c7effac6ca809b9c2ba29696677508a31a5b663c6e0b42deb3cdcc16e0fc4066",
+          "Smoke.java": "a593b8ddd6ba0eed5673a5e4d9bbae994c4b47d2fa094b89ce4421556465df32",
+          "agent-tests/FieldRewriterTest.java": "f814ee104ba0ae10070aefd232e3f4f99593c87a16161dbf68f02cc8808c3488",
+          "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+          "task.md": "503c6dbada46392df47b6d5d7ef2e94ce0dd43ee51b11d94fe9d01e514cbab45"
+        },
+        "candidate_identity": "7d386856fced4dfc70bd54543125a3ceb4803a89b8ba5796629b9e757763ebb8",
+        "path": "work/capability-frontier-calibration/data/runs/JVM1-sol-r3-7a2a84a9/cli/checkpoints/0003",
+        "trigger": "tool_use"
+      }
+    ],
+    "capture_errors": [],
+    "stdout": "work/capability-frontier-calibration/data/runs/JVM1-sol-r3-7a2a84a9/cli/stdout.jsonl"
+  },
+  "capture": {
+    "session": {
+      "status": "captured",
+      "sha256": "94805c955634c6f444be5b9a211eb9b20cd919710f319cdbf729da0a098ca392"
+    },
+    "export": {
+      "status": "captured",
+      "sha256": "2672c1326c479a444480a03448b57c1f7d23013305cd1889b79b27025927a533"
+    },
+    "context": {
+      "status": "captured",
+      "sha256": "d4e73b656fb445442739a34575345d88f016730e5dd18dfbc8157fbd45965a79"
+    },
+    "stats": {
+      "status": "captured",
+      "sha256": "a078dbf223ae9afdbfe0de867a53359860f91ac525460f776e4b2001acdd3d86"
+    },
+    "instructions": {
+      "status": "captured",
+      "sha256": "3b459147c8170c320545247d8ba79c22d55408311adafa4ad737f02c7aa78700"
+    },
+    "events": {
+      "status": "captured",
+      "sha256": "527a2c3ce83b7f5669bf8ebb6b458f65a0f830fa0239741ba3571aca6070055f"
+    }
+  },
+  "verdict": "complete",
+  "grading_result": "grading/result.json"
+}

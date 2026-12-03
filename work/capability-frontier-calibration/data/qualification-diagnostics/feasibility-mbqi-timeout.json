@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "openjml",
+    "--esc",
+    "--progress",
+    "--check-feasibility=all",
+    "--code-math=safe",
+    "--spec-math=bigint",
+    "--prover=z3",
+    "--z3=mbqi,autoconf",
+    "--timeout=20",
+    "--timeout-method=120",
+    "reference/JML1/Reservation.java"
+  ],
+  "result": "TIMEOUT; not qualified",
+  "log_sha256": "0c28a3cf37b48adade7d4c7f0422e0db6e640ed2ff038e378e2c0bd2b2f79bc0",
+  "source_sha256": "d662e780ea79516d0e43342e8a6574b67f58b878f60e69c168efcb3645928d69",
+  "paid_model_calls": 0
+}

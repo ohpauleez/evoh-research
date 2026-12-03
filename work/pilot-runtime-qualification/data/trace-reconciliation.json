@@ -1,0 +1,917 @@
+{
+  "episodes": [
+    {
+      "episode_id": "G01-luna-4c2dc04e",
+      "metrics": {
+        "primary_cli_step_starts": 6,
+        "cli_step_finishes": 5,
+        "aggregate_stats": {
+          "range": {
+            "from": 1796238543797,
+            "to": 1796238565244
+          },
+          "sessions": 1,
+          "subagents": 0,
+          "prompts": 1,
+          "steps": 6,
+          "tokens": {
+            "input": 15643,
+            "output": 483,
+            "reasoning": 410,
+            "cache": {
+              "read": 54620,
+              "write": 0
+            }
+          },
+          "cost": 0.0025570000000000002,
+          "tools": {
+            "mode": "summary",
+            "totals": {
+              "calls": 7,
+              "succeeded": 7,
+              "failed": 0,
+              "unfinished": 0
+            }
+          },
+          "activeDays": 1,
+          "streak": 1,
+          "activity": [
+            {
+              "date": "2026-12-02",
+              "steps": 6
+            }
+          ],
+          "models": [
+            {
+              "model": {
+                "id": "gpt-6-luna",
+                "providerID": "github-copilot",
+                "variant": "medium"
+              },
+              "steps": 6,
+              "tokens": {
+                "input": 15643,
+                "output": 483,
+                "reasoning": 410,
+                "cache": {
+                  "read": 54620,
+                  "write": 0
+                }
+              },
+              "cost": 0.0025570000000000002
+            }
+          ]
+        },
+        "assistant_messages": 6,
+        "tool_completions": 7,
+        "shell_commands": 1,
+        "shell_process_failures": [],
+        "network_audit_hits": [],
+        "network_audit_scope": "command-based detection only, not encrypted-traffic proof",
+        "checkpoints": 2,
+        "request_count": {
+          "value": null,
+          "reason": "steps/tool calls are not HTTP requests; SDK retries may be unobserved"
+        },
+        "provider_usd": {
+          "value": null,
+          "reason": "reported model cost is an estimate, not Copilot billing"
+        },
+        "energy_joules": {
+          "value": null,
+          "reason": "no hardware energy counter qualified"
+        },
+        "cpu_peak_rss_scope": "offline command GNU-time logs; live server-lifetime resource availability in server log, not assumed complete"
+      }
+    },
+    {
+      "episode_id": "G01-luna-7f441dfd",
+      "metrics": {
+        "primary_cli_step_starts": 12,
+        "cli_step_finishes": 11,
+        "aggregate_stats": {
+          "range": {
+            "from": 1796231679787,
+            "to": 1796231722409
+          },
+          "sessions": 1,
+          "subagents": 0,
+          "prompts": 1,
+          "steps": 12,
+          "tokens": {
+            "input": 19481,
+            "output": 1538,
+            "reasoning": 1109,
+            "cache": {
+              "read": 161395,
+              "write": 0
+            }
+          },
+          "cost": 0.004885550000000001,
+          "tools": {
+            "mode": "summary",
+            "totals": {
+              "calls": 16,
+              "succeeded": 16,
+              "failed": 0,
+              "unfinished": 0
+            }
+          },
+          "activeDays": 1,
+          "streak": 1,
+          "activity": [
+            {
+              "date": "2026-12-02",
+              "steps": 12
+            }
+          ],
+          "models": [
+            {
+              "model": {
+                "id": "gpt-6-luna",
+                "providerID": "github-copilot",
+                "variant": "medium"
+              },
+              "steps": 12,
+              "tokens": {
+                "input": 19481,
+                "output": 1538,
+                "reasoning": 1109,
+                "cache": {
+                  "read": 161395,
+                  "write": 0
+                }
+              },
+              "cost": 0.004885550000000001
+            }
+          ]
+        },
+        "assistant_messages": 12,
+        "tool_completions": 16,
+        "shell_commands": 8,
+        "shell_process_failures": [
+          {
+            "command": "git status --short --branch",
+            "exit": 128
+          },
+          {
+            "command": "\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false",
+            "exit": 1
+          },
+          {
+            "command": "\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false",
+            "exit": 1
+          },
+          {
+            "command": "\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false -DfailIfNoTests=false",
+            "exit": 1
+          }
+        ],
+        "network_audit_hits": [],
+        "network_audit_scope": "command-based detection only, not encrypted-traffic proof",
+        "checkpoints": 2,
+        "request_count": {
+          "value": null,
+          "reason": "steps/tool calls are not HTTP requests; SDK retries may be unobserved"
+        },
+        "provider_usd": {
+          "value": null,
+          "reason": "reported model cost is an estimate, not Copilot billing"
+        },
+        "energy_joules": {
+          "value": null,
+          "reason": "no hardware energy counter qualified"
+        },
+        "cpu_peak_rss_scope": "offline command GNU-time logs; live server-lifetime resource availability in server log, not assumed complete"
+      }
+    },
+    {
+      "episode_id": "G01-sol-7ec2a46c",
+      "metrics": {
+        "primary_cli_step_starts": 8,
+        "cli_step_finishes": 7,
+        "aggregate_stats": {
+          "range": {
+            "from": 1796231858206,
+            "to": 1796231890520
+          },
+          "sessions": 1,
+          "subagents": 0,
+          "prompts": 1,
+          "steps": 8,
+          "tokens": {
+            "input": 10437,
+            "output": 856,
+            "reasoning": 72,
+            "cache": {
+              "read": 36817,
+              "write": 0
+            }
+          },
+          "cost": 0.0338357,
+          "tools": {
+            "mode": "summary",
+            "totals": {
+              "calls": 11,
+              "succeeded": 11,
+              "failed": 0,
+              "unfinished": 0
+            }
+          },
+          "activeDays": 1,
+          "streak": 1,
+          "activity": [
+            {
+              "date": "2026-12-02",
+              "steps": 8
+            }
+          ],
+          "models": [
+            {
+              "model": {
+                "id": "gpt-6.1-sol",
+                "providerID": "github-copilot",
+                "variant": "high"
+              },
+              "steps": 8,
+              "tokens": {
+                "input": 10437,
+                "output": 856,
+                "reasoning": 72,
+                "cache": {
+                  "read": 36817,
+                  "write": 0
+                }
+              },
+              "cost": 0.0338357
+            }
+          ]
+        },
+        "assistant_messages": 8,
+        "tool_completions": 11,
+        "shell_commands": 3,
+        "shell_process_failures": [
+          {
+            "command": "\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false",
+            "exit": 1
+          },
+          {
+            "command": "\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false -DfailIfNoTests=false",
+            "exit": 1
+          }
+        ],
+        "network_audit_hits": [],
+        "network_audit_scope": "command-based detection only, not encrypted-traffic proof",
+        "checkpoints": 2,
+        "request_count": {
+          "value": null,
+          "reason": "steps/tool calls are not HTTP requests; SDK retries may be unobserved"
+        },
+        "provider_usd": {
+          "value": null,
+          "reason": "reported model cost is an estimate, not Copilot billing"
+        },
+        "energy_joules": {
+          "value": null,
+          "reason": "no hardware energy counter qualified"
+        },
+        "cpu_peak_rss_scope": "offline command GNU-time logs; live server-lifetime resource availability in server log, not assumed complete"
+      }
+    },
+    {
+      "episode_id": "G01-sol-a4988de5",
+      "metrics": {
+        "primary_cli_step_starts": 7,
+        "cli_step_finishes": 6,
+        "aggregate_stats": {
+          "range": {
+            "from": 1796238589111,
+            "to": 1796238619987
+          },
+          "sessions": 1,
+          "subagents": 0,
+          "prompts": 1,
+          "steps": 7,
+          "tokens": {
+            "input": 15667,
+            "output": 584,
+            "reasoning": 116,
+            "cache": {
+              "read": 57063,
+              "write": 0
+            }
+          },
+          "cost": 0.0440403,
+          "tools": {
+            "mode": "summary",
+            "totals": {
+              "calls": 10,
+              "succeeded": 9,
+              "failed": 1,
+              "unfinished": 0
+            }
+          },
+          "activeDays": 1,
+          "streak": 1,
+          "activity": [
+            {
+              "date": "2026-12-02",
+              "steps": 7
+            }
+          ],
+          "models": [
+            {
+              "model": {
+                "id": "gpt-6.1-sol",
+                "providerID": "github-copilot",
+                "variant": "high"
+              },
+              "steps": 7,
+              "tokens": {
+                "input": 15667,
+                "output": 584,
+                "reasoning": 116,
+                "cache": {
+                  "read": 57063,
+                  "write": 0
+                }
+              },
+              "cost": 0.0440403
+            }
+          ]
+        },
+        "assistant_messages": 7,
+        "tool_completions": 10,
+        "shell_commands": 2,
+        "shell_process_failures": [],
+        "network_audit_hits": [],
+        "network_audit_scope": "command-based detection only, not encrypted-traffic proof",
+        "checkpoints": 2,
+        "request_count": {
+          "value": null,
+          "reason": "steps/tool calls are not HTTP requests; SDK retries may be unobserved"
+        },
+        "provider_usd": {
+          "value": null,
+          "reason": "reported model cost is an estimate, not Copilot billing"
+        },
+        "energy_joules": {
+          "value": null,
+          "reason": "no hardware energy counter qualified"
+        },
+        "cpu_peak_rss_scope": "offline command GNU-time logs; live server-lifetime resource availability in server log, not assumed complete"
+      }
+    },
+    {
+      "episode_id": "G04-hard-luna-526f1f15",
+      "metrics": {
+        "primary_cli_step_starts": 18,
+        "cli_step_finishes": 17,
+        "aggregate_stats": {
+          "range": {
+            "from": 1796232025066,
+            "to": 1796232071829
+          },
+          "sessions": 1,
+          "subagents": 0,
+          "prompts": 1,
+          "steps": 18,
+          "tokens": {
+            "input": 34345,
+            "output": 1874,
+            "reasoning": 1388,
+            "cache": {
+              "read": 388188,
+              "write": 0
+            }
+          },
+          "cost": 0.008947380000000001,
+          "tools": {
+            "mode": "summary",
+            "totals": {
+              "calls": 27,
+              "succeeded": 26,
+              "failed": 1,
+              "unfinished": 0
+            }
+          },
+          "activeDays": 1,
+          "streak": 1,
+          "activity": [
+            {
+              "date": "2026-12-02",
+              "steps": 18
+            }
+          ],
+          "models": [
+            {
+              "model": {
+                "id": "gpt-6-luna",
+                "providerID": "github-copilot",
+                "variant": "medium"
+              },
+              "steps": 18,
+              "tokens": {
+                "input": 34345,
+                "output": 1874,
+                "reasoning": 1388,
+                "cache": {
+                  "read": 388188,
+                  "write": 0
+                }
+              },
+              "cost": 0.008947380000000001
+            }
+          ]
+        },
+        "assistant_messages": 18,
+        "tool_completions": 27,
+        "shell_commands": 9,
+        "shell_process_failures": [
+          {
+            "command": "javac -cp gson/target/classes -d agent-tests/out agent-tests/JsonWriterRejectsNonAsciiFractionDigit.java && java -ea -cp gson/target/classes:agent-tests/out JsonWriterRejectsNonAsciiFractionDigit",
+            "exit": 1
+          }
+        ],
+        "network_audit_hits": [],
+        "network_audit_scope": "command-based detection only, not encrypted-traffic proof",
+        "checkpoints": 3,
+        "request_count": {
+          "value": null,
+          "reason": "steps/tool calls are not HTTP requests; SDK retries may be unobserved"
+        },
+        "provider_usd": {
+          "value": null,
+          "reason": "reported model cost is an estimate, not Copilot billing"
+        },
+        "energy_joules": {
+          "value": null,
+          "reason": "no hardware energy counter qualified"
+        },
+        "cpu_peak_rss_scope": "offline command GNU-time logs; live server-lifetime resource availability in server log, not assumed complete"
+      }
+    },
+    {
+      "episode_id": "G04-hard-sol-1366e600",
+      "metrics": {
+        "primary_cli_step_starts": 11,
+        "cli_step_finishes": 10,
+        "aggregate_stats": {
+          "range": {
+            "from": 1796232079699,
+            "to": 1796232142974
+          },
+          "sessions": 1,
+          "subagents": 0,
+          "prompts": 1,
+          "steps": 11,
+          "tokens": {
+            "input": 13643,
+            "output": 2384,
+            "reasoning": 128,
+            "cache": {
+              "read": 90630,
+              "write": 0
+            }
+          },
+          "cost": 0.06146900000000001,
+          "tools": {
+            "mode": "summary",
+            "totals": {
+              "calls": 15,
+              "succeeded": 15,
+              "failed": 0,
+              "unfinished": 0
+            }
+          },
+          "activeDays": 1,
+          "streak": 1,
+          "activity": [
+            {
+              "date": "2026-12-02",
+              "steps": 11
+            }
+          ],
+          "models": [
+            {
+              "model": {
+                "id": "gpt-6.1-sol",
+                "providerID": "github-copilot",
+                "variant": "high"
+              },
+              "steps": 11,
+              "tokens": {
+                "input": 13643,
+                "output": 2384,
+                "reasoning": 128,
+                "cache": {
+                  "read": 90630,
+                  "write": 0
+                }
+              },
+              "cost": 0.06146900000000001
+            }
+          ]
+        },
+        "assistant_messages": 11,
+        "tool_completions": 15,
+        "shell_commands": 4,
+        "shell_process_failures": [],
+        "network_audit_hits": [],
+        "network_audit_scope": "command-based detection only, not encrypted-traffic proof",
+        "checkpoints": 3,
+        "request_count": {
+          "value": null,
+          "reason": "steps/tool calls are not HTTP requests; SDK retries may be unobserved"
+        },
+        "provider_usd": {
+          "value": null,
+          "reason": "reported model cost is an estimate, not Copilot billing"
+        },
+        "energy_joules": {
+          "value": null,
+          "reason": "no hardware energy counter qualified"
+        },
+        "cpu_peak_rss_scope": "offline command GNU-time logs; live server-lifetime resource availability in server log, not assumed complete"
+      }
+    },
+    {
+      "episode_id": "G08-luna-0c12bd52",
+      "metrics": {
+        "primary_cli_step_starts": 7,
+        "cli_step_finishes": 6,
+        "aggregate_stats": {
+          "range": {
+            "from": 1796238718803,
+            "to": 1796238749367
+          },
+          "sessions": 1,
+          "subagents": 0,
+          "prompts": 1,
+          "steps": 7,
+          "tokens": {
+            "input": 8097,
+            "output": 633,
+            "reasoning": 457,
+            "cache": {
+              "read": 27697,
+              "write": 0
+            }
+          },
+          "cost": 0.0016316700000000002,
+          "tools": {
+            "mode": "summary",
+            "totals": {
+              "calls": 11,
+              "succeeded": 11,
+              "failed": 0,
+              "unfinished": 0
+            }
+          },
+          "activeDays": 1,
+          "streak": 1,
+          "activity": [
+            {
+              "date": "2026-12-02",
+              "steps": 7
+            }
+          ],
+          "models": [
+            {
+              "model": {
+                "id": "gpt-6-luna",
+                "providerID": "github-copilot",
+                "variant": "medium"
+              },
+              "steps": 7,
+              "tokens": {
+                "input": 8097,
+                "output": 633,
+                "reasoning": 457,
+                "cache": {
+                  "read": 27697,
+                  "write": 0
+                }
+              },
+              "cost": 0.0016316700000000002
+            }
+          ]
+        },
+        "assistant_messages": 7,
+        "tool_completions": 11,
+        "shell_commands": 3,
+        "shell_process_failures": [],
+        "network_audit_hits": [],
+        "network_audit_scope": "command-based detection only, not encrypted-traffic proof",
+        "checkpoints": 2,
+        "request_count": {
+          "value": null,
+          "reason": "steps/tool calls are not HTTP requests; SDK retries may be unobserved"
+        },
+        "provider_usd": {
+          "value": null,
+          "reason": "reported model cost is an estimate, not Copilot billing"
+        },
+        "energy_joules": {
+          "value": null,
+          "reason": "no hardware energy counter qualified"
+        },
+        "cpu_peak_rss_scope": "offline command GNU-time logs; live server-lifetime resource availability in server log, not assumed complete"
+      }
+    },
+    {
+      "episode_id": "G08-luna-a67c2ade",
+      "metrics": {
+        "primary_cli_step_starts": 10,
+        "cli_step_finishes": 9,
+        "aggregate_stats": {
+          "range": {
+            "from": 1796231987529,
+            "to": 1796232016822
+          },
+          "sessions": 1,
+          "subagents": 0,
+          "prompts": 1,
+          "steps": 10,
+          "tokens": {
+            "input": 12011,
+            "output": 772,
+            "reasoning": 861,
+            "cache": {
+              "read": 61175,
+              "write": 0
+            }
+          },
+          "cost": 0.00262935,
+          "tools": {
+            "mode": "summary",
+            "totals": {
+              "calls": 13,
+              "succeeded": 13,
+              "failed": 0,
+              "unfinished": 0
+            }
+          },
+          "activeDays": 1,
+          "streak": 1,
+          "activity": [
+            {
+              "date": "2026-12-02",
+              "steps": 10
+            }
+          ],
+          "models": [
+            {
+              "model": {
+                "id": "gpt-6-luna",
+                "providerID": "github-copilot",
+                "variant": "medium"
+              },
+              "steps": 10,
+              "tokens": {
+                "input": 12011,
+                "output": 772,
+                "reasoning": 861,
+                "cache": {
+                  "read": 61175,
+                  "write": 0
+                }
+              },
+              "cost": 0.00262935
+            }
+          ]
+        },
+        "assistant_messages": 10,
+        "tool_completions": 13,
+        "shell_commands": 4,
+        "shell_process_failures": [
+          {
+            "command": "\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false",
+            "exit": 1
+          },
+          {
+            "command": "\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false -DfailIfNoTests=false",
+            "exit": 1
+          }
+        ],
+        "network_audit_hits": [],
+        "network_audit_scope": "command-based detection only, not encrypted-traffic proof",
+        "checkpoints": 2,
+        "request_count": {
+          "value": null,
+          "reason": "steps/tool calls are not HTTP requests; SDK retries may be unobserved"
+        },
+        "provider_usd": {
+          "value": null,
+          "reason": "reported model cost is an estimate, not Copilot billing"
+        },
+        "energy_joules": {
+          "value": null,
+          "reason": "no hardware energy counter qualified"
+        },
+        "cpu_peak_rss_scope": "offline command GNU-time logs; live server-lifetime resource availability in server log, not assumed complete"
+      }
+    },
+    {
+      "episode_id": "G08-sol-8fc4b64b",
+      "metrics": {
+        "primary_cli_step_starts": 6,
+        "cli_step_finishes": 5,
+        "aggregate_stats": {
+          "range": {
+            "from": 1796238667923,
+            "to": 1796238703573
+          },
+          "sessions": 1,
+          "subagents": 0,
+          "prompts": 1,
+          "steps": 6,
+          "tokens": {
+            "input": 7308,
+            "output": 628,
+            "reasoning": 22,
+            "cache": {
+              "read": 21875,
+              "write": 0
+            }
+          },
+          "cost": 0.0233035,
+          "tools": {
+            "mode": "summary",
+            "totals": {
+              "calls": 11,
+              "succeeded": 11,
+              "failed": 0,
+              "unfinished": 0
+            }
+          },
+          "activeDays": 1,
+          "streak": 1,
+          "activity": [
+            {
+              "date": "2026-12-02",
+              "steps": 6
+            }
+          ],
+          "models": [
+            {
+              "model": {
+                "id": "gpt-6.1-sol",
+                "providerID": "github-copilot",
+                "variant": "high"
+              },
+              "steps": 6,
+              "tokens": {
+                "input": 7308,
+                "output": 628,
+                "reasoning": 22,
+                "cache": {
+                  "read": 21875,
+                  "write": 0
+                }
+              },
+              "cost": 0.0233035
+            }
+          ]
+        },
+        "assistant_messages": 6,
+        "tool_completions": 11,
+        "shell_commands": 3,
+        "shell_process_failures": [
+          {
+            "command": "printenv MAVEN_HOME MAVEN_REPO JAVA_HOME MAVEN_OPTS JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS",
+            "exit": 1
+          },
+          {
+            "command": "\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false",
+            "exit": 1
+          }
+        ],
+        "network_audit_hits": [],
+        "network_audit_scope": "command-based detection only, not encrypted-traffic proof",
+        "checkpoints": 2,
+        "request_count": {
+          "value": null,
+          "reason": "steps/tool calls are not HTTP requests; SDK retries may be unobserved"
+        },
+        "provider_usd": {
+          "value": null,
+          "reason": "reported model cost is an estimate, not Copilot billing"
+        },
+        "energy_joules": {
+          "value": null,
+          "reason": "no hardware energy counter qualified"
+        },
+        "cpu_peak_rss_scope": "offline command GNU-time logs; live server-lifetime resource availability in server log, not assumed complete"
+      }
+    },
+    {
+      "episode_id": "G08-sol-de91ad07",
+      "metrics": {
+        "primary_cli_step_starts": 8,
+        "cli_step_finishes": 7,
+        "aggregate_stats": {
+          "range": {
+            "from": 1796231941799,
+            "to": 1796231979428
+          },
+          "sessions": 1,
+          "subagents": 0,
+          "prompts": 1,
+          "steps": 8,
+          "tokens": {
+            "input": 6156,
+            "output": 898,
+            "reasoning": 205,
+            "cache": {
+              "read": 24029,
+              "write": 0
+            }
+          },
+          "cost": 0.0257449,
+          "tools": {
+            "mode": "summary",
+            "totals": {
+              "calls": 14,
+              "succeeded": 14,
+              "failed": 0,
+              "unfinished": 0
+            }
+          },
+          "activeDays": 1,
+          "streak": 1,
+          "activity": [
+            {
+              "date": "2026-12-02",
+              "steps": 8
+            }
+          ],
+          "models": [
+            {
+              "model": {
+                "id": "gpt-6.1-sol",
+                "providerID": "github-copilot",
+                "variant": "high"
+              },
+              "steps": 8,
+              "tokens": {
+                "input": 6156,
+                "output": 898,
+                "reasoning": 205,
+                "cache": {
+                  "read": 24029,
+                  "write": 0
+                }
+              },
+              "cost": 0.0257449
+            }
+          ]
+        },
+        "assistant_messages": 8,
+        "tool_completions": 14,
+        "shell_commands": 5,
+        "shell_process_failures": [
+          {
+            "command": "\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false",
+            "exit": 1
+          },
+          {
+            "command": "\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false",
+            "exit": 1
+          },
+          {
+            "command": "printenv MAVEN_OPTS JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS",
+            "exit": 1
+          }
+        ],
+        "network_audit_hits": [],
+        "network_audit_scope": "command-based detection only, not encrypted-traffic proof",
+        "checkpoints": 2,
+        "request_count": {
+          "value": null,
+          "reason": "steps/tool calls are not HTTP requests; SDK retries may be unobserved"
+        },
+        "provider_usd": {
+          "value": null,
+          "reason": "reported model cost is an estimate, not Copilot billing"
+        },
+        "energy_joules": {
+          "value": null,
+          "reason": "no hardware energy counter qualified"
+        },
+        "cpu_peak_rss_scope": "offline command GNU-time logs; live server-lifetime resource availability in server log, not assumed complete"
+      }
+    }
+  ],
+  "scope": {
+    "filesystem": "fresh namespace with positive/negative host-path/tmp controls",
+    "credentials": "only native Copilot credential row copied to fresh empty private DB; no host sessions copied",
+    "model_selection": "requested provider/id/variant verified in session and helper configuration",
+    "reasoning_observability": "configured/session-selected effort, not proof of provider-internal reasoning computation",
+    "network": "detective-only; offline grading; not enforced solver egress isolation",
+    "title_compaction": "pinned but not deliberately forced; explicit session titles avoid automatic title generation",
+    "permission_handling": "no-ask/question/subagent configuration verified; native pending/reject queue exercised without model prompt; forced CLI/tool question path unexercised",
+    "raw_events": "CLI text/tool stream plus sanitized structural export/context/stats; projected text is redacted; native log may expose sync cursor only",
+    "statistics": "private fresh-store per-model/step/token data; tool wrapper success is distinct from shell exit status"
+  }
+}

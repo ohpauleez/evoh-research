@@ -1,0 +1,59 @@
+Exception in thread "main" java.lang.InternalError: Error loading java.security file
+	at java.base/java.security.Security.initialize(Security.java:105)
+	at java.base/java.security.Security.lambda$static$0(Security.java:84)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:319)
+	at java.base/java.security.Security.<clinit>(Security.java:83)
+	at java.base/sun.security.util.SecurityProperties.getOverridableProperty(SecurityProperties.java:57)
+	at java.base/sun.security.util.SecurityProperties.privilegedGetOverridable(SecurityProperties.java:48)
+	at java.base/sun.security.util.SecurityProperties.includedInExceptions(SecurityProperties.java:72)
+	at java.base/sun.security.util.SecurityProperties.<clinit>(SecurityProperties.java:36)
+	at java.base/sun.security.util.FilePermCompat.<clinit>(FilePermCompat.java:43)
+	at java.base/java.io.FilePermission.init(FilePermission.java:319)
+	at java.base/java.io.FilePermission.<init>(FilePermission.java:490)
+	at java.base/sun.net.www.protocol.file.FileURLConnection.getPermission(FileURLConnection.java:223)
+	at java.base/java.net.URLClassLoader.getPermissions(URLClassLoader.java:725)
+	at java.base/java.security.SecureClassLoader$1.apply(SecureClassLoader.java:227)
+	at java.base/java.security.SecureClassLoader$1.apply(SecureClassLoader.java:222)
+	at java.base/java.util.concurrent.ConcurrentHashMap.computeIfAbsent(ConcurrentHashMap.java:1708)
+	at java.base/java.security.SecureClassLoader.getProtectionDomain(SecureClassLoader.java:222)
+	at java.base/java.security.SecureClassLoader.defineClass(SecureClassLoader.java:150)
+	at java.base/java.net.URLClassLoader.defineClass(URLClassLoader.java:524)
+	at java.base/java.net.URLClassLoader$1.run(URLClassLoader.java:427)
+	at java.base/java.net.URLClassLoader$1.run(URLClassLoader.java:421)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:714)
+	at java.base/java.net.URLClassLoader.findClass(URLClassLoader.java:420)
+	at org.codehaus.plexus.classworlds.realm.ClassRealm.findClassInternal(ClassRealm.java:256)
+	at org.codehaus.plexus.classworlds.realm.ClassRealm.loadClassFromSelf(ClassRealm.java:351)
+	at org.codehaus.plexus.classworlds.strategy.SelfFirstStrategy.loadClass(SelfFirstStrategy.java:36)
+	at org.codehaus.plexus.classworlds.realm.ClassRealm.unsynchronizedLoadClass(ClassRealm.java:225)
+	at org.codehaus.plexus.classworlds.realm.ClassRealm.loadClass(ClassRealm.java:210)
+	at org.codehaus.plexus.classworlds.realm.ClassRealm.loadClass(ClassRealm.java:205)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.getMainClass(Launcher.java:127)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:232)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:201)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:361)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:314)
+Command exited with non-zero status 1
+	Command being timed: "bwrap --unshare-pid --unshare-uts --unshare-ipc --new-session --die-with-parent --unshare-net --ro-bind /usr/bin /usr/bin --ro-bind /bin /bin --ro-bind /usr/lib/python3.12 /usr/lib/python3.12 --ro-bind /usr/lib/x86_64-linux-gnu /usr/lib/x86_64-linux-gnu --ro-bind /lib/x86_64-linux-gnu /lib/x86_64-linux-gnu --ro-bind /lib64 /lib64 --ro-bind /etc/ssl/certs /etc/ssl/certs --ro-bind /etc/resolv.conf /etc/resolv.conf --ro-bind /etc/hosts /etc/hosts --ro-bind /etc/nsswitch.conf /etc/nsswitch.conf --proc /proc --dev /dev --tmpfs /tmp --ro-bind /usr/lib/jvm/java-21-openjdk-amd64 /opt/jdk --ro-bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15 /maven --ro-bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/m2-answer-free /cache --ro-bind /home/paul/.npm-packages/lib/node_modules/@opencode/cli/bin/opencode.exe /opt/opencode --bind /tmp/opencode/evoh-runtime-qualification/grade-jcpm_i6s/source /work --dir /home/solver --setenv HOME /home/solver --setenv XDG_CONFIG_HOME /home/solver/.config --setenv XDG_DATA_HOME /state/data --setenv XDG_STATE_HOME /state/state --setenv XDG_CACHE_HOME /state/cache --setenv JAVA_HOME /opt/jdk --setenv MAVEN_HOME /maven --setenv MAVEN_REPO /cache --setenv MAVEN_USER_HOME /tmp/maven-home --setenv MAVEN_OPTS -Xmx4g --setenv PATH /maven/bin:/opt/jdk/bin:/usr/bin:/bin --setenv SHELL /bin/bash --setenv LANG C.UTF-8 --setenv TERM dumb --setenv NO_COLOR 1 --chdir /work /maven/bin/mvn -B -ntp -o -Dmaven.repo.local=/cache -pl gson -am compile"
+	User time (seconds): 0.00
+	System time (seconds): 0.00
+	Percent of CPU this job got: 1%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.15
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1920
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 121
+	Voluntary context switches: 2
+	Involuntary context switches: 1
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

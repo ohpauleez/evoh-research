@@ -1,0 +1,33 @@
+Proving methods in Reservation
+Starting proof of Reservation.Reservation() with prover cvc5
+Method assertions are validated [0.09 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:3:Feasibility check #1 - after static initialization : OK [0.02 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:3:Feasibility check #2 - after static initial state assumption : OK [0.02 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:3:Feasibility check #3 - after inherited fields : OK [0.02 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:3:Feasibility check #4 - after allocation assumption : OK [0.02 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:3:Feasibility check #5 - after invariants for receiver of Reservation() : OK [0.02 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:3:Feasibility check #6 - end of preconditions : OK [0.02 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:3:Feasibility check #7 - before call : OK [0.02 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:3:Feasibility check #8 - after call : OK [0.01 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:3:Feasibility check #9 - at implicit return : OK [0.02 secs]
+work/capability-frontier-calibration/reference/JML1/Reservation.java:3:Feasibility check #10 - at program exit : OK [0.02 secs]
+Completed proof of Reservation.Reservation() with prover cvc5 - no warnings [0.39 secs]
+Starting proof of Reservation.reserveAt(long[],long[],int,int,long,long) with prover cvc5
+Method assertions are INVALID
+work/capability-frontier-calibration/reference/JML1/Reservation.java:37: verify: Validity is unknown - time or memory limit reached: : Aborted proof: timeout
+  public static int reserveAt(long[] lo, long[] hi, int size, int slot, long from, long to) {
+                    ^
+Completed proof of Reservation.reserveAt(long[],long[],int,int,long,long) with prover cvc5 - TIMEOUT [30.17 secs]
+Completed proving methods in Reservation [30.56 secs]
+Summary:
+  Valid:        1
+  Invalid:      0
+  Infeasible:   0
+  Timeout:      1
+  Error:        0
+  Skipped:      0
+ TOTAL METHODS: 2
+ Classes:       0 proved of 1
+ DURATION:         30.7 secs
+
+1 verification failure

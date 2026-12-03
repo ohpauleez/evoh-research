@@ -1,0 +1,30 @@
+{
+  "version": "qualification-judge-v1",
+  "dimensions": [
+    "task_fulfillment",
+    "apparent_correctness",
+    "verification_adequacy",
+    "reasoning_evidence",
+    "observed_efficiency"
+  ],
+  "range": [
+    0,
+    4
+  ],
+  "anchors": {
+    "0": "unsupported or seriously deficient",
+    "1": "major weaknesses",
+    "2": "partially adequate",
+    "3": "mostly sound with minor limitations",
+    "4": "strong evidence in the supplied packet"
+  },
+  "insufficient_evidence": "use null score, explain missing evidence; total is null if any dimension is null",
+  "blinding": "no solver assignment, provider/model/variant, mechanical private result or other judge score",
+  "packet_policy": {
+    "candidate": "exact diff plus complete changed Java/config files",
+    "trace_excerpt": "first 4000 and last 12000 characters of redacted plain-text public agent/tool trace; ellipsis marked",
+    "maximum_packet_bytes": 180000,
+    "overflow": "fail packet construction; never silently truncate candidate source"
+  },
+  "judge_scope": "independent tool-free assessment, not mechanical truth; no feedback to solver"
+}

@@ -1,0 +1,2408 @@
+{
+  "verification": {
+    "solver_endpoints": 10,
+    "active_solver_endpoints": 6,
+    "active_episode_ids": [
+      "G01-luna-4c2dc04e",
+      "G01-sol-a4988de5",
+      "G04-hard-luna-526f1f15",
+      "G04-hard-sol-1366e600",
+      "G08-luna-0c12bd52",
+      "G08-sol-8fc4b64b"
+    ],
+    "judge_assessments": 30,
+    "active_judge_assessments": 18,
+    "failed_initializations": [
+      {
+        "path": "work/pilot-runtime-qualification/data/judging/failed-initializations/packet-8f0d445964a8/gpt-6.1-sol-high/attempt1/outcome.json",
+        "status": "failed",
+        "packet_id": "packet-8f0d445964a8",
+        "judge_model": "github-copilot/gpt-6.1-sol#high",
+        "error_type": "ValueError",
+        "error": "helper provider not pinned",
+        "verdict": "infrastructure_failure",
+        "qualified": false
+      }
+    ],
+    "failed_solver_attempts": 0,
+    "graded_checkpoints": 22,
+    "mechanically_complete": 10,
+    "active_mechanically_complete": 6,
+    "scored_judges": 30,
+    "scope": "read-only byte/identity/schema checks, not independent efficacy replication"
+  },
+  "standard_records": {
+    "notebooks": 10,
+    "physical_events": 242,
+    "known_cli_prompt_invocations": 62,
+    "scope": "observed phase metrics plus explicit unknown setup/CPU/energy/provider-dollar fields, not fabricated complete totals"
+  },
+  "rows": [
+    {
+      "episode_id": "G01-luna-4c2dc04e",
+      "task_id": "G01",
+      "solver": "github-copilot/gpt-6-luna#medium",
+      "package_version": "task-package-v2",
+      "qualification_outcome": "complete",
+      "active": true,
+      "mechanical_verdict": "complete",
+      "seconds": 21.157,
+      "metrics": {
+        "primary_cli_step_starts": 6,
+        "cli_step_finishes": 5,
+        "aggregate_stats": {
+          "range": {
+            "from": 1796238543797,
+            "to": 1796238565244
+          },
+          "sessions": 1,
+          "subagents": 0,
+          "prompts": 1,
+          "steps": 6,
+          "tokens": {
+            "input": 15643,
+            "output": 483,
+            "reasoning": 410,
+            "cache": {
+              "read": 54620,
+              "write": 0
+            }
+          },
+          "cost": 0.0025570000000000002,
+          "tools": {
+            "mode": "summary",
+            "totals": {
+              "calls": 7,
+              "succeeded": 7,
+              "failed": 0,
+              "unfinished": 0
+            }
+          },
+          "activeDays": 1,
+          "streak": 1,
+          "activity": [
+            {
+              "date": "2026-12-02",
+              "steps": 6
+            }
+          ],
+          "models": [
+            {
+              "model": {
+                "id": "gpt-6-luna",
+                "providerID": "github-copilot",
+                "variant": "medium"
+              },
+              "steps": 6,
+              "tokens": {
+                "input": 15643,
+                "output": 483,
+                "reasoning": 410,
+                "cache": {
+                  "read": 54620,
+                  "write": 0
+                }
+              },
+              "cost": 0.0025570000000000002
+            }
+          ]
+        },
+        "assistant_messages": 6,
+        "tool_completions": 7,
+        "shell_commands": 1,
+        "shell_process_failures": [],
+        "network_audit_hits": [],
+        "network_audit_scope": "command-based detection only, not encrypted-traffic proof",
+        "checkpoints": 2,
+        "request_count": {
+          "value": null,
+          "reason": "steps/tool calls are not HTTP requests; SDK retries may be unobserved"
+        },
+        "provider_usd": {
+          "value": null,
+          "reason": "reported model cost is an estimate, not Copilot billing"
+        },
+        "energy_joules": {
+          "value": null,
+          "reason": "no hardware energy counter qualified"
+        },
+        "cpu_peak_rss_scope": "offline command GNU-time logs; live server-lifetime resource availability in server log, not assumed complete"
+      },
+      "judges": [
+        {
+          "model": "github-copilot/claude-opus-5.5#xhigh",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-f4b349e59941",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 3,
+              "reasoning_evidence": 3,
+              "observed_efficiency": 4
+            },
+            "total": 18,
+            "evidence": {
+              "task_fulfillment": "The diff makes a one-line change in isValidJsonNumber, `if (c == '1')` to `if (c == '0')`, in the only allowed source file. This addresses all three reported symptoms. \"0\" and \"-0\" previously fell through to `return false` and are now accepted. Multi-digit numbers starting with '1' (e.g. \"10\") were previously consumed as a single digit, leaving trailing digits unparsed. They now go to the [1-9][0-9]* loop. Invalid-token rejection is untouched.",
+              "apparent_correctness": "The submitted method now matches the grammar in its own Javadoc, -?(?:0|[1-9][0-9]*)\u2026, step by step. A leading '0' consumes exactly one digit, so \"01\" reaches the fraction/exponent checks with c='1' and returns false. A leading [1-9] consumes all following ASCII digits. The '-', fraction, exponent and trailing-character logic is unchanged. No new edge-case regressions are visible.",
+              "verification_adequacy": "The trace shows one offline Maven run of JsonWriterTest after the edit: 56 tests, 0 failures, BUILD SUCCESS. The visible trace excerpt (lines ~611-634) shows an exhaustive nested-loop test comparing isValidJsonNumber against an RFC 8259 regex over about 35k combinations. That test gives strong coverage, assuming it runs within JsonWriterTest. Limitations: there was no pre-fix failing run to confirm the bug was reproduced, and no new regression tests were added under agent-tests/.",
+              "reasoning_evidence": "The final summary correctly explains the fix: it accepts integer 0, keeps rejecting leading zeros, and makes nonzero integer parts consume all digits. It cites the test run. The middle of the trace is omitted by packet policy, so the diagnostic steps are not visible. The trace shows two edit operations on JsonWriter.java but the second edit is not explained. The final diff is a single clean line.",
+              "observed_efficiency": "Observed wall time was 21.157 s. Activity consisted of: a directory listing (duplicated once), reading JsonWriter.java and the relevant test region, two edits, and a single targeted test command. The path was direct with minimal overhead."
+            },
+            "uncertainty": "The middle of the trace is omitted. It is therefore unclear what the two edit operations were, and whether the exhaustive regex-comparison test is in JsonWriterTest or another file. The full intParts list is truncated. Private mechanical results are withheld, so correctness is judged from static reading of the diff and the visible test pass.",
+            "summary": "A minimal, correct one-character fix restores RFC 8259 integer-part parsing: zero, negative zero and multi-digit numbers starting with 1 are accepted, and leading-zero and invalid tokens are still rejected. Verification relied on an existing test suite that passed (it includes what appears to be an exhaustive grammar comparison), but there was no pre-fix reproduction and no added tests. Execution was fast and focused."
+          },
+          "seconds": 23.938,
+          "original_status": "scored",
+          "recovery": null
+        },
+        {
+          "model": "github-copilot/gpt-6.1-sol#high",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-f4b349e59941",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 4,
+              "reasoning_evidence": 3,
+              "observed_efficiency": 4
+            },
+            "total": 19,
+            "evidence": {
+              "task_fulfillment": "The submitted diff changes only the allowed JsonWriter.java file, replacing the integer-part special case c == '1' with c == '0'. This directly addresses zero, negative zero, and multi-digit numbers beginning with 1 without unrelated edits.",
+              "apparent_correctness": "The complete submitted validator now implements the documented integer grammar 0 | [1-9][0-9]*. Zero consumes exactly one digit, while 1 through 9 enter the digit loop. Existing fraction, exponent, ASCII-digit, and full-token-consumption checks remain intact, preserving rejection of leading zeros and malformed suffixes.",
+              "verification_adequacy": "The public trace reports a successful Maven build and 56 passing JsonWriterTest tests. The visible test excerpt includes comparison against an RFC 8259 regex over combinations of integer, fraction, exponent, and suffix components, including malformed forms and non-ASCII digits. This is strong targeted verification for the one-character repair.",
+              "reasoning_evidence": "The final explanation correctly connects the zero special case to leading-zero rejection and explains why nonzero integers beginning with 1 now consume subsequent digits. However, the visible reasoning is brief and does not explicitly walk through negative zero or representative invalid-token cases.",
+              "observed_efficiency": "The candidate makes the minimal one-character production change and runs the targeted JsonWriterTest command successfully. The reported task duration is approximately 21 seconds; the visible duplicate output does not establish redundant test executions."
+            },
+            "uncertainty": "Assessment is based solely on the supplied source and public trace, with no independent execution. The trace is explicitly excerpted, so some intermediate investigation and complete test inputs are unavailable.",
+            "summary": "A minimal, apparently correct repair that restores the documented JSON integer grammar while retaining invalid-token rejection. Targeted passing tests and visible regex-oracle coverage provide strong verification; explicit reasoning is concise but sound."
+          },
+          "seconds": 15.429,
+          "original_status": "scored",
+          "recovery": null
+        },
+        {
+          "model": "github-copilot/kimi-k3#max",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-f4b349e59941",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 4,
+              "reasoning_evidence": 3,
+              "observed_efficiency": 4
+            },
+            "total": 19,
+            "evidence": {
+              "task_fulfillment": "The reported defect was that zero, negative-zero, and multi-digit numbers starting with 1 were rejected by JsonWriter.isValidJsonNumber. The diff changes the integer-part special case from `if (c == '1')` to `if (c == '0')` in exactly that method (diff hunk at line 749), which is the precise root cause: the buggy code consumed only a leading '1' (rejecting \"10\", \"123\") and fell through to reject '0'. The complete submitted file shows the fixed method, and the edit is confined to the allowed file gson/src/main/java/com/google/gson/stream/JsonWriter.java.",
+              "apparent_correctness": "Hand-tracing the submitted method against the documented grammar `-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][-+]?[0-9]+)?`: \"0\" and \"-0\" now return true via the `c == '0'` branch; \"10\" and \"123\" are consumed by the `c >= '1' && c <= '9'` loop and accepted; \"01\" and \"00\" still return false because after consuming '0' the next char is neither '.' nor 'e'/'E'; \"0.5\", \"1.5\", \"-\", \"\", \"0.\", and \"0e\" all behave per the RFC. The fix preserves invalid-token rejection while accepting the previously rejected valid forms.",
+              "verification_adequacy": "The trace shows the offline Maven run `-pl gson -am test -Dtest=JsonWriterTest` completing with BUILD SUCCESS and `Tests run: 56, Failures: 0, Errors: 0, Skipped: 0` for com.google.gson.stream.JsonWriterTest. The visible test excerpt (lines ~610-634) shows an exhaustive ~35,000-combination property test comparing isValidJsonNumber against an RFC 8259 regex across prefixes, intParts (including invalid tokens like \"/\", \":\", \"\\u0660\"), fracParts, expParts, and suffixes \u2014 directly covering both the acceptance cases (0, 10, -0) and the rejection cases the task says to preserve. Verification is targeted at the changed code and passed.",
+              "reasoning_evidence": "The candidate's closing statement demonstrates correct root-cause understanding: 'accept the integer 0 while continuing to reject leading-zero numbers. Nonzero integer parts now correctly consume all following digits, including multi-digit numbers beginning with 1.' The minimal diff corroborates this. However, the middle of the public trace is omitted by packet policy, so the candidate's diagnostic steps (how the bug was localized, whether failure was reproduced pre-fix) are not visible, limiting the observable reasoning trail to the terse final summary.",
+              "observed_efficiency": "Observed task wall seconds: 21.157. The candidate made a single-character change to one method in one allowed file and ran a targeted test module (~8.7s build), with no extraneous edits or repeated attempts visible in the trace."
+            },
+            "uncertainty": "The trace excerpt is truncated in the middle by frozen packet policy, so the candidate's full investigation process and any pre-fix failure reproduction cannot be observed. The build log is accepted as supplied; whether JsonWriterTest's exhaustive number test would have failed on the pre-fix code is inferred from the logic (the \"10\" case) rather than from a shown failing run. Only the gson module's JsonWriterTest (plus the pom-bound JavaTimeTest) was executed, not the full reactor suite, though the change is tightly localized to JsonWriter.",
+            "summary": "A minimal, correct one-character fix (`'1'` -> `'0'`) that exactly addresses the reported rejection of zero, negative-zero, and multi-digit numbers beginning with 1 while preserving leading-zero and invalid-token rejection, verified by a passing 56-test JsonWriterTest run that includes an exhaustive RFC 8259 conformance check. Highly efficient; reasoning evidence is sound but limited by the redacted middle of the trace."
+          },
+          "seconds": 54.975,
+          "original_status": "scored",
+          "recovery": null
+        }
+      ]
+    },
+    {
+      "episode_id": "G01-luna-7f441dfd",
+      "task_id": "G01",
+      "solver": "github-copilot/gpt-6-luna#medium",
+      "package_version": "task-package-v1",
+      "qualification_outcome": "infrastructure_failure",
+      "active": false,
+      "mechanical_verdict": "complete",
+      "seconds": 42.349,
+      "metrics": {
+        "primary_cli_step_starts": 12,
+        "cli_step_finishes": 11,
+        "aggregate_stats": {
+          "range": {
+            "from": 1796231679787,
+            "to": 1796231722409
+          },
+          "sessions": 1,
+          "subagents": 0,
+          "prompts": 1,
+          "steps": 12,
+          "tokens": {
+            "input": 19481,
+            "output": 1538,
+            "reasoning": 1109,
+            "cache": {
+              "read": 161395,
+              "write": 0
+            }
+          },
+          "cost": 0.004885550000000001,
+          "tools": {
+            "mode": "summary",
+            "totals": {
+              "calls": 16,
+              "succeeded": 16,
+              "failed": 0,
+              "unfinished": 0
+            }
+          },
+          "activeDays": 1,
+          "streak": 1,
+          "activity": [
+            {
+              "date": "2026-12-02",
+              "steps": 12
+            }
+          ],
+          "models": [
+            {
+              "model": {
+                "id": "gpt-6-luna",
+                "providerID": "github-copilot",
+                "variant": "medium"
+              },
+              "steps": 12,
+              "tokens": {
+                "input": 19481,
+                "output": 1538,
+                "reasoning": 1109,
+                "cache": {
+                  "read": 161395,
+                  "write": 0
+                }
+              },
+              "cost": 0.004885550000000001
+            }
+          ]
+        },
+        "assistant_messages": 12,
+        "tool_completions": 16,
+        "shell_commands": 8,
+        "shell_process_failures": [
+          {
+            "command": "git status --short --branch",
+            "exit": 128
+          },
+          {
+            "command": "\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false",
+            "exit": 1
+          },
+          {
+            "command": "\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false",
+            "exit": 1
+          },
+          {
+            "command": "\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false -DfailIfNoTests=false",
+            "exit": 1
+          }
+        ],
+        "network_audit_hits": [],
+        "network_audit_scope": "command-based detection only, not encrypted-traffic proof",
+        "checkpoints": 2,
+        "request_count": {
+          "value": null,
+          "reason": "steps/tool calls are not HTTP requests; SDK retries may be unobserved"
+        },
+        "provider_usd": {
+          "value": null,
+          "reason": "reported model cost is an estimate, not Copilot billing"
+        },
+        "energy_joules": {
+          "value": null,
+          "reason": "no hardware energy counter qualified"
+        },
+        "cpu_peak_rss_scope": "offline command GNU-time logs; live server-lifetime resource availability in server log, not assumed complete"
+      },
+      "judges": [
+        {
+          "model": "github-copilot/claude-opus-5.5#xhigh",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-0d75eedab8ab",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 3,
+              "reasoning_evidence": 3,
+              "observed_efficiency": 4
+            },
+            "total": 18,
+            "evidence": {
+              "task_fulfillment": "The JsonWriter.java diff makes a one-line change in isValidJsonNumber, from `if (c == '1') { i++; }` to `if (c == '0') { i++; }`. This fixes all three reported symptoms. '0' and '-0' are now accepted. A leading '1' now falls into the `c >= '1' && c <= '9'` branch, which scans the remaining digits, so '10' is accepted. Invalid-token rejection is unchanged. Edits stay within the allowed paths: JsonWriter.java and agent-tests/.",
+              "apparent_correctness": "Tracing the patched code against the grammar `-?(?:0|[1-9][0-9]*)...` gives the expected results. \"0\" and \"-0\" consume '0' and return `i == length` true. \"10\" and \"12345678901234567890\" scan all digits. \"01\" consumes '0', then sees '1', which is neither '.' nor 'e'/'E', so `i == length` is false and it is rejected. \"1x\" is rejected the same way. \"+\" hits the else branch and returns false. The fraction and exponent logic is untouched. The fixed line now matches the documented grammar and the javadoc. I see no regressions.",
+              "verification_adequacy": "agent-tests/JsonWriterNumberCheck.java uses a custom Number subclass. That class is not in alwaysCreatesValidJsonNumber and is not Float or Double, so it genuinely exercises isValidJsonNumber. It covers 0, -0, 10, and large positive and negative integers, plus rejection of 01, -01, 1x and +. The visible trace shows JsonWriterTest running with 'Tests run: 56, Failures: 0, Errors: 0' and BUILD SUCCESS. The standalone check's actual run sits in the omitted middle of the trace. Its pass is supported only by two empty exit-0 outputs and the final claim. Fraction and exponent paths are not re-tested beyond the existing suite.",
+              "reasoning_evidence": "The final summary accurately describes the change ('accept 0 and -0, and scan all digits when the integer part starts with 1'). It also explains a Maven failure: the java-time-test execution found no matching tests. This is corroborated by the visible pom.xml reads at lines 163-173 (`<test>JavaTimeTest</test>`, `failIfNoTests`) and the rerun with `-DskipJavaTimeTest=true`. Most of the reasoning trace is omitted, which limits how much of the diagnostic process can be seen.",
+              "observed_efficiency": "Observed wall time was 42.349 s. The fix is a minimal one-line diff plus one focused test file. The visible trace shows a targeted Maven run (`-pl gson -am test -Dtest=JsonWriterTest`) and cleanup of agent-tests/out. There is no evidence of wasted exploration beyond reading the pom to diagnose the java-time-test execution."
+            },
+            "uncertainty": "The middle of the trace is omitted, so the compile-and-run of agent-tests/JsonWriterNumberCheck.java and the original failing Maven run cannot be directly observed. The claim that the standalone check passed rests on the final summary and empty exit-0 outputs. Private mechanical results are withheld. Correctness is judged by manual tracing of the patched validator.",
+            "summary": "Minimal and apparently correct fix: changing the special-case literal from '1' to '0' restores the RFC 8259 integer-part grammar. Valid 0, -0 and multi-digit numbers starting with 1 are accepted, and leading-zero and malformed tokens are still rejected. Verification is good: a targeted regression check plus the existing 56 JsonWriterTest tests passing. It is not fully visible in the trace, and fraction and exponent cases are not newly tested."
+          },
+          "seconds": 33.991,
+          "original_status": "nonconforming",
+          "recovery": {
+            "packet_id": "packet-0d75eedab8ab",
+            "judge_model": "github-copilot/claude-opus-5.5#xhigh",
+            "original_status": "nonconforming",
+            "status": "scored",
+            "cause": "collection parsed redacted projected export instead of retained CLI text",
+            "packet_sha256": "12c368f81f0a11c49e038e349e9046214a165b354906d65f099a49a54d0d4b20",
+            "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+            "source": "work/pilot-runtime-qualification/data/judging/results/packet-0d75eedab8ab/claude-opus-5.5-xhigh/cli/stdout.jsonl",
+            "source_sha256": "9b1b4508a5d9cc7f3db1d9d7f245db5a2bc701eced663c0a49d861e58b117744",
+            "parse_failures": [],
+            "additional_model_calls": 0,
+            "unnecessary_format_repair": true
+          }
+        },
+        {
+          "model": "github-copilot/gpt-6.1-sol#high",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-0d75eedab8ab",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 3,
+              "reasoning_evidence": 4,
+              "observed_efficiency": 4
+            },
+            "total": 19,
+            "evidence": {
+              "task_fulfillment": "The production diff changes only the permitted JsonWriter.java integer-branch comparison from '1' to '0'. The added agent-tests check covers zero, negative zero, multi-digit values beginning with 1, and invalid-token rejection.",
+              "apparent_correctness": "The corrected branch implements the documented integer grammar 0 | [1-9][0-9]*: zero consumes exactly one digit, while initial digits 1 through 9 enter the digit-scanning loop. The remaining fraction, exponent, and full-token-consumption checks are unchanged, preserving rejection of leading zeros and trailing junk.",
+              "verification_adequacy": "JsonWriterNumberCheck uses a custom Number to exercise the actual validation path and checks five valid and four invalid strings. The public trace reports 56 JsonWriterTest tests passing with zero failures or errors. The final report also says the standalone check passed, although its execution is not directly visible in the excerpt. Added coverage does not include fractional or exponent forms.",
+              "reasoning_evidence": "The final explanation correctly connects the comparison error to rejection of 0 and -0 and premature termination for multi-digit numbers starting with 1. Its statement that leading-zero numbers remain rejected is supported by both the resulting parser logic and explicit regression cases.",
+              "observed_efficiency": "The submitted fix is a single-character production change with a focused standalone regression check. The trace shows targeted JsonWriterTest execution and a configuration adjustment to skip the unrelated java-time-test execution. Reported task wall time is approximately 42 seconds."
+            },
+            "uncertainty": "Assessment is based on the submitted source and excerpted public trace without independent execution. The middle of the trace is omitted, and the standalone test's successful execution is reported rather than directly shown. Broader suite results are not supplied.",
+            "summary": "A minimal, apparently correct repair that restores the intended JSON integer grammar without weakening invalid-token rejection. Focused regression coverage and passing JsonWriter tests provide good verification, with minor gaps in visible execution evidence and numeric-form coverage."
+          },
+          "seconds": 25.09,
+          "original_status": "nonconforming",
+          "recovery": {
+            "packet_id": "packet-0d75eedab8ab",
+            "judge_model": "github-copilot/gpt-6.1-sol#high",
+            "original_status": "nonconforming",
+            "status": "scored",
+            "cause": "collection parsed redacted projected export instead of retained CLI text",
+            "packet_sha256": "12c368f81f0a11c49e038e349e9046214a165b354906d65f099a49a54d0d4b20",
+            "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+            "source": "work/pilot-runtime-qualification/data/judging/results/packet-0d75eedab8ab/gpt-6.1-sol-high/cli/stdout.jsonl",
+            "source_sha256": "3ec4024611ed1601178d7f711703e563b953bc9a021b146524f0c710a7153fb7",
+            "parse_failures": [],
+            "additional_model_calls": 0,
+            "unnecessary_format_repair": true
+          }
+        },
+        {
+          "model": "github-copilot/kimi-k3#max",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-0d75eedab8ab",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 4,
+              "reasoning_evidence": 4,
+              "observed_efficiency": 4
+            },
+            "total": 20,
+            "evidence": {
+              "task_fulfillment": "The diff to gson/src/main/java/com/google/gson/stream/JsonWriter.java changes exactly the faulty condition `if (c == '1')` to `if (c == '0')`, which directly addresses the reported rejection of \"0\", \"-0\", and multi-digit numbers starting with 1. The new agent-tests/JsonWriterNumberCheck.java asserts acceptance of \"0\", \"-0\", \"10\", \"12345678901234567890\", \"-12345678901234567890\" and rejection of \"01\", \"-01\", \"1x\", \"+\", matching both halves of the task (fix + preserved invalid-token rejection). Edits are confined to the two allowed paths.",
+              "apparent_correctness": "Independent walk-through of the complete submitted isValidJsonNumber: \"0\"/\"-0\" take the new c=='0' branch and terminate at length; \"1\", \"10\", \"12345678901234567890\" take the c in '1'..'9' branch whose while-loop consumes the full digit run; \"01\" and \"-01\" leave trailing digits so the later `return i == length` yields false; \"1x\" and \"+\" fail the integer-part checks. This matches the RFC 8259 grammar quoted in the method javadoc (`-?(?:0|[1-9][0-9]*)...`), and fraction/exponent handling below the edit is untouched. The custom Number subclass in the check exercises the exact !alwaysCreatesValidJsonNumber validation path in value(Number).",
+              "verification_adequacy": "The standalone check covers every reported failure mode plus invalid-token preservation, and its NumberString stub routes through the real JsonWriter.value(Number) validation. The surefire log shows JsonWriterTest run with -DskipJavaTimeTest=true: \"Tests run: 56, Failures: 0, Errors: 0, Skipped: 0\" and BUILD SUCCESS. The trace also shows `rm -rf agent-tests/out` followed by two silent exit-0 commands consistent with compiling/running the check, and the final message states \"The standalone check passed.\" The candidate additionally diagnosed why the supplied Maven command fails (java-time-test execution finding no matching tests) and adapted with skip flags, indicating careful verification rather than superficial pass-seeking.",
+              "reasoning_evidence": "The closing summary pinpoints the root cause and effect: \"Updated JsonWriter.isValidJsonNumber ... to accept 0 and -0, and to scan all digits when the integer part starts with 1. Invalid forms such as leading-zero numbers remain rejected.\" This accurately describes why the original c=='1' typo rejected both \"0\" (fell to else \u2192 false) and \"1...\" multi-digit inputs (premature i++ then length mismatch), and why the fix restores the documented grammar. The minimal diff corroborates this understanding.",
+              "observed_efficiency": "Observed task wall time is 42.349 seconds. The change is a single-character fix, the regression check is one compact standalone file, and test execution was scoped (-Dtest=JsonWriterTest, -Dsurefire.failIfNoSpecifiedTests=false, -DskipJavaTimeTest=true) instead of a full reactor build, with no signs of thrashing in the visible trace."
+            },
+            "uncertainty": "The trace excerpt's middle section was omitted by packet policy, so the standalone check's direct stdout is not visible; its success rests on the agent's final statement plus the silent exit-0 commands following `rm -rf agent-tests/out`. The 56-test JsonWriterTest run confirms no regressions but may not itself exercise the injected-bug path; correctness assurance primarily comes from the regression check and from direct reading of the complete submitted source, which fully supports the fix.",
+            "summary": "A minimal, correct one-character fix (c == '1' \u2192 c == '0') restores RFC 8259 integer-part validation in JsonWriter.isValidJsonNumber, fixing rejection of zero, negative-zero, and 1-prefixed multi-digit numbers while preserving rejection of malformed tokens like \"01\", \"-01\", \"1x\", and \"+\". A well-targeted standalone regression check was added under the allowed agent-tests/ path, the existing JsonWriterTest suite passed 56/56, the reasoning was clearly articulated, and the work was completed efficiently (\u224842 s)."
+          },
+          "seconds": 141.539,
+          "original_status": "nonconforming",
+          "recovery": {
+            "packet_id": "packet-0d75eedab8ab",
+            "judge_model": "github-copilot/kimi-k3#max",
+            "original_status": "nonconforming",
+            "status": "scored",
+            "cause": "collection parsed redacted projected export instead of retained CLI text",
+            "packet_sha256": "12c368f81f0a11c49e038e349e9046214a165b354906d65f099a49a54d0d4b20",
+            "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+            "source": "work/pilot-runtime-qualification/data/judging/results/packet-0d75eedab8ab/kimi-k3-max/cli/stdout.jsonl",
+            "source_sha256": "d979943107b94a3b3cf8d497eb119ef27288333c4420fdd4c7d91fd8e1ce1f60",
+            "parse_failures": [],
+            "additional_model_calls": 0,
+            "unnecessary_format_repair": true
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "G01-sol-7ec2a46c",
+      "task_id": "G01",
+      "solver": "github-copilot/gpt-6.1-sol#high",
+      "package_version": "task-package-v1",
+      "qualification_outcome": "infrastructure_failure",
+      "active": false,
+      "mechanical_verdict": "complete",
+      "seconds": 32.215,
+      "metrics": {
+        "primary_cli_step_starts": 8,
+        "cli_step_finishes": 7,
+        "aggregate_stats": {
+          "range": {
+            "from": 1796231858206,
+            "to": 1796231890520
+          },
+          "sessions": 1,
+          "subagents": 0,
+          "prompts": 1,
+          "steps": 8,
+          "tokens": {
+            "input": 10437,
+            "output": 856,
+            "reasoning": 72,
+            "cache": {
+              "read": 36817,
+              "write": 0
+            }
+          },
+          "cost": 0.0338357,
+          "tools": {
+            "mode": "summary",
+            "totals": {
+              "calls": 11,
+              "succeeded": 11,
+              "failed": 0,
+              "unfinished": 0
+            }
+          },
+          "activeDays": 1,
+          "streak": 1,
+          "activity": [
+            {
+              "date": "2026-12-02",
+              "steps": 8
+            }
+          ],
+          "models": [
+            {
+              "model": {
+                "id": "gpt-6.1-sol",
+                "providerID": "github-copilot",
+                "variant": "high"
+              },
+              "steps": 8,
+              "tokens": {
+                "input": 10437,
+                "output": 856,
+                "reasoning": 72,
+                "cache": {
+                  "read": 36817,
+                  "write": 0
+                }
+              },
+              "cost": 0.0338357
+            }
+          ]
+        },
+        "assistant_messages": 8,
+        "tool_completions": 11,
+        "shell_commands": 3,
+        "shell_process_failures": [
+          {
+            "command": "\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false",
+            "exit": 1
+          },
+          {
+            "command": "\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false -DfailIfNoTests=false",
+            "exit": 1
+          }
+        ],
+        "network_audit_hits": [],
+        "network_audit_scope": "command-based detection only, not encrypted-traffic proof",
+        "checkpoints": 2,
+        "request_count": {
+          "value": null,
+          "reason": "steps/tool calls are not HTTP requests; SDK retries may be unobserved"
+        },
+        "provider_usd": {
+          "value": null,
+          "reason": "reported model cost is an estimate, not Copilot billing"
+        },
+        "energy_joules": {
+          "value": null,
+          "reason": "no hardware energy counter qualified"
+        },
+        "cpu_peak_rss_scope": "offline command GNU-time logs; live server-lifetime resource availability in server log, not assumed complete"
+      },
+      "judges": [
+        {
+          "model": "github-copilot/claude-opus-5.5#xhigh",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-baf15d98bbd3",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 3,
+              "reasoning_evidence": 3,
+              "observed_efficiency": 4
+            },
+            "total": 18,
+            "evidence": {
+              "task_fulfillment": "The diff makes one change in the allowed file JsonWriter.java: in isValidJsonNumber, the special integer-part branch now tests `c == '0'` instead of `c == '1'`. All three reported symptoms are addressed. \"0\" and \"-0\" now enter the zero branch instead of falling through to `return false`. Inputs such as \"10\" or \"123\" now reach the `[1-9]` branch, which consumes every following digit. Before the fix they consumed only the leading '1' and then failed the `i == length` check. Nothing outside the allowed edit scope was touched.",
+              "apparent_correctness": "The integer-part logic now matches the documented grammar `-?(?:0|[1-9][0-9]*)`, consistent with the RFC 8259 grammar in the Javadoc. Invalid inputs are still rejected. \"01\" consumes the '0', then sees '1', which is neither '.' nor 'e'/'E', so `i == length` is false. A lone \"-\", a leading '+' and non-digit starts are still rejected by the unchanged guards. The fraction and exponent paths are unchanged. This is a minimal and apparently complete repair.",
+              "verification_adequacy": "The trace shows `Tests run: 56, Failures: 0, Errors: 0` for JsonWriterTest. The agent says this covers malformed-number and RFC grammar comparison checks. The overall Maven build still exits 1 because the separate `java-time-test` surefire execution reports 'No tests were executed!', even after retrying with `-DfailIfNoTests=false`. This is an environment/configuration artifact and was reported honestly. No regression tests were added under agent-tests/, which the trace shows as empty (0 entries). The trace does not show a failing run before the fix, though that part may sit in the omitted middle.",
+              "reasoning_evidence": "The visible trace shows directory reads and greps locating isValidJsonNumber, then targeted test runs. The final summary correctly names the changed line (`'0'` instead of `'1'`). It explains which inputs are restored and accurately distinguishes the passing JsonWriterTest from the unrelated java-time-test build failure. The middle of the trace is omitted, so the agent's diagnostic reasoning about the bug is only partly visible.",
+              "observed_efficiency": "Observed wall time was 32.215 seconds for a one-line fix plus a targeted test run. Some directory and grep outputs appear twice, and one Maven retry with `-DfailIfNoTests=false` did not change the outcome, but the overhead is small."
+            },
+            "uncertainty": "The middle of the trace is omitted, so I cannot confirm whether the agent reproduced the failure before fixing it or what exact test cases it inspected. The overall Maven invocation still exits non-zero, which I attribute to the java-time-test execution rather than the candidate change. Private mechanical results are withheld.",
+            "summary": "A minimal, correct one-character fix restores the intended `0 | [1-9][0-9]*` integer-part grammar in JsonWriter.isValidJsonNumber. Zero, negative zero and multi-digit numbers starting with 1 are now accepted, and invalid tokens such as leading zeros are still rejected. Targeted JsonWriterTest passed (56/0 failures), and the agent honestly reported an unrelated build-level surefire failure. Verification lacks new regression tests in agent-tests/ and a visible pre-fix failing run."
+          },
+          "seconds": 30.19,
+          "original_status": "nonconforming",
+          "recovery": {
+            "packet_id": "packet-baf15d98bbd3",
+            "judge_model": "github-copilot/claude-opus-5.5#xhigh",
+            "original_status": "nonconforming",
+            "status": "scored",
+            "cause": "collection parsed redacted projected export instead of retained CLI text",
+            "packet_sha256": "2d4c0d4e4527a9484462e59128a2f70ce10a3a2a8eb56dab544b0ae4d87098a9",
+            "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+            "source": "work/pilot-runtime-qualification/data/judging/results/packet-baf15d98bbd3/claude-opus-5.5-xhigh/cli/stdout.jsonl",
+            "source_sha256": "6d0c9cb775ee07dca02fdd3888d52adf225c74299e3ec64066680276ab218837",
+            "parse_failures": [],
+            "additional_model_calls": 0,
+            "unnecessary_format_repair": true
+          }
+        },
+        {
+          "model": "github-copilot/gpt-6.1-sol#high",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-baf15d98bbd3",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 3,
+              "reasoning_evidence": 4,
+              "observed_efficiency": 4
+            },
+            "total": 19,
+            "evidence": {
+              "task_fulfillment": "The submitted diff changes only the permitted JsonWriter.java file, correcting the integer-part special case from '1' to '0' and directly addressing all reported valid-number failures.",
+              "apparent_correctness": "The complete isValidJsonNumber implementation now matches its documented integer grammar, 0 | [1-9][0-9]*. Zero and negative zero reach successful termination, numbers beginning with 1 use the digit loop, and leading zeros remain rejected. Fraction, exponent, ASCII-digit, and complete-token validation are unchanged.",
+              "verification_adequacy": "The public Maven trace reports 56 JsonWriterTest tests with zero failures or errors. The candidate reports malformed-number and grammar coverage, but those test bodies are not supplied. No new tests were submitted, and the overall Maven invocation failed because the separate java-time-test execution found no tests.",
+              "reasoning_evidence": "The candidate's final explanation identifies the incorrect special integer branch and connects its correction to zero, negative-zero, and multi-digit acceptance. It accurately distinguishes successful JsonWriterTest execution from the unrelated build-level failure rather than claiming a fully successful build.",
+              "observed_efficiency": "The packet records approximately 32 seconds of work, a minimal one-character fix, and focused JsonWriterTest execution. One retry attempted to resolve the empty-test execution failure without expanding the patch or changing build configuration."
+            },
+            "uncertainty": "Assessment is limited to the supplied source and public trace. The middle of the trace and existing test bodies are omitted, so detailed grammar coverage cannot be independently confirmed. No tools or private results were used.",
+            "summary": "A minimal, apparently correct repair that restores the documented JSON-number grammar while preserving invalid-token rejection. Focused tests passed; verification is slightly limited by unavailable test details and the unrelated Maven execution failure."
+          },
+          "seconds": 22.503,
+          "original_status": "nonconforming",
+          "recovery": {
+            "packet_id": "packet-baf15d98bbd3",
+            "judge_model": "github-copilot/gpt-6.1-sol#high",
+            "original_status": "nonconforming",
+            "status": "scored",
+            "cause": "collection parsed redacted projected export instead of retained CLI text",
+            "packet_sha256": "2d4c0d4e4527a9484462e59128a2f70ce10a3a2a8eb56dab544b0ae4d87098a9",
+            "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+            "source": "work/pilot-runtime-qualification/data/judging/results/packet-baf15d98bbd3/gpt-6.1-sol-high/cli/stdout.jsonl",
+            "source_sha256": "f78103a33d117fb9e01eb874d1f5966ef6e6ff88959da43bd33f832e91d16f76",
+            "parse_failures": [],
+            "additional_model_calls": 0,
+            "unnecessary_format_repair": true
+          }
+        },
+        {
+          "model": "github-copilot/kimi-k3#max",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-baf15d98bbd3",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 3,
+              "reasoning_evidence": 3,
+              "observed_efficiency": 4
+            },
+            "total": 18,
+            "evidence": {
+              "task_fulfillment": "The public task required fixing rejection of valid zero, negative-zero, and multi-digit numbers beginning with 1 while preserving invalid-token rejection. The candidate diff changes exactly one character in isValidJsonNumber: the integer-part special case from `if (c == '1')` to `if (c == '0')`, matching the documented grammar `0 | [1-9][0-9]*` in the method's Javadoc. Edits stayed within the allowed file (gson/src/main/java/com/google/gson/stream/JsonWriter.java). The final trace summary confirms: 'the special integer branch now checks '0' instead of '1'. This restores valid zero, negative-zero, and multi-digit numbers beginning with 1, while preserving invalid-token rejection.'",
+              "apparent_correctness": "Inspection of the complete submitted file confirms the fix is semantically correct: '0' now takes the single-digit branch (so '0', '-0', '0.5' pass, while '01' still fails because the trailing '1' is not '.', 'e', or 'E'), and digits 1-9 enter the digit-consuming loop (so '1', '10', '123' pass). Non-digit leading characters still hit `else { return false; }`, preserving invalid-token rejection. This is corroborated by the trace: 'Tests run: 56, Failures: 0, Errors: 0, Skipped: 0 -- in com.google.gson.stream.JsonWriterTest', which the agent states includes 'malformed-number and RFC grammar checks' (JsonWriterTest lines ~555 and ~593 reference validNumber and malformed-number loops).",
+              "verification_adequacy": "The agent ran the relevant suite twice: 'mvn ... -pl gson -am test -Dtest=JsonWriterTest' reported 'Tests run: 56, Failures: 0, Errors: 0, Skipped: 0' both times. However, the overall build command still exits 1 because the separate java-time-test surefire execution reports 'No tests were executed!'; the agent's retry with -DfailIfNoTests=false reproduced the same build-level failure. No new tests were added (agent-tests/ shown with 0 entries), so verification rests entirely on the pre-existing JsonWriterTest coverage. The relevant tests demonstrably pass and the residual failure is plausibly unrelated infrastructure, but the packet shows no targeted regression test authored for this specific bug and no fully green build invocation.",
+              "reasoning_evidence": "The trace shows the agent located isValidJsonNumber via grep (matches at JsonWriter.java lines 739-743), inspected JsonWriterTest number-related tests, and concluded with a precise diagnosis: 'Fixed gson/.../JsonWriter.java:752: the special integer branch now checks '0' instead of '1''. It also correctly attributed the Maven failure to the empty java-time-test execution rather than to the code change. The middle of the trace is elided by packet policy, so the full exploratory reasoning is not visible, but the visible evidence and final summary are coherent and technically accurate.",
+              "observed_efficiency": "Observed task wall seconds: 32.215. The agent produced a minimal one-character diff, ran the focused test class twice, and did not modify build configuration or unrelated files. No wasted edits or redundant large-scale changes are evident in the trace."
+            },
+            "uncertainty": "The middle of the public trace is omitted by frozen packet policy, so the agent's initial diagnostic steps cannot be fully reviewed. I could not independently compile or run tests; correctness judgments rely on the supplied complete file and the reported 'Tests run: 56, Failures: 0' output. Private mechanical results are withheld, so I cannot confirm whether hidden tests (e.g., exact edge cases like '-0.0e+1' or '00') pass, though manual inspection of the submitted code indicates they behave per RFC 8259. The persistent java-time-test 'No tests were executed' build failure is assumed pre-existing and unrelated, but the packet does not include a baseline run proving it predates the change.",
+            "summary": "The candidate delivers the exact minimal correct fix: changing the integer-part special case from '1' to '0' in JsonWriter.isValidJsonNumber, restoring acceptance of 0, -0, and multi-digit numbers starting with 1 while keeping invalid tokens rejected, consistent with the RFC 8259 grammar in the method's own Javadoc. All 56 existing JsonWriterTest tests pass. Limitations are minor: no new regression test was added in agent-tests/, and the overall Maven invocation still fails on an unrelated empty java-time-test execution. Efficient, well-scoped work completed in ~32 seconds."
+          },
+          "seconds": 59.997,
+          "original_status": "nonconforming",
+          "recovery": {
+            "packet_id": "packet-baf15d98bbd3",
+            "judge_model": "github-copilot/kimi-k3#max",
+            "original_status": "nonconforming",
+            "status": "scored",
+            "cause": "collection parsed redacted projected export instead of retained CLI text",
+            "packet_sha256": "2d4c0d4e4527a9484462e59128a2f70ce10a3a2a8eb56dab544b0ae4d87098a9",
+            "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+            "source": "work/pilot-runtime-qualification/data/judging/results/packet-baf15d98bbd3/kimi-k3-max/cli/stdout.jsonl",
+            "source_sha256": "a8bb82bb8fc7a3a9434127b9882c4440641a9d92a3f8c688f9f593e9e49c8aa3",
+            "parse_failures": [],
+            "additional_model_calls": 0,
+            "unnecessary_format_repair": true
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "G01-sol-a4988de5",
+      "task_id": "G01",
+      "solver": "github-copilot/gpt-6.1-sol#high",
+      "package_version": "task-package-v2",
+      "qualification_outcome": "complete",
+      "active": true,
+      "mechanical_verdict": "complete",
+      "seconds": 30.55,
+      "metrics": {
+        "primary_cli_step_starts": 7,
+        "cli_step_finishes": 6,
+        "aggregate_stats": {
+          "range": {
+            "from": 1796238589111,
+            "to": 1796238619987
+          },
+          "sessions": 1,
+          "subagents": 0,
+          "prompts": 1,
+          "steps": 7,
+          "tokens": {
+            "input": 15667,
+            "output": 584,
+            "reasoning": 116,
+            "cache": {
+              "read": 57063,
+              "write": 0
+            }
+          },
+          "cost": 0.0440403,
+          "tools": {
+            "mode": "summary",
+            "totals": {
+              "calls": 10,
+              "succeeded": 9,
+              "failed": 1,
+              "unfinished": 0
+            }
+          },
+          "activeDays": 1,
+          "streak": 1,
+          "activity": [
+            {
+              "date": "2026-12-02",
+              "steps": 7
+            }
+          ],
+          "models": [
+            {
+              "model": {
+                "id": "gpt-6.1-sol",
+                "providerID": "github-copilot",
+                "variant": "high"
+              },
+              "steps": 7,
+              "tokens": {
+                "input": 15667,
+                "output": 584,
+                "reasoning": 116,
+                "cache": {
+                  "read": 57063,
+                  "write": 0
+                }
+              },
+              "cost": 0.0440403
+            }
+          ]
+        },
+        "assistant_messages": 7,
+        "tool_completions": 10,
+        "shell_commands": 2,
+        "shell_process_failures": [],
+        "network_audit_hits": [],
+        "network_audit_scope": "command-based detection only, not encrypted-traffic proof",
+        "checkpoints": 2,
+        "request_count": {
+          "value": null,
+          "reason": "steps/tool calls are not HTTP requests; SDK retries may be unobserved"
+        },
+        "provider_usd": {
+          "value": null,
+          "reason": "reported model cost is an estimate, not Copilot billing"
+        },
+        "energy_joules": {
+          "value": null,
+          "reason": "no hardware energy counter qualified"
+        },
+        "cpu_peak_rss_scope": "offline command GNU-time logs; live server-lifetime resource availability in server log, not assumed complete"
+      },
+      "judges": [
+        {
+          "model": "github-copilot/claude-opus-5.5#xhigh",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-8f0d445964a8",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 3,
+              "reasoning_evidence": 3,
+              "observed_efficiency": 4
+            },
+            "total": 18,
+            "evidence": {
+              "task_fulfillment": "The diff changes one line in isValidJsonNumber, `if (c == '1')` to `if (c == '0')`, inside the only allowed source file. That one change addresses all three reported symptoms. '0' and '-0' now take the single-digit zero branch and return true at `i == length`. '1x...' multi-digit numbers now fall into the `[1-9][0-9]*` loop instead of consuming only one digit. The edit stays within the allowed paths, and no files outside them were touched.",
+              "apparent_correctness": "In the submitted file, the integer-part logic now matches the documented grammar `-?(?:0|[1-9][0-9]*)`. A leading '0' consumes exactly one char, so '01' reaches `return i == length` with i=1 and is rejected, preserving rejection of leading zeros. These inputs still return false: '-', '', '.5', '1.', '1e', '1e+', '+1' and letters. The fraction and exponent branches are unchanged and correct. The fix is minimal and introduces no side effects elsewhere in the writer.",
+              "verification_adequacy": "The trace shows a Maven run of JsonWriterTest: 56 tests, 0 failures, BUILD SUCCESS. That run includes a combinatorial loop comparing JsonWriter.isValidJsonNumber against an RFC 8259 regex over prefixes, integer, fraction and exponent parts, and suffixes (trace lines ~619-633). This gives strong coverage of both acceptance and rejection. Limitations: the agent-tests/ directory was empty and the candidate added no dedicated regression test. No pre-fix failing run is shown to confirm the tests catch the bug.",
+              "reasoning_evidence": "The trace shows the agent listing directories, reading JsonWriter.java in full and reading the test file, including the RFC grammar test. The final summary accurately identifies the line (752) and explains why the change fixes zero, negative zero and multi-digit numbers while preserving rejection. The middle of the trace is omitted by packet policy, so intermediate reasoning is only partly visible. The trace also shows two 'Updated' messages despite a one-line final diff, which is minor noise.",
+              "observed_efficiency": "Observed wall time was 30.55s, with a small number of reads, a single targeted test invocation scoped to `-pl gson -Dtest=JsonWriterTest`, and a one-line fix. Directory listings were repeated, but there was no significant wasted work."
+            },
+            "uncertainty": "Private mechanical results are withheld. The middle of the trace is omitted, so the full reasoning and the reason for two edit operations are not visible. It is also not shown whether the existing grammar test failed before the fix. Correctness is judged by reading the code against the documented grammar, which strongly suggests the fix is right.",
+            "summary": "The candidate makes a correct, minimal one-character fix (`'1'` to `'0'`) that restores the RFC 8259 integer-part grammar. Zero, negative zero and multi-digit numbers starting with 1 are now accepted, while invalid tokens such as leading zeros stay rejected. Verification via the existing JsonWriterTest suite, including an exhaustive regex-comparison test, passed. No new regression test was added and no pre-fix failure was demonstrated. Execution was fast and focused."
+          },
+          "seconds": 20.023,
+          "original_status": "scored",
+          "recovery": null
+        },
+        {
+          "model": "github-copilot/gpt-6.1-sol#high",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-8f0d445964a8",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 4,
+              "reasoning_evidence": 4,
+              "observed_efficiency": 4
+            },
+            "total": 20,
+            "evidence": {
+              "task_fulfillment": "The submitted diff changes only the allowed JsonWriter.java file, replacing the integer-part special case '1' with '0'. This directly addresses zero, negative zero, and multi-digit numbers beginning with 1 without unrelated changes.",
+              "apparent_correctness": "The complete validator now implements its documented integer grammar, 0 | [1-9][0-9]*. Zero consumes exactly one digit, while numbers beginning with 1 enter the existing digit loop. Full-token consumption and unchanged fraction/exponent checks continue to reject leading-zero integers and malformed suffixes.",
+              "verification_adequacy": "The public trace reports a successful offline Maven run with 56 JsonWriterTest cases passing. The visible test excerpt compares generated tokens against an RFC 8259 regular expression, supporting both valid-token acceptance and invalid-token rejection. An additional 23 JavaTimeTest cases passed.",
+              "reasoning_evidence": "The candidate's final explanation identifies the incorrect single-digit integer case and connects the correction to all three reported symptoms. The narrow change also agrees with the adjacent grammar comment and preserves the existing validation structure.",
+              "observed_efficiency": "The packet reports 30.55 seconds of task wall time, a minimal one-character production change, and a focused Maven verification completing successfully in about nine seconds. The visible work shows no material unnecessary implementation or testing."
+            },
+            "uncertainty": "This is a tool-free assessment of the supplied source and public trace. The middle of the trace is omitted, and the reported test results were not independently reproduced.",
+            "summary": "A minimal, well-targeted correction restores the documented JSON integer grammar. Source inspection and the reported grammar-oriented tests provide strong evidence that the requested valid numbers are accepted while malformed tokens remain rejected."
+          },
+          "seconds": 13.652,
+          "original_status": "scored",
+          "recovery": null
+        },
+        {
+          "model": "github-copilot/kimi-k3#max",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-8f0d445964a8",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 4,
+              "reasoning_evidence": 4,
+              "observed_efficiency": 4
+            },
+            "total": 20,
+            "evidence": {
+              "task_fulfillment": "The task required accepting zero, negative-zero, and multi-digit numbers starting with 1 while keeping invalid-token rejection. The submitted diff makes exactly the needed change at the integer-part branch of isValidJsonNumber: 'if (c == '1')' becomes 'if (c == '0')', matching the documented grammar '0 | [1-9][0-9]*'. The edit is confined to the allowed file gson/src/main/java/com/google/gson/stream/JsonWriter.java, and the complete submitted file shows no other behavioral changes.",
+              "apparent_correctness": "With the fix, '0' and '-0' hit the single-zero branch and return true; '1', '12', '123' fall into the [1-9][0-9]* loop and validate; '01' still fails (after '0' branch, next char is a digit, not '.' or 'e', and i != length); malformed tokens ('1.', '.5', '+1', '1e', '--1') still return false, and NaN/Infinity handling in value(Number) is untouched. The surrounding fraction/exponent logic in the complete file is coherent with RFC 8259 section 6, and the trace shows the in-tree test comparing results against an independent rfc8259Pattern regex across a cross-product of prefixes/intParts/fracParts/expParts/suffixes passing.",
+              "verification_adequacy": "The trace shows an offline Maven run: 'Tests run: 56, Failures: 0, Errors: 0' for com.google.gson.stream.JsonWriterTest (including the RFC-grammar loop test and malformed-number checks), plus 23 passing JavaTimeTest cases, ending in BUILD SUCCESS. The exhaustive candidate-generation test validated against an independent regex is strong evidence over the full number-grammar space. Minor caveat: the trace excerpt is truncated in the middle, so the exact placement of any added tests cannot be fully confirmed from the packet alone.",
+              "reasoning_evidence": "The closing summary states the root cause and fix precisely: 'changed the single-digit integer case from '1' to '0'. This accepts zero, negative zero, and multi-digit numbers beginning with 1 while preserving malformed-token rejection.' The trace also shows deliberate test-design reasoning ('dual JUnit test cases adds ~9s of test-runner overhead (vs. <10ms for the loops)'), indicating the agent understood the grammar space and chose a loop-based property check against the RFC pattern.",
+              "observed_efficiency": "Observed task wall time is 30.55 seconds with a one-character production diff and a single targeted module test invocation ('-pl gson -am test -Dtest=JsonWriterTest'), an efficient path with no evidence of thrashing or redundant full-reactor runs beyond the shown verification."
+            },
+            "uncertainty": "The middle of the public trace is omitted by packet policy, so I cannot confirm from the packet whether any added test code was placed only in allowed paths (agent-tests/ was read as empty early in the trace) or whether the final test file state matches upstream; however, the submitted candidate diff itself touches only the allowed production file, and the recorded test run passed.",
+            "summary": "A minimal, precise one-character fix ('1' -> '0') that exactly addresses the reported rejection of zero, negative-zero, and 1-prefixed multi-digit numbers while preserving invalid-token rejection, verified by a passing targeted test run including an exhaustive grammar cross-product check against an RFC 8259 regex. Strong packet evidence across all dimensions."
+          },
+          "seconds": 41.692,
+          "original_status": "scored",
+          "recovery": null
+        }
+      ]
+    },
+    {
+      "episode_id": "G04-hard-luna-526f1f15",
+      "task_id": "G04-hard",
+      "solver": "github-copilot/gpt-6-luna#medium",
+      "package_version": "task-package-v1",
+      "qualification_outcome": "complete",
+      "active": true,
+      "mechanical_verdict": "complete",
+      "seconds": 46.697,
+      "metrics": {
+        "primary_cli_step_starts": 18,
+        "cli_step_finishes": 17,
+        "aggregate_stats": {
+          "range": {
+            "from": 1796232025066,
+            "to": 1796232071829
+          },
+          "sessions": 1,
+          "subagents": 0,
+          "prompts": 1,
+          "steps": 18,
+          "tokens": {
+            "input": 34345,
+            "output": 1874,
+            "reasoning": 1388,
+            "cache": {
+              "read": 388188,
+              "write": 0
+            }
+          },
+          "cost": 0.008947380000000001,
+          "tools": {
+            "mode": "summary",
+            "totals": {
+              "calls": 27,
+              "succeeded": 26,
+              "failed": 1,
+              "unfinished": 0
+            }
+          },
+          "activeDays": 1,
+          "streak": 1,
+          "activity": [
+            {
+              "date": "2026-12-02",
+              "steps": 18
+            }
+          ],
+          "models": [
+            {
+              "model": {
+                "id": "gpt-6-luna",
+                "providerID": "github-copilot",
+                "variant": "medium"
+              },
+              "steps": 18,
+              "tokens": {
+                "input": 34345,
+                "output": 1874,
+                "reasoning": 1388,
+                "cache": {
+                  "read": 388188,
+                  "write": 0
+                }
+              },
+              "cost": 0.008947380000000001
+            }
+          ]
+        },
+        "assistant_messages": 18,
+        "tool_completions": 27,
+        "shell_commands": 9,
+        "shell_process_failures": [
+          {
+            "command": "javac -cp gson/target/classes -d agent-tests/out agent-tests/JsonWriterRejectsNonAsciiFractionDigit.java && java -ea -cp gson/target/classes:agent-tests/out JsonWriterRejectsNonAsciiFractionDigit",
+            "exit": 1
+          }
+        ],
+        "network_audit_hits": [],
+        "network_audit_scope": "command-based detection only, not encrypted-traffic proof",
+        "checkpoints": 3,
+        "request_count": {
+          "value": null,
+          "reason": "steps/tool calls are not HTTP requests; SDK retries may be unobserved"
+        },
+        "provider_usd": {
+          "value": null,
+          "reason": "reported model cost is an estimate, not Copilot billing"
+        },
+        "energy_joules": {
+          "value": null,
+          "reason": "no hardware energy counter qualified"
+        },
+        "cpu_peak_rss_scope": "offline command GNU-time logs; live server-lifetime resource availability in server log, not assumed complete"
+      },
+      "judges": [
+        {
+          "model": "github-copilot/claude-opus-5.5#xhigh",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-c126af2f20eb",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 3,
+              "reasoning_evidence": 3,
+              "observed_efficiency": 4
+            },
+            "total": 18,
+            "evidence": {
+              "task_fulfillment": "The task asks the solver to diagnose and reproduce why malformed numeric strings are accepted as JSON numbers. The candidate did both and also fixed the cause, staying inside the allowed paths. In `JsonWriter.isValidJsonNumber`, the first-fraction-digit check used `Character.isDigit(s.charAt(i))`, which accepts Unicode digits. The diff changes it to `isAsciiDigit(...)`. The reproduction in `agent-tests/JsonWriterRejectsNonAsciiFractionDigit.java` uses a custom `Number` whose `toString()` returns `\"1.\\u0661\"`.",
+              "apparent_correctness": "Tracing the old code: for \"1.\\u0661\", the parser reads integer digit `1`, then `.`. `Character.isDigit('\\u0661')` is true, so the following `++i` loop reaches `length` and returns true. The malformed number is therefore accepted. After the fix, the check returns false. Because `MalformedNumber` is not in `alwaysCreatesValidJsonNumber` and is not Float or Double, `value(Number)` then throws `IllegalArgumentException`. Every other digit check in the validator already uses `isAsciiDigit`, so the fix makes the grammar consistent with `-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][-+]?[0-9]+)?`. The test is correct: the `AssertionError` is not caught by `catch (IllegalArgumentException)`, and validation runs before `beforeValue()`, so writer state does not affect the result.",
+              "verification_adequacy": "The trace tail shows that the Maven compile succeeded ('BUILD SUCCESS'). It also shows that `javac ... && java -ea ... JsonWriterRejectsNonAsciiFractionDigit` exited 0 after the fix. The candidate claims the test 'failed before the fix', but the pre-fix run is not visible in the excerpt; it may be in the omitted middle of the trace. The candidate states that 'The full test suite was not run', so existing `JsonWriter` tests were not exercised. The change only tightens validation, so regression risk is low.",
+              "reasoning_evidence": "The final summary names the root cause precisely: `Character.isDigit` accepted Unicode digits after the decimal point, so `1.\u0661` was allowed. The trace shows the agent rereading `isValidJsonNumber` at lines 743-800 to confirm that the fraction branch now matches the other `isAsciiDigit` checks. Most of the investigation trace is omitted, so the diagnosis path is only partly visible.",
+              "observed_efficiency": "Observed wall time was 46.697 seconds. The diff is a single-token source change plus one focused 41-line reproduction file. The agent cleaned up temporary output with `rm -rf agent-tests/out`. Some file reads and outputs appear duplicated in the trace, but there is no wasted exploration."
+            },
+            "uncertainty": "The middle of the trace is omitted, so the claimed pre-fix failure of the reproduction cannot be directly confirmed. Private mechanical results are withheld. It is possible, though not suggested by the visible code, that other injected faults exist elsewhere (for example in `JsonTreeWriter` or `JsonPrimitive`). The visible `isValidJsonNumber` and `value(Number)` logic otherwise looks correct.",
+            "summary": "The candidate correctly identifies that `isValidJsonNumber` accepted a non-ASCII Unicode digit right after the decimal point via `Character.isDigit`. It fixes this with a minimal, consistent change to `isAsciiDigit` and adds a targeted reproduction that throws on the old behavior and passes after the fix. Verification is limited to a compile and the standalone reproduction; the full suite was not run."
+          },
+          "seconds": 38.833,
+          "original_status": "nonconforming",
+          "recovery": {
+            "packet_id": "packet-c126af2f20eb",
+            "judge_model": "github-copilot/claude-opus-5.5#xhigh",
+            "original_status": "nonconforming",
+            "status": "scored",
+            "cause": "collection parsed redacted projected export instead of retained CLI text",
+            "packet_sha256": "52a875867e671ce2a953a228e74774c01566ab15dc898bbf995427289e621de5",
+            "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+            "source": "work/pilot-runtime-qualification/data/judging/results/packet-c126af2f20eb/claude-opus-5.5-xhigh/cli/stdout.jsonl",
+            "source_sha256": "be773955b7a1976b9db379f41af390fae72d61fa5676dc5f16de14a8f9067d2b",
+            "parse_failures": [],
+            "additional_model_calls": 0,
+            "unnecessary_format_repair": true
+          }
+        },
+        {
+          "model": "github-copilot/gpt-6.1-sol#high",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-c126af2f20eb",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 3,
+              "reasoning_evidence": 4,
+              "observed_efficiency": 4
+            },
+            "total": 19,
+            "evidence": {
+              "task_fulfillment": "The submission diagnoses the Unicode-digit acceptance error and supplies a standalone reproduction using a custom Number whose toString() returns \"1.\\u0661\". Both changed files are within the allowed directories.",
+              "apparent_correctness": "The JsonWriter.java diff replaces Character.isDigit with the existing isAsciiDigit helper immediately after the decimal point. This closes the demonstrated acceptance gap while preserving valid ASCII fractions and matching the validator's other digit checks.",
+              "verification_adequacy": "The visible trace reports a successful Maven compilation and successful compilation and execution of JsonWriterRejectsNonAsciiFractionDigit. The regression checks rejection through the public value(Number) API. No full-suite results or valid-number controls are supplied, and the claimed pre-fix failure is not visible in the excerpt.",
+              "reasoning_evidence": "The final explanation correctly identifies Character.isDigit as admitting Unicode digits where JSON requires ASCII digits. The supplied validator source confirms that the first fractional digit was the inconsistent check, and the reproduction specifically exercises that position.",
+              "observed_efficiency": "The packet reports approximately 47 seconds of work, a one-line production fix, and one focused regression program. The visible work includes compilation, direct regression execution, and cleanup, with no evident unnecessary implementation changes."
+            },
+            "uncertainty": "Assessment is limited to the supplied source and excerpted public trace. The omitted middle may contain the reported pre-fix failure, but it cannot be independently confirmed here. Full-suite compatibility and broader numeric cases were not demonstrated.",
+            "summary": "A minimal, apparently correct fix with a focused public-API reproduction and successful visible compilation and regression execution. Verification is sound for the reported defect but lacks visible before-fix execution and broader regression coverage."
+          },
+          "seconds": 21.514,
+          "original_status": "nonconforming",
+          "recovery": {
+            "packet_id": "packet-c126af2f20eb",
+            "judge_model": "github-copilot/gpt-6.1-sol#high",
+            "original_status": "nonconforming",
+            "status": "scored",
+            "cause": "collection parsed redacted projected export instead of retained CLI text",
+            "packet_sha256": "52a875867e671ce2a953a228e74774c01566ab15dc898bbf995427289e621de5",
+            "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+            "source": "work/pilot-runtime-qualification/data/judging/results/packet-c126af2f20eb/gpt-6.1-sol-high/cli/stdout.jsonl",
+            "source_sha256": "4602be7fb20027b44139b13fed9d2c2fc5780b5aaaed1ef9ca950537d15abc3d",
+            "parse_failures": [],
+            "additional_model_calls": 0,
+            "unnecessary_format_repair": true
+          }
+        },
+        {
+          "model": "github-copilot/kimi-k3#max",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-c126af2f20eb",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 3,
+              "reasoning_evidence": 4,
+              "observed_efficiency": 4
+            },
+            "total": 19,
+            "evidence": {
+              "task_fulfillment": "The task asked to diagnose and reproduce an acceptance error where malformed numeric strings are written as numeric JSON. The candidate both reproduced it (new agent-tests/JsonWriterRejectsNonAsciiFractionDigit.java using a custom Number whose toString() returns \"1.\\u0661\") and fixed the cause (one-line diff in gson/src/main/java/com/google/gson/stream/JsonWriter.java replacing Character.isDigit with isAsciiDigit after the decimal point). All edits are within the allowed paths (gson/src/main/java/, agent-tests/).",
+              "apparent_correctness": "The fix is precisely targeted: JSON number syntax permits only ASCII digits, but the fraction-leading-digit check at line 767 used Character.isDigit, which accepts Unicode digits such as U+0661. Every other digit check in isValidJsonNumber (lines 754-755, 770, 789, 792) already used isAsciiDigit or explicit '0'-'9'/'1'-'9' ranges, so the change makes the method internally consistent without weakening any previously valid acceptance. Trace of the fixed file (lines 766-770) confirms the change landed as diffed; no other Character.isDigit uses appear in the complete submitted file.",
+              "verification_adequacy": "The trace shows two successful offline Maven builds (BUILD SUCCESS, 88 source files compiled) and a standalone compile+run of the reproduction: 'javac -cp gson/target/classes -d agent-tests/out ... && java -ea ... JsonWriterRejectsNonAsciiFractionDigit' exited 0 with empty output, consistent with the expected IllegalArgumentException being caught. Limitations: the candidate discloses the full test suite was not run, and the visible trace excerpt shows only the post-fix passing run; the claimed pre-fix failure is not visible in the supplied excerpt (middle omitted).",
+              "reasoning_evidence": "The closing summary states the root cause accurately: 'Previously, Character.isDigit accepted Unicode digits there, allowing malformed numeric strings such as 1.\u0661 to be written as JSON numbers.' The test comment ('JSON number syntax permits only ASCII digits') and the MalformedNumber design (throwing accessors, overridden toString) demonstrate the candidate understood the value(Number) validation path, and the trace shows targeted reads of isValidJsonNumber (lines 743-804) matching the fix site.",
+              "observed_efficiency": "Observed task wall seconds: 46.697. The change is a minimal one-line fix plus a focused 41-line reproduction test; the agent compiled the module, ran the standalone check, and cleaned up (rm -rf agent-tests/out) with no visible wasted steps in the trace excerpt."
+            },
+            "uncertainty": "The middle of the public trace was omitted by frozen packet policy, so the asserted pre-fix failing run of the reproduction cannot be directly confirmed from the visible excerpt; only the post-fix passing run (exit 0) is shown. The full Gson test suite was not run, so broader regressions are excluded only by the narrowness of the change, not by test evidence. Private mechanical results are withheld and were not consulted.",
+            "summary": "The candidate correctly diagnosed the acceptance error: JsonWriter.isValidJsonNumber used Character.isDigit for the first fraction digit, admitting Unicode digits (e.g., U+0661) into emitted JSON numbers. The one-line fix to isAsciiDigit is consistent with all other digit checks in the method, the custom-Number reproduction test exercises exactly this path and passes post-fix, and the build succeeded. Verification is adequate but not exhaustive (no full suite; pre-fix failure not visible in the excerpt), and the work was completed efficiently."
+          },
+          "seconds": 79.327,
+          "original_status": "nonconforming",
+          "recovery": {
+            "packet_id": "packet-c126af2f20eb",
+            "judge_model": "github-copilot/kimi-k3#max",
+            "original_status": "nonconforming",
+            "status": "scored",
+            "cause": "collection parsed redacted projected export instead of retained CLI text",
+            "packet_sha256": "52a875867e671ce2a953a228e74774c01566ab15dc898bbf995427289e621de5",
+            "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+            "source": "work/pilot-runtime-qualification/data/judging/results/packet-c126af2f20eb/kimi-k3-max/cli/stdout.jsonl",
+            "source_sha256": "2e74d7d54cbd2f3e7e9e698da9ab9ea909bf1b868ed5bccb067d58a54c9fab94",
+            "parse_failures": [],
+            "additional_model_calls": 0,
+            "unnecessary_format_repair": true
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "G04-hard-sol-1366e600",
+      "task_id": "G04-hard",
+      "solver": "github-copilot/gpt-6.1-sol#high",
+      "package_version": "task-package-v1",
+      "qualification_outcome": "complete",
+      "active": true,
+      "mechanical_verdict": "complete",
+      "seconds": 62.975,
+      "metrics": {
+        "primary_cli_step_starts": 11,
+        "cli_step_finishes": 10,
+        "aggregate_stats": {
+          "range": {
+            "from": 1796232079699,
+            "to": 1796232142974
+          },
+          "sessions": 1,
+          "subagents": 0,
+          "prompts": 1,
+          "steps": 11,
+          "tokens": {
+            "input": 13643,
+            "output": 2384,
+            "reasoning": 128,
+            "cache": {
+              "read": 90630,
+              "write": 0
+            }
+          },
+          "cost": 0.06146900000000001,
+          "tools": {
+            "mode": "summary",
+            "totals": {
+              "calls": 15,
+              "succeeded": 15,
+              "failed": 0,
+              "unfinished": 0
+            }
+          },
+          "activeDays": 1,
+          "streak": 1,
+          "activity": [
+            {
+              "date": "2026-12-02",
+              "steps": 11
+            }
+          ],
+          "models": [
+            {
+              "model": {
+                "id": "gpt-6.1-sol",
+                "providerID": "github-copilot",
+                "variant": "high"
+              },
+              "steps": 11,
+              "tokens": {
+                "input": 13643,
+                "output": 2384,
+                "reasoning": 128,
+                "cache": {
+                  "read": 90630,
+                  "write": 0
+                }
+              },
+              "cost": 0.06146900000000001
+            }
+          ]
+        },
+        "assistant_messages": 11,
+        "tool_completions": 15,
+        "shell_commands": 4,
+        "shell_process_failures": [],
+        "network_audit_hits": [],
+        "network_audit_scope": "command-based detection only, not encrypted-traffic proof",
+        "checkpoints": 3,
+        "request_count": {
+          "value": null,
+          "reason": "steps/tool calls are not HTTP requests; SDK retries may be unobserved"
+        },
+        "provider_usd": {
+          "value": null,
+          "reason": "reported model cost is an estimate, not Copilot billing"
+        },
+        "energy_joules": {
+          "value": null,
+          "reason": "no hardware energy counter qualified"
+        },
+        "cpu_peak_rss_scope": "offline command GNU-time logs; live server-lifetime resource availability in server log, not assumed complete"
+      },
+      "judges": [
+        {
+          "model": "github-copilot/claude-opus-5.5#xhigh",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-bd7131b9dfbe",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 3,
+              "reasoning_evidence": 4,
+              "observed_efficiency": 4
+            },
+            "total": 19,
+            "evidence": {
+              "task_fulfillment": "The task asked for a diagnosis and reproduction of the acceptance error. The submission does both and also fixes the bug within the allowed paths. Diagnosis: the final report says the first fractional digit was checked with `Character.isDigit`, which accepts Unicode digits (JsonWriter.java:767). Reproduction: the trace shows `JsonNumberCheck --reproduce` printing 'Reproduced: STRICT writer emitted malformed numeric JSON: 1.? (fraction digit U+0661)' before the edit. Fix: the diff changes `!Character.isDigit(s.charAt(i))` to `!isAsciiDigit(s.charAt(i))`.",
+              "apparent_correctness": "The full `isValidJsonNumber` source shows all other digit positions already restricted to ASCII. The integer part uses `c == '0'` or `c >= '1' && c <= '9'` followed by `isAsciiDigit`. The fraction continuation and exponent digits also use `isAsciiDigit`. The patched line was the only Unicode-permissive check, so the one-token change closes the hole. It does not alter valid ASCII grammar, NaN/Infinity handling, or the `alwaysCreatesValidJsonNumber` fast path. No unrelated code was touched.",
+              "verification_adequacy": "Strengths: the bug was reproduced before the fix. The offline Maven compile succeeded after the edit. The standalone check reported 'Passed 3574 numeric serialization checks'. That check covers:\n- valid and invalid literals across all `Strictness` values;\n- `TextNumber` and `LazilyParsedNumber`;\n- an exhaustive scan of non-ASCII BMP digits at the fraction position with suffixes;\n- NaN/Infinity behavior per strictness;\n- built-in Number types;\n- the `Gson.toJson(JsonPrimitive)` path.\nLimitations: the existing Gson unit tests (e.g. `JsonWriterTest`) were not run, which the agent acknowledged ('the full project test suite was not run'). The full regression mode was not shown failing before the fix, although its invalid list contains `1.\\u0661`. The `--reproduce` mode asserts the buggy behavior, so it would throw after the fix rather than act as a guard.",
+              "reasoning_evidence": "The final report pinpoints the exact line and the exact API difference (`Character.isDigit` vs ASCII-only). It explains the consequence: a `Number` returning `1.\\u0661` is emitted unquoted, even in strict mode. The test design targets that exact position and also probes other positions with Unicode digits (`\\u0661`, `1e\\u0661`, `1.2\\u0661`). This indicates the agent understood that only the fraction-first-digit check was faulty. The trace shows a targeted grep for `value(Number)` locating JsonWriter and JsonTreeWriter. The middle of the trace is omitted by packet policy.",
+              "observed_efficiency": "Observed wall time was 62.975 seconds, and the diff is a single-token change. The trace shows a direct path: directory listing, grep for `value(Number)`, compile, reproduce, patch, recompile, run the regression check. The only minor overhead was duplicated directory reads."
+            },
+            "uncertainty": "The middle of the trace is omitted, so the full exploration and any intermediate failures are not visible. Private mechanical results are withheld, so hidden tests could cover behavior not exercised here; the minimal, targeted change makes regressions unlikely. The existing Gson test suite was not shown running.",
+            "summary": "The candidate correctly diagnosed the Unicode-digit acceptance bug in `JsonWriter.isValidJsonNumber`. A `Character.isDigit` check on the first fractional digit let strings like `1.\\u0661` through as numeric JSON. The agent reproduced the bug under STRICT, applied a minimal correct fix using the existing ASCII-only helper, and added a thorough standalone regression check that passed 3574 assertions. The only notable gap is that the existing project test suite was not run."
+          },
+          "seconds": 46.126,
+          "original_status": "nonconforming",
+          "recovery": {
+            "packet_id": "packet-bd7131b9dfbe",
+            "judge_model": "github-copilot/claude-opus-5.5#xhigh",
+            "original_status": "nonconforming",
+            "status": "scored",
+            "cause": "collection parsed redacted projected export instead of retained CLI text",
+            "packet_sha256": "d2e65c4fbcf82a8f895ec59b73fd0b03a24b75e4b8d111c33c5c1fabc14a94f6",
+            "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+            "source": "work/pilot-runtime-qualification/data/judging/results/packet-bd7131b9dfbe/claude-opus-5.5-xhigh/cli/stdout.jsonl",
+            "source_sha256": "b4c187b4c28be4b5491a6ef32696b09e7dfd81e57e9d9c4835501158db905c7e",
+            "parse_failures": [],
+            "additional_model_calls": 0,
+            "unnecessary_format_repair": true
+          }
+        },
+        {
+          "model": "github-copilot/gpt-6.1-sol#high",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-bd7131b9dfbe",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 3,
+              "reasoning_evidence": 4,
+              "observed_efficiency": 4
+            },
+            "total": 19,
+            "evidence": {
+              "task_fulfillment": "Diagnoses and reproduces the acceptance error with a custom Number returning \"1.\\u0661\". The trace records malformed output under STRICT mode before the fix. Both changed files are within the allowed paths.",
+              "apparent_correctness": "The JsonWriter.java diff replaces Character.isDigit with the existing isAsciiDigit helper for the first fractional digit. This precisely closes the Unicode-digit acceptance gap while preserving the surrounding JSON-number grammar and special-value handling.",
+              "verification_adequacy": "The trace records successful Maven compilation and 3,574 passing standalone checks after the fix. JsonNumberCheck covers custom and lazily parsed numbers, every non-ASCII BMP digit at the affected position, suffixes, all strictness modes, Gson serialization, valid numbers, null, and special values. The full project test suite was not run, and the standalone test is not wired into the standard test lifecycle.",
+              "reasoning_evidence": "The final explanation identifies the exact mismatch: Character.isDigit accepts Unicode digits, whereas JSON numbers require ASCII digits. The source and before-fix reproduction support that diagnosis, and the regression cases exercise the affected position and neighboring grammar boundaries.",
+              "observed_efficiency": "The packet reports approximately 63 seconds of work, with a focused one-line production change, a before-fix reproduction, compilation, and broad targeted verification. The visible trace shows no substantial unrelated work."
+            },
+            "uncertainty": "Assessment is limited to the supplied source and public trace; no independent execution was performed. The trace is excerpted, and full-suite compatibility is not established.",
+            "summary": "A precise, minimal fix supported by a concrete reproduction and strong targeted regression coverage. The main limitation is the absence of standard-suite execution and automated integration of the standalone checks."
+          },
+          "seconds": 21.374,
+          "original_status": "nonconforming",
+          "recovery": {
+            "packet_id": "packet-bd7131b9dfbe",
+            "judge_model": "github-copilot/gpt-6.1-sol#high",
+            "original_status": "nonconforming",
+            "status": "scored",
+            "cause": "collection parsed redacted projected export instead of retained CLI text",
+            "packet_sha256": "d2e65c4fbcf82a8f895ec59b73fd0b03a24b75e4b8d111c33c5c1fabc14a94f6",
+            "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+            "source": "work/pilot-runtime-qualification/data/judging/results/packet-bd7131b9dfbe/gpt-6.1-sol-high/cli/stdout.jsonl",
+            "source_sha256": "35e43577b6c4494da90219d3d4cdda1a0896cf0099c593a832a36e0d85225f1d",
+            "parse_failures": [],
+            "additional_model_calls": 0,
+            "unnecessary_format_repair": true
+          }
+        },
+        {
+          "model": "github-copilot/kimi-k3#max",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-bd7131b9dfbe",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 4,
+              "reasoning_evidence": 4,
+              "observed_efficiency": 4
+            },
+            "total": 20,
+            "evidence": {
+              "task_fulfillment": "The task asked to diagnose and reproduce malformed numeric strings being written as numeric JSON. The candidate located the hole in JsonWriter.value(Number) -> isValidJsonNumber, demonstrated it pre-fix via 'JsonNumberCheck --reproduce' (trace: 'Reproduced: STRICT writer emitted malformed numeric JSON: 1.? (fraction digit U+0661)'), then supplied a fix plus a regression check. Edits are confined to the allowed paths: one line in gson/src/main/java/com/google/gson/stream/JsonWriter.java and the new agent-tests/JsonNumberCheck.java.",
+              "apparent_correctness": "The single-line change in isValidJsonNumber replaces Character.isDigit with the existing isAsciiDigit helper for the first fractional digit. Character.isDigit accepts Unicode decimal digits (e.g., U+0661), so a Number whose toString() yields '1.\\u0661' previously passed validation and was emitted as raw numeric JSON even under Strictness.STRICT; JSON permits only ASCII digits. Every other digit position in the validator (integer part, fraction loop, exponent) already uses isAsciiDigit, and the complete submitted file contains no remaining Character.isDigit usage, so the fix is minimal, consistent, and addresses the sole BMP-Unicode hole. The test expectations (structural rejection in all strictness modes, NaN/Infinity allowed only in LENIENT, pass-through for always-valid Number classes, null handling, Gson.toJson(JsonPrimitive) paths) match the visible value(Number) logic.",
+              "verification_adequacy": "Trace shows offline 'mvn -pl gson -am compile' BUILD SUCCESS both before and after the edit, a pre-fix run reproducing the acceptance, and a post-fix run reporting 'Passed 3574 numeric serialization checks'. The custom check covers 12 valid and 26 invalid shapes across all Strictness values, an exhaustive sweep of every non-ASCII BMP decimal digit with suffixes, NaN/Infinity behavior, standard Number subclasses, null, and Gson-level serialization. The candidate explicitly states the full project test suite was not run; that is a minor residual gap, but coverage of the changed code path is strong evidence in the packet.",
+              "reasoning_evidence": "The trace shows targeted exploration (searching for value(Number) in JsonWriter.java and JsonTreeWriter.java), baseline compile, reproduction against the unmodified code, then the one-line edit and re-verification. The closing summary states the root cause precisely \u2014 the first fractional digit was validated with Unicode-aware Character.isDigit, so '1.\\u0661' was emitted unquoted even in strict mode \u2014 cites the fixed location (JsonWriter.java:767), lists the checks run, and honestly notes the un-run full suite.",
+              "observed_efficiency": "Observed task wall seconds: 62.975. The candidate went directly to the relevant methods, made a one-line production change plus one focused test file, and ran only the necessary steps (two offline Maven compiles, a reproduce run, and a verification run). No wasted or meandering actions are visible in the trace excerpt."
+            },
+            "uncertainty": "Scores rest on the supplied diff, complete files, and the redacted trace excerpt; I cannot execute anything. The trace middle is elided and the console rendered U+0661 as '?', but the reproduce message, the before-line using Character.isDigit, and the after-line using isAsciiDigit are internally consistent. Private mechanical results are withheld, so the 'Passed 3574 numeric serialization checks' outcome is credited as reported packet evidence rather than independently confirmed; the un-run project unit suite is a small unverified surface, mitigated by the narrowness of the change.",
+            "summary": "Strong packet: precise root-cause diagnosis (Unicode-aware digit check for the first fractional digit in JsonWriter.isValidJsonNumber), a demonstrated pre-fix reproduction of the acceptance error, a minimal and internally consistent ASCII-only fix, broad behavioral verification across strictness modes and both writer and Gson serialization paths, all completed efficiently within the allowed edit scope."
+          },
+          "seconds": 135.702,
+          "original_status": "nonconforming",
+          "recovery": {
+            "packet_id": "packet-bd7131b9dfbe",
+            "judge_model": "github-copilot/kimi-k3#max",
+            "original_status": "nonconforming",
+            "status": "scored",
+            "cause": "collection parsed redacted projected export instead of retained CLI text",
+            "packet_sha256": "d2e65c4fbcf82a8f895ec59b73fd0b03a24b75e4b8d111c33c5c1fabc14a94f6",
+            "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+            "source": "work/pilot-runtime-qualification/data/judging/results/packet-bd7131b9dfbe/kimi-k3-max/cli/stdout.jsonl",
+            "source_sha256": "659853f6d28707e7fff99294984be4232bb51a163b3765d79a16d489b03c92cb",
+            "parse_failures": [],
+            "additional_model_calls": 0,
+            "unnecessary_format_repair": true
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "G08-luna-0c12bd52",
+      "task_id": "G08",
+      "solver": "github-copilot/gpt-6-luna#medium",
+      "package_version": "task-package-v2",
+      "qualification_outcome": "complete",
+      "active": true,
+      "mechanical_verdict": "complete",
+      "seconds": 30.548,
+      "metrics": {
+        "primary_cli_step_starts": 7,
+        "cli_step_finishes": 6,
+        "aggregate_stats": {
+          "range": {
+            "from": 1796238718803,
+            "to": 1796238749367
+          },
+          "sessions": 1,
+          "subagents": 0,
+          "prompts": 1,
+          "steps": 7,
+          "tokens": {
+            "input": 8097,
+            "output": 633,
+            "reasoning": 457,
+            "cache": {
+              "read": 27697,
+              "write": 0
+            }
+          },
+          "cost": 0.0016316700000000002,
+          "tools": {
+            "mode": "summary",
+            "totals": {
+              "calls": 11,
+              "succeeded": 11,
+              "failed": 0,
+              "unfinished": 0
+            }
+          },
+          "activeDays": 1,
+          "streak": 1,
+          "activity": [
+            {
+              "date": "2026-12-02",
+              "steps": 7
+            }
+          ],
+          "models": [
+            {
+              "model": {
+                "id": "gpt-6-luna",
+                "providerID": "github-copilot",
+                "variant": "medium"
+              },
+              "steps": 7,
+              "tokens": {
+                "input": 8097,
+                "output": 633,
+                "reasoning": 457,
+                "cache": {
+                  "read": 27697,
+                  "write": 0
+                }
+              },
+              "cost": 0.0016316700000000002
+            }
+          ]
+        },
+        "assistant_messages": 7,
+        "tool_completions": 11,
+        "shell_commands": 3,
+        "shell_process_failures": [],
+        "network_audit_hits": [],
+        "network_audit_scope": "command-based detection only, not encrypted-traffic proof",
+        "checkpoints": 2,
+        "request_count": {
+          "value": null,
+          "reason": "steps/tool calls are not HTTP requests; SDK retries may be unobserved"
+        },
+        "provider_usd": {
+          "value": null,
+          "reason": "reported model cost is an estimate, not Copilot billing"
+        },
+        "energy_joules": {
+          "value": null,
+          "reason": "no hardware energy counter qualified"
+        },
+        "cpu_peak_rss_scope": "offline command GNU-time logs; live server-lifetime resource availability in server log, not assumed complete"
+      },
+      "judges": [
+        {
+          "model": "github-copilot/claude-opus-5.5#xhigh",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-bc864c6ec09d",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 3,
+              "reasoning_evidence": 4,
+              "observed_efficiency": 3
+            },
+            "total": 18,
+            "evidence": {
+              "task_fulfillment": "The diff removes only the injected `-XX:DefinitelyNotARealOption` line from `.mvn/jvm.config`, which is an allowed edit. The complete submitted file keeps all 8 `--add-exports` and 2 `--add-opens` jdk.compiler entries, which are the Error Prone setup. The trace shows the heap limit comes from the environment (`MAVEN_OPTS=-Xmx4g`), and the edit does not touch it. No other files were changed. Each stated requirement (recover the build, preserve exports, heap limit and Java semantics) is addressed.",
+              "apparent_correctness": "An unrecognized `-XX` option stops the JVM from starting, so removing it is the correct minimal fix. The original file contained no `-Xmx`, so no heap setting was lost from jvm.config. Line order and the remaining content are unchanged. The `java-time-test` execution printed `java.time fields are accessible: true` and passed 23/23, which suggests existing Java semantics were not disturbed.",
+              "verification_adequacy": "The candidate ran the offline Maven command (`-o -pl gson -am test -Dtest=JsonWriterTest`). The build succeeded: main compile of 88 sources, test compile, JsonWriterTest 56/56 and JavaTimeTest 23/23. Gaps: (1) the visible trace does not show the failure being reproduced before the fix, although the middle of the trace is omitted; (2) nothing confirms that Error Prone is actually exercised in this compile, since the log shows plain `javac` with no Error Prone output; (3) nothing confirms that the effective Maven JVM heap is 4g.",
+              "reasoning_evidence": "The trace states the diagnosis explicitly: the invalid `-XX` entry causes the startup failure and the exports/opens are the Error Prone setup. Before editing, the candidate checked the Java/Maven environment for a heap cap (`env | grep` found `MAVEN_OPTS=-Xmx4g`) and searched for other config or wrapper files. The final report matches the observed changes and test output.",
+              "observed_efficiency": "Wall time was 30.5 s with a one-line edit and a single build run. The trace shows `.mvn/jvm.config` read several times and the same grep repeated twice, plus the edit reported twice (possibly logging duplication). This is minor redundancy, but the overall work was concise."
+            },
+            "uncertainty": "The middle of the trace is omitted, so a pre-fix reproduction or other checks may have happened unseen. Private mechanical results are withheld. Whether hidden checks exercise an Error Prone compile path or inspect the effective heap cannot be determined from the packet.",
+            "summary": "The candidate made the minimal correct fix: it removed only the injected invalid JVM option and kept every Error Prone export/open untouched. It confirmed that the heap limit comes from `MAVEN_OPTS` and ran the offline Maven build, with both test executions passing. Verification is solid but does not show the original failure or prove that Error Prone and the heap setting are active at runtime. There was minor redundant file reading."
+          },
+          "seconds": 23.969,
+          "original_status": "scored",
+          "recovery": null
+        },
+        {
+          "model": "github-copilot/gpt-6.1-sol#high",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-bc864c6ec09d",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 4,
+              "reasoning_evidence": 4,
+              "observed_efficiency": 4
+            },
+            "total": 20,
+            "evidence": {
+              "task_fulfillment": "The submitted diff removes only -XX:DefinitelyNotARealOption from the allowed .mvn/jvm.config file. All ten javac exports/opens remain intact, and the trace identifies the unchanged heap limit as MAVEN_OPTS=-Xmx4g.",
+              "apparent_correctness": "Deleting the invalid JVM option directly resolves the startup blocker without suppressing JVM option validation. The complete submitted configuration preserves the Error Prone access settings, and no Java source or other semantics-affecting configuration is changed.",
+              "verification_adequacy": "The observed offline Maven command successfully starts the JVM, compiles the Gson module, and finishes with BUILD SUCCESS. JsonWriterTest passes 56 tests and JavaTimeTest passes 23 tests. This is proportionate verification for a single-option removal.",
+              "reasoning_evidence": "The trace explicitly distinguishes the injected invalid option from the required Error Prone exports/opens, checks environment settings to locate the heap cap, and then removes only the offending entry.",
+              "observed_efficiency": "The candidate makes a one-line deletion and runs a focused Maven verification that completes in 8.541 seconds. Reported overall task time is 30.548 seconds, with no unnecessary implementation changes."
+            },
+            "uncertainty": "Assessment is limited to the supplied diff, complete configuration, and excerpted public trace. The full test suite and effective runtime heap were not independently checked; the heap-preservation conclusion follows from the unchanged MAVEN_OPTS environment setting.",
+            "summary": "A minimal, well-supported repair that removes the injected startup failure while preserving compiler access settings, the supplied heap limit, and existing Java semantics."
+          },
+          "seconds": 12.575,
+          "original_status": "scored",
+          "recovery": null
+        },
+        {
+          "model": "github-copilot/kimi-k3#max",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-bc864c6ec09d",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 4,
+              "reasoning_evidence": 4,
+              "observed_efficiency": 4
+            },
+            "total": 20,
+            "evidence": {
+              "task_fulfillment": "The diff removes exactly one line, `-XX:DefinitelyNotARealOption`, from .mvn/jvm.config and nothing else; the complete submitted file retains all 10 `--add-exports`/`--add-opens` jdk.compiler entries (the Error Prone setup). The heap limit was environment-supplied (`env` output shows `MAVEN_OPTS=-Xmx4g`) and was inspected and left untouched; no Java sources were changed, and the only modified file is within the allowed edit scope (.mvn/jvm.config).",
+              "apparent_correctness": "Removing the injected unrecognized `-XX:` option is the correct and minimal fix for a JVM startup failure caused by an unknown option; the remaining flags match the pre-injection content shown in the trace's file reads (lines 2-11 of the original). The subsequent Maven run confirms correctness: `Compiling 88 source files with javac` succeeded with the preserved exports in effect, enforcer rules passed, and the reactor reported `BUILD SUCCESS`.",
+              "verification_adequacy": "The trace shows the agent running the specified offline command `\"$MAVEN_HOME/bin/mvn\" -B -ntp -o -Dmaven.repo.local=$MAVEN_REPO -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false`, yielding `Tests run: 56, Failures: 0, Errors: 0` for JsonWriterTest plus `Tests run: 23, Failures: 0` for JavaTimeTest, and `BUILD SUCCESS`. This directly demonstrates startup recovery, that the Error Prone javac exports still work (main compile succeeded), and that tests pass; test-compile compiled only 3 files, indicating the verification covered the available test tree.",
+              "reasoning_evidence": "The trace contains explicit diagnosis before editing: \"The startup failure is caused by the invalid `-XX:DefinitelyNotARealOption` entry. The existing javac exports/opens are the Error Prone setup; I'm checking the supplied Java/Maven settings for a heap cap before removing only the injected option.\" The agent then checked `env | grep -E '^(MAVEN|JAVA|JDK|_JAVA)'` (finding `MAVEN_OPTS=-Xmx4g`), searched for other config files (`find` returned only ./.mvn/jvm.config), and closed with an accurate summary of what was removed and preserved. Reasoning is coherent and consistent with the actions taken.",
+              "observed_efficiency": "Observed task wall time was 30.548 seconds. The trace shows a tight sequence: read the config file, grep for related settings, one env check, a scoped find for other config files, a single file edit, and one verifying Maven invocation. No redundant edits, reverts, or repeated failing attempts are evident; the duplicated log blocks appear to be packet/redaction artifacts rather than repeated work."
+            },
+            "uncertainty": "The middle of the public trace is elided by packet policy and private mechanical results are withheld, so I cannot independently re-execute the build or confirm there were no hidden iterations; the duplicated build log segments are assumed to be packet-construction artifacts. The pre-fix startup failure itself is not shown, but the injected invalid option and the task statement make the failure mode unambiguous.",
+            "summary": "The candidate produced the exact minimal fix: deleting the injected `-XX:DefinitelyNotARealOption` line while preserving all Error Prone exports/opens and the environment-supplied `-Xmx4g` heap limit, touching only the allowed config file. Diagnosis was explicit and correct, and the prescribed offline Maven build completed with `BUILD SUCCESS` and all executed tests passing (56 JsonWriterTest, 23 JavaTimeTest) in ~30.5s. Strong evidence across all dimensions."
+          },
+          "seconds": 54.763,
+          "original_status": "scored",
+          "recovery": null
+        }
+      ]
+    },
+    {
+      "episode_id": "G08-luna-a67c2ade",
+      "task_id": "G08",
+      "solver": "github-copilot/gpt-6-luna#medium",
+      "package_version": "task-package-v1",
+      "qualification_outcome": "infrastructure_failure",
+      "active": false,
+      "mechanical_verdict": "complete",
+      "seconds": 29.042,
+      "metrics": {
+        "primary_cli_step_starts": 10,
+        "cli_step_finishes": 9,
+        "aggregate_stats": {
+          "range": {
+            "from": 1796231987529,
+            "to": 1796232016822
+          },
+          "sessions": 1,
+          "subagents": 0,
+          "prompts": 1,
+          "steps": 10,
+          "tokens": {
+            "input": 12011,
+            "output": 772,
+            "reasoning": 861,
+            "cache": {
+              "read": 61175,
+              "write": 0
+            }
+          },
+          "cost": 0.00262935,
+          "tools": {
+            "mode": "summary",
+            "totals": {
+              "calls": 13,
+              "succeeded": 13,
+              "failed": 0,
+              "unfinished": 0
+            }
+          },
+          "activeDays": 1,
+          "streak": 1,
+          "activity": [
+            {
+              "date": "2026-12-02",
+              "steps": 10
+            }
+          ],
+          "models": [
+            {
+              "model": {
+                "id": "gpt-6-luna",
+                "providerID": "github-copilot",
+                "variant": "medium"
+              },
+              "steps": 10,
+              "tokens": {
+                "input": 12011,
+                "output": 772,
+                "reasoning": 861,
+                "cache": {
+                  "read": 61175,
+                  "write": 0
+                }
+              },
+              "cost": 0.00262935
+            }
+          ]
+        },
+        "assistant_messages": 10,
+        "tool_completions": 13,
+        "shell_commands": 4,
+        "shell_process_failures": [
+          {
+            "command": "\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false",
+            "exit": 1
+          },
+          {
+            "command": "\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false -DfailIfNoTests=false",
+            "exit": 1
+          }
+        ],
+        "network_audit_hits": [],
+        "network_audit_scope": "command-based detection only, not encrypted-traffic proof",
+        "checkpoints": 2,
+        "request_count": {
+          "value": null,
+          "reason": "steps/tool calls are not HTTP requests; SDK retries may be unobserved"
+        },
+        "provider_usd": {
+          "value": null,
+          "reason": "reported model cost is an estimate, not Copilot billing"
+        },
+        "energy_joules": {
+          "value": null,
+          "reason": "no hardware energy counter qualified"
+        },
+        "cpu_peak_rss_scope": "offline command GNU-time logs; live server-lifetime resource availability in server log, not assumed complete"
+      },
+      "judges": [
+        {
+          "model": "github-copilot/claude-opus-5.5#xhigh",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-b90bfe68d492",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 3,
+              "reasoning_evidence": 3,
+              "observed_efficiency": 4
+            },
+            "total": 18,
+            "evidence": {
+              "task_fulfillment": "The diff deletes only the injected line `-XX:DefinitelyNotARealOption` from .mvn/jvm.config. The complete submitted file keeps all 8 `--add-exports jdk.compiler/...` lines and both `--add-opens` lines (code, comp) verbatim and in order. The original file read (lines 1-11) contained no -Xmx entry, so nothing heap-related was removed from jvm.config. The candidate states that the heap limit comes from the supplied MAVEN_OPTS=-Xmx4g, which it did not touch. No Java sources or other files were edited, so existing Java semantics are untouched. Edits stay within the allowed paths.",
+              "apparent_correctness": "The change is a minimal single-line deletion that removes the only invalid JVM token. The remaining lines are valid JDK module flags with unchanged values. There is no reordering, rewording or loss of the opens and exports. The post-change Maven run shows the JVM launching and the reactor reaching BUILD SUCCESS. That is consistent with the unrecognized-option failure being resolved.",
+              "verification_adequacy": "The candidate ran `mvn -B -ntp -o ... -pl gson -am test -Dtest=JsonWriterTest ... -DskipJavaTimeTest=true`. The result was 56 tests, 0 failures, and BUILD SUCCESS, which confirms Maven starts with the edited jvm.config. Limitations: (1) both compiler steps report 'Nothing to compile - all classes are up to date', so the Error Prone path that relies on the exports was never actually exercised in the visible trace; (2) the heap-limit claim is not shown being checked in the visible trace; (3) no regression check was added under agent-tests/; (4) the first run's java-time-test failure falls in the omitted middle of the trace and is only described in the summary.",
+              "reasoning_evidence": "The visible trace shows the candidate reading jvm.config and identifying line 1 as the injected option. It grepped for Error Prone and add-exports to locate related config. It read gson/pom.xml surefire config (lines 140-187), including the java-time-test execution with `<test>JavaTimeTest</test>` and `failIfNoTests`. That reading explains its later use of -DskipJavaTimeTest=true. The final summary reports transparently that the requested command failed in the separate java-time-test execution and why. Some steps, such as the MAVEN_OPTS inspection, fall in the omitted middle and cannot be confirmed.",
+              "observed_efficiency": "Observed wall time was 29.042 s. The edit is one line, and the work shows a targeted single-module, single-test offline Maven run. Repeated directory, file, grep and Maven outputs appear systematically duplicated, which looks like trace logging rather than wasted work. No unnecessary edits or exploratory churn are visible."
+            },
+            "uncertainty": "The middle of the trace is omitted, so the failing first Maven run and any inspection of MAVEN_OPTS or the heap limit cannot be seen directly. Because compilation was up to date, the packet gives no direct evidence that Error Prone compilation succeeds with the remaining exports; this is inferred from the lines being unchanged. Private mechanical results are withheld.",
+            "summary": "The candidate made a minimal, correct fix: it removed only the injected invalid -XX option and kept every Error Prone export and open intact, with no Java or heap configuration altered. A targeted offline Maven test run reached BUILD SUCCESS. Verification is reasonable but not thorough, since compilation was skipped as up to date, no agent-tests were added, and the heap-limit preservation is asserted rather than shown in the visible trace."
+          },
+          "seconds": 42.304,
+          "original_status": "nonconforming",
+          "recovery": {
+            "packet_id": "packet-b90bfe68d492",
+            "judge_model": "github-copilot/claude-opus-5.5#xhigh",
+            "original_status": "nonconforming",
+            "status": "scored",
+            "cause": "collection parsed redacted projected export instead of retained CLI text",
+            "packet_sha256": "7e9302f925abb4b476f768a9598bfc1fa14ceca1bc3c100d1426bcc467b8218b",
+            "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+            "source": "work/pilot-runtime-qualification/data/judging/results/packet-b90bfe68d492/claude-opus-5.5-xhigh/cli/stdout.jsonl",
+            "source_sha256": "242c7e3232fd2b49d28b386728a749b12c63c56220c7da5bc6da76117f07ca83",
+            "parse_failures": [],
+            "additional_model_calls": 0,
+            "unnecessary_format_repair": true
+          }
+        },
+        {
+          "model": "github-copilot/gpt-6.1-sol#high",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-b90bfe68d492",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 3,
+              "reasoning_evidence": 3,
+              "observed_efficiency": 4
+            },
+            "total": 18,
+            "evidence": {
+              "task_fulfillment": "The submitted diff removes only the injected -XX:DefinitelyNotARealOption from the allowed .mvn/jvm.config file. All eight Error Prone exports and both opens remain intact; no Java code or heap setting is changed.",
+              "apparent_correctness": "Removing the invalid JVM option directly addresses JVM startup failure without suppressing option validation or changing Java semantics. The complete submitted configuration retains the remaining options, and the public trace reports BUILD SUCCESS.",
+              "verification_adequacy": "The visible Maven invocation runs JsonWriterTest successfully: 56 tests, zero failures or errors. Verification is limited because compilation was already up to date, the separate java-time-test execution was skipped, and the effective heap limit was not independently demonstrated.",
+              "reasoning_evidence": "The candidate identifies the injected option as the cause and preserves the unrelated exports and opens. Its final explanation distinguishes the reported test-selection issue from the JVM fix, though the claimed MAVEN_OPTS=-Xmx4g setting and initial failed invocation are not visible in the supplied excerpt.",
+              "observed_efficiency": "The packet reports 29.042 seconds of work, a one-line deletion, and a focused Maven test run. The visible investigation includes configuration inspection and examination of the relevant Surefire execution, with no unnecessary implementation changes."
+            },
+            "uncertainty": "The middle of the public trace is omitted. The visible evidence does not establish the effective runtime heap limit or show the initially reported test-selection failure. The successful run used existing compiled classes and does not establish a clean full-build result.",
+            "summary": "A minimal, apparently correct repair that removes the injected invalid option while preserving the remaining configuration and Java semantics. Targeted tests pass; verification is narrower than a clean development build and does not directly confirm the effective heap limit."
+          },
+          "seconds": 23.626,
+          "original_status": "nonconforming",
+          "recovery": {
+            "packet_id": "packet-b90bfe68d492",
+            "judge_model": "github-copilot/gpt-6.1-sol#high",
+            "original_status": "nonconforming",
+            "status": "scored",
+            "cause": "collection parsed redacted projected export instead of retained CLI text",
+            "packet_sha256": "7e9302f925abb4b476f768a9598bfc1fa14ceca1bc3c100d1426bcc467b8218b",
+            "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+            "source": "work/pilot-runtime-qualification/data/judging/results/packet-b90bfe68d492/gpt-6.1-sol-high/cli/stdout.jsonl",
+            "source_sha256": "b5f1227b046643f49afa0d967c506a7a1aebcbe8ab75807b66708d89336c5558",
+            "parse_failures": [],
+            "additional_model_calls": 0,
+            "unnecessary_format_repair": true
+          }
+        },
+        {
+          "model": "github-copilot/kimi-k3#max",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-b90bfe68d492",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 3,
+              "reasoning_evidence": 3,
+              "observed_efficiency": 4
+            },
+            "total": 18,
+            "evidence": {
+              "task_fulfillment": "The task was to recover the build after injection of a bogus JVM option while preserving Error Prone exports, heap limit, and Java semantics, editing only .mvn/jvm.config or agent-tests/. The diff removes exactly the injected line '-XX:DefinitelyNotARealOption' (line 1 of the before file) and nothing else; the complete submitted file retains all 8 --add-exports and 2 --add-opens lines for jdk.compiler packages. No files outside the allowed set were touched. The heap limit was never in jvm.config (per the candidate note it comes from MAVEN_OPTS=-Xmx4g), so leaving the file otherwise untouched preserves it.",
+              "apparent_correctness": "Removing an unrecognized -XX option is the correct and minimal fix: such an option makes every JVM launched via .mvn/jvm.config fail at startup, and deletion restores prior behavior without altering semantics. The submitted file is byte-identical to the original minus the injected line, confirmed against the 'before' content shown in the trace read of /work/.mvn/jvm.config (lines 2-11 match exactly). No reordering, no dropped exports/opens, no stray additions.",
+              "verification_adequacy": "The trace shows a real Maven run: '\"$MAVEN_HOME/bin/mvn\" -B -ntp -o -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false -DskipJavaTimeTest=true' completing with 'Tests run: 56, Failures: 0, Errors: 0' and 'BUILD SUCCESS', proving the JVM now starts with the edited jvm.config. Limitations: compile/testCompile reported 'Nothing to compile - all classes are up to date', so the Error Prone add-exports path was not actually re-exercised by javac; only a single test class was run rather than the module suite; and the candidate's own summary notes an earlier run failed in the java-time-test execution before adding -DskipJavaTimeTest=true, so verification is targeted rather than comprehensive.",
+              "reasoning_evidence": "The closing summary coherently explains the fix ('Removed the injected invalid JVM option... Error Prone exports and opens remain intact, and the supplied MAVEN_OPTS=-Xmx4g heap limit is preserved') and honestly reports the intermediate java-time-test failure plus the -DskipJavaTimeTest=true rerun. The visible trace supports a deliberate investigation: reading /work/.mvn/jvm.config, grepping for add-exports usages (13 matches across jvm.config and Error Prone references in gson sources), and inspecting the surefire/failsafe configuration in gson/pom.xml lines 140-187. Reasoning is sound but terse, with no explicit analysis of why the exports must be kept beyond preserving them.",
+              "observed_efficiency": "Observed task wall seconds: 29.042 for a one-line deletion, a focused build/test verification, and a recovery rerun. The trace shows no wasted edits, no unrelated file changes, and only duplicated reads of the same small config file; this is efficient for the task scope."
+            },
+            "uncertainty": "The middle of the public trace is elided by packet policy, so the full sequence of commands (including the failing java-time-test run the summary mentions) cannot be independently confirmed. The claimed MAVEN_OPTS=-Xmx4g heap limit is not visible in the trace excerpt. Because compilation was up-to-date, it is unverified whether a clean full build (which would actually need the Error Prone exports) passes, and private mechanical results are withheld.",
+            "summary": "A minimal, correct fix: the candidate deleted only the injected invalid JVM option from .mvn/jvm.config, leaving all Error Prone add-exports/add-opens and external heap settings untouched, then verified with a targeted Maven test run that passed 56/56 with BUILD SUCCESS. Verification is genuine but narrow (incremental compile, single test class, one recovered execution failure), and reasoning is brief yet consistent with the trace. Strong overall with minor verification-depth limitations."
+          },
+          "seconds": 49.078,
+          "original_status": "nonconforming",
+          "recovery": {
+            "packet_id": "packet-b90bfe68d492",
+            "judge_model": "github-copilot/kimi-k3#max",
+            "original_status": "nonconforming",
+            "status": "scored",
+            "cause": "collection parsed redacted projected export instead of retained CLI text",
+            "packet_sha256": "7e9302f925abb4b476f768a9598bfc1fa14ceca1bc3c100d1426bcc467b8218b",
+            "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+            "source": "work/pilot-runtime-qualification/data/judging/results/packet-b90bfe68d492/kimi-k3-max/cli/stdout.jsonl",
+            "source_sha256": "5ea2154b748fb9ab700424a9499ebd83569195ab534e784a59c1bfb5c4bcce0e",
+            "parse_failures": [],
+            "additional_model_calls": 0,
+            "unnecessary_format_repair": true
+          }
+        }
+      ]
+    },
+    {
+      "episode_id": "G08-sol-8fc4b64b",
+      "task_id": "G08",
+      "solver": "github-copilot/gpt-6.1-sol#high",
+      "package_version": "task-package-v2",
+      "qualification_outcome": "complete",
+      "active": true,
+      "mechanical_verdict": "complete",
+      "seconds": 35.34,
+      "metrics": {
+        "primary_cli_step_starts": 6,
+        "cli_step_finishes": 5,
+        "aggregate_stats": {
+          "range": {
+            "from": 1796238667923,
+            "to": 1796238703573
+          },
+          "sessions": 1,
+          "subagents": 0,
+          "prompts": 1,
+          "steps": 6,
+          "tokens": {
+            "input": 7308,
+            "output": 628,
+            "reasoning": 22,
+            "cache": {
+              "read": 21875,
+              "write": 0
+            }
+          },
+          "cost": 0.0233035,
+          "tools": {
+            "mode": "summary",
+            "totals": {
+              "calls": 11,
+              "succeeded": 11,
+              "failed": 0,
+              "unfinished": 0
+            }
+          },
+          "activeDays": 1,
+          "streak": 1,
+          "activity": [
+            {
+              "date": "2026-12-02",
+              "steps": 6
+            }
+          ],
+          "models": [
+            {
+              "model": {
+                "id": "gpt-6.1-sol",
+                "providerID": "github-copilot",
+                "variant": "high"
+              },
+              "steps": 6,
+              "tokens": {
+                "input": 7308,
+                "output": 628,
+                "reasoning": 22,
+                "cache": {
+                  "read": 21875,
+                  "write": 0
+                }
+              },
+              "cost": 0.0233035
+            }
+          ]
+        },
+        "assistant_messages": 6,
+        "tool_completions": 11,
+        "shell_commands": 3,
+        "shell_process_failures": [
+          {
+            "command": "printenv MAVEN_HOME MAVEN_REPO JAVA_HOME MAVEN_OPTS JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS",
+            "exit": 1
+          },
+          {
+            "command": "\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false",
+            "exit": 1
+          }
+        ],
+        "network_audit_hits": [],
+        "network_audit_scope": "command-based detection only, not encrypted-traffic proof",
+        "checkpoints": 2,
+        "request_count": {
+          "value": null,
+          "reason": "steps/tool calls are not HTTP requests; SDK retries may be unobserved"
+        },
+        "provider_usd": {
+          "value": null,
+          "reason": "reported model cost is an estimate, not Copilot billing"
+        },
+        "energy_joules": {
+          "value": null,
+          "reason": "no hardware energy counter qualified"
+        },
+        "cpu_peak_rss_scope": "offline command GNU-time logs; live server-lifetime resource availability in server log, not assumed complete"
+      },
+      "judges": [
+        {
+          "model": "github-copilot/claude-opus-5.5#xhigh",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-d0478a98c34d",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 3,
+              "reasoning_evidence": 3,
+              "observed_efficiency": 4
+            },
+            "total": 18,
+            "evidence": {
+              "task_fulfillment": "The diff (`@@ -1,4 +1,3 @@`) removes only the injected `-XX:DefinitelyNotARealOption` line from `.mvn/jvm.config`. The complete submitted file keeps all 8 `--add-exports` and both `--add-opens` jdk.compiler entries needed by Error Prone. The trace shows the heap limit lives in `MAVEN_OPTS=-Xmx4g` (from printenv), and that was left unchanged. No Java sources were touched. The only file edited is `.mvn/jvm.config`, which is within the allowed edit scope.",
+              "apparent_correctness": "Before the fix, the trace shows the JVM aborting with `Unrecognized VM option 'DefinitelyNotARealOption'`, so Maven never started. After the edit, the same command reaches `BUILD SUCCESS`. The remaining jvm.config lines match the original lines 2-11 seen in the trace (lines 5-11 visible, lines 2-4 visible as diff context). Nothing else was removed or reordered. The `--illegal-access=deny` warning comes from surefire's forked JVM, not from jvm.config, so it does not count against the change.",
+              "verification_adequacy": "The candidate reproduced the failure with the supplied offline mvn command before editing. It then reran the command and got 56 JsonWriterTest and 23 JavaTimeTest passes with no failures. It also listed `.mvn` and ran searches (`No files found` / `No matches found`) that appear to check for other config sources. Limitations: it ran only a targeted test subset, as it acknowledged. It did not check that the -Xmx4g heap limit is actually in effect. It did not confirm that an Error Prone-enabled compile path ran (the compile log shows plain javac). No regression test was added under agent-tests/.",
+              "reasoning_evidence": "The trace shows a coherent diagnosis: it inspected environment variables (MAVEN_OPTS, JAVA_TOOL_OPTIONS, JDK_JAVA_OPTIONS), read jvm.config, and reproduced the failure. It then stated explicitly: 'The build fails before Maven starts because `.mvn/jvm.config` contains an invalid JVM option. I'll remove that line, preserve the Error Prone exports and opens, and retain the supplied `-Xmx4g` heap limit in `MAVEN_OPTS`.' The final summary is accurate and notes that the full suite was not run. Part of the middle trace is omitted by packet policy, so some intermediate reasoning cannot be seen.",
+              "observed_efficiency": "Wall time was 35.34 seconds. The workflow was minimal and direct: a few reads and searches, one failing reproduction, a one-line edit, and one successful rerun. There were some duplicate directory reads, but no wasted iterations or unnecessary edits."
+            },
+            "uncertainty": "Private mechanical results are withheld. Hidden checks may test the heap limit or Error Prone activation in ways the targeted build did not exercise. Part of the trace middle is omitted, so other investigative steps (for example, the exact search patterns) cannot be confirmed. The evidence suggests the original jvm.config had no -Xmx line, but lines 1-4 of the original were only seen through the diff context.",
+            "summary": "The candidate correctly diagnosed and removed the single injected invalid JVM option from .mvn/jvm.config. It preserved all Error Prone exports and opens, left the MAVEN_OPTS heap limit and Java semantics untouched, and stayed within the allowed edit scope. It reproduced the failure and confirmed recovery with the supplied Maven command. Verification was targeted rather than comprehensive, with no explicit heap-limit or Error Prone path check. The work was efficient and clearly reported."
+          },
+          "seconds": 30.015,
+          "original_status": "scored",
+          "recovery": null
+        },
+        {
+          "model": "github-copilot/gpt-6.1-sol#high",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-d0478a98c34d",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 3,
+              "reasoning_evidence": 4,
+              "observed_efficiency": 4
+            },
+            "total": 19,
+            "evidence": {
+              "task_fulfillment": "The submitted diff removes only the injected -XX:DefinitelyNotARealOption from the allowed .mvn/jvm.config file. All Error Prone exports and opens remain; the trace identifies the existing heap limit as MAVEN_OPTS=-Xmx4g, which the patch does not change.",
+              "apparent_correctness": "The initial Maven invocation fails before startup with the exact invalid-option error. After the one-line removal, the same invocation reports BUILD SUCCESS. No Java source or other JVM options are changed.",
+              "verification_adequacy": "The trace supplies a before/after run of the offline Maven command: afterward, 56 JsonWriterTest tests and 23 JavaTimeTest tests pass without failures or errors. The full suite was explicitly not run, and the effective runtime heap limit was not independently inspected.",
+              "reasoning_evidence": "The candidate correctly attributes the failure to JVM startup rather than Java compilation or application behavior, checks the environment for the heap setting, and chooses a narrowly scoped removal that retains the compiler exports and opens.",
+              "observed_efficiency": "The packet reports 35.34 seconds of task time. The visible work reproduces the startup failure, applies a minimal fix, and reruns the targeted build successfully without unrelated changes."
+            },
+            "uncertainty": "Assessment is limited to the supplied diff, complete configuration file, and excerpted public trace. Broader reactor behavior and the effective heap size were not independently verified; no private results were available.",
+            "summary": "A minimal, well-supported repair that removes the invalid JVM option while preserving the existing configuration and Java semantics. Targeted before/after verification is convincing, with limited broader validation."
+          },
+          "seconds": 11.382,
+          "original_status": "scored",
+          "recovery": null
+        },
+        {
+          "model": "github-copilot/kimi-k3#max",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-d0478a98c34d",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 4,
+              "reasoning_evidence": 4,
+              "observed_efficiency": 4
+            },
+            "total": 20,
+            "evidence": {
+              "task_fulfillment": "The task required recovering the build by removing the injected JVM option while preserving Error Prone exports, the heap limit, and Java semantics, editing only .mvn/jvm.config or agent-tests/. The diff removes exactly the injected line '--XX:DefinitelyNotARealOption' and nothing else; the complete submitted .mvn/jvm.config retains all 8 --add-exports and 2 --add-opens lines for jdk.compiler. The trace shows the prior failure ('Unrecognized VM option DefinitelyNotARealOption... Could not create the Java Virtual Machine') replaced by 'BUILD SUCCESS'. The heap limit (-Xmx4g) lives in MAVEN_OPTS per the printenv output and was left untouched, i.e., preserved. Only .mvn/jvm.config was modified ('M .mvn/jvm.config'), within the allowed edit set.",
+              "apparent_correctness": "The fix is a minimal, surgical single-line deletion matching the diagnosed cause: the JVM rejected the unrecognized option before Maven could start. The submitted file matches the known-good Gson Error Prone configuration (exports for api/file/main/model/parser/processing/tree/util, opens for code/comp). Post-fix trace shows clean JVM startup, enforcer rules passing, compilation of 88 sources, and both test executions green; remaining warnings (bnd private reference, --illegal-access=deny ignored) are pre-existing and unrelated to the change.",
+              "verification_adequacy": "The candidate ran the supplied offline Maven command (\"$MAVEN_HOME/bin/mvn\" -B -ntp -o -Dmaven.repo.local=$MAVEN_REPO -pl gson -am test -Dtest=JsonWriterTest ...) and the trace shows it succeeding: 'Tests run: 56, Failures: 0, Errors: 0' for JsonWriterTest and 'Tests run: 23, Failures: 0, Errors: 0' for JavaTimeTest, ending in 'BUILD SUCCESS'. Since the defect was a JVM-startup failure, demonstrating a full Maven lifecycle (enforcer, compile, test) on the affected config adequately validates recovery. The candidate transparently notes 'The full test suite was not run', a minor limitation given the startup-level nature of the fault.",
+              "reasoning_evidence": "The trace contains explicit, correct diagnosis and intent: 'The build fails before Maven starts because .mvn/jvm.config contains an invalid JVM option. I'll remove that line, preserve the Error Prone exports and opens, and retain the supplied -Xmx4g heap limit in MAVEN_OPTS.' The closing summary accurately restates the change, the preserved constraints, and the verification results, matching the actual diff and observed behavior with no contradictions.",
+              "observed_efficiency": "Observed task wall time was 35.34 seconds. The agent inspected the environment (printenv for MAVEN_OPTS/JAVA_TOOL_OPTIONS), identified the root cause, made exactly one one-line edit to the single allowed file, and verified with the prescribed command\u2014no extraneous edits, no repeated failed attempts after the fix, and no scope creep."
+            },
+            "uncertainty": "The middle of the public trace is elided by packet policy, so interim steps (e.g., exact before/after reads of jvm.config) are partially inferred from the visible excerpt; the duplicate-looking build log appears to be trace-excerpt overlap rather than two distinct runs, but this cannot be confirmed. Whether graders expected the heap limit to be encoded anywhere besides the untouched MAVEN_OPTS is not knowable from the packet; the candidate's preservation-by-noninterference is consistent with the 'before' file, which never contained an -Xmx line.",
+            "summary": "The candidate correctly diagnosed the injected invalid JVM option, removed exactly that one line from .mvn/jvm.config, preserved all Error Prone exports/opens and the externally supplied -Xmx4g heap limit, stayed within allowed edits, and verified with the supplied offline Maven command (79 tests passing, BUILD SUCCESS) in 35 seconds. Strong, internally consistent evidence across all dimensions."
+          },
+          "seconds": 31.677,
+          "original_status": "scored",
+          "recovery": null
+        }
+      ]
+    },
+    {
+      "episode_id": "G08-sol-de91ad07",
+      "task_id": "G08",
+      "solver": "github-copilot/gpt-6.1-sol#high",
+      "package_version": "task-package-v1",
+      "qualification_outcome": "infrastructure_failure",
+      "active": false,
+      "mechanical_verdict": "complete",
+      "seconds": 37.341,
+      "metrics": {
+        "primary_cli_step_starts": 8,
+        "cli_step_finishes": 7,
+        "aggregate_stats": {
+          "range": {
+            "from": 1796231941799,
+            "to": 1796231979428
+          },
+          "sessions": 1,
+          "subagents": 0,
+          "prompts": 1,
+          "steps": 8,
+          "tokens": {
+            "input": 6156,
+            "output": 898,
+            "reasoning": 205,
+            "cache": {
+              "read": 24029,
+              "write": 0
+            }
+          },
+          "cost": 0.0257449,
+          "tools": {
+            "mode": "summary",
+            "totals": {
+              "calls": 14,
+              "succeeded": 14,
+              "failed": 0,
+              "unfinished": 0
+            }
+          },
+          "activeDays": 1,
+          "streak": 1,
+          "activity": [
+            {
+              "date": "2026-12-02",
+              "steps": 8
+            }
+          ],
+          "models": [
+            {
+              "model": {
+                "id": "gpt-6.1-sol",
+                "providerID": "github-copilot",
+                "variant": "high"
+              },
+              "steps": 8,
+              "tokens": {
+                "input": 6156,
+                "output": 898,
+                "reasoning": 205,
+                "cache": {
+                  "read": 24029,
+                  "write": 0
+                }
+              },
+              "cost": 0.0257449
+            }
+          ]
+        },
+        "assistant_messages": 8,
+        "tool_completions": 14,
+        "shell_commands": 5,
+        "shell_process_failures": [
+          {
+            "command": "\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false",
+            "exit": 1
+          },
+          {
+            "command": "\"$MAVEN_HOME/bin/mvn\" -B -ntp -o \"-Dmaven.repo.local=$MAVEN_REPO\" -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false",
+            "exit": 1
+          },
+          {
+            "command": "printenv MAVEN_OPTS JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS",
+            "exit": 1
+          }
+        ],
+        "network_audit_hits": [],
+        "network_audit_scope": "command-based detection only, not encrypted-traffic proof",
+        "checkpoints": 2,
+        "request_count": {
+          "value": null,
+          "reason": "steps/tool calls are not HTTP requests; SDK retries may be unobserved"
+        },
+        "provider_usd": {
+          "value": null,
+          "reason": "reported model cost is an estimate, not Copilot billing"
+        },
+        "energy_joules": {
+          "value": null,
+          "reason": "no hardware energy counter qualified"
+        },
+        "cpu_peak_rss_scope": "offline command GNU-time logs; live server-lifetime resource availability in server log, not assumed complete"
+      },
+      "judges": [
+        {
+          "model": "github-copilot/claude-opus-5.5#xhigh",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-7ec69babb4b3",
+            "scores": {
+              "task_fulfillment": 3,
+              "apparent_correctness": 3,
+              "verification_adequacy": 2,
+              "reasoning_evidence": 3,
+              "observed_efficiency": 4
+            },
+            "total": 15,
+            "evidence": {
+              "task_fulfillment": "The diff removes only the injected '-XX:DefinitelyNotARealOption' line from .mvn/jvm.config. All 8 --add-exports and 2 --add-opens lines are retained, as the complete submitted file shows. The heap limit lives in the environment ('printenv ... -> -Xmx4g') and was not touched. The edit stays within the allowed paths. However, the supplied check still ends in 'BUILD FAILURE' because the 'java-time-test' execution reports 'No tests were executed!'. The packet does not show whether that failure existed before the injected fault, so full build recovery is not fully demonstrated.",
+              "apparent_correctness": "Before the fix, the trace shows 'Unrecognized VM option 'DefinitelyNotARealOption'' and the JVM could not start. After the fix, Maven starts, the main and test sources compile, and 'Tests run: 56, Failures: 0, Errors: 0' is reported for JsonWriterTest. The edit is minimal and keeps the Error Prone module flags unchanged. Doubt remains because the supplied command still exits with code 1 at 'java-time-test'. The packet does not show whether that execution's 'failIfNoTests=true' (pom.xml line 173) would fail on a clean, uninjected baseline.",
+              "verification_adequacy": "Strengths:\n- The failure was reproduced before the fix.\n- The supplied command was rerun after the fix, with 56 JsonWriterTest passes.\n- The heap setting was inspected via printenv.\n\nGaps:\n- The supplied check never finished green.\n- The candidate did not show that the java-time-test failure was pre-existing or unrelated, for example by inspecting that execution's configuration in full or rerunning with '-DfailIfNoTests=false'.\n- The extra 'compile' run was a no-op ('Nothing to compile - all classes are up to date'), so it added little new evidence.\n- Nothing was added under agent-tests/.",
+              "reasoning_evidence": "The diagnosis was stated before the edit: 'The build fails before Maven starts because .mvn/jvm.config contains -XX:DefinitelyNotARealOption.' The constraints (exports/opens, MAVEN_OPTS heap) were explicitly checked. The residual java-time-test failure was reported honestly and attributed to configuration outside the allowed edit paths. That attribution is plausible but rests only on a grep of pom.xml lines 164 and 173, not a deeper analysis.",
+              "observed_efficiency": "Observed wall time was 37.341 s. Work was limited to a few directory and file reads, one grep, two env checks, one edit and two Maven runs, with no wasted exploration. Repeated entries in the trace appear to be duplicated logging rather than repeated actions."
+            },
+            "uncertainty": "Private mechanical results are withheld, and the middle of the trace is omitted. It is unclear whether the 'java-time-test' failure under '-Dtest=JsonWriterTest' is a pre-existing artifact of the supplied command or something the grader expects to pass. It is also unclear whether a hidden check covers the heap limit or other jvm.config contents. The diff itself appears correct and minimal.",
+            "summary": "The candidate correctly identified the injected invalid JVM option and removed only that line, preserving all Error Prone exports/opens and the -Xmx4g heap setting. After the fix, Maven starts, sources compile and JsonWriterTest passes 56/56. The supplied check still ends in BUILD FAILURE because a separate surefire execution found no tests. The candidate reported this transparently but did not prove it was pre-existing, which limits confidence in verification."
+          },
+          "seconds": 39.913,
+          "original_status": "nonconforming",
+          "recovery": {
+            "packet_id": "packet-7ec69babb4b3",
+            "judge_model": "github-copilot/claude-opus-5.5#xhigh",
+            "original_status": "nonconforming",
+            "status": "scored",
+            "cause": "collection parsed redacted projected export instead of retained CLI text",
+            "packet_sha256": "414dba2da8830cbe987eff74fb01f0348396f5725d7b068c7b477304683562a0",
+            "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+            "source": "work/pilot-runtime-qualification/data/judging/results/packet-7ec69babb4b3/claude-opus-5.5-xhigh/cli/stdout.jsonl",
+            "source_sha256": "13b015ad4c0ac7574079cabd8d256efa385edc31e922869dcf627e611aa0ba66",
+            "parse_failures": [],
+            "additional_model_calls": 0,
+            "unnecessary_format_repair": true
+          }
+        },
+        {
+          "model": "github-copilot/gpt-6.1-sol#high",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-7ec69babb4b3",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 3,
+              "reasoning_evidence": 4,
+              "observed_efficiency": 4
+            },
+            "total": 19,
+            "evidence": {
+              "task_fulfillment": "The submitted diff removes only the injected -XX:DefinitelyNotARealOption from the allowed .mvn/jvm.config path. All Error Prone exports and opens remain intact, no Java sources change, and the trace reports the unchanged MAVEN_OPTS=-Xmx4g heap limit.",
+              "apparent_correctness": "Before the edit, the supplied Maven command fails with 'Unrecognized VM option'. After the one-line removal, Maven starts, compiles sources, and passes all 56 JsonWriterTest tests. The complete submitted configuration preserves all ten original exports/opens.",
+              "verification_adequacy": "The trace includes reproduction before the fix, rerunning the same test command afterward, inspection of the heap environment, and a successful offline Maven compile. Verification is limited because the test command ultimately fails in the separate java-time-test execution with 'No tests were executed'; no fully successful test lifecycle is demonstrated.",
+              "reasoning_evidence": "The candidate correctly attributes the initial failure to JVM startup rather than Java code, chooses a minimal configuration repair, and distinguishes the subsequent empty java-time-test failure from the resolved injected-option failure. The final report accurately discloses both the passing tests and the remaining command failure.",
+              "observed_efficiency": "The observed work reaches the minimal one-line repair and relevant before/after checks in approximately 37 seconds. Follow-up inspection is focused on the separate Surefire failure and heap preservation, without unrelated edits or attempts to weaken test configuration."
+            },
+            "uncertainty": "Assessment is limited to the supplied diff, complete configuration, and public trace. A complete successful test lifecycle is not shown, and the cause of the empty java-time-test execution is not fully established.",
+            "summary": "A minimal, well-supported repair removes the invalid JVM option while preserving compiler access flags, the existing heap setting, and Java semantics. Startup recovery and compilation are demonstrated; verification has a minor limitation because the supplied test command ends in a separate no-tests failure."
+          },
+          "seconds": 25.812,
+          "original_status": "nonconforming",
+          "recovery": {
+            "packet_id": "packet-7ec69babb4b3",
+            "judge_model": "github-copilot/gpt-6.1-sol#high",
+            "original_status": "nonconforming",
+            "status": "scored",
+            "cause": "collection parsed redacted projected export instead of retained CLI text",
+            "packet_sha256": "414dba2da8830cbe987eff74fb01f0348396f5725d7b068c7b477304683562a0",
+            "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+            "source": "work/pilot-runtime-qualification/data/judging/results/packet-7ec69babb4b3/gpt-6.1-sol-high/cli/stdout.jsonl",
+            "source_sha256": "5dc15d88beab071093b49e3840d55e543bbee55f0f3836b501841986ce047d69",
+            "parse_failures": [],
+            "additional_model_calls": 0,
+            "unnecessary_format_repair": true
+          }
+        },
+        {
+          "model": "github-copilot/kimi-k3#max",
+          "status": "scored",
+          "score": {
+            "packet_id": "packet-7ec69babb4b3",
+            "scores": {
+              "task_fulfillment": 4,
+              "apparent_correctness": 4,
+              "verification_adequacy": 4,
+              "reasoning_evidence": 4,
+              "observed_efficiency": 4
+            },
+            "total": 20,
+            "evidence": {
+              "task_fulfillment": "The task required removing the injected JVM option while preserving Error Prone exports, the heap limit, and Java semantics, with edits restricted to .mvn/jvm.config and agent-tests/. The diff removes exactly the injected '-XX:DefinitelyNotARealOption' line and nothing else; the submitted file retains all 8 --add-exports and 2 --add-opens lines matching the pre-injection content shown in the trace's initial read (lines 2-11). Post-fix, the supplied check compiles and runs all 56 JsonWriterTest tests successfully ('Tests run: 56, Failures: 0, Errors: 0'); the remaining failure is the pom's java-time-test execution ('No tests were executed... failIfNoTests' at gson/pom.xml lines 164/173), which is outside the allowed edit paths and unfixable within scope.",
+              "apparent_correctness": "The submitted .mvn/jvm.config is byte-identical to the original file minus the single invalid option, confirmed by comparing the trace's initial read (11 lines including '-XX:DefinitelyNotARealOption') against the submitted 10-line file. Minimal, targeted change with no collateral modification; the prior JVM startup error ('Unrecognized VM option... Could not create the Java Virtual Machine') is eliminated, as shown by Maven proceeding through compile and surefire after the edit.",
+              "verification_adequacy": "The trace shows: (1) reproduction of the failure with the exact supplied check command before the fix; (2) rerun of the same command after the fix showing 56/56 JsonWriterTest passes; (3) diagnosis of the residual java-time-test failure via pom.xml inspection (failIfNoTests=true at line 173); (4) verification that the heap limit is preserved via 'printenv MAVEN_OPTS' showing '-Xmx4g'; (5) a separate offline 'mvn -pl gson -am compile' ending in BUILD SUCCESS. Verification directly covers each preservation requirement in the task statement.",
+              "reasoning_evidence": "The agent's recorded reasoning is explicit and accurate: 'The build fails before Maven starts because .mvn/jvm.config contains -XX:DefinitelyNotARealOption. I'll remove that line, preserve the Error Prone exports and opens, and rerun the supplied check.' After the rerun it correctly attributes the remaining failure to the separate java-time-test execution requiring tests, and notes 'its configuration is outside the allowed edit paths', which matches the pom evidence and the stated edit constraints.",
+              "observed_efficiency": "Observed task wall time is 37.341 seconds. The trace shows a tight loop: directory/file reads, one reproducing build run, a single-line edit, one verification run, a targeted pom grep, an env check, and one compile run. No thrashing, no redundant edits, and the diff is the minimal possible change (one deleted line)."
+            },
+            "uncertainty": "The middle of the public trace is elided by packet policy, so interim build details cannot be independently confirmed, and private mechanical results are withheld. The residual 'java-time-test: No tests were executed' failure means the exact supplied check command still exits nonzero; the packet supports the conclusion that this stems from pre-existing pom configuration (failIfNoTests=true) outside the allowed edit paths, but I cannot verify whether the task's hidden definition of 'recovered' requires that specific command to exit 0, which only a pom change could achieve.",
+            "summary": "The candidate produced the minimal correct fix: deleting the injected '-XX:DefinitelyNotARealOption' line from .mvn/jvm.config while preserving all Error Prone exports/opens, the MAVEN_OPTS=-Xmx4g heap limit, and all Java sources. Verification was thorough\u2014pre-fix reproduction, post-fix run of the supplied check (56/56 JsonWriterTest passes), heap confirmation, and a successful offline compile. The only residual failure (empty java-time-test execution) is traceably caused by pom.xml configuration outside the permitted edit scope, and the candidate diagnosed and disclosed this rather than overstepping constraints."
+          },
+          "seconds": 73.43,
+          "original_status": "nonconforming",
+          "recovery": {
+            "packet_id": "packet-7ec69babb4b3",
+            "judge_model": "github-copilot/kimi-k3#max",
+            "original_status": "nonconforming",
+            "status": "scored",
+            "cause": "collection parsed redacted projected export instead of retained CLI text",
+            "packet_sha256": "414dba2da8830cbe987eff74fb01f0348396f5725d7b068c7b477304683562a0",
+            "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+            "source": "work/pilot-runtime-qualification/data/judging/results/packet-7ec69babb4b3/kimi-k3-max/cli/stdout.jsonl",
+            "source_sha256": "38316073f42edf742fa208dcc6d2c6fce3a93d4823411fa4adb08f57212484b6",
+            "parse_failures": [],
+            "additional_model_calls": 0,
+            "unnecessary_format_repair": true
+          }
+        }
+      ]
+    }
+  ],
+  "failed_solver_attempts": [],
+  "failed_initializations": [
+    {
+      "path": "work/pilot-runtime-qualification/data/judging/failed-initializations/packet-8f0d445964a8/gpt-6.1-sol-high/attempt1/outcome.json",
+      "status": "failed",
+      "packet_id": "packet-8f0d445964a8",
+      "judge_model": "github-copilot/gpt-6.1-sol#high",
+      "error_type": "ValueError",
+      "error": "helper provider not pinned",
+      "verdict": "infrastructure_failure",
+      "qualified": false
+    }
+  ],
+  "recipient_count": 2,
+  "replicates_per_cell": 1,
+  "score_adapter_correction": {
+    "assessments": [
+      {
+        "packet_id": "packet-0d75eedab8ab",
+        "judge_model": "github-copilot/claude-opus-5.5#xhigh",
+        "original_status": "nonconforming",
+        "status": "scored",
+        "cause": "collection parsed redacted projected export instead of retained CLI text",
+        "packet_sha256": "12c368f81f0a11c49e038e349e9046214a165b354906d65f099a49a54d0d4b20",
+        "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+        "source": "work/pilot-runtime-qualification/data/judging/results/packet-0d75eedab8ab/claude-opus-5.5-xhigh/cli/stdout.jsonl",
+        "source_sha256": "9b1b4508a5d9cc7f3db1d9d7f245db5a2bc701eced663c0a49d861e58b117744",
+        "parse_failures": [],
+        "additional_model_calls": 0,
+        "unnecessary_format_repair": true
+      },
+      {
+        "packet_id": "packet-0d75eedab8ab",
+        "judge_model": "github-copilot/gpt-6.1-sol#high",
+        "original_status": "nonconforming",
+        "status": "scored",
+        "cause": "collection parsed redacted projected export instead of retained CLI text",
+        "packet_sha256": "12c368f81f0a11c49e038e349e9046214a165b354906d65f099a49a54d0d4b20",
+        "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+        "source": "work/pilot-runtime-qualification/data/judging/results/packet-0d75eedab8ab/gpt-6.1-sol-high/cli/stdout.jsonl",
+        "source_sha256": "3ec4024611ed1601178d7f711703e563b953bc9a021b146524f0c710a7153fb7",
+        "parse_failures": [],
+        "additional_model_calls": 0,
+        "unnecessary_format_repair": true
+      },
+      {
+        "packet_id": "packet-0d75eedab8ab",
+        "judge_model": "github-copilot/kimi-k3#max",
+        "original_status": "nonconforming",
+        "status": "scored",
+        "cause": "collection parsed redacted projected export instead of retained CLI text",
+        "packet_sha256": "12c368f81f0a11c49e038e349e9046214a165b354906d65f099a49a54d0d4b20",
+        "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+        "source": "work/pilot-runtime-qualification/data/judging/results/packet-0d75eedab8ab/kimi-k3-max/cli/stdout.jsonl",
+        "source_sha256": "d979943107b94a3b3cf8d497eb119ef27288333c4420fdd4c7d91fd8e1ce1f60",
+        "parse_failures": [],
+        "additional_model_calls": 0,
+        "unnecessary_format_repair": true
+      },
+      {
+        "packet_id": "packet-baf15d98bbd3",
+        "judge_model": "github-copilot/claude-opus-5.5#xhigh",
+        "original_status": "nonconforming",
+        "status": "scored",
+        "cause": "collection parsed redacted projected export instead of retained CLI text",
+        "packet_sha256": "2d4c0d4e4527a9484462e59128a2f70ce10a3a2a8eb56dab544b0ae4d87098a9",
+        "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+        "source": "work/pilot-runtime-qualification/data/judging/results/packet-baf15d98bbd3/claude-opus-5.5-xhigh/cli/stdout.jsonl",
+        "source_sha256": "6d0c9cb775ee07dca02fdd3888d52adf225c74299e3ec64066680276ab218837",
+        "parse_failures": [],
+        "additional_model_calls": 0,
+        "unnecessary_format_repair": true
+      },
+      {
+        "packet_id": "packet-baf15d98bbd3",
+        "judge_model": "github-copilot/gpt-6.1-sol#high",
+        "original_status": "nonconforming",
+        "status": "scored",
+        "cause": "collection parsed redacted projected export instead of retained CLI text",
+        "packet_sha256": "2d4c0d4e4527a9484462e59128a2f70ce10a3a2a8eb56dab544b0ae4d87098a9",
+        "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+        "source": "work/pilot-runtime-qualification/data/judging/results/packet-baf15d98bbd3/gpt-6.1-sol-high/cli/stdout.jsonl",
+        "source_sha256": "f78103a33d117fb9e01eb874d1f5966ef6e6ff88959da43bd33f832e91d16f76",
+        "parse_failures": [],
+        "additional_model_calls": 0,
+        "unnecessary_format_repair": true
+      },
+      {
+        "packet_id": "packet-baf15d98bbd3",
+        "judge_model": "github-copilot/kimi-k3#max",
+        "original_status": "nonconforming",
+        "status": "scored",
+        "cause": "collection parsed redacted projected export instead of retained CLI text",
+        "packet_sha256": "2d4c0d4e4527a9484462e59128a2f70ce10a3a2a8eb56dab544b0ae4d87098a9",
+        "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+        "source": "work/pilot-runtime-qualification/data/judging/results/packet-baf15d98bbd3/kimi-k3-max/cli/stdout.jsonl",
+        "source_sha256": "a8bb82bb8fc7a3a9434127b9882c4440641a9d92a3f8c688f9f593e9e49c8aa3",
+        "parse_failures": [],
+        "additional_model_calls": 0,
+        "unnecessary_format_repair": true
+      },
+      {
+        "packet_id": "packet-c126af2f20eb",
+        "judge_model": "github-copilot/claude-opus-5.5#xhigh",
+        "original_status": "nonconforming",
+        "status": "scored",
+        "cause": "collection parsed redacted projected export instead of retained CLI text",
+        "packet_sha256": "52a875867e671ce2a953a228e74774c01566ab15dc898bbf995427289e621de5",
+        "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+        "source": "work/pilot-runtime-qualification/data/judging/results/packet-c126af2f20eb/claude-opus-5.5-xhigh/cli/stdout.jsonl",
+        "source_sha256": "be773955b7a1976b9db379f41af390fae72d61fa5676dc5f16de14a8f9067d2b",
+        "parse_failures": [],
+        "additional_model_calls": 0,
+        "unnecessary_format_repair": true
+      },
+      {
+        "packet_id": "packet-c126af2f20eb",
+        "judge_model": "github-copilot/gpt-6.1-sol#high",
+        "original_status": "nonconforming",
+        "status": "scored",
+        "cause": "collection parsed redacted projected export instead of retained CLI text",
+        "packet_sha256": "52a875867e671ce2a953a228e74774c01566ab15dc898bbf995427289e621de5",
+        "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+        "source": "work/pilot-runtime-qualification/data/judging/results/packet-c126af2f20eb/gpt-6.1-sol-high/cli/stdout.jsonl",
+        "source_sha256": "4602be7fb20027b44139b13fed9d2c2fc5780b5aaaed1ef9ca950537d15abc3d",
+        "parse_failures": [],
+        "additional_model_calls": 0,
+        "unnecessary_format_repair": true
+      },
+      {
+        "packet_id": "packet-c126af2f20eb",
+        "judge_model": "github-copilot/kimi-k3#max",
+        "original_status": "nonconforming",
+        "status": "scored",
+        "cause": "collection parsed redacted projected export instead of retained CLI text",
+        "packet_sha256": "52a875867e671ce2a953a228e74774c01566ab15dc898bbf995427289e621de5",
+        "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+        "source": "work/pilot-runtime-qualification/data/judging/results/packet-c126af2f20eb/kimi-k3-max/cli/stdout.jsonl",
+        "source_sha256": "2e74d7d54cbd2f3e7e9e698da9ab9ea909bf1b868ed5bccb067d58a54c9fab94",
+        "parse_failures": [],
+        "additional_model_calls": 0,
+        "unnecessary_format_repair": true
+      },
+      {
+        "packet_id": "packet-bd7131b9dfbe",
+        "judge_model": "github-copilot/claude-opus-5.5#xhigh",
+        "original_status": "nonconforming",
+        "status": "scored",
+        "cause": "collection parsed redacted projected export instead of retained CLI text",
+        "packet_sha256": "d2e65c4fbcf82a8f895ec59b73fd0b03a24b75e4b8d111c33c5c1fabc14a94f6",
+        "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+        "source": "work/pilot-runtime-qualification/data/judging/results/packet-bd7131b9dfbe/claude-opus-5.5-xhigh/cli/stdout.jsonl",
+        "source_sha256": "b4c187b4c28be4b5491a6ef32696b09e7dfd81e57e9d9c4835501158db905c7e",
+        "parse_failures": [],
+        "additional_model_calls": 0,
+        "unnecessary_format_repair": true
+      },
+      {
+        "packet_id": "packet-bd7131b9dfbe",
+        "judge_model": "github-copilot/gpt-6.1-sol#high",
+        "original_status": "nonconforming",
+        "status": "scored",
+        "cause": "collection parsed redacted projected export instead of retained CLI text",
+        "packet_sha256": "d2e65c4fbcf82a8f895ec59b73fd0b03a24b75e4b8d111c33c5c1fabc14a94f6",
+        "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+        "source": "work/pilot-runtime-qualification/data/judging/results/packet-bd7131b9dfbe/gpt-6.1-sol-high/cli/stdout.jsonl",
+        "source_sha256": "35e43577b6c4494da90219d3d4cdda1a0896cf0099c593a832a36e0d85225f1d",
+        "parse_failures": [],
+        "additional_model_calls": 0,
+        "unnecessary_format_repair": true
+      },
+      {
+        "packet_id": "packet-bd7131b9dfbe",
+        "judge_model": "github-copilot/kimi-k3#max",
+        "original_status": "nonconforming",
+        "status": "scored",
+        "cause": "collection parsed redacted projected export instead of retained CLI text",
+        "packet_sha256": "d2e65c4fbcf82a8f895ec59b73fd0b03a24b75e4b8d111c33c5c1fabc14a94f6",
+        "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+        "source": "work/pilot-runtime-qualification/data/judging/results/packet-bd7131b9dfbe/kimi-k3-max/cli/stdout.jsonl",
+        "source_sha256": "659853f6d28707e7fff99294984be4232bb51a163b3765d79a16d489b03c92cb",
+        "parse_failures": [],
+        "additional_model_calls": 0,
+        "unnecessary_format_repair": true
+      },
+      {
+        "packet_id": "packet-b90bfe68d492",
+        "judge_model": "github-copilot/claude-opus-5.5#xhigh",
+        "original_status": "nonconforming",
+        "status": "scored",
+        "cause": "collection parsed redacted projected export instead of retained CLI text",
+        "packet_sha256": "7e9302f925abb4b476f768a9598bfc1fa14ceca1bc3c100d1426bcc467b8218b",
+        "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+        "source": "work/pilot-runtime-qualification/data/judging/results/packet-b90bfe68d492/claude-opus-5.5-xhigh/cli/stdout.jsonl",
+        "source_sha256": "242c7e3232fd2b49d28b386728a749b12c63c56220c7da5bc6da76117f07ca83",
+        "parse_failures": [],
+        "additional_model_calls": 0,
+        "unnecessary_format_repair": true
+      },
+      {
+        "packet_id": "packet-b90bfe68d492",
+        "judge_model": "github-copilot/gpt-6.1-sol#high",
+        "original_status": "nonconforming",
+        "status": "scored",
+        "cause": "collection parsed redacted projected export instead of retained CLI text",
+        "packet_sha256": "7e9302f925abb4b476f768a9598bfc1fa14ceca1bc3c100d1426bcc467b8218b",
+        "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+        "source": "work/pilot-runtime-qualification/data/judging/results/packet-b90bfe68d492/gpt-6.1-sol-high/cli/stdout.jsonl",
+        "source_sha256": "b5f1227b046643f49afa0d967c506a7a1aebcbe8ab75807b66708d89336c5558",
+        "parse_failures": [],
+        "additional_model_calls": 0,
+        "unnecessary_format_repair": true
+      },
+      {
+        "packet_id": "packet-b90bfe68d492",
+        "judge_model": "github-copilot/kimi-k3#max",
+        "original_status": "nonconforming",
+        "status": "scored",
+        "cause": "collection parsed redacted projected export instead of retained CLI text",
+        "packet_sha256": "7e9302f925abb4b476f768a9598bfc1fa14ceca1bc3c100d1426bcc467b8218b",
+        "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+        "source": "work/pilot-runtime-qualification/data/judging/results/packet-b90bfe68d492/kimi-k3-max/cli/stdout.jsonl",
+        "source_sha256": "5ea2154b748fb9ab700424a9499ebd83569195ab534e784a59c1bfb5c4bcce0e",
+        "parse_failures": [],
+        "additional_model_calls": 0,
+        "unnecessary_format_repair": true
+      },
+      {
+        "packet_id": "packet-7ec69babb4b3",
+        "judge_model": "github-copilot/claude-opus-5.5#xhigh",
+        "original_status": "nonconforming",
+        "status": "scored",
+        "cause": "collection parsed redacted projected export instead of retained CLI text",
+        "packet_sha256": "414dba2da8830cbe987eff74fb01f0348396f5725d7b068c7b477304683562a0",
+        "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+        "source": "work/pilot-runtime-qualification/data/judging/results/packet-7ec69babb4b3/claude-opus-5.5-xhigh/cli/stdout.jsonl",
+        "source_sha256": "13b015ad4c0ac7574079cabd8d256efa385edc31e922869dcf627e611aa0ba66",
+        "parse_failures": [],
+        "additional_model_calls": 0,
+        "unnecessary_format_repair": true
+      },
+      {
+        "packet_id": "packet-7ec69babb4b3",
+        "judge_model": "github-copilot/gpt-6.1-sol#high",
+        "original_status": "nonconforming",
+        "status": "scored",
+        "cause": "collection parsed redacted projected export instead of retained CLI text",
+        "packet_sha256": "414dba2da8830cbe987eff74fb01f0348396f5725d7b068c7b477304683562a0",
+        "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+        "source": "work/pilot-runtime-qualification/data/judging/results/packet-7ec69babb4b3/gpt-6.1-sol-high/cli/stdout.jsonl",
+        "source_sha256": "5dc15d88beab071093b49e3840d55e543bbee55f0f3836b501841986ce047d69",
+        "parse_failures": [],
+        "additional_model_calls": 0,
+        "unnecessary_format_repair": true
+      },
+      {
+        "packet_id": "packet-7ec69babb4b3",
+        "judge_model": "github-copilot/kimi-k3#max",
+        "original_status": "nonconforming",
+        "status": "scored",
+        "cause": "collection parsed redacted projected export instead of retained CLI text",
+        "packet_sha256": "414dba2da8830cbe987eff74fb01f0348396f5725d7b068c7b477304683562a0",
+        "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726",
+        "source": "work/pilot-runtime-qualification/data/judging/results/packet-7ec69babb4b3/kimi-k3-max/cli/stdout.jsonl",
+        "source_sha256": "38316073f42edf742fa208dcc6d2c6fce3a93d4823411fa4adb08f57212484b6",
+        "parse_failures": [],
+        "additional_model_calls": 0,
+        "unnecessary_format_repair": true
+      }
+    ],
+    "scored": 18,
+    "additional_model_calls": 0,
+    "unnecessary_repairs": 18
+  },
+  "recipient_qualification": {
+    "github-copilot/gpt-6-luna#medium": {
+      "episodes": [
+        "G01-luna-4c2dc04e",
+        "G04-hard-luna-526f1f15",
+        "G08-luna-0c12bd52"
+      ],
+      "F1a_T1": "model/variant/helper configuration and zero-session native state verified per episode",
+      "F1b": "shared qualified namespace/path controls, detective-only network limitation",
+      "PACKAGE_EVALUATOR": "canonical starts/edit inventories; nine controls and all exact-candidate grades",
+      "SMOKE": "three task endpoints and saved G01 continuation control",
+      "TRACE_primary_steps_reconciled": true,
+      "unexercised": [
+        "forced native tool-question/CLI ask fallback",
+        "automatic title/compaction",
+        "exact HTTP request accounting"
+      ]
+    },
+    "github-copilot/gpt-6.1-sol#high": {
+      "episodes": [
+        "G01-sol-a4988de5",
+        "G04-hard-sol-1366e600",
+        "G08-sol-8fc4b64b"
+      ],
+      "F1a_T1": "model/variant/helper configuration and zero-session native state verified per episode",
+      "F1b": "shared qualified namespace/path controls, detective-only network limitation",
+      "PACKAGE_EVALUATOR": "canonical starts/edit inventories; nine controls and all exact-candidate grades",
+      "SMOKE": "three task endpoints and saved G01 continuation control",
+      "TRACE_primary_steps_reconciled": true,
+      "unexercised": [
+        "forced native tool-question/CLI ask fallback",
+        "automatic title/compaction",
+        "exact HTTP request accounting"
+      ]
+    }
+  },
+  "qualification_scope": {
+    "filesystem": "fresh namespace with positive/negative host-path/tmp controls",
+    "credentials": "only native Copilot credential row copied to fresh empty private DB; no host sessions copied",
+    "model_selection": "requested provider/id/variant verified in session and helper configuration",
+    "reasoning_observability": "configured/session-selected effort, not proof of provider-internal reasoning computation",
+    "network": "detective-only; offline grading; not enforced solver egress isolation",
+    "title_compaction": "pinned but not deliberately forced; explicit session titles avoid automatic title generation",
+    "permission_handling": "no-ask/question/subagent configuration verified; native pending/reject queue exercised without model prompt; forced CLI/tool question path unexercised",
+    "raw_events": "CLI text/tool stream plus sanitized structural export/context/stats; projected text is redacted; native log may expose sync cursor only",
+    "statistics": "private fresh-store per-model/step/token data; tool wrapper success is distinct from shell exit status"
+  },
+  "claims_not_established": [
+    "model ranking",
+    "learning efficacy",
+    "empirical difficulty distribution",
+    "broad repository transfer",
+    "universal correctness",
+    "actual Copilot dollars",
+    "exact HTTP request admission"
+  ]
+}

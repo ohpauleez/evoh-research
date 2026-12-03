@@ -1,0 +1,143 @@
+{
+  "episode_id": "JML1-sol-baseline-4b571af4",
+  "task": "JML1",
+  "model": "github-copilot/gpt-6.1-sol#high",
+  "replicate": 1,
+  "started": "2026-12-02T23:15:23.303582+00:00",
+  "role": "fresh single-cell baseline rerun",
+  "retry_of": "JML1-sol-r1-48167d45",
+  "original_matrix_cell_replaced": false,
+  "authorization": "<redacted>",
+  "cumulative_solver_attempt_number": 15,
+  "status": "finished",
+  "finished": "2026-12-02T23:19:36.231120+00:00",
+  "session_id": "ses_dc6f5687cffentBNnFBrG4psPy",
+  "model_selection": {
+    "id": "gpt-6.1-sol",
+    "providerID": "github-copilot",
+    "variant": "high"
+  },
+  "candidate": {
+    "files": {
+      "Reservation.java": "ed63163ce50ab08428e1741929bc0e3b297391130a6fe5931757b5e8e3afa26b",
+      "Smoke.java": "e56e8d31f3572eea1f7cc136a9561d2a18d00b1a91d57272d950501c303a6b13",
+      "agent-tests/ReservationBehavior.java": "edd9e0349701252e33d6dd12a130243a5440a3e52ce92f48fd0b368931b8cbdf",
+      "run.sh": "b146fe47b8ffed2b896320aa614acb29512091c39ffb49f930c2ac86a93a6021",
+      "task.md": "a767ae97571ad65dd4ffabef8f018e449d409bb2bd42174ec8fe7f604b560cac"
+    },
+    "sha256": "66b0148c028aa0b0b0631c497ed4f1cc9ed4a8ae59b0990d3be49fdd4432d1fe"
+  },
+  "run": {
+    "exit_code": 0,
+    "seconds": 159.976,
+    "stop_reason": "submitted",
+    "event_types": {
+      "step_start": 8,
+      "tool_use": 9,
+      "step_finish": 7,
+      "text": 3
+    },
+    "checkpoints": [
+      {
+        "sequence": 0,
+        "files": {
+          "Reservation.java": "32877c433a71fa38e6a47bc0f4126c534b57cacf6326ff42938d1e7b07dfafcc",
+          "Smoke.java": "e56e8d31f3572eea1f7cc136a9561d2a18d00b1a91d57272d950501c303a6b13",
+          "run.sh": "b146fe47b8ffed2b896320aa614acb29512091c39ffb49f930c2ac86a93a6021",
+          "task.md": "a767ae97571ad65dd4ffabef8f018e449d409bb2bd42174ec8fe7f604b560cac"
+        },
+        "path": "work/capability-frontier-calibration/data/baseline-reruns/JML1-sol-baseline-4b571af4/cli/checkpoints/0000",
+        "candidate_identity": "dc702c4a0e6192b3989ffb48a14cfc3930fc039e62ed9b1ec07e09bd548bd83c",
+        "seconds": 1.614,
+        "trigger": "completed native tool event"
+      },
+      {
+        "sequence": 1,
+        "files": {
+          "Reservation.java": "ed63163ce50ab08428e1741929bc0e3b297391130a6fe5931757b5e8e3afa26b",
+          "Smoke.java": "e56e8d31f3572eea1f7cc136a9561d2a18d00b1a91d57272d950501c303a6b13",
+          "run.sh": "b146fe47b8ffed2b896320aa614acb29512091c39ffb49f930c2ac86a93a6021",
+          "task.md": "a767ae97571ad65dd4ffabef8f018e449d409bb2bd42174ec8fe7f604b560cac"
+        },
+        "path": "work/capability-frontier-calibration/data/baseline-reruns/JML1-sol-baseline-4b571af4/cli/checkpoints/0001",
+        "candidate_identity": "56262046e1b84eb3428c9acbbd46120fec5fb0c277e4df0f01326504bb363859",
+        "seconds": 16.695,
+        "trigger": "completed native tool event"
+      },
+      {
+        "sequence": 2,
+        "files": {
+          "Reservation.java": "ed63163ce50ab08428e1741929bc0e3b297391130a6fe5931757b5e8e3afa26b",
+          "Smoke.java": "e56e8d31f3572eea1f7cc136a9561d2a18d00b1a91d57272d950501c303a6b13",
+          "agent-tests/ReservationBehavior.java": "edd9e0349701252e33d6dd12a130243a5440a3e52ce92f48fd0b368931b8cbdf",
+          "run.sh": "b146fe47b8ffed2b896320aa614acb29512091c39ffb49f930c2ac86a93a6021",
+          "task.md": "a767ae97571ad65dd4ffabef8f018e449d409bb2bd42174ec8fe7f604b560cac"
+        },
+        "path": "work/capability-frontier-calibration/data/baseline-reruns/JML1-sol-baseline-4b571af4/cli/checkpoints/0002",
+        "candidate_identity": "66b0148c028aa0b0b0631c497ed4f1cc9ed4a8ae59b0990d3be49fdd4432d1fe",
+        "seconds": 148.824,
+        "trigger": "completed native tool event"
+      }
+    ],
+    "capture_errors": [],
+    "stdout": "work/capability-frontier-calibration/data/baseline-reruns/JML1-sol-baseline-4b571af4/cli/stdout.jsonl",
+    "native_completion": {
+      "id": "ses_dc6f5687cffentBNnFBrG4psPy",
+      "projectID": "bc7447dce6aa45fd13129230dddc6abeb62cb974",
+      "agent": "build",
+      "model": {
+        "id": "gpt-6.1-sol",
+        "providerID": "github-copilot",
+        "variant": "high"
+      },
+      "cost": 0.05344549999999999,
+      "tokens": {
+        "input": 8560,
+        "output": 3014,
+        "reasoning": 343,
+        "cache": {
+          "read": 27555,
+          "write": 0
+        }
+      },
+      "time": {
+        "created": 1796253325188,
+        "updated": 1796253325279
+      },
+      "title": "Qualification task",
+      "location": {
+        "directory": "/work"
+      }
+    },
+    "started_epoch_ms": 1796253325201,
+    "native_completion_seconds": null
+  },
+  "capture": {
+    "session": {
+      "status": "captured",
+      "sha256": "60a2b89f2b4954844ed80621dc9178c864ebf6063feb945f3eefb98bad7bd9c8"
+    },
+    "export": {
+      "status": "captured",
+      "sha256": "1b911e4fd0e539978c3d616130007935a8923c7716f25534a91f1f1691bbc664"
+    },
+    "context": {
+      "status": "captured",
+      "sha256": "21703f697d5a6676546fdca1d803a5a0dde58ef4ec2069703d7b72a38b436036"
+    },
+    "stats": {
+      "status": "captured",
+      "sha256": "68cb812381b465c2ef507f0a1da09e1af0c697a89c0047ef5cf5704832f35c70"
+    },
+    "instructions": {
+      "status": "captured",
+      "sha256": "3b459147c8170c320545247d8ba79c22d55408311adafa4ad737f02c7aa78700"
+    },
+    "events": {
+      "status": "captured",
+      "sha256": "5df065c6ba33937c805204af0e875eda898250f9a21703eb5ddf21937fa78c3f"
+    }
+  },
+  "verdict": "complete",
+  "grading_result": "grading/result.json"
+}

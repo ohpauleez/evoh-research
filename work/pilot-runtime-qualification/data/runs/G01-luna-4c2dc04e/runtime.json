@@ -1,0 +1,1273 @@
+{
+  "server": {
+    "version": "2.0.15",
+    "pid": 2,
+    "urls": [
+      "http://127.0.0.1:42425"
+    ],
+    "paths": {
+      "tmp": "/tmp/opencode"
+    }
+  },
+  "url": "http://127.0.0.1:42425",
+  "database_path": "/state/data/opencode/opencode.db",
+  "initial_session_counts": {
+    "session_v2": 0,
+    "session_message": 0,
+    "event": 0
+  },
+  "credential_seed": {
+    "integration": "github-copilot",
+    "rows": 1,
+    "secrets_archived": false,
+    "host_session_or_project_rows_copied": 0
+  },
+  "configuration_sources": [
+    {
+      "type": "document",
+      "path": "/home/solver/.config/opencode/opencode.json",
+      "info": {
+        "$schema": "https://opencode.ai/config.json",
+        "shell": "/bin/bash",
+        "model": {
+          "providerID": "github-copilot",
+          "model": "gpt-6-luna"
+        },
+        "default_agent": "build",
+        "update": "disable",
+        "agents": {
+          "build": {
+            "model": {
+              "providerID": "github-copilot",
+              "model": "gpt-6-luna",
+              "variant": "medium"
+            },
+            "steps": 256,
+            "permissions": [
+              {
+                "action": "*",
+                "resource": "*",
+                "effect": "deny"
+              },
+              {
+                "action": "read",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "glob",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "grep",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "edit",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "shell",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "external_directory",
+                "resource": "*",
+                "effect": "deny"
+              },
+              {
+                "action": "external_directory",
+                "resource": "/inputs/*",
+                "effect": "allow"
+              },
+              {
+                "action": "edit",
+                "resource": "/inputs/*",
+                "effect": "deny"
+              },
+              {
+                "action": "external_directory",
+                "resource": "/cache/*",
+                "effect": "allow"
+              },
+              {
+                "action": "edit",
+                "resource": "/cache/*",
+                "effect": "deny"
+              },
+              {
+                "action": "external_directory",
+                "resource": "/opt/jdk/*",
+                "effect": "allow"
+              },
+              {
+                "action": "edit",
+                "resource": "/opt/jdk/*",
+                "effect": "deny"
+              },
+              {
+                "action": "external_directory",
+                "resource": "/opt/maven/*",
+                "effect": "allow"
+              },
+              {
+                "action": "edit",
+                "resource": "/opt/maven/*",
+                "effect": "deny"
+              },
+              {
+                "action": "external_directory",
+                "resource": "/state/tool-output/*",
+                "effect": "allow"
+              },
+              {
+                "action": "external_directory",
+                "resource": "/state/shell/*",
+                "effect": "allow"
+              },
+              {
+                "action": "external_directory",
+                "resource": "/tmp/opencode/*",
+                "effect": "allow"
+              },
+              {
+                "action": "read",
+                "resource": "*.env",
+                "effect": "deny"
+              },
+              {
+                "action": "read",
+                "resource": "*.env.*",
+                "effect": "deny"
+              },
+              {
+                "action": "question",
+                "resource": "*",
+                "effect": "deny"
+              },
+              {
+                "action": "subagent",
+                "resource": "*",
+                "effect": "deny"
+              },
+              {
+                "action": "webfetch",
+                "resource": "*",
+                "effect": "deny"
+              },
+              {
+                "action": "websearch",
+                "resource": "*",
+                "effect": "deny"
+              }
+            ]
+          },
+          "title": {
+            "model": {
+              "providerID": "github-copilot",
+              "model": "gpt-6-luna",
+              "variant": "medium"
+            },
+            "permissions": [
+              {
+                "action": "*",
+                "resource": "*",
+                "effect": "deny"
+              }
+            ]
+          },
+          "summary": {
+            "model": {
+              "providerID": "github-copilot",
+              "model": "gpt-6-luna",
+              "variant": "medium"
+            },
+            "permissions": [
+              {
+                "action": "*",
+                "resource": "*",
+                "effect": "deny"
+              }
+            ]
+          },
+          "compaction": {
+            "model": {
+              "providerID": "github-copilot",
+              "model": "gpt-6-luna",
+              "variant": "medium"
+            },
+            "permissions": [
+              {
+                "action": "*",
+                "resource": "*",
+                "effect": "deny"
+              }
+            ]
+          },
+          "general": {
+            "model": {
+              "providerID": "github-copilot",
+              "model": "gpt-6-luna",
+              "variant": "medium"
+            },
+            "permissions": [
+              {
+                "action": "*",
+                "resource": "*",
+                "effect": "deny"
+              }
+            ]
+          },
+          "explore": {
+            "model": {
+              "providerID": "github-copilot",
+              "model": "gpt-6-luna",
+              "variant": "medium"
+            },
+            "permissions": [
+              {
+                "action": "*",
+                "resource": "*",
+                "effect": "deny"
+              }
+            ]
+          }
+        },
+        "snapshots": false,
+        "compaction": {
+          "auto": true
+        },
+        "providers": {
+          "github-copilot": {
+            "models": {
+              "gpt-6.1-sol": {
+                "modelID": "gpt-6.1-sol",
+                "name": "GPT-6.1 Sol",
+                "package": "aisdk:@ai-sdk/github-copilot",
+                "settings": {
+                  "baseURL": "https://api.business.githubcopilot.com",
+                  "endpoint": "responses"
+                },
+                "capabilities": {
+                  "tools": true,
+                  "input": [
+                    "text",
+                    "image",
+                    "pdf"
+                  ],
+                  "output": [
+                    "text"
+                  ]
+                },
+                "variants": [
+                  {
+                    "id": "low",
+                    "settings": {
+                      "reasoningEffort": "low",
+                      "reasoningSummary": "auto",
+                      "include": [
+                        "reasoning.encrypted_content"
+                      ]
+                    }
+                  },
+                  {
+                    "id": "medium",
+                    "settings": {
+                      "reasoningEffort": "medium",
+                      "reasoningSummary": "auto",
+                      "include": [
+                        "reasoning.encrypted_content"
+                      ]
+                    }
+                  },
+                  {
+                    "id": "high",
+                    "settings": {
+                      "reasoningEffort": "high",
+                      "reasoningSummary": "auto",
+                      "include": [
+                        "reasoning.encrypted_content"
+                      ]
+                    }
+                  },
+                  {
+                    "id": "xhigh",
+                    "settings": {
+                      "reasoningEffort": "xhigh",
+                      "reasoningSummary": "auto",
+                      "include": [
+                        "reasoning.encrypted_content"
+                      ]
+                    }
+                  },
+                  {
+                    "id": "max",
+                    "settings": {
+                      "reasoningEffort": "max",
+                      "reasoningSummary": "auto",
+                      "include": [
+                        "reasoning.encrypted_content"
+                      ]
+                    }
+                  }
+                ],
+                "limit": {
+                  "context": 1050000,
+                  "input": 922000,
+                  "output": 128000
+                }
+              },
+              "gpt-6-luna": {
+                "modelID": "gpt-6-luna",
+                "name": "GPT-6 Luna",
+                "package": "aisdk:@ai-sdk/github-copilot",
+                "settings": {
+                  "baseURL": "https://api.business.githubcopilot.com",
+                  "endpoint": "responses"
+                },
+                "capabilities": {
+                  "tools": true,
+                  "input": [
+                    "text",
+                    "image",
+                    "pdf"
+                  ],
+                  "output": [
+                    "text"
+                  ]
+                },
+                "variants": [
+                  {
+                    "id": "none",
+                    "settings": {
+                      "reasoningEffort": "none",
+                      "reasoningSummary": "auto",
+                      "include": [
+                        "reasoning.encrypted_content"
+                      ]
+                    }
+                  },
+                  {
+                    "id": "low",
+                    "settings": {
+                      "reasoningEffort": "low",
+                      "reasoningSummary": "auto",
+                      "include": [
+                        "reasoning.encrypted_content"
+                      ]
+                    }
+                  },
+                  {
+                    "id": "medium",
+                    "settings": {
+                      "reasoningEffort": "medium",
+                      "reasoningSummary": "auto",
+                      "include": [
+                        "reasoning.encrypted_content"
+                      ]
+                    }
+                  },
+                  {
+                    "id": "high",
+                    "settings": {
+                      "reasoningEffort": "high",
+                      "reasoningSummary": "auto",
+                      "include": [
+                        "reasoning.encrypted_content"
+                      ]
+                    }
+                  },
+                  {
+                    "id": "xhigh",
+                    "settings": {
+                      "reasoningEffort": "xhigh",
+                      "reasoningSummary": "auto",
+                      "include": [
+                        "reasoning.encrypted_content"
+                      ]
+                    }
+                  },
+                  {
+                    "id": "max",
+                    "settings": {
+                      "reasoningEffort": "max",
+                      "reasoningSummary": "auto",
+                      "include": [
+                        "reasoning.encrypted_content"
+                      ]
+                    }
+                  }
+                ],
+                "limit": {
+                  "context": 1000000,
+                  "input": 872000,
+                  "output": 128000
+                }
+              },
+              "claude-opus-5.5": {
+                "modelID": "claude-opus-5.5",
+                "name": "Claude Opus 5.5",
+                "package": "@opencode/ai/providers/anthropic",
+                "settings": {
+                  "baseURL": "https://api.business.githubcopilot.com/v1",
+                  "endpoint": "messages"
+                },
+                "capabilities": {
+                  "tools": true,
+                  "input": [
+                    "text",
+                    "image",
+                    "pdf"
+                  ],
+                  "output": [
+                    "text"
+                  ]
+                },
+                "variants": [
+                  {
+                    "id": "low",
+                    "settings": {
+                      "thinking": {
+                        "type": "adaptive",
+                        "display": "summarized"
+                      },
+                      "effort": "low"
+                    }
+                  },
+                  {
+                    "id": "medium",
+                    "settings": {
+                      "thinking": {
+                        "type": "adaptive",
+                        "display": "summarized"
+                      },
+                      "effort": "medium"
+                    }
+                  },
+                  {
+                    "id": "high",
+                    "settings": {
+                      "thinking": {
+                        "type": "adaptive",
+                        "display": "summarized"
+                      },
+                      "effort": "high"
+                    }
+                  },
+                  {
+                    "id": "xhigh",
+                    "settings": {
+                      "thinking": {
+                        "type": "adaptive",
+                        "display": "summarized"
+                      },
+                      "effort": "xhigh"
+                    }
+                  },
+                  {
+                    "id": "max",
+                    "settings": {
+                      "thinking": {
+                        "type": "adaptive",
+                        "display": "summarized"
+                      },
+                      "effort": "max"
+                    }
+                  }
+                ],
+                "limit": {
+                  "context": 1000000,
+                  "input": 1000000,
+                  "output": 128000
+                }
+              },
+              "kimi-k3": {
+                "modelID": "kimi-k3",
+                "name": "Kimi K3",
+                "package": "aisdk:@ai-sdk/github-copilot",
+                "settings": {
+                  "baseURL": "https://api.business.githubcopilot.com",
+                  "provider": "github-copilot",
+                  "endpoint": "chat"
+                },
+                "capabilities": {
+                  "tools": true,
+                  "input": [
+                    "text",
+                    "image"
+                  ],
+                  "output": [
+                    "text"
+                  ]
+                },
+                "variants": [
+                  {
+                    "id": "low",
+                    "settings": {
+                      "reasoningEffort": "low",
+                      "reasoningSummary": "auto",
+                      "include": [
+                        "reasoning.encrypted_content"
+                      ]
+                    }
+                  },
+                  {
+                    "id": "high",
+                    "settings": {
+                      "reasoningEffort": "high",
+                      "reasoningSummary": "auto",
+                      "include": [
+                        "reasoning.encrypted_content"
+                      ]
+                    }
+                  },
+                  {
+                    "id": "max",
+                    "settings": {
+                      "reasoningEffort": "max",
+                      "reasoningSummary": "auto",
+                      "include": [
+                        "reasoning.encrypted_content"
+                      ]
+                    }
+                  }
+                ],
+                "limit": {
+                  "context": 1048576,
+                  "input": 917504,
+                  "output": 131072
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "directory",
+      "path": "/home/solver/.config/opencode"
+    }
+  ],
+  "agents": {
+    "location": {
+      "directory": "/work"
+    },
+    "data": [
+      {
+        "id": "build",
+        "name": "Build",
+        "model": {
+          "id": "gpt-6-luna",
+          "providerID": "github-copilot",
+          "variant": "medium"
+        },
+        "request": {
+          "settings": {},
+          "headers": "<redacted>",
+          "body": {}
+        },
+        "description": "The default agent. Executes tools based on configured permissions.",
+        "mode": "primary",
+        "hidden": false,
+        "steps": 256,
+        "permissions": [
+          {
+            "action": "*",
+            "resource": "*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env.*",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env.example",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/state/data/opencode/shell/*/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/state/data/opencode/tool-output/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/tmp/opencode/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/home/solver/.config/opencode/*",
+            "effect": "allow"
+          },
+          {
+            "action": "question",
+            "resource": "*",
+            "effect": "allow"
+          },
+          {
+            "action": "*",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "read",
+            "resource": "*",
+            "effect": "allow"
+          },
+          {
+            "action": "glob",
+            "resource": "*",
+            "effect": "allow"
+          },
+          {
+            "action": "grep",
+            "resource": "*",
+            "effect": "allow"
+          },
+          {
+            "action": "edit",
+            "resource": "*",
+            "effect": "allow"
+          },
+          {
+            "action": "shell",
+            "resource": "*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/inputs/*",
+            "effect": "allow"
+          },
+          {
+            "action": "edit",
+            "resource": "/inputs/*",
+            "effect": "deny"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/cache/*",
+            "effect": "allow"
+          },
+          {
+            "action": "edit",
+            "resource": "/cache/*",
+            "effect": "deny"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/opt/jdk/*",
+            "effect": "allow"
+          },
+          {
+            "action": "edit",
+            "resource": "/opt/jdk/*",
+            "effect": "deny"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/opt/maven/*",
+            "effect": "allow"
+          },
+          {
+            "action": "edit",
+            "resource": "/opt/maven/*",
+            "effect": "deny"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/state/tool-output/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/state/shell/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/tmp/opencode/*",
+            "effect": "allow"
+          },
+          {
+            "action": "read",
+            "resource": "*.env",
+            "effect": "deny"
+          },
+          {
+            "action": "read",
+            "resource": "*.env.*",
+            "effect": "deny"
+          },
+          {
+            "action": "question",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "subagent",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "webfetch",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "websearch",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ]
+      },
+      {
+        "id": "general",
+        "name": "General",
+        "model": {
+          "id": "gpt-6-luna",
+          "providerID": "github-copilot",
+          "variant": "medium"
+        },
+        "request": {
+          "settings": {},
+          "headers": "<redacted>",
+          "body": {}
+        },
+        "description": "General-purpose agent for researching complex questions and executing multi-step tasks. Use this agent to execute multiple units of work in parallel.",
+        "mode": "subagent",
+        "hidden": false,
+        "permissions": [
+          {
+            "action": "*",
+            "resource": "*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env.*",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env.example",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/state/data/opencode/shell/*/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/state/data/opencode/tool-output/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/tmp/opencode/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/home/solver/.config/opencode/*",
+            "effect": "allow"
+          },
+          {
+            "action": "question",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "subagent",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "*",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ]
+      },
+      {
+        "id": "explore",
+        "name": "Explore",
+        "model": {
+          "id": "gpt-6-luna",
+          "providerID": "github-copilot",
+          "variant": "medium"
+        },
+        "request": {
+          "settings": {},
+          "headers": "<redacted>",
+          "body": {}
+        },
+        "system": "You are a file search specialist. You excel at thoroughly navigating and exploring codebases.\n\nYour strengths:\n- Rapidly finding files using glob patterns\n- Searching code and text with powerful regex patterns\n- Reading and analyzing file contents\n\nGuidelines:\n- Use Glob for broad file pattern matching\n- Use Grep for searching file contents with regex\n- Use Read when you know the specific file path you need to read\n- Adapt your search approach based on the thoroughness level specified by the caller\n- Return file paths as absolute paths in your final response\n- For clear communication, avoid using emojis\n- Do not create any files, or run bash commands that modify the user's system state in any way\n\nComplete the user's search request efficiently and report your findings clearly.",
+        "description": "Fast agent specialized for exploring codebases. Use this when you need to quickly find files by patterns (eg. \"src/components/**/*.tsx\"), search code for keywords (eg. \"API endpoints\"), or answer questions about the codebase (eg. \"how do API endpoints work?\"). When calling this agent, specify the desired thoroughness level: \"quick\" for basic searches, \"medium\" for moderate exploration, or \"very thorough\" for comprehensive analysis across multiple locations and naming conventions.",
+        "mode": "subagent",
+        "hidden": false,
+        "permissions": [
+          {
+            "action": "*",
+            "resource": "*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env.*",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env.example",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/state/data/opencode/shell/*/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/state/data/opencode/tool-output/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/tmp/opencode/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/home/solver/.config/opencode/*",
+            "effect": "allow"
+          },
+          {
+            "action": "*",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "grep",
+            "resource": "*",
+            "effect": "allow"
+          },
+          {
+            "action": "glob",
+            "resource": "*",
+            "effect": "allow"
+          },
+          {
+            "action": "webfetch",
+            "resource": "*",
+            "effect": "allow"
+          },
+          {
+            "action": "websearch",
+            "resource": "*",
+            "effect": "allow"
+          },
+          {
+            "action": "read",
+            "resource": "*",
+            "effect": "allow"
+          },
+          {
+            "action": "read",
+            "resource": "*.env",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env.*",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env.example",
+            "effect": "allow"
+          },
+          {
+            "action": "subagent",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "external_directory",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/state/data/opencode/shell/*/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/state/data/opencode/tool-output/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/tmp/opencode/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/home/solver/.config/opencode/*",
+            "effect": "allow"
+          },
+          {
+            "action": "*",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ]
+      },
+      {
+        "id": "compaction",
+        "name": "Compaction",
+        "model": {
+          "id": "gpt-6-luna",
+          "providerID": "github-copilot",
+          "variant": "medium"
+        },
+        "request": {
+          "settings": {},
+          "headers": "<redacted>",
+          "body": {}
+        },
+        "mode": "primary",
+        "hidden": true,
+        "permissions": [
+          {
+            "action": "*",
+            "resource": "*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env.*",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env.example",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/state/data/opencode/shell/*/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/state/data/opencode/tool-output/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/tmp/opencode/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/home/solver/.config/opencode/*",
+            "effect": "allow"
+          },
+          {
+            "action": "*",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ]
+      },
+      {
+        "id": "title",
+        "name": "Title",
+        "model": {
+          "id": "gpt-6-luna",
+          "providerID": "github-copilot",
+          "variant": "medium"
+        },
+        "request": {
+          "settings": {},
+          "headers": "<redacted>",
+          "body": {}
+        },
+        "system": "You are a title generator. You output ONLY a thread title. Nothing else.\n\n<task>\nGenerate a brief title that would help the user find this conversation later.\n\nFollow all rules in <rules>\nUse the <examples> so you know what a good title looks like.\nYour output must be:\n- A single line\n- <=50 characters\n- No explanations\n</task>\n\n<rules>\n- you MUST use the same language as the user message you are summarizing\n- Title must be grammatically correct and read naturally - no word salad\n- Never include tool names in the title (e.g. \"read tool\", \"bash tool\", \"edit tool\")\n- Focus on the main topic or question the user needs to retrieve\n- Vary your phrasing - avoid repetitive patterns like always starting with \"Analyzing\"\n- When a file is mentioned, focus on WHAT the user wants to do WITH the file, not just that they shared it\n- Keep exact: technical terms, numbers, filenames, HTTP codes\n- Remove: the, this, my, a, an\n- Never assume tech stack\n- Never use tools\n- NEVER respond to questions, just generate a title for the conversation\n- The title should NEVER include \"summarizing\" or \"generating\" when generating a title\n- DO NOT SAY YOU CANNOT GENERATE A TITLE OR COMPLAIN ABOUT THE INPUT\n- Always output something meaningful, even if the input is minimal.\n- If the user message is short or conversational (e.g. \"hello\", \"lol\", \"what's up\", \"hey\"):\n  -> create a title that reflects the user's tone or intent (such as Greeting, Quick check-in, Light chat, Intro message, etc.)\n</rules>\n\n<examples>\n\"debug 500 errors in production\" -> Debugging production 500 errors\n\"refactor user service\" -> Refactoring user service\n\"why is app.js failing\" -> app.js failure investigation\n\"implement rate limiting\" -> Rate limiting implementation\n\"how do I connect postgres to my API\" -> Postgres API connection\n\"best practices for React hooks\" -> React hooks best practices\n\"@src/credential.ts can you add refresh token support\" -> Credential refresh token support\n\"@utils/parser.ts this is broken\" -> Parser bug fix\n\"look at @config.json\" -> Config review\n\"@App.tsx add dark mode toggle\" -> Dark mode toggle in App\n</examples>",
+        "mode": "primary",
+        "hidden": true,
+        "permissions": [
+          {
+            "action": "*",
+            "resource": "*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env.*",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env.example",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/state/data/opencode/shell/*/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/state/data/opencode/tool-output/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/tmp/opencode/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/home/solver/.config/opencode/*",
+            "effect": "allow"
+          },
+          {
+            "action": "*",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "*",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ]
+      },
+      {
+        "id": "summary",
+        "name": "Summary",
+        "model": {
+          "id": "gpt-6-luna",
+          "providerID": "github-copilot",
+          "variant": "medium"
+        },
+        "request": {
+          "settings": {},
+          "headers": "<redacted>",
+          "body": {}
+        },
+        "system": "Summarize what was done in this conversation. Write like a pull request description.\n\nRules:\n- 2-3 sentences max\n- Describe the changes made, not the process\n- Do not mention running tests, builds, or other validation steps\n- Do not explain what the user asked for\n- Write in first person (I added..., I fixed...)\n- Never ask questions or add new questions\n- If the conversation ends with an unanswered question to the user, preserve that exact question\n- If the conversation ends with an imperative statement or request to the user (e.g. \"Now please run the command and paste the console output\"), always include that exact request in the summary",
+        "mode": "primary",
+        "hidden": true,
+        "permissions": [
+          {
+            "action": "*",
+            "resource": "*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env.*",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env.example",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/state/data/opencode/shell/*/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/state/data/opencode/tool-output/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/tmp/opencode/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/home/solver/.config/opencode/*",
+            "effect": "allow"
+          },
+          {
+            "action": "*",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "*",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ]
+      },
+      {
+        "id": "plan",
+        "name": "Plan",
+        "request": {
+          "settings": {},
+          "headers": "<redacted>",
+          "body": {}
+        },
+        "description": "Read-only agent for exploring the codebase and planning work before implementation.",
+        "mode": "primary",
+        "hidden": false,
+        "permissions": [
+          {
+            "action": "*",
+            "resource": "*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env.*",
+            "effect": "ask"
+          },
+          {
+            "action": "read",
+            "resource": "*.env.example",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/state/data/opencode/shell/*/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/state/data/opencode/tool-output/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/tmp/opencode/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/home/solver/.config/opencode/*",
+            "effect": "allow"
+          },
+          {
+            "action": "question",
+            "resource": "*",
+            "effect": "allow"
+          },
+          {
+            "action": "edit",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "edit",
+            "resource": "/home/solver/.opencode/plan/*",
+            "effect": "allow"
+          },
+          {
+            "action": "external_directory",
+            "resource": "/home/solver/.opencode/plan/*",
+            "effect": "allow"
+          }
+        ]
+      }
+    ]
+  },
+  "configuration_sha256": "af0c33de67f3aa974c97bf004d1abc0d1cce6402d7eb763f09bc29a8925782d6",
+  "binary_sha256": "b8ed44e893a3307cf23b4e0c83a4bb52b2c38d580fff33d3d9ec16477efb6077"
+}

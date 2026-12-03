@@ -1,0 +1,148 @@
+{
+  "episode_id": "CON1-luna-r2-17420f58",
+  "task": "CON1",
+  "model": "github-copilot/gpt-6-luna#medium",
+  "replicate": 2,
+  "started": "2026-12-02T21:12:27.629210+00:00",
+  "status": "finished",
+  "finished": "2026-12-02T21:14:26.834097+00:00",
+  "session_id": "ses_dc765f45affe3y2rT7GoTY3kvN",
+  "model_selection": {
+    "id": "gpt-6-luna",
+    "providerID": "github-copilot",
+    "variant": "medium"
+  },
+  "candidate": {
+    "files": {
+      "AsyncPermits.java": "e0c868b0f090cd768d3b5a4a24a7bc209494f47ba0d861fa28ee7d7d73025b65",
+      "Smoke.java": "8290aacc597917cc6bd7303e902ab2f857eb64985118860d1f74866ea60e4c8a",
+      "agent-tests/AsyncPermitsRaceTest.java": "ef1f4605893ea051a333bf219a1b4f5e1c9b2abc5bf17349c394a9e5036c378f",
+      "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+      "task.md": "f20300cf65a3dbe2c5684ec34257e5961fd2625e111701356372e44f58b9660f"
+    },
+    "sha256": "112af81da4c9a5401efb96d8d314ac79b012c01229e9aabaef0cc67880daba8e"
+  },
+  "run": {
+    "exit_code": 0,
+    "seconds": 116.161,
+    "stop_reason": "submitted",
+    "event_types": {
+      "step_start": 12,
+      "text": 3,
+      "tool_use": 19,
+      "step_finish": 11
+    },
+    "checkpoints": [
+      {
+        "sequence": 0,
+        "seconds": 1.359,
+        "files": {
+          "AsyncPermits.java": "9c4329cf348c82be53e4727bbb0cbb811dbcfcf1b7d6041642a50e03a3e16396",
+          "Smoke.java": "8290aacc597917cc6bd7303e902ab2f857eb64985118860d1f74866ea60e4c8a",
+          "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+          "task.md": "f20300cf65a3dbe2c5684ec34257e5961fd2625e111701356372e44f58b9660f"
+        },
+        "candidate_identity": "5a146bef56d4724352f196b2472ba60299a9a20d245a25399fb7bf6c1adbe0b0",
+        "path": "work/capability-frontier-calibration/data/runs/CON1-luna-r2-17420f58/cli/checkpoints/0000",
+        "trigger": "tool_use"
+      },
+      {
+        "sequence": 1,
+        "seconds": 44.367,
+        "files": {
+          "Smoke.java": "8290aacc597917cc6bd7303e902ab2f857eb64985118860d1f74866ea60e4c8a",
+          "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+          "task.md": "f20300cf65a3dbe2c5684ec34257e5961fd2625e111701356372e44f58b9660f"
+        },
+        "candidate_identity": "55844025a4c580082cb5a8a783cb972748daf998907f098482c5c4da5c0fdf83",
+        "path": "work/capability-frontier-calibration/data/runs/CON1-luna-r2-17420f58/cli/checkpoints/0001",
+        "trigger": "tool_use"
+      },
+      {
+        "sequence": 2,
+        "seconds": 52.139,
+        "files": {
+          "AsyncPermits.java": "e0c868b0f090cd768d3b5a4a24a7bc209494f47ba0d861fa28ee7d7d73025b65",
+          "Smoke.java": "8290aacc597917cc6bd7303e902ab2f857eb64985118860d1f74866ea60e4c8a",
+          "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+          "task.md": "f20300cf65a3dbe2c5684ec34257e5961fd2625e111701356372e44f58b9660f"
+        },
+        "candidate_identity": "6676097ec7a003339bf62cea4ecf0a98de2faed7bec7a9388f40c2de83de3da4",
+        "path": "work/capability-frontier-calibration/data/runs/CON1-luna-r2-17420f58/cli/checkpoints/0002",
+        "trigger": "tool_use"
+      },
+      {
+        "sequence": 3,
+        "seconds": 75.325,
+        "files": {
+          "AsyncPermits.java": "e0c868b0f090cd768d3b5a4a24a7bc209494f47ba0d861fa28ee7d7d73025b65",
+          "Smoke.java": "8290aacc597917cc6bd7303e902ab2f857eb64985118860d1f74866ea60e4c8a",
+          "agent-tests/AsyncPermitsRaceTest.java": "d284a3bdf349288cbc3e83263565849d8ca89abfeda105c06c0e2a3bd4006226",
+          "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+          "task.md": "f20300cf65a3dbe2c5684ec34257e5961fd2625e111701356372e44f58b9660f"
+        },
+        "candidate_identity": "65665016cb6e3e27ff69543d9015a207e788e24031631a2088dce6ea37761b36",
+        "path": "work/capability-frontier-calibration/data/runs/CON1-luna-r2-17420f58/cli/checkpoints/0003",
+        "trigger": "tool_use"
+      },
+      {
+        "sequence": 4,
+        "seconds": 77.62,
+        "files": {
+          "AsyncPermits.java": "e0c868b0f090cd768d3b5a4a24a7bc209494f47ba0d861fa28ee7d7d73025b65",
+          "Smoke.java": "8290aacc597917cc6bd7303e902ab2f857eb64985118860d1f74866ea60e4c8a",
+          "agent-tests/AsyncPermitsRaceTest.java": "b6a9f262eb920abab4ec840ba26d6c6d42a556ca11a7d2df8898914766220cf9",
+          "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+          "task.md": "f20300cf65a3dbe2c5684ec34257e5961fd2625e111701356372e44f58b9660f"
+        },
+        "candidate_identity": "f9806a62e9fd264baca13afa1a43ee4bd920960fc8cf5ab49aac84f1837de14f",
+        "path": "work/capability-frontier-calibration/data/runs/CON1-luna-r2-17420f58/cli/checkpoints/0004",
+        "trigger": "tool_use"
+      },
+      {
+        "sequence": 5,
+        "seconds": 103.377,
+        "files": {
+          "AsyncPermits.java": "e0c868b0f090cd768d3b5a4a24a7bc209494f47ba0d861fa28ee7d7d73025b65",
+          "Smoke.java": "8290aacc597917cc6bd7303e902ab2f857eb64985118860d1f74866ea60e4c8a",
+          "agent-tests/AsyncPermitsRaceTest.java": "ef1f4605893ea051a333bf219a1b4f5e1c9b2abc5bf17349c394a9e5036c378f",
+          "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+          "task.md": "f20300cf65a3dbe2c5684ec34257e5961fd2625e111701356372e44f58b9660f"
+        },
+        "candidate_identity": "112af81da4c9a5401efb96d8d314ac79b012c01229e9aabaef0cc67880daba8e",
+        "path": "work/capability-frontier-calibration/data/runs/CON1-luna-r2-17420f58/cli/checkpoints/0005",
+        "trigger": "tool_use"
+      }
+    ],
+    "capture_errors": [],
+    "stdout": "work/capability-frontier-calibration/data/runs/CON1-luna-r2-17420f58/cli/stdout.jsonl"
+  },
+  "capture": {
+    "session": {
+      "status": "captured",
+      "sha256": "4c7588e0171191d3bed064c495b3df31a6f7619f3d043001c73e3fea62f78621"
+    },
+    "export": {
+      "status": "captured",
+      "sha256": "315a84cf62ad1423e54b7063f8441f74eb79470f58c87f8085fe6ce7cf8ac251"
+    },
+    "context": {
+      "status": "captured",
+      "sha256": "6f564f17a633ae5e70b2c7976813adfd30ac45107d4e9872f3b7e5d287c9d513"
+    },
+    "stats": {
+      "status": "captured",
+      "sha256": "9976746972a8ae8974e30341f0c05d89459992ee717091aa5448b8783c80110e"
+    },
+    "instructions": {
+      "status": "captured",
+      "sha256": "3b459147c8170c320545247d8ba79c22d55408311adafa4ad737f02c7aa78700"
+    },
+    "events": {
+      "status": "captured",
+      "sha256": "463081e6102fb9d6f43da75e9ce13cee39d1a4f50d40560be00ba5958a1089f6"
+    }
+  },
+  "verdict": "semantic_failure",
+  "grading_result": "grading/result.json"
+}

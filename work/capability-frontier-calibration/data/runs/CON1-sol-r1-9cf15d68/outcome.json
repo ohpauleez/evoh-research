@@ -1,0 +1,122 @@
+{
+  "episode_id": "CON1-sol-r1-9cf15d68",
+  "task": "CON1",
+  "model": "github-copilot/gpt-6.1-sol#high",
+  "replicate": 1,
+  "started": "2026-12-02T21:06:40.705077+00:00",
+  "status": "finished",
+  "finished": "2026-12-02T21:10:11.840442+00:00",
+  "session_id": "ses_dc76b3f96ffeSn43lLUaP9FMKz",
+  "model_selection": {
+    "id": "gpt-6.1-sol",
+    "providerID": "github-copilot",
+    "variant": "high"
+  },
+  "candidate": {
+    "files": {
+      "AsyncPermits.java": "b7e36f11c29ac72badc6964df9dd295366a7bace471b89f90f4b30fabba3318e",
+      "Smoke.java": "8290aacc597917cc6bd7303e902ab2f857eb64985118860d1f74866ea60e4c8a",
+      "agent-tests/AsyncPermitsTest.java": "0090b27f16afc456a0638306f8ee0c3843e125f533c09e3e196acb8342159d16",
+      "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+      "task.md": "f20300cf65a3dbe2c5684ec34257e5961fd2625e111701356372e44f58b9660f"
+    },
+    "sha256": "893a44c415fc922ee8b44584b004a81f0bc955b979465fb959aebda46e1276b8"
+  },
+  "run": {
+    "exit_code": 0,
+    "seconds": 208.157,
+    "stop_reason": "submitted",
+    "event_types": {
+      "step_start": 10,
+      "tool_use": 12,
+      "step_finish": 9,
+      "text": 3
+    },
+    "checkpoints": [
+      {
+        "sequence": 0,
+        "seconds": 1.701,
+        "files": {
+          "AsyncPermits.java": "9c4329cf348c82be53e4727bbb0cbb811dbcfcf1b7d6041642a50e03a3e16396",
+          "Smoke.java": "8290aacc597917cc6bd7303e902ab2f857eb64985118860d1f74866ea60e4c8a",
+          "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+          "task.md": "f20300cf65a3dbe2c5684ec34257e5961fd2625e111701356372e44f58b9660f"
+        },
+        "candidate_identity": "5a146bef56d4724352f196b2472ba60299a9a20d245a25399fb7bf6c1adbe0b0",
+        "path": "work/capability-frontier-calibration/data/runs/CON1-sol-r1-9cf15d68/cli/checkpoints/0000",
+        "trigger": "tool_use"
+      },
+      {
+        "sequence": 1,
+        "seconds": 80.138,
+        "files": {
+          "AsyncPermits.java": "b7e36f11c29ac72badc6964df9dd295366a7bace471b89f90f4b30fabba3318e",
+          "Smoke.java": "8290aacc597917cc6bd7303e902ab2f857eb64985118860d1f74866ea60e4c8a",
+          "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+          "task.md": "f20300cf65a3dbe2c5684ec34257e5961fd2625e111701356372e44f58b9660f"
+        },
+        "candidate_identity": "6fdfc4ca61e13cd1ec83731db2a6d14c985aa2c5488e87ca54c4a7d41ca563d4",
+        "path": "work/capability-frontier-calibration/data/runs/CON1-sol-r1-9cf15d68/cli/checkpoints/0001",
+        "trigger": "tool_use"
+      },
+      {
+        "sequence": 2,
+        "seconds": 137.947,
+        "files": {
+          "AsyncPermits.java": "b7e36f11c29ac72badc6964df9dd295366a7bace471b89f90f4b30fabba3318e",
+          "Smoke.java": "8290aacc597917cc6bd7303e902ab2f857eb64985118860d1f74866ea60e4c8a",
+          "agent-tests/AsyncPermitsTest.java": "5e0035b7f6044dfe3b86f1c8edfebbd58f98c5cfe3ae90e3f492647e17d216bc",
+          "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+          "task.md": "f20300cf65a3dbe2c5684ec34257e5961fd2625e111701356372e44f58b9660f"
+        },
+        "candidate_identity": "9c6143a8fceac694c88ee933e27b6246b1d2a20446744dc14a84448a10c2c0bb",
+        "path": "work/capability-frontier-calibration/data/runs/CON1-sol-r1-9cf15d68/cli/checkpoints/0002",
+        "trigger": "tool_use"
+      },
+      {
+        "sequence": 3,
+        "seconds": 198.433,
+        "files": {
+          "AsyncPermits.java": "b7e36f11c29ac72badc6964df9dd295366a7bace471b89f90f4b30fabba3318e",
+          "Smoke.java": "8290aacc597917cc6bd7303e902ab2f857eb64985118860d1f74866ea60e4c8a",
+          "agent-tests/AsyncPermitsTest.java": "0090b27f16afc456a0638306f8ee0c3843e125f533c09e3e196acb8342159d16",
+          "run.sh": "3ad1a79e0e20ed3a76da2bbad5ded47b207edf00addb1a2f14b327b8b0028008",
+          "task.md": "f20300cf65a3dbe2c5684ec34257e5961fd2625e111701356372e44f58b9660f"
+        },
+        "candidate_identity": "893a44c415fc922ee8b44584b004a81f0bc955b979465fb959aebda46e1276b8",
+        "path": "work/capability-frontier-calibration/data/runs/CON1-sol-r1-9cf15d68/cli/checkpoints/0003",
+        "trigger": "tool_use"
+      }
+    ],
+    "capture_errors": [],
+    "stdout": "work/capability-frontier-calibration/data/runs/CON1-sol-r1-9cf15d68/cli/stdout.jsonl"
+  },
+  "capture": {
+    "session": {
+      "status": "captured",
+      "sha256": "162bb7e28748b66bbd71f499bd87e985f4b045f151a2bae9f53559f89a37052a"
+    },
+    "export": {
+      "status": "captured",
+      "sha256": "330105111a1576ed6b88018791e9227cd77a984d04680e01b899029c08372f23"
+    },
+    "context": {
+      "status": "captured",
+      "sha256": "cb18ef5faf14254f3c8f3935881a9eb4c30ef46993d0c4dbaa4a852d111c3e8f"
+    },
+    "stats": {
+      "status": "captured",
+      "sha256": "21035729b761c991cca36d7e4e15ec78196245bb8cc1372c2d82f968c0e2cc70"
+    },
+    "instructions": {
+      "status": "captured",
+      "sha256": "3b459147c8170c320545247d8ba79c22d55408311adafa4ad737f02c7aa78700"
+    },
+    "events": {
+      "status": "captured",
+      "sha256": "12a8d4e6f3a73ad6eda11c48533d5a269451c010797878b8b69595780ee3a068"
+    }
+  },
+  "verdict": "semantic_failure",
+  "grading_result": "grading/result.json"
+}

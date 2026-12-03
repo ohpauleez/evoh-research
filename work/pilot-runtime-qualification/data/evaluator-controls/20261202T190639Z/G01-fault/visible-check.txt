@@ -1,0 +1,133 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Gson Parent                                                        [pom]
+[INFO] Gson                                                               [jar]
+[INFO] 
+[INFO] ------------------< com.google.code.gson:gson-parent >------------------
+[INFO] Building Gson Parent 2.15.1-SNAPSHOT                               [1/2]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-versions) @ gson-parent ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] 
+[INFO] ---------------------< com.google.code.gson:gson >----------------------
+[INFO] Building Gson 2.15.1-SNAPSHOT                                      [2/2]
+[INFO]   from gson/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-versions) @ gson ---
+[INFO] 
+[INFO] --- templating:3.1.1:filter-sources (filtering-java-templates) @ gson ---
+[INFO] Copying files with filtering to temporary directory.
+[INFO] Copying 1 resource from src/main/java-templates to target/templates-tmp2649117663
+[INFO] No files need to be copied to output directory. Up to date: /work/gson/target/generated-sources/java-templates
+[INFO] Source directory: /work/gson/target/generated-sources/java-templates added.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ gson ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ gson ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- bnd:6.4.0:bnd-process (default) @ gson ---
+[WARNING] /work/gson/pom.xml [0:0]: Export com.google.gson,  has 1,  private references [com.google.gson.internal]
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ gson ---
+[INFO] skip non existing resourceDirectory /work/gson/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ gson ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 3 source files with javac [debug deprecation release 17] to target/test-classes
+[INFO] 
+[INFO] --- resources:3.5.0:copy-resources (pre-obfuscate-class) @ gson ---
+[INFO] Copying 0 resource from target/test-classes/com/google/gson/functional to target/test-classes-obfuscated-injar/com/google/gson/functional
+[INFO] 
+[INFO] --- resources:3.5.0:copy-resources (post-obfuscate-class) @ gson ---
+[INFO] skip non existing resourceDirectory /work/gson/target/test-classes-obfuscated-outjar/com/google/gson/functional
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ gson ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+OpenJDK 64-Bit Server VM warning: Ignoring option --illegal-access=deny; support was removed in 17.0
+[INFO] Running com.google.gson.stream.JsonWriterTest
+[ERROR] Tests run: 56, Failures: 1, Errors: 1, Skipped: 0, Time elapsed: 0.126 s <<< FAILURE! -- in com.google.gson.stream.JsonWriterTest
+[ERROR] com.google.gson.stream.JsonWriterTest.testIsValidJsonNumberMatchesRfc8259Regex -- Time elapsed: 0.049 s <<< FAILURE!
+isValidJsonNumber("0")
+expected: true
+but was : false
+	at com.google.gson.stream.JsonWriterTest.testIsValidJsonNumberMatchesRfc8259Regex(JsonWriterTest.java:628)
+
+[ERROR] com.google.gson.stream.JsonWriterTest.testNumbersCustomClass -- Time elapsed: 0 s <<< ERROR!
+java.lang.IllegalArgumentException: String created by class com.google.gson.internal.LazilyParsedNumber is not a valid JSON number: -0.0
+	at com.google.gson.stream.JsonWriter.value(JsonWriter.java:646)
+	at com.google.gson.stream.JsonWriterTest.testNumbersCustomClass(JsonWriterTest.java:555)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   JsonWriterTest.testIsValidJsonNumberMatchesRfc8259Regex:628 isValidJsonNumber("0")
+expected: true
+but was : false
+[ERROR] Errors: 
+[ERROR]   JsonWriterTest.testNumbersCustomClass:555 ? IllegalArgument String created by class com.google.gson.internal.LazilyParsedNumber is not a valid JSON number: -0.0
+[INFO] 
+[ERROR] Tests run: 56, Failures: 1, Errors: 1, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Gson Parent 2.15.1-SNAPSHOT:
+[INFO] 
+[INFO] Gson Parent ........................................ SUCCESS [  0.199 s]
+[INFO] Gson ............................................... FAILURE [  3.838 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.178 s
+[INFO] Finished at: 2026-12-02T19:07:05Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project gson: There are test failures.
+[ERROR] 
+[ERROR] See /work/gson/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :gson
+Command exited with non-zero status 1
+	Command being timed: "bwrap --unshare-pid --unshare-uts --unshare-ipc --new-session --die-with-parent --unshare-net --ro-bind /usr/bin /usr/bin --ro-bind /bin /bin --ro-bind /usr/lib/python3.12 /usr/lib/python3.12 --ro-bind /usr/lib/x86_64-linux-gnu /usr/lib/x86_64-linux-gnu --ro-bind /lib/x86_64-linux-gnu /lib/x86_64-linux-gnu --ro-bind /lib64 /lib64 --ro-bind /etc/ssl/certs /etc/ssl/certs --ro-bind /etc/java-21-openjdk /etc/java-21-openjdk --ro-bind /etc/resolv.conf /etc/resolv.conf --ro-bind /etc/hosts /etc/hosts --ro-bind /etc/nsswitch.conf /etc/nsswitch.conf --proc /proc --dev /dev --tmpfs /tmp --ro-bind /usr/lib/jvm/java-21-openjdk-amd64 /opt/jdk --ro-bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15 /maven --ro-bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/m2-answer-free /cache --ro-bind /home/paul/.npm-packages/lib/node_modules/@opencode/cli/bin/opencode.exe /opt/opencode --bind /tmp/opencode/evoh-runtime-qualification/grade-ke4f4926/source /work --dir /home/solver --setenv HOME /home/solver --setenv XDG_CONFIG_HOME /home/solver/.config --setenv XDG_DATA_HOME /state/data --setenv XDG_STATE_HOME /state/state --setenv XDG_CACHE_HOME /state/cache --setenv JAVA_HOME /opt/jdk --setenv MAVEN_HOME /maven --setenv MAVEN_REPO /cache --setenv MAVEN_USER_HOME /tmp/maven-home --setenv MAVEN_OPTS -Xmx4g --setenv PATH /maven/bin:/opt/jdk/bin:/usr/bin:/bin --setenv SHELL /bin/bash --setenv LANG C.UTF-8 --setenv TERM dumb --setenv NO_COLOR 1 --chdir /work /maven/bin/mvn -B -ntp -o -Dmaven.repo.local=/cache -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false"
+	User time (seconds): 0.00
+	System time (seconds): 0.00
+	Percent of CPU this job got: 0%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:05.02
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1920
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 122
+	Voluntary context switches: 2
+	Involuntary context switches: 3
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

@@ -1,0 +1,40 @@
+{
+  "version": "frontier-v1",
+  "created": "2026-12-02T20:30:43.347240+00:00",
+  "allowance_date": "2026-12-02",
+  "operator_confirmation": "Allowance confirmed; Use 10\u201314/20 via interactive question",
+  "solver_limit": 18,
+  "judge_limit": 54,
+  "solver_models": [
+    "github-copilot/gpt-6-luna#medium",
+    "github-copilot/gpt-6.1-sol#high"
+  ],
+  "judge_models": [
+    "github-copilot/kimi-k3#max",
+    "github-copilot/claude-opus-5.5#xhigh",
+    "github-copilot/gpt-6.1-sol#high"
+  ],
+  "tasks": [
+    "JVM1",
+    "CON1",
+    "JML1"
+  ],
+  "replicates": 3,
+  "solver_wall_seconds": 2700,
+  "solver_primary_step_limit": 256,
+  "judge_wall_seconds": 300,
+  "judge_step_limit": 16,
+  "judge_repair_limit": 1,
+  "acceptance": {
+    "luna_successes": 0,
+    "sol_successes_minimum": 2,
+    "quality_median_inclusive": [
+      10,
+      14
+    ]
+  },
+  "selection": "development calibration, not held-out evaluation or population-level model superiority",
+  "stop_policy": "all baseline replications, or family infrastructure block; no harder variants under this matrix",
+  "network_mode": "detective-only solver, enforced-offline evaluator",
+  "rubric_sha256": "caf93c2e15819d26d82e211ab7f2bd6d7df7bcaae6c2dfb86bc29e8b35658726"
+}

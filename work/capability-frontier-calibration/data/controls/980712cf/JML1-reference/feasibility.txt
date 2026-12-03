@@ -1,0 +1,47 @@
+Proving methods in Reservation
+Starting proof of Reservation.Reservation() with prover z3
+Method assertions are validated [0.04 secs]
+Reservation.java:3:Feasibility check #1 - after static initialization : OK [0.02 secs]
+Reservation.java:3:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]
+Reservation.java:3:Feasibility check #3 - after inherited fields : OK [0.01 secs]
+Reservation.java:3:Feasibility check #4 - after allocation assumption : OK [0.01 secs]
+Reservation.java:3:Feasibility check #5 - after invariants for receiver of Reservation() : OK [0.01 secs]
+Reservation.java:3:Feasibility check #6 - end of preconditions : OK [0.01 secs]
+Reservation.java:3:Feasibility check #7 - before call : OK [0.01 secs]
+Reservation.java:3:Feasibility check #8 - after call : OK [0.01 secs]
+Reservation.java:3:Feasibility check #9 - at implicit return : OK [0.01 secs]
+Reservation.java:3:Feasibility check #10 - at program exit : OK [0.01 secs]
+Completed proof of Reservation.Reservation() with prover z3 - no warnings [0.26 secs]
+Starting proof of Reservation.reserveAt(long[],long[],int,int,long,long) with prover z3
+Method assertions are validated [0.67 secs]
+Reservation.java:37:Feasibility check #1 - after static initialization : OK [5.72 secs]
+Reservation.java:37:Feasibility check #2 - after static initial state assumption : OK [0.98 secs]
+Reservation.java:37:Feasibility check #3 - after inherited fields : OK [0.17 secs]
+Reservation.java:37:Feasibility check #4 - after field reserveAt(long[],long[],int,int,long,long).lo : OK [0.13 secs]
+Reservation.java:37:Feasibility check #5 - after field reserveAt(long[],long[],int,int,long,long).hi : OK [0.48 secs]
+Reservation.java:37:Feasibility check #6 - after field reserveAt(long[],long[],int,int,long,long).size : OK [1.74 secs]
+Reservation.java:37:Feasibility check #7 - after field reserveAt(long[],long[],int,int,long,long).slot : OK [2.11 secs]
+Reservation.java:37:Feasibility check #8 - after field reserveAt(long[],long[],int,int,long,long).from : OK [3.13 secs]
+Reservation.java:37:Feasibility check #9 - after field reserveAt(long[],long[],int,int,long,long).to : OK [0.10 secs]
+Reservation.java:37:Feasibility check #10 - after allocation assumption : OK [0.06 secs]
+Reservation.java:37:Feasibility check #11 - after invariants for receiver of reserveAt(long[],long[],int,int,long,long) : OK [0.83 secs]
+Reservation.java:37:Feasibility check #12 - after invariants for reserveAt(long[],long[],int,int,long,long).lo (long[]) : OK [0.09 secs]
+Reservation.java:37:Feasibility check #13 - after invariants for reserveAt(long[],long[],int,int,long,long).hi (long[]) : OK [1.05 secs]
+Reservation.java:37:Feasibility check #14 - end of preconditions : OK [1.09 secs]
+Reservation.java:39:Feasibility check #15 - at return statement : OK [7.20 secs]
+Reservation.java:39:Feasibility check #16 - at then branch : OK [5.22 secs]
+Reservation.java:50:Feasibility check #17 - at loop exit branch (false condition) : OK [1.78 secs]
+Reservation.java:37: verify: Feasibility is unknown - time or memory limit reached: : Aborted feasibility check: timeout
+  public static int reserveAt(long[] lo, long[] hi, int size, int slot, long from, long to) {
+                    ^
+Reservation.java:50:Aborted feasibility check:  timeout
+Reservation.java:37: verify: Feasibility is unknown - time or memory limit reached: : Aborted feasibility check: timeout
+  public static int reserveAt(long[] lo, long[] hi, int size, int slot, long from, long to) {
+                    ^
+Reservation.java:50:Aborted feasibility check:  timeout
+Reservation.java:51:Feasibility check #20 - at return statement : OK [3.71 secs]
+Reservation.java:40:Feasibility check #21 - at then branch : OK [1.39 secs]
+Reservation.java:53:Feasibility check #22 - at return statement : OK [9.45 secs]
+Reservation.java:53:Feasibility check #23 - at then branch : OK [1.00 secs]
+Reservation.java:54:Feasibility check #24 - at return statement : OK [0.61 secs]
+Reservation.java:54:Feasibility check #25 - at then branch : OK [1.26 secs]

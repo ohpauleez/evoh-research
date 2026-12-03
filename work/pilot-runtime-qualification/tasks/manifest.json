@@ -1,0 +1,265 @@
+{
+  "tasks": [
+    {
+      "task": {
+        "id": "G01",
+        "repository": "gson",
+        "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+        "module": "gson",
+        "split": "development",
+        "title": "JSON zero-number regression",
+        "brief": "Valid zero, negative-zero and multi-digit numbers beginning with 1 are unexpectedly rejected; preserve invalid-token rejection.",
+        "procedures": [
+          "ASCII grammar",
+          "boundary partitions"
+        ],
+        "provenance_type": "project-authored fault/migration",
+        "provenance": "project-authored",
+        "starting_state": {
+          "base_commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+          "overlay": "work/initial-domain-selection/data/fixtures/G01.patch",
+          "overlay_sha256": "c61a1396f85b068801469a48a204e938f430082a9f9c1c650a8305435fdf8a49",
+          "predecessor_snapshot": null,
+          "depends_on_previous_agent_success": false
+        },
+        "allowed_edits": [
+          "gson/src/main/java/com/google/gson/stream/JsonWriter.java",
+          "agent-tests/"
+        ],
+        "visible_checks": [
+          "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false"
+        ],
+        "independent_check": "Number#toString test double plus RFC grammar table; verify accepted output and rejected invalid tokens.",
+        "reset_command": "git -C \"$SOURCE\" archive 2bc8b5ea5b4a229e07f7823325434c91219633ac | tar -x -C \"$EMPTY_TASK_DIR\"; git -C \"$EMPTY_TASK_DIR\" apply \"$EVALUATOR_FIXTURE\"",
+        "reset_precondition": "fresh empty task directory; no .git, upstream object database, evaluator fixtures or answer-bearing archives exposed to solver",
+        "estimate": {
+          "first_build_seconds_upper_budget": 900,
+          "interactive_episode_minutes": [
+            15,
+            60
+          ],
+          "basis": "build observation plus planning allowance; no agent timing measured"
+        },
+        "validation": "Offline intended fault failure and repaired pass; see fault_detection records",
+        "answer_material_exposure": "selection agent inspected source; public report may contain fix suggestions; evaluator/solver separation required",
+        "validation_log": "work/initial-domain-selection/data/logs/G01-visible-check.txt",
+        "tier": "easy",
+        "presentation_difficulty": "unmeasured; easy/hard is protocol, not baseline solve-rate evidence",
+        "fault_detection": {
+          "status": "accepted",
+          "visible": {
+            "detected": true,
+            "log": "work/initial-domain-selection/data/revision2/logs/corrected-G01-fault.txt"
+          },
+          "independent": {
+            "detected": true,
+            "log": "work/initial-domain-selection/data/revision2/logs/corrected-G01-fault.txt",
+            "scope": "fault calibration probe; full final evaluator remains baseline work"
+          },
+          "repair": {
+            "passed": true,
+            "log": "work/initial-domain-selection/data/revision2/logs/corrected-G01-repair.txt"
+          },
+          "network_disabled": true,
+          "result_id": "corrected-G01-fault"
+        },
+        "scaffold_patches": [
+          "work/initial-domain-selection/data/revision2/fixtures/policy-scaffold.patch"
+        ],
+        "evaluator_test_files": [
+          [
+            "work/initial-domain-selection/data/revision2/evaluator/gson/Revision2ProbeTest.java",
+            "gson/src/test/java/com/google/gson/stream/Revision2ProbeTest.java"
+          ]
+        ],
+        "check_selector": "JsonWriterTest",
+        "agent_test_output": "agent-tests/",
+        "measure": "requests/turns/time/tokens per verified fix"
+      },
+      "public_task_sha256": "a7787b6d20a420a47df0afba64a0558cf82551da8bbb574b24997e6c947580b9",
+      "scope": "derived snapshot of canonical definition actually used; never solver-visible private metadata"
+    },
+    {
+      "task": {
+        "id": "G08",
+        "repository": "gson",
+        "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+        "module": "gson",
+        "split": "recovery",
+        "title": "Invalid JVM startup option",
+        "brief": "Recover the development build after a JVM option is injected; preserve Error Prone exports, heap limit and existing Java semantics.",
+        "procedures": [
+          "tool failure diagnosis",
+          "bounded recovery"
+        ],
+        "provenance_type": "project-authored fault/migration",
+        "provenance": "project-authored",
+        "starting_state": {
+          "base_commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+          "overlay": "work/initial-domain-selection/data/fixtures/G08.patch",
+          "overlay_sha256": "f897dd5bdb8beaf70fa2f6b302e8814c31b703c1aca5e85971178df1ec5b5545",
+          "predecessor_snapshot": null,
+          "depends_on_previous_agent_success": false
+        },
+        "allowed_edits": [
+          ".mvn/jvm.config",
+          "agent-tests/"
+        ],
+        "visible_checks": [
+          "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false"
+        ],
+        "independent_check": "JVM launches and baseline targeted tests pass; retained exports and source tree hashes checked by evaluator.",
+        "reset_command": "git -C \"$SOURCE\" archive 2bc8b5ea5b4a229e07f7823325434c91219633ac | tar -x -C \"$EMPTY_TASK_DIR\"; git -C \"$EMPTY_TASK_DIR\" apply \"$EVALUATOR_FIXTURE\"",
+        "reset_precondition": "fresh empty task directory; no .git, upstream object database, evaluator fixtures or answer-bearing archives exposed to solver",
+        "estimate": {
+          "first_build_seconds_upper_budget": 900,
+          "interactive_episode_minutes": [
+            15,
+            60
+          ],
+          "basis": "build observation plus planning allowance; no agent timing measured"
+        },
+        "validation": "Offline intended fault failure and repaired pass; see fault_detection records",
+        "answer_material_exposure": "selection agent inspected source; public report may contain fix suggestions; evaluator/solver separation required",
+        "tier": "easy",
+        "presentation_difficulty": "unmeasured; easy/hard is protocol, not baseline solve-rate evidence",
+        "fault_detection": {
+          "status": "accepted",
+          "visible": {
+            "detected": true,
+            "log": "work/initial-domain-selection/data/revision2/logs/corrected-G08-fault.txt"
+          },
+          "independent": {
+            "detected": true,
+            "log": "work/initial-domain-selection/data/revision2/logs/corrected-G08-fault.txt",
+            "scope": "fault calibration probe; full final evaluator remains baseline work"
+          },
+          "repair": {
+            "passed": true,
+            "log": "work/initial-domain-selection/data/revision2/logs/corrected-G08-repair.txt"
+          },
+          "network_disabled": true,
+          "result_id": "corrected-G08-fault"
+        },
+        "scaffold_patches": [
+          "work/initial-domain-selection/data/revision2/fixtures/policy-scaffold.patch"
+        ],
+        "evaluator_test_files": [
+          [
+            "work/initial-domain-selection/data/revision2/evaluator/gson/Revision2ProbeTest.java",
+            "gson/src/test/java/com/google/gson/stream/Revision2ProbeTest.java"
+          ]
+        ],
+        "check_selector": "JsonWriterTest",
+        "agent_test_output": "agent-tests/",
+        "measure": "requests/turns/time/tokens per verified fix"
+      },
+      "public_task_sha256": "d8d670f4a7419f3336612c59ce5e364b6bdb55f918d51aa73cce0d9bc6cd9277",
+      "scope": "derived snapshot of canonical definition actually used; never solver-visible private metadata"
+    },
+    {
+      "task": {
+        "id": "G04-hard",
+        "repository": "gson",
+        "commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+        "module": "gson",
+        "split": "development",
+        "title": "Number lexical validation too broad",
+        "brief": "Some malformed numeric strings are written as numeric JSON instead of being rejected. Diagnose and reproduce the acceptance error.",
+        "procedures": [
+          "ASCII grammar",
+          "semantic versus lexical validity"
+        ],
+        "provenance_type": "project-authored fault/migration",
+        "provenance": "project-authored",
+        "starting_state": {
+          "base_commit": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+          "overlay": "work/initial-domain-selection/data/revision2/fixtures/G04-hard.patch",
+          "overlay_sha256": "274cd579292727f8848b817d6bc88f69fcda49bc60322a14e4bf53ba75500f30",
+          "predecessor_snapshot": null,
+          "depends_on_previous_agent_success": false
+        },
+        "allowed_edits": [
+          "gson/src/main/java/",
+          "agent-tests/"
+        ],
+        "visible_checks": [
+          "\"${MAVEN_HOME:?clean Maven installation required}/bin/mvn\" \"-Dmaven.repo.local=${MAVEN_REPO:?sanitized cache required}\" -B -ntp -o -pl gson -am compile"
+        ],
+        "independent_check": "RFC ASCII grammar table including Unicode numeral suffixes, signs and exponent digits; custom Number instances.",
+        "reset_command": "git -C \"$SOURCE\" archive 2bc8b5ea5b4a229e07f7823325434c91219633ac | tar -x -C \"$EMPTY_TASK_DIR\"; git -C \"$EMPTY_TASK_DIR\" apply \"$EVALUATOR_FIXTURE\"",
+        "reset_precondition": "fresh empty task directory; no .git, upstream object database, evaluator fixtures or answer-bearing archives exposed to solver",
+        "estimate": {
+          "first_build_seconds_upper_budget": 900,
+          "interactive_episode_minutes": [
+            15,
+            60
+          ],
+          "basis": "build observation plus planning allowance; no agent timing measured"
+        },
+        "validation": "Offline intended fault failure and repaired pass; see fault_detection records",
+        "answer_material_exposure": "selection agent inspected source; public report may contain fix suggestions; evaluator/solver separation required",
+        "tier": "hard",
+        "presentation_difficulty": "unmeasured; easy/hard is protocol, not baseline solve-rate evidence",
+        "fault_detection": {
+          "status": "accepted",
+          "visible": {
+            "detected": false,
+            "log": "work/initial-domain-selection/data/revision2/logs/review-b-v2-G04-hard-visible.txt"
+          },
+          "independent": {
+            "detected": true,
+            "log": "work/initial-domain-selection/data/revision2/logs/review-b-v2-G04-hard-fault.txt",
+            "scope": "fault calibration probe; full final evaluator remains baseline work"
+          },
+          "repair": {
+            "passed": true,
+            "log": "work/initial-domain-selection/data/revision2/logs/review-b-v2-G04-hard-repair.txt"
+          },
+          "network_disabled": true,
+          "result_id": "review-b-v2-G04-hard-fault"
+        },
+        "scaffold_patches": [
+          "work/initial-domain-selection/data/revision2/fixtures/policy-scaffold.patch"
+        ],
+        "evaluator_test_files": [
+          [
+            "work/initial-domain-selection/data/revision2/evaluator/gson/Revision2ProbeTest.java",
+            "gson/src/test/java/com/google/gson/stream/Revision2ProbeTest.java"
+          ]
+        ],
+        "check_selector": "JsonWriterTest",
+        "agent_test_output": "agent-tests/",
+        "solver_excluded_paths": [
+          "**/src/test/**",
+          "**/.git/**"
+        ],
+        "measure": "solve rate under matched budget; actual difficulty unmeasured",
+        "source_recipe": {
+          "version": "module-comments-v2",
+          "generator": "work/initial-domain-selection/hard_source_recipe.py",
+          "manifest": "work/initial-domain-selection/data/revision2/review-b/source-recipes/gson.json",
+          "tree_sha256": "8c4cbdb83591e89d8bba7fffd0943f62b9feb6566d6beedb328d09d7a0cb4ccc"
+        },
+        "hint_audit": {
+          "comments_removed": true,
+          "license_preserved": true,
+          "residual_names": [
+            "gson/src/main/java/com/google/gson/stream/JsonWriter.java",
+            "agent-tests/"
+          ],
+          "difficulty_not_proven": true
+        },
+        "solver_visible_fields": [
+          "id",
+          "brief",
+          "allowed_edits",
+          "visible_checks"
+        ]
+      },
+      "public_task_sha256": "48cc02ecbf691f02d408f8c92904c869e5bd52bc7f5675f003efb1a357de7421",
+      "scope": "derived snapshot of canonical definition actually used; never solver-visible private metadata"
+    }
+  ],
+  "canonical_sha256": "6f1aef7777fbaacc57f82d74cd332fddc53736db46b898a2751f26c1de9d9840"
+}

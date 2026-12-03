@@ -1,0 +1,204 @@
+{
+  "schema_version": 3,
+  "synthetic": false,
+  "protocol_id": "runtime-qualification-task-package-v1",
+  "episode_id": "G01-sol-7ec2a46c",
+  "question": "Can this requested stock-OpenCode configuration execute and independently complete this smoke task?",
+  "hypotheses": [
+    "H1",
+    "H5",
+    "H9"
+  ],
+  "configuration_id": "61a525e45feb1d4c61256daaeeced43534c71c220b8a67be32200b1d478fa74e",
+  "recipient": "github-copilot/gpt-6.1-sol#high",
+  "task_id": "G01",
+  "start_sha256": "df1d79cd5a0bde14e6afc076a3f275c22c538324d7f007769dd15f95d53d2574",
+  "repository": "gson",
+  "difficulty": "unmeasured",
+  "replicate": 1,
+  "order": 2,
+  "arm": "N",
+  "phase": "smoke",
+  "bank_id": null,
+  "source_episodes": [],
+  "representation": "none",
+  "execution_stage": "submitted",
+  "retrieval": [],
+  "injection": null,
+  "frozen": true,
+  "state_writes": [],
+  "reset": [
+    "session",
+    "workspace",
+    "database",
+    "local-records",
+    "harness-artifacts"
+  ],
+  "feedback_sources": [
+    "public_brief",
+    "visible_checks",
+    "agent_tests"
+  ],
+  "adaptation_feedback": [],
+  "update_artifacts": [],
+  "evaluator_id": "qualification-composite-v2",
+  "evaluator_exposures": 1,
+  "selection_decision": "original N submission/cap endpoint; later continuation excluded",
+  "raw_artifacts": [
+    {
+      "id": "work/pilot-runtime-qualification/data/runs/G01-sol-7ec2a46c/inputs.json",
+      "sha256": "a104203946893525a423322c80a77872a5e28b3dac98e794ad0bf0fc6894dd3e"
+    },
+    {
+      "id": "work/pilot-runtime-qualification/data/runs/G01-sol-7ec2a46c/runtime.json",
+      "sha256": "1b04c9c50a54c1d91e0c30df054d7dac2664591f53868d4d9f2e464df4ca075f"
+    },
+    {
+      "id": "work/pilot-runtime-qualification/data/runs/G01-sol-7ec2a46c/cli/stdout.jsonl",
+      "sha256": "cb1d7018f38a490a8fcd178ee48602d1890a3be080f459c774f24a8c9b40d43c"
+    },
+    {
+      "id": "work/pilot-runtime-qualification/data/runs/G01-sol-7ec2a46c/stats.json",
+      "sha256": "eb0e9ce26114b66dfc5f1334f7f781b6754047d5265a939945d4352a0fd9c84a"
+    },
+    {
+      "id": "work/pilot-runtime-qualification/data/runs/G01-sol-7ec2a46c/grading/result.json",
+      "sha256": "a07b2cfc49f7180918789b15c9fead6c93143a7e2a267447cb9c7bd4dbcdb180"
+    },
+    {
+      "id": "work/pilot-runtime-qualification/data/obligation-audit.json",
+      "sha256": "d8039c42e0263f11703496f4c7398f5d0418724d362d7ba7a5f677cd0de204c0"
+    },
+    {
+      "id": "work/pilot-runtime-qualification/data/packaging-correction.json",
+      "sha256": "f8be574574ed0ea8a3a85b3d64a3aed5130045a5446a8a18e559746f13da2ffa"
+    },
+    {
+      "id": "work/pilot-runtime-qualification/data/evaluation-contract.json",
+      "sha256": "166cecfd72ac86c5b1f968ebcdd0411dc9381667c25716c3a3fdc8eb1545ec10"
+    }
+  ],
+  "cost_ids": [
+    "G01-sol-7ec2a46c:N-cli",
+    "G01-sol-7ec2a46c:grade-0",
+    "G01-sol-7ec2a46c:grade-1",
+    "G01-sol-7ec2a46c:grade-2",
+    "G01-sol-7ec2a46c:setup-overhead",
+    "G01-sol-7ec2a46c:evidence-storage"
+  ],
+  "outcome": "infrastructure_failure",
+  "observations": "Enabling runtime evidence only; elapsed measures CLI task phase, not full setup/evaluation. Presentation tier is not measured difficulty. Evaluator exposures=1 is per endpoint; the reused suite is development evidence. Package version=task-package-v1",
+  "assessment": "Target code checks passed, but the original package omitted mandatory JavaTimeTest and is operationally unqualified; retained as historical infrastructure failure.",
+  "next_decision": "Qualify remaining adapter scope and plan real daily-memory loop/calibration.",
+  "human_interventions": [],
+  "measurements": {
+    "requests": {
+      "value": null,
+      "unit": "requests",
+      "reason": "HTTP inference requests/retries not directly counted; steps are distinct"
+    },
+    "turns": {
+      "value": 1,
+      "unit": "turns",
+      "reason": null
+    },
+    "elapsed_seconds": {
+      "value": 32.215,
+      "unit": "seconds",
+      "reason": null
+    },
+    "cpu_seconds": {
+      "value": null,
+      "unit": "seconds",
+      "reason": "not measured for this phase"
+    },
+    "peak_rss_bytes": {
+      "value": null,
+      "unit": "bytes",
+      "reason": "not measured for this phase"
+    },
+    "storage_bytes": {
+      "value": null,
+      "unit": "bytes",
+      "reason": "not measured for this phase"
+    },
+    "input_tokens": {
+      "value": 10437,
+      "unit": "tokens",
+      "reason": null
+    },
+    "output_tokens": {
+      "value": 856,
+      "unit": "tokens",
+      "reason": null
+    },
+    "cached_tokens": {
+      "value": 36817,
+      "unit": "tokens",
+      "reason": null
+    },
+    "reasoning_tokens": {
+      "value": 72,
+      "unit": "tokens",
+      "reason": null
+    },
+    "gpu_seconds": {
+      "value": null,
+      "unit": "seconds",
+      "reason": "no local GPU work; provider GPU time unavailable"
+    },
+    "energy_joules": {
+      "value": null,
+      "unit": "joules",
+      "reason": "no qualified energy counter"
+    },
+    "provider_usd": {
+      "value": null,
+      "unit": "USD",
+      "reason": "model estimates are not actual Copilot billing"
+    },
+    "aws_usd": {
+      "value": 0,
+      "unit": "USD",
+      "reason": "no AWS resource used"
+    },
+    "steps": {
+      "value": 8,
+      "unit": "steps",
+      "reason": null
+    },
+    "primary_steps": {
+      "value": 8,
+      "unit": "steps",
+      "reason": null
+    }
+  },
+  "evidence_class": "smoke",
+  "network_mode": "detective-only",
+  "limit_mode": "steps-and-wall",
+  "protocol_freeze_id": null,
+  "stop_reason": "submitted",
+  "memory_status": "absent",
+  "checkpoint_artifacts": [
+    {
+      "id": "work/pilot-runtime-qualification/data/runs/G01-sol-7ec2a46c/cli/checkpoints/0000",
+      "sha256": "df1d79cd5a0bde14e6afc076a3f275c22c538324d7f007769dd15f95d53d2574"
+    },
+    {
+      "id": "work/pilot-runtime-qualification/data/runs/G01-sol-7ec2a46c/cli/checkpoints/0001",
+      "sha256": "fe9218ebc9f2f1b202136336c3f9bcd72ca4aa9fd4d661e12967d06d397b32c1"
+    }
+  ],
+  "holdout_confirmation_id": null,
+  "final_batch_started_at": null,
+  "continuation": null,
+  "runtime_receipt": {
+    "id": "work/pilot-runtime-qualification/data/runs/G01-sol-7ec2a46c/runtime.json",
+    "sha256": "1b04c9c50a54c1d91e0c30df054d7dac2664591f53868d4d9f2e464df4ca075f"
+  },
+  "evaluator_sha256": "166cecfd72ac86c5b1f968ebcdd0411dc9381667c25716c3a3fdc8eb1545ec10",
+  "graded_candidate": {
+    "id": "G01-sol-7ec2a46c:candidate",
+    "sha256": "fe9218ebc9f2f1b202136336c3f9bcd72ca4aa9fd4d661e12967d06d397b32c1"
+  }
+}

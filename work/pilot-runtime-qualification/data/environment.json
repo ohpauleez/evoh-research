@@ -1,0 +1,58 @@
+{
+  "observed_at": "2026-12-02T17:13:31.102854+00:00",
+  "commands": [
+    {
+      "argv": [
+        "opencode",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "opencode v2.0.15\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "opencode",
+        "run",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "DESCRIPTION\n  Run OpenCode with a message\n\nUSAGE\n  opencode run [flags] [<message...>]\n\nARGUMENTS\n  message... string    Message to send (optional)\n\nFLAGS\n  --standalone            Run with a private server instead of the background service\n  --server string         Connect to a server URL instead of the background service\n  --continue, -c          Continue the last session\n  --session, -s string    Session ID to continue\n  --fork                  Fork the session before continuing\n  --model, -m string      Model to use in the format provider/model#variant\n  --agent string          Agent to use\n  --format choice         Output format (choices: default, json)\n  --file, -f string       File to attach to the message\n  --title string          Session title\n  --thinking              Show thinking blocks\n  --auto                  Auto-approve permissions that are not explicitly denied\n\nGLOBAL FLAGS\n  --help, -h                                                          Show help information\n  --version, -v                                                       Show version information\n  --wizard                                                            Start wizard mode for a command\n  --completions <bash|zsh|fish|sh>                                    Print shell completion script (choices: bash, zsh, fish, sh)\n  --log-level <all|trace|debug|info|warn|warning|error|fatal|none>    Sets the minimum log level (choices: all, trace, debug, info, warn, warning, error, fatal, none)\n  --print-logs                                                        Print logs to stderr (server logs require --standalone)\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "opencode",
+        "serve",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "DESCRIPTION\n  Start the v2 API and web server\n\nUSAGE\n  opencode serve [flags]\n\nFLAGS\n  --hostname string    \n  --port integer       \n  --cors string        Additional allowed CORS origin (repeat for multiple origins)\n  --service            \n  --stdio              \n\nGLOBAL FLAGS\n  --help, -h                                                          Show help information\n  --version, -v                                                       Show version information\n  --wizard                                                            Start wizard mode for a command\n  --completions <bash|zsh|fish|sh>                                    Print shell completion script (choices: bash, zsh, fish, sh)\n  --log-level <all|trace|debug|info|warn|warning|error|fatal|none>    Sets the minimum log level (choices: all, trace, debug, info, warn, warning, error, fatal, none)\n  --print-logs                                                        Print logs to stderr (server logs require --standalone)\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "bwrap",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "bubblewrap 0.9.0\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "dd6af477cd022ccb9f663d0c918a91e0f7c62bc0\n",
+      "stderr": ""
+    }
+  ],
+  "binary_path": "/home/paul/.npm-packages/lib/node_modules/@opencode/cli/bin/opencode.exe",
+  "binary_sha256": "b8ed44e893a3307cf23b4e0c83a4bb52b2c38d580fff33d3d9ec16477efb6077",
+  "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+  "maven_install": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15",
+  "cache": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/m2-answer-free"
+}

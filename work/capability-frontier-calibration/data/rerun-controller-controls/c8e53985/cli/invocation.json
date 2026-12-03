@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "/usr/bin/python3",
+    "-u",
+    "-c",
+    "import json,time; print(json.dumps({\"type\":\"step_start\",\"timestamp\":int(time.time()*1000)}),flush=True); print(json.dumps({\"type\":\"text\",\"part\":{\"text\":\"done\"}}),flush=True); time.sleep(60)",
+    "--",
+    "/opt/opencode",
+    "run",
+    "--server",
+    "http://127.0.0.1:1",
+    "--session",
+    "ses_test",
+    "--model",
+    "github-copilot/gpt-6.1-sol#high",
+    "--agent",
+    "build",
+    "--format",
+    "json",
+    "--file",
+    "/inputs/task.md",
+    "Complete the attached task using only the supplied workspace and tools."
+  ],
+  "timeout_seconds": 10,
+  "credential_transport": "OPENCODE_PASSWORD environment, never archived",
+  "capture": "native stdout/stderr directly to files, no pipe-reader thread"
+}
