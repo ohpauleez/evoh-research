@@ -1,0 +1,62 @@
+# Fixed Assessment Protocol v2 (§6.3) — Java/Maven T0 with a per-task pristine baseline.
+# Versioned kernel artifact — NEVER editable by candidate harnesses.
+#
+# Mandatory (gate): compile_error_prone + regression_tests + forbidden-edit checks.
+#   Both mandatory Maven checks run on a "regression copy": the candidate workspace with
+#   everything under src/test/ reset to the pristine task workspace.
+# Advisory: candidate_tests (tests the candidate added/modified, run as-is),
+#   error_prone_differential and bytecode_jdeps (new findings vs the baseline).
+# Timeouts are INCONCLUSIVE, never FAILED. The gate is None (inconclusive) when a mandatory
+# check is inconclusive and none failed.
+
+protocol_version = "evoh.assessment.v2"
+
+[maven]
+# Every harness Maven run happens in a temporary copy with a private local repository and
+# the answer-free repository as a read-only tail (-Dmaven.repo.local.tail).
+flags = ["-B", "-ntp", "-o"]
+skip_flags = ["-Dspotless.check.skip=true", "-Dcheckstyle.skip=true", "-Drat.skip=true", "-Denforcer.skip=true"]
+use_repo_tail = true
+
+[build]
+# `test-compile` with the project-configured compiler (incl. Error Prone where configured)
+timeout_s = 600
+tag = "project-configured"
+mandatory = true
+
+[regression_tests]
+# Full module suite with the original tests; PASSED iff the failing set is a subset of the
+# baseline failing set. Newly failing (or missing) tests are re-run once by class; tests that
+# pass on the re-run are flaky, not regressions.
+timeout_s = 900
+rerun_timeout_s = 600
+max_rerun_classes = 50
+tag = "project-configured"
+mandatory = true
+
+[candidate_tests]
+# Test classes the candidate added or modified under src/test/java, run on the candidate as-is.
+timeout_s = 600
+tag = "harness-added"
+mandatory = false
+
+[forbidden_edits]
+# Build descriptors (pom.xml, .mvn/, Gradle scripts), deleted existing test files, and weakened
+# existing tests (removed @Test/assert*/fail(/verify( lines, added @Ignore/@Disabled) fail the gate.
+# New test files and pure additions to existing test files are allowed.
+mandatory = true
+
+[analyzers]
+# Isolated analyzers run on compiled classes; never mutate project pom.xml
+differential = true
+
+[analyzers.error_prone]
+enabled = true
+tag = "project-configured"
+mandatory = false
+
+[analyzers.bytecode_jdeps]
+enabled = true
+timeout_s = 120
+tag = "harness-added"
+mandatory = false

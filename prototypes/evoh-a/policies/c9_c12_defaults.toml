@@ -1,0 +1,24 @@
+# Declarative Executor Policies C9–C12 (Parallel Track P2, §10.4)
+# Candidate harnesses may edit these declarative parameters; plugin code is never editable.
+
+[c9_coordination]
+visibility = "always_on"  # no_views | plain_summary | always_on | selective_tools | hybrid
+recall_top_k = 5
+positional_first_turn_anchor = "FIRST turn: inspect Belief signals and commit an initial subgoal."
+
+[c10_work_policy]
+# Extra checks the executor may run during its attempt (never replaces fixed assessment protocol §6.3)
+extra_checks = ["targeted_unit_test"]
+revise_on_introduced_failure = true
+
+[c11_rlm_notes]
+version = "b1-program-v1"
+
+[c12_per_call_budget]
+# Hard per-call character caps across all 4 input parts (§3.1, §10.4)
+max_total_chars = 120000
+max_scaffolding_chars = 24000
+max_state_chars = 8000
+max_history_chars = 56000
+max_context_chars = 32000
+offload_threshold_chars = 6000

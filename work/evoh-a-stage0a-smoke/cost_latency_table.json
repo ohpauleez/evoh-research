@@ -1,0 +1,169 @@
+{
+  "recorded_at": "2026-12-04T16:27:47Z",
+  "opencode_version": "v2.4.4",
+  "credential_seeding": "seed_copilot_credentials after server DB init (0 host sessions copied)",
+  "exported_replay_rules_count": 4,
+  "rows": [
+    {
+      "label": "executor_medium",
+      "model": "github-copilot/gpt-6-luna#medium",
+      "ok": true,
+      "latency_s": 1.2502,
+      "tokens": {
+        "input": 3,
+        "output": 11,
+        "reasoning": 38,
+        "cache": {
+          "read": 1587,
+          "write": 0
+        }
+      },
+      "cost_usd": 4.067e-05,
+      "replayed": false,
+      "http_request_count": 1,
+      "http_response_count": 1,
+      "http_status": 200,
+      "scaffolding_sha256": "70c7d65fcbdf50d8",
+      "lid_composition": {
+        "capture_sequence": 1,
+        "scaffolding_chars": 8133,
+        "state_chars": 0,
+        "history_chars": 54,
+        "bulk_observation_chars": 0,
+        "total_chars": 8187,
+        "shares": {
+          "scaffolding": 0.9934,
+          "state": 0.0,
+          "history": 0.0066,
+          "bulk_observations": 0.0
+        }
+      },
+      "text_preview": "OK com.google.gson.stream"
+    },
+    {
+      "label": "executor_xhigh",
+      "model": "github-copilot/gpt-6-luna#xhigh",
+      "ok": true,
+      "latency_s": 2.0918,
+      "tokens": {
+        "input": 3,
+        "output": 11,
+        "reasoning": 38,
+        "cache": {
+          "read": 1587,
+          "write": 0
+        }
+      },
+      "cost_usd": 4.067e-05,
+      "replayed": false,
+      "http_request_count": 1,
+      "http_response_count": 1,
+      "http_status": 200,
+      "scaffolding_sha256": "70c7d65fcbdf50d8",
+      "lid_composition": {
+        "capture_sequence": 3,
+        "scaffolding_chars": 8133,
+        "state_chars": 0,
+        "history_chars": 54,
+        "bulk_observation_chars": 0,
+        "total_chars": 8187,
+        "shares": {
+          "scaffolding": 0.9934,
+          "state": 0.0,
+          "history": 0.0066,
+          "bulk_observations": 0.0
+        }
+      },
+      "text_preview": "OK com.google.gson.stream"
+    },
+    {
+      "label": "selector_sol",
+      "model": "github-copilot/gpt-6.1-sol#high",
+      "ok": true,
+      "latency_s": 2.348,
+      "tokens": {
+        "input": 3,
+        "output": 11,
+        "reasoning": 26,
+        "cache": {
+          "read": 1587,
+          "write": 0
+        }
+      },
+      "cost_usd": 0.0005347,
+      "replayed": false,
+      "http_request_count": 1,
+      "http_response_count": 1,
+      "http_status": 200,
+      "scaffolding_sha256": "7f3c0f0cfde0bac9",
+      "lid_composition": {
+        "capture_sequence": 5,
+        "scaffolding_chars": 8133,
+        "state_chars": 0,
+        "history_chars": 54,
+        "bulk_observation_chars": 0,
+        "total_chars": 8187,
+        "shares": {
+          "scaffolding": 0.9934,
+          "state": 0.0,
+          "history": 0.0066,
+          "bulk_observations": 0.0
+        }
+      },
+      "text_preview": "OK com.google.gson.stream"
+    },
+    {
+      "label": "author_opus",
+      "model": "github-copilot/claude-opus-5.5#xhigh",
+      "ok": true,
+      "latency_s": 1.6383,
+      "tokens": {
+        "input": 4,
+        "output": 29,
+        "reasoning": 72,
+        "cache": {
+          "read": 3101,
+          "write": 0
+        }
+      },
+      "cost_usd": 0.0026562,
+      "replayed": false,
+      "http_request_count": 1,
+      "http_response_count": 1,
+      "http_status": 200,
+      "scaffolding_sha256": "b686e4148b6ee4fb",
+      "lid_composition": {
+        "capture_sequence": 7,
+        "scaffolding_chars": 8232,
+        "state_chars": 0,
+        "history_chars": 54,
+        "bulk_observation_chars": 0,
+        "total_chars": 8286,
+        "shares": {
+          "scaffolding": 0.9935,
+          "state": 0.0,
+          "history": 0.0065,
+          "bulk_observations": 0.0
+        }
+      },
+      "text_preview": "OK \u2014 Gson's JsonWriter is in `com.google.gson.stream`."
+    }
+  ],
+  "ledger_summary": {
+    "cap": {
+      "requests": 8,
+      "max_output_tokens": 16384,
+      "wall_seconds": 300.0,
+      "peak_memory_mb": 0
+    },
+    "committed": {
+      "requests": 4,
+      "max_output_tokens": 62,
+      "wall_seconds": 7.3283,
+      "peak_memory_mb": 0
+    },
+    "total_reservations": 4,
+    "replayed_reservations": 0,
+    "observed_copilot_cost_usd": 0.003272
+  }
+}

@@ -1,0 +1,37 @@
+# EvoH Prototype A — Model roles, defaults, and operational limits (§12.4)
+# Resolution order: built-in defaults < user < repository < experiment protocol < daily session override.
+# Inside controlled experiments, session overrides are rejected and this map is frozen into ExecutionIdentity.
+
+[models]
+executor          = "github-copilot/gpt-6-luna#xhigh"
+executor_subagent = "github-copilot/gpt-6-luna#xhigh"
+signal_worker     = "github-copilot/gpt-6-luna#xhigh"
+improver_author   = "github-copilot/claude-opus-5.5#xhigh"
+rlm_root          = "github-copilot/gpt-6.1-sol#high"
+rlm_sub           = "github-copilot/gpt-6-luna#medium"
+selector          = "github-copilot/gpt-6.1-sol#high"
+reflector         = "github-copilot/gpt-6.1-sol#high"
+consolidator      = "github-copilot/gpt-6.1-sol#high"
+reviewer          = "github-copilot/kimi-k3#max"
+judge_panel       = [
+  "github-copilot/kimi-k3#max",
+  "github-copilot/claude-opus-5.5#xhigh",
+  "github-copilot/gpt-6.1-sol#high",
+]
+
+[models.controlled]
+executor = "calibrated"  # Resolved by Stage 1 calibration and frozen in protocol
+
+[runtime]
+opencode_version = "v2.4.4"
+compaction_background = false
+deny_external_directory = true
+suppress_titles = true
+default_wall_timeout_s = 900
+default_step_cap = 128
+
+[budget.defaults]
+max_requests = 200
+max_output_tokens = 2000000
+max_wall_seconds = 7200.0
+max_peak_memory_mb = 8192

@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "evoh-a"
+version = "0.2.0"
+description = "EvoH Prototype A (Stages 0-5 Foundation + Option B): OpenCode v2.4.4 gateway, bitemporal store, Harness2 v2 port, B1 analyzer, B2 managed library, B3 allocator, and LID telemetry"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3.0",
+  "hypothesis>=6.115.0",
+]
+
+[project.scripts]
+evoh = "core.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["core"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
