@@ -1,0 +1,311 @@
+{
+ "schema": "evoh.gson_fuzz_costs/v1",
+ "worker": "gson_diff_fuzz 1.0",
+ "config": {
+  "seed": 0,
+  "max_cases": 6000,
+  "time_budget_s": 30.0,
+  "case_timeout_ms": 2000
+ },
+ "generated_by": "prototypes/evoh-a/tests/support/gson_fuzz_costs.py",
+ "base_build_s": {
+  "gson-2bc8b5ea5b": 14.04,
+  "gson-7dd3383124": 13.52,
+  "gson-56283e3343": 21.62,
+  "gson-c616243d1d": 21.82
+ },
+ "summary": {
+  "crosstab": {
+   "refactor": {
+    "refactor: fuzz passed / hidden pass": 1,
+    "refactor: fuzz deltas / hidden fail": 2
+   },
+   "bug fix": {
+    "bug fix: fuzz deltas / hidden pass": 2,
+    "bug fix: fuzz passed / hidden fail": 2
+   }
+  },
+  "wall_s": {
+   "min": 16.24,
+   "median": 25.65,
+   "max": 47.97
+  },
+  "fuzz_only_s": {
+   "min": 1.72,
+   "median": 2.92,
+   "max": 5.01
+  },
+  "note": "Descriptive only (n is tiny). A delta is a behaviour change, not a defect: bug-fix tasks need one, refactors should have none. wall_s includes the candidate's Maven build (the task's base build is cached and listed under base_build_s); fuzz_only_s is driver compilation, both fuzz runs and minimization."
+ },
+ "runs": [
+  {
+   "run_id": "gson-2bc8b5ea5b-opus-c1",
+   "study": "author-study-lean-20261205T112951Z",
+   "task_kind": "refactor (regex number validation -> explicit logic; adds a helper)",
+   "changed_main_classes": [
+    "com.google.gson.stream.JsonWriter"
+   ],
+   "primary_groups": [
+    "writer"
+   ],
+   "status": "passed",
+   "deltas": 0,
+   "by_category": {},
+   "top_ops": {},
+   "cases": 6000,
+   "compared": 6000,
+   "example": null,
+   "wall_s": 16.24,
+   "candidate_build_s": 14.466,
+   "javac_s": 1.029,
+   "fuzz_run_s": 0.53,
+   "minimize_s": 0.0,
+   "fuzz_only_s": 1.72,
+   "hidden": {
+    "hidden_passed": true,
+    "f2p": "56/56",
+    "p2p_regressions": 0,
+    "t0_mandatory_passed": true
+   }
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-c1",
+   "study": "author-study-20261204T230000Z",
+   "task_kind": "refactor with behaviour fixes (string reading/skipping deduplicated; hidden f2p in JsonReaderTest)",
+   "changed_main_classes": [
+    "com.google.gson.stream.JsonReader"
+   ],
+   "primary_groups": [
+    "reader"
+   ],
+   "status": "failed",
+   "deltas": 5,
+   "by_category": {
+    "value_to_exception": 2,
+    "value_changed": 2,
+    "message_changed": 1
+   },
+   "top_ops": {
+    "rd.skip.2.strict": 4,
+    "rd.skip.3.strict": 1
+   },
+   "cases": 6000,
+   "compared": 6000,
+   "example": {
+    "op": "rd.skip.2.strict",
+    "category": "value_to_exception",
+    "input": "[\"\\ud800\"]",
+    "input_len": 10,
+    "minimized_from_len": null,
+    "base": "[@$[0]^$[0] ~@$[1]^$[0] ]@$^$ $",
+    "candidate": "[@$[0]^$[0]  !! com.google.gson.stream.MalformedJsonException: Unpaired surrogate characters are not allowed in strict mode at line 1 column 10 path $[0]\\nSee https://github.com/google/gson/blob/main/Troubleshooting.md#malformed-json"
+   },
+   "wall_s": 18.72,
+   "candidate_build_s": 15.726,
+   "javac_s": 1.161,
+   "fuzz_run_s": 0.63,
+   "minimize_s": 0.948,
+   "fuzz_only_s": 2.92,
+   "hidden": {
+    "hidden_passed": false,
+    "f2p": "0/8",
+    "p2p_regressions": 0,
+    "t0_mandatory_passed": true
+   }
+  },
+  {
+   "run_id": "gson-7dd3383124-cal-medium",
+   "study": "author-study-20261204T230000Z",
+   "task_kind": "refactor with behaviour fixes (string reading/skipping deduplicated; hidden f2p in JsonReaderTest)",
+   "changed_main_classes": [
+    "com.google.gson.stream.JsonReader"
+   ],
+   "primary_groups": [
+    "reader"
+   ],
+   "status": "failed",
+   "deltas": 37,
+   "by_category": {
+    "message_changed": 33,
+    "value_to_exception": 2,
+    "value_changed": 2
+   },
+   "top_ops": {
+    "rd.path.strict": 8,
+    "rd.skip.2.strict": 5,
+    "gs.from.str.List<Object>": 4,
+    "rd.num.long.strict": 4,
+    "rd.skip.3.strict": 4,
+    "gs.from.str.JsonElement": 3
+   },
+   "cases": 6000,
+   "compared": 6000,
+   "example": {
+    "op": "rd.path.strict",
+    "category": "message_changed",
+    "input": "\"\\ud800",
+    "input_len": 7,
+    "minimized_from_len": 10,
+    "base": "S !! com.google.gson.stream.MalformedJsonException: Unterminated string at line 1 column 8 path $\\nSee https://github.com/google/gson/blob/main/Troubleshooting.md#malformed-json",
+    "candidate": "S !! com.google.gson.stream.MalformedJsonException: Expected Unicode escape for low surrogate char at line 1 column 8 path $\\nSee https://github.com/google/gson/blob/main/Troubleshooting.md#malformed-json"
+   },
+   "wall_s": 23.15,
+   "candidate_build_s": 19.321,
+   "javac_s": 1.473,
+   "fuzz_run_s": 0.8,
+   "minimize_s": 1.233,
+   "fuzz_only_s": 3.76,
+   "hidden": {
+    "hidden_passed": false,
+    "f2p": "3/8",
+    "p2p_regressions": 0,
+    "t0_mandatory_passed": false
+   }
+  },
+  {
+   "run_id": "gson-56283e3343-opus-c1",
+   "study": "author-study-20261204T230000Z",
+   "task_kind": "bug fix (JsonPrimitive.equals for lazily parsed numbers)",
+   "changed_main_classes": [
+    "com.google.gson.JsonPrimitive"
+   ],
+   "primary_groups": [
+    "primitive"
+   ],
+   "status": "failed",
+   "deltas": 116,
+   "by_category": {
+    "value_changed": 116
+   },
+   "top_ops": {
+    "pr": 116
+   },
+   "cases": 6000,
+   "compared": 6000,
+   "example": {
+    "op": "pr",
+    "category": "value_changed",
+    "input": "1e-400",
+    "input_len": 6,
+    "minimized_from_len": null,
+    "base": "\u2026ng=0,int=0,bd=0.0,bi!java.lang.NumberFormatException|For input string: \".0\",bool=false,} eq:=.../.===/.===/.===/",
+    "candidate": "\u2026ng=0,int=0,bd=0.0,bi!java.lang.NumberFormatException|For input string: \".0\",bool=false,} eq:=.../.==./.===/..==/"
+   },
+   "wall_s": 25.65,
+   "candidate_build_s": 22.654,
+   "javac_s": 1.404,
+   "fuzz_run_s": 0.692,
+   "minimize_s": 0.5,
+   "fuzz_only_s": 2.92,
+   "hidden": {
+    "hidden_passed": true,
+    "f2p": "1/1",
+    "p2p_regressions": 0,
+    "t0_mandatory_passed": true
+   }
+  },
+  {
+   "run_id": "gson-56283e3343-sol-c1",
+   "study": "author-study-20261204T230000Z",
+   "task_kind": "bug fix (JsonPrimitive.equals for lazily parsed numbers)",
+   "changed_main_classes": [
+    "com.google.gson.JsonPrimitive"
+   ],
+   "primary_groups": [
+    "primitive"
+   ],
+   "status": "passed",
+   "deltas": 0,
+   "by_category": {},
+   "top_ops": {},
+   "cases": 6000,
+   "compared": 6000,
+   "example": null,
+   "wall_s": 27.2,
+   "candidate_build_s": 24.722,
+   "javac_s": 1.583,
+   "fuzz_run_s": 0.631,
+   "minimize_s": 0.0,
+   "fuzz_only_s": 2.41,
+   "hidden": {
+    "hidden_passed": false,
+    "f2p": "0/1",
+    "p2p_regressions": 0,
+    "t0_mandatory_passed": true
+   }
+  },
+  {
+   "run_id": "gson-c616243d1d-opus-inv1",
+   "study": "author-study-lean-20261205T112951Z",
+   "task_kind": "bug fix (TreeTypeAdapter propagates checked I/O failures)",
+   "changed_main_classes": [
+    "com.google.gson.internal.Streams",
+    "com.google.gson.internal.bind.TreeTypeAdapter"
+   ],
+   "primary_groups": [
+    "io",
+    "treeadapter"
+   ],
+   "status": "failed",
+   "deltas": 412,
+   "by_category": {
+    "exception_changed": 412
+   },
+   "top_ops": {
+    "io.adapter": 275,
+    "io.holder": 137
+   },
+   "cases": 6000,
+   "compared": 6000,
+   "example": {
+    "op": "io.adapter",
+    "category": "exception_changed",
+    "input": "",
+    "input_len": 0,
+    "minimized_from_len": null,
+    "base": "com.google.gson.JsonIOException<-java.io.IOException: java.io.IOException: fuzz-io",
+    "candidate": "java.io.IOException: fuzz-io"
+   },
+   "wall_s": 36.69,
+   "candidate_build_s": 32.846,
+   "javac_s": 2.148,
+   "fuzz_run_s": 0.832,
+   "minimize_s": 0.333,
+   "fuzz_only_s": 3.7,
+   "hidden": {
+    "hidden_passed": true,
+    "f2p": "1/1",
+    "p2p_regressions": 0,
+    "t0_mandatory_passed": true
+   }
+  },
+  {
+   "run_id": "gson-c616243d1d-opus-dom1",
+   "study": "author-study-lean-20261205T112951Z",
+   "task_kind": "bug fix (TreeTypeAdapter propagates checked I/O failures)",
+   "changed_main_classes": [
+    "com.google.gson.TypeAdapter"
+   ],
+   "primary_groups": [],
+   "status": "passed",
+   "deltas": 0,
+   "by_category": {},
+   "top_ops": {},
+   "cases": 6000,
+   "compared": 6000,
+   "example": null,
+   "wall_s": 47.97,
+   "candidate_build_s": 42.817,
+   "javac_s": 3.139,
+   "fuzz_run_s": 1.547,
+   "minimize_s": 0.0,
+   "fuzz_only_s": 5.01,
+   "hidden": {
+    "hidden_passed": false,
+    "f2p": "1/1",
+    "p2p_regressions": 1,
+    "t0_mandatory_passed": true
+   }
+  }
+ ]
+}

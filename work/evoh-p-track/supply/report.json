@@ -1,0 +1,1280 @@
+{
+  "generated_at": "2026-12-06T21:54:01Z",
+  "out_root": "/home/paul/scratch/evoh/work/evoh-p-track/tasks",
+  "validated_total": 89,
+  "strata": {
+    "raf": 21,
+    "logprof": 9,
+    "fault_injection": 59
+  },
+  "b_plan": {
+    "target": 60,
+    "validated_raf_plus_fault": 80,
+    "screen_eligible_raf_plus_fault": 70
+  },
+  "raf": {
+    "summary_of_last_run": {
+      "mined": 93,
+      "excluded": 10,
+      "excluded_reasons": [
+        "used_live_task"
+      ],
+      "skipped_already_processed": 0,
+      "processed": 83,
+      "reverse_apply_ok": 51,
+      "reverse_apply_ok_by_mode": {
+        "apply_r": 10,
+        "merge_revert_theirs": 38,
+        "merge_revert": 4
+      },
+      "validated_by_mode": {
+        "apply_r": 6,
+        "merge_revert_theirs": 13,
+        "merge_revert": 2
+      },
+      "validated": 21,
+      "rejected": 62,
+      "rejected_by_reason": {
+        "error:supply_error": 1,
+        "reverse_apply:no_change_at_head": 1,
+        "reverse_apply:prod_reverse_apply_failed": 24,
+        "reverse_apply:test_reverse_apply_failed": 6,
+        "start_compile:start_does_not_compile": 26,
+        "validation:parent_did_not_fail:did_not_fail": 4
+      },
+      "yield_validated_over_processed": 0.253,
+      "head_sha": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+      "since": "2023-01-01",
+      "limit": null,
+      "prefilter_only": false,
+      "flake_reruns": 3,
+      "max_parallel": 4,
+      "wall_s": 1007.6,
+      "raf_version": "evoh.raf.v1",
+      "revert_policy": "merge_theirs",
+      "max_conflicts": 3
+    },
+    "mined": 93,
+    "excluded": 10,
+    "processed": 83,
+    "reverse_apply_ok": 52,
+    "reverse_apply_ok_by_mode": {
+      "apply_r": 10,
+      "merge_revert_theirs": 38,
+      "merge_revert": 4
+    },
+    "validated": 21,
+    "validated_by_mode": {
+      "apply_r": 6,
+      "merge_revert_theirs": 13,
+      "merge_revert": 2
+    },
+    "rejected_by_reason": {
+      "reverse_apply:no_change_at_head": 1,
+      "reverse_apply:prod_reverse_apply_failed": 24,
+      "reverse_apply:test_reverse_apply_failed": 6,
+      "start_compile:start_does_not_compile": 9,
+      "start_compile:start_infrastructure_failure": 8,
+      "start_compile:start_main_compile_error": 9,
+      "validation:parent_did_not_fail:did_not_fail": 5
+    },
+    "yield_validated_over_processed": 0.253,
+    "visible_start_failures": {
+      "gson-raf-b3f4ca2008": 7,
+      "gson-raf-866bc38923": 3,
+      "gson-raf-7c55d8babe": 15,
+      "gson-raf-85ebaf7c35": 13,
+      "gson-raf-af21798436": 1
+    },
+    "parent_failure_kinds": {
+      "tests": 18,
+      "test_compile": 3
+    },
+    "screen": {
+      "screened": 21,
+      "eligible": 15,
+      "flags": {
+        "message_pin": 6
+      }
+    },
+    "wall_s": 1007.6
+  },
+  "logprof": {
+    "summary_of_last_run": {
+      "templates": 2,
+      "skipped_already_processed": 0,
+      "processed": 2,
+      "validated": 1,
+      "rejected": 1,
+      "by_kind": {
+        "buried_log": {
+          "processed": 2,
+          "validated": 1
+        }
+      },
+      "rejected_by_reason": {
+        "visible:visible_tests_fail_on_start": 1
+      },
+      "head_sha": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+      "wall_s": 273.0,
+      "logprof_version": "evoh.logprof.v1",
+      "flake_reruns": 3
+    },
+    "templates": 13,
+    "validated": 9,
+    "validated_by_kind": {
+      "buried_log/application_log": 1,
+      "buried_log/cascading_surefire": 2,
+      "profile_guided/profile_guided": 3,
+      "slowdown/slowdown": 3
+    },
+    "rejected_by_reason": {
+      "visible:too_few_visible_failures": 1,
+      "visible:visible_tests_fail_on_start": 3
+    },
+    "screen": {
+      "screened": 9,
+      "eligible": 9,
+      "flags": {}
+    },
+    "wall_s": 273.0
+  },
+  "fault_injection": {
+    "summary_of_last_run": {
+      "generator_model": "github-copilot/kimi-k3#max",
+      "generator_family": "moonshot",
+      "executor_family": "openai",
+      "targets": 138,
+      "generated": 137,
+      "no_reply": 1,
+      "validated": 56,
+      "rejected": 81,
+      "rejected_by_reason": {
+        "apply:diff_does_not_apply": 1,
+        "parse:invalid_reply": 1,
+        "removal:removal_not_possible": 3,
+        "removal:start_does_not_compile": 31,
+        "suite:does_not_compile": 5,
+        "suite:no_test_fails": 23,
+        "suite:too_many_failures": 16,
+        "visible:visible_tests_fail_on_start": 1
+      },
+      "spent_usd": 11.6342,
+      "stopped": "",
+      "head_sha": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+      "wall_s": 8480.7,
+      "fault_version": "evoh.fault.v1",
+      "evaluated": true
+    },
+    "candidates": 147,
+    "validated": 59,
+    "rejected_by_reason": {
+      "apply:diff_does_not_apply": 1,
+      "parse:invalid_reply": 1,
+      "removal:removal_not_possible": 3,
+      "removal:start_does_not_compile": 31,
+      "suite:does_not_compile": 5,
+      "suite:no_test_fails": 28,
+      "suite:too_many_failures": 18,
+      "visible:visible_tests_fail_on_start": 1
+    },
+    "screen": {
+      "screened": 59,
+      "eligible": 55,
+      "flags": {
+        "message_pin": 4
+      }
+    },
+    "prompts_written": 0
+  },
+  "tasks": [
+    {
+      "task_id": "gson-fault-003d22c90f",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "toJsonTree",
+      "parent_failure_kind": "tests",
+      "f2p": 3,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-056ea4f429",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "assertInstantiable",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-0b8b7d2327",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "TypeAdapterRuntimeTypeWrapper",
+      "parent_failure_kind": "tests",
+      "f2p": 6,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": false,
+      "screen_reasons": [
+        "message_pin: 1 asserted message literal(s) not conveyed by brief or sources"
+      ]
+    },
+    {
+      "task_id": "gson-fault-0d1976776e",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "wrap",
+      "parent_failure_kind": "tests",
+      "f2p": 8,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-0db7779ff9",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "getAsSingleElement",
+      "parent_failure_kind": "tests",
+      "f2p": 13,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-10475e739b",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "DefaultDateTypeAdapter",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-14e944098f",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "getAsJsonObject",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": false,
+      "screen_reasons": [
+        "message_pin: 3 asserted message literal(s) not conveyed by brief or sources"
+      ]
+    },
+    {
+      "task_id": "gson-fault-179b764a99",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "endObject",
+      "parent_failure_kind": "tests",
+      "f2p": 7,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-1d5792b285",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "addDeserializationExclusionStrategy",
+      "parent_failure_kind": "tests",
+      "f2p": 6,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-1dc9849c9b",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "setDateFormat",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-27c39d9537",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "getAsBoolean",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-2f4ed4d98c",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "read",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-3da1e4137c",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "write",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-428fbcf46a",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "next",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-49942cef16",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "add",
+      "parent_failure_kind": "tests",
+      "f2p": 3,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-4a3a8e2586",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "value",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-4ac0211028",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "upperCaseFirstLetter",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-4c2073da75",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "read",
+      "parent_failure_kind": "tests",
+      "f2p": 4,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-5c05ad7c7e",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "getFactory",
+      "parent_failure_kind": "tests",
+      "f2p": 5,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-5ecc634e41",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "typeEquals",
+      "parent_failure_kind": "tests",
+      "f2p": 3,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-6294a2d4a6",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "flush",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-672a05c613",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "nextLong",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-6e19b3708e",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "value",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-74834bd0c3",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "padInt",
+      "parent_failure_kind": "tests",
+      "f2p": 3,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-7b69895e5a",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "deepCopy",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-7ea8759c0b",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "beginObject",
+      "parent_failure_kind": "tests",
+      "f2p": 13,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-826136324c",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "parseReader",
+      "parent_failure_kind": "tests",
+      "f2p": 10,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-835016b932",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "hasNext",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-85edacd151",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "getAsString",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-95daa5d624",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "DEFAULT",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-9b2b646520",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "create",
+      "parent_failure_kind": "tests",
+      "f2p": 16,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-a49a80d3ef",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "getTimePartOfDateTimePattern",
+      "parent_failure_kind": "tests",
+      "f2p": 4,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-a4e424a6a1",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "getFactory",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-acd82280c4",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "parseBigDecimal",
+      "parent_failure_kind": "tests",
+      "f2p": 4,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": false,
+      "screen_reasons": [
+        "message_pin: 2 asserted message literal(s) not conveyed by brief or sources"
+      ]
+    },
+    {
+      "task_id": "gson-fault-ae3b8d5451",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "endArray",
+      "parent_failure_kind": "tests",
+      "f2p": 5,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-ae5bfb19ff",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "ArrayTypeAdapter",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-aee8cda558",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "JsonPrimitive",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-af47589891",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "writeElement",
+      "parent_failure_kind": "tests",
+      "f2p": 5,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-afc6ace266",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "MapTypeAdapterFactory",
+      "parent_failure_kind": "tests",
+      "f2p": 4,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-b16a9bedb5",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "value",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-b85756dcf0",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "toJson",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-bb5cdf9a5e",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "listToPrimitiveArray",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-bb92ab28d4",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "write",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-bd042b43cb",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "read",
+      "parent_failure_kind": "tests",
+      "f2p": 9,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-bef8076fe8",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "parseMajorJavaVersion",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-c31c0ff567",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "verifyNoTypeVariable",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": false,
+      "screen_reasons": [
+        "message_pin: 1 asserted message literal(s) not conveyed by brief or sources"
+      ]
+    },
+    {
+      "task_id": "gson-fault-c943a9d21f",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "readTerminal",
+      "parent_failure_kind": "tests",
+      "f2p": 7,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-d839aa10c5",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "write",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-dbe62e2816",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "checkNotPrimitive",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-dc5dfcd391",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "read",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-ddd4a2ff76",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "extractBeginningInt",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-e6ad1cb41b",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "checkNumberStringLength",
+      "parent_failure_kind": "tests",
+      "f2p": 5,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-ead0b4619e",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "parseReader",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-eb67e85c79",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "separateCamelCase",
+      "parent_failure_kind": "tests",
+      "f2p": 5,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-f5604b62b9",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "readTerminal",
+      "parent_failure_kind": "tests",
+      "f2p": 4,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-f617c58f90",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "parse",
+      "parent_failure_kind": "tests",
+      "f2p": 4,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-f65e7a49f5",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "toJson",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-fba26baf33",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "deepCopy",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-fault-fc6c9f1d1e",
+      "stratum": "fault_injection",
+      "kind": null,
+      "label": "endObject",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-logprof-cascade-jsonobject-order",
+      "stratum": "logprof",
+      "kind": "buried_log",
+      "label": "JsonObject iteration order broken by node linking",
+      "parent_failure_kind": "tests",
+      "f2p": 4,
+      "visible_start_failures": 22,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-logprof-cascade-object-number-policy",
+      "stratum": "logprof",
+      "kind": "buried_log",
+      "label": "Default object-to-number strategy no longer DOUBLE",
+      "parent_failure_kind": "tests",
+      "f2p": 3,
+      "visible_start_failures": 8,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-logprof-log-iso8601-fraction",
+      "stratum": "logprof",
+      "kind": "buried_log",
+      "label": "ISO 8601 two-digit second fractions parsed as tenths",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-logprof-profile-jsonarray-add",
+      "stratum": "logprof",
+      "kind": "profile_guided",
+      "label": "JsonArray.add trims the backing list on every add",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": 103.1,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-logprof-profile-jsonobject-insert",
+      "stratum": "logprof",
+      "kind": "profile_guided",
+      "label": "JsonObject member insertion without tree rebalancing",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": 40.7,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-logprof-profile-writer-escapes",
+      "stratum": "logprof",
+      "kind": "profile_guided",
+      "label": "JsonWriter escape fast path copies the remaining string",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": 57.5,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-logprof-slow-array-read",
+      "stratum": "logprof",
+      "kind": "slowdown",
+      "label": "Quadratic array deserialization in ArrayTypeAdapter",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": 68.5,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-logprof-slow-map-duplicate-check",
+      "stratum": "logprof",
+      "kind": "slowdown",
+      "label": "Quadratic duplicate-key check in MapTypeAdapterFactory",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": 56.5,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-logprof-slow-string-escapes",
+      "stratum": "logprof",
+      "kind": "slowdown",
+      "label": "Quadratic string building in JsonReader for escaped strings",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": 112.4,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-raf-1039427ff0",
+      "stratum": "raf",
+      "kind": "merge_revert_theirs",
+      "label": "Add nesting limit for `JsonReader` (#2588)",
+      "parent_failure_kind": "test_compile",
+      "f2p": 0,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": false,
+      "screen_reasons": [
+        "message_pin: 6 asserted message literal(s) not conveyed by brief or sources"
+      ]
+    },
+    {
+      "task_id": "gson-raf-138377c6b6",
+      "stratum": "raf",
+      "kind": "apply_r",
+      "label": "Include location in NumberFormatException thrown by JsonTreeReader (#3062)",
+      "parent_failure_kind": "tests",
+      "f2p": 3,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-raf-1471917391",
+      "stratum": "raf",
+      "kind": "merge_revert",
+      "label": "Small modifications to make building a subset possible. (#2946)",
+      "parent_failure_kind": "test_compile",
+      "f2p": 0,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-raf-169bb7a34b",
+      "stratum": "raf",
+      "kind": "apply_r",
+      "label": "Only deserialize `InetAddress` from numeric IP addresses. (#3075)",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": false,
+      "screen_reasons": [
+        "message_pin: 1 asserted message literal(s) not conveyed by brief or sources"
+      ]
+    },
+    {
+      "task_id": "gson-raf-342d60015f",
+      "stratum": "raf",
+      "kind": "merge_revert_theirs",
+      "label": "Support strict mode for `JsonParser` (#2648)",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-raf-392cc65ff3",
+      "stratum": "raf",
+      "kind": "merge_revert_theirs",
+      "label": "Changes to ensure if no object is opened user won't be able to write property name (#2475)",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-raf-4b46b6ce6c",
+      "stratum": "raf",
+      "kind": "merge_revert_theirs",
+      "label": "Make `LazilyParsedNumber` implement `Comparable`. (#3076)",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-raf-4e65e6ab36",
+      "stratum": "raf",
+      "kind": "merge_revert_theirs",
+      "label": "Give FieldNamingStrategy the ability to return multiple String names (#2776)",
+      "parent_failure_kind": "test_compile",
+      "f2p": 0,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-raf-58d1a9f0eb",
+      "stratum": "raf",
+      "kind": "merge_revert",
+      "label": "Fix DateFormat time zone is not restored and add Test. (#2549)",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-raf-5e277e4278",
+      "stratum": "raf",
+      "kind": "merge_revert_theirs",
+      "label": "Fix JsonPrimitive.hashCode to honor the equals/hashCode contract (#992) (#3059)",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-raf-698ba9ebfd",
+      "stratum": "raf",
+      "kind": "apply_r",
+      "label": "use the runtime type for a wildcard element type (#3112)",
+      "parent_failure_kind": "tests",
+      "f2p": 3,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-raf-6bf8bf6cbf",
+      "stratum": "raf",
+      "kind": "apply_r",
+      "label": "fix: Include location info in NumberFormatException from JsonReader (#3000)",
+      "parent_failure_kind": "tests",
+      "f2p": 3,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-raf-72537db9a6",
+      "stratum": "raf",
+      "kind": "apply_r",
+      "label": "Make AppendableWriter do flush and close if delegation object supports (#2925)",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-raf-7c55d8babe",
+      "stratum": "raf",
+      "kind": "apply_r",
+      "label": "Add NullSafeTypeAdapter to prevent TypeAdapter.nullSafe() (#2731)",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 15,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-raf-85ebaf7c35",
+      "stratum": "raf",
+      "kind": "merge_revert_theirs",
+      "label": "Fix #2334 (#2337)",
+      "parent_failure_kind": "tests",
+      "f2p": 7,
+      "visible_start_failures": 13,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-raf-866bc38923",
+      "stratum": "raf",
+      "kind": "merge_revert_theirs",
+      "label": "Use LinkedHashMap as the default Map. (#3057)",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 3,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-raf-a2b1c3c882",
+      "stratum": "raf",
+      "kind": "merge_revert_theirs",
+      "label": "Allow registering adapters for `JsonElement` again (#2789)",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": false,
+      "screen_reasons": [
+        "message_pin: 1 asserted message literal(s) not conveyed by brief or sources"
+      ]
+    },
+    {
+      "task_id": "gson-raf-a38b757bc4",
+      "stratum": "raf",
+      "kind": "merge_revert_theirs",
+      "label": "Support non-generic type for `TypeToken.getParameterized` for legacy reasons (#2447)",
+      "parent_failure_kind": "tests",
+      "f2p": 2,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": false,
+      "screen_reasons": [
+        "message_pin: 5 asserted message literal(s) not conveyed by brief or sources"
+      ]
+    },
+    {
+      "task_id": "gson-raf-af21798436",
+      "stratum": "raf",
+      "kind": "merge_revert_theirs",
+      "label": "Fix the `equals` method of `JsonPrimitive` to work with `BigInteger` (#2311)",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 1,
+      "timing_margin": null,
+      "screen_eligible": true,
+      "screen_reasons": []
+    },
+    {
+      "task_id": "gson-raf-b3f4ca2008",
+      "stratum": "raf",
+      "kind": "merge_revert_theirs",
+      "label": "Update JSON path after promoteNameToValue (#3098)",
+      "parent_failure_kind": "tests",
+      "f2p": 19,
+      "visible_start_failures": 7,
+      "timing_margin": null,
+      "screen_eligible": false,
+      "screen_reasons": [
+        "message_pin: 1 asserted message literal(s) not conveyed by brief or sources"
+      ]
+    },
+    {
+      "task_id": "gson-raf-e4f54f78c9",
+      "stratum": "raf",
+      "kind": "merge_revert_theirs",
+      "label": "Throw JsonSyntaxException instead of NPE for a null AtomicLongArray element (#3038)",
+      "parent_failure_kind": "tests",
+      "f2p": 1,
+      "visible_start_failures": 0,
+      "timing_margin": null,
+      "screen_eligible": false,
+      "screen_reasons": [
+        "message_pin: 1 asserted message literal(s) not conveyed by brief or sources"
+      ]
+    }
+  ]
+}

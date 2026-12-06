@@ -71,9 +71,14 @@ def apply_patch_text(workspace: Path, patch_text: str) -> tuple[bool, str]:
     with tempfile.NamedTemporaryFile("wb", suffix=".patch", delete=False) as fh:
         fh.write(data if data.endswith(b"\n") else data + b"\n")
         name = fh.name
+    # Inside an enclosing git repository, `git apply` resolves paths against that repository's root and
+    # silently skips every file outside the current directory (exit 0). Stop discovery at `workspace`.
+    env = {**os.environ, "GIT_CEILING_DIRECTORIES": str(Path(workspace).resolve().parent)}
+    env.pop("GIT_DIR", None)
+    env.pop("GIT_WORK_TREE", None)
     try:
         proc = subprocess.run(
-            ["git", "apply", "--binary", "--whitespace=nowarn", name], cwd=workspace, capture_output=True, text=True
+            ["git", "apply", "--binary", "--whitespace=nowarn", name], cwd=workspace, capture_output=True, text=True, env=env
         )
         return proc.returncode == 0, proc.stderr[:500]
     finally:

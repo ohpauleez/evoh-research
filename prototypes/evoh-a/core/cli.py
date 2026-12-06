@@ -322,6 +322,15 @@ def _cmd_author_study(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    import sys
+
+    args_in = list(sys.argv[1:] if argv is None else argv)
+    if args_in[:1] == ["sidecar"]:
+        # The plugin's sidecar takes its own options; argparse cannot pass `--` options through.
+        from .sidecar import main_sidecar
+
+        return main_sidecar(args_in[1:])
+    argv = args_in
     parser = argparse.ArgumentParser(
         prog="evoh", description="EvoH Prototype A (Stages 0–6 + Parallel Track P1–P3) CLI"
     )
@@ -461,6 +470,14 @@ def main(argv: list[str] | None = None) -> int:
     p_study.add_argument("--config", default=None)
     p_study.add_argument("--out-dir", default=None)
     p_study.set_defaults(func=_cmd_author_study)
+
+    from .daily_cli import add_daily_commands
+    from .p_studies import add_study_commands
+    from .t1_calibration import add_calibration_commands
+
+    add_daily_commands(sub)
+    add_study_commands(sub)
+    add_calibration_commands(sub)
 
     parsed = parser.parse_args(argv)
     return int(parsed.func(parsed))

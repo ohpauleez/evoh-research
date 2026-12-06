@@ -1,0 +1,28 @@
+{
+  "key": "log-boolean-string-case",
+  "kind": "buried_log",
+  "variant": "application_log",
+  "title": "String booleans parsed case-sensitively",
+  "easy_summary": "Fix parsing of booleans given as JSON strings with upper-case letters",
+  "main_files": [
+    "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java"
+  ],
+  "hidden_test": {
+    "path": "gson/src/test/java/com/google/gson/functional/BooleanFromStringTest.java",
+    "class": "com.google.gson.functional.BooleanFromStringTest"
+  },
+  "timing_bound_s": null,
+  "visible": "unchanged",
+  "workload": {
+    "main_class": "TenantConfigSync",
+    "runs": [
+      {
+        "args": [
+          "3000"
+        ],
+        "stdout": "logs/tenant-sync-2026-12-02.log"
+      }
+    ]
+  },
+  "disabled": "rejected 2026-12-05: case-insensitive string booleans are covered by the visible PrimitiveTest#testStringsAsBooleans"
+}

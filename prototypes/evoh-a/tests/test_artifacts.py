@@ -96,3 +96,55 @@ def test_copy_workspace_creates_base_commit_for_bundles_without_git(tmp_path: Pa
     assert _git(ws, "log", "--format=%s").split() == ["base"]
     assert _git(ws, "status", "--porcelain") == "" and not (ws / "target").exists()
     assert not (copy_workspace(src, tmp_path / "plain") / ".git").exists()
+
+
+def test_launcher_diffs_stay_applicable_and_rebuild_the_workspace(tmp_path: Path) -> None:
+    from core.launcher import _workspace_git_diff
+
+    task_ws = tmp_path / "task" / "workspace"
+    (task_ws / "src").mkdir(parents=True)
+    # The last hunk ends on an empty source line (diff line " "): stripping the diff corrupts it.
+    (task_ws / "src" / "A.java").write_text("class A {\n  int x;\n  int z;\n}\n\n// tail\n// tail2\n")
+    (task_ws / "logo.bin").write_bytes(bytes(range(256)))
+    ws = copy_workspace(task_ws, tmp_path / "ws", include_git=True)
+    (ws / "src" / "A.java").write_text("class A {\n  int y;\n  int z;\n}\n\n// tail\n// tail2\n")
+    (ws / "src" / "0New.java").write_text("class N {}\n")
+    text = _workspace_git_diff(ws)
+    assert text.endswith("\n \n")
+    run = tmp_path / "t-c1"
+    run.mkdir()
+    (run / "deliverable.diff").write_text(text)
+    rebuilt = materialize_run_workspace(run, task_ws, tmp_path / "r1")
+    assert (rebuilt / "src" / "A.java").read_text() == (ws / "src" / "A.java").read_text()
+    # Binary changes are only in the exact patch (the deliverable says "Binary files differ").
+    (ws / "logo.bin").write_bytes(bytes(reversed(range(256))))
+    assert "Binary files" in _workspace_git_diff(ws)
+    (run / "workspace.patch").write_text(_workspace_git_diff(ws, binary=True), errors="surrogateescape")
+    rebuilt = materialize_run_workspace(run, task_ws, tmp_path / "r2")
+    assert (rebuilt / "logo.bin").read_bytes() == (ws / "logo.bin").read_bytes()
+    assert (rebuilt / "src" / "0New.java").is_file()
+
+
+def test_workspace_tags_differ_for_reused_run_ids(tmp_path: Path) -> None:
+    from core.launcher import executor_workspace_tag
+
+    adapted = tmp_path / "h2_adapted" / "runs" / "gson-x-c1"
+    faithful = tmp_path / "h2_code_faithful" / "runs" / "gson-x-c1"
+    assert executor_workspace_tag(adapted) != executor_workspace_tag(faithful)
+    assert executor_workspace_tag(adapted) == executor_workspace_tag(adapted)
+    assert "gson" not in executor_workspace_tag(adapted)
+
+
+def test_apply_patch_text_inside_an_enclosing_git_repository(tmp_path: Path) -> None:
+    """`git apply` must patch the workspace even when it sits inside another repository (it used to skip silently)."""
+    import subprocess
+
+    from core.artifacts import apply_patch_text
+
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    ws = tmp_path / "study" / "final"
+    (ws / "mod" / "src").mkdir(parents=True)
+    (ws / "mod" / "src" / "A.java").write_text("a\n")
+    ok, err = apply_patch_text(ws, "--- a/mod/src/A.java\n+++ b/mod/src/A.java\n@@ -1 +1 @@\n-a\n+b\n")
+    assert ok, err
+    assert (ws / "mod" / "src" / "A.java").read_text() == "b\n"

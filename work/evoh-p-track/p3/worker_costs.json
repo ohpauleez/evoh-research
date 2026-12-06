@@ -1,0 +1,276 @@
+{
+ "schema": "evoh.p3.worker_costs.v1",
+ "recorded": "2026-12-05",
+ "host": {
+  "cpus": 20,
+  "jdk": "21.0.13.1",
+  "maven": "3.9.11 offline",
+  "note": "shared host: other agents were building and testing concurrently, so wall times are indicative (cold builds ranged 14-39 s for the same kind of work)"
+ },
+ "method": "python -m core.t1_java_eval costs --runs <3 recorded runs> --tasks-root work/evoh-a-pilot/tasks. Per run a fresh BuildCache: base and candidate `mvn -o test-compile` are timed first (cold, separately); every worker then runs on the warm cache, so worker times exclude the shared builds. Zero model spend.",
+ "build_seconds": {
+  "min": 13.941,
+  "median": 36.4245,
+  "max": 38.81,
+  "note": "one base build per task (shared by all its runs) + one candidate build per run, shared by all workers of the run"
+ },
+ "workers": {
+  "bytecode_api": {
+   "min": 0.632,
+   "median": 1.358,
+   "max": 1.44,
+   "dispatch": "always"
+  },
+  "jacoco_changed_lines": {
+   "min": 7.143,
+   "median": 16.97,
+   "max": 18.29,
+   "dispatch": "always"
+  },
+  "animal_sniffer": {
+   "min": 2.486,
+   "median": 6.247,
+   "max": 6.452,
+   "dispatch": "always"
+  },
+  "pit_changed_lines": {
+   "min": 3.157,
+   "median": 15.036,
+   "max": 97.41,
+   "dispatch": "purchasable"
+  },
+  "jfr_delta": {
+   "min": 13.038,
+   "median": 36.748,
+   "max": 57.08,
+   "dispatch": "purchasable"
+  },
+  "spotbugs_spike": {
+   "min": 9.265,
+   "median": 14.546,
+   "max": 15.681,
+   "dispatch": "spike (go) -> always"
+  },
+  "jbmc_spike": {
+   "min": 1.796,
+   "median": 121.414,
+   "max": 182.155,
+   "dispatch": "spike (go, narrow) -> purchasable",
+   "note": "costs.json run used unwind=5 (timeouts at 60 s per side); final default unwind=2, per-method wall from jbmc spike below",
+   "per_jbmc_call_seconds_unwind2": {
+    "min": 0.029,
+    "median": 16.2755,
+    "max": 60.097,
+    "calls": 50
+   }
+  }
+ },
+ "dispatch_decisions": {
+  "bytecode_api": "ALWAYS: ~1 s of javap after the shared builds",
+  "jacoco_changed_lines": "ALWAYS: 7-18 s for the whole module suite under the JaCoCo agent (< 2 min bar)",
+  "animal_sniffer": "ALWAYS: 2.5-6.5 s (one plugin goal per side, base cached per task); Gson's configured Android API 24 check",
+  "pit_changed_lines": "PURCHASABLE: 3-97 s, grows with the changed class (JsonReader: 509 mutants, 97 s); needs candidate tests",
+  "jfr_delta": "PURCHASABLE: 13-57 s (3+3 recorded JVM runs plus calibration); noisy",
+  "spotbugs_spike": "SPIKE, go recorded (spikes.md): 9-16 s per run (two analyses, base cacheable); recommended ALWAYS",
+  "jbmc_spike": "SPIKE, go on the plan criteria but narrow (7 of 14 changed methods decided, 0 differential findings); recommended PURCHASABLE with max_methods=3 (worst case ~6 min: 3 methods x 2 sides x 60 s timeout)"
+ },
+ "runs": [
+  {
+   "run_id": "gson-2bc8b5ea5b-stock2",
+   "task_id": "gson-2bc8b5ea5b",
+   "changed_files": [
+    "gson/src/main/java/com/google/gson/stream/JsonWriter.java",
+    "gson/src/test/java/com/google/gson/stream/JsonWriterTest.java"
+   ],
+   "build_cold_seconds": {
+    "base": 38.81,
+    "candidate": 38.437
+   },
+   "workers_warm_seconds": {
+    "bytecode_api": 1.44,
+    "jacoco_changed_lines": 16.97,
+    "animal_sniffer": 6.452,
+    "pit_changed_lines": 15.036,
+    "jfr_delta": 36.748,
+    "spotbugs_spike": 15.681,
+    "jbmc_spike": 1.796
+   },
+   "signals": {
+    "bytecode_api": [
+     "bytecode_api_delta=passed: classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+     "override_completeness=failed: delegating_pairs=1 incomplete=1 findings=1; JsonTreeWriter lacks JsonWriter#isValidJsonNumber(Ljava/lang/String;) (new_static_not_redeclared)"
+    ],
+    "jacoco_changed_lines": [
+     "jacoco_changed_lines=passed: changed executable lines 2: covered 2, uncovered 0 (100.0%); tests run 1901, failing 2"
+    ],
+    "animal_sniffer": [
+     "animal_sniffer=passed: signature net.sf.androidscents.signature:android-api-level-24:7.0_r2: new 0, resolved 0, pre-existing 0"
+    ],
+    "pit_changed_lines": [
+     "pit_changed_lines=passed: mutations on changed lines 3 (of 165): killed 3, survived 0, no coverage 0, timed out 0; score 1.0; tests com.google.gson.stream.JsonWriterTest"
+    ],
+    "jfr_delta": [
+     "jfr_delta=passed: workload JsonWriterTest x4754 (candidate_changed_tests); workload_seconds 3.266->3.304 (+1.2%, noise 38%); cpu_samples_changed_inclusive 17->27 (+58.8%, noise 70%); alloc_bytes_changed 7.458e+08->7.30"
+    ],
+    "spotbugs_spike": [
+     "spotbugs_delta=passed: changed classes 1: new 0, resolved 0, pre-existing 2"
+    ],
+    "jbmc_spike": [
+     "jbmc_exception_delta=passed: changed methods 2 (decided 2): new failing checks 0; JsonWriter.isValidJsonNumber=successful/0.035s, JsonWriter.value=failed/0.195s"
+    ]
+   }
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-c1",
+   "task_id": "gson-7dd3383124",
+   "changed_files": [
+    "gson/src/main/java/com/google/gson/stream/JsonReader.java",
+    "gson/src/test/java/com/google/gson/stream/JsonReaderTest.java"
+   ],
+   "build_cold_seconds": {
+    "base": 36.53,
+    "candidate": 36.319
+   },
+   "workers_warm_seconds": {
+    "bytecode_api": 1.358,
+    "jacoco_changed_lines": 18.29,
+    "animal_sniffer": 6.247,
+    "pit_changed_lines": 97.41,
+    "jfr_delta": 57.08,
+    "spotbugs_spike": 14.546,
+    "jbmc_spike": 121.414
+   },
+   "signals": {
+    "bytecode_api": [
+     "bytecode_api_delta=passed: classes=2 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+     "override_completeness=passed: delegating_pairs=1 incomplete=0 findings=0"
+    ],
+    "jacoco_changed_lines": [
+     "jacoco_changed_lines=failed: changed executable lines 15: covered 12, uncovered 3 (80.0%); tests run 1890, failing 1"
+    ],
+    "animal_sniffer": [
+     "animal_sniffer=passed: signature net.sf.androidscents.signature:android-api-level-24:7.0_r2: new 0, resolved 0, pre-existing 0"
+    ],
+    "pit_changed_lines": [
+     "pit_changed_lines=passed: mutations on changed lines 8 (of 509): killed 8, survived 0, no coverage 0, timed out 0; score 1.0; tests com.google.gson.stream.JsonReaderTest"
+    ],
+    "jfr_delta": [
+     "jfr_delta=passed: workload JsonReaderTest x171 (candidate_changed_tests); workload_seconds 5.014->4.868 (-2.9%, noise 31%); cpu_samples_changed_inclusive 83->81 (-2.4%, noise 19%); alloc_bytes_changed 2.439e+08->2.569e"
+    ],
+    "spotbugs_spike": [
+     "spotbugs_delta=passed: changed classes 2: new 0, resolved 1, pre-existing 9"
+    ],
+    "jbmc_spike": [
+     "jbmc_exception_delta=inconclusive: changed methods 1 (decided 0): new failing checks 0; JsonReader.skipQuotedValue=timeout/60.054s"
+    ]
+   }
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-c1",
+   "task_id": "gson-c616243d1d",
+   "changed_files": [
+    "gson/src/main/java/com/google/gson/Gson.java",
+    "gson/src/main/java/com/google/gson/internal/Streams.java",
+    "gson/src/main/java/com/google/gson/internal/bind/TreeTypeAdapter.java",
+    "gson/src/test/java/com/google/gson/TypeAdapterTest.java"
+   ],
+   "build_cold_seconds": {
+    "base": 13.941,
+    "candidate": 14.339
+   },
+   "workers_warm_seconds": {
+    "bytecode_api": 0.632,
+    "jacoco_changed_lines": 7.143,
+    "animal_sniffer": 2.486,
+    "pit_changed_lines": 3.157,
+    "jfr_delta": 13.038,
+    "spotbugs_spike": 9.265,
+    "jbmc_spike": 182.155
+   },
+   "signals": {
+    "bytecode_api": [
+     "bytecode_api_delta=passed: classes=8 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+     "override_completeness=passed: delegating_pairs=0 incomplete=0 findings=0"
+    ],
+    "jacoco_changed_lines": [
+     "jacoco_changed_lines=failed: changed executable lines 10: covered 7, uncovered 3 (70.0%); tests run 1861, failing 1"
+    ],
+    "animal_sniffer": [
+     "animal_sniffer=passed: signature net.sf.androidscents.signature:android-api-level-24:7.0_r2: new 0, resolved 0, pre-existing 0"
+    ],
+    "pit_changed_lines": [
+     "pit_changed_lines=failed: mutations on changed lines 2 (of 163): killed 1, survived 0, no coverage 1, timed out 0; score 0.5; tests com.google.gson.TypeAdapterTest"
+    ],
+    "jfr_delta": [
+     "jfr_delta=passed: workload TypeAdapterTest x5000 (candidate_changed_tests); workload_seconds 0.6103->0.6439 (+5.5%, noise 30%); cpu_samples_changed_inclusive 0->0 (+0.0%, noise 0%); alloc_bytes_changed 0->0 (+0.0%, noi"
+    ],
+    "spotbugs_spike": [
+     "spotbugs_delta=failed: changed classes 10: new 1, resolved 1, pre-existing 11; DLS_DEAD_LOCAL_STORE com.google.gson.internal.Streams#parseWithIoException"
+    ],
+    "jbmc_spike": [
+     "jbmc_exception_delta=inconclusive: changed methods 4 (decided 0): new failing checks 0; Gson.fromJson=error/0.335s, Streams.parse=timeout/60.024s, Streams.parseWithIoException=timeout/60.028s, TreeTypeAdapter.read=error/0.293s"
+    ]
+   }
+  }
+ ],
+ "jfr_sensitivity_check": {
+  "what": "synthetic slowdown: JsonWriter.value(String) given a 300-iteration Integer.toString loop on the gson-2bc8b5ea5b start state; workload JsonWriterTest (tests_of_changed_classes), 3 repeats per side",
+  "metrics": {
+   "workload_seconds": {
+    "base": [
+     2.801727039,
+     5.369902983,
+     3.090868983
+    ],
+    "candidate": [
+     4.076261931,
+     3.854519034,
+     4.611581758
+    ],
+    "base_median": 3.090868983,
+    "candidate_median": 4.076261931,
+    "delta": 0.9853929480000003,
+    "rel_delta": 0.3188,
+    "noise": 0.8309,
+    "regression": false
+   },
+   "cpu_samples_changed_inclusive": {
+    "base": [
+     195,
+     311,
+     204
+    ],
+    "candidate": [
+     322,
+     348,
+     345
+    ],
+    "base_median": 204,
+    "candidate_median": 345,
+    "delta": 141,
+    "rel_delta": 0.6912,
+    "noise": 0.5686,
+    "regression": true
+   },
+   "alloc_bytes_changed": {
+    "base": [
+     352457240,
+     298171872,
+     337889696
+    ],
+    "candidate": [
+     717481368,
+     708492384,
+     686547712
+    ],
+    "base_median": 337889696,
+    "candidate_median": 708492384,
+    "delta": 370602688,
+    "rel_delta": 1.0968,
+    "noise": 0.1607,
+    "regression": true
+   }
+  },
+  "result": "FAILED (regressions cpu_samples_changed_inclusive +69%, alloc_bytes_changed +110%, non-overlapping repeats); workload wall +32% not flagged (repeat noise 83% on the shared host)"
+ }
+}

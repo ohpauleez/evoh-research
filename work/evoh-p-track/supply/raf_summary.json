@@ -1,0 +1,41 @@
+{
+  "mined": 93,
+  "excluded": 10,
+  "excluded_reasons": [
+    "used_live_task"
+  ],
+  "skipped_already_processed": 0,
+  "processed": 83,
+  "reverse_apply_ok": 51,
+  "reverse_apply_ok_by_mode": {
+    "apply_r": 10,
+    "merge_revert_theirs": 38,
+    "merge_revert": 4
+  },
+  "validated_by_mode": {
+    "apply_r": 6,
+    "merge_revert_theirs": 13,
+    "merge_revert": 2
+  },
+  "validated": 21,
+  "rejected": 62,
+  "rejected_by_reason": {
+    "error:supply_error": 1,
+    "reverse_apply:no_change_at_head": 1,
+    "reverse_apply:prod_reverse_apply_failed": 24,
+    "reverse_apply:test_reverse_apply_failed": 6,
+    "start_compile:start_does_not_compile": 26,
+    "validation:parent_did_not_fail:did_not_fail": 4
+  },
+  "yield_validated_over_processed": 0.253,
+  "head_sha": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+  "since": "2023-01-01",
+  "limit": null,
+  "prefilter_only": false,
+  "flake_reruns": 3,
+  "max_parallel": 4,
+  "wall_s": 1007.6,
+  "raf_version": "evoh.raf.v1",
+  "revert_policy": "merge_theirs",
+  "max_conflicts": 3
+}

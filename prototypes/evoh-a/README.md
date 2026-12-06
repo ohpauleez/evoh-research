@@ -1,4 +1,4 @@
-# EvoH Prototype A
+# Evoh Prototype A
 
 Prototype of the design in [`docs/evoh_prototypeA_rev2.md`](../../docs/evoh_prototypeA_rev2.md): a faithful
 Harness2 port on OpenCode v2.4.4 for Java repository tasks, with the B1 evidence analyzer, B2 managed
@@ -7,6 +7,9 @@ P1–P3, but most stage acceptance gates have not been run; see `HANDOFF.md` for
 including the bounded live pilot.
 
 ## Getting Started
+
+For daily use in your own repositories (install, profiles, TUI commands, reset), see
+[`INSTALL.md`](INSTALL.md). The rest of this section covers the research setup.
 
 ### Prerequisites
 
@@ -255,15 +258,19 @@ Recorded evidence:
 
 ## Layout
 
-- `plugin/` — Pinned OpenCode `v2.4.4` TypeScript server plugin: observe-only capture, exact-input
-  `session.generate` via RPC, fail-closed HTTP replay (`event.response`), response capture, title suppression.
+- `plugin/` — Pinned OpenCode `v2.4.4` TypeScript plugin. Server part (`src/index.ts`): observe-only capture,
+  exact-input `session.generate` via RPC, fail-closed HTTP replay (`event.response`), response capture, title
+  suppression; with `features: true`, the P-track feature layer (`features.ts`, `register.ts`, `sidecar.ts`):
+  per-session profiles, evoh tools gated in the `context` hook, views, compaction, idle capture, and a circuit
+  breaker around the Python sidecar. TUI part (`src/tui.ts`): `/evoh-status`, `/evoh-capture`, `/evoh-profile`,
+  `/evoh-card`.
 - `core/` — Python 3.12 package (`evoh` CLI):
   - **Harness2 port (faithful)**
     - `h2_prompts.py` — Harness2 `core/prompts.py` vendored verbatim (Apache-2.0); only the two import
       lines differ, plus an added `opencode_v2` surface block (C1–C7; editor plugins excluded).
     - `prompts_v2.py` — Java/Maven `BenchPrompts` (Harness2's own repository-maintenance profile plus a
       Java lens) and the two prompt configurations: code-faithful (upstream jobs) and adapted (upstream
-      jobs + appended EvoH evidence blocks, P12-clean).
+      jobs + appended Evoh evidence blocks, P12-clean).
     - `h2_context.py`, `h2_selection.py`, `h2_library.py` — ports of `context.py` (evidence as files,
       full trajectories, pool, library, tripwires), `selection.py` (blind file-reading selector,
       neutral fallback, trivial pools, reflection/experience) and `library.py` (adopted trees +
@@ -300,11 +307,28 @@ Recorded evidence:
   - **B components and kernel** — `b1_analyzer.py`, `b1_benchmark.py`, `rlm_runtime.py` (B1);
     `b2_library.py`, `store.py` (B2); `b3_allocator.py` (B3); `lid_telemetry.py` (Option D);
     `records.py`, `ledger.py`, `assignment.py`, `calibration.py`, `config.py`, `projection.py`,
-    `verifiers.py`; parallel-track `daily_memory.py`, `bpe_se.py`, `signal_workers.py`, `stage6_eval.py`.
+    `verifiers.py`; earlier parallel-track stubs `daily_memory.py`, `bpe_se.py`, `signal_workers.py`, `stage6_eval.py`.
+  - **Parallel track P1–P3** (`full-p-plan.md`; status in `work/evoh-p-track/README.md`)
+    - Daily use (P1): `profiles.py` (profiles, repo config, tool gating), `sidecar.py` (JSON-lines server the
+      plugin starts), `daily.py` + `daily_cli.py` (`evoh daily …`: capture, keyed splits, distillation, memory
+      block, install/uninstall/reset/status/card), `redaction.py` (fail-closed redaction), `memory_backend.py`,
+      `rlm_tool.py`, `p1_gates.py`.
+    - Executor extensions (P2): `executor_state.py` (Belief/Progress/Experience, verbs, visibility arms),
+      `stream.py` (block-parallel streams with per-arm memory), `p_studies.py` (`evoh p-study rqa1|experience|rqa2`),
+      `belief_check.py` (Belief accuracy by replay and re-execution), `role_model.py` (costed batch model calls).
+    - T1 signals (P3): `t1_base.py` (worker contract), `bytecode_api.py`, `java_analyzers.py` (JaCoCo, PIT, JFR,
+      Animal Sniffer, SpotBugs, JBMC), `gson_fuzz.py` + `java/GsonFuzzDriver.java`, `t1_model_workers.py`
+      (test-writer, reviewer, symptom probe, spec-checker), `t1_dispatch.py`, `t1_java_eval.py`,
+      `t1_calibration.py` (`evoh t1-calibrate`).
+    - Task supply: `supply_common.py`, `raf_tasks.py` (reverse-applied fixes), `logprof_tasks.py` +
+      `logprof_templates/`, `fault_inject.py`, `supply_report.py`.
+    - Qualification and tests: `qualify_p.py` (Phase 0 spikes), `mock_provider.py` (scripted OpenAI-compatible
+      provider for zero-spend runs).
 - `policies/` — `assessment_v2.toml` (default; v1 kept for reference), empty base `harness_h0/`, B1 program
   notes, C9–C12 defaults.
-- `tests/` — pytest + Hypothesis (91 tests). Two are slow (real Maven): the Stage 2 replay gate and the
-  real-task pipeline test.
+- `tests/` — pytest + Hypothesis (266 tests). Many use real Maven, or real OpenCode with the mock provider;
+  `EVOH_SKIP_SLOW=1` skips the slowest task-supply and fuzzing tests, and the Maven end-to-end analyzer test is
+  opt-in (`EVOH_SLOW_JAVA=1`).
 - `HANDOFF.md` — status, evidence and lessons; read it first.
 
 ## Quick Verification (Zero Provider Spend)

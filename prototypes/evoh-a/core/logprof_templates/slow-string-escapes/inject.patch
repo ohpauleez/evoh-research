@@ -1,0 +1,47 @@
+diff --git a/gson/src/main/java/com/google/gson/stream/JsonReader.java b/gson/src/main/java/com/google/gson/stream/JsonReader.java
+index ca5040d..b4d2e93 100644
+--- a/gson/src/main/java/com/google/gson/stream/JsonReader.java
++++ b/gson/src/main/java/com/google/gson/stream/JsonReader.java
+@@ -1219,34 +1219,25 @@ public class JsonReader implements Closeable {
+ 
+   /** JSON string consumer which builds a {@code String}. */
+   private static class JsonStringBuilder implements JsonStringConsumer<String> {
+-    private StringBuilder builder = null;
++    // Most strings are short and contain no escape sequences, so keep the value as a String and
++    // avoid allocating a StringBuilder (and its backing array) per string
++    private String value = null;
+ 
+     @Override
+     public void append(char c) {
+-      if (builder == null) {
+-        builder = new StringBuilder();
+-      }
+-      builder.append(c);
++      value = (value == null) ? String.valueOf(c) : value.concat(String.valueOf(c));
+     }
+ 
+     @Override
+     public void append(char[] chars, int offset, int len) {
+-      if (builder == null) {
+-        // `* 2` assumes that after the first append (caused by escape sequence or buffer refill)
+-        // roughly the same amount of chars will follow
+-        builder = new StringBuilder(Math.max(len * 2, 16));
+-      }
+-      builder.append(chars, offset, len);
++      String chunk = new String(chars, offset, len);
++      value = (value == null) ? chunk : value.concat(chunk);
+     }
+ 
+     @Override
+     public String appendFinal(char[] chars, int offset, int len) {
+-      if (builder == null) {
+-        return new String(chars, offset, len);
+-      } else {
+-        builder.append(chars, offset, len);
+-        return builder.toString();
+-      }
++      String chunk = new String(chars, offset, len);
++      return (value == null) ? chunk : value.concat(chunk);
+     }
+   }
+ 

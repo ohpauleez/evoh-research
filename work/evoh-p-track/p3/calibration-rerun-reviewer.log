@@ -1,0 +1,89 @@
+{
+ "animal_sniffer": {
+  "decision": "advisory",
+  "runs": 172,
+  "reasons": [
+   "1 flags among T0-passed runs < 3"
+  ]
+ },
+ "bytecode_api_delta": {
+  "decision": "advisory",
+  "runs": 172,
+  "reasons": [
+   "0 flags among T0-passed runs < 3"
+  ]
+ },
+ "cross_family_review": {
+  "decision": "advisory",
+  "runs": 41,
+  "reasons": [
+   "not deterministic (model worker)",
+   "repeat agreement not measured",
+   "precision among T0-passed 0.1667 < 0.8",
+   "false-alarm rate 0.1515 > 0.05",
+   "model cost",
+   "mean wall 221.16s > 180.0s"
+  ]
+ },
+ "generated_tests": {
+  "decision": "advisory",
+  "runs": 46,
+  "reasons": [
+   "not deterministic (model worker)",
+   "repeat agreement not measured",
+   "0 flags among T0-passed runs < 3",
+   "model cost"
+  ]
+ },
+ "gson_diff_fuzz": {
+  "decision": "advisory",
+  "runs": 172,
+  "reasons": [
+   "precision among T0-passed 0.3182 < 0.8",
+   "false-alarm rate 0.5595 > 0.05"
+  ]
+ },
+ "jacoco_changed_lines": {
+  "decision": "advisory",
+  "runs": 172,
+  "reasons": [
+   "precision among T0-passed 0.5873 < 0.8",
+   "false-alarm rate 0.3095 > 0.05"
+  ]
+ },
+ "jfr_delta": {
+  "decision": "advisory",
+  "runs": 145,
+  "reasons": [
+   "repeat agreement 0.75 < 0.95",
+   "precision among T0-passed 0.2 < 0.8",
+   "false-alarm rate 0.0506 > 0.05"
+  ]
+ },
+ "override_completeness": {
+  "decision": "advisory",
+  "runs": 172,
+  "reasons": [
+   "0 flags among T0-passed runs < 3",
+   "false-alarm rate 0.0952 > 0.05"
+  ]
+ },
+ "pit_changed_lines": {
+  "decision": "advisory",
+  "runs": 161,
+  "reasons": [
+   "precision among T0-passed 0.2105 < 0.8",
+   "false-alarm rate 0.2027 > 0.05"
+  ]
+ },
+ "spotbugs_delta": {
+  "decision": "advisory",
+  "runs": 172,
+  "reasons": [
+   "precision among T0-passed 0.5 < 0.8",
+   "false-alarm rate 0.1429 > 0.05"
+  ]
+ }
+}
+{"model_worker_spend_usd": 1.9453, "cap_usd": 3.0}
+exit=0

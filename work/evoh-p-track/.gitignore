@@ -1,0 +1,9 @@
+# Evidence the root rules would drop: pinned-tool hashes (`tooling/`) and run logs (`*.log`).
+!tooling/
+!*.log
+
+# Working copies extracted from the committed archives (`tasks.tar.bz2`, `studies/<study>.tar.bz2`).
+# Each study's top-level summaries (study_report.json, progress.jsonl, ARCHIVE.json, ...) stay tracked.
+/tasks/
+/studies/*/runs/
+/studies/*/t0_baseline/

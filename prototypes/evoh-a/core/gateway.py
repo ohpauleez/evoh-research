@@ -82,6 +82,28 @@ def seed_copilot_credentials(state_root: Path, *, host_db_path: Path | None = No
     return {"integration": "github-copilot", "rows": len(rows), "dst_db": str(dst_db)}
 
 
+def scrub_seeded_credentials(state_root: Path) -> dict[str, Any]:
+    """Delete every credential row from a stopped isolated gateway's DB (sessions stay for analysis).
+
+    The WAL is checkpointed and the file vacuumed, so no stale page keeps the secret.
+    """
+    db = Path(state_root) / "data" / "opencode" / "opencode.db"
+    if not db.is_file():
+        return {"scrubbed": False, "reason": "no db"}
+    con = sqlite3.connect(str(db))
+    try:
+        n = con.execute("DELETE FROM credential").rowcount
+        con.commit()
+        con.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        con.execute("VACUUM")
+    finally:
+        con.close()
+    for side in (db.with_name(db.name + "-wal"), db.with_name(db.name + "-shm")):
+        if side.exists() and side.stat().st_size == 0:
+            side.unlink()
+    return {"scrubbed": True, "rows": n, "db": str(db)}
+
+
 def find_opencode_binary(explicit: Path | None = None) -> Path:
     if explicit is not None:
         return Path(explicit).resolve()
@@ -686,6 +708,8 @@ class OpenCodeGatewayService:
         seed_copilot: bool = False,
         home_files: Mapping[str, str] | None = None,
         allow_web: bool = False,
+        plugin_options_extra: Mapping[str, Any] | None = None,
+        config_extra: Mapping[str, Any] | None = None,
     ) -> None:
         self.workspace_dir = Path(workspace_dir).resolve()
         self.state_root = Path(state_root).resolve()
@@ -703,6 +727,9 @@ class OpenCodeGatewayService:
         self.seed_copilot = seed_copilot
         self.home_files = dict(home_files or {})
         self.allow_web = allow_web
+        # P-track features (profiles, sidecar) and experimental flags; empty for B arms (stock).
+        self.plugin_options_extra = dict(plugin_options_extra or {})
+        self.config_extra = dict(config_extra or {})
 
         self.port = _free_port()
         self.url = f"http://127.0.0.1:{self.port}"
@@ -745,6 +772,7 @@ class OpenCodeGatewayService:
                 "mode": self.plugin_mode,
                 "suppressTitles": self.suppress_titles,
                 "captureDir": str(self.capture_dir),
+                **self.plugin_options_extra,
             },
             step_cap=self.step_cap,
             allow_web=self.allow_web,
@@ -753,6 +781,8 @@ class OpenCodeGatewayService:
             extra_permissions=self.extra_permissions,
             agent_name=self.agent_name,
         )
+        for key, value in self.config_extra.items():
+            cfg[key] = value
         self.config_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
 
         self._log_file = self.log_path.open("w", encoding="utf-8")
@@ -955,6 +985,7 @@ def run_episode(
     poll_interval_s: float = 1.0,
     role: str = "executor",
     export_replay: bool = True,
+    session_id: str | None = None,
 ) -> EpisodeOutcome:
     """Run one unattended OpenCode v2.4.4 CLI episode with configurable agent, permission monitor, and wall cap (§9.1, §13).
 
@@ -978,7 +1009,7 @@ def run_episode(
         if str(run_cwd) != client.directory
         else client
     )
-    session_id = session_client.create_session(
+    session_id = session_id or session_client.create_session(
         title=f"evoh-run-{hashlib.sha256(run_id.encode('utf-8')).hexdigest()[:10]}",
         model=model,
         agent=agent,

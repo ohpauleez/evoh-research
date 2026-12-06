@@ -1,0 +1,40 @@
+logprof: 10 of 10 templates to process, HEAD 2bc8b5ea5b
+gson-logprof-log-iso8601-fraction: validated validated  
+gson-logprof-log-unicode-escape-chunks: rejected visible visible_tests_fail_on_start 1: com.google.gson.stream.JsonReaderTest#testUnescapingTruncatedCharacters
+gson-logprof-cascade-jsonobject-order: validated validated  
+gson-logprof-cascade-generic-superclass: rejected visible too_few_visible_failures 1 < 5
+gson-logprof-profile-jsonarray-add: validated validated  
+gson-logprof-profile-jsonobject-insert: validated validated  
+gson-logprof-profile-writer-escapes: validated validated  
+gson-logprof-slow-array-read: validated validated  
+gson-logprof-slow-map-duplicate-check: validated validated  
+gson-logprof-slow-string-escapes: validated validated  
+{
+  "templates": 10,
+  "skipped_already_processed": 0,
+  "processed": 10,
+  "validated": 8,
+  "rejected": 2,
+  "by_kind": {
+    "buried_log": {
+      "processed": 4,
+      "validated": 2
+    },
+    "profile_guided": {
+      "processed": 3,
+      "validated": 3
+    },
+    "slowdown": {
+      "processed": 3,
+      "validated": 3
+    }
+  },
+  "rejected_by_reason": {
+    "visible:too_few_visible_failures": 1,
+    "visible:visible_tests_fail_on_start": 1
+  },
+  "head_sha": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+  "wall_s": 655.5,
+  "logprof_version": "evoh.logprof.v1",
+  "flake_reruns": 3
+}

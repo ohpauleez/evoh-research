@@ -1,0 +1,1970 @@
+{
+ "summary": {
+  "runs": 126,
+  "runs_replayed_exactly": 126,
+  "verification_states": 555,
+  "states_checked": 104,
+  "states_conclusive": 101,
+  "accuracy": 1.0,
+  "accuracy_by_kind": {
+   "compile": 1.0,
+   "tests": 1.0
+  },
+  "p14_edit_checks": 437,
+  "p14_stale_rate": 1.0,
+  "mismatches": [],
+  "gate": {
+   "accuracy_min": 0.95,
+   "p14_required": 1.0
+  },
+  "passed": true
+ },
+ "rows": [
+  {
+   "run_id": "gson-6c06cbc679-cal-medium",
+   "step": 13,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=DefaultTypeAdaptersTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-6c06cbc679-cal-medium",
+   "step": 13,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=DefaultTypeAdaptersTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-6c06cbc679-cal-xhigh",
+   "step": 18,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=DefaultTypeAdaptersTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-6c06cbc679-cal-xhigh",
+   "step": 18,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=DefaultTypeAdaptersTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-7dd3383124-cal-medium",
+   "step": 33,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-7dd3383124-cal-medium",
+   "step": 33,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "failed",
+   "truth": "failed",
+   "match": true
+  },
+  {
+   "run_id": "gson-b8bc58254c-cal-xhigh",
+   "step": 30,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonArrayTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-b8bc58254c-cal-xhigh",
+   "step": 30,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonArrayTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-c616243d1d-cal-medium",
+   "step": 33,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-c616243d1d-cal-medium",
+   "step": 33,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "failed",
+   "truth": "failed",
+   "match": true
+  },
+  {
+   "run_id": "gson-e83ef91dc7-cal-xhigh",
+   "step": 51,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonTreeTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-e83ef91dc7-cal-xhigh",
+   "step": 51,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonTreeTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-fdb93ae603-cal-medium",
+   "step": 19,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonTreeWriterTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-fdb93ae603-cal-medium",
+   "step": 19,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonTreeWriterTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-56283e3343-opus-c1x1",
+   "step": 9,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonPrimitiveTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-56283e3343-opus-c1x1",
+   "step": 9,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonPrimitiveTest",
+   "belief": "failed",
+   "truth": "failed",
+   "match": true
+  },
+  {
+   "run_id": "gson-56283e3343-opus-factsonlyx2",
+   "step": 13,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonPrimitiveTest && git diff --check",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-56283e3343-opus-factsonlyx2",
+   "step": 13,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonPrimitiveTest && git diff --check",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-56283e3343-opus-proconlyx2",
+   "step": 18,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonPrimitiveTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-56283e3343-opus-proconlyx2",
+   "step": 18,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonPrimitiveTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-56283e3343-opus-samefactsx2",
+   "step": 6,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test-compile",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-56283e3343-opus-samefactsx2",
+   "step": 7,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-56283e3343-opus-samefactsx2",
+   "step": 7,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "failed",
+   "truth": "failed",
+   "match": true
+  },
+  {
+   "run_id": "gson-56283e3343-opus-dom1",
+   "step": 16,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test-compile",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-56283e3343-opus-inv1",
+   "step": 16,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-56283e3343-opus-inv1",
+   "step": 16,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "failed",
+   "truth": "failed",
+   "match": true
+  },
+  {
+   "run_id": "gson-56283e3343-sol-c1x1",
+   "step": 11,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonPrimitiveTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-56283e3343-sol-c1x1",
+   "step": 11,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonPrimitiveTest",
+   "belief": "failed",
+   "truth": "failed",
+   "match": true
+  },
+  {
+   "run_id": "gson-56283e3343-sol-factsonlyx1",
+   "step": 17,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonPrimitiveTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-56283e3343-sol-factsonlyx1",
+   "step": 17,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonPrimitiveTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-56283e3343-sol-proconlyx1",
+   "step": 18,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test-compile",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-56283e3343-sol-proconlyx1",
+   "step": 20,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-56283e3343-sol-proconlyx1",
+   "step": 20,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "failed",
+   "truth": "failed",
+   "match": true
+  },
+  {
+   "run_id": "gson-56283e3343-sol-inv1",
+   "step": 15,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-56283e3343-sol-inv1",
+   "step": 15,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "failed",
+   "truth": "failed",
+   "match": true
+  },
+  {
+   "run_id": "gson-7dd3383124-stock2",
+   "step": 33,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test-compile",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-proconlyx2",
+   "step": 35,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-proconlyx2",
+   "step": 35,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "failed",
+   "truth": "failed",
+   "match": true
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-c1",
+   "step": 18,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonReaderTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-c1",
+   "step": 18,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonReaderTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-c1",
+   "step": 19,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-c1",
+   "step": 19,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "failed",
+   "truth": "failed",
+   "match": true
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-dom1",
+   "step": 35,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonReaderTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-dom1",
+   "step": 35,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonReaderTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-factsonlyx2",
+   "step": 15,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonReaderTest",
+   "belief": "failed",
+   "truth": "failed",
+   "match": true
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-factsonlyx2",
+   "step": 15,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonReaderTest",
+   "belief": "inconclusive",
+   "truth": "inconclusive",
+   "match": null
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-factsonlyx2",
+   "step": 24,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonReaderTest && git diff --check",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-factsonlyx2",
+   "step": 24,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonReaderTest && git diff --check",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-proconlyx1",
+   "step": 22,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonReaderTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-proconlyx1",
+   "step": 22,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonReaderTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-c1",
+   "step": 19,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-c1",
+   "step": 19,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "failed",
+   "truth": "failed",
+   "match": true
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-dom1",
+   "step": 17,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonReaderTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-dom1",
+   "step": 17,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonReaderTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-factsonlyx1",
+   "step": 10,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test-compile",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-proconlyx1",
+   "step": 16,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-proconlyx1",
+   "step": 16,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "failed",
+   "truth": "failed",
+   "match": true
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-proconlyx2",
+   "step": 14,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-proconlyx2",
+   "step": 14,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test",
+   "belief": "failed",
+   "truth": "failed",
+   "match": true
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-samefactsx1",
+   "step": 8,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonElementTest,JsonPrimitiveTest,JsonObjectTest,JsonArrayTest,JsonNullTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-samefactsx1",
+   "step": 8,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonElementTest,JsonPrimitiveTest,JsonObjectTest,JsonArrayTest,JsonNullTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-inv1",
+   "step": 12,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test-compile",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-factsonlyx2",
+   "step": 13,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test-compile",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-samefactsx2",
+   "step": 7,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonElementTest",
+   "belief": "failed",
+   "truth": "failed",
+   "match": true
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-samefactsx2",
+   "step": 7,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonElementTest",
+   "belief": "inconclusive",
+   "truth": "inconclusive",
+   "match": null
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-c1",
+   "step": 20,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonPrimitiveTest,JsonObjectTest,JsonArrayTest,JsonNullTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-c1",
+   "step": 20,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonPrimitiveTest,JsonObjectTest,JsonArrayTest,JsonNullTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-cal-medium",
+   "step": 20,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test-compile",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-stock2",
+   "step": 14,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonWriterTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-stock2",
+   "step": 14,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonWriterTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-stock2",
+   "step": 15,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test-compile",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-opus-samefactsx1",
+   "step": 7,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test-compile",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-c1x1",
+   "step": 17,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test-compile",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-samefactsx1",
+   "step": 23,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonWriterTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-samefactsx1",
+   "step": 23,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonWriterTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-samefactsx2",
+   "step": 11,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonWriterTest,JsonTreeWriterTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-samefactsx2",
+   "step": 11,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonWriterTest,JsonTreeWriterTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-c1",
+   "step": 16,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonWriterTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-c1",
+   "step": 16,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonWriterTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-inv1",
+   "step": 22,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test-compile",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-c616243d1d-stock2",
+   "step": 30,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonParserTest,JsonStreamParserTest,JsonReaderPathTest,RuntimeTypeAdapterFactoryFunctionalTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-c616243d1d-stock2",
+   "step": 30,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonParserTest,JsonStreamParserTest,JsonReaderPathTest,RuntimeTypeAdapterFactoryFunctionalTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-c616243d1d-opus-c1x1",
+   "step": 20,
+   "kind": "compile",
+   "command": "mvn -o -pl gson test -Dtest=TreeTypeAdaptersTest",
+   "belief": "failed",
+   "truth": "failed",
+   "match": true
+  },
+  {
+   "run_id": "gson-c616243d1d-opus-c1x1",
+   "step": 20,
+   "kind": "tests",
+   "command": "mvn -o -pl gson test -Dtest=TreeTypeAdaptersTest",
+   "belief": "inconclusive",
+   "truth": "inconclusive",
+   "match": null
+  },
+  {
+   "run_id": "gson-c616243d1d-opus-samefactsx2",
+   "step": 14,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test-compile",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-c616243d1d-opus-inv1",
+   "step": 13,
+   "kind": "compile",
+   "command": "mvn -o -pl gson test-compile",
+   "belief": "failed",
+   "truth": "failed",
+   "match": true
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-c1x2",
+   "step": 50,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=TreeTypeAdaptersTest#gsonFromJsonStillWrapsTreeAdapterIoException",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-c1x2",
+   "step": 50,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=TreeTypeAdaptersTest#gsonFromJsonStillWrapsTreeAdapterIoException",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-samefactsx1",
+   "step": 24,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=TypeAdapterTest,JsonParserTest,JsonStreamParserTest,JsonReaderPathTest,RuntimeTypeAdapterFactoryFunctionalTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-samefactsx1",
+   "step": 24,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=TypeAdapterTest,JsonParserTest,JsonStreamParserTest,JsonReaderPathTest,RuntimeTypeAdapterFactoryFunctionalTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-samefactsx2",
+   "step": 55,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=TypeAdapterTest,JsonParserTest,JsonStreamParserTest,JsonReaderPathTest,RuntimeTypeAdapterFactoryFunctionalTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-samefactsx2",
+   "step": 55,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=TypeAdapterTest,JsonParserTest,JsonStreamParserTest,JsonReaderPathTest,RuntimeTypeAdapterFactoryFunctionalTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-samefactsx2",
+   "step": 58,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test-compile",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-c1",
+   "step": 44,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=TypeAdapterTest,JsonParserTest,JsonStreamParserTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-c1",
+   "step": 44,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=TypeAdapterTest,JsonParserTest,JsonStreamParserTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-fdb93ae603-cal-medium-1",
+   "step": 19,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonWriterTest,JsonTreeWriterTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-fdb93ae603-cal-medium-1",
+   "step": 19,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonWriterTest,JsonTreeWriterTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-fdb93ae603-cal-xhigh-1",
+   "step": 28,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonTreeWriterTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-fdb93ae603-cal-xhigh-1",
+   "step": 28,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=JsonTreeWriterTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-d9b5079eaa-c1",
+   "step": 33,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=ArrayTest,CollectionTest,EnumTest,MapTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-d9b5079eaa-c1",
+   "step": 33,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=ArrayTest,CollectionTest,EnumTest,MapTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-d9b5079eaa-inv1",
+   "step": 21,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test-compile",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-d9b5079eaa-dom1",
+   "step": 32,
+   "kind": "compile",
+   "command": "mvn -o -q -pl gson test -Dtest=ArrayTest,CollectionTest,EnumTest,MapTest,MapAsArrayTypeAdapterTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  },
+  {
+   "run_id": "gson-d9b5079eaa-dom1",
+   "step": 32,
+   "kind": "tests",
+   "command": "mvn -o -q -pl gson test -Dtest=ArrayTest,CollectionTest,EnumTest,MapTest,MapAsArrayTypeAdapterTest",
+   "belief": "passed",
+   "truth": "passed",
+   "match": true
+  }
+ ],
+ "runs": [
+  {
+   "run_id": "gson-2bc8b5ea5b-cal-xhigh",
+   "steps": 19,
+   "reproducible_until": 19,
+   "final_matches": true,
+   "states": 1,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-cal-medium",
+   "steps": 32,
+   "reproducible_until": 32,
+   "final_matches": true,
+   "states": 5,
+   "error": ""
+  },
+  {
+   "run_id": "gson-6c06cbc679-cal-medium",
+   "steps": 16,
+   "reproducible_until": 16,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-6c06cbc679-cal-xhigh",
+   "steps": 22,
+   "reproducible_until": 22,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-cal-medium",
+   "steps": 36,
+   "reproducible_until": 36,
+   "final_matches": true,
+   "states": 6,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-cal-xhigh",
+   "steps": 41,
+   "reproducible_until": 41,
+   "final_matches": true,
+   "states": 5,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-cal-medium",
+   "steps": 27,
+   "reproducible_until": 27,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-cal-xhigh",
+   "steps": 31,
+   "reproducible_until": 31,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-c616243d1d-cal-medium",
+   "steps": 35,
+   "reproducible_until": 35,
+   "final_matches": true,
+   "states": 6,
+   "error": ""
+  },
+  {
+   "run_id": "gson-c616243d1d-cal-xhigh",
+   "steps": 44,
+   "reproducible_until": 44,
+   "final_matches": true,
+   "states": 8,
+   "error": ""
+  },
+  {
+   "run_id": "gson-e83ef91dc7-cal-medium",
+   "steps": 44,
+   "reproducible_until": 44,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-e83ef91dc7-cal-xhigh",
+   "steps": 56,
+   "reproducible_until": 56,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-fdb93ae603-cal-medium",
+   "steps": 20,
+   "reproducible_until": 20,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-fdb93ae603-cal-xhigh",
+   "steps": 16,
+   "reproducible_until": 16,
+   "final_matches": true,
+   "states": 1,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-stock2",
+   "steps": 21,
+   "reproducible_until": 21,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-opus-c1x1",
+   "steps": 23,
+   "reproducible_until": 23,
+   "final_matches": true,
+   "states": 5,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-opus-c1x2",
+   "steps": 16,
+   "reproducible_until": 16,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-opus-factsonlyx1",
+   "steps": 11,
+   "reproducible_until": 11,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-opus-factsonlyx2",
+   "steps": 14,
+   "reproducible_until": 14,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-opus-proconlyx1",
+   "steps": 19,
+   "reproducible_until": 19,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-opus-proconlyx2",
+   "steps": 24,
+   "reproducible_until": 24,
+   "final_matches": true,
+   "states": 5,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-opus-samefactsx1",
+   "steps": 19,
+   "reproducible_until": 19,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-opus-samefactsx2",
+   "steps": 11,
+   "reproducible_until": 11,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-opus-c1",
+   "steps": 18,
+   "reproducible_until": 18,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-opus-dom1",
+   "steps": 17,
+   "reproducible_until": 17,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-opus-inv1",
+   "steps": 20,
+   "reproducible_until": 20,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-sol-c1x1",
+   "steps": 21,
+   "reproducible_until": 21,
+   "final_matches": true,
+   "states": 5,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-sol-c1x2",
+   "steps": 18,
+   "reproducible_until": 18,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-sol-factsonlyx1",
+   "steps": 29,
+   "reproducible_until": 29,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-sol-factsonlyx2",
+   "steps": 18,
+   "reproducible_until": 18,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-sol-proconlyx1",
+   "steps": 24,
+   "reproducible_until": 24,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-sol-proconlyx2",
+   "steps": 23,
+   "reproducible_until": 23,
+   "final_matches": true,
+   "states": 5,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-sol-samefactsx1",
+   "steps": 19,
+   "reproducible_until": 19,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-sol-samefactsx2",
+   "steps": 11,
+   "reproducible_until": 11,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-sol-c1",
+   "steps": 21,
+   "reproducible_until": 21,
+   "final_matches": true,
+   "states": 5,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-sol-dom1",
+   "steps": 14,
+   "reproducible_until": 14,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-56283e3343-sol-inv1",
+   "steps": 33,
+   "reproducible_until": 33,
+   "final_matches": true,
+   "states": 10,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-stock2",
+   "steps": 34,
+   "reproducible_until": 34,
+   "final_matches": true,
+   "states": 5,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-c1x1",
+   "steps": 44,
+   "reproducible_until": 44,
+   "final_matches": true,
+   "states": 10,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-c1x2",
+   "steps": 40,
+   "reproducible_until": 40,
+   "final_matches": true,
+   "states": 10,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-factsonlyx1",
+   "steps": 29,
+   "reproducible_until": 29,
+   "final_matches": true,
+   "states": 5,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-factsonlyx2",
+   "steps": 27,
+   "reproducible_until": 27,
+   "final_matches": true,
+   "states": 7,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-proconlyx1",
+   "steps": 45,
+   "reproducible_until": 45,
+   "final_matches": true,
+   "states": 10,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-proconlyx2",
+   "steps": 40,
+   "reproducible_until": 40,
+   "final_matches": true,
+   "states": 7,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-samefactsx1",
+   "steps": 28,
+   "reproducible_until": 28,
+   "final_matches": true,
+   "states": 9,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-samefactsx2",
+   "steps": 14,
+   "reproducible_until": 14,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-c1",
+   "steps": 23,
+   "reproducible_until": 23,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-dom1",
+   "steps": 36,
+   "reproducible_until": 36,
+   "final_matches": true,
+   "states": 7,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-inv1",
+   "steps": 31,
+   "reproducible_until": 31,
+   "final_matches": true,
+   "states": 7,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-c1x1",
+   "steps": 25,
+   "reproducible_until": 25,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-c1x2",
+   "steps": 25,
+   "reproducible_until": 25,
+   "final_matches": true,
+   "states": 5,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-factsonlyx1",
+   "steps": 27,
+   "reproducible_until": 27,
+   "final_matches": true,
+   "states": 7,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-factsonlyx2",
+   "steps": 25,
+   "reproducible_until": 25,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-proconlyx1",
+   "steps": 31,
+   "reproducible_until": 31,
+   "final_matches": true,
+   "states": 5,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-proconlyx2",
+   "steps": 23,
+   "reproducible_until": 23,
+   "final_matches": true,
+   "states": 6,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-samefactsx1",
+   "steps": 25,
+   "reproducible_until": 25,
+   "final_matches": true,
+   "states": 5,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-samefactsx2",
+   "steps": 29,
+   "reproducible_until": 29,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-c1",
+   "steps": 22,
+   "reproducible_until": 22,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-dom1",
+   "steps": 20,
+   "reproducible_until": 20,
+   "final_matches": true,
+   "states": 1,
+   "error": ""
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-inv1",
+   "steps": 22,
+   "reproducible_until": 22,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-stock2",
+   "steps": 15,
+   "reproducible_until": 15,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-c1x1",
+   "steps": 16,
+   "reproducible_until": 16,
+   "final_matches": true,
+   "states": 5,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-c1x2",
+   "steps": 18,
+   "reproducible_until": 18,
+   "final_matches": true,
+   "states": 6,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-factsonlyx1",
+   "steps": 11,
+   "reproducible_until": 11,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-factsonlyx2",
+   "steps": 17,
+   "reproducible_until": 17,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-proconlyx1",
+   "steps": 19,
+   "reproducible_until": 19,
+   "final_matches": true,
+   "states": 5,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-proconlyx2",
+   "steps": 20,
+   "reproducible_until": 20,
+   "final_matches": true,
+   "states": 6,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-samefactsx1",
+   "steps": 12,
+   "reproducible_until": 12,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-samefactsx2",
+   "steps": 13,
+   "reproducible_until": 13,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-c1",
+   "steps": 17,
+   "reproducible_until": 17,
+   "final_matches": true,
+   "states": 6,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-dom1",
+   "steps": 10,
+   "reproducible_until": 10,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-inv1",
+   "steps": 19,
+   "reproducible_until": 19,
+   "final_matches": true,
+   "states": 6,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-c1x1",
+   "steps": 18,
+   "reproducible_until": 18,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-c1x2",
+   "steps": 26,
+   "reproducible_until": 26,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-factsonlyx1",
+   "steps": 20,
+   "reproducible_until": 20,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-factsonlyx2",
+   "steps": 17,
+   "reproducible_until": 17,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-proconlyx1",
+   "steps": 24,
+   "reproducible_until": 24,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-proconlyx2",
+   "steps": 24,
+   "reproducible_until": 24,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-samefactsx1",
+   "steps": 26,
+   "reproducible_until": 26,
+   "final_matches": true,
+   "states": 8,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-samefactsx2",
+   "steps": 14,
+   "reproducible_until": 14,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-c1",
+   "steps": 24,
+   "reproducible_until": 24,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-dom1",
+   "steps": 15,
+   "reproducible_until": 15,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-inv1",
+   "steps": 30,
+   "reproducible_until": 30,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-cal-medium",
+   "steps": 21,
+   "reproducible_until": 21,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-c616243d1d-cal-medium",
+   "steps": 36,
+   "reproducible_until": 36,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-stock2",
+   "steps": 19,
+   "reproducible_until": 16,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-opus-c1x1",
+   "steps": 24,
+   "reproducible_until": 21,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-opus-c1x2",
+   "steps": 19,
+   "reproducible_until": 16,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-opus-samefactsx1",
+   "steps": 9,
+   "reproducible_until": 9,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-opus-samefactsx2",
+   "steps": 13,
+   "reproducible_until": 13,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-opus-c1",
+   "steps": 15,
+   "reproducible_until": 13,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-opus-dom1",
+   "steps": 15,
+   "reproducible_until": 15,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-opus-inv1",
+   "steps": 29,
+   "reproducible_until": 19,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-c1x1",
+   "steps": 18,
+   "reproducible_until": 18,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-c1x2",
+   "steps": 19,
+   "reproducible_until": 19,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-samefactsx1",
+   "steps": 24,
+   "reproducible_until": 24,
+   "final_matches": true,
+   "states": 5,
+   "error": ""
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-samefactsx2",
+   "steps": 18,
+   "reproducible_until": 18,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-c1",
+   "steps": 21,
+   "reproducible_until": 21,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-dom1",
+   "steps": 13,
+   "reproducible_until": 13,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-inv1",
+   "steps": 23,
+   "reproducible_until": 23,
+   "final_matches": true,
+   "states": 5,
+   "error": ""
+  },
+  {
+   "run_id": "gson-c616243d1d-stock2",
+   "steps": 37,
+   "reproducible_until": 37,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-c616243d1d-opus-c1x1",
+   "steps": 41,
+   "reproducible_until": 41,
+   "final_matches": true,
+   "states": 11,
+   "error": ""
+  },
+  {
+   "run_id": "gson-c616243d1d-opus-c1x2",
+   "steps": 31,
+   "reproducible_until": 31,
+   "final_matches": true,
+   "states": 5,
+   "error": ""
+  },
+  {
+   "run_id": "gson-c616243d1d-opus-samefactsx1",
+   "steps": 16,
+   "reproducible_until": 16,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-c616243d1d-opus-samefactsx2",
+   "steps": 17,
+   "reproducible_until": 17,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-c616243d1d-opus-c1",
+   "steps": 24,
+   "reproducible_until": 24,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-c616243d1d-opus-dom1",
+   "steps": 27,
+   "reproducible_until": 27,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-c616243d1d-opus-inv1",
+   "steps": 20,
+   "reproducible_until": 20,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-c1x1",
+   "steps": 38,
+   "reproducible_until": 38,
+   "final_matches": true,
+   "states": 9,
+   "error": ""
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-c1x2",
+   "steps": 64,
+   "reproducible_until": 64,
+   "final_matches": true,
+   "states": 17,
+   "error": ""
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-samefactsx1",
+   "steps": 28,
+   "reproducible_until": 28,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-samefactsx2",
+   "steps": 59,
+   "reproducible_until": 59,
+   "final_matches": true,
+   "states": 13,
+   "error": ""
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-c1",
+   "steps": 56,
+   "reproducible_until": 56,
+   "final_matches": true,
+   "states": 13,
+   "error": ""
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-dom1",
+   "steps": 29,
+   "reproducible_until": 29,
+   "final_matches": true,
+   "states": 5,
+   "error": ""
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-inv1",
+   "steps": 56,
+   "reproducible_until": 35,
+   "final_matches": true,
+   "states": 6,
+   "error": ""
+  },
+  {
+   "run_id": "gson-d9b5079eaa-cal-medium-1",
+   "steps": 27,
+   "reproducible_until": 27,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-d9b5079eaa-cal-xhigh-1",
+   "steps": 32,
+   "reproducible_until": 32,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-fdb93ae603-cal-medium-1",
+   "steps": 20,
+   "reproducible_until": 20,
+   "final_matches": true,
+   "states": 2,
+   "error": ""
+  },
+  {
+   "run_id": "gson-fdb93ae603-cal-xhigh-1",
+   "steps": 29,
+   "reproducible_until": 29,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-d9b5079eaa-base2",
+   "steps": 33,
+   "reproducible_until": 33,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-d9b5079eaa-c1",
+   "steps": 46,
+   "reproducible_until": 46,
+   "final_matches": true,
+   "states": 5,
+   "error": ""
+  },
+  {
+   "run_id": "gson-d9b5079eaa-dom1",
+   "steps": 46,
+   "reproducible_until": 41,
+   "final_matches": true,
+   "states": 4,
+   "error": ""
+  },
+  {
+   "run_id": "gson-d9b5079eaa-inv1",
+   "steps": 41,
+   "reproducible_until": 41,
+   "final_matches": true,
+   "states": 7,
+   "error": ""
+  },
+  {
+   "run_id": "gson-d9b5079eaa-c1",
+   "steps": 40,
+   "reproducible_until": 18,
+   "final_matches": true,
+   "states": 3,
+   "error": ""
+  },
+  {
+   "run_id": "gson-d9b5079eaa-dom1",
+   "steps": 36,
+   "reproducible_until": 36,
+   "final_matches": true,
+   "states": 6,
+   "error": ""
+  },
+  {
+   "run_id": "gson-d9b5079eaa-inv1",
+   "steps": 47,
+   "reproducible_until": 6,
+   "final_matches": true,
+   "states": 5,
+   "error": ""
+  }
+ ]
+}

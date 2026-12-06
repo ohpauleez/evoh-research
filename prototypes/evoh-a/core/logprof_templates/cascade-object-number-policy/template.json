@@ -1,0 +1,21 @@
+{
+  "key": "cascade-object-number-policy",
+  "kind": "buried_log",
+  "variant": "cascading_surefire",
+  "title": "Default object-to-number strategy no longer DOUBLE",
+  "easy_summary": "Fix the default type of numbers deserialized as Object",
+  "main_files": [
+    "gson/src/main/java/com/google/gson/GsonBuilder.java"
+  ],
+  "hidden_test": {
+    "path": "gson/src/test/java/com/google/gson/functional/ObjectNumberDefaultsTest.java",
+    "class": "com.google.gson.functional.ObjectNumberDefaultsTest"
+  },
+  "timing_bound_s": null,
+  "visible": "failing",
+  "min_visible_failures": 5,
+  "maven_log": {
+    "log": "logs/ci/mvn-test.log",
+    "reports": "logs/ci/surefire-reports"
+  }
+}

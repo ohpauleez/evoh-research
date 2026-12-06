@@ -14,8 +14,11 @@
 import { createHash } from "node:crypto";
 import { appendFile, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { Plugin } from "@opencode/plugin";
 import type { SessionRequestMessage } from "@opencode/plugin/promise/session";
+import { EvohFeatures, toolResultText, type FeatureOptions } from "./features.js";
+import { registerFeatureHooks } from "./register.js";
 import { EvohRpc } from "./rpc.js";
 import {
   GatewayState,
@@ -40,6 +43,39 @@ interface ParsedPluginOptions {
   readonly mode: GatewayMode;
   readonly suppressTitles: boolean;
   readonly captureDir: string | undefined;
+  readonly features: Omit<FeatureOptions, "directory"> | undefined;
+}
+
+/** Default `evoh` CLI: the prototype's virtualenv next to this plugin directory. */
+const DEFAULT_EVOH_COMMAND = fileURLToPath(new URL("../../.venv/bin/evoh", import.meta.url));
+
+function optString(raw: Record<string, unknown> | undefined, key: string): string | undefined {
+  const v = raw?.[key];
+  return typeof v === "string" && v.length > 0 ? v : undefined;
+}
+
+function parseFeatureOptions(raw: Record<string, unknown> | undefined): Omit<FeatureOptions, "directory"> | undefined {
+  if (raw?.["features"] !== true) {
+    return undefined;
+  }
+  // Controlled runs pin the profile, arm and capture; daily use leaves them to `.evoh/config.toml`.
+  const forced: Record<string, unknown> = {};
+  for (const key of ["profile", "arm", "capture", "persist", "rlm_cap_usd"] as const) {
+    if (raw[key] !== undefined) forced[key] = raw[key];
+  }
+  const idle = raw["idleMinutes"];
+  return {
+    evohCommand: optString(raw, "evohCommand") ?? DEFAULT_EVOH_COMMAND,
+    dataRoot: optString(raw, "dataRoot"),
+    forced: Object.keys(forced).length > 0 ? forced : undefined,
+    execStore: optString(raw, "execStore"),
+    execScope: optString(raw, "execScope"),
+    execSnapshot: optString(raw, "execSnapshot"),
+    policies: optString(raw, "policies"),
+    secretPath: optString(raw, "secretPath"),
+    idleMinutesOverride: typeof idle === "number" && idle > 0 && idle <= 24 * 60 ? idle : undefined,
+    compaction: raw["compaction"] === "state" ? "state" : "default",
+  };
 }
 
 function parsePluginOptions(raw: Record<string, unknown> | undefined): ParsedPluginOptions {
@@ -51,7 +87,7 @@ function parsePluginOptions(raw: Record<string, unknown> | undefined): ParsedPlu
     typeof raw?.["captureDir"] === "string" && raw["captureDir"].length > 0
       ? raw["captureDir"]
       : undefined;
-  return { mode, suppressTitles, captureDir };
+  return { mode, suppressTitles, captureDir, features: parseFeatureOptions(raw) };
 }
 
 function sha256Hex(value: string): string {
@@ -208,6 +244,10 @@ const evohGatewayPlugin = Plugin.define({
     const opts = parsePluginOptions(ctx.options);
     const state = new GatewayState(opts.mode, opts.suppressTitles);
     const replayedKeys = new Set<string>();
+    const features =
+      opts.features !== undefined
+        ? new EvohFeatures(ctx, state, { ...opts.features, directory: ctx.location.directory })
+        : undefined;
 
     const rpcReg = await ctx.rpc.register(EvohRpc, {
       health: async () => ({
@@ -317,6 +357,33 @@ const evohGatewayPlugin = Plugin.define({
         const sessionID = typeof input["sessionID"] === "string" ? input["sessionID"] : undefined;
         return { rules: state.exportReplayRules(sessionID).map((r) => ({ ...r })) };
       },
+      featureStatus: async (rawInput, rpcCtx) => {
+        if (features === undefined) {
+          return rpcCtx.error("features_disabled", "evoh features are not enabled", { reason: "features_disabled" });
+        }
+        const input = isRecord(rawInput) ? rawInput : {};
+        const sessionID = typeof input["sessionID"] === "string" ? input["sessionID"] : "";
+        return { result: await features.status(sessionID) };
+      },
+      setSession: async (rawInput, rpcCtx) => {
+        if (features === undefined) {
+          return rpcCtx.error("features_disabled", "evoh features are not enabled", { reason: "features_disabled" });
+        }
+        const input = isRecord(rawInput) ? rawInput : {};
+        const sessionID = typeof input["sessionID"] === "string" ? input["sessionID"] : "";
+        const change: Record<string, unknown> = {};
+        if (typeof input["profile"] === "string") change["profile"] = input["profile"];
+        if (typeof input["capture"] === "boolean") change["capture"] = input["capture"];
+        return { result: await features.setSession(sessionID, change) };
+      },
+      captureNow: async (rawInput, rpcCtx) => {
+        if (features === undefined) {
+          return rpcCtx.error("features_disabled", "evoh features are not enabled", { reason: "features_disabled" });
+        }
+        const input = isRecord(rawInput) ? rawInput : {};
+        const sessionID = typeof input["sessionID"] === "string" ? input["sessionID"] : "";
+        return { result: await features.capture(sessionID, "operator") };
+      },
     });
 
     const generateReg = await ctx.session.hook("generate", (event) => {
@@ -332,7 +399,16 @@ const evohGatewayPlugin = Plugin.define({
       event.system = payload.system.map((text) => ({ type: "text", text }));
       event.messages = payload.messages.map(buildExactMessage);
       for (const [key, value] of Object.entries(payload.options)) {
+        // `evohNoTools` is an internal flag (role calls made for the sidecar), never a provider option.
+        if (key === "evohNoTools") {
+          continue;
+        }
         event.options[key] = value;
+      }
+      if (payload.options["evohNoTools"] === true) {
+        for (const name of Object.keys(event.tools)) {
+          delete event.tools[name];
+        }
       }
     });
 
@@ -435,12 +511,8 @@ const evohGatewayPlugin = Plugin.define({
     });
 
     const toolAfterReg = await ctx.tool.hook("execute.after", async (event) => {
-      const rawOut =
-        event.status === "completed" && "output" in event && event.output !== undefined
-          ? typeof event.output === "string"
-            ? event.output
-            : JSON.stringify(event.output)
-          : undefined;
+      // V2 delivers `result` (content/output/metadata); the earlier `output` read never matched.
+      const rawOut = event.status === "completed" ? toolResultText(event.result) : undefined;
       const outputPreview = rawOut !== undefined ? rawOut.slice(0, 2_048) : undefined;
       const capture = state.recordToolExecution({
         timestampMs: Date.now(),
@@ -454,9 +526,31 @@ const evohGatewayPlugin = Plugin.define({
         outputPreview,
       });
       await persistCapture(opts.captureDir, capture);
+      if (features !== undefined) {
+        try {
+          await features.onToolAfter(
+            String(event.sessionID),
+            event.tool,
+            event.status,
+            event.input,
+            event.status === "completed" ? event.result : undefined,
+            String(event.id),
+          );
+        } catch {
+          // Observability fails open.
+        }
+      }
     });
 
+    const featureRegs = features !== undefined ? await registerFeatureHooks(ctx, features) : [];
+
     return async () => {
+      for (const reg of featureRegs.reverse()) {
+        await reg.dispose();
+      }
+      if (features !== undefined) {
+        await features.dispose();
+      }
       await toolAfterReg.dispose();
       await httpResReg.dispose();
       await httpReqReg.dispose();

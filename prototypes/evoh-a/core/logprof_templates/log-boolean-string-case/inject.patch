@@ -1,0 +1,13 @@
+diff --git a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
+index c904f53..957998e 100644
+--- a/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
++++ b/gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java
+@@ -155,7 +155,7 @@ public final class TypeAdapters {
+             return null;
+           } else if (peek == JsonToken.STRING) {
+             // support strings for compatibility with Gson 1.7
+-            return Boolean.parseBoolean(in.nextString());
++            return in.nextString().equals("true");
+           }
+           return in.nextBoolean();
+         }

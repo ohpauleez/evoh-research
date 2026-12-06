@@ -32,6 +32,7 @@ import tempfile
 import threading
 from typing import Any, Callable, Mapping, Sequence
 
+from .artifacts import WORKSPACE_PATCH
 from .config import ModelRef
 from .gateway import (
     DEFAULT_OPENCODE_BIN,
@@ -66,8 +67,8 @@ from .tasks import (
 _HARNESS_DIFF_EXCLUDES = (":(exclude)AGENTS.md", ":(exclude).opencode", ":(exclude)scripts")
 
 
-def _workspace_git_diff(workspace: Path) -> str:
-    """`git diff` of the executor workspace vs `base`, including new (untracked) files."""
+def _intend_to_add_untracked(workspace: Path) -> None:
+    """Mark new files as intent-to-add so `git diff` shows them (harness and build dirs excluded)."""
     listed = subprocess.run(
         ["git", "-C", str(workspace), "ls-files", "--others", "--exclude-standard", "-z"],
         capture_output=True,
@@ -83,17 +84,35 @@ def _workspace_git_diff(workspace: Path) -> str:
     ]
     if untracked:
         subprocess.run(["git", "-C", str(workspace), "add", "-N", "--", *untracked], capture_output=True)
+
+
+def _workspace_git_diff(workspace: Path, *, binary: bool = False) -> str:
+    """`git diff` of the executor workspace vs `base`, including new (untracked) files.
+
+    The output is returned unstripped: stripping removes a final empty-line context line and leaves
+    the last hunk unapplicable (10 of 126 recorded deliverables were corrupted that way). `binary`
+    gives the exact patch that rebuilds the workspace from the task start state.
+    """
+    _intend_to_add_untracked(workspace)
     proc = subprocess.run(
-        ["git", "-C", str(workspace), "diff", "--no-color", "--", ".", *_HARNESS_DIFF_EXCLUDES],
+        [
+            "git", "-C", str(workspace), "diff", "--no-color", *(["--binary"] if binary else []),
+            "--", ".", *_HARNESS_DIFF_EXCLUDES,
+        ],
         capture_output=True,
-        text=True,
     )
-    return proc.stdout.strip()
+    return proc.stdout.decode("utf-8", errors="surrogateescape")
 
 
-def executor_workspace_tag(run_id: str) -> str:
-    """Opaque per-run directory name (`w` + 10 hex of sha256(run_id)); never contains task id/SHA."""
-    return "w" + hashlib.sha256(run_id.encode("utf-8")).hexdigest()[:10]
+def executor_workspace_tag(run_dir: Path | str) -> str:
+    """Opaque per-run directory name (`w` + 10 hex of sha256 of the run directory).
+
+    Hashing the run directory rather than the run id keeps arms of one study apart: they reuse run
+    ids (`<task>-c1` in both the adapted and code-faithful recursions), and a shared tag made the
+    later run delete the earlier run's workspace and gateway state. The name never carries the
+    task id or SHA.
+    """
+    return "w" + hashlib.sha256(str(Path(run_dir).resolve()).encode("utf-8")).hexdigest()[:10]
 
 
 ReplaySetupFn = Callable[[GatewayClient, str, Install], None]
@@ -132,6 +151,10 @@ class JavaOpencodeLauncher:
     hidden_log_dir: Path | None = None
     assessment_config_path: Path = DEFAULT_ASSESSMENT_TOML
     extra_permissions: Sequence[Mapping[str, str]] = EXECUTOR_PROTECTED_PERMISSIONS
+    # P-track executor features (profile, arm, experience snapshot); empty keeps the stock executor.
+    # A callable receives the run directory so per-run values (data root) stay inside the run.
+    plugin_options_extra: Mapping[str, Any] | Callable[[Path], Mapping[str, Any]] | None = None
+    config_extra: Mapping[str, Any] | None = None
 
     # Recorded artifacts for downstream B1/B2/B3 & hidden evaluation (strictly separated by evidence class)
     signals_by_run: dict[str, tuple[SignalRecord, ...]] = field(default_factory=dict)
@@ -201,7 +224,7 @@ class JavaOpencodeLauncher:
         run_dir = Path(run_dir).resolve()
         run_dir.mkdir(parents=True, exist_ok=True)
         ws_root = (Path(self.workspace_root) if self.workspace_root is not None else run_dir.parent.parent / "ws").resolve()
-        tag = executor_workspace_tag(run_id)
+        tag = executor_workspace_tag(run_dir)
         ws_dir = ws_root / tag
         state_root = ws_root / f"{tag}.state"
         m2_dir = ws_root / f"{tag}.m2"
@@ -253,6 +276,10 @@ class JavaOpencodeLauncher:
             allow_subagents=self.allow_subagents,
             extra_permissions=self.extra_permissions,
             seed_copilot=self.seed_copilot,
+            plugin_options_extra=(
+                self.plugin_options_extra(run_dir) if callable(self.plugin_options_extra) else self.plugin_options_extra
+            ),
+            config_extra=self.config_extra,
         )
         try:
             with service as client:
@@ -339,7 +366,13 @@ class JavaOpencodeLauncher:
         deliverable = diff_text if diff_text.strip() else (
             "(no code diff produced)" + (f"\n\nFinal message:\n{assistant_tail}" if assistant_tail else "")
         )
-        (run_dir / "deliverable.diff").write_text(deliverable + "\n", encoding="utf-8")
+        (run_dir / "deliverable.diff").write_text(
+            deliverable if deliverable.endswith("\n") else deliverable + "\n", encoding="utf-8"
+        )
+        # Start state + this patch rebuilds the workspace once the study is archived.
+        (run_dir / WORKSPACE_PATCH).write_text(
+            _workspace_git_diff(ws_dir, binary=True), encoding="utf-8", errors="surrogateescape"
+        )
         (run_dir / "t0_checks.md").write_text(assessment.checks_md, encoding="utf-8")
         (run_dir / "assessment.json").write_text(
             json.dumps(

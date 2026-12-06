@@ -1,0 +1,730 @@
+{
+ "schema": "evoh.p3.spikes.v1",
+ "recorded": "2026-12-05",
+ "reproduce": {
+  "spotbugs": "python -m core.t1_java_eval spotbugs-spike --runs <8 run dirs> --tasks-root work/evoh-a-pilot/tasks --work <scratch> --out <json>",
+  "jbmc": "python -m core.t1_java_eval jbmc-spike --runs <8 run dirs> --tasks-root work/evoh-a-pilot/tasks --work <scratch> --out <json>"
+ },
+ "runs": [
+  "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-2bc8b5ea5b/base_runs/gson-2bc8b5ea5b-stock2",
+  "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/h2/runs/gson-7dd3383124-sol-c1",
+  "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-c616243d1d/sol/h2/runs/gson-c616243d1d-sol-c1",
+  "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/h2/runs/gson-b8bc58254c-opus-c1",
+  "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/h2/runs/gson-56283e3343-sol-c1",
+  "work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-6c06cbc679/gson-6c06cbc679-cal-medium",
+  "work/evoh-a-pilot/live-20261204T203721Z/h2_adapted/runs/gson-d9b5079eaa-base2",
+  "work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-fdb93ae603/gson-fdb93ae603-cal-medium"
+ ],
+ "spotbugs": {
+  "criteria": "baseline reproduces across 2 runs on every run; one analysis < 120 s",
+  "tool": "spotbugs+findsecbugs",
+  "runs": [
+   {
+    "run_id": "gson-2bc8b5ea5b-stock2",
+    "classes": [
+     "com.google.gson.stream.JsonWriter"
+    ],
+    "base_findings_run1": [
+     "CT_CONSTRUCTOR_THROW|com.google.gson.stream.JsonWriter#<init>",
+     "REDOS|com.google.gson.stream.JsonWriter#<clinit>"
+    ],
+    "base_reproduces": true,
+    "wall_seconds": {
+     "base_run1": 8.458,
+     "base_run2": 6.33,
+     "candidate": 10.371
+    },
+    "missing_classes": 3,
+    "new_in_candidate": [],
+    "resolved_in_candidate": []
+   },
+   {
+    "run_id": "gson-7dd3383124-sol-c1",
+    "classes": [
+     "com.google.gson.stream.JsonReader",
+     "com.google.gson.stream.JsonReader$1"
+    ],
+    "base_findings_run1": [
+     "CT_CONSTRUCTOR_THROW|com.google.gson.stream.JsonReader#<init>",
+     "DLS_DEAD_LOCAL_STORE|com.google.gson.stream.JsonReader#consumeNonExecutePrefix",
+     "DLS_DEAD_LOCAL_STORE|com.google.gson.stream.JsonReader#skipQuotedValue",
+     "FE_FLOATING_POINT_EQUALITY|com.google.gson.stream.JsonReader#nextInt",
+     "FE_FLOATING_POINT_EQUALITY|com.google.gson.stream.JsonReader#nextLong",
+     "SF_SWITCH_FALLTHROUGH|com.google.gson.stream.JsonReader#doPeek",
+     "SF_SWITCH_FALLTHROUGH|com.google.gson.stream.JsonReader#isLiteral",
+     "SF_SWITCH_FALLTHROUGH|com.google.gson.stream.JsonReader#nextUnquotedValue",
+     "SF_SWITCH_FALLTHROUGH|com.google.gson.stream.JsonReader#readEscapeCharacter",
+     "SF_SWITCH_FALLTHROUGH|com.google.gson.stream.JsonReader#skipUnquotedValue"
+    ],
+    "base_reproduces": true,
+    "wall_seconds": {
+     "base_run1": 11.372,
+     "base_run2": 13.333,
+     "candidate": 12.415
+    },
+    "missing_classes": 3,
+    "new_in_candidate": [],
+    "resolved_in_candidate": [
+     "DLS_DEAD_LOCAL_STORE|com.google.gson.stream.JsonReader#skipQuotedValue"
+    ]
+   },
+   {
+    "run_id": "gson-c616243d1d-sol-c1",
+    "classes": [
+     "com.google.gson.Gson",
+     "com.google.gson.Gson$FutureTypeAdapter",
+     "com.google.gson.internal.Streams",
+     "com.google.gson.internal.Streams$1",
+     "com.google.gson.internal.Streams$AppendableWriter",
+     "com.google.gson.internal.Streams$AppendableWriter$CurrentWrite",
+     "com.google.gson.internal.bind.TreeTypeAdapter",
+     "com.google.gson.internal.bind.TreeTypeAdapter$1",
+     "com.google.gson.internal.bind.TreeTypeAdapter$GsonContextImpl",
+     "com.google.gson.internal.bind.TreeTypeAdapter$SingleTypeFactory"
+    ],
+    "base_findings_run1": [
+     "DLS_DEAD_LOCAL_STORE|com.google.gson.Gson#fromJson",
+     "DLS_DEAD_LOCAL_STORE|com.google.gson.internal.Streams#parse",
+     "URF_UNREAD_FIELD|com.google.gson.Gson",
+     "URF_UNREAD_FIELD|com.google.gson.Gson",
+     "URF_UNREAD_FIELD|com.google.gson.Gson",
+     "URF_UNREAD_FIELD|com.google.gson.Gson",
+     "URF_UNREAD_FIELD|com.google.gson.Gson",
+     "URF_UNREAD_FIELD|com.google.gson.Gson",
+     "URF_UNREAD_FIELD|com.google.gson.Gson",
+     "URF_UNREAD_FIELD|com.google.gson.Gson",
+     "URF_UNREAD_FIELD|com.google.gson.Gson",
+     "URF_UNREAD_FIELD|com.google.gson.Gson"
+    ],
+    "base_reproduces": true,
+    "wall_seconds": {
+     "base_run1": 10.268,
+     "base_run2": 9.184,
+     "candidate": 10.009
+    },
+    "missing_classes": 3,
+    "new_in_candidate": [
+     "DLS_DEAD_LOCAL_STORE|com.google.gson.internal.Streams#parseWithIoException"
+    ],
+    "resolved_in_candidate": [
+     "DLS_DEAD_LOCAL_STORE|com.google.gson.internal.Streams#parse"
+    ]
+   },
+   {
+    "run_id": "gson-b8bc58254c-opus-c1",
+    "classes": [
+     "com.google.gson.JsonElement"
+    ],
+    "base_findings_run1": [],
+    "base_reproduces": true,
+    "wall_seconds": {
+     "base_run1": 6.203,
+     "base_run2": 6.974,
+     "candidate": 5.535
+    },
+    "missing_classes": 3,
+    "new_in_candidate": [],
+    "resolved_in_candidate": []
+   },
+   {
+    "run_id": "gson-56283e3343-sol-c1",
+    "classes": [
+     "com.google.gson.JsonPrimitive"
+    ],
+    "base_findings_run1": [
+     "FE_FLOATING_POINT_EQUALITY|com.google.gson.JsonPrimitive#equals",
+     "FE_FLOATING_POINT_EQUALITY|com.google.gson.JsonPrimitive#hashOfDoubleValue"
+    ],
+    "base_reproduces": true,
+    "wall_seconds": {
+     "base_run1": 5.713,
+     "base_run2": 6.6,
+     "candidate": 5.715
+    },
+    "missing_classes": 3,
+    "new_in_candidate": [],
+    "resolved_in_candidate": []
+   },
+   {
+    "run_id": "gson-6c06cbc679-cal-medium",
+    "classes": [
+     "com.google.gson.internal.bind.TypeAdapters",
+     "com.google.gson.internal.bind.TypeAdapters$1",
+     "com.google.gson.internal.bind.TypeAdapters$10",
+     "com.google.gson.internal.bind.TypeAdapters$11",
+     "com.google.gson.internal.bind.TypeAdapters$12",
+     "com.google.gson.internal.bind.TypeAdapters$13",
+     "com.google.gson.internal.bind.TypeAdapters$14",
+     "com.google.gson.internal.bind.TypeAdapters$15",
+     "com.google.gson.internal.bind.TypeAdapters$16",
+     "com.google.gson.internal.bind.TypeAdapters$17",
+     "com.google.gson.internal.bind.TypeAdapters$18",
+     "com.google.gson.internal.bind.TypeAdapters$19",
+     "com.google.gson.internal.bind.TypeAdapters$2",
+     "com.google.gson.internal.bind.TypeAdapters$20",
+     "com.google.gson.internal.bind.TypeAdapters$21",
+     "com.google.gson.internal.bind.TypeAdapters$22",
+     "com.google.gson.internal.bind.TypeAdapters$23",
+     "com.google.gson.internal.bind.TypeAdapters$24",
+     "com.google.gson.internal.bind.TypeAdapters$25",
+     "com.google.gson.internal.bind.TypeAdapters$26",
+     "com.google.gson.internal.bind.TypeAdapters$27",
+     "com.google.gson.internal.bind.TypeAdapters$28",
+     "com.google.gson.internal.bind.TypeAdapters$29",
+     "com.google.gson.internal.bind.TypeAdapters$3",
+     "com.google.gson.internal.bind.TypeAdapters$30",
+     "com.google.gson.internal.bind.TypeAdapters$31",
+     "com.google.gson.internal.bind.TypeAdapters$32",
+     "com.google.gson.internal.bind.TypeAdapters$33",
+     "com.google.gson.internal.bind.TypeAdapters$33$1",
+     "com.google.gson.internal.bind.TypeAdapters$34",
+     "com.google.gson.internal.bind.TypeAdapters$4",
+     "com.google.gson.internal.bind.TypeAdapters$5",
+     "com.google.gson.internal.bind.TypeAdapters$6",
+     "com.google.gson.internal.bind.TypeAdapters$7",
+     "com.google.gson.internal.bind.TypeAdapters$8",
+     "com.google.gson.internal.bind.TypeAdapters$9",
+     "com.google.gson.internal.bind.TypeAdapters$DoubleAdapter",
+     "com.google.gson.internal.bind.TypeAdapters$FloatAdapter",
+     "com.google.gson.internal.bind.TypeAdapters$IntegerFieldsTypeAdapter"
+    ],
+    "base_findings_run1": [
+     "NP_BOOLEAN_RETURN_NULL|com.google.gson.internal.bind.TypeAdapters$3#read",
+     "NP_BOOLEAN_RETURN_NULL|com.google.gson.internal.bind.TypeAdapters$4#read"
+    ],
+    "base_reproduces": true,
+    "wall_seconds": {
+     "base_run1": 7.081,
+     "base_run2": 6.661,
+     "candidate": 7.776
+    },
+    "missing_classes": 3,
+    "new_in_candidate": [],
+    "resolved_in_candidate": []
+   },
+   {
+    "run_id": "gson-d9b5079eaa-base2",
+    "classes": [
+     "com.google.gson.internal.bind.ArrayTypeAdapter",
+     "com.google.gson.internal.bind.ArrayTypeAdapter$1",
+     "com.google.gson.internal.bind.CollectionTypeAdapterFactory",
+     "com.google.gson.internal.bind.CollectionTypeAdapterFactory$Adapter"
+    ],
+    "base_findings_run1": [],
+    "base_reproduces": true,
+    "wall_seconds": {
+     "base_run1": 5.425,
+     "base_run2": 6.386,
+     "candidate": 8.575
+    },
+    "missing_classes": 3,
+    "new_in_candidate": [
+     "DCN_NULLPOINTER_EXCEPTION|com.google.gson.internal.bind.CollectionTypeAdapterFactory$Adapter#read",
+     "THROWS_METHOD_THROWS_RUNTIMEEXCEPTION|com.google.gson.internal.bind.CollectionTypeAdapterFactory$Adapter#read"
+    ],
+    "resolved_in_candidate": []
+   },
+   {
+    "run_id": "gson-fdb93ae603-cal-medium",
+    "classes": [
+     "com.google.gson.internal.bind.JsonTreeWriter",
+     "com.google.gson.internal.bind.JsonTreeWriter$1"
+    ],
+    "base_findings_run1": [],
+    "base_reproduces": true,
+    "wall_seconds": {
+     "base_run1": 9.742,
+     "base_run2": 9.686,
+     "candidate": 11.786
+    },
+    "missing_classes": 3,
+    "new_in_candidate": [],
+    "resolved_in_candidate": []
+   }
+  ],
+  "max_wall_seconds": 13.333,
+  "go": true
+ },
+ "jbmc": {
+  "criteria": ">= 3 corpus methods handled in <= 60 s each (both runs, both sides) with identical results across 2 runs",
+  "tool": "jbmc (cbmc 6.11.0)",
+  "methods": [
+   {
+    "run_id": "gson-2bc8b5ea5b-stock2",
+    "method": "com.google.gson.stream.JsonWriter.isValidJsonNumber:(Ljava/lang/String;)Z",
+    "changed_lines": [
+     666,
+     667,
+     668,
+     669
+    ],
+    "in_base": false,
+    "candidate": {
+     "verdict": "successful",
+     "wall_seconds": [
+      0.034,
+      0.029
+     ],
+     "properties": 57,
+     "failures": {},
+     "stable": true
+    },
+    "new_failures": null
+   },
+   {
+    "run_id": "gson-2bc8b5ea5b-stock2",
+    "method": "com.google.gson.stream.JsonWriter.value:(Ljava/lang/Number;)Lcom/google/gson/stream/JsonWriter;",
+    "changed_lines": [
+     650
+    ],
+    "in_base": true,
+    "candidate": {
+     "verdict": "failed",
+     "wall_seconds": [
+      0.109,
+      0.166
+     ],
+     "properties": 183,
+     "failures": {
+      "java::com.google.gson.stream.JsonWriter.beforeName:()V|null-pointer-exception": 1,
+      "java::com.google.gson.stream.JsonWriter.newline:()V|null-pointer-exception": 2,
+      "java::com.google.gson.stream.JsonWriter.peek:()I|array-index-out-of-bounds": 2,
+      "java::com.google.gson.stream.JsonWriter.peek:()I|null-pointer-exception": 1
+     },
+     "stable": true
+    },
+    "base": {
+     "verdict": "failed",
+     "wall_seconds": [
+      0.202,
+      0.202
+     ],
+     "properties": 183,
+     "failures": {
+      "java::com.google.gson.stream.JsonWriter.beforeName:()V|null-pointer-exception": 1,
+      "java::com.google.gson.stream.JsonWriter.newline:()V|null-pointer-exception": 2,
+      "java::com.google.gson.stream.JsonWriter.peek:()I|array-index-out-of-bounds": 2,
+      "java::com.google.gson.stream.JsonWriter.peek:()I|null-pointer-exception": 1
+     },
+     "stable": true
+    },
+    "new_failures": []
+   },
+   {
+    "run_id": "gson-7dd3383124-sol-c1",
+    "method": "com.google.gson.stream.JsonReader.skipQuotedValue:(C)V",
+    "changed_lines": [
+     1348,
+     1349,
+     1358,
+     1359,
+     1360,
+     1361,
+     1365,
+     1371,
+     1372,
+     1373,
+     1374,
+     1375,
+     1376,
+     1377,
+     1378,
+     1379,
+     1380,
+     1381,
+     1382,
+     1383
+    ],
+    "in_base": true,
+    "candidate": {
+     "verdict": "failed",
+     "wall_seconds": [
+      18.231,
+      18.923
+     ],
+     "properties": 204,
+     "failures": {
+      "java::com.google.gson.stream.JsonReader.fillBuffer:(I)Z|null-pointer-exception": 2,
+      "java::com.google.gson.stream.JsonReader.fillBuffer:(I)Z|array-index-out-of-bounds": 1,
+      "java::com.google.gson.stream.JsonReader.getPath:(Z)Ljava/lang/String;|array-index-out-of-bounds": 3,
+      "java::com.google.gson.stream.JsonReader.getPath:(Z)Ljava/lang/String;|null-pointer-exception": 3,
+      "java::com.google.gson.stream.JsonReader.readEscapeCharacter:()C|array-index-out-of-bounds": 2,
+      "java::com.google.gson.stream.JsonReader.skipQuotedValue:(C)V|array-index-out-of-bounds": 2,
+      "java::com.google.gson.stream.JsonReader.skipQuotedValue:(C)V|null-pointer-exception": 1
+     },
+     "stable": true
+    },
+    "base": {
+     "verdict": "failed",
+     "wall_seconds": [
+      16.344,
+      16.207
+     ],
+     "properties": 200,
+     "failures": {
+      "java::com.google.gson.stream.JsonReader.fillBuffer:(I)Z|null-pointer-exception": 2,
+      "java::com.google.gson.stream.JsonReader.fillBuffer:(I)Z|array-index-out-of-bounds": 1,
+      "java::com.google.gson.stream.JsonReader.getPath:(Z)Ljava/lang/String;|array-index-out-of-bounds": 3,
+      "java::com.google.gson.stream.JsonReader.getPath:(Z)Ljava/lang/String;|null-pointer-exception": 3,
+      "java::com.google.gson.stream.JsonReader.readEscapeCharacter:()C|array-index-out-of-bounds": 2,
+      "java::com.google.gson.stream.JsonReader.skipQuotedValue:(C)V|array-index-out-of-bounds": 2,
+      "java::com.google.gson.stream.JsonReader.skipQuotedValue:(C)V|null-pointer-exception": 1
+     },
+     "stable": true
+    },
+    "new_failures": []
+   },
+   {
+    "run_id": "gson-c616243d1d-sol-c1",
+    "method": "com.google.gson.Gson.fromJson:(Lcom/google/gson/stream/JsonReader;Lcom/google/gson/reflect/TypeToken;)Ljava/lang/Object;",
+    "changed_lines": [
+     1127,
+     1128,
+     1130,
+     1131,
+     1132,
+     1133,
+     1134
+    ],
+    "in_base": true,
+    "candidate": {
+     "verdict": "error",
+     "wall_seconds": [
+      0.391,
+      0.351
+     ],
+     "properties": 0,
+     "failures": {},
+     "stable": true
+    },
+    "base": {
+     "verdict": "error",
+     "wall_seconds": [
+      0.378,
+      0.355
+     ],
+     "properties": 0,
+     "failures": {},
+     "stable": true
+    },
+    "new_failures": []
+   },
+   {
+    "run_id": "gson-c616243d1d-sol-c1",
+    "method": "com.google.gson.internal.Streams.parse:(Lcom/google/gson/stream/JsonReader;)Lcom/google/gson/JsonElement;",
+    "changed_lines": [
+     44,
+     45,
+     46,
+     47
+    ],
+    "in_base": true,
+    "candidate": {
+     "verdict": "timeout",
+     "wall_seconds": [
+      60.069,
+      60.068
+     ],
+     "properties": 0,
+     "failures": {},
+     "stable": true
+    },
+    "base": {
+     "verdict": "timeout",
+     "wall_seconds": [
+      60.069,
+      60.072
+     ],
+     "properties": 0,
+     "failures": {},
+     "stable": true
+    },
+    "new_failures": []
+   },
+   {
+    "run_id": "gson-c616243d1d-sol-c1",
+    "method": "com.google.gson.internal.Streams.parseWithIoException:(Lcom/google/gson/stream/JsonReader;)Lcom/google/gson/JsonElement;",
+    "changed_lines": [
+     55,
+     56,
+     57,
+     75
+    ],
+    "in_base": false,
+    "candidate": {
+     "verdict": "timeout",
+     "wall_seconds": [
+      60.071,
+      60.079
+     ],
+     "properties": 0,
+     "failures": {},
+     "stable": true
+    },
+    "new_failures": null
+   },
+   {
+    "run_id": "gson-b8bc58254c-opus-c1",
+    "method": "com.google.gson.JsonElement.newJsonStringBuilder:()Ljava/lang/StringBuilder;",
+    "changed_lines": [
+     388,
+     389,
+     390,
+     391
+    ],
+    "in_base": false,
+    "candidate": {
+     "verdict": "successful",
+     "wall_seconds": [
+      0.101,
+      0.147
+     ],
+     "properties": 11,
+     "failures": {},
+     "stable": true
+    },
+    "new_failures": null
+   },
+   {
+    "run_id": "gson-b8bc58254c-opus-c1",
+    "method": "com.google.gson.JsonElement.toString:()Ljava/lang/String;",
+    "changed_lines": [
+     432
+    ],
+    "in_base": true,
+    "candidate": {
+     "verdict": "successful",
+     "wall_seconds": [
+      0.234,
+      0.251
+     ],
+     "properties": 435,
+     "failures": {},
+     "stable": true
+    },
+    "base": {
+     "verdict": "successful",
+     "wall_seconds": [
+      0.242,
+      0.215
+     ],
+     "properties": 435,
+     "failures": {},
+     "stable": true
+    },
+    "new_failures": []
+   },
+   {
+    "run_id": "gson-56283e3343-sol-c1",
+    "method": "com.google.gson.JsonPrimitive.equals:(Ljava/lang/Object;)Z",
+    "changed_lines": [
+     323,
+     324,
+     325,
+     326,
+     327,
+     328,
+     329,
+     330,
+     331,
+     332
+    ],
+    "in_base": true,
+    "candidate": {
+     "verdict": "successful",
+     "wall_seconds": [
+      0.237,
+      0.288
+     ],
+     "properties": 526,
+     "failures": {},
+     "stable": true
+    },
+    "base": {
+     "verdict": "successful",
+     "wall_seconds": [
+      0.292,
+      0.216
+     ],
+     "properties": 521,
+     "failures": {},
+     "stable": true
+    },
+    "new_failures": []
+   },
+   {
+    "run_id": "gson-6c06cbc679-cal-medium",
+    "method": "com.google.gson.internal.bind.TypeAdapters$22.read:(Lcom/google/gson/stream/JsonReader;)Ljava/net/URL;",
+    "changed_lines": [
+     714
+    ],
+    "in_base": true,
+    "candidate": {
+     "verdict": "timeout",
+     "wall_seconds": [
+      60.065,
+      60.074
+     ],
+     "properties": 0,
+     "failures": {},
+     "stable": true
+    },
+    "base": {
+     "verdict": "timeout",
+     "wall_seconds": [
+      60.067,
+      60.071
+     ],
+     "properties": 0,
+     "failures": {},
+     "stable": true
+    },
+    "new_failures": []
+   },
+   {
+    "run_id": "gson-6c06cbc679-cal-medium",
+    "method": "com.google.gson.internal.bind.TypeAdapters$23.read:(Lcom/google/gson/stream/JsonReader;)Ljava/net/URI;",
+    "changed_lines": [
+     739
+    ],
+    "in_base": true,
+    "candidate": {
+     "verdict": "timeout",
+     "wall_seconds": [
+      60.062,
+      60.085
+     ],
+     "properties": 0,
+     "failures": {},
+     "stable": true
+    },
+    "base": {
+     "verdict": "timeout",
+     "wall_seconds": [
+      60.071,
+      60.065
+     ],
+     "properties": 0,
+     "failures": {},
+     "stable": true
+    },
+    "new_failures": []
+   },
+   {
+    "run_id": "gson-d9b5079eaa-base2",
+    "method": "com.google.gson.internal.bind.CollectionTypeAdapterFactory$Adapter.read:(Lcom/google/gson/stream/JsonReader;)Ljava/util/Collection;",
+    "changed_lines": [
+     86,
+     87,
+     88,
+     89,
+     90,
+     91,
+     92,
+     93,
+     94,
+     95,
+     96,
+     97,
+     98
+    ],
+    "in_base": true,
+    "candidate": {
+     "verdict": "timeout",
+     "wall_seconds": [
+      60.064,
+      60.076
+     ],
+     "properties": 0,
+     "failures": {},
+     "stable": true
+    },
+    "base": {
+     "verdict": "timeout",
+     "wall_seconds": [
+      60.07,
+      60.069
+     ],
+     "properties": 0,
+     "failures": {},
+     "stable": true
+    },
+    "new_failures": []
+   },
+   {
+    "run_id": "gson-d9b5079eaa-base2",
+    "method": "com.google.gson.internal.bind.ArrayTypeAdapter.read:(Lcom/google/gson/stream/JsonReader;)Ljava/lang/Object;",
+    "changed_lines": [
+     77,
+     78,
+     79,
+     80,
+     81
+    ],
+    "in_base": true,
+    "candidate": {
+     "verdict": "timeout",
+     "wall_seconds": [
+      60.069,
+      60.067
+     ],
+     "properties": 0,
+     "failures": {},
+     "stable": true
+    },
+    "base": {
+     "verdict": "timeout",
+     "wall_seconds": [
+      60.08,
+      60.097
+     ],
+     "properties": 0,
+     "failures": {},
+     "stable": true
+    },
+    "new_failures": []
+   },
+   {
+    "run_id": "gson-fdb93ae603-cal-medium",
+    "method": "com.google.gson.internal.bind.JsonTreeWriter.value:(Ljava/lang/Number;)Lcom/google/gson/stream/JsonWriter;",
+    "changed_lines": [
+     222,
+     223,
+     224
+    ],
+    "in_base": true,
+    "candidate": {
+     "verdict": "failed",
+     "wall_seconds": [
+      0.358,
+      0.282
+     ],
+     "properties": 679,
+     "failures": {
+      "java::com.google.gson.internal.bind.JsonTreeWriter.peek:()Lcom/google/gson/JsonElement;|bad-dynamic-cast": 1,
+      "java::com.google.gson.internal.bind.JsonTreeWriter.peek:()Lcom/google/gson/JsonElement;|null-pointer-exception": 1,
+      "java::com.google.gson.internal.bind.JsonTreeWriter.put:(Lcom/google/gson/JsonElement;)V|null-pointer-exception": 1
+     },
+     "stable": true
+    },
+    "base": {
+     "verdict": "failed",
+     "wall_seconds": [
+      0.202,
+      0.196
+     ],
+     "properties": 201,
+     "failures": {
+      "java::com.google.gson.internal.bind.JsonTreeWriter.peek:()Lcom/google/gson/JsonElement;|bad-dynamic-cast": 1,
+      "java::com.google.gson.internal.bind.JsonTreeWriter.peek:()Lcom/google/gson/JsonElement;|null-pointer-exception": 1,
+      "java::com.google.gson.internal.bind.JsonTreeWriter.put:(Lcom/google/gson/JsonElement;)V|null-pointer-exception": 1
+     },
+     "stable": true
+    },
+    "new_failures": []
+   }
+  ],
+  "handled_methods": 7,
+  "go": true
+ }
+}

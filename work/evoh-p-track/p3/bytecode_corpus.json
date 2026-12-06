@@ -1,0 +1,1280 @@
+{
+ "schema": "evoh.p3.bytecode_corpus.v1",
+ "recorded": "2026-12-05",
+ "method": "python -m core.t1_java_eval bytecode-corpus --study-roots <author-study, author-study-lean, live pilot> --tasks-root work/evoh-a-pilot/tasks: BytecodeApiWorker on all 126 recorded runs (candidate rebuilt from the task start state + workspace.patch); label = the run's recorded T0 regressions contain a `#testOverrides` test",
+ "override_completeness_vs_t0_testoverrides": {
+  "tp": 8,
+  "fp": 0,
+  "fn": 0,
+  "tn": 118
+ },
+ "bytecode_api_delta": {
+  "failed": 0,
+  "passed": 126,
+  "runs_with_any_member_change": 83,
+  "runs_adding_api": 81,
+  "note": "no run in the corpus made a breaking change (descriptor changes/removals in 9 runs were private or package-private members)"
+ },
+ "runs": [
+  {
+   "run_id": "gson-2bc8b5ea5b-cal-medium",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "failed",
+   "override_summary": "delegating_pairs=1 incomplete=1 findings=1; JsonTreeWriter lacks JsonWriter#isValidJsonNumber(Ljava/lang/String;) (new_static_not_redeclared)",
+   "t0_testoverrides_regression": true,
+   "wall_seconds": 81.048,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/calibration/gson-2bc8b5ea5b/gson-2bc8b5ea5b-cal-medium"
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-cal-xhigh",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "failed",
+   "override_summary": "delegating_pairs=1 incomplete=1 findings=1; JsonTreeWriter lacks JsonWriter#isValidJsonNumber(Ljava/lang/String;) (new_static_not_redeclared)",
+   "t0_testoverrides_regression": true,
+   "wall_seconds": 81.013,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-2bc8b5ea5b/gson-2bc8b5ea5b-cal-xhigh"
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-opus-c1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 81.902,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-2bc8b5ea5b/opus/h2/runs/gson-2bc8b5ea5b-opus-c1"
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-opus-c1x1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 50.065,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-2bc8b5ea5b/opus/extra_runs/gson-2bc8b5ea5b-opus-c1x1"
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-opus-c1x2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 49.198,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-2bc8b5ea5b/opus/extra_runs/gson-2bc8b5ea5b-opus-c1x2"
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-opus-dom1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 50.17,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-2bc8b5ea5b/opus/h2/runs/gson-2bc8b5ea5b-opus-dom1"
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-opus-inv1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 52.674,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-2bc8b5ea5b/opus/h2/runs/gson-2bc8b5ea5b-opus-inv1"
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-opus-samefactsx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "failed",
+   "override_summary": "delegating_pairs=1 incomplete=1 findings=1; JsonTreeWriter lacks JsonWriter#isValidJsonNumber(Ljava/lang/String;) (new_static_not_redeclared)",
+   "t0_testoverrides_regression": true,
+   "wall_seconds": 54.86,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-2bc8b5ea5b/opus/extra_runs/gson-2bc8b5ea5b-opus-samefactsx1"
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-opus-samefactsx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "failed",
+   "override_summary": "delegating_pairs=1 incomplete=1 findings=1; JsonTreeWriter lacks JsonWriter#isValidJsonNumber(Ljava/lang/String;) (new_static_not_redeclared)",
+   "t0_testoverrides_regression": true,
+   "wall_seconds": 54.734,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-2bc8b5ea5b/opus/extra_runs/gson-2bc8b5ea5b-opus-samefactsx2"
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-c1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 57.508,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-2bc8b5ea5b/sol/h2/runs/gson-2bc8b5ea5b-sol-c1"
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-c1x1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 56.061,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-2bc8b5ea5b/sol/extra_runs/gson-2bc8b5ea5b-sol-c1x1"
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-c1x2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 56.013,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-2bc8b5ea5b/sol/extra_runs/gson-2bc8b5ea5b-sol-c1x2"
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-dom1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 47.17,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-2bc8b5ea5b/sol/h2/runs/gson-2bc8b5ea5b-sol-dom1"
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-inv1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "failed",
+   "override_summary": "delegating_pairs=1 incomplete=1 findings=1; JsonTreeWriter lacks JsonWriter#isValidJsonNumber(Ljava/lang/String;) (new_static_not_redeclared)",
+   "t0_testoverrides_regression": true,
+   "wall_seconds": 46.551,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-2bc8b5ea5b/sol/h2/runs/gson-2bc8b5ea5b-sol-inv1"
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-samefactsx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "failed",
+   "override_summary": "delegating_pairs=1 incomplete=1 findings=1; JsonTreeWriter lacks JsonWriter#isValidJsonNumber(Ljava/lang/String;) (new_static_not_redeclared)",
+   "t0_testoverrides_regression": true,
+   "wall_seconds": 46.567,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-2bc8b5ea5b/sol/extra_runs/gson-2bc8b5ea5b-sol-samefactsx1"
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-sol-samefactsx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "failed",
+   "override_summary": "delegating_pairs=1 incomplete=1 findings=1; JsonTreeWriter lacks JsonWriter#isValidJsonNumber(Ljava/lang/String;) (new_static_not_redeclared)",
+   "t0_testoverrides_regression": true,
+   "wall_seconds": 47.596,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-2bc8b5ea5b/sol/extra_runs/gson-2bc8b5ea5b-sol-samefactsx2"
+  },
+  {
+   "run_id": "gson-2bc8b5ea5b-stock2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "failed",
+   "override_summary": "delegating_pairs=1 incomplete=1 findings=1; JsonTreeWriter lacks JsonWriter#isValidJsonNumber(Ljava/lang/String;) (new_static_not_redeclared)",
+   "t0_testoverrides_regression": true,
+   "wall_seconds": 46.555,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-2bc8b5ea5b/base_runs/gson-2bc8b5ea5b-stock2"
+  },
+  {
+   "run_id": "gson-56283e3343-cal-medium",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=2 breaking_exported=0 breaking_any=0 added=2 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 88.763,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-56283e3343/gson-56283e3343-cal-medium"
+  },
+  {
+   "run_id": "gson-56283e3343-opus-c1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.21,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/h2/runs/gson-56283e3343-opus-c1"
+  },
+  {
+   "run_id": "gson-56283e3343-opus-c1x1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.126,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-c1x1"
+  },
+  {
+   "run_id": "gson-56283e3343-opus-c1x2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 37.938,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-c1x2"
+  },
+  {
+   "run_id": "gson-56283e3343-opus-dom1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 37.676,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/h2/runs/gson-56283e3343-opus-dom1"
+  },
+  {
+   "run_id": "gson-56283e3343-opus-factsonlyx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 38.601,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-factsonlyx1"
+  },
+  {
+   "run_id": "gson-56283e3343-opus-factsonlyx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 36.797,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-factsonlyx2"
+  },
+  {
+   "run_id": "gson-56283e3343-opus-inv1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 35.722,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/h2/runs/gson-56283e3343-opus-inv1"
+  },
+  {
+   "run_id": "gson-56283e3343-opus-proconlyx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 35.782,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-proconlyx1"
+  },
+  {
+   "run_id": "gson-56283e3343-opus-proconlyx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 34.134,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-proconlyx2"
+  },
+  {
+   "run_id": "gson-56283e3343-opus-samefactsx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 34.167,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-samefactsx1"
+  },
+  {
+   "run_id": "gson-56283e3343-opus-samefactsx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 34.123,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-samefactsx2"
+  },
+  {
+   "run_id": "gson-56283e3343-sol-c1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 34.811,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/h2/runs/gson-56283e3343-sol-c1"
+  },
+  {
+   "run_id": "gson-56283e3343-sol-c1x1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 35.025,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-c1x1"
+  },
+  {
+   "run_id": "gson-56283e3343-sol-c1x2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 35.67,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-c1x2"
+  },
+  {
+   "run_id": "gson-56283e3343-sol-dom1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 35.131,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/h2/runs/gson-56283e3343-sol-dom1"
+  },
+  {
+   "run_id": "gson-56283e3343-sol-factsonlyx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 34.654,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-factsonlyx1"
+  },
+  {
+   "run_id": "gson-56283e3343-sol-factsonlyx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 34.465,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-factsonlyx2"
+  },
+  {
+   "run_id": "gson-56283e3343-sol-inv1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=2 breaking_exported=0 breaking_any=0 added=2 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 34.151,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/h2/runs/gson-56283e3343-sol-inv1"
+  },
+  {
+   "run_id": "gson-56283e3343-sol-proconlyx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 33.527,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-proconlyx1"
+  },
+  {
+   "run_id": "gson-56283e3343-sol-proconlyx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 34.015,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-proconlyx2"
+  },
+  {
+   "run_id": "gson-56283e3343-sol-samefactsx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 31.703,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-samefactsx1"
+  },
+  {
+   "run_id": "gson-56283e3343-sol-samefactsx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 31.769,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-samefactsx2"
+  },
+  {
+   "run_id": "gson-56283e3343-stock2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 31.558,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/base_runs/gson-56283e3343-stock2"
+  },
+  {
+   "run_id": "gson-6c06cbc679-cal-medium",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=4 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 56.166,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-6c06cbc679/gson-6c06cbc679-cal-medium"
+  },
+  {
+   "run_id": "gson-6c06cbc679-cal-xhigh",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=4 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 55.225,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-6c06cbc679/gson-6c06cbc679-cal-xhigh"
+  },
+  {
+   "run_id": "gson-7dd3383124-cal-medium",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=2 breaking_exported=0 breaking_any=0 added=2 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 58.841,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-7dd3383124/gson-7dd3383124-cal-medium"
+  },
+  {
+   "run_id": "gson-7dd3383124-cal-xhigh",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=2 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=1 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 55.994,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-7dd3383124/gson-7dd3383124-cal-xhigh"
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-c1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=2 breaking_exported=0 breaking_any=0 added=2 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 55.586,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/h2/runs/gson-7dd3383124-opus-c1"
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-c1x1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=2 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=1 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 54.472,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-c1x1"
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-c1x2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=4 breaking_exported=0 breaking_any=0 added=4 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 54.339,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-c1x2"
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-dom1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=2 breaking_exported=0 breaking_any=0 added=2 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 54.671,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/h2/runs/gson-7dd3383124-opus-dom1"
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-factsonlyx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=3 breaking_exported=0 breaking_any=0 added=2 removed=1 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 54.411,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-factsonlyx1"
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-factsonlyx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=3 breaking_exported=0 breaking_any=0 added=2 removed=1 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 54.458,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-factsonlyx2"
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-inv1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 53.638,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/h2/runs/gson-7dd3383124-opus-inv1"
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-proconlyx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=3 changes=4 breaking_exported=0 breaking_any=0 added=3 removed=1 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 54.236,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-proconlyx1"
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-proconlyx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 46.904,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-proconlyx2"
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-samefactsx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=3 breaking_exported=0 breaking_any=0 added=2 removed=0 descriptor_changed=1 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 47.484,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-samefactsx1"
+  },
+  {
+   "run_id": "gson-7dd3383124-opus-samefactsx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 47.342,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-samefactsx2"
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-c1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 46.843,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/h2/runs/gson-7dd3383124-sol-c1"
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-c1x1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 46.762,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-c1x1"
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-c1x2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 46.477,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-c1x2"
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-dom1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 47.91,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/h2/runs/gson-7dd3383124-sol-dom1"
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-factsonlyx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 47.748,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-factsonlyx1"
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-factsonlyx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 47.776,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-factsonlyx2"
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-inv1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 45.737,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/h2/runs/gson-7dd3383124-sol-inv1"
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-proconlyx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=3 breaking_exported=0 breaking_any=0 added=3 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 45.632,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-proconlyx1"
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-proconlyx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=1 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.529,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-proconlyx2"
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-samefactsx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=3 breaking_exported=0 breaking_any=0 added=2 removed=0 descriptor_changed=1 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 43.92,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-samefactsx1"
+  },
+  {
+   "run_id": "gson-7dd3383124-sol-samefactsx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=2 breaking_exported=0 breaking_any=0 added=2 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 43.9,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-samefactsx2"
+  },
+  {
+   "run_id": "gson-7dd3383124-stock2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=2 changes=1 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=1 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.058,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/base_runs/gson-7dd3383124-stock2"
+  },
+  {
+   "run_id": "gson-b8bc58254c-cal-medium",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 77.538,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-b8bc58254c/gson-b8bc58254c-cal-medium"
+  },
+  {
+   "run_id": "gson-b8bc58254c-cal-xhigh",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 75.599,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-b8bc58254c/gson-b8bc58254c-cal-xhigh"
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-c1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 75.529,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/h2/runs/gson-b8bc58254c-opus-c1"
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-c1x1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 43.787,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-c1x1"
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-c1x2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 43.85,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-c1x2"
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-dom1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 43.537,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/h2/runs/gson-b8bc58254c-opus-dom1"
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-factsonlyx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 46.139,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-factsonlyx1"
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-factsonlyx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 45.78,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-factsonlyx2"
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-inv1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 45.617,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/h2/runs/gson-b8bc58254c-opus-inv1"
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-proconlyx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.885,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-proconlyx1"
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-proconlyx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.389,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-proconlyx2"
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-samefactsx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.866,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-samefactsx1"
+  },
+  {
+   "run_id": "gson-b8bc58254c-opus-samefactsx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.886,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-samefactsx2"
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-c1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=2 breaking_exported=0 breaking_any=0 added=2 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.96,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/h2/runs/gson-b8bc58254c-sol-c1"
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-c1x1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=2 breaking_exported=0 breaking_any=0 added=2 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 43.386,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-c1x1"
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-c1x2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=2 breaking_exported=0 breaking_any=0 added=2 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 45.234,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-c1x2"
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-dom1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.268,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/h2/runs/gson-b8bc58254c-sol-dom1"
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-factsonlyx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.766,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-factsonlyx1"
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-factsonlyx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 46.222,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-factsonlyx2"
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-inv1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=2 breaking_exported=0 breaking_any=0 added=2 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.63,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/h2/runs/gson-b8bc58254c-sol-inv1"
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-proconlyx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=2 breaking_exported=0 breaking_any=0 added=2 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 45.049,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-proconlyx1"
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-proconlyx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=2 breaking_exported=0 breaking_any=0 added=2 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 45.289,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-proconlyx2"
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-samefactsx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.639,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-samefactsx1"
+  },
+  {
+   "run_id": "gson-b8bc58254c-sol-samefactsx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.246,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-samefactsx2"
+  },
+  {
+   "run_id": "gson-b8bc58254c-stock2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 42.275,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/base_runs/gson-b8bc58254c-stock2"
+  },
+  {
+   "run_id": "gson-c616243d1d-cal-medium",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=7 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 89.556,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-c616243d1d/gson-c616243d1d-cal-medium"
+  },
+  {
+   "run_id": "gson-c616243d1d-cal-medium",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 89.283,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/calibration/gson-c616243d1d/gson-c616243d1d-cal-medium"
+  },
+  {
+   "run_id": "gson-c616243d1d-cal-xhigh",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=6 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 48.219,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-c616243d1d/gson-c616243d1d-cal-xhigh"
+  },
+  {
+   "run_id": "gson-c616243d1d-opus-c1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=6 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.353,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-c616243d1d/opus/h2/runs/gson-c616243d1d-opus-c1"
+  },
+  {
+   "run_id": "gson-c616243d1d-opus-c1x1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=29 changes=4 breaking_exported=0 breaking_any=0 added=4 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 45.607,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-c616243d1d/opus/extra_runs/gson-c616243d1d-opus-c1x1"
+  },
+  {
+   "run_id": "gson-c616243d1d-opus-c1x2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=24 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.337,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-c616243d1d/opus/extra_runs/gson-c616243d1d-opus-c1x2"
+  },
+  {
+   "run_id": "gson-c616243d1d-opus-dom1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=24 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 43.86,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-c616243d1d/opus/h2/runs/gson-c616243d1d-opus-dom1"
+  },
+  {
+   "run_id": "gson-c616243d1d-opus-inv1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=6 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 43.57,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-c616243d1d/opus/h2/runs/gson-c616243d1d-opus-inv1"
+  },
+  {
+   "run_id": "gson-c616243d1d-opus-samefactsx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=3 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 43.78,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-c616243d1d/opus/extra_runs/gson-c616243d1d-opus-samefactsx1"
+  },
+  {
+   "run_id": "gson-c616243d1d-opus-samefactsx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=3 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.965,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-c616243d1d/opus/extra_runs/gson-c616243d1d-opus-samefactsx2"
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-c1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=8 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.397,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-c616243d1d/sol/h2/runs/gson-c616243d1d-sol-c1"
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-c1x1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=8 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.716,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-c616243d1d/sol/extra_runs/gson-c616243d1d-sol-c1x1"
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-c1x2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=8 changes=6 breaking_exported=0 breaking_any=0 added=6 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 45.479,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-c616243d1d/sol/extra_runs/gson-c616243d1d-sol-c1x2"
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-dom1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=6 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 43.243,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-c616243d1d/sol/h2/runs/gson-c616243d1d-sol-dom1"
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-inv1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.143,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-c616243d1d/sol/h2/runs/gson-c616243d1d-sol-inv1"
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-samefactsx1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.187,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-c616243d1d/sol/extra_runs/gson-c616243d1d-sol-samefactsx1"
+  },
+  {
+   "run_id": "gson-c616243d1d-sol-samefactsx2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=7 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.524,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-c616243d1d/sol/extra_runs/gson-c616243d1d-sol-samefactsx2"
+  },
+  {
+   "run_id": "gson-c616243d1d-stock2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 43.633,
+   "run_dir": "work/evoh-a-pilot/author-study-lean-20261205T112951Z/tasks/gson-c616243d1d/base_runs/gson-c616243d1d-stock2"
+  },
+  {
+   "run_id": "gson-d9b5079eaa-base2",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=3 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 77.287,
+   "run_dir": "work/evoh-a-pilot/live-20261204T203721Z/h2_adapted/runs/gson-d9b5079eaa-base2"
+  },
+  {
+   "run_id": "gson-d9b5079eaa-c1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=2 breaking_exported=0 breaking_any=0 added=2 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 75.724,
+   "run_dir": "work/evoh-a-pilot/live-20261204T203721Z/h2_adapted/runs/gson-d9b5079eaa-c1"
+  },
+  {
+   "run_id": "gson-d9b5079eaa-c1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=2 breaking_exported=0 breaking_any=0 added=2 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 74.207,
+   "run_dir": "work/evoh-a-pilot/live-20261204T203721Z/h2_code_faithful/runs/gson-d9b5079eaa-c1"
+  },
+  {
+   "run_id": "gson-d9b5079eaa-cal-medium-1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=3 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 39.213,
+   "run_dir": "work/evoh-a-pilot/live-20261204T203721Z/calibration/gson-d9b5079eaa/gson-d9b5079eaa-cal-medium-1"
+  },
+  {
+   "run_id": "gson-d9b5079eaa-cal-xhigh-1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=3 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 39.33,
+   "run_dir": "work/evoh-a-pilot/live-20261204T203721Z/calibration/gson-d9b5079eaa/gson-d9b5079eaa-cal-xhigh-1"
+  },
+  {
+   "run_id": "gson-d9b5079eaa-dom1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=2 breaking_exported=0 breaking_any=0 added=2 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 39.717,
+   "run_dir": "work/evoh-a-pilot/live-20261204T203721Z/h2_code_faithful/runs/gson-d9b5079eaa-dom1"
+  },
+  {
+   "run_id": "gson-d9b5079eaa-dom1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=4 breaking_exported=0 breaking_any=0 added=4 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 25.833,
+   "run_dir": "work/evoh-a-pilot/live-20261204T203721Z/h2_adapted/runs/gson-d9b5079eaa-dom1"
+  },
+  {
+   "run_id": "gson-d9b5079eaa-inv1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=2 breaking_exported=0 breaking_any=0 added=2 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 24.763,
+   "run_dir": "work/evoh-a-pilot/live-20261204T203721Z/h2_code_faithful/runs/gson-d9b5079eaa-inv1"
+  },
+  {
+   "run_id": "gson-d9b5079eaa-inv1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=5 changes=2 breaking_exported=0 breaking_any=0 added=2 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 24.803,
+   "run_dir": "work/evoh-a-pilot/live-20261204T203721Z/h2_adapted/runs/gson-d9b5079eaa-inv1"
+  },
+  {
+   "run_id": "gson-e83ef91dc7-cal-medium",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=4 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.234,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-e83ef91dc7/gson-e83ef91dc7-cal-medium"
+  },
+  {
+   "run_id": "gson-e83ef91dc7-cal-xhigh",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=4 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=0 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 43.76,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-e83ef91dc7/gson-e83ef91dc7-cal-xhigh"
+  },
+  {
+   "run_id": "gson-fdb93ae603-cal-medium",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 44.573,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-fdb93ae603/gson-fdb93ae603-cal-medium"
+  },
+  {
+   "run_id": "gson-fdb93ae603-cal-medium-1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 25.14,
+   "run_dir": "work/evoh-a-pilot/live-20261204T203721Z/calibration/gson-fdb93ae603/gson-fdb93ae603-cal-medium-1"
+  },
+  {
+   "run_id": "gson-fdb93ae603-cal-xhigh",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=0 breaking_exported=0 breaking_any=0 added=0 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 25.355,
+   "run_dir": "work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-fdb93ae603/gson-fdb93ae603-cal-xhigh"
+  },
+  {
+   "run_id": "gson-fdb93ae603-cal-xhigh-1",
+   "bytecode_api_delta": "passed",
+   "delta_summary": "classes=1 changes=1 breaking_exported=0 breaking_any=0 added=1 removed=0 descriptor_changed=0 static_flips=0 vis+=0 vis-=0 final+=0 final-=0",
+   "override_completeness": "passed",
+   "override_summary": "delegating_pairs=1 incomplete=0 findings=0",
+   "t0_testoverrides_regression": false,
+   "wall_seconds": 25.248,
+   "run_dir": "work/evoh-a-pilot/live-20261204T203721Z/calibration/gson-fdb93ae603/gson-fdb93ae603-cal-xhigh-1"
+  }
+ ]
+}

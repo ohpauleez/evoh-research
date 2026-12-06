@@ -1,0 +1,13 @@
+diff --git a/gson/src/main/java/com/google/gson/stream/JsonReader.java b/gson/src/main/java/com/google/gson/stream/JsonReader.java
+index ca5040d..0c1e1a4 100644
+--- a/gson/src/main/java/com/google/gson/stream/JsonReader.java
++++ b/gson/src/main/java/com/google/gson/stream/JsonReader.java
+@@ -1859,7 +1859,7 @@ public class JsonReader implements Closeable {
+ 
+   /** Reads the {@code XXXX} part of a JSON Unicode <code>&bsol;uXXXX</code> escape. */
+   private char readUnicodeEscapeHex() throws IOException {
+-    if (pos + 4 > limit && !fillBuffer(4)) {
++    if (pos + 4 > limit && !fillBuffer(limit - pos + 1)) {
+       throw syntaxError("Unterminated escape sequence");
+     }
+     int result = 0;

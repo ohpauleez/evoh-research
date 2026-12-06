@@ -1,0 +1,43 @@
+diff --git a/gson/src/main/java/com/google/gson/internal/bind/ArrayTypeAdapter.java b/gson/src/main/java/com/google/gson/internal/bind/ArrayTypeAdapter.java
+index a9350b4..c3f1ce3 100644
+--- a/gson/src/main/java/com/google/gson/internal/bind/ArrayTypeAdapter.java
++++ b/gson/src/main/java/com/google/gson/internal/bind/ArrayTypeAdapter.java
+@@ -29,7 +29,7 @@ import java.io.IOException;
+ import java.lang.reflect.Array;
+ import java.lang.reflect.GenericArrayType;
+ import java.lang.reflect.Type;
+-import java.util.ArrayList;
++import java.util.Arrays;
+ import java.util.List;
+ 
+ /** Adapter for arrays. */
+@@ -71,7 +71,7 @@ public final class ArrayTypeAdapter<E> extends TypeAdapter<Object> {
+       return null;
+     }
+ 
+-    ArrayList<E> list = new ArrayList<>();
++    Object[] elements = new Object[0];
+     in.beginArray();
+     while (in.hasNext()) {
+       E instance = componentTypeAdapter.read(in);
+@@ -82,15 +82,18 @@ public final class ArrayTypeAdapter<E> extends TypeAdapter<Object> {
+                 + "[] array; at path "
+                 + in.getPreviousPath());
+       }
+-      list.add(instance);
++      elements = Arrays.copyOf(elements, elements.length + 1);
++      elements[elements.length - 1] = instance;
+     }
+     in.endArray();
++    @SuppressWarnings("unchecked")
++    List<E> list = (List<E>) Arrays.asList(elements);
+ 
+     // Have to copy primitives one by one to primitive array
+     if (componentType.isPrimitive()) {
+       return listToPrimitiveArray(componentType, list);
+     }
+-    // But for Object[] can use ArrayList.toArray
++    // But for Object[] can use List.toArray
+     else {
+       int size = list.size();
+       @SuppressWarnings("unchecked")

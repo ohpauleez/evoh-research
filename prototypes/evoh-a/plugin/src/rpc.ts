@@ -12,6 +12,20 @@ const STRING_MAP_SCHEMA = {
   additionalProperties: { type: "string" },
 } as const;
 
+const RESULT_SCHEMA = {
+  type: "object",
+  properties: { result: { type: "object", additionalProperties: true } },
+  required: ["result"],
+  additionalProperties: false,
+} as const;
+
+const REASON_SCHEMA = {
+  type: "object",
+  properties: { reason: { type: "string" } },
+  required: ["reason"],
+  additionalProperties: false,
+} as const;
+
 /**
  * RPC contract exposed by the EvoH OpenCode server plugin under namespace `evoh`.
  */
@@ -208,6 +222,42 @@ export const EvohRpc = Rpc.define({
         required: ["rules"],
         additionalProperties: false,
       },
+    },
+    featureStatus: {
+      input: {
+        type: "object",
+        properties: { sessionID: { type: "string" } },
+        additionalProperties: false,
+      },
+      output: RESULT_SCHEMA,
+      errors: { features_disabled: REASON_SCHEMA },
+    },
+    setSession: {
+      input: {
+        type: "object",
+        properties: {
+          sessionID: { type: "string" },
+          profile: {
+            type: "string",
+            enum: ["stock", "evoh-observe", "evoh-memory", "evoh-views", "evoh-rlm", "evoh-full"],
+          },
+          capture: { type: "boolean" },
+        },
+        required: ["sessionID"],
+        additionalProperties: false,
+      },
+      output: RESULT_SCHEMA,
+      errors: { features_disabled: REASON_SCHEMA },
+    },
+    captureNow: {
+      input: {
+        type: "object",
+        properties: { sessionID: { type: "string" } },
+        required: ["sessionID"],
+        additionalProperties: false,
+      },
+      output: RESULT_SCHEMA,
+      errors: { features_disabled: REASON_SCHEMA },
     },
   },
   events: {},

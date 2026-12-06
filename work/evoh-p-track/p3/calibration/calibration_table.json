@@ -1,0 +1,620 @@
+{
+ "rule": {
+  "min_repeat_agreement": 0.95,
+  "min_flags_t0_passed": 3,
+  "min_precision_t0_passed": 0.8,
+  "max_false_alarm_rate": 0.05,
+  "max_mean_wall_s": 180.0
+ },
+ "runs": 174,
+ "errors": 0,
+ "signals": {
+  "animal_sniffer": {
+   "worker": "animal_sniffer",
+   "worker_kind": [
+    "deterministic"
+   ],
+   "runs": 172,
+   "statuses": {
+    "passed": 171,
+    "failed": 1
+   },
+   "conclusive_rate": 1.0,
+   "vs_hidden_fail": {
+    "n": 172,
+    "positives": 88,
+    "flags": 1,
+    "precision": 0.0,
+    "recall": 0.0,
+    "false_alarm_rate": 0.0119,
+    "auc": 0.494
+   },
+   "vs_hidden_fail_t0_passed": {
+    "n": 139,
+    "positives": 64,
+    "flags": 1,
+    "precision": 0.0,
+    "recall": 0.0,
+    "false_alarm_rate": 0.0133,
+    "auc": 0.4933
+   },
+   "vs_hidden_regression": {
+    "n": 161,
+    "positives": 3,
+    "flags": 1,
+    "precision": 0.0,
+    "recall": 0.0,
+    "false_alarm_rate": 0.0063,
+    "auc": 0.4968
+   },
+   "wall_s": {
+    "mean": 35.29,
+    "p90": 59.406
+   },
+   "cost_usd": {
+    "mean": 0.0,
+    "total": 0.0
+   },
+   "noise": {
+    "pairs": 16,
+    "agreement": 1.0
+   },
+   "decision": "advisory",
+   "reasons": [
+    "1 flags among T0-passed runs < 3"
+   ]
+  },
+  "bytecode_api_delta": {
+   "worker": "bytecode_api",
+   "worker_kind": [
+    "deterministic"
+   ],
+   "runs": 172,
+   "statuses": {
+    "passed": 172
+   },
+   "conclusive_rate": 1.0,
+   "vs_hidden_fail": {
+    "n": 172,
+    "positives": 88,
+    "flags": 0,
+    "precision": null,
+    "recall": 0.0,
+    "false_alarm_rate": 0.0,
+    "auc": 0.5
+   },
+   "vs_hidden_fail_t0_passed": {
+    "n": 139,
+    "positives": 64,
+    "flags": 0,
+    "precision": null,
+    "recall": 0.0,
+    "false_alarm_rate": 0.0,
+    "auc": 0.5
+   },
+   "vs_hidden_regression": {
+    "n": 161,
+    "positives": 3,
+    "flags": 0,
+    "precision": null,
+    "recall": 0.0,
+    "false_alarm_rate": 0.0,
+    "auc": 0.5
+   },
+   "wall_s": {
+    "mean": 1.3,
+    "p90": 2.209
+   },
+   "cost_usd": {
+    "mean": 0.0,
+    "total": 0.0
+   },
+   "noise": {
+    "pairs": 16,
+    "agreement": 1.0
+   },
+   "decision": "advisory",
+   "reasons": [
+    "0 flags among T0-passed runs < 3"
+   ]
+  },
+  "cross_family_review": {
+   "worker": "reviewer",
+   "worker_kind": [
+    "model"
+   ],
+   "runs": 41,
+   "statuses": {
+    "passed": 35,
+    "failed": 6
+   },
+   "conclusive_rate": 1.0,
+   "vs_hidden_fail": {
+    "n": 41,
+    "positives": 8,
+    "flags": 6,
+    "precision": 0.1667,
+    "recall": 0.125,
+    "false_alarm_rate": 0.1515,
+    "auc": 0.4867
+   },
+   "vs_hidden_fail_t0_passed": {
+    "n": 40,
+    "positives": 8,
+    "flags": 6,
+    "precision": 0.1667,
+    "recall": 0.125,
+    "false_alarm_rate": 0.1562,
+    "auc": 0.4844
+   },
+   "vs_hidden_regression": {
+    "n": 41,
+    "positives": 0,
+    "flags": 6,
+    "precision": 0.0,
+    "recall": null,
+    "false_alarm_rate": 0.1463,
+    "auc": null
+   },
+   "wall_s": {
+    "mean": 221.16,
+    "p90": 297.7
+   },
+   "cost_usd": {
+    "mean": 0.154056,
+    "total": 6.316297
+   },
+   "noise": null,
+   "decision": "advisory",
+   "reasons": [
+    "not deterministic (model worker)",
+    "repeat agreement not measured",
+    "precision among T0-passed 0.1667 < 0.8",
+    "false-alarm rate 0.1515 > 0.05",
+    "model cost",
+    "mean wall 221.16s > 180.0s"
+   ]
+  },
+  "generated_tests": {
+   "worker": "test_writer",
+   "worker_kind": [
+    "model"
+   ],
+   "runs": 46,
+   "statuses": {
+    "inconclusive": 10,
+    "passed": 36
+   },
+   "conclusive_rate": 0.7826,
+   "vs_hidden_fail": {
+    "n": 46,
+    "positives": 11,
+    "flags": 0,
+    "precision": null,
+    "recall": 0.0,
+    "false_alarm_rate": 0.0,
+    "auc": 0.4169
+   },
+   "vs_hidden_fail_t0_passed": {
+    "n": 45,
+    "positives": 11,
+    "flags": 0,
+    "precision": null,
+    "recall": 0.0,
+    "false_alarm_rate": 0.0,
+    "auc": 0.4131
+   },
+   "vs_hidden_regression": {
+    "n": 46,
+    "positives": 0,
+    "flags": 0,
+    "precision": null,
+    "recall": null,
+    "false_alarm_rate": 0.0,
+    "auc": null
+   },
+   "wall_s": {
+    "mean": 106.71,
+    "p90": 131.0
+   },
+   "cost_usd": {
+    "mean": 0.001744,
+    "total": 0.080207
+   },
+   "noise": null,
+   "decision": "advisory",
+   "reasons": [
+    "not deterministic (model worker)",
+    "repeat agreement not measured",
+    "0 flags among T0-passed runs < 3",
+    "model cost"
+   ]
+  },
+  "gson_diff_fuzz": {
+   "worker": "gson_diff_fuzz",
+   "worker_kind": [
+    "deterministic"
+   ],
+   "runs": 172,
+   "statuses": {
+    "failed": 92,
+    "passed": 80
+   },
+   "conclusive_rate": 1.0,
+   "vs_hidden_fail": {
+    "n": 172,
+    "positives": 88,
+    "flags": 92,
+    "precision": 0.4891,
+    "recall": 0.5114,
+    "false_alarm_rate": 0.5595,
+    "auc": 0.4759
+   },
+   "vs_hidden_fail_t0_passed": {
+    "n": 139,
+    "positives": 64,
+    "flags": 66,
+    "precision": 0.3182,
+    "recall": 0.3281,
+    "false_alarm_rate": 0.6,
+    "auc": 0.3641
+   },
+   "vs_hidden_regression": {
+    "n": 161,
+    "positives": 3,
+    "flags": 81,
+    "precision": 0.0123,
+    "recall": 0.3333,
+    "false_alarm_rate": 0.5063,
+    "auc": 0.4135
+   },
+   "wall_s": {
+    "mean": 3.19,
+    "p90": 4.189
+   },
+   "cost_usd": {
+    "mean": 0.0,
+    "total": 0.0
+   },
+   "noise": {
+    "pairs": 16,
+    "agreement": 1.0
+   },
+   "decision": "advisory",
+   "reasons": [
+    "precision among T0-passed 0.3182 < 0.8",
+    "false-alarm rate 0.5595 > 0.05"
+   ]
+  },
+  "jacoco_changed_lines": {
+   "worker": "jacoco_changed_lines",
+   "worker_kind": [
+    "deterministic"
+   ],
+   "runs": 172,
+   "statuses": {
+    "passed": 79,
+    "failed": 87,
+    "inconclusive": 6
+   },
+   "conclusive_rate": 0.9651,
+   "vs_hidden_fail": {
+    "n": 172,
+    "positives": 88,
+    "flags": 87,
+    "precision": 0.7011,
+    "recall": 0.6932,
+    "false_alarm_rate": 0.3095,
+    "auc": 0.6809
+   },
+   "vs_hidden_fail_t0_passed": {
+    "n": 139,
+    "positives": 64,
+    "flags": 63,
+    "precision": 0.5873,
+    "recall": 0.5781,
+    "false_alarm_rate": 0.3467,
+    "auc": 0.5989
+   },
+   "vs_hidden_regression": {
+    "n": 161,
+    "positives": 3,
+    "flags": 78,
+    "precision": 0.0385,
+    "recall": 1.0,
+    "false_alarm_rate": 0.4747,
+    "auc": 0.7627
+   },
+   "wall_s": {
+    "mean": 12.89,
+    "p90": 16.587
+   },
+   "cost_usd": {
+    "mean": 0.0,
+    "total": 0.0
+   },
+   "noise": {
+    "pairs": 16,
+    "agreement": 1.0
+   },
+   "decision": "advisory",
+   "reasons": [
+    "precision among T0-passed 0.5873 < 0.8",
+    "false-alarm rate 0.3095 > 0.05"
+   ]
+  },
+  "jfr_delta": {
+   "worker": "jfr_delta",
+   "worker_kind": [
+    "deterministic"
+   ],
+   "runs": 145,
+   "statuses": {
+    "passed": 133,
+    "failed": 6,
+    "inconclusive": 6
+   },
+   "conclusive_rate": 0.9586,
+   "vs_hidden_fail": {
+    "n": 145,
+    "positives": 66,
+    "flags": 6,
+    "precision": 0.3333,
+    "recall": 0.0303,
+    "false_alarm_rate": 0.0506,
+    "auc": 0.4663
+   },
+   "vs_hidden_fail_t0_passed": {
+    "n": 112,
+    "positives": 42,
+    "flags": 5,
+    "precision": 0.2,
+    "recall": 0.0238,
+    "false_alarm_rate": 0.0571,
+    "auc": 0.4597
+   },
+   "vs_hidden_regression": {
+    "n": 134,
+    "positives": 3,
+    "flags": 5,
+    "precision": 0.2,
+    "recall": 0.3333,
+    "false_alarm_rate": 0.0305,
+    "auc": 0.8003
+   },
+   "wall_s": {
+    "mean": 31.06,
+    "p90": 43.161
+   },
+   "cost_usd": {
+    "mean": 0.0,
+    "total": 0.0
+   },
+   "noise": {
+    "pairs": 16,
+    "agreement": 0.75
+   },
+   "decision": "advisory",
+   "reasons": [
+    "repeat agreement 0.75 < 0.95",
+    "precision among T0-passed 0.2 < 0.8",
+    "false-alarm rate 0.0506 > 0.05"
+   ]
+  },
+  "override_completeness": {
+   "worker": "bytecode_api",
+   "worker_kind": [
+    "deterministic"
+   ],
+   "runs": 172,
+   "statuses": {
+    "passed": 164,
+    "failed": 8
+   },
+   "conclusive_rate": 1.0,
+   "vs_hidden_fail": {
+    "n": 172,
+    "positives": 88,
+    "flags": 8,
+    "precision": 0.0,
+    "recall": 0.0,
+    "false_alarm_rate": 0.0952,
+    "auc": 0.4524
+   },
+   "vs_hidden_fail_t0_passed": {
+    "n": 139,
+    "positives": 64,
+    "flags": 0,
+    "precision": null,
+    "recall": 0.0,
+    "false_alarm_rate": 0.0,
+    "auc": 0.5
+   },
+   "vs_hidden_regression": {
+    "n": 161,
+    "positives": 3,
+    "flags": 8,
+    "precision": 0.0,
+    "recall": 0.0,
+    "false_alarm_rate": 0.0506,
+    "auc": 0.4747
+   },
+   "wall_s": {
+    "mean": 1.3,
+    "p90": 2.209
+   },
+   "cost_usd": {
+    "mean": 0.0,
+    "total": 0.0
+   },
+   "noise": {
+    "pairs": 16,
+    "agreement": 1.0
+   },
+   "decision": "advisory",
+   "reasons": [
+    "0 flags among T0-passed runs < 3",
+    "false-alarm rate 0.0952 > 0.05"
+   ]
+  },
+  "pit_changed_lines": {
+   "worker": "pit_changed_lines",
+   "worker_kind": [
+    "deterministic"
+   ],
+   "runs": 161,
+   "statuses": {
+    "passed": 125,
+    "failed": 23,
+    "inconclusive": 13
+   },
+   "conclusive_rate": 0.9193,
+   "vs_hidden_fail": {
+    "n": 161,
+    "positives": 87,
+    "flags": 23,
+    "precision": 0.3478,
+    "recall": 0.092,
+    "false_alarm_rate": 0.2027,
+    "auc": 0.4399
+   },
+   "vs_hidden_fail_t0_passed": {
+    "n": 128,
+    "positives": 63,
+    "flags": 19,
+    "precision": 0.2105,
+    "recall": 0.0635,
+    "false_alarm_rate": 0.2308,
+    "auc": 0.3792
+   },
+   "vs_hidden_regression": {
+    "n": 150,
+    "positives": 3,
+    "flags": 23,
+    "precision": 0.1304,
+    "recall": 1.0,
+    "false_alarm_rate": 0.1361,
+    "auc": 0.932
+   },
+   "wall_s": {
+    "mean": 20.27,
+    "p90": 74.548
+   },
+   "cost_usd": {
+    "mean": 0.0,
+    "total": 0.0
+   },
+   "noise": {
+    "pairs": 16,
+    "agreement": 1.0
+   },
+   "decision": "advisory",
+   "reasons": [
+    "precision among T0-passed 0.2105 < 0.8",
+    "false-alarm rate 0.2027 > 0.05"
+   ]
+  },
+  "spotbugs_delta": {
+   "worker": "spotbugs_spike",
+   "worker_kind": [
+    "deterministic"
+   ],
+   "runs": 172,
+   "statuses": {
+    "passed": 142,
+    "failed": 30
+   },
+   "conclusive_rate": 1.0,
+   "vs_hidden_fail": {
+    "n": 172,
+    "positives": 88,
+    "flags": 30,
+    "precision": 0.6,
+    "recall": 0.2045,
+    "false_alarm_rate": 0.1429,
+    "auc": 0.5308
+   },
+   "vs_hidden_fail_t0_passed": {
+    "n": 139,
+    "positives": 64,
+    "flags": 24,
+    "precision": 0.5,
+    "recall": 0.1875,
+    "false_alarm_rate": 0.16,
+    "auc": 0.5138
+   },
+   "vs_hidden_regression": {
+    "n": 161,
+    "positives": 3,
+    "flags": 21,
+    "precision": 0.0952,
+    "recall": 0.6667,
+    "false_alarm_rate": 0.1203,
+    "auc": 0.7732
+   },
+   "wall_s": {
+    "mean": 12.03,
+    "p90": 15.796
+   },
+   "cost_usd": {
+    "mean": 0.0,
+    "total": 0.0
+   },
+   "noise": {
+    "pairs": 16,
+    "agreement": 1.0
+   },
+   "decision": "advisory",
+   "reasons": [
+    "precision among T0-passed 0.5 < 0.8",
+    "false-alarm rate 0.1429 > 0.05"
+   ]
+  }
+ },
+ "worker_outcomes": {
+  "jfr_delta": {
+   "skipped": 29
+  },
+  "pit_changed_lines": {
+   "skipped": 13
+  },
+  "reviewer": {
+   "error": 5,
+   "skipped": 2
+  },
+  "animal_sniffer": {
+   "skipped": 2
+  },
+  "bytecode_api": {
+   "skipped": 2
+  },
+  "gson_diff_fuzz": {
+   "skipped": 2
+  },
+  "jacoco_changed_lines": {
+   "skipped": 2
+  },
+  "spotbugs_spike": {
+   "skipped": 2
+  },
+  "test_writer": {
+   "skipped": 2
+  }
+ },
+ "test_writer": {
+  "runs": 46,
+  "tests": 169,
+  "valid_tests": 152,
+  "valid_tests_strict": 126,
+  "test_validity": 0.8994,
+  "test_validity_strict": 0.7456,
+  "runs_with_valid_bug_test": 0.6739,
+  "runs_with_valid_bug_test_strict": 0.5217,
+  "mutant_gate_outcomes": {
+   "not_run": 8,
+   "no_mutants_on_changed_lines": 7,
+   "killed": 29,
+   "none_killed": 2
+  }
+ }
+}

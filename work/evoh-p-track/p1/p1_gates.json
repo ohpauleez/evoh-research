@@ -1,0 +1,92 @@
+{
+ "capture_and_splits": {
+  "item": "capture + splits",
+  "pass": true,
+  "checks": {
+   "capture_rate_ge_99pct": true,
+   "zero_opted_out_captures": true,
+   "splits_match_keyed_assignment": true,
+   "splits_recorded_at_capture": true,
+   "no_planted_secret_in_captures": true
+  },
+  "opted_in_sessions": 30,
+  "captured": 30,
+  "capture_rate": 1.0,
+  "opted_out_sessions": 12,
+  "opted_out_captured": 0,
+  "split_counts": {
+   "DEV": 21,
+   "HOLDOUT": 4,
+   "VAULT": 5
+  }
+ },
+ "reset": {
+  "item": "reset",
+  "pass": true,
+  "checks": {
+   "had_data": true,
+   "deleted": true,
+   "no_repository_data_left": true,
+   "other_repository_untouched": true
+  },
+  "files_before": 109,
+  "left": []
+ },
+ "redaction": {
+  "item": "redaction corpus",
+  "pass": true,
+  "checks": {
+   "report_present": true,
+   "ge_50_secret_types": true,
+   "zero_unredacted": true,
+   "denylist_all_dropped": true,
+   "fail_closed_cases": true
+  },
+  "secret_types": 82,
+  "planted": 1020,
+  "unredacted": 0,
+  "false_positives": {
+   "files": 1085,
+   "mb": 90.862,
+   "redactions": 8,
+   "redactions_per_mb": 0.088,
+   "file_fp_rate": 0.00092
+  }
+ },
+ "p6_equality": {
+  "item": "P6 request equality",
+  "pass": true,
+  "checks": {
+   "plugin_no_features": true,
+   "plugin_stock": true,
+   "plugin_observe_daily": true
+  },
+  "diffs": {
+   "plugin_no_features": "",
+   "plugin_stock": "",
+   "plugin_observe_daily": ""
+  }
+ },
+ "latency": {
+  "item": "latency (evoh-observe)",
+  "pass": true,
+  "median_gap_ms": {
+   "no_plugin": 75.9,
+   "plugin_observe_daily": 96.1
+  },
+  "added_ms_median": 20.2,
+  "samples": {
+   "no_plugin": 24,
+   "plugin_observe_daily": 24
+  }
+ },
+ "daily_use_week": {
+  "item": "one week of daily use",
+  "pass": null,
+  "note": "operator-run; not testable here"
+ },
+ "summary": {
+  "automated_gates_pass": true,
+  "wall_s": 72.9
+ }
+}

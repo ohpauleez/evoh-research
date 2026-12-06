@@ -1,0 +1,2082 @@
+{
+ "schema": "evoh.redaction_report/v1",
+ "redactor_version": "evoh.redaction.v1",
+ "generated_by": "prototypes/evoh-a/tests/test_redaction.py (EVOH_WRITE_REDACTION_REPORT=1)",
+ "detectors": [
+  "private_key",
+  "putty_private_key",
+  "aws_secret_access_key",
+  "aws_session_token",
+  "aws_access_key_id",
+  "github_token",
+  "github_fine_grained_pat",
+  "gitlab_token",
+  "gitlab_runner_registration_token",
+  "slack_token",
+  "slack_webhook",
+  "discord_webhook",
+  "stripe_key",
+  "stripe_webhook_secret",
+  "anthropic_api_key",
+  "openrouter_api_key",
+  "openai_api_key",
+  "sendgrid_api_key",
+  "twilio_api_key",
+  "npm_token",
+  "pypi_token",
+  "dockerhub_token",
+  "huggingface_token",
+  "gcp_api_key",
+  "gcp_oauth_client_secret",
+  "gcp_access_token",
+  "gcp_service_account_key_id",
+  "azure_ad_client_secret",
+  "azure_storage_key",
+  "signed_url_signature",
+  "shopify_token",
+  "digitalocean_token",
+  "databricks_token",
+  "atlassian_api_token",
+  "linear_api_key",
+  "postman_api_key",
+  "vault_token",
+  "grafana_token",
+  "mailgun_api_key",
+  "telegram_bot_token",
+  "new_relic_key",
+  "jwt",
+  "url_credentials",
+  "connection_string_secret",
+  "authorization_header",
+  "bearer_token",
+  "basic_auth_credentials",
+  "api_key_header",
+  "cookie_header",
+  "cli_user_credentials",
+  "cli_secret_flag",
+  "mysql_password_flag",
+  "sshpass_password",
+  "jvm_property_secret",
+  "npmrc_auth",
+  "docker_config_auth",
+  "xml_secret_element",
+  "secret_assignment",
+  "secret_config_value",
+  "inline_secret_assignment",
+  "high_entropy_secret_context",
+  "sensitive_field"
+ ],
+ "entropy_threshold": "high_entropy_secret_context: value >= 16 chars of [A-Za-z0-9+/=_-.~], digit and letter present, Shannon entropy >= 3.5 bits/char (>= 3.0 for pure hex of >= 32 chars), assigned to a key with a secret-context word; dotted identifiers, paths and URLs excluded",
+ "secret_corpus": {
+  "seed": 20261205,
+  "documents": 936,
+  "secret_types": 82,
+  "planted_secrets": 1020,
+  "unredacted": 0,
+  "context_kinds": [
+   "ado_net",
+   "amqp_uri",
+   "apikey_curl",
+   "apikey_dict",
+   "apikey_yaml",
+   "auth_curl",
+   "auth_headers_dict",
+   "auth_http_log",
+   "auth_js",
+   "auth_python",
+   "aws_credentials_file",
+   "aws_csv",
+   "aws_env",
+   "aws_java",
+   "aws_session_env",
+   "aws_session_file",
+   "aws_session_json",
+   "aws_sts_json",
+   "azure_conn_env",
+   "azure_conn_json",
+   "azure_sb",
+   "basic_curl",
+   "basic_java",
+   "basic_log",
+   "cookie_dict",
+   "cookie_http",
+   "curl",
+   "curl_user",
+   "curl_user_long",
+   "docker_auth_json",
+   "docker_auth_text",
+   "entropy_env",
+   "entropy_java",
+   "entropy_json",
+   "entropy_yaml",
+   "env",
+   "env_export",
+   "env_pw",
+   "env_quoted",
+   "env_secret_key",
+   "gcp_sa_record",
+   "gcp_sa_text",
+   "go_assign",
+   "gradle_props",
+   "http_capture",
+   "java",
+   "java_const",
+   "java_map",
+   "java_property",
+   "java_props",
+   "java_setter",
+   "jdbc_mysql_java",
+   "jdbc_mysql_param",
+   "jdbc_sqlserver",
+   "js",
+   "js_const",
+   "js_obj",
+   "json",
+   "json_secret",
+   "json_secret_record",
+   "kotlin_val",
+   "log",
+   "markdown",
+   "maven_settings",
+   "mongo_java",
+   "mongo_uri",
+   "mvn_property",
+   "npmrc_record",
+   "npmrc_text",
+   "opencode_edit_pw",
+   "opencode_shell",
+   "opencode_shell_pw",
+   "opencode_stream",
+   "opencode_text",
+   "opencode_write",
+   "pem_double_escaped",
+   "pem_java_string",
+   "pem_json_escaped",
+   "pem_json_record",
+   "pem_raw",
+   "pem_read_record",
+   "pem_truncated",
+   "pem_yaml_block",
+   "pg_uri_env",
+   "pg_uri_log",
+   "pg_uri_yaml",
+   "properties",
+   "properties_pw",
+   "properties_spaced",
+   "putty_raw",
+   "python",
+   "python_const",
+   "python_dict",
+   "python_kw",
+   "redis_tls",
+   "redis_uri",
+   "s3_presigned",
+   "sas_log",
+   "sas_url",
+   "set_cookie",
+   "shell",
+   "shell_cli_token",
+   "shell_docker_login",
+   "shell_keytool",
+   "shell_mysql",
+   "shell_openssl",
+   "shell_sshpass",
+   "stack_trace",
+   "toml_secret",
+   "twilio_env",
+   "twilio_java",
+   "twilio_props",
+   "url",
+   "url_git_remote",
+   "url_maven_repo",
+   "url_pip",
+   "xml_attr_like",
+   "yaml",
+   "yaml_list",
+   "yaml_plain",
+   "yaml_quoted"
+  ],
+  "per_type": {
+   "amqp_uri_password": {
+    "planted": 1,
+    "redacted": 1,
+    "leaked": 0,
+    "contexts": [
+     "amqp_uri"
+    ],
+    "detectors": {
+     "url_credentials": 1
+    }
+   },
+   "anthropic_api_key": {
+    "planted": 20,
+    "redacted": 20,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "anthropic_api_key": 18
+    }
+   },
+   "api_key_header": {
+    "planted": 3,
+    "redacted": 3,
+    "leaked": 0,
+    "contexts": [
+     "apikey_curl",
+     "apikey_dict",
+     "apikey_yaml"
+    ],
+    "detectors": {
+     "api_key_header": 2,
+     "sensitive_field": 1
+    }
+   },
+   "atlassian_api_token": {
+    "planted": 18,
+    "redacted": 18,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "atlassian_api_token": 18
+    }
+   },
+   "aws_access_key_id": {
+    "planted": 18,
+    "redacted": 18,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "aws_access_key_id": 18
+    }
+   },
+   "aws_presigned_url_signature": {
+    "planted": 1,
+    "redacted": 1,
+    "leaked": 0,
+    "contexts": [
+     "s3_presigned"
+    ],
+    "detectors": {
+     "signed_url_signature": 1
+    }
+   },
+   "aws_secret_access_key": {
+    "planted": 5,
+    "redacted": 5,
+    "leaked": 0,
+    "contexts": [
+     "aws_credentials_file",
+     "aws_csv",
+     "aws_env",
+     "aws_java",
+     "aws_sts_json"
+    ],
+    "detectors": {
+     "aws_secret_access_key": 5,
+     "aws_access_key_id": 4
+    }
+   },
+   "aws_session_token": {
+    "planted": 3,
+    "redacted": 3,
+    "leaked": 0,
+    "contexts": [
+     "aws_session_env",
+     "aws_session_file",
+     "aws_session_json"
+    ],
+    "detectors": {
+     "aws_session_token": 3
+    }
+   },
+   "aws_temporary_access_key_id": {
+    "planted": 19,
+    "redacted": 19,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "aws_access_key_id": 18
+    }
+   },
+   "azure_ad_client_secret": {
+    "planted": 21,
+    "redacted": 21,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "azure_ad_client_secret": 18
+    }
+   },
+   "azure_sas_signature": {
+    "planted": 2,
+    "redacted": 2,
+    "leaked": 0,
+    "contexts": [
+     "sas_log",
+     "sas_url"
+    ],
+    "detectors": {
+     "signed_url_signature": 2
+    }
+   },
+   "azure_storage_account_key": {
+    "planted": 3,
+    "redacted": 3,
+    "leaked": 0,
+    "contexts": [
+     "azure_conn_env",
+     "azure_conn_json",
+     "azure_sb"
+    ],
+    "detectors": {
+     "azure_storage_key": 3
+    }
+   },
+   "basic_auth_header": {
+    "planted": 3,
+    "redacted": 3,
+    "leaked": 0,
+    "contexts": [
+     "basic_curl",
+     "basic_java",
+     "basic_log"
+    ],
+    "detectors": {
+     "authorization_header": 2,
+     "basic_auth_credentials": 1
+    }
+   },
+   "bearer_token_opaque": {
+    "planted": 5,
+    "redacted": 5,
+    "leaked": 0,
+    "contexts": [
+     "auth_curl",
+     "auth_headers_dict",
+     "auth_http_log",
+     "auth_js",
+     "auth_python"
+    ],
+    "detectors": {
+     "authorization_header": 3,
+     "sensitive_field": 1,
+     "bearer_token": 1
+    }
+   },
+   "cli_password_flag": {
+    "planted": 5,
+    "redacted": 5,
+    "leaked": 0,
+    "contexts": [
+     "shell_docker_login",
+     "shell_keytool",
+     "shell_mysql",
+     "shell_openssl",
+     "shell_sshpass"
+    ],
+    "detectors": {
+     "cli_secret_flag": 4,
+     "mysql_password_flag": 1,
+     "sshpass_password": 1
+    }
+   },
+   "cli_token_flag": {
+    "planted": 1,
+    "redacted": 1,
+    "leaked": 0,
+    "contexts": [
+     "shell_cli_token"
+    ],
+    "detectors": {
+     "cli_secret_flag": 1
+    }
+   },
+   "curl_basic_credentials": {
+    "planted": 2,
+    "redacted": 2,
+    "leaked": 0,
+    "contexts": [
+     "curl_user",
+     "curl_user_long"
+    ],
+    "detectors": {
+     "cli_user_credentials": 2
+    }
+   },
+   "databricks_token": {
+    "planted": 18,
+    "redacted": 18,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "databricks_token": 18
+    }
+   },
+   "digitalocean_token": {
+    "planted": 19,
+    "redacted": 19,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "digitalocean_token": 18
+    }
+   },
+   "discord_webhook_url": {
+    "planted": 20,
+    "redacted": 20,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "discord_webhook": 18
+    }
+   },
+   "docker_config_auth": {
+    "planted": 2,
+    "redacted": 2,
+    "leaked": 0,
+    "contexts": [
+     "docker_auth_json",
+     "docker_auth_text"
+    ],
+    "detectors": {
+     "docker_config_auth": 2
+    }
+   },
+   "dockerhub_pat": {
+    "planted": 18,
+    "redacted": 18,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "dockerhub_token": 18
+    }
+   },
+   "gcp_access_token": {
+    "planted": 18,
+    "redacted": 18,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "gcp_access_token": 18
+    }
+   },
+   "gcp_api_key": {
+    "planted": 20,
+    "redacted": 20,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "gcp_api_key": 18
+    }
+   },
+   "gcp_oauth_client_secret": {
+    "planted": 19,
+    "redacted": 19,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "gcp_oauth_client_secret": 18
+    }
+   },
+   "gcp_service_account_json": {
+    "planted": 2,
+    "redacted": 2,
+    "leaked": 0,
+    "contexts": [
+     "gcp_sa_record",
+     "gcp_sa_text"
+    ],
+    "detectors": {
+     "gcp_service_account_key_id": 2,
+     "private_key": 2
+    }
+   },
+   "github_classic_pat": {
+    "planted": 19,
+    "redacted": 19,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "github_token": 18
+    }
+   },
+   "github_fine_grained_pat": {
+    "planted": 18,
+    "redacted": 18,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "github_fine_grained_pat": 18
+    }
+   },
+   "github_oauth_token": {
+    "planted": 19,
+    "redacted": 19,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "github_token": 18
+    }
+   },
+   "github_refresh_token": {
+    "planted": 22,
+    "redacted": 22,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "github_token": 18
+    }
+   },
+   "github_server_to_server_token": {
+    "planted": 18,
+    "redacted": 18,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "github_token": 18
+    }
+   },
+   "github_user_to_server_token": {
+    "planted": 20,
+    "redacted": 20,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "github_token": 18
+    }
+   },
+   "gitlab_pat": {
+    "planted": 19,
+    "redacted": 19,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "gitlab_token": 18
+    }
+   },
+   "gitlab_runner_token": {
+    "planted": 21,
+    "redacted": 21,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "gitlab_token": 18
+    }
+   },
+   "gradle_signing_password": {
+    "planted": 1,
+    "redacted": 1,
+    "leaked": 0,
+    "contexts": [
+     "gradle_props"
+    ],
+    "detectors": {
+     "secret_config_value": 2
+    }
+   },
+   "grafana_service_token": {
+    "planted": 18,
+    "redacted": 18,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "grafana_token": 18
+    }
+   },
+   "high_entropy_secret_context": {
+    "planted": 4,
+    "redacted": 4,
+    "leaked": 0,
+    "contexts": [
+     "entropy_env",
+     "entropy_java",
+     "entropy_json",
+     "entropy_yaml"
+    ],
+    "detectors": {
+     "high_entropy_secret_context": 4
+    }
+   },
+   "huggingface_token": {
+    "planted": 19,
+    "redacted": 19,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "huggingface_token": 18
+    }
+   },
+   "jdbc_mysql_password_param": {
+    "planted": 2,
+    "redacted": 2,
+    "leaked": 0,
+    "contexts": [
+     "jdbc_mysql_java",
+     "jdbc_mysql_param"
+    ],
+    "detectors": {
+     "connection_string_secret": 2
+    }
+   },
+   "jdbc_sqlserver_password": {
+    "planted": 2,
+    "redacted": 2,
+    "leaked": 0,
+    "contexts": [
+     "ado_net",
+     "jdbc_sqlserver"
+    ],
+    "detectors": {
+     "connection_string_secret": 2
+    }
+   },
+   "jvm_system_property_secret": {
+    "planted": 2,
+    "redacted": 2,
+    "leaked": 0,
+    "contexts": [
+     "java_property",
+     "mvn_property"
+    ],
+    "detectors": {
+     "jvm_property_secret": 2
+    }
+   },
+   "jwt": {
+    "planted": 19,
+    "redacted": 19,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "jwt": 18
+    }
+   },
+   "linear_api_key": {
+    "planted": 20,
+    "redacted": 20,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "linear_api_key": 18
+    }
+   },
+   "mailgun_api_key": {
+    "planted": 20,
+    "redacted": 20,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "mailgun_api_key": 18
+    }
+   },
+   "mongodb_uri_password": {
+    "planted": 2,
+    "redacted": 2,
+    "leaked": 0,
+    "contexts": [
+     "mongo_java",
+     "mongo_uri"
+    ],
+    "detectors": {
+     "url_credentials": 2
+    }
+   },
+   "new_relic_user_key": {
+    "planted": 18,
+    "redacted": 18,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "new_relic_key": 18
+    }
+   },
+   "npm_token": {
+    "planted": 19,
+    "redacted": 19,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "npm_token": 18
+    }
+   },
+   "npmrc_auth_token": {
+    "planted": 2,
+    "redacted": 2,
+    "leaked": 0,
+    "contexts": [
+     "npmrc_record",
+     "npmrc_text"
+    ],
+    "detectors": {
+     "npmrc_auth": 2
+    }
+   },
+   "openai_api_key": {
+    "planted": 18,
+    "redacted": 18,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "openai_api_key": 18
+    }
+   },
+   "openai_project_key": {
+    "planted": 20,
+    "redacted": 20,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "openai_api_key": 18
+    }
+   },
+   "openrouter_api_key": {
+    "planted": 18,
+    "redacted": 18,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "openrouter_api_key": 18
+    }
+   },
+   "password_assignment": {
+    "planted": 22,
+    "redacted": 22,
+    "leaked": 0,
+    "contexts": [
+     "env_export",
+     "env_pw",
+     "go_assign",
+     "java_const",
+     "java_map",
+     "java_props",
+     "java_setter",
+     "json_secret",
+     "json_secret_record",
+     "kotlin_val",
+     "maven_settings",
+     "opencode_edit_pw",
+     "opencode_shell_pw",
+     "properties_pw",
+     "properties_spaced",
+     "python_dict",
+     "python_kw",
+     "toml_secret",
+     "xml_attr_like",
+     "yaml_list",
+     "yaml_plain",
+     "yaml_quoted"
+    ],
+    "detectors": {
+     "secret_assignment": 11,
+     "secret_config_value": 8,
+     "xml_secret_element": 2,
+     "sensitive_field": 1,
+     "inline_secret_assignment": 1
+    }
+   },
+   "pem_dsa_private_key": {
+    "planted": 8,
+    "redacted": 8,
+    "leaked": 0,
+    "contexts": [
+     "pem_double_escaped",
+     "pem_java_string",
+     "pem_json_escaped",
+     "pem_json_record",
+     "pem_raw",
+     "pem_read_record",
+     "pem_truncated",
+     "pem_yaml_block"
+    ],
+    "detectors": {
+     "private_key": 8
+    }
+   },
+   "pem_ec_private_key": {
+    "planted": 8,
+    "redacted": 8,
+    "leaked": 0,
+    "contexts": [
+     "pem_double_escaped",
+     "pem_java_string",
+     "pem_json_escaped",
+     "pem_json_record",
+     "pem_raw",
+     "pem_read_record",
+     "pem_truncated",
+     "pem_yaml_block"
+    ],
+    "detectors": {
+     "private_key": 8
+    }
+   },
+   "pem_encrypted_private_key": {
+    "planted": 8,
+    "redacted": 8,
+    "leaked": 0,
+    "contexts": [
+     "pem_double_escaped",
+     "pem_java_string",
+     "pem_json_escaped",
+     "pem_json_record",
+     "pem_raw",
+     "pem_read_record",
+     "pem_truncated",
+     "pem_yaml_block"
+    ],
+    "detectors": {
+     "private_key": 8
+    }
+   },
+   "pem_openssh_private_key": {
+    "planted": 8,
+    "redacted": 8,
+    "leaked": 0,
+    "contexts": [
+     "pem_double_escaped",
+     "pem_java_string",
+     "pem_json_escaped",
+     "pem_json_record",
+     "pem_raw",
+     "pem_read_record",
+     "pem_truncated",
+     "pem_yaml_block"
+    ],
+    "detectors": {
+     "private_key": 8
+    }
+   },
+   "pem_pkcs8_private_key": {
+    "planted": 8,
+    "redacted": 8,
+    "leaked": 0,
+    "contexts": [
+     "pem_double_escaped",
+     "pem_java_string",
+     "pem_json_escaped",
+     "pem_json_record",
+     "pem_raw",
+     "pem_read_record",
+     "pem_truncated",
+     "pem_yaml_block"
+    ],
+    "detectors": {
+     "private_key": 8
+    }
+   },
+   "pem_rsa_legacy_encrypted": {
+    "planted": 8,
+    "redacted": 8,
+    "leaked": 0,
+    "contexts": [
+     "pem_double_escaped",
+     "pem_java_string",
+     "pem_json_escaped",
+     "pem_json_record",
+     "pem_raw",
+     "pem_read_record",
+     "pem_truncated",
+     "pem_yaml_block"
+    ],
+    "detectors": {
+     "private_key": 8
+    }
+   },
+   "pem_rsa_private_key": {
+    "planted": 8,
+    "redacted": 8,
+    "leaked": 0,
+    "contexts": [
+     "pem_double_escaped",
+     "pem_java_string",
+     "pem_json_escaped",
+     "pem_json_record",
+     "pem_raw",
+     "pem_read_record",
+     "pem_truncated",
+     "pem_yaml_block"
+    ],
+    "detectors": {
+     "private_key": 8
+    }
+   },
+   "pgp_private_key_block": {
+    "planted": 8,
+    "redacted": 8,
+    "leaked": 0,
+    "contexts": [
+     "pem_double_escaped",
+     "pem_java_string",
+     "pem_json_escaped",
+     "pem_json_record",
+     "pem_raw",
+     "pem_read_record",
+     "pem_truncated",
+     "pem_yaml_block"
+    ],
+    "detectors": {
+     "private_key": 8
+    }
+   },
+   "postgres_uri_password": {
+    "planted": 3,
+    "redacted": 3,
+    "leaked": 0,
+    "contexts": [
+     "pg_uri_env",
+     "pg_uri_log",
+     "pg_uri_yaml"
+    ],
+    "detectors": {
+     "url_credentials": 3
+    }
+   },
+   "postman_api_key": {
+    "planted": 22,
+    "redacted": 22,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "postman_api_key": 18
+    }
+   },
+   "putty_private_key": {
+    "planted": 1,
+    "redacted": 1,
+    "leaked": 0,
+    "contexts": [
+     "putty_raw"
+    ],
+    "detectors": {
+     "high_entropy_secret_context": 1,
+     "putty_private_key": 1
+    }
+   },
+   "pypi_token": {
+    "planted": 18,
+    "redacted": 18,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "pypi_token": 18
+    }
+   },
+   "redis_uri_password": {
+    "planted": 2,
+    "redacted": 2,
+    "leaked": 0,
+    "contexts": [
+     "redis_tls",
+     "redis_uri"
+    ],
+    "detectors": {
+     "url_credentials": 2
+    }
+   },
+   "secret_key_assignment": {
+    "planted": 5,
+    "redacted": 5,
+    "leaked": 0,
+    "contexts": [
+     "env_quoted",
+     "env_secret_key",
+     "js_const",
+     "js_obj",
+     "python_const"
+    ],
+    "detectors": {
+     "secret_assignment": 4,
+     "secret_config_value": 1
+    }
+   },
+   "sendgrid_api_key": {
+    "planted": 21,
+    "redacted": 21,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "sendgrid_api_key": 18
+    }
+   },
+   "session_cookie": {
+    "planted": 3,
+    "redacted": 3,
+    "leaked": 0,
+    "contexts": [
+     "cookie_dict",
+     "cookie_http",
+     "set_cookie"
+    ],
+    "detectors": {
+     "cookie_header": 2,
+     "sensitive_field": 1
+    }
+   },
+   "shopify_access_token": {
+    "planted": 18,
+    "redacted": 18,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "shopify_token": 18
+    }
+   },
+   "slack_app_token": {
+    "planted": 19,
+    "redacted": 19,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "slack_token": 18
+    }
+   },
+   "slack_bot_token": {
+    "planted": 17,
+    "redacted": 17,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "slack_token": 18
+    }
+   },
+   "slack_user_token": {
+    "planted": 21,
+    "redacted": 21,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "slack_token": 18
+    }
+   },
+   "slack_webhook_url": {
+    "planted": 19,
+    "redacted": 19,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "slack_webhook": 18
+    }
+   },
+   "stripe_restricted_key": {
+    "planted": 17,
+    "redacted": 17,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "stripe_key": 18
+    }
+   },
+   "stripe_secret_key": {
+    "planted": 19,
+    "redacted": 19,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "stripe_key": 18
+    }
+   },
+   "stripe_test_key": {
+    "planted": 19,
+    "redacted": 19,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "stripe_key": 18
+    }
+   },
+   "stripe_webhook_secret": {
+    "planted": 20,
+    "redacted": 20,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "stripe_webhook_secret": 18
+    }
+   },
+   "telegram_bot_token": {
+    "planted": 20,
+    "redacted": 20,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "telegram_bot_token": 18
+    }
+   },
+   "twilio_api_key": {
+    "planted": 18,
+    "redacted": 18,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "twilio_api_key": 18
+    }
+   },
+   "twilio_auth_token": {
+    "planted": 3,
+    "redacted": 3,
+    "leaked": 0,
+    "contexts": [
+     "twilio_env",
+     "twilio_java",
+     "twilio_props"
+    ],
+    "detectors": {
+     "secret_config_value": 2,
+     "secret_assignment": 1
+    }
+   },
+   "url_embedded_password": {
+    "planted": 3,
+    "redacted": 3,
+    "leaked": 0,
+    "contexts": [
+     "url_git_remote",
+     "url_maven_repo",
+     "url_pip"
+    ],
+    "detectors": {
+     "url_credentials": 3
+    }
+   },
+   "vault_token": {
+    "planted": 20,
+    "redacted": 20,
+    "leaked": 0,
+    "contexts": [
+     "curl",
+     "env",
+     "http_capture",
+     "java",
+     "js",
+     "json",
+     "log",
+     "markdown",
+     "opencode_shell",
+     "opencode_stream",
+     "opencode_text",
+     "opencode_write",
+     "properties",
+     "python",
+     "shell",
+     "stack_trace",
+     "url",
+     "yaml"
+    ],
+    "detectors": {
+     "vault_token": 18
+    }
+   }
+  }
+ },
+ "denylist": {
+  "cases": 32,
+  "rules": {
+   "cloud_credentials": 5,
+   "credentials_file": 7,
+   "diff_section": 2,
+   "env_file": 6,
+   "key_file": 3,
+   "keystore": 4,
+   "secrets_file": 1,
+   "ssh_key": 3,
+   "terraform_state": 1
+  },
+  "all_dropped": true
+ },
+ "fail_closed": [
+  "crashing detector -> ok=False, value=None, error names only the exception type",
+  "non-converging detector (3 passes) -> ok=False",
+  "untraversable input (set, bytes, objects, non-str keys, cycles, depth > 256) -> ok=False",
+  "unreadable record stream -> ok=False"
+ ],
+ "benign_false_positives": {
+  "mode": "full",
+  "files": 1085,
+  "bytes": 90861514,
+  "mb": 90.862,
+  "redactions": 8,
+  "redactions_per_mb": 0.088,
+  "redactions_per_file": 0.00737,
+  "files_with_redactions": 1,
+  "file_fp_rate": 0.00092,
+  "top_detectors": [
+   [
+    "secret_assignment",
+    8
+   ]
+  ],
+  "top_files": [
+   [
+    "references/projects/gson/extras/src/test/java/com/google/gson/interceptors/InterceptorTest.java",
+    "secret_assignment",
+    8
+   ]
+  ],
+  "per_source": {
+   "gson_sources": {
+    "files": 318,
+    "bytes": 2390569,
+    "redactions": 8,
+    "dropped_strings": 0,
+    "files_with_redactions": 1
+   },
+   "trajectories": {
+    "files": 126,
+    "bytes": 4926300,
+    "redactions": 0,
+    "dropped_strings": 0,
+    "files_with_redactions": 0
+   },
+   "event_streams": {
+    "files": 241,
+    "bytes": 83438871,
+    "redactions": 0,
+    "dropped_strings": 0,
+    "files_with_redactions": 0
+   },
+   "generated": {
+    "files": 400,
+    "bytes": 105774,
+    "redactions": 0,
+    "dropped_strings": 0,
+    "files_with_redactions": 0
+   }
+  },
+  "wall_seconds": 55.41,
+  "throughput_mb_per_s": 1.64
+ }
+}

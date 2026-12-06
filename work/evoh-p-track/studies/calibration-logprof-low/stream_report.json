@@ -1,0 +1,106 @@
+{
+ "partial": false,
+ "stopped": "",
+ "blocks": 1,
+ "spent_usd": 0.0867,
+ "per_arm": {
+  "stock": {
+   "units": 18,
+   "ok": 18,
+   "cost_usd": 0.0867,
+   "errors": 0
+  }
+ },
+ "block_consolidations": [],
+ "planted_rejection": {},
+ "analysis": {
+  "reference": "stock",
+  "arms": {
+   "stock": {
+    "units": 18,
+    "mean_full_pass": 1.0,
+    "mean_f2p_fraction": 1.0,
+    "mean_t0_passed": 1.0,
+    "mean_steps": 11.7222,
+    "mean_wall_s": 52.4944,
+    "mean_input_tokens": 28.1667,
+    "mean_cost": 0.0048,
+    "verb_use_rate": {},
+    "runs_using_any_verb": 0
+   }
+  }
+ },
+ "calibration": {
+  "kind": "p-track calibration (stock H0, zero learning)",
+  "bands": {
+   "gson-logprof-cascade-jsonobject-order": {
+    "band": "trivial",
+    "runs": 2,
+    "full_passes": 2,
+    "hidden_passes": 2,
+    "mean_f2p": 1.0
+   },
+   "gson-logprof-cascade-object-number-policy": {
+    "band": "trivial",
+    "runs": 2,
+    "full_passes": 2,
+    "hidden_passes": 2,
+    "mean_f2p": 1.0
+   },
+   "gson-logprof-log-iso8601-fraction": {
+    "band": "trivial",
+    "runs": 2,
+    "full_passes": 2,
+    "hidden_passes": 2,
+    "mean_f2p": 1.0
+   },
+   "gson-logprof-profile-jsonarray-add": {
+    "band": "trivial",
+    "runs": 2,
+    "full_passes": 2,
+    "hidden_passes": 2,
+    "mean_f2p": 1.0
+   },
+   "gson-logprof-profile-jsonobject-insert": {
+    "band": "trivial",
+    "runs": 2,
+    "full_passes": 2,
+    "hidden_passes": 2,
+    "mean_f2p": 1.0
+   },
+   "gson-logprof-profile-writer-escapes": {
+    "band": "trivial",
+    "runs": 2,
+    "full_passes": 2,
+    "hidden_passes": 2,
+    "mean_f2p": 1.0
+   },
+   "gson-logprof-slow-array-read": {
+    "band": "trivial",
+    "runs": 2,
+    "full_passes": 2,
+    "hidden_passes": 2,
+    "mean_f2p": 1.0
+   },
+   "gson-logprof-slow-map-duplicate-check": {
+    "band": "trivial",
+    "runs": 2,
+    "full_passes": 2,
+    "hidden_passes": 2,
+    "mean_f2p": 1.0
+   },
+   "gson-logprof-slow-string-escapes": {
+    "band": "trivial",
+    "runs": 2,
+    "full_passes": 2,
+    "hidden_passes": 2,
+    "mean_f2p": 1.0
+   }
+  },
+  "band_counts": {
+   "trivial": 9,
+   "band": 0,
+   "hard": 0
+  }
+ }
+}

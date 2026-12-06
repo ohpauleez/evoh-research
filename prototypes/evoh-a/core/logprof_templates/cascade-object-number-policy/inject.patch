@@ -1,0 +1,14 @@
+diff --git a/gson/src/main/java/com/google/gson/GsonBuilder.java b/gson/src/main/java/com/google/gson/GsonBuilder.java
+index d9b1f13..bc4f8f9 100644
+--- a/gson/src/main/java/com/google/gson/GsonBuilder.java
++++ b/gson/src/main/java/com/google/gson/GsonBuilder.java
+@@ -103,7 +103,8 @@ public final class GsonBuilder {
+   private static final String DEFAULT_DATE_PATTERN = null;
+   private static final FieldNamingStrategy DEFAULT_FIELD_NAMING_STRATEGY =
+       FieldNamingPolicy.IDENTITY;
+-  private static final ToNumberStrategy DEFAULT_OBJECT_TO_NUMBER_STRATEGY = ToNumberPolicy.DOUBLE;
++  private static final ToNumberStrategy DEFAULT_OBJECT_TO_NUMBER_STRATEGY =
++      ToNumberPolicy.LAZILY_PARSED_NUMBER;
+   private static final ToNumberStrategy DEFAULT_NUMBER_TO_NUMBER_STRATEGY =
+       ToNumberPolicy.LAZILY_PARSED_NUMBER;
+ 

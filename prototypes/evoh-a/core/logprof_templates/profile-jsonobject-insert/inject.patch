@@ -1,0 +1,17 @@
+diff --git a/gson/src/main/java/com/google/gson/internal/LinkedTreeMap.java b/gson/src/main/java/com/google/gson/internal/LinkedTreeMap.java
+index dfb0385..a171700 100644
+--- a/gson/src/main/java/com/google/gson/internal/LinkedTreeMap.java
++++ b/gson/src/main/java/com/google/gson/internal/LinkedTreeMap.java
+@@ -192,7 +192,11 @@ public final class LinkedTreeMap<K, V> extends AbstractMap<K, V> implements Seri
+       } else { // comparison > 0, nearest.key is lower
+         nearest.right = created;
+       }
+-      rebalance(nearest, true);
++      // Natural-order maps back JsonObject, whose members are built once and then mostly read
++      // through the linked list; skip the rebalancing work on insert for them
++      if (comparator != null) {
++        rebalance(nearest, true);
++      }
+     }
+     size++;
+     modCount++;

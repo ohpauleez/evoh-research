@@ -1,0 +1,36 @@
+diff --git a/gson/src/main/java/com/google/gson/stream/JsonWriter.java b/gson/src/main/java/com/google/gson/stream/JsonWriter.java
+index 8ddc06e..431350e 100644
+--- a/gson/src/main/java/com/google/gson/stream/JsonWriter.java
++++ b/gson/src/main/java/com/google/gson/stream/JsonWriter.java
+@@ -805,6 +805,10 @@ public class JsonWriter implements Closeable, Flushable {
+     int last = 0;
+     int length = value.length();
+     for (int i = 0; i < length; i++) {
++      if (i == last && !needsEscaping(value.substring(i), replacements)) {
++        // Fast path: nothing left to escape, the remainder is written below in one call
++        break;
++      }
+       char c = value.charAt(i);
+       String replacement;
+       if (c < 128) {
+@@ -831,6 +835,20 @@ public class JsonWriter implements Closeable, Flushable {
+     out.write('\"');
+   }
+ 
++  private static boolean needsEscaping(String value, String[] replacements) {
++    for (int i = 0, length = value.length(); i < length; i++) {
++      char c = value.charAt(i);
++      if (c < 128) {
++        if (replacements[c] != null) {
++          return true;
++        }
++      } else if (c == '\u2028' || c == '\u2029') {
++        return true;
++      }
++    }
++    return false;
++  }
++
+   private void newline() throws IOException {
+     if (usesEmptyNewlineAndIndent) {
+       return;

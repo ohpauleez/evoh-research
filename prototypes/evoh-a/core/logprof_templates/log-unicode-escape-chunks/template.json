@@ -1,0 +1,28 @@
+{
+  "key": "log-unicode-escape-chunks",
+  "kind": "buried_log",
+  "variant": "application_log",
+  "title": "Unicode escape read past the buffered input on short reads",
+  "main_files": [
+    "gson/src/main/java/com/google/gson/stream/JsonReader.java"
+  ],
+  "hidden_test": {
+    "path": "gson/src/test/java/com/google/gson/stream/JsonReaderShortReadsTest.java",
+    "class": "com.google.gson.stream.JsonReaderShortReadsTest"
+  },
+  "timing_bound_s": null,
+  "visible": "unchanged",
+  "workload": {
+    "main_class": "MessageConsumer",
+    "runs": [
+      {
+        "args": [
+          "3000"
+        ],
+        "stdout": "logs/archive-consumer.log"
+      }
+    ]
+  },
+  "easy_summary": "Fix decoding of Unicode escapes when the reader returns short reads",
+  "disabled": "rejected 2026-12-05: the visible JsonReaderTest suite reads with 1-char chunks (ChunkLimitingReader), so every tried injection of this short-read defect makes visible tests fail (1 failure with `pos + 3 > limit`, 4 with `fillBuffer(limit - pos + 1)`)"
+}

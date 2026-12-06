@@ -1,0 +1,44 @@
+skipping 1 targets already in fault_candidates.jsonl
+gson/src/main/java/com/google/gson/JsonPrimitive.java#getAsBigDecimal@206: generated ($0.0897, 414s)
+gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java#numberFormatException@445: generated ($0.0637, 74s)
+<held-out injection target>: generated ($0.0941, 102s)
+gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java#newFactory@1031: generated ($0.0978, 116s)
+gson/src/main/java/com/google/gson/internal/bind/TypeAdapterRuntimeTypeWrapper.java#isReflective@85: generated ($0.1843, 244s)
+gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java#expect@184: generated ($0.1052, 128s)
+gson/src/main/java/com/google/gson/stream/JsonReader.java#validateAscii@2020: generated ($0.2050, 263s)
+gson/src/main/java/com/google/gson/GsonBuilder.java#addDeserializationExclusionStrategy@533: generated ($0.0214, 14s)
+gson/src/main/java/com/google/gson/JsonElement.java#getAsJsonArray@176: generated ($0.0484, 47s)
+gson-fault-ae3b8d5451: rejected apply diff_does_not_apply error: patch failed: gson/src/main/java/com/google/gson/stream/JsonReader.java:495
+error: gson/src/main/java/com/google/gson/stream/JsonReader.java: patch does not apply
+gson-fault-4fc6ababd6: rejected apply diff_does_not_apply error: patch failed: gson/src/main/java/com/google/gson/internal/bind/TypeAdapterRuntimeTypeWrapper.java:91
+error: gson/src/main/java/com/google/gson/internal/bind/TypeAdapterRuntime
+gson-fault-868aa22e44: rejected suite no_test_fails 
+gson-fault-1caf063c5f: rejected suite no_test_fails 
+gson-fault-d79a8ea70c: rejected suite too_many_failures 251 > 20
+gson-fault-03916f7ee5: rejected apply diff_does_not_apply error: patch failed: gson/src/main/java/com/google/gson/JsonElement.java:173
+error: gson/src/main/java/com/google/gson/JsonElement.java: patch does not apply
+gson-fault-ed4cb1e1c6: rejected suite no_test_fails 
+gson-fault-16d48d3423: rejected suite no_test_fails 
+gson-fault-1d5792b285: validated validated  
+{
+  "generator_model": "github-copilot/kimi-k3#max",
+  "generator_family": "moonshot",
+  "executor_family": "openai",
+  "targets": 9,
+  "generated": 9,
+  "no_reply": 0,
+  "validated": 1,
+  "rejected": 8,
+  "rejected_by_reason": {
+    "apply:diff_does_not_apply": 3,
+    "suite:no_test_fails": 4,
+    "suite:too_many_failures": 1
+  },
+  "spent_usd": 0.9097,
+  "stopped": "",
+  "head_sha": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+  "wall_s": 627.4,
+  "fault_version": "evoh.fault.v1",
+  "evaluated": true
+}
+exit=0

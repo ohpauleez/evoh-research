@@ -1,6 +1,6 @@
 # EvoH Prototype A — Engineer Handoff Notes
 
-**Date:** 2026-12-05
+**Date:** 2026-12-06
 **Pinned host:** OpenCode `v2.4.4`; JDK 21 (`/usr/lib/jvm/java-21-openjdk-amd64`); Maven 3.9.11 with the
 answer-free offline repository used as a read-only tail (`-Dmaven.repo.local.tail`).
 **Design:** [`docs/evoh_prototypeA_rev2.md`](../../docs/evoh_prototypeA_rev2.md). Earlier review:
@@ -65,9 +65,21 @@ Headline findings:
 | Author study | `core/author_study.py` (`--lean`) | **Verified live** (2 runs, 5 tasks) | — |
 | Symptom probe | `core/symptom_probe.py`, `core/probe_eval.py`, `extra_evidence` in selection | **Verified live** on 4 tasks, 7 informative decisions | — |
 | Opt D LID | Composition summaries from captures | Ran in the first pilot; not analyzed | — |
-| 6, P1–P3 | Unchanged (code only; see `followup_review.md`) | — | Not started |
+| P1 daily use | Plugin feature layer + Python sidecar; profiles; capture with keyed splits; fail-closed redaction; distillation; memory block; TUI commands; `evoh daily …`; `INSTALL.md` | **Verified (zero spend):** P1 gates (`work/evoh-p-track/p1/p1_gates.json`), Phase 0 qualification; **verified live** for ≈ $0.02 (tools and `rlm_query` with Copilot) | Automated gates met; one week of daily use is the operator's. TUI commands typechecked only. |
+| P2 executor extensions | Belief/Progress/Experience, verbs, five visibility arms + compaction arm, experience loop, `rlm_query`, Code Mode arm; stream runner; study harness | **Verified (zero spend):** dry-run studies on real tasks; Belief accuracy and P14 by replay + re-execution (`work/evoh-p-track/p2/`) | Studies not run (Phase 4, ≈ $70, awaiting review). |
+| P3 T1 signals | 8 deterministic workers, test-writer, reviewer, symptom probe, spec-checker; dispatch, routing, calibration, assessment v3 draft | **Verified live:** calibration over 172 labelled runs incl. test-writer and reviewer on 46 new runs (`work/evoh-p-track/p3/calibration/`) | Test-writer validity ≥ 50% met; all T1 signals advisory; v3.0 freeze waits for the reviewer hand audit. |
+| Task supply, assignment | Reverse-applied fixes, fault injection (Kimi K3), log/profiling; calibration; frozen manifest | **Verified live:** 59 fault tasks, 176 calibration runs, manifest frozen (`work/evoh-p-track/assignment/`) | B plan's ~60 tasks met (70 eligible). |
+| 6 | Unchanged (code only; see `followup_review.md`) | — | Not started |
 
 ## 3. What changed in this revision
+
+**Parallel track P1–P3** (`full-p-plan.md`, Phases 0–3; decisions, architecture and status in
+[`work/evoh-p-track/README.md`](../../work/evoh-p-track/README.md)). Daily install: [`INSTALL.md`](INSTALL.md).
+The plugin stays a thin deterministic edge; the Python sidecar owns state, capture, redaction,
+memory and model sub-calls (through costed plugin role sessions). Stock and observe-only sessions
+make no sidecar calls on the model path and send byte-identical requests (P6).
+
+Earlier in this revision:
 
 - **B1** (`core/b1_analyzer.py`):
   - the root contract documents the REPL sandbox (`globals`, `locals`, `eval`, `exec`, `compile`
@@ -107,17 +119,42 @@ Headline findings:
 5. **Judge.** Kimi K3 scores don't predict outcomes; use both orders and never as an outcome proxy.
 6. Still open: the held task-level reservation, the Stage 4–6 runners, and the B1–B3 statistics
    items in `followup_review.md` §5.2–5.4.
-7. **Launcher defects found while archiving the earlier studies (fix in the P-plan work, before
-   any new live runs):**
-   - **Corrupt deliverable diffs.** `_workspace_git_diff` returns `proc.stdout.strip()`. When the
-     last hunk ends with an empty context line (diff line `" "`), stripping removes it and the
-     hunk no longer applies. 10 of 126 recorded `deliverable.diff` files are affected. Return the
-     diff unstripped, and write an exact, binary-safe `workspace.patch` per run so archived runs
-     can be rebuilt.
-   - **Workspace-tag collisions.** `executor_workspace_tag(run_id)` hashes only the run id. Arms of
-     one study reuse run ids (`<task>-c1` in both the adapted and code-faithful recursions), so a
-     later run deletes and replaces an earlier run's workspace and gateway state. In the first pilot,
-     the adapted `c1`, `dom1` and `inv1` lost theirs this way. Hash the run directory instead.
+7. **Fixed in the P-track work:**
+   - **Corrupt deliverable diffs.** `_workspace_git_diff` stripped the diff, dropping a final empty
+     context line (10 of 126 recorded `deliverable.diff` files were affected). The diff is now
+     returned unstripped, and every run writes an exact, binary-safe `workspace.patch`.
+   - **Workspace-tag collisions.** `executor_workspace_tag` now hashes the run directory, not the run
+     id, so arms that reuse run ids no longer overwrite each other's workspaces.
+   - **Silent no-op rebuilds.** `artifacts.apply_patch_text` ran `git apply` with discovery enabled.
+     Inside any enclosing git repository (e.g. a scratch directory under `work/`), git resolved paths
+     against that repository, skipped every file and exited 0, so `materialize_run_workspace` returned
+     the unchanged start state. Discovery now stops at the workspace (regression test in
+     `tests/test_artifacts.py`). Earlier rebuilds ran under `/tmp` and were not affected.
+8. **P-track open items:**
+   - **Exact-input model calls can be offered tools.** `GatewayClient.generate_exact` removes the
+     session's tools only when the payload options carry `evohNoTools: true`. Without it, the model
+     can answer with a tool call and the returned text is empty (Kimi K3 `#max` did so in 9 of 10
+     fault-injection calls, each still billed). Fixed for fault injection, `role_model_fn` and
+     `evoh daily distill`; the sidecar's own calls already set it. **Not changed** (B components, with
+     recorded replay fixtures): the author-study judge, the B2 reflector and consolidator,
+     `improver_adapter`, B1's `rlm_runtime` sub-calls and `daily_memory`. Audit (zero spend, the
+     earlier studies' role gateways): all 122 exact-input role requests (Sol and Luna) were offered
+     tools, and none of the 122 responses made a tool call, so recorded B results were not hit by
+     empty replies; the tools did add input tokens to every call. Set the flag deliberately (and
+     re-record the replay fixtures) before the B plan, especially for any Kimi role.
+   - **Task supply** (`work/evoh-p-track/supply/report.md`): 21 reverse-applied fixes (15
+     eligible), 59 fault-injected (55 eligible), 9 log/profiling. Fault-injected bugs skew easy
+     (26 of 55 trivial at Luna `#medium`); the log/profiling tasks are at ceiling even at `#low`.
+   - **Assignment frozen** (`work/evoh-p-track/assignment/manifest.json`): HOLDOUT 12 groups,
+     VAULT 8, DEV 59 (forced DEV: earlier pilot and log/profiling). The secret at
+     `~/.config/evoh/assignment.secret` must never be regenerated or lost (daily splits use it too).
+   - **Archived** (`work/evoh-p-track/DATA.md`): task bundles as `tasks.tar.bz2` (nested `.git`
+     stripped) and each calibration study as `studies/<study>.tar.bz2`, with git-ignored working
+     copies. Study runs were cleaned with the pilot's `archive_cleanup.py` (176 of 176 workspaces
+     verified before deletion); full provider request bodies were replaced by per-run input
+     composition summaries. 6.8 GB of study data became 179 MB of archives.
+   - T1 results reach the daily card only when a run was dispatched; daily sessions do not dispatch
+     the Java workers (each needs two Maven builds).
 
 ## 4a. Archived studies
 
@@ -176,11 +213,21 @@ Headline findings:
 ## 7. Verification
 
 ```bash
-cd prototypes/evoh-a/plugin && bun run typecheck && bun run test        # 9 tests
-cd .. && PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -p no:cacheprovider -q   # 91 tests, ~8 min
+cd prototypes/evoh-a/plugin && bun run typecheck && bun run test        # 18 tests
+cd .. && PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -p no:cacheprovider -q   # 266 tests (1 opt-in skip)
 .venv/bin/evoh screen-tasks --tasks-dir ../../work/evoh-a-pilot/tasks
 .venv/bin/evoh author-study --dry-run --lean --tasks-dir ../../work/evoh-a-pilot/tasks --only <task> \
   --variant medium --executor-variant medium --n-tasks 1 --out-dir /tmp/opencode/evoh-study-dry
+```
+
+P-track checks (zero spend unless noted):
+
+```bash
+.venv/bin/python -m core.qualify_p                     # Phase 0 qualification spikes (`--live copilot` costs about $0.02)
+.venv/bin/python -m core.p1_gates                      # P1 gates -> work/evoh-p-track/p1/p1_gates.json
+.venv/bin/python -m core.belief_check --study-roots <study> ... --tasks-root <tasks> --out <dir>
+.venv/bin/evoh t1-calibrate --study-roots <study> ... --tasks-root <tasks> --out <dir> --repeats 2
+.venv/bin/evoh p-study rqa1 --dry-run --tasks-dir <tasks> --task <id> --out-dir /tmp/opencode/pstudy
 ```
 
 Live re-analysis of a recorded study (provider spend):

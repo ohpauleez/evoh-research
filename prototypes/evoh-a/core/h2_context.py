@@ -72,6 +72,7 @@ class ContextTree:
     source_files: int = 0
     decisions: int = 0
     checks: list[str] = field(default_factory=list)
+    signals: list[str] = field(default_factory=list)
     analysis: list[str] = field(default_factory=list)
     lessons: bool = False
 
@@ -108,6 +109,8 @@ class ContextTree:
             )
         if self.checks:
             lines.append("context/checks/<label>.md       fixed post-run checks for each rollout")
+        if self.signals:
+            lines.append("context/signals/<label>.md      harness-computed (T1) signals for each rollout")
         if self.analysis:
             lines.append(
                 "context/analysis/               structured contrast of the runs: "
@@ -181,6 +184,12 @@ def _write_checks(dest: Path, rv: RunView) -> None:
         f"mandatory_passed={rv.t0_mandatory_passed}\n\n{rv.t0_summary}".strip()
     )
     (d / f"{rv.label}.md").write_text(f"# Checks for `{rv.label}`\n\n{body}\n", encoding="utf-8")
+    # T1 signals (P3 dispatch) travel beside, never inside, the fixed T0 checks.
+    t1 = Path(rv.run_dir) / "t1_signals.md"
+    if t1.is_file():
+        sd = dest / "signals"
+        sd.mkdir(exist_ok=True)
+        (sd / f"{rv.label}.md").write_text(t1.read_text(encoding="utf-8").replace(f"`{rv.run_id}`", f"`{rv.label}`"), encoding="utf-8")
 
 
 def tree_diff(reference: HT.Tree, candidate: HT.Tree, *, label: str) -> str:
@@ -303,6 +312,7 @@ def build(
             "on nothing: " + "; ".join(failed_r[:4])
         )
     checks_written = sorted(p.stem for p in (dest / "checks").glob("*.md")) if (dest / "checks").is_dir() else []
+    signals_written = sorted(p.stem for p in (dest / "signals").glob("*.md")) if (dest / "signals").is_dir() else []
     return ContextTree(
         root=dest,
         task_id=task_id,
@@ -315,6 +325,7 @@ def build(
         source_files=source_files,
         decisions=len(decisions or {}),
         checks=checks_written,
+        signals=signals_written,
         analysis=got_a,
         lessons=has_lessons,
     )

@@ -1,0 +1,122 @@
+{
+ "animal_sniffer": {
+  "decision": "advisory",
+  "runs": 174,
+  "reasons": [
+   "1 flags among T0-passed runs < 3"
+  ]
+ },
+ "bytecode_api": {
+  "decision": "advisory",
+  "runs": 2,
+  "reasons": [
+   "repeat agreement not measured",
+   "0 flags among T0-passed runs < 3"
+  ]
+ },
+ "bytecode_api_delta": {
+  "decision": "advisory",
+  "runs": 172,
+  "reasons": [
+   "0 flags among T0-passed runs < 3"
+  ]
+ },
+ "cross_family_review": {
+  "decision": "advisory",
+  "runs": 36,
+  "reasons": [
+   "not deterministic (model worker)",
+   "repeat agreement not measured",
+   "precision among T0-passed 0.0 < 0.8",
+   "false-alarm rate 0.1034 > 0.05",
+   "model cost"
+  ]
+ },
+ "generated_tests": {
+  "decision": "advisory",
+  "runs": 46,
+  "reasons": [
+   "not deterministic (model worker)",
+   "repeat agreement not measured",
+   "0 flags among T0-passed runs < 3",
+   "model cost"
+  ]
+ },
+ "gson_diff_fuzz": {
+  "decision": "advisory",
+  "runs": 174,
+  "reasons": [
+   "precision among T0-passed 0.3182 < 0.8",
+   "false-alarm rate 0.5595 > 0.05"
+  ]
+ },
+ "jacoco_changed_lines": {
+  "decision": "advisory",
+  "runs": 174,
+  "reasons": [
+   "precision among T0-passed 0.5873 < 0.8",
+   "false-alarm rate 0.3095 > 0.05"
+  ]
+ },
+ "jfr_delta": {
+  "decision": "advisory",
+  "runs": 174,
+  "reasons": [
+   "repeat agreement 0.75 < 0.95",
+   "precision among T0-passed 0.2 < 0.8"
+  ]
+ },
+ "override_completeness": {
+  "decision": "advisory",
+  "runs": 172,
+  "reasons": [
+   "0 flags among T0-passed runs < 3",
+   "false-alarm rate 0.0952 > 0.05"
+  ]
+ },
+ "pit_changed_lines": {
+  "decision": "advisory",
+  "runs": 174,
+  "reasons": [
+   "precision among T0-passed 0.2105 < 0.8",
+   "false-alarm rate 0.1786 > 0.05"
+  ]
+ },
+ "reviewer": {
+  "decision": "advisory",
+  "runs": 12,
+  "reasons": [
+   "not deterministic (model worker)",
+   "repeat agreement not measured",
+   "0 flags among T0-passed runs < 3",
+   "mean wall 501.46s > 180.0s"
+  ]
+ },
+ "spotbugs_delta": {
+  "decision": "advisory",
+  "runs": 172,
+  "reasons": [
+   "precision among T0-passed 0.5 < 0.8",
+   "false-alarm rate 0.1429 > 0.05"
+  ]
+ },
+ "spotbugs_spike": {
+  "decision": "advisory",
+  "runs": 2,
+  "reasons": [
+   "repeat agreement not measured",
+   "0 flags among T0-passed runs < 3"
+  ]
+ },
+ "test_writer": {
+  "decision": "advisory",
+  "runs": 2,
+  "reasons": [
+   "not deterministic (model worker)",
+   "repeat agreement not measured",
+   "0 flags among T0-passed runs < 3"
+  ]
+ }
+}
+{"model_worker_spend_usd": 6.0941, "cap_usd": 8.0}
+exit=0
