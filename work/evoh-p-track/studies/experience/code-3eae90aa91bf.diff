@@ -1,0 +1,126 @@
+diff --git a/prototypes/evoh-a/core/p_studies.py b/prototypes/evoh-a/core/p_studies.py
+index 8d1f1a5..cca54fa 100644
+--- a/prototypes/evoh-a/core/p_studies.py
++++ b/prototypes/evoh-a/core/p_studies.py
+@@ -442,14 +442,14 @@ def dev_tasks(registry_dir: Path | Sequence[Path], manifest: Path | None, *, lim
+ def run_study(name: str, *, tasks: Sequence[StreamTask], out_dir: Path, run_fn: RunFn, distill_fn: ModelFn | None = None,
+               replicates: int = 2, parallel: int = 4, spend_cap_usd: float = 10.0, reserve_usd_per_unit: float = 0.3,
+               block_size: int | None = None, arms: Sequence[str] | None = None, executor_epoch: str = "p-track-v1",
+-              retry_failed: bool = False) -> dict[str, Any]:
++              retry_failed: bool = False, stop_at: float | None = None) -> dict[str, Any]:
+     specs = {a.name: a for a in STUDIES[name] if arms is None or a.name in arms}
+     learning = [a.name for a in specs.values() if a.learn]
+     runner = make_task_runner(specs, run_fn, distill_fn=distill_fn, executor_epoch=executor_epoch)
+     sr = StreamRunner(out_dir=out_dir, arms=list(specs), tasks=tasks, runner=runner,
+                       block_size=block_size or (5 if learning else max(1, len(tasks))), replicates=replicates, parallel=parallel,
+                       spend_cap_usd=spend_cap_usd, reserve_usd_per_unit=reserve_usd_per_unit, learning_arms=learning,
+-                      retry_failed=retry_failed)
++                      retry_failed=retry_failed, stop_at=stop_at)
+     report = sr.run()
+     report["planted_rejection"] = {
+         f"{arm}/r{rep}": plant_and_check(sr.memory_dir(arm, rep), executor_epoch=executor_epoch, record_time=time.time())
+@@ -537,6 +537,8 @@ def add_study_commands(sub: Any) -> None:
+     p.add_argument("--distill-model", default="github-copilot/gpt-6.1-sol#high")
+     p.add_argument("--cap-usd", type=float, default=5.0)
+     p.add_argument("--retry-failed", action="store_true")
++    p.add_argument("--stop-at", default=None,
++                   help="Local or offset ISO time (e.g. 2026-12-07T15:30): start no run after it; the study resumes later")
+     p.add_argument("--dry-run", action="store_true", help="Zero spend: mock provider, real OpenCode/Maven/plugin")
+     p.add_argument("--out-dir", required=True)
+     p.set_defaults(func=_cmd_p_study)
+@@ -569,13 +571,39 @@ def _cmd_p_study(args: Any) -> int:
+     distill_fn = None
+     if any(a.learn for a in STUDIES[args.study]):
+         distill_fn = _dry_distill if args.dry_run else _live_distill_fn(ModelRef.parse(args.distill_model))
++    stop_at = None
++    if args.stop_at:
++        from datetime import datetime
++
++        stop_at = datetime.fromisoformat(args.stop_at).timestamp()  # naive times are local
++        if stop_at <= time.time():
++            raise SystemExit(f"--stop-at {args.stop_at} is already past")
++    record_code_version(out_dir)
+     report = run_study(args.study, tasks=tasks, out_dir=out_dir, run_fn=run_fn, distill_fn=distill_fn,
+                        replicates=args.replicates, parallel=args.parallel, spend_cap_usd=args.cap_usd,
+-                       block_size=args.block_size, arms=args.arm, retry_failed=args.retry_failed)
++                       block_size=args.block_size, arms=args.arm, retry_failed=args.retry_failed, stop_at=stop_at)
+     print(json.dumps({k: report[k] for k in ("partial", "stopped", "spent_usd", "per_arm")}, indent=2, default=str))
+     return 0
+ 
+ 
++def record_code_version(out_dir: Path) -> dict[str, Any]:
++    """Git HEAD plus the exact uncommitted diff of the code a study ran with (appended per invocation)."""
++    import subprocess
++
++    repo = Path(__file__).resolve().parents[3]
++    head = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
++    diff = subprocess.run(["git", "-C", str(repo), "diff", "HEAD", "--", "prototypes/evoh-a"], capture_output=True, text=True).stdout
++    out_dir = Path(out_dir)
++    out_dir.mkdir(parents=True, exist_ok=True)
++    digest = sha256_text(diff)
++    if diff:
++        (out_dir / f"code-{digest[:12]}.diff").write_text(diff, encoding="utf-8")
++    row = {"at": time.time(), "head": head, "uncommitted_diff_sha256": digest if diff else None}
++    with (out_dir / "code_version.jsonl").open("a", encoding="utf-8") as fh:
++        fh.write(json.dumps(row) + "\n")
++    return row
++
++
+ def _dry_distill(system: str, user: str) -> tuple[str, float]:
+     m = re.search(r"<(ev:[^>]+)>", user)
+     if not m:
+diff --git a/prototypes/evoh-a/core/stream.py b/prototypes/evoh-a/core/stream.py
+index a429ff6..98016dd 100644
+--- a/prototypes/evoh-a/core/stream.py
++++ b/prototypes/evoh-a/core/stream.py
+@@ -103,6 +103,7 @@ class StreamRunner:
+         learning_arms: Sequence[str] = (),
+         proposal_fn: ConsolidatorProposalFn | None = None,
+         retry_failed: bool = False,
++        stop_at: float | None = None,
+         clock: Callable[[], float] = time.time,
+     ) -> None:
+         self.out_dir = Path(out_dir)
+@@ -117,6 +118,8 @@ class StreamRunner:
+         self.proposal_fn = proposal_fn
+         # Re-run units that failed (after fixing an infrastructure flaw); method never changes mid-study.
+         self.retry_failed = retry_failed
++        # Wall-clock stop (epoch seconds): no unit starts after it; units in flight finish and are recorded.
++        self.stop_at = stop_at
+         self.clock = clock
+         self._lock = threading.Lock()
+         self.progress_path = self.out_dir / "progress.jsonl"
+@@ -211,6 +214,9 @@ class StreamRunner:
+                 # At most `parallel` units in flight; each new unit needs spent + in-flight reserves under the cap.
+                 running: set = set()
+                 for ctx in units:
++                    if self.stop_at is not None and time.time() >= self.stop_at:
++                        stopped = f"stop time reached in block {bi}"
++                        break
+                     while True:
+                         running = {f for f in running if not f.done()}
+                         if len(running) < self.parallel and self.spent() + self.reserve * (len(running) + 1) <= self.spend_cap_usd:
+diff --git a/prototypes/evoh-a/tests/test_stream.py b/prototypes/evoh-a/tests/test_stream.py
+index 28add83..8dc0105 100644
+--- a/prototypes/evoh-a/tests/test_stream.py
++++ b/prototypes/evoh-a/tests/test_stream.py
+@@ -90,3 +90,19 @@ def test_parallel_units_queue_without_tripping_the_guard(tmp_path: Path) -> None
+     rep = StreamRunner(out_dir=tmp_path, arms=["a"], tasks=tasks, runner=runner, block_size=40, parallel=3,
+                        spend_cap_usd=5.0, reserve_usd_per_unit=0.3).run()
+     assert not rep["stopped"] and rep["per_arm"]["a"]["units"] == 40
++
++
++def test_stop_time_starts_no_new_units_and_resume_continues(tmp_path: Path) -> None:
++    import time as _t
++
++    def runner(ctx: TaskContext) -> TaskOutcome:
++        _t.sleep(0.05)
++        return TaskOutcome(True, 0.0)
++
++    tasks = [StreamTask(f"t{i}", float(i)) for i in range(20)]
++    rep = StreamRunner(out_dir=tmp_path, arms=["a"], tasks=tasks, runner=runner, block_size=20, parallel=1,
++                       stop_at=_t.time() + 0.12).run()
++    done = rep["per_arm"]["a"]["units"]
++    assert rep["partial"] and "stop time" in rep["stopped"] and 1 <= done < 20
++    rep = StreamRunner(out_dir=tmp_path, arms=["a"], tasks=tasks, runner=runner, block_size=20, parallel=4).run()
++    assert not rep["stopped"] and rep["per_arm"]["a"]["units"] == 20  # resumed: only the rest ran

@@ -30,6 +30,7 @@ Code: [`prototypes/evoh-a/`](../../prototypes/evoh-a/).
 | Assignment sizes | HOLDOUT 12 groups (6 latest reverse-applied fixes + 6 keyed fault groups), VAULT 8 keyed fault groups. |
 | RQ-A2 | Run as planned, although the log/profiling tasks are at ceiling on pass rate (all 9 solved 2/2 at `#medium` and `#low`): estimates of steps, tokens, wall time and cost. |
 | Data | Archive the useful raw data, summarize and remove the rest (`DATA.md`); the operator commits. |
+| Phase 4 length | One 6-hour window: experience 2×2 with 2 replicates, RQ-A1 5 arms × 1 replicate, RQ-A2 3 arms × 2 replicates, no `#xhigh` checks; hard stop at 6 h, order experience → RQ-A1 → RQ-A2. The rest becomes the work item "Phase 4b: extended studies" (`studies/PROTOCOL.md`). |
 
 ## Architecture decisions
 
@@ -65,11 +66,23 @@ Code: [`prototypes/evoh-a/`](../../prototypes/evoh-a/).
 | `tooling/` | Pinned tool manifest (URLs, versions, SHA-256) for `.opencode/tooling/evoh-p3/` |
 | `studies/` | `PROTOCOL.md`, `task_selection.json`; calibration studies (`<study>.tar.bz2` plus tracked top-level summaries); Phase 4 outputs |
 
-## Status (2026-12-06, evening): supply, calibration, assignment and archiving done; paused before Phase 4
+## Status (2026-12-06, late evening): Phase 4 (6-hour version) done
 
-Phases 0–3 are built and verified; the live supply and calibration runs are done, the assignment
-manifest is frozen and the raw data is archived (`DATA.md`). **Paused for the operator's commit
-before the Phase 4 studies.**
+Phases 0–4 are complete in their 6-hour form. Results: `studies/RESULTS.md`. Data: `DATA.md`.
+The rest of the Phase 4 design is the work item "Phase 4b" (Pending work, below).
+
+**Phase 4 in short** (411 runs, $18.08):
+- **RQ-A1:** no visibility arm improved the pass rate (21 tasks, intervals include 0). Rendering
+  state into the system prompt defeats provider prompt caching (cached share 0.92 → 0.47–0.63),
+  making views cost 2–5× per run; tools without rendered text cost 1.3×. Render state after the
+  history instead.
+- **Experience loop:** works as designed (lessons reach 64 of 64 later-block runs, 0 task facts,
+  planted entries rejected) but brings **no benefit at this scale**: +0.07 (−0.05, +0.19) without
+  views and −0.10 (−0.19, −0.02) with views. Against an empty-store control the lessons themselves
+  give −0.07 to −0.10. A first run with a relative store path showed no lessons to any run; fixed
+  and re-run.
+- **RQ-A2:** pass rates at ceiling; `rlm_query` used in 6 of 18 runs and costs about $0.03 per run more;
+  **the Code Mode arm never used Code Mode** (0 of 18 runs called `execute`).
 
 ### Live spend
 
@@ -80,7 +93,8 @@ before the Phase 4 studies.**
 | Diagnostic probes (Kimi empty replies, concurrency, test-writer) | $0.38 |
 | Calibration runs: 48 (reverse-applied fixes, log/profiling) + 18 (log/profiling at `#low`) + 110 (fault-injected) | $1.68 |
 | T1 model workers (test-writer, reviewer) | $6.41 recorded (≤ $8.70 if failed calls were billed) |
-| **Total** | **≈ $21.8 recorded (≤ $24.2)** |
+| Phase 4 studies (411 runs, incl. $4.70 for the flawed first learning-arm run) | $18.08 |
+| **Total** | **≈ $39.9 recorded (≤ $42.3)** |
 
 ### Phase 0: qualification, supply, calibration, assignment
 
@@ -151,3 +165,16 @@ before the Phase 4 studies.**
   v3.0 waits for the reviewer audit.
 - Not done: the reviewer precision hand audit (operator), then the v3.0 freeze; optionally, T1
   workers on the 110 fault-task calibration runs (≈ 2–3 h, ≈ $5).
+
+## Pending work
+
+- **Phase 4b: extended studies** (later, during research): RQ-A1 second replicate, `state_compaction`
+  arm and `#xhigh` check; a much longer experience stream (about 50 DEV tasks, about 10 blocks, 3
+  replicates); RQ-A2 `#xhigh` check and harder log/profiling tasks; T1 workers on the fault-task
+  calibration runs. Details in `studies/PROTOCOL.md`. Before re-running RQ-A1, move the rendered
+  state out of the system prompt (it breaks prompt caching), and steer the Code Mode arm toward
+  `execute` (it was never used).
+- Reviewer precision hand audit (`p3/calibration/reviewer_audit_sample.jsonl`), then the assessment
+  v3.0 freeze.
+- One week of daily use (P1), with session cards in the notebook.
+

@@ -10,6 +10,20 @@ file by file with the working copy. The working copies stay on disk, git-ignored
 | `studies/calibration-fault.tar.bz2` | 110 stock calibration runs (fault-injected tasks) | 115 MB | 3,653 |
 | `studies/calibration-logprof-low.tar.bz2` | 18 stock runs at Luna `#low` (log/profiling headroom check) | 8 MB | 552 |
 
+Phase 4 studies (archived the same way after the 6-hour run):
+
+| Archive | Contents | Size | Files |
+|---|---|---:|---:|
+| `studies/experience.tar.bz2` | Experience 2×2: 168 valid runs, the learning stores (`arms/`), and the 84 flawed first learning-arm runs (`flawed-relative-store-path/`, kept as the empty-store control, provider traffic removed) | 304 MB | 9,237 |
+| `studies/rqa1.tar.bz2` | RQ-A1: 105 runs (5 visibility arms × 21 tasks) | 197 MB | 3,937 |
+| `studies/rqa2.tar.bz2` | RQ-A2: 54 runs (3 arms × 9 log/profiling tasks) | 49 MB | 1,887 |
+
+Phase 4 data went from 17.4 GB to 797 MB on disk (550 MB archived): 411 workspaces verified and
+deleted, 4,918 full request bodies (1,273 MB) summarized into `request_composition.json`, and the
+flawed runs' provider traffic (150 MB) removed. The flawed runs were moved after they ran, so
+`archive_flawed_runs.py` verified each one's `workspace.patch` against its moved workspace first
+(84 of 84).
+
 Extract in place (from `work/evoh-p-track/`): `tar -xjf tasks.tar.bz2`, and
 `(cd studies && tar -xjf calibration-1.tar.bz2)` and so on. Each study's top-level summaries
 (`study_report.json` with bands, `progress.jsonl` with per-run metrics, `stream_report.json`,
@@ -47,6 +61,7 @@ server password.
 
 - `archive_cleanup.py`: a copy of `work/evoh-a-pilot/archive_cleanup.py` (unchanged logic), applied
   once with the command in its header. `studies/*/ARCHIVE.json` record every action.
-- `summarize_captures.py`: applied once after it; `studies/*/CAPTURES_SUMMARY.json` record it.
+- `summarize_captures.py`: applied after it (twice); `studies/*/CAPTURES_SUMMARY.json` record it.
+- `archive_flawed_runs.py`: applied once before the Phase 4 cleanup (moved, flawed learning-arm runs).
 
 Neither is part of the harness.

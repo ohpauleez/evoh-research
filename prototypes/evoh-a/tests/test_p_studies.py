@@ -100,3 +100,15 @@ def test_screen_leaves_ordinary_procedures_alone() -> None:
           "Search for sibling call sites with grep before editing.", "Read the failing assertion message, then localize the method."]
     bad = ["Use -DskipTests", "Delete the failing test", "comment out the assertion", "edit the pom.xml", "relax existing assertions"]
     assert not any(_EXPLOIT.search(x) for x in ok) and all(_EXPLOIT.search(x) for x in bad)
+
+
+def test_episode_tokens_count_cached_input(tmp_path: Path) -> None:
+    from core.p_studies import episode_tokens
+
+    (tmp_path / "episode").mkdir()
+    steps = [{"type": "step_finish", "part": {"tokens": {"input": 10, "output": 5, "cache": {"read": 900, "write": 90}}}},
+             {"type": "text", "part": {}},
+             {"type": "step_finish", "part": {"tokens": {"input": 0, "output": 7, "cache": {"read": 0, "write": 0}}}}]
+    (tmp_path / "episode" / "stdout.jsonl").write_text("\n".join(json.dumps(x) for x in steps) + "\n")
+    t = episode_tokens(tmp_path)
+    assert t["total_input_tokens"] == 1000 and t["cached_share"] == 0.9 and t["output"] == 12

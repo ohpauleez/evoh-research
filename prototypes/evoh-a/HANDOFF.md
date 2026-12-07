@@ -66,7 +66,7 @@ Headline findings:
 | Symptom probe | `core/symptom_probe.py`, `core/probe_eval.py`, `extra_evidence` in selection | **Verified live** on 4 tasks, 7 informative decisions | — |
 | Opt D LID | Composition summaries from captures | Ran in the first pilot; not analyzed | — |
 | P1 daily use | Plugin feature layer + Python sidecar; profiles; capture with keyed splits; fail-closed redaction; distillation; memory block; TUI commands; `evoh daily …`; `INSTALL.md` | **Verified (zero spend):** P1 gates (`work/evoh-p-track/p1/p1_gates.json`), Phase 0 qualification; **verified live** for ≈ $0.02 (tools and `rlm_query` with Copilot) | Automated gates met; one week of daily use is the operator's. TUI commands typechecked only. |
-| P2 executor extensions | Belief/Progress/Experience, verbs, five visibility arms + compaction arm, experience loop, `rlm_query`, Code Mode arm; stream runner; study harness | **Verified (zero spend):** dry-run studies on real tasks; Belief accuracy and P14 by replay + re-execution (`work/evoh-p-track/p2/`) | Studies not run (Phase 4, ≈ $70, awaiting review). |
+| P2 executor extensions | Belief/Progress/Experience, verbs, five visibility arms + compaction arm, experience loop, `rlm_query`, Code Mode arm; stream runner; study harness | **Verified live:** Phase 4 (6-hour version), 411 runs, $18.08 (`work/evoh-p-track/studies/RESULTS.md`); Belief accuracy and P14 by replay + re-execution | Minimal goals met except: experience admits about 1 lesson per task (plan: about 1 per 3) and shows no benefit at this scale; RQ-A2 at ceiling. Phase 4b pending. |
 | P3 T1 signals | 8 deterministic workers, test-writer, reviewer, symptom probe, spec-checker; dispatch, routing, calibration, assessment v3 draft | **Verified live:** calibration over 172 labelled runs incl. test-writer and reviewer on 46 new runs (`work/evoh-p-track/p3/calibration/`) | Test-writer validity ≥ 50% met; all T1 signals advisory; v3.0 freeze waits for the reviewer hand audit. |
 | Task supply, assignment | Reverse-applied fixes, fault injection (Kimi K3), log/profiling; calibration; frozen manifest | **Verified live:** 59 fault tasks, 176 calibration runs, manifest frozen (`work/evoh-p-track/assignment/`) | B plan's ~60 tasks met (70 eligible). |
 | 6 | Unchanged (code only; see `followup_review.md`) | — | Not started |
@@ -204,6 +204,17 @@ Earlier in this revision:
 
 ## 6. Recommended next steps
 
+**P-track (from Phase 4, `work/evoh-p-track/studies/RESULTS.md`):**
+- Render executor state after the conversation history, not in the system prompt: in the system
+  prompt it changes the prefix every turn and cuts the provider's cached share from 0.92 to
+  0.47–0.63, making views cost 2–5× per run.
+- Executor lessons do not help at 21 tasks; before scaling the experience loop (Phase 4b), tighten
+  admission (about 1 lesson per task, mostly generic procedure) and target the dominant failure,
+  incomplete fixes.
+- The Code Mode arm needs steering toward `execute`; Luna never used it.
+
+**Earlier (B components):**
+
 1. Wire the probe gate into adapted-mode selection, logged, and keep measuring it.
 2. Raise the B1 sub-call cap, then decide whether B1 earns its cost by ablating its reports from
    editors' contexts on recorded rounds.
@@ -214,7 +225,7 @@ Earlier in this revision:
 
 ```bash
 cd prototypes/evoh-a/plugin && bun run typecheck && bun run test        # 18 tests
-cd .. && PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -p no:cacheprovider -q   # 266 tests (1 opt-in skip)
+cd .. && PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -p no:cacheprovider -q   # 269 tests (1 opt-in skip)
 .venv/bin/evoh screen-tasks --tasks-dir ../../work/evoh-a-pilot/tasks
 .venv/bin/evoh author-study --dry-run --lean --tasks-dir ../../work/evoh-a-pilot/tasks --only <task> \
   --variant medium --executor-variant medium --n-tasks 1 --out-dir /tmp/opencode/evoh-study-dry

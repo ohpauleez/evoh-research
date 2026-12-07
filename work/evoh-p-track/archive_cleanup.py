@@ -9,7 +9,9 @@ This script is a provenance record, not part of the harness. For the P-track it 
         --root work/evoh-p-track/studies/calibration-fault \
         --root work/evoh-p-track/studies/calibration-logprof-low
 
-(The pilot application, 2026-12-05, is recorded in the original.) Each study root holds the resulting
+It was applied a second time (2026-12-06, after Phase 4) to `studies/experience`, `studies/rqa1` and
+`studies/rqa2` with the same flags (without `--strip-task-git`), after `archive_flawed_runs.py`
+prepared the moved learning-arm runs. (The pilot application, 2026-12-05, is recorded in the original.) Each study root holds the resulting
 `ARCHIVE.json`; each run directory holds a `workspace_reconstruction.json`. The harness reads the archived
 forms through `core/artifacts.py`.
 

@@ -6,6 +6,9 @@ A provenance record, not part of the harness. Applied once, after `archive_clean
         work/evoh-p-track/studies/calibration-1 work/evoh-p-track/studies/calibration-fault \
         work/evoh-p-track/studies/calibration-logprof-low
 
+Applied a second time (2026-12-06, after Phase 4) to `studies/experience`, `studies/rqa1` and
+`studies/rqa2` (4,918 bodies, 1,273 MB removed).
+
 Why: `gateway_state/captures/bodies/http.request-<seq>.txt.xz` holds the full body of every provider
 request. Each request repeats the conversation so far, so these files grow quadratically and were
 58% of the archived calibration data (about 243 MB), while the calibration studies use none of

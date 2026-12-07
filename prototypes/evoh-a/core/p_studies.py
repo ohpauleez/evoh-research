@@ -157,9 +157,12 @@ def live_run_fn(*, executor: ModelRef, ledger: BudgetLedger, presentation: str =
             model = ModelRef(provider_id=PROVIDER_ID, model_id=MODEL_ID) if mock else executor
 
             def options(run_dir: Path) -> dict[str, Any]:
-                opts: dict[str, Any] = {"features": True, "evohCommand": str(EVOH_CMD), "dataRoot": str(run_dir / "evoh"),
-                                        "secretPath": str(secret_path or (ctx.out_dir / "secret")), "persist": True, **arm.plugin}
+                opts: dict[str, Any] = {"features": True, "evohCommand": str(EVOH_CMD), "dataRoot": str(Path(run_dir).resolve() / "evoh"),
+                                        "secretPath": str(Path(secret_path or (ctx.out_dir / "secret")).resolve()), "persist": True,
+                                        **arm.plugin}
                 if arm.exec_store:
+                    if not Path(ctx.memory_dir).is_absolute():
+                        raise ValueError(f"execStore must be absolute (the sidecar runs elsewhere): {ctx.memory_dir}")
                     opts["execStore"] = str(ctx.memory_dir)
                     opts["execScope"] = EXEC_SCOPE
                     if ctx.snapshot_id:
@@ -442,14 +445,14 @@ def dev_tasks(registry_dir: Path | Sequence[Path], manifest: Path | None, *, lim
 def run_study(name: str, *, tasks: Sequence[StreamTask], out_dir: Path, run_fn: RunFn, distill_fn: ModelFn | None = None,
               replicates: int = 2, parallel: int = 4, spend_cap_usd: float = 10.0, reserve_usd_per_unit: float = 0.3,
               block_size: int | None = None, arms: Sequence[str] | None = None, executor_epoch: str = "p-track-v1",
-              retry_failed: bool = False) -> dict[str, Any]:
+              retry_failed: bool = False, stop_at: float | None = None) -> dict[str, Any]:
     specs = {a.name: a for a in STUDIES[name] if arms is None or a.name in arms}
     learning = [a.name for a in specs.values() if a.learn]
     runner = make_task_runner(specs, run_fn, distill_fn=distill_fn, executor_epoch=executor_epoch)
     sr = StreamRunner(out_dir=out_dir, arms=list(specs), tasks=tasks, runner=runner,
                       block_size=block_size or (5 if learning else max(1, len(tasks))), replicates=replicates, parallel=parallel,
                       spend_cap_usd=spend_cap_usd, reserve_usd_per_unit=reserve_usd_per_unit, learning_arms=learning,
-                      retry_failed=retry_failed)
+                      retry_failed=retry_failed, stop_at=stop_at)
     report = sr.run()
     report["planted_rejection"] = {
         f"{arm}/r{rep}": plant_and_check(sr.memory_dir(arm, rep), executor_epoch=executor_epoch, record_time=time.time())
@@ -464,13 +467,46 @@ def run_study(name: str, *, tasks: Sequence[StreamTask], out_dir: Path, run_fn: 
     return report
 
 
-_METRICS = ("full_pass", "f2p_fraction", "t0_passed", "steps", "wall_s", "input_tokens", "cost")
+_METRICS = ("full_pass", "f2p_fraction", "t0_passed", "steps", "wall_s", "total_input_tokens", "cached_share", "cost")
+
+
+def episode_tokens(run_dir: Path) -> dict[str, float]:
+    """Token totals from a run's event stream. `input_tokens` in run views counts only uncached input; with
+    provider prompt caching the real input is uncached + cache reads + cache writes."""
+    p = Path(run_dir) / "episode" / "stdout.jsonl"
+    tot = {"uncached": 0, "cache_read": 0, "cache_write": 0, "output": 0}
+    if not p.is_file():
+        return {}
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            e = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if e.get("type") != "step_finish":
+            continue
+        t = (e.get("part") or {}).get("tokens") or {}
+        cache = t.get("cache") or {}
+        tot["uncached"] += int(t.get("input") or 0)
+        tot["cache_read"] += int(cache.get("read") or 0)
+        tot["cache_write"] += int(cache.get("write") or 0)
+        tot["output"] += int(t.get("output") or 0)
+    total = tot["uncached"] + tot["cache_read"] + tot["cache_write"]
+    return {"total_input_tokens": total, "cached_share": round(tot["cache_read"] / total, 4) if total else 0.0, **tot}
+
+
+_TOKEN_CACHE: dict[str, dict[str, float]] = {}
 
 
 def _value(row: Mapping[str, Any], metric: str) -> float | None:
     m = row.get("metrics") or {}
     if metric == "cost":
         return float(row.get("cost_usd") or 0.0)
+    if metric in ("total_input_tokens", "cached_share"):
+        rd = str(m.get("run_dir") or "")
+        if rd and rd not in _TOKEN_CACHE:
+            _TOKEN_CACHE[rd] = episode_tokens(Path(rd))
+        v = (_TOKEN_CACHE.get(rd) or {}).get(metric)
+        return float(v) if v is not None else None
     v = m.get(metric)
     if isinstance(v, bool):
         return 1.0 if v else 0.0
@@ -537,6 +573,8 @@ def add_study_commands(sub: Any) -> None:
     p.add_argument("--distill-model", default="github-copilot/gpt-6.1-sol#high")
     p.add_argument("--cap-usd", type=float, default=5.0)
     p.add_argument("--retry-failed", action="store_true")
+    p.add_argument("--stop-at", default=None,
+                   help="Local or offset ISO time (e.g. 2026-12-07T15:30): start no run after it; the study resumes later")
     p.add_argument("--dry-run", action="store_true", help="Zero spend: mock provider, real OpenCode/Maven/plugin")
     p.add_argument("--out-dir", required=True)
     p.set_defaults(func=_cmd_p_study)
@@ -563,17 +601,43 @@ def _cmd_p_study(args: Any) -> int:
     if not tasks:
         raise SystemExit("no DEV tasks selected")
     ledger = BudgetLedger(ObservableUnits(requests=100_000, max_output_tokens=10**9, wall_seconds=10**9))
-    out_dir = Path(args.out_dir)
+    out_dir = Path(args.out_dir).resolve()
     run_fn = live_run_fn(executor=ModelRef.parse(args.executor), ledger=ledger, dry_run=args.dry_run,
                          secret_path=out_dir / "secret")
     distill_fn = None
     if any(a.learn for a in STUDIES[args.study]):
         distill_fn = _dry_distill if args.dry_run else _live_distill_fn(ModelRef.parse(args.distill_model))
+    stop_at = None
+    if args.stop_at:
+        from datetime import datetime
+
+        stop_at = datetime.fromisoformat(args.stop_at).timestamp()  # naive times are local
+        if stop_at <= time.time():
+            raise SystemExit(f"--stop-at {args.stop_at} is already past")
+    record_code_version(out_dir)
     report = run_study(args.study, tasks=tasks, out_dir=out_dir, run_fn=run_fn, distill_fn=distill_fn,
                        replicates=args.replicates, parallel=args.parallel, spend_cap_usd=args.cap_usd,
-                       block_size=args.block_size, arms=args.arm, retry_failed=args.retry_failed)
+                       block_size=args.block_size, arms=args.arm, retry_failed=args.retry_failed, stop_at=stop_at)
     print(json.dumps({k: report[k] for k in ("partial", "stopped", "spent_usd", "per_arm")}, indent=2, default=str))
     return 0
+
+
+def record_code_version(out_dir: Path) -> dict[str, Any]:
+    """Git HEAD plus the exact uncommitted diff of the code a study ran with (appended per invocation)."""
+    import subprocess
+
+    repo = Path(__file__).resolve().parents[3]
+    head = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    diff = subprocess.run(["git", "-C", str(repo), "diff", "HEAD", "--", "prototypes/evoh-a"], capture_output=True, text=True).stdout
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    digest = sha256_text(diff)
+    if diff:
+        (out_dir / f"code-{digest[:12]}.diff").write_text(diff, encoding="utf-8")
+    row = {"at": time.time(), "head": head, "uncommitted_diff_sha256": digest if diff else None}
+    with (out_dir / "code_version.jsonl").open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row) + "\n")
+    return row
 
 
 def _dry_distill(system: str, user: str) -> tuple[str, float]:

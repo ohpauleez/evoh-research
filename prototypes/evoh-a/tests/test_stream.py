@@ -90,3 +90,26 @@ def test_parallel_units_queue_without_tripping_the_guard(tmp_path: Path) -> None
     rep = StreamRunner(out_dir=tmp_path, arms=["a"], tasks=tasks, runner=runner, block_size=40, parallel=3,
                        spend_cap_usd=5.0, reserve_usd_per_unit=0.3).run()
     assert not rep["stopped"] and rep["per_arm"]["a"]["units"] == 40
+
+
+def test_stop_time_starts_no_new_units_and_resume_continues(tmp_path: Path) -> None:
+    import time as _t
+
+    def runner(ctx: TaskContext) -> TaskOutcome:
+        _t.sleep(0.05)
+        return TaskOutcome(True, 0.0)
+
+    tasks = [StreamTask(f"t{i}", float(i)) for i in range(20)]
+    rep = StreamRunner(out_dir=tmp_path, arms=["a"], tasks=tasks, runner=runner, block_size=20, parallel=1,
+                       stop_at=_t.time() + 0.12).run()
+    done = rep["per_arm"]["a"]["units"]
+    assert rep["partial"] and "stop time" in rep["stopped"] and 1 <= done < 20
+    rep = StreamRunner(out_dir=tmp_path, arms=["a"], tasks=tasks, runner=runner, block_size=20, parallel=4).run()
+    assert not rep["stopped"] and rep["per_arm"]["a"]["units"] == 20  # resumed: only the rest ran
+
+
+def test_memory_dirs_are_absolute_even_for_a_relative_out_dir(tmp_path: Path, monkeypatch) -> None:
+    """Regression: a relative out dir made sidecars (running in the run's workspace) open empty stores."""
+    monkeypatch.chdir(tmp_path)
+    sr = StreamRunner(out_dir=Path("rel/study"), arms=["a"], tasks=[StreamTask("t", 0.0)], runner=lambda c: TaskOutcome(True, 0.0))
+    assert sr.memory_dir("a", 0).is_absolute() and str(sr.memory_dir("a", 0)).startswith(str(tmp_path))

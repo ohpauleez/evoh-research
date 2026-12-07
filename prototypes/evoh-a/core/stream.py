@@ -103,9 +103,11 @@ class StreamRunner:
         learning_arms: Sequence[str] = (),
         proposal_fn: ConsolidatorProposalFn | None = None,
         retry_failed: bool = False,
+        stop_at: float | None = None,
         clock: Callable[[], float] = time.time,
     ) -> None:
-        self.out_dir = Path(out_dir)
+        # Absolute: paths derived from it (memory stores) are handed to sidecars that run in other directories.
+        self.out_dir = Path(out_dir).resolve()
         self.arms = list(arms)
         self.blocks = make_blocks(tasks, block_size)
         self.runner = runner
@@ -117,6 +119,8 @@ class StreamRunner:
         self.proposal_fn = proposal_fn
         # Re-run units that failed (after fixing an infrastructure flaw); method never changes mid-study.
         self.retry_failed = retry_failed
+        # Wall-clock stop (epoch seconds): no unit starts after it; units in flight finish and are recorded.
+        self.stop_at = stop_at
         self.clock = clock
         self._lock = threading.Lock()
         self.progress_path = self.out_dir / "progress.jsonl"
@@ -211,6 +215,9 @@ class StreamRunner:
                 # At most `parallel` units in flight; each new unit needs spent + in-flight reserves under the cap.
                 running: set = set()
                 for ctx in units:
+                    if self.stop_at is not None and time.time() >= self.stop_at:
+                        stopped = f"stop time reached in block {bi}"
+                        break
                     while True:
                         running = {f for f in running if not f.done()}
                         if len(running) < self.parallel and self.spent() + self.reserve * (len(running) + 1) <= self.spend_cap_usd:
