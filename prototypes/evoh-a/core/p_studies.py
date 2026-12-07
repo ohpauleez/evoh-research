@@ -495,11 +495,35 @@ def make_task_runner(arms: Mapping[str, ArmSpec], run_fn: RunFn, *, distill_fn: 
     return runner
 
 
+_RECORDED_RUN = re.compile(r"/runs/([^/]+/r\d+/[^/]+/runs/[^/]+)/?$")
+
+
+def relocate_run_dir(recorded: str, study_dir: Path) -> str:
+    """A recorded run directory re-anchored at `study_dir`.
+
+    Runs live at `<study>/runs/<arm>/r<n>/<task>/runs/<run_id>`; `progress.jsonl` records that path
+    absolutely, from where the study ran. Studies are archived and extracted elsewhere, and the flawed
+    first experience runs were moved after they ran, so the run is always looked up in `study_dir`.
+    """
+    m = _RECORDED_RUN.search(str(recorded))
+    return str(Path(study_dir).resolve() / "runs" / m.group(1)) if m else str(recorded)
+
+
+def study_rows(out_dir: Path) -> list[dict[str, Any]]:
+    """Latest `progress.jsonl` row per unit, with `metrics.run_dir` re-anchored at `out_dir`."""
+    rows = latest_rows(Path(out_dir) / "progress.jsonl")
+    for r in rows:
+        m = r.get("metrics") or {}
+        if m.get("run_dir"):
+            r["metrics"] = {**m, "run_dir": relocate_run_dir(m["run_dir"], out_dir)}
+    return rows
+
+
 def write_calibration_outputs(out_dir: Path) -> dict[str, Any]:
     """`study_report.json` (hidden labels per run, readable by `t1_calibration.load_corpus`) and per-task bands."""
     from .calibration import CalibrationRun, classify_task_band
 
-    rows = latest_rows(Path(out_dir) / "progress.jsonl")
+    rows = study_rows(out_dir)
     runs = []
     by_task: dict[str, list[dict[str, Any]]] = {}
     for r in rows:
@@ -594,7 +618,9 @@ def dev_tasks(registry_dir: Path | Sequence[Path], manifest: Path | Sequence[Pat
             t = datetime.fromisoformat(str(ts)).timestamp()
         except ValueError:
             t = 0.0
-        out.append(StreamTask(tid, t, {"bundle": row.get("bundle_dir") or str(Path(row["_root"]) / tid),
+        # The bundle sits next to its registry; the recorded `bundle_dir` is where it was built.
+        local = (Path(row["_root"]) / tid).resolve()
+        out.append(StreamTask(tid, t, {"bundle": str(local) if local.is_dir() else (row.get("bundle_dir") or str(local)),
                                        "source": vs.get("source") or vs.get("stratum") or "pilot"}))
     out.sort(key=lambda t: (t.time, t.task_id))
     return out[:limit] if limit else out
@@ -698,7 +724,7 @@ def cluster_bootstrap_diff(pairs: Mapping[str, tuple[list[float], list[float]]],
 
 
 def analyze(out_dir: Path, *, reference: str) -> dict[str, Any]:
-    rows = latest_rows(Path(out_dir) / "progress.jsonl")
+    rows = study_rows(out_dir)
     arms = sorted({r["arm"] for r in rows})
     by: dict[tuple[str, str], list[dict[str, Any]]] = {}
     for r in rows:
@@ -864,7 +890,7 @@ def contrast(rows: Sequence[Mapping[str, Any]], weights: Mapping[str, float], me
 
 
 def factorial_analysis(out_dir: Path, *, tasks_per_block: int = 5) -> dict[str, Any]:
-    rows = latest_rows(Path(out_dir) / "progress.jsonl")
+    rows = study_rows(out_dir)
     out: dict[str, Any] = {"contrasts": {}, "retained_value_later_blocks": {}, "admissions": {}}
     for name, w in FACTORIAL_CONTRASTS.items():
         out["contrasts"][name] = {m: contrast(rows, w, m) for m in ("full_pass", "f2p_fraction", "steps", "cost")}

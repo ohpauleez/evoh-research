@@ -8,7 +8,7 @@ it and comparing it file by file with its source.
 
 | Archive | Where | Contents | Size | Files |
 |---|---|---|---:|---:|
-| `tasks-dev.tar.zst` | repository | 70 task bundles: every P-track task except HOLDOUT/VAULT (DEV, screen-ineligible, and the 2 harder log/profiling tasks of 2026-12-07), plus `registry.jsonl`, `screen.jsonl` and `rejected.jsonl` without the held-out rows | 1.6 MB | 22,666 |
+| `tasks-dev.tar.zst` | repository | 70 task bundles: every P-track task except HOLDOUT/VAULT (DEV, screen-ineligible, and the 2 harder log/profiling tasks of 2026-12-07), plus `registry.jsonl`, `screen.jsonl` and `rejected.jsonl` without the held-out rows. Each bundle's `hidden_eval_logs/` holds the hidden-evaluation logs of every study run on it (calibration, Phase 4, Phase 4b pilot; see below) | 1.6 MB | 23,110 |
 | `heldout.tar.zst` | repository | The 21 HOLDOUT and VAULT bundles with their hidden tests and reference fixes, the complete `registry.jsonl`, `screen.jsonl` and `rejected.jsonl`, and `supply/heldout/`: their rows of the fault-injection supply logs | 0.6 MB | 6,655 |
 | `studies/calibration-1.tar.zst` | release | 48 stock calibration runs (reverse-applied fixes, log/profiling) | 55 MB | 1,659 |
 | `studies/calibration-fault.tar.zst` | release | 110 stock calibration runs (fault-injected tasks) | 114 MB | 3,653 |
@@ -26,6 +26,14 @@ DEV archive, so its complete registry files replace the filtered ones), and
 archives. Each study's top-level summaries (`study_report.json` with bands, `progress.jsonl` with
 per-run metrics, `stream_report.json`, `analysis.json`, `ARCHIVE.json`, `CAPTURES_SUMMARY.json`, the
 learning stores) are tracked unarchived; `--skip-old-files` keeps them as committed.
+
+**Hidden-evaluation logs** are written next to each task's hidden tests (`tasks/<id>/hidden_eval_logs/`),
+never into run folders, so they are in the task archives, not the study archives. The logs of the
+Phase 4 studies, the Phase 4b pilot and the two new tasks (441 files) were added to
+`tasks-dev.tar.zst` on 2026-12-07 (`refresh_tasks_dev_archive.py`). Log names carry the run label, and
+the experience study's `stock` arm reused the calibration's labels (`stock-r0`, `stock-r1`): where a
+later run overwrote a log with different content (3 logs), the earlier version is kept in
+`hidden_eval_logs/superseded/`. No HOLDOUT/VAULT task had a hidden evaluation after calibration.
 
 **HOLDOUT and VAULT** (`assignment/manifest.json`): their bundles are only in `heldout.tar.zst`, so a
 scan of the repository does not read their hidden tests and reference fixes. Extract them only to
@@ -50,7 +58,7 @@ workspaces verified and deleted, 508 full request bodies (118 MB) summarized.
 ## What a run keeps
 
 Per run (in the study archives): the event stream (`episode/stdout.jsonl`), trajectory, task
-brief, T0 assessment and checks, T0 and hidden-evaluation logs, `deliverable.diff`, an exact
+brief, T0 assessment and checks, T0 logs (hidden-evaluation logs are in the task archives, above), `deliverable.diff`, an exact
 `workspace.patch` (with `workspace_reconstruction.json`), the sidecar data (`evoh/`), replay
 fixtures (`episode/replay_rules.json.xz`, zero-spend replay through the gateway), and the OpenCode
 state in archived form: session tables (`session-export.jsonl.xz`), the capture log
@@ -81,5 +89,7 @@ server password.
   once with the command in its header. `studies/*/ARCHIVE.json` record every action.
 - `summarize_captures.py`: applied after it (twice); `studies/*/CAPTURES_SUMMARY.json` record it.
 - `archive_flawed_runs.py`: applied once before the Phase 4 cleanup (moved, flawed learning-arm runs).
+- `refresh_tasks_dev_archive.py`: applied once (2026-12-07) to add the later hidden-evaluation logs to
+  `tasks-dev.tar.zst`.
 
-Neither is part of the harness.
+None of them is part of the harness.

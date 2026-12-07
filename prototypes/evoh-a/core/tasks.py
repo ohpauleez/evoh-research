@@ -462,8 +462,34 @@ class PreparedJavaTask:
 
     @classmethod
     def load(cls, bundle_dir: Path) -> "PreparedJavaTask":
-        meta = json.loads((Path(bundle_dir) / "task_meta.json").read_text(encoding="utf-8"))
-        return cls.from_dict(meta)
+        """Load `<bundle_dir>/task_meta.json`, with its recorded paths re-anchored at `bundle_dir`.
+
+        `task_meta.json` records absolute paths from where the bundle was built. Bundles are archived
+        and extracted elsewhere (another checkout, another machine), so the files are always read from
+        the bundle being loaded, never from the location recorded at build time.
+        """
+        bundle_dir = Path(bundle_dir).resolve()
+        meta = json.loads((bundle_dir / "task_meta.json").read_text(encoding="utf-8"))
+        return cls.from_dict(relocate_task_meta(meta, bundle_dir))
+
+
+_TASK_META_PATHS = ("bundle_dir", "workspace_dir", "hidden_dir", "reference_patch_path", "brief_easy_path", "brief_hard_path")
+
+
+def relocate_task_meta(meta: Mapping[str, Any], bundle_dir: Path) -> dict[str, Any]:
+    """`meta` with every path under its recorded `bundle_dir` moved to the same place under `bundle_dir`."""
+    recorded = Path(str(meta.get("bundle_dir") or ""))
+    out = dict(meta)
+    for key in _TASK_META_PATHS:
+        value = meta.get(key)
+        if not value:
+            continue
+        try:
+            rel = Path(str(value)).relative_to(recorded)
+        except ValueError:
+            continue
+        out[key] = str(Path(bundle_dir) / rel)
+    return out
 
 
 def validate_and_prepare_java_task(

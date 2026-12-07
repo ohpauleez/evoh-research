@@ -35,8 +35,10 @@ Set the distillation cap to `0` to turn distillation off.
 
 ## One-time setup
 
+`<repo>` below is your checkout of this repository.
+
 ```bash
-cd /home/paul/scratch/evoh/prototypes/evoh-a
+cd <repo>/prototypes/evoh-a
 (cd plugin && bun install)
 uv venv .venv
 uv pip install --python .venv/bin/python -e .
@@ -46,7 +48,7 @@ uv pip install --python .venv/bin/python -e .
 Optionally, put the CLI on your `PATH`:
 
 ```bash
-ln -s /home/paul/scratch/evoh/prototypes/evoh-a/.venv/bin/evoh ~/.local/bin/evoh
+ln -s <repo>/prototypes/evoh-a/.venv/bin/evoh ~/.local/bin/evoh
 ```
 
 ## Install into a repository
@@ -69,12 +71,12 @@ Add this entry to its `plugins` list by hand instead:
 
 ```jsonc
 {
-  "package": "/home/paul/scratch/evoh/prototypes/evoh-a/plugin",
+  "package": "<repo>/prototypes/evoh-a/plugin",
   "options": {
     "mode": "observe",
     "suppressTitles": false,
     "features": true,
-    "evohCommand": "/home/paul/scratch/evoh/prototypes/evoh-a/.venv/bin/evoh"
+    "evohCommand": "<repo>/prototypes/evoh-a/.venv/bin/evoh"
   }
 }
 ```

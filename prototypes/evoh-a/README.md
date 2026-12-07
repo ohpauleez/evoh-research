@@ -40,7 +40,7 @@ To install the plugin into an OpenCode workspace, reference its **exact local pa
   },
   "plugins": [
     {
-      "package": "/home/paul/scratch/evoh/prototypes/evoh-a/plugin",
+      "package": "<repo>/prototypes/evoh-a/plugin",  // <repo>: your checkout of this repository
       "options": {
         "mode": "observe",
         "suppressTitles": true,

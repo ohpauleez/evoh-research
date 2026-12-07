@@ -62,7 +62,7 @@ Code: [`prototypes/evoh-a/`](../../prototypes/evoh-a/).
 | `tasks-dev.tar.zst`, `heldout.tar.zst` | All 91 task bundles: DEV and others, and the HOLDOUT/VAULT bundles kept compressed (`DATA.md`); `tasks/` is the git-ignored working copy |
 | `assignment/` | Frozen DEV/HOLDOUT/VAULT manifest |
 | `DATA.md` | What is archived where, what was removed and why |
-| `archive_cleanup.py`, `summarize_captures.py` | One-off provenance scripts applied at archiving (not harness code) |
+| `archive_cleanup.py`, `summarize_captures.py`, `archive_flawed_runs.py`, `refresh_tasks_dev_archive.py` | One-off provenance scripts applied at archiving (not harness code) |
 | `tooling/` | Pinned tool manifest (URLs, versions, SHA-256) for `.opencode/tooling/evoh-p3/` |
 | `studies/` | `PROTOCOL.md`, `task_selection.json`; calibration and Phase 4 studies (run data as `<study>.tar.zst` release assets, plus tracked top-level summaries) |
 

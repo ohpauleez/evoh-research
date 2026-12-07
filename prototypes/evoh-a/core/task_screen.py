@@ -199,7 +199,8 @@ def screen_registry(out_root: Path) -> list[ScreenResult]:
         if not line.strip():
             continue
         meta = json.loads(line)
-        bundle = Path(meta.get("bundle_dir") or out_root / meta["task_id"])
+        local = out_root / meta["task_id"]  # the bundle sits next to its registry
+        bundle = local if local.is_dir() else Path(meta.get("bundle_dir") or local)
         task = PreparedJavaTask.load(bundle)
         results.append(screen_task(task))
     (out_root / "screen.jsonl").write_text(
