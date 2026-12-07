@@ -1,0 +1,27 @@
+{
+  "key": "profile-adapter-cache-lookup",
+  "kind": "profile_guided",
+  "title": "TypeToken hash code derived from the raw type only (type adapter cache lookups degrade to linear scans)",
+  "easy_summary": "Fix slow type adapter lookups when one Gson instance handles many parameterized types of the same raw type",
+  "main_files": [
+    "gson/src/main/java/com/google/gson/reflect/TypeToken.java"
+  ],
+  "hidden_test": {
+    "path": "gson/src/test/java/com/google/gson/functional/ManyGenericTypesTest.java",
+    "class": "com.google.gson.functional.ManyGenericTypesTest"
+  },
+  "timing_bound_s": 10,
+  "visible": "unchanged",
+  "workload": {
+    "main_class": "RegionCacheService",
+    "runs": [
+      {
+        "args": [
+          "loop",
+          "20"
+        ],
+        "jfr": "profile.jfr"
+      }
+    ]
+  }
+}

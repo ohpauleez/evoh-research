@@ -356,3 +356,23 @@ attempt to reproduce the published result; do not silently merge the two sequenc
 No new hypothesis or work item is needed. The first baseline remains unchanged OpenCode followed by
 bounded experience reuse. Later environment-generation or specialist trials should preserve independent
 graders/final data and charge construction, judge, rollout, update and deployment costs separately.
+
+## 9. Dated catalog addition — Meta-Harness (2026-12-07)
+
+The concept now cites Lee et al., *Meta-Harness: End-to-End Optimization of Model Harnesses*
+([arXiv:2603.28052v1](https://arxiv.org/abs/2603.28052v1), submitted 2026-03-30;
+[project site](https://yoonholee.com/meta-harness/)).
+[S67 in the source register](../work/research-hypothesis-map/sources.md#s67--meta-harness-outer-loop-harness-code-optimization)
+records its identity, bounded inspection and evidence limits. The [PDF](../references/papers/meta-harness-2603.28052v1.pdf)
+and [text](../references/papers/meta-harness-2603.28052v1.txt) are archived; the
+[repository](../references/projects/meta-harness/) is pinned to
+`430235011563837090d9c608f8ab4a72dc053de4`. The
+[provenance manifest](../references/papers/meta-harness-sources.json) records URLs, hashes and extraction limits.
+
+Its outer-loop proposer searches harness code around a fixed base model, using filesystem access to
+prior candidates' source, scores and execution traces (paper introduction/Figure 2; repository README).
+This makes it a relevant H6/H7/H8 comparator for harness-artifact search and retained experience access,
+not evidence of policy-parameter RL or this project's future-task/Java transfer. Inspection covers the
+abstract, introduction/Figure 2 and official documentation, not the implementation or evaluation protocols.
+No benchmark was run. This is a catalog addition, not a new experimental recommendation or architecture
+revision; the original citation inventory, search record and inspection counts above remain historical.

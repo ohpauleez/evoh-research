@@ -188,12 +188,15 @@ describe("EvohFeatures context gating", () => {
   };
   const allTools = (): Record<string, unknown> => Object.fromEntries([...EVOH_TOOLS, "read", "shell"].map((n) => [n, { description: n, input: {} }]));
 
-  function make(profileOf: (sid: string) => Record<string, unknown> | undefined): { f: EvohFeatures; log: string[] } {
+  function make(
+    profileOf: (sid: string) => Record<string, unknown> | undefined,
+    blocks: readonly Record<string, unknown>[] = [{ key: "evoh.state", text: "STATE" }],
+  ): { f: EvohFeatures; log: string[] } {
     const log: string[] = [];
     const f = new EvohFeatures({} as never, new GatewayState("observe", true), opts, () =>
       fakeProcess((method, params) => {
         if (method === "session.open") return profileOf(String(params["sessionID"]));
-        if (method === "session.render") return { blocks: [{ key: "evoh.state", text: "STATE" }], tools: [] };
+        if (method === "session.render") return { blocks, tools: [] };
         return {};
       }, log),
     );
@@ -216,6 +219,27 @@ describe("EvohFeatures context gating", () => {
     expect(Object.keys(event.tools).sort()).toEqual(["evoh_commit", "evoh_track", "read", "shell"]);
     expect(event.system).toEqual([{ type: "text", text: "STATE" }]);
     expect(log).toEqual(["session.open", "session.render"]);
+  });
+
+  it("tail blocks go after the history as one system message; once-per-session blocks stay in the system prompt", async () => {
+    const views = { profile: "evoh-views", tools: [], capture: false, features: { views: true } };
+    const { f } = make(() => views, [
+      { key: "evoh.experience", text: "LESSONS", placement: "system" },
+      { key: "evoh.state", text: "STATE", placement: "tail" },
+      { key: "evoh.anchor", text: "ANCHOR", placement: "tail" },
+    ]);
+    const history = [
+      { role: "user", content: [{ type: "text", text: "go" }] },
+      { role: "tool", content: [{ type: "tool-result", id: "c1", name: "read", result: "x" }] },
+    ];
+    const event = { sessionID: "s5", system: [{ type: "text", text: "BASE" }] as unknown[], messages: [...history] as unknown[], tools: allTools() };
+    await f.onContext(event);
+    expect(event.system).toEqual([{ type: "text", text: "BASE" }, { type: "text", text: "LESSONS" }]);
+    expect(event.messages.slice(0, 2)).toEqual(history);
+    expect(event.messages).toHaveLength(3);
+    const last = event.messages[2] as { role: string; content: { type: string; text: string }[] };
+    expect(last.role).toBe("system");
+    expect(last.content[0]?.text).toMatch(/not a user request\)\.\n\nSTATE\n\nANCHOR$/);
   });
 
   it("an unreachable sidecar removes evoh tools and adds nothing (fail visible, never blocking)", async () => {

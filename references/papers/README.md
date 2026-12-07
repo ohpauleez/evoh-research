@@ -13,12 +13,19 @@ adds S66's technical report, announcement, pinned model card and repository reci
 preserves versions/hashes and its reading note records selected inspection, cost scope and an
 unresolved publication/release training-order discrepancy. No model weights or datasets were downloaded.
 
+The **2026-12-07** Meta-Harness addition (S67) preserves the versioned paper PDF/text, abstract page,
+project-page HTML and pinned repository README. Its [provenance manifest](meta-harness-sources.json)
+records URLs, version/commit, hashes and extraction limits. This is bounded source cataloging,
+not an implementation audit or benchmark reproduction; code lives in the
+[meta-harness submodule](../projects/meta-harness/).
+
 ## Papers and slides
 
 | Source | Local PDF / extracted text | Original URL | PDF SHA-256 |
 | --- | --- | --- | --- |
 | Harness2 | [PDF](harness2-2610.14224v1.pdf) / [text](harness2-2610.14224v1.txt) | https://arxiv.org/pdf/2610.14224v1 | `440be1f694f3b0fdfb8e612e9b2288ff0d8ab38641cfd1064fd77052ba360282` |
 | harness-cg | [PDF](harness-cg-2611.28298v1.pdf) / [text](harness-cg-2611.28298v1.txt) | https://arxiv.org/pdf/2611.28298v1 | `b03c7f38b8eaa12fd5152b7c1fe88eb51e0d299a29a02203a08940457549d67d` |
+| Meta-Harness (S67; accessed 2026-12-07) | [PDF](meta-harness-2603.28052v1.pdf) / [text](meta-harness-2603.28052v1.txt) | https://arxiv.org/pdf/2603.28052v1 | `7d9b90f53a9f4801a090f1a4acb843340cde81e4f865f97d53fff2a6a570eb73` |
 | MeMo | [PDF](memo-2605.15156v2.pdf) / [text](memo-2605.15156v2.txt) | https://arxiv.org/pdf/2605.15156v2 | `cc920588c0f2049e9fb02b8e5073a8ef9814f401db216e5ad91e65e3744d0e9f` |
 | MEM1 | [PDF](mem1-2506.15841v2.pdf) / [text](mem1-2506.15841v2.txt) | https://arxiv.org/pdf/2506.15841v2 | `9fd4873473d5721d3e3622021188ceca4021f614a60bfc38351ad4a05929168f` |
 | MemRL | [PDF](memrl-2601.03192v2.pdf) / [text](memrl-2601.03192v2.txt) | https://arxiv.org/pdf/2601.03192v2 | `4567d8e740a56d72d242e0038f54c20db76dee5716876b8c4afd5cc91d469571` |
@@ -45,3 +52,4 @@ HTML files are archival source snapshots, not instructions or executable project
 | [NetworkIDBD lab exposition](networkidbd-oaklab-2026-11-29.html) | https://oaklab.ai/posts/learning-from-experience-instead-of-curated-datasets | `c820769b64764bce22d99fd27cd5a09b90f1c66e4b1107e06dad35a88cdf0cfd` |
 | [IBM autonomic architecture abstract](ibm-autonomic-architecture-2026-11-29.html) | https://research.ibm.com/publications/autonomic-computing-architectural-approach-and-prototype | `d95dcf8abb11cd36ba1c0adad30ba7dfeb05d48b41188928a2288cff4d5d64f5` |
 | [BigCodeBench repository description](bigcodebench-2026-11-29.html) | https://github.com/bigcode-project/bigcodebench | `96fc24aac1129276b9a88ea8a94d36c12c197e36c8456b0b69f18b3476bd35c7` |
+| [Meta-Harness project page (2026-12-07)](meta-harness-project-2026-12-07.html) | https://yoonholee.com/meta-harness/ | `141ca82719b278cfa3385c98aa2889831d1d0c6e155d24a5e82e2ef97ba3b7de` |

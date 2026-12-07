@@ -24,6 +24,17 @@ flawed runs' provider traffic (150 MB) removed. The flawed runs were moved after
 `archive_flawed_runs.py` verified each one's `workspace.patch` against its moved workspace first
 (84 of 84).
 
+Phase 4b pilot and the new tasks (2026-12-07, archived the same way):
+
+| Archive | Contents | Size | Files |
+|---|---|---:|---:|
+| `tasks-addendum-2026-12-07.tar.bz2` | The 2 harder log/profiling task bundles (`log-two-defects-rare`, `profile-adapter-cache-lookup`, nested `.git` stripped) and the updated `registry.jsonl`; extract after `tasks.tar.bz2` | 1.1 MB | 647 |
+| `p4b_pilot/pilot-runs.tar.bz2` | The pilot's 4 study directories (`rqa1`, `experience`, `rqa2`, `rqa2_existing`; 47 runs) | 90 MB | 1,942 |
+
+The pilot went from 2.1 GB to 128 MB on disk: 47 workspaces verified and deleted, 508 full request
+bodies (118 MB) summarized into `request_composition.json`. `supply/logprof_summary.json` keeps the
+original 13-template supply summary; the 2-template run is in `supply/logprof_summary_2026-12-07_hard.json`.
+
 Extract in place (from `work/evoh-p-track/`): `tar -xjf tasks.tar.bz2`, and
 `(cd studies && tar -xjf calibration-1.tar.bz2)` and so on. Each study's top-level summaries
 (`study_report.json` with bands, `progress.jsonl` with per-run metrics, `stream_report.json`,

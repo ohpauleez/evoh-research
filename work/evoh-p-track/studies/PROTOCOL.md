@@ -84,8 +84,13 @@ S=../../work/evoh-p-track/studies
 
 ## Deferred: Phase 4b, extended studies (later work item)
 
-- RQ-A1: the second replicate, the `state_compaction` arm and the `#xhigh` check. They resume into
-  `studies/rqa1` (`--replicates 2`, `--arm state_compaction`) without redoing the first run.
+Design, checks and spend: `full-p-plan.md` §8.3. Three changes come first, each with a check: state
+rendered after the history (§6.1), distillation and admission aimed at fixes that pass T0 but fail
+the hidden tests (§6.2), and matched guidance with a usage gate for RQ-A2 (§6.3). They change the
+method, so every Phase 4b study writes a new directory; the Phase 4 rows are not resumed.
+
+- RQ-A1: all five arms with the new placement, 2 replicates, plus the `state_compaction` arm and
+  the `#xhigh` check.
 - Experience loop: a much longer stream (about 50 DEV tasks over about 10 blocks, adding the
   trivial-band fault tasks and the earlier pilot tasks) with 3 replicates, for a retained-value
   estimate with a usable interval.

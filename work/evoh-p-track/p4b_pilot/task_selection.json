@@ -1,0 +1,30 @@
+{
+ "rule": "Fixed before any pilot run (2026-12-07). placement: the first 4 of the 21 RQ-A1 tasks (studies/task_selection.json) in task-time order; experience: the first 10 in task-time order (Phase 4's experience blocks 0 and 1); rqa2_hard: the two new log/profiling tasks; rqa2_existing: one existing log/profiling task per kind (application log, profile, cascading CI log).",
+ "placement": [
+  "gson-raf-392cc65ff3",
+  "gson-raf-58d1a9f0eb",
+  "gson-raf-342d60015f",
+  "gson-raf-7c55d8babe"
+ ],
+ "experience": [
+  "gson-raf-392cc65ff3",
+  "gson-raf-58d1a9f0eb",
+  "gson-raf-342d60015f",
+  "gson-raf-7c55d8babe",
+  "gson-raf-4e65e6ab36",
+  "gson-raf-72537db9a6",
+  "gson-raf-1471917391",
+  "gson-fault-1d5792b285",
+  "gson-fault-49942cef16",
+  "gson-fault-4a3a8e2586"
+ ],
+ "rqa2_hard": [
+  "gson-logprof-log-two-defects-rare",
+  "gson-logprof-profile-adapter-cache-lookup"
+ ],
+ "rqa2_existing": [
+  "gson-logprof-log-iso8601-fraction",
+  "gson-logprof-profile-jsonarray-add",
+  "gson-logprof-cascade-jsonobject-order"
+ ]
+}

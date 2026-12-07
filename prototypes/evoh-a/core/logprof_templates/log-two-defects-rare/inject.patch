@@ -1,0 +1,27 @@
+diff --git a/gson/src/main/java/com/google/gson/internal/bind/EnumTypeAdapter.java b/gson/src/main/java/com/google/gson/internal/bind/EnumTypeAdapter.java
+index c0c51e5..0f873c7 100644
+--- a/gson/src/main/java/com/google/gson/internal/bind/EnumTypeAdapter.java
++++ b/gson/src/main/java/com/google/gson/internal/bind/EnumTypeAdapter.java
+@@ -98,9 +98,6 @@ class EnumTypeAdapter<T extends Enum<T>> extends TypeAdapter<T> {
+         SerializedName annotation = constantField.getAnnotation(SerializedName.class);
+         if (annotation != null) {
+           name = annotation.value();
+-          for (String alternate : annotation.alternate()) {
+-            nameToConstant.put(alternate, constant);
+-          }
+         }
+         nameToConstant.put(name, constant);
+         stringToConstant.put(toStringVal, constant);
+diff --git a/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java b/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java
+index 89772a6..10e4e7e 100644
+--- a/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java
++++ b/gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java
+@@ -216,7 +216,7 @@ public final class ISO8601Utils {
+               // compensate for "missing" digits
+               switch (parseEndOffset - offset) { // number of digits parsed
+                 case 2:
+-                  milliseconds = fraction * 10;
++                  milliseconds = fraction * 100;
+                   break;
+                 case 1:
+                   milliseconds = fraction * 100;

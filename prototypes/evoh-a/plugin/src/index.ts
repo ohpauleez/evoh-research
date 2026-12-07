@@ -60,7 +60,7 @@ function parseFeatureOptions(raw: Record<string, unknown> | undefined): Omit<Fea
   }
   // Controlled runs pin the profile, arm and capture; daily use leaves them to `.evoh/config.toml`.
   const forced: Record<string, unknown> = {};
-  for (const key of ["profile", "arm", "capture", "persist", "rlm_cap_usd"] as const) {
+  for (const key of ["profile", "arm", "capture", "persist", "rlm_cap_usd", "state_placement", "codemode_sources"] as const) {
     if (raw[key] !== undefined) forced[key] = raw[key];
   }
   const idle = raw["idleMinutes"];

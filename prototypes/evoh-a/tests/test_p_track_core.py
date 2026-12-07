@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from core.bpe_se import SubgoalStatus, VisibilityArm
+from core.bpe_se import DEFAULT_C9_C12_TOML, DeclarativePolicies, SubgoalStatus, VisibilityArm
 from core.daily import (
     RepoData,
     capture_session,
@@ -299,6 +299,8 @@ def test_sidecar_session_flow_render_verbs_and_overrides(tmp_path: Path) -> None
                                       "composition": {"systemChars": 100, "historyChars": 20}})
     keys = [b["key"] for b in r["blocks"]]
     assert "evoh.state" in keys and "evoh.anchor" in keys
+    # Per-turn state goes after the history by default (C9 `state_placement = "tail"`).
+    assert {b["placement"] for b in r["blocks"] if b["key"] in ("evoh.state", "evoh.anchor")} == {"tail"}
     out = app.handle("session.verb", {"sessionID": "ses_1", "name": "evoh_commit",
                                       "args": {"subgoal": "fix", "description": "fix FooTest", "status": "active"}})
     assert "fix: active" in out["output"]
@@ -491,3 +493,22 @@ def test_scrub_seeded_credentials_removes_secret_but_keeps_sessions(tmp_path: Pa
     con.close()
     blob = b"".join(p.read_bytes() for p in db.parent.iterdir() if p.is_file())
     assert b"SUPERSECRETTOKENVALUE" not in blob
+
+
+def test_sidecar_state_placement_forced_and_policy(tmp_path: Path) -> None:
+    from core.bpe_se import StatePlacement
+
+    repo = tmp_path / "repo"
+    (repo / "src").mkdir(parents=True)
+    (repo / "src" / "A.java").write_text("class A {}\n")
+    forced = {"profile": "evoh-views", "arm": "hybrid", "capture": False, "persist": False, "state_placement": "system"}
+    app = SidecarApp(directory=repo, data_root=tmp_path / "data", secret_path=tmp_path / "secret", forced=forced)
+    app.handle("session.open", {"sessionID": "ses_f"})
+    r = app.handle("session.render", {"sessionID": "ses_f", "turn": 1, "firstUserText": "fix it"})
+    assert r["blocks"] and {b["placement"] for b in r["blocks"]} == {"system"}
+    with pytest.raises(ValueError):
+        SidecarApp(directory=repo, data_root=tmp_path / "d2", secret_path=tmp_path / "secret", forced={**forced, "state_placement": "middle"})
+    pol = tmp_path / "c9.toml"
+    pol.write_text(DEFAULT_C9_C12_TOML.read_text(encoding="utf-8").replace('state_placement = "tail"', 'state_placement = "system"'))
+    assert DeclarativePolicies.load_toml(pol).state_placement == StatePlacement.SYSTEM
+    assert DeclarativePolicies.load_toml().state_placement == DeclarativePolicies().state_placement == StatePlacement.TAIL

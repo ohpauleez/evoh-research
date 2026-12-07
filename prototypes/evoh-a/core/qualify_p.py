@@ -18,13 +18,14 @@ recorded control. Results go to `work/evoh-p-track/qualification/`.
 """
 from __future__ import annotations
 
+import html
 import json
 from pathlib import Path
 import re
 import shutil
 import statistics
 import time
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Mapping, Sequence
 
 from .config import ModelRef
 from .daily import RepoData
@@ -72,6 +73,32 @@ def _fresh(base: Path, name: str) -> Path:
     return root
 
 
+def _content(message: Mapping[str, Any]) -> str:
+    c = message.get("content")
+    return c if isinstance(c, str) else json.dumps(c)
+
+
+_STATE_UPDATE = re.compile(r"\n?<system-update>\nEvoH harness state for this turn.*?</system-update>\s*$", re.S)
+
+
+def prefix_stable(bodies: Sequence[Sequence[Mapping[str, Any]]]) -> bool:
+    """Each request repeats the previous request's messages exactly, apart from the per-turn state message
+    at its tail (a chat route wraps it as `<system-update>` text, merged into a trailing user message)."""
+    for prev, nxt in zip(bodies, bodies[1:]):
+        head = [dict(m) for m in prev]
+        last = _STATE_UPDATE.sub("", _content(head[-1]))
+        if last == _content(head[-1]):
+            return False  # no state message at the tail
+        if last.strip():
+            head[-1] = {**head[-1], "content": last}
+        else:
+            head.pop()
+        if [_content(m) for m in head] != [_content(m) for m in nxt[: len(head)]] or \
+                [m.get("role") for m in head] != [m.get("role") for m in nxt[: len(head)]]:
+            return False
+    return True
+
+
 def q_tools_and_context(base: Path) -> dict[str, Any]:
     root = _fresh(base, "tools")
     ws = _workspace(root)
@@ -89,8 +116,13 @@ def q_tools_and_context(base: Path) -> dict[str, Any]:
         "three_agent_requests": len(reqs) == 3,  # one step per tool call, then the final answer
         "evoh_tools_offered": EVOH_TOOL_NAMES - {"evoh_rlm_query"} <= set(tool_names(reqs[0]["body"])),
         "rlm_tool_not_offered": "evoh_rlm_query" not in tool_names(reqs[0]["body"]),
-        "state_block_in_system": "<evoh-state>" in system_text(reqs[0]["body"]),
-        "anchor_on_first_turn_only": "FIRST turn" in system_text(reqs[0]["body"]) and "FIRST turn" not in system_text(reqs[1]["body"]),
+        # Per-turn state goes after the history (C9 `state_placement = "tail"`), never into the system prompt.
+        # (Chat routes wrap it as `<system-update>` text and escape its markup.)
+        "state_after_history": all("<evoh-state>" in html.unescape(_content(r["body"]["messages"][-1]))
+                                   and "<evoh-state>" not in html.unescape(system_text(r["body"])) for r in reqs),
+        "anchor_on_first_turn_only": "FIRST turn" in _content(reqs[0]["body"]["messages"][-1])
+                                     and "FIRST turn" not in json.dumps(reqs[1]["body"]["messages"]),
+        "prefix_stable": prefix_stable([r["body"]["messages"] for r in reqs]),
         "commit_result_reached_model": any("check: active" in str(m.get("content")) for m in tool_msgs),
         "track_result_reached_model": any("## Belief" in str(m.get("content")) for m in tool_msgs),
         "no_render_failures": health["health"]["renderFailures"] == 0,
@@ -358,6 +390,40 @@ def q_live_copilot(base: Path, *, executor: str = "github-copilot/gpt-6-luna#med
     return out
 
 
+def q_codemode_sources(base: Path) -> dict[str, Any]:
+    """RQ-A2 `codemode` arm: a Code Mode script loads a workspace log through `tools.evoh.sources` and
+    passes a slice to `llm()`; the tool exists only in that arm, only inside `execute`."""
+    from .p_studies import STUDIES
+
+    root = _fresh(base, "codemode_sources")
+    ws = _workspace(root)
+    (ws / "logs").mkdir()
+    (ws / "logs" / "app.log").write_text("".join(f"INFO step {i}\n" for i in range(500)) + "ERROR rare failure at step 377\n")
+    arm = next(a for a in STUDIES["rqa2"] if a.name == "codemode")
+    code = (f"const r = JSON.parse(await tools.evoh.sources({{ sources: ['logs/*.log'] }})); "
+            f"const text = Object.values(r.files).join('\\n'); "
+            f"const a = await llm('Find errors:\\n' + text.slice(-200), {{ model: '{PROVIDER_ID}/{MODEL_ID}#high' }}); "
+            f"return {{ files: Object.keys(r.files), lines: text.split('\\n').length, a }};")
+    steps = [Step("tool", tool="execute", args={"code": code}), Step("text", "Done.")]
+    with MockProvider(ScriptedResponder(steps, aux_text="one ERROR at step 377")) as mock:
+        svc = _service(root, ws, mock, features=dict(arm.plugin), config_extra=dict(arm.config_extra))
+        with svc as client:
+            ep = _episode(svc, client, root / "ep", "Analyze the log.")
+        reqs = mock.agent_requests()
+        aux = [r for r in mock.requests if not r["body"].get("tools")]
+    final = json.dumps(reqs[-1]["body"].get("messages", [])) if reqs else ""
+    first = reqs[0]["body"] if reqs else {}
+    checks = {
+        "episode_completed": ep.stop_reason == "completed",
+        "guidance_in_system": "tools.evoh.sources" in system_text(first),
+        "sources_only_in_code_mode": not any("sources" in n for n in tool_names(first)) and "evoh" in system_text(first),
+        "file_loaded_into_script": "logs/app.log" in final and "502" in final,
+        "llm_reached_provider": len(aux) >= 1 and "step 377" in json.dumps(aux[0]["body"]),
+        "llm_result_returned": "one ERROR at step 377" in final,
+    }
+    return {"item": "codemode sources", "pass": all(checks.values()), "checks": checks}
+
+
 def q_live_codemode(base: Path, *, executor: str = "github-copilot/gpt-6-luna#medium",
                     sub_model: str = "github-copilot/gpt-6-luna#medium") -> dict[str, Any]:
     """LIVE (small spend): a real model runs a Code Mode script that calls `llm()` with an explicit variant."""
@@ -390,6 +456,7 @@ SPIKES: dict[str, Callable[[Path], dict[str, Any]]] = {
     "compaction": q_compaction,
     "toggles_and_idle_capture": q_toggles_and_idle_capture,
     "codemode_llm": q_codemode_llm,
+    "codemode_sources": q_codemode_sources,
     "p6_equality": q_p6_equality,
     "latency": q_latency,
 }

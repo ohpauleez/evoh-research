@@ -126,8 +126,20 @@ export function boundJson(value: unknown, maxChars: number): unknown {
 export interface ContextEventLike {
   readonly sessionID: unknown;
   system: unknown[];
-  readonly messages: readonly unknown[];
+  messages: unknown[];
   tools: Record<string, unknown>;
+}
+
+const STATE_PREAMBLE = "EvoH harness state for this turn (refreshed automatically each turn; not a user request).";
+
+/**
+ * Per-turn executor state as one message after the conversation history. Hook edits are not persisted, so
+ * the next request repeats the same system prompt and history and only this tail changes, which keeps the
+ * prompt prefix cacheable. A system-role message is sent in place as an operator update: a developer
+ * message on OpenAI Responses routes, a `<system-update>` user text on routes without in-place updates.
+ */
+export function stateMessage(blocks: readonly string[]): Record<string, unknown> {
+  return { role: "system", content: [{ type: "text", text: `${STATE_PREAMBLE}\n\n${blocks.join("\n\n")}` }] };
 }
 
 /**
@@ -387,10 +399,20 @@ export class EvohFeatures {
       this.omit(s, `render turn ${String(s.turns)}: ${res.ok ? "bad reply" : res.error.message}`);
       return;
     }
+    // Blocks without a placement (older sidecars) go to the system prompt, as before.
+    const tail: string[] = [];
     for (const block of res.value["blocks"]) {
-      if (isRecord(block) && typeof block["text"] === "string" && block["text"].length > 0) {
+      if (!isRecord(block) || typeof block["text"] !== "string" || block["text"].length === 0) {
+        continue;
+      }
+      if (block["placement"] === "tail") {
+        tail.push(block["text"]);
+      } else {
         event.system.push({ type: "text", text: block["text"] });
       }
+    }
+    if (tail.length > 0) {
+      event.messages.push(stateMessage(tail));
     }
   }
 
@@ -512,6 +534,25 @@ export class EvohFeatures {
   }
 
   /** Run one verb or rlm_query for the model; errors become tool output the model can act on. */
+  /** True in controlled RQ-A2 `codemode` runs: Code Mode scripts may load workspace files (`evoh.sources`). */
+  public codemodeSources(): boolean {
+    return this.opts.forced?.["codemode_sources"] === true;
+  }
+
+  /**
+   * Load workspace files for a Code Mode script through the sidecar (rlm_query's loader, read-only).
+   *
+   * @returns JSON `{files: {path: text}, omitted: [reason]}`, or an `Error: …` line.
+   */
+  public async loadSources(sessionID: string, sources: unknown): Promise<string> {
+    const list = Array.isArray(sources) ? sources.map((x) => String(x)) : [];
+    const res = await this.sidecar.request("sources.load", { sessionID, sources: list }, RLM_TIMEOUT_MS);
+    if (res.ok && isRecord(res.value)) {
+      return JSON.stringify({ files: res.value["files"] ?? {}, omitted: res.value["omitted"] ?? [] });
+    }
+    return `Error: sources failed (${res.ok ? "bad reply" : res.error.message})`;
+  }
+
   public async runTool(name: string, sessionID: string, args: Record<string, unknown>): Promise<string> {
     const s = await this.session(sessionID);
     if (s === undefined || !s.tools.has(name)) {

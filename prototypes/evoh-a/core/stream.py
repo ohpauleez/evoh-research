@@ -25,6 +25,10 @@ from .memory_backend import ExplicitStoreBackend, _candidate_from_dict
 from .records import EvidenceClass
 
 
+# (block candidate rows in task-time order, the arm's store) -> one decision per row: {"candidate_id", "decision", ...}
+AdmissionGate = Callable[[Sequence[Mapping[str, Any]], ExplicitStoreBackend], Sequence[Mapping[str, Any]]]
+
+
 @dataclass(frozen=True)
 class StreamTask:
     task_id: str
@@ -102,6 +106,7 @@ class StreamRunner:
         reserve_usd_per_unit: float = 0.5,
         learning_arms: Sequence[str] = (),
         proposal_fn: ConsolidatorProposalFn | None = None,
+        admission_gate: AdmissionGate | None = None,
         retry_failed: bool = False,
         stop_at: float | None = None,
         clock: Callable[[], float] = time.time,
@@ -117,6 +122,8 @@ class StreamRunner:
         self.reserve = reserve_usd_per_unit
         self.learning_arms = set(learning_arms)
         self.proposal_fn = proposal_fn
+        # Optional block-end selection before consolidation (experience loop, plan §6.2); None writes every candidate.
+        self.admission_gate = admission_gate
         # Re-run units that failed (after fixing an infrastructure flaw); method never changes mid-study.
         self.retry_failed = retry_failed
         # Wall-clock stop (epoch seconds): no unit starts after it; units in flight finish and are recorded.
@@ -180,20 +187,32 @@ class StreamRunner:
              if r["arm"] == arm and int(r["replicate"]) == replicate and int(r["block"]) == block_index),
             key=lambda r: (float(r["task_time"]), r["task_id"]),
         )
+        cand_rows = [{**c, "task_id": r["task_id"], "task_time": r["task_time"]} for r in rows for c in r.get("candidates") or ()]
+        keep: set[str] | None = None
+        gate: dict[str, int] = {}
+        if self.admission_gate is not None and cand_rows:
+            decisions = self.admission_gate(cand_rows, backend)
+            keep = {d["candidate_id"] for d in decisions if d["decision"] == "admit"}
+            for d in decisions:
+                gate[d["decision"]] = gate.get(d["decision"], 0) + 1
+                self._append(self.memory_dir(arm, replicate) / "admission.jsonl", {**d, "block": block_index, "at": self.clock()})
         written = 0
+        for c in cand_rows:
+            if keep is not None and str(c["candidate"]["candidate_id"]) not in keep:
+                continue
+            cand = _candidate_from_dict(c["candidate"])
+            pointers = [(p[0], p[1], EvidenceClass(p[2])) for p in c.get("pointers") or ()]
+            backend.write_candidate(cand, pointers=pointers)
+            written += 1
         for r in rows:
-            for c in r.get("candidates") or ():
-                cand = _candidate_from_dict(c["candidate"])
-                pointers = [(p[0], p[1], EvidenceClass(p[2])) for p in c.get("pointers") or ()]
-                backend.write_candidate(cand, pointers=pointers)
-                written += 1
             for e in r.get("events") or ():
                 backend.record_event(str(e["item_id"]), e["kind"], pointer=str(e["pointer"]), record_time=self.clock())
         summary = backend.consolidate(record_time=self.clock(), proposal_fn=self.proposal_fn)
         next_snap = backend.snapshot(as_of_time=self.clock())
         active = len(backend.store.list_lessons())
         self._append(self.blocks_path, {
-            "arm": arm, "replicate": replicate, "block": block_index, "candidates_written": written,
+            "arm": arm, "replicate": replicate, "block": block_index, "candidates": len(cand_rows), "candidates_written": written,
+            "gate": gate,
             "admitted": summary.admitted, "skipped": summary.skipped, "rejected": summary.rejected,
             "active_lessons": active, "next_snapshot": next_snap, "at": self.clock(),
         })

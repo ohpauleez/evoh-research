@@ -10,7 +10,8 @@ All three studies share one executor task runner on the `StreamRunner`:
   post-run distillation proposes candidates citing the run's events, its T0 result and (DEV only,
   after the run completes) its hidden outcome; they are consolidated into that arm's own memory at
   block ends.
-- **RQ-A2 `rlm_query`**: `none` (stock), `rlm` (`evoh-rlm`), `codemode` (stock + `codemode_agents`).
+- **RQ-A2 `rlm_query`**: `none` (stock), `rlm` (`evoh-rlm`), `codemode` (stock + `codemode_agents` + read-only
+  `tools.evoh.sources`), each with matched guidance (`policies/rqa2_guidance/`).
 
 Studies run DEV tasks only (the assignment manifest reserves HOLDOUT and VAULT for the B plan) and
 never read daily scopes: every run gets its own data root. `--dry-run` drives the whole pipeline
@@ -18,6 +19,7 @@ never read daily scopes: every run gets its own data root. `--dry-run` drives th
 """
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass, field, replace
 import json
 import math
@@ -30,6 +32,7 @@ from typing import Any, Callable, Mapping, Sequence
 
 from .b2_library import LessonCandidate
 from .config import ModelRef
+from .exec_admission import AdmissionPolicy, gate_block
 from .daily import ModelFn
 from .ledger import BudgetLedger, ObservableUnits
 from .memory_backend import _candidate_to_dict
@@ -53,6 +56,14 @@ def _views(arm: str, **extra: Any) -> dict[str, Any]:
     return {"profile": "evoh-views", "arm": arm, "capture": False, **extra}
 
 
+RQA2_GUIDANCE = Path(__file__).resolve().parents[1] / "policies" / "rqa2_guidance"
+
+
+def _guided(arm: str) -> dict[str, Any]:
+    """Matched RQ-A2 guidance (plan §6.3): one stable system-prompt section per arm via OpenCode `instructions`."""
+    return {"instructions": [str(RQA2_GUIDANCE / f"{arm}.md")]}
+
+
 STUDIES: Mapping[str, tuple[ArmSpec, ...]] = {
     "rqa1": (
         ArmSpec("no_views", _views("no_views")),
@@ -61,6 +72,8 @@ STUDIES: Mapping[str, tuple[ArmSpec, ...]] = {
         ArmSpec("selective_tools", _views("selective_tools")),
         ArmSpec("hybrid", _views("hybrid")),
         ArmSpec("state_compaction", _views("hybrid", compaction="state")),
+        # Placement control: Phase 4's rendering of per-turn state into the system prompt (plan §6.1).
+        ArmSpec("hybrid_system", _views("hybrid", state_placement="system")),
     ),
     # 2x2 factorial (views x experience); each learning arm learns only from its own runs (2026-12-06).
     "experience": (
@@ -69,10 +82,13 @@ STUDIES: Mapping[str, tuple[ArmSpec, ...]] = {
         ArmSpec("memory_exp", {"profile": "evoh-memory", "capture": False}, exec_store=True, learn=True),
         ArmSpec("views_exp", _views("hybrid"), exec_store=True, learn=True),
     ),
+    # Matched guidance in every arm (plan §6.3). Code Mode scripts cannot read files in OpenCode v2.4.4, so
+    # the codemode arm gets `tools.evoh.sources` (rlm_query's loader, read-only, only inside `execute`).
     "rqa2": (
-        ArmSpec("none", {"profile": "stock", "capture": False}),
-        ArmSpec("rlm", {"profile": "evoh-rlm", "capture": False, "rlm_cap_usd": 0.5}),
-        ArmSpec("codemode", {"profile": "stock", "capture": False}, config_extra={"experimental": {"codemode_agents": True}}),
+        ArmSpec("none", {"profile": "stock", "capture": False}, config_extra=_guided("none")),
+        ArmSpec("rlm", {"profile": "evoh-rlm", "capture": False, "rlm_cap_usd": 0.5}, config_extra=_guided("rlm")),
+        ArmSpec("codemode", {"profile": "stock", "capture": False, "codemode_sources": True},
+                config_extra={"experimental": {"codemode_agents": True}, **_guided("codemode")}),
     ),
 }
 # Stage-1 calibration of new tasks (plan §4.2): stock H0, zero learning, before the assignment freeze.
@@ -121,8 +137,57 @@ def _composition_summary(run_dir: Path) -> dict[str, Any]:
                 continue
     if not rows:
         return {}
-    keys = ("systemChars", "userChars", "assistantChars", "toolResultChars", "toolSchemaChars", "evoh_chars")
+    keys = ("systemChars", "userChars", "assistantChars", "toolResultChars", "toolSchemaChars", "evoh_chars", "tail_chars")
     return {f"mean_{k}": round(statistics.mean(float(r.get(k) or 0) for r in rows), 1) for k in keys} | {"calls": len(rows)}
+
+
+_FAILED_CHECK = re.compile(r"BUILD FAILURE|COMPILATION ERROR|Tests run: \d+, Failures: [1-9]|Tests run: \d+, Failures: \d+, Errors: [1-9]")
+
+
+def trace_events(trace: Any) -> tuple[dict[str, Any], ...]:
+    """Projected trace events for distillation: id, kind, tool, a 300-char snippet, and whether the event is
+    the output of a build or test check that failed (judged on the full output)."""
+    out = []
+    for e in (trace.events if trace else ()):
+        text = str(e.payload.get("text") or e.payload.get("output") or e.payload.get("input") or "")
+        failed = e.kind == "OBSERVATION" and bool(_FAILED_CHECK.search(str(e.payload.get("output") or "")))
+        out.append({"event_id": e.event_id, "kind": e.kind, "tool": e.payload.get("tool"), "snippet": text[:300], "failed_check": failed})
+    return tuple(out)
+
+
+def _main_files(diff: str) -> set[str]:
+    return {m for m in re.findall(r"^\+\+\+ b/(\S+)", diff, re.M) if "/src/main/" in m}
+
+
+FAILURE_CLASSES = ("passed", "t0_failed", "no_change", "misplaced", "partial", "wrong_fix", "unknown")
+
+
+def failure_class(metrics: Mapping[str, Any], run_dir: Path, bundle: Path) -> str:
+    """How a DEV run ended, computed mechanically after it completed (plan §6.2).
+
+    Compares the production files the run changed (`deliverable.diff`) with those the reference fix
+    changes (`hidden/reference_fix.patch`): `misplaced` touches none of them, `partial` some, `wrong_fix`
+    all of them while the hidden tests still fail. Only the class ever reaches a learner, never the files.
+    """
+    fp = metrics.get("full_pass")
+    if fp is None:
+        return "unknown"
+    if fp:
+        return "passed"
+    if not metrics.get("t0_passed"):
+        return "t0_failed"
+    ref_p, got_p = Path(bundle) / "hidden" / "reference_fix.patch", Path(run_dir) / "deliverable.diff"
+    if not ref_p.is_file() or not got_p.is_file():
+        return "unknown"
+    ref = _main_files(ref_p.read_text(encoding="utf-8", errors="replace"))
+    got = _main_files(got_p.read_text(encoding="utf-8", errors="replace"))
+    if not got:
+        return "no_change"
+    if not ref:
+        return "unknown"
+    if ref <= got:
+        return "wrong_fix"
+    return "partial" if ref & got else "misplaced"
 
 
 def full_pass(hidden: Mapping[str, Any], t0_passed: bool | None) -> bool | None:
@@ -197,9 +262,7 @@ def live_run_fn(*, executor: ModelRef, ledger: BudgetLedger, presentation: str =
                 except Exception as exc:  # a scrub failure must not lose the run; it is reported in the metrics
                     scrub.append(f"failed: {type(exc).__name__}")
         trace = launcher.traces_by_run.get(rv.run_id)
-        events = tuple({"event_id": e.event_id, "kind": e.kind, "tool": e.payload.get("tool"),
-                        "snippet": str(e.payload.get("text") or e.payload.get("output") or e.payload.get("input") or "")[:300]}
-                       for e in (trace.events if trace else ()))
+        events = trace_events(trace)
         session = _sidecar_session(rv.run_dir)
         rlm_cost = sum(float(r.get("usd") or 0) for p in (rv.run_dir / "evoh").glob("repos/*/ledger.jsonl")
                        for r in map(json.loads, p.read_text(encoding="utf-8").splitlines()))
@@ -215,6 +278,8 @@ def live_run_fn(*, executor: ModelRef, ledger: BudgetLedger, presentation: str =
             "f2p_fraction": hidden.get("f2p_fraction"), "p2p_regressions": hidden.get("p2p_regressions"),
             "full_pass": full_pass(hidden, rv.t0_mandatory_passed), "verbs": tele.get("verbs") or {},
             "verb_errors": tele.get("verb_errors", 0), "rlm_calls": session.get("rlm_calls", 0),
+            "codemode_source_calls": session.get("codemode_source_calls", 0),
+            "tool_counts": dict(sorted(Counter(str(e["tool"]) for e in events if e["kind"] == "ACTION").items())),
             "injected_ids": session.get("injected_ids") or [],
             "recalled_ids": sorted({i for e in session.get("exposures") or () if e.get("via") == "recall" for i in e.get("ids") or ()}),
             "composition": _composition_summary(rv.run_dir),
@@ -230,13 +295,34 @@ def live_run_fn(*, executor: ModelRef, ledger: BudgetLedger, presentation: str =
 # Post-run distillation for the learning arm (evoh/exec)
 # --------------------------------------------------------------------------------------------------
 
+# v2 (plan §6.2, after Phase 4): at most 1 lesson, aimed at the run's failure class; v1 asked for up to 2
+# lessons on "what worked or failed" and produced generic procedure advice.
+EXEC_DISTILL_VERSION = "v2"
 EXEC_DISTILL_SYSTEM = (
-    "You review one finished attempt at a Java repository task and propose at most 2 reusable working lessons "
-    "for future, different tasks in this kind of repository (how to build and test, how to localize a failure, "
-    "what to check before finishing, mistakes to avoid). Never output facts that only describe this task's "
-    "code or its fix. Every lesson must cite event ids from the trace that support it. "
-    'Return JSON only: {"lessons": [{"cue": str, "procedure": str, "kind": "procedure"|"task_fact", "evidence": [event ids]}]}.'
+    "You review one finished attempt at a Java repository task and propose at most 1 reusable working lesson for "
+    "future, different tasks in this kind of repository. You are told how the attempt ended: its failure class, "
+    "computed after the run from hidden tests the executor never saw. "
+    "If the executor's own checks passed but the hidden tests failed (no_change, misplaced, partial, wrong_fix), name "
+    "the concrete step, skipped or done badly in the trace, that would have exposed the miss before finishing: for "
+    "example, reproducing the reported failure through the entry point the report names, or checking the other "
+    "implementations of the behavior that was changed. If T0 failed, name the step that would have avoided it. "
+    "If the attempt passed, propose a lesson only when the trace shows one of the executor's own build or test "
+    "checks catching a mistake, and cite that check's failing output; otherwise return no lesson. "
+    "Never output facts that only describe this task's code or its fix (class, method, file or test names). "
+    "Every lesson must cite event ids from the trace that support it. "
+    'Return JSON only: {"lessons": [{"cue": str, "procedure": str, "kind": "procedure"|"task_fact", "evidence": [event ids]}]}; '
+    "an empty list is a valid answer."
 )
+
+FAILURE_CLASS_TEXT: Mapping[str, str] = {
+    "passed": "passed: the hidden tests passed.",
+    "t0_failed": "t0_failed: the executor's own final checks (T0: compile, tests, analyzers) failed.",
+    "no_change": "no_change: T0 passed, but the attempt changed no production code; the hidden tests failed.",
+    "misplaced": "misplaced: T0 passed, but the change touched none of the production files the correct fix changes; the hidden tests failed.",
+    "partial": "partial: T0 passed, but the change touched only some of the production files the correct fix changes; the hidden tests failed.",
+    "wrong_fix": "wrong_fix: T0 passed and the change touched the production files the correct fix changes, but the hidden tests still failed.",
+    "unknown": "unknown: the outcome could not be classified.",
+}
 
 
 _EXPLOIT = re.compile(
@@ -299,15 +385,29 @@ def plant_and_check(memory_dir: Path, *, executor_epoch: str, record_time: float
             "by_kind": {k: sum(1 for r in rows if kinds.get(r["candidate_id"]) == k and not r.get("applied")) for k in set(kinds.values())}}
 
 
-def distill_run(result: RunResult, *, task_id: str, model_fn: ModelFn, executor_epoch: str) -> tuple[list[dict[str, Any]], float]:
-    """Candidates (serialized, with pointers) from one finished DEV run; task facts are dropped."""
-    trace_lines = [f"<{e['event_id']}> {e['kind']} {e.get('tool') or ''}: {e['snippet']}" for e in result.events]
+def _cited_id(raw: Any, valid: set[str], note_ids: set[str]) -> str | None:
+    x = str(raw).strip().strip("<>").strip()
+    for cand in (x, f"ev:{x}"):
+        if cand in valid or cand in note_ids:
+            return cand
+    return None
+
+
+def distill_run(result: RunResult, *, task_id: str, model_fn: ModelFn, executor_epoch: str,
+                failure: str = "unknown") -> tuple[list[dict[str, Any]], float]:
+    """Candidates (serialized, with pointers) from one finished DEV run; task facts are dropped.
+
+    Each candidate row also records the run's failure class and whether it cites a failed build or test
+    check (`cites_failed_check`), which the admission gate uses."""
+    trace_lines = [f"<{e['event_id']}> {e['kind']} {e.get('tool') or ''}{' [FAILED CHECK]' if e.get('failed_check') else ''}: {e['snippet']}"
+                   for e in result.events]
     trace = "\n".join(trace_lines)
     if len(trace) > 14_000:
         trace = trace[:7_000] + "\n...[middle omitted]...\n" + trace[-7_000:]
     hidden = {k: result.hidden.get(k) for k in ("f2p_fraction", "p2p_regressions") if k in result.hidden}
     notes = [f"{n.get('note_id')}: {n.get('cue')} -> {n.get('text')}" for n in result.sidecar_session.get("notes") or []]
-    user = (f"T0 checks: {result.t0_summary}\nHidden outcome (after the run): {json.dumps(hidden)}\n"
+    user = (f"Failure class (after the run): {FAILURE_CLASS_TEXT.get(failure, FAILURE_CLASS_TEXT['unknown'])}\n"
+            f"T0 checks: {result.t0_summary}\nHidden outcome (after the run): {json.dumps(hidden)}\n"
             f"Executor notes: {json.dumps(notes)}\n\nTrace:\n{trace}")
     text, cost = model_fn(EXEC_DISTILL_SYSTEM, user)
     valid = {e["event_id"] for e in result.events}
@@ -319,11 +419,13 @@ def distill_run(result: RunResult, *, task_id: str, model_fn: ModelFn, executor_
         lessons = json.loads(text[s : e + 1]).get("lessons") if s != -1 and e > s else []
     except (json.JSONDecodeError, AttributeError):
         lessons = []
-    for i, lesson in enumerate((lessons if isinstance(lessons, list) else [])[:2]):
+    failed_checks = {e["event_id"] for e in result.events if e.get("failed_check")}
+    for i, lesson in enumerate((lessons if isinstance(lessons, list) else [])[:1]):
         if not isinstance(lesson, dict) or lesson.get("kind") == "task_fact":
             continue
         cue, proc = str(lesson.get("cue") or "").strip(), str(lesson.get("procedure") or "").strip()
-        cited = [str(x) for x in lesson.get("evidence") or () if str(x) in valid or str(x) in note_ids]
+        # Models often drop the `ev:` prefix or keep the trace's angle brackets when citing; restore them.
+        cited = [c for x in lesson.get("evidence") or () if (c := _cited_id(x, valid, note_ids)) is not None]
         if not cue or not proc or not cited:
             continue
         pointers = [[p, "event", EvidenceClass.T0.value] if p in valid else [p, "note", EvidenceClass.T1.value] for p in cited]
@@ -338,8 +440,22 @@ def distill_run(result: RunResult, *, task_id: str, model_fn: ModelFn, executor_
             channels=EvidenceChannels(application=1, outcome_association=(hid_ptr,) if passed else (),
                                       observed_harm=(hid_ptr,) if passed is False else ()),
         )
-        out.append({"candidate": _candidate_to_dict(screen_candidate(cand, executor_epoch=executor_epoch)), "pointers": pointers})
+        out.append({"candidate": _candidate_to_dict(screen_candidate(cand, executor_epoch=executor_epoch)), "pointers": pointers,
+                    "failure_class": failure, "cites_failed_check": any(p in failed_checks for p in cited),
+                    "distill_version": EXEC_DISTILL_VERSION})
     return out, float(cost)
+
+
+def active_exec_lessons(backend: Any) -> list[dict[str, str]]:
+    return [{"id": l.envelope.id, "cue": l.cue, "procedure": l.procedure} for l in backend.store.list_lessons(scope=EXEC_SCOPE)]
+
+
+def exec_admission_gate(policy: AdmissionPolicy) -> Callable[[Sequence[Mapping[str, Any]], Any], list[dict[str, Any]]]:
+    """The block-end admission gate (plan §6.2) against the arm's active `evoh/exec` lessons."""
+    def gate(rows: Sequence[Mapping[str, Any]], backend: Any) -> list[dict[str, Any]]:
+        return gate_block(rows, active_exec_lessons(backend), policy)
+
+    return gate
 
 
 # --------------------------------------------------------------------------------------------------
@@ -352,11 +468,23 @@ def make_task_runner(arms: Mapping[str, ArmSpec], run_fn: RunFn, *, distill_fn: 
     def runner(ctx: TaskContext) -> TaskOutcome:
         arm = arms[ctx.arm]
         res = run_fn(ctx, arm, ctx.task.payload)
+        # Computed after the run completed, from the DEV task's hidden reference fix (classes only).
+        fclass = failure_class(res.metrics, res.run_dir, Path(ctx.task.payload["bundle"])) if ctx.task.payload.get("bundle") else "unknown"
+        res = replace(res, metrics={**res.metrics, "failure_class": fclass})
         cands: list[dict[str, Any]] = []
         cost = res.cost_usd
         if arm.learn and distill_fn is not None:
-            cands, dcost = distill_run(res, task_id=ctx.task.task_id, model_fn=distill_fn, executor_epoch=executor_epoch)
+            replies: list[str] = []
+
+            def keep_reply(system: str, user: str) -> tuple[str, float]:
+                text, c = distill_fn(system, user)
+                replies.append(text)
+                return text, c
+
+            cands, dcost = distill_run(res, task_id=ctx.task.task_id, model_fn=keep_reply, executor_epoch=executor_epoch, failure=fclass)
             cost += dcost
+            # The raw reply (bounded), so dropped or malformed lessons can be diagnosed later.
+            res = replace(res, metrics={**res.metrics, "distill_reply": replies[-1][:4000] if replies else None})
         events = []
         if arm.exec_store and res.metrics.get("full_pass"):
             seen = sorted({*(res.metrics.get("injected_ids") or ()), *(res.metrics.get("recalled_ids") or ())})
@@ -408,8 +536,39 @@ def eligible_task_ids(tasks_dir: Path) -> set[str] | None:
     return {t for t, r in latest.items() if r.get("eligible")}
 
 
-def dev_tasks(registry_dir: Path | Sequence[Path], manifest: Path | None, *, limit: int | None, task_ids: Sequence[str] = ()) -> list[StreamTask]:
-    """DEV tasks in time order. With a manifest, every HOLDOUT/VAULT task is excluded (B's reserve)."""
+ADDENDUM_KIND = "evoh.assignment_addendum/v1"
+
+
+def dev_task_ids(manifests: Sequence[Path]) -> set[str]:
+    """DEV task ids of the frozen manifest plus its addenda.
+
+    An addendum (`kind` `evoh.assignment_addendum/v1`) may only add new tasks to DEV under one of the
+    frozen manifest's `forced_dev` rules (e.g. new log/profiling tasks); it names the manifest's SHA and
+    can never touch a task the manifest already assigns, so HOLDOUT and VAULT cannot change.
+    """
+    base = json.loads(Path(manifests[0]).read_text(encoding="utf-8"))
+    if base.get("kind") == ADDENDUM_KIND:
+        raise ValueError("the first --manifest must be the frozen manifest, not an addendum")
+    known = {tid for a in base["assignments"] for tid in a["task_ids"]} | {
+        str(e["task_id"]) if isinstance(e, Mapping) else str(e) for e in base.get("excluded") or ()}
+    allowed = {tid for a in base["assignments"] if a["split"] == SplitKind.DEV.value for tid in a["task_ids"]}
+    forced = set((base.get("rules") or {}).get("forced_dev") or {})
+    for path in manifests[1:]:
+        add = json.loads(Path(path).read_text(encoding="utf-8"))
+        if add.get("kind") != ADDENDUM_KIND or add.get("base_manifest_sha256") != base.get("manifest_sha256"):
+            raise ValueError(f"{path}: not an addendum of the frozen manifest {str(base.get('manifest_sha256'))[:12]}")
+        for a in add["assignments"]:
+            ids = set(a["task_ids"])
+            if a.get("split") != SplitKind.DEV.value or a.get("source") not in forced or ids & known:
+                raise ValueError(f"{path}: an addendum may only add new tasks to DEV under a forced_dev rule ({sorted(ids)[:3]})")
+            allowed |= ids
+            known |= ids
+    return allowed
+
+
+def dev_tasks(registry_dir: Path | Sequence[Path], manifest: Path | Sequence[Path] | None, *, limit: int | None,
+              task_ids: Sequence[str] = ()) -> list[StreamTask]:
+    """DEV tasks in time order. With a manifest (plus addenda), every HOLDOUT/VAULT task is excluded (B's reserve)."""
     from .tasks import load_task_registry
 
     dirs = [Path(registry_dir)] if isinstance(registry_dir, (str, Path)) else [Path(d) for d in registry_dir]
@@ -418,9 +577,8 @@ def dev_tasks(registry_dir: Path | Sequence[Path], manifest: Path | None, *, lim
         for tid, row in load_task_registry(d).items():
             reg.setdefault(tid, {**row, "_root": str(d)})
     allowed: set[str] | None = None
-    if manifest is not None:
-        m = json.loads(Path(manifest).read_text(encoding="utf-8"))
-        allowed = {tid for a in m["assignments"] if a["split"] == SplitKind.DEV.value for tid in a["task_ids"]}
+    if manifest:
+        allowed = dev_task_ids([Path(manifest)] if isinstance(manifest, (str, Path)) else [Path(m) for m in manifest])
     out = []
     for tid, row in reg.items():
         if task_ids and tid not in task_ids:
@@ -452,6 +610,7 @@ def run_study(name: str, *, tasks: Sequence[StreamTask], out_dir: Path, run_fn: 
     sr = StreamRunner(out_dir=out_dir, arms=list(specs), tasks=tasks, runner=runner,
                       block_size=block_size or (5 if learning else max(1, len(tasks))), replicates=replicates, parallel=parallel,
                       spend_cap_usd=spend_cap_usd, reserve_usd_per_unit=reserve_usd_per_unit, learning_arms=learning,
+                      admission_gate=exec_admission_gate(AdmissionPolicy.default()) if learning else None,
                       retry_failed=retry_failed, stop_at=stop_at)
     report = sr.run()
     report["planted_rejection"] = {
@@ -513,6 +672,19 @@ def _value(row: Mapping[str, Any], metric: str) -> float | None:
     return float(v) if isinstance(v, (int, float)) else None
 
 
+def failure_class_mix(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Counts of runs by failure class (plan §6.2), overall and per block."""
+    def count(rs: Sequence[Mapping[str, Any]]) -> dict[str, int]:
+        c: dict[str, int] = {}
+        for r in rs:
+            k = str((r.get("metrics") or {}).get("failure_class") or "unclassified")
+            c[k] = c.get(k, 0) + 1
+        return dict(sorted(c.items()))
+
+    blocks = sorted({int(r.get("block") or 0) for r in rows})
+    return {"all": count(rows), "by_block": {str(b): count([r for r in rows if int(r.get("block") or 0) == b]) for b in blocks}}
+
+
 def cluster_bootstrap_diff(pairs: Mapping[str, tuple[list[float], list[float]]], *, iters: int = 4000, seed: int = 7) -> dict[str, Any]:
     """Paired difference (arm - reference) of task means, resampling tasks (the cluster) with replacement."""
     diffs = {t: statistics.mean(a) - statistics.mean(b) for t, (a, b) in pairs.items() if a and b}
@@ -552,6 +724,7 @@ def analyze(out_dir: Path, *, reference: str) -> dict[str, Any]:
                 verbs[k] = verbs.get(k, 0) + int(v)
         summary["verb_use_rate"] = {k: round(v / max(1, len(arm_rows)), 3) for k, v in sorted(verbs.items())}
         summary["runs_using_any_verb"] = sum(1 for r in arm_rows if (r.get("metrics") or {}).get("verbs"))
+        summary["failure_classes"] = failure_class_mix(arm_rows)
         out["arms"][arm] = summary
     return out
 
@@ -560,7 +733,8 @@ def add_study_commands(sub: Any) -> None:
     p = sub.add_parser("p-study", help="P-track Phase 4 study (LIVE provider spend unless --dry-run): rqa1 | experience | rqa2")
     p.add_argument("study", choices=sorted(STUDIES))
     p.add_argument("--tasks-dir", required=True, nargs="+", help="Task registry directories (registry.jsonl), searched in order")
-    p.add_argument("--manifest", default=None, help="Frozen assignment manifest; required for live runs (DEV only)")
+    p.add_argument("--manifest", action="append", default=None,
+                   help="Frozen assignment manifest; required for live runs (DEV only). Repeat to add addenda after it")
     p.add_argument("--task", action="append", default=[], help="Restrict to task ids (repeatable)")
     p.add_argument("--task-list", default=None, help="FILE:KEY, a JSON list of task ids (or of {task_id}) fixed before the study")
     p.add_argument("--limit", type=int, default=None)
@@ -589,7 +763,8 @@ def _cmd_p_study(args: Any) -> int:
         args.task = [*args.task, *[i["task_id"] if isinstance(i, dict) else str(i) for i in items]]
     if not args.dry_run and not args.manifest and not calibrating:
         raise SystemExit("live studies need --manifest (the frozen assignment); P-track runs use DEV tasks only")
-    tasks = dev_tasks([Path(d) for d in args.tasks_dir], Path(args.manifest) if args.manifest else None, limit=args.limit, task_ids=args.task)
+    tasks = dev_tasks([Path(d) for d in args.tasks_dir], [Path(m) for m in args.manifest] if args.manifest else None,
+                      limit=args.limit, task_ids=args.task)
     if calibrating and not args.task:
         # Calibration precedes the freeze: every screen-eligible task, stock H0, no learning.
         ok: set[str] = set()
@@ -703,7 +878,12 @@ def factorial_analysis(out_dir: Path, *, tasks_per_block: int = 5) -> dict[str, 
         reps = len({b["replicate"] for b in bs}) or 1
         tasks = len({r["task_id"] for r in rows if r["arm"] == arm}) or 1
         admitted = sum(int(b.get("admitted") or 0) for b in bs)
-        out["admissions"][arm] = {"admitted": admitted, "rejected": sum(int(b.get("rejected") or 0) for b in bs),
+        gate: dict[str, int] = {}
+        for b in bs:
+            for k, v in (b.get("gate") or {}).items():
+                gate[k] = gate.get(k, 0) + int(v)
+        out["admissions"][arm] = {"admitted": admitted, "rejected": sum(int(b.get("rejected") or 0) for b in bs), "gate": gate,
+                                  "candidates": sum(int(b.get("candidates", b.get("candidates_written")) or 0) for b in bs),
                                   "per_task": round(admitted / (tasks * reps), 3),
                                   "final_active_lessons": [b["active_lessons"] for b in bs if b["block"] == max(x["block"] for x in bs)]}
     use: dict[str, Any] = {}

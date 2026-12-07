@@ -44,3 +44,28 @@ Repository identity, head commit response, and tree response are retained as JSO
 - [ShinkaEvolve documentation front page](shinkaevolve-project-2026-11-29.html) — https://sakanaai.github.io/ShinkaEvolve/
 
 Hashes for the HTML and source/metadata snapshots are in the machine-readable manifest. The [collector](../../work/research-hypothesis-map/collect-search-references.py) records the primary retrieval procedure; GEPA was added through the same paper-download function as a directly connected comparator.
+
+## Dated addition — Meta-Harness (2026-12-07)
+
+[S67 in the source register](../../work/research-hypothesis-map/sources.md#s67--meta-harness-outer-loop-harness-code-optimization)
+catalogs Lee et al., *Meta-Harness: End-to-End Optimization of Model Harnesses*, arXiv:2603.28052v1.
+This addition is separate from the historical 2026-11-29 collection and its 96-file manifest above.
+
+- Paper: [PDF](meta-harness-2603.28052v1.pdf), [text](meta-harness-2603.28052v1.txt),
+  [versioned abstract snapshot](meta-harness-2603.28052v1-abstract.html);
+  original https://arxiv.org/pdf/2603.28052v1.
+- PDF SHA-256: `7d9b90f53a9f4801a090f1a4acb843340cde81e4f865f97d53fff2a6a570eb73`.
+- Repository: https://github.com/stanford-iris-lab/meta-harness,
+  [local submodule](../projects/meta-harness/) pinned to
+  `430235011563837090d9c608f8ab4a72dc053de4`;
+  [archived root README](meta-harness-README-430235011563.txt) byte-matches the checkout.
+- [Project-page HTML snapshot](meta-harness-project-2026-12-07.html): https://yoonholee.com/meta-harness/.
+- [Separate provenance manifest](meta-harness-sources.json): source URLs, paper version, repository
+  commit and hashes for all five source/derived files, including text-extraction limits.
+
+The bounded inspection covers the paper abstract, introduction and Figure 2, the project-page method
+description and the root README. Meta-Harness searches external harness code around a fixed base model,
+giving its proposer filesystem access to prior source, scores and traces. Implementation review and
+experiment reproduction are deferred. Upstream links the optimized TerminalBench-2 harness as a
+[separate artifact repository](https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact);
+that repository was not cloned or inspected.

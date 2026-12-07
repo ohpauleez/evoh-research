@@ -326,7 +326,7 @@ Recorded evidence:
       provider for zero-spend runs).
 - `policies/` — `assessment_v2.toml` (default; v1 kept for reference), empty base `harness_h0/`, B1 program
   notes, C9–C12 defaults.
-- `tests/` — pytest + Hypothesis (269 tests). Many use real Maven, or real OpenCode with the mock provider;
+- `tests/` — pytest + Hypothesis (277 tests). Many use real Maven, or real OpenCode with the mock provider;
   `EVOH_SKIP_SLOW=1` skips the slowest task-supply and fuzzing tests, and the Maven end-to-end analyzer test is
   opt-in (`EVOH_SLOW_JAVA=1`).
 - `HANDOFF.md` — status, evidence and lessons; read it first.

@@ -1,0 +1,353 @@
+{
+ "partial": false,
+ "stopped": "",
+ "blocks": 1,
+ "spent_usd": 0.4344,
+ "per_arm": {
+  "no_views": {
+   "units": 4,
+   "ok": 4,
+   "cost_usd": 0.0507,
+   "errors": 0
+  },
+  "always_on": {
+   "units": 4,
+   "ok": 4,
+   "cost_usd": 0.0756,
+   "errors": 0
+  },
+  "hybrid": {
+   "units": 4,
+   "ok": 4,
+   "cost_usd": 0.0929,
+   "errors": 0
+  },
+  "hybrid_system": {
+   "units": 4,
+   "ok": 4,
+   "cost_usd": 0.2152,
+   "errors": 0
+  }
+ },
+ "block_consolidations": [],
+ "planted_rejection": {},
+ "analysis": {
+  "reference": "no_views",
+  "arms": {
+   "always_on": {
+    "units": 4,
+    "mean_full_pass": 0.25,
+    "diff_full_pass": {
+     "n_tasks": 4,
+     "mean_diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "mean_f2p_fraction": 0.25,
+    "diff_f2p_fraction": {
+     "n_tasks": 4,
+     "mean_diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "mean_t0_passed": 1.0,
+    "diff_t0_passed": {
+     "n_tasks": 4,
+     "mean_diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "mean_steps": 35.0,
+    "diff_steps": {
+     "n_tasks": 4,
+     "mean_diff": 10.25,
+     "ci95": [
+      1.0,
+      19.5
+     ]
+    },
+    "mean_wall_s": 183.625,
+    "diff_wall_s": {
+     "n_tasks": 4,
+     "mean_diff": 14.8,
+     "ci95": [
+      -3.525,
+      49.175
+     ]
+    },
+    "mean_total_input_tokens": 977578.0,
+    "diff_total_input_tokens": {
+     "n_tasks": 4,
+     "mean_diff": 478001.5,
+     "ci95": [
+      39181.5,
+      916821.5
+     ]
+    },
+    "mean_cached_share": 0.9384,
+    "diff_cached_share": {
+     "n_tasks": 4,
+     "mean_diff": 0.0419,
+     "ci95": [
+      0.011,
+      0.0802
+     ]
+    },
+    "mean_cost": 0.0189,
+    "diff_cost": {
+     "n_tasks": 4,
+     "mean_diff": 0.0062,
+     "ci95": [
+      -0.0,
+      0.0125
+     ]
+    },
+    "verb_use_rate": {
+     "evoh_commit": 5.0,
+     "evoh_recall": 0.75,
+     "evoh_track": 1.0
+    },
+    "runs_using_any_verb": 4,
+    "failure_classes": {
+     "all": {
+      "misplaced": 1,
+      "partial": 2,
+      "passed": 1
+     },
+     "by_block": {
+      "0": {
+       "misplaced": 1,
+       "partial": 2,
+       "passed": 1
+      }
+     }
+    }
+   },
+   "hybrid": {
+    "units": 4,
+    "mean_full_pass": 0.25,
+    "diff_full_pass": {
+     "n_tasks": 4,
+     "mean_diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "mean_f2p_fraction": 0.25,
+    "diff_f2p_fraction": {
+     "n_tasks": 4,
+     "mean_diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "mean_t0_passed": 0.75,
+    "diff_t0_passed": {
+     "n_tasks": 4,
+     "mean_diff": -0.25,
+     "ci95": [
+      -0.75,
+      0.0
+     ]
+    },
+    "mean_steps": 40.0,
+    "diff_steps": {
+     "n_tasks": 4,
+     "mean_diff": 15.25,
+     "ci95": [
+      7.0,
+      25.75
+     ]
+    },
+    "mean_wall_s": 230.925,
+    "diff_wall_s": {
+     "n_tasks": 4,
+     "mean_diff": 62.1,
+     "ci95": [
+      37.15,
+      87.05
+     ]
+    },
+    "mean_total_input_tokens": 979865.75,
+    "diff_total_input_tokens": {
+     "n_tasks": 4,
+     "mean_diff": 480289.25,
+     "ci95": [
+      88583.75,
+      1058200.5
+     ]
+    },
+    "mean_cached_share": 0.914,
+    "diff_cached_share": {
+     "n_tasks": 4,
+     "mean_diff": 0.0175,
+     "ci95": [
+      -0.019,
+      0.0737
+     ]
+    },
+    "mean_cost": 0.0232,
+    "diff_cost": {
+     "n_tasks": 4,
+     "mean_diff": 0.0105,
+     "ci95": [
+      0.0051,
+      0.0163
+     ]
+    },
+    "verb_use_rate": {
+     "evoh_commit": 4.75,
+     "evoh_recall": 1.0,
+     "evoh_track": 2.25
+    },
+    "runs_using_any_verb": 4,
+    "failure_classes": {
+     "all": {
+      "partial": 1,
+      "passed": 1,
+      "t0_failed": 1,
+      "wrong_fix": 1
+     },
+     "by_block": {
+      "0": {
+       "partial": 1,
+       "passed": 1,
+       "t0_failed": 1,
+       "wrong_fix": 1
+      }
+     }
+    }
+   },
+   "hybrid_system": {
+    "units": 4,
+    "mean_full_pass": 0.25,
+    "diff_full_pass": {
+     "n_tasks": 4,
+     "mean_diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "mean_f2p_fraction": 0.25,
+    "diff_f2p_fraction": {
+     "n_tasks": 4,
+     "mean_diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "mean_t0_passed": 1.0,
+    "diff_t0_passed": {
+     "n_tasks": 4,
+     "mean_diff": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "mean_steps": 37.75,
+    "diff_steps": {
+     "n_tasks": 4,
+     "mean_diff": 13.0,
+     "ci95": [
+      5.25,
+      20.25
+     ]
+    },
+    "mean_wall_s": 198.0,
+    "diff_wall_s": {
+     "n_tasks": 4,
+     "mean_diff": 29.175,
+     "ci95": [
+      -54.625,
+      102.9
+     ]
+    },
+    "mean_total_input_tokens": 932303.25,
+    "diff_total_input_tokens": {
+     "n_tasks": 4,
+     "mean_diff": 432726.75,
+     "ci95": [
+      93152.25,
+      740321.5
+     ]
+    },
+    "mean_cached_share": 0.6242,
+    "diff_cached_share": {
+     "n_tasks": 4,
+     "mean_diff": -0.2724,
+     "ci95": [
+      -0.3077,
+      -0.2295
+     ]
+    },
+    "mean_cost": 0.0538,
+    "diff_cost": {
+     "n_tasks": 4,
+     "mean_diff": 0.0411,
+     "ci95": [
+      0.0325,
+      0.057
+     ]
+    },
+    "verb_use_rate": {
+     "evoh_commit": 6.75,
+     "evoh_recall": 1.0,
+     "evoh_track": 3.0
+    },
+    "runs_using_any_verb": 4,
+    "failure_classes": {
+     "all": {
+      "misplaced": 1,
+      "partial": 2,
+      "passed": 1
+     },
+     "by_block": {
+      "0": {
+       "misplaced": 1,
+       "partial": 2,
+       "passed": 1
+      }
+     }
+    }
+   },
+   "no_views": {
+    "units": 4,
+    "mean_full_pass": 0.25,
+    "mean_f2p_fraction": 0.25,
+    "mean_t0_passed": 1.0,
+    "mean_steps": 24.75,
+    "mean_wall_s": 168.825,
+    "mean_total_input_tokens": 499576.5,
+    "mean_cached_share": 0.8966,
+    "mean_cost": 0.0127,
+    "verb_use_rate": {},
+    "runs_using_any_verb": 0,
+    "failure_classes": {
+     "all": {
+      "misplaced": 1,
+      "partial": 2,
+      "passed": 1
+     },
+     "by_block": {
+      "0": {
+       "misplaced": 1,
+       "partial": 2,
+       "passed": 1
+      }
+     }
+    }
+   }
+  }
+ }
+}

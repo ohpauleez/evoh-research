@@ -1854,7 +1854,7 @@ Until B has shown which mechanisms help, the daily harness does not evolve.
 
 Task facts are never promoted.
 
-A promoted champion is an offline harness optimizer, closer to Meta-Harness than to Harness2's per-task construction.
+A promoted champion is an offline harness optimizer, closer to [Meta-Harness (S67)](../work/research-hypothesis-map/sources.md#s67--meta-harness-outer-loop-harness-code-optimization) than to Harness2's per-task construction.
 It therefore needs its own evidence: compare the champion with H0 plus per-task preparation.
 
 **Replays**

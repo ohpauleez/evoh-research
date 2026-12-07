@@ -39,6 +39,15 @@ class VisibilityArm(StrEnum):
     HYBRID = "hybrid"
 
 
+class StatePlacement(StrEnum):
+    """Where per-turn executor state goes in the model request (C9). `tail`: one message after the
+    conversation history, so the system prompt and history stay a stable, cacheable prefix; `system`:
+    appended to the system prompt (Phase 4; changes the prompt prefix on every turn)."""
+
+    TAIL = "tail"
+    SYSTEM = "system"
+
+
 class SubgoalStatus(StrEnum):
     OPEN = "open"
     ACTIVE = "active"
@@ -105,6 +114,7 @@ class DeclarativePolicies:
     visibility: VisibilityArm = VisibilityArm.ALWAYS_ON
     recall_top_k: int = 5
     positional_first_turn_anchor: str = "FIRST turn: inspect Belief signals and commit an initial subgoal."
+    state_placement: StatePlacement = StatePlacement.TAIL
     extra_checks: tuple[str, ...] = ()
     revise_on_introduced_failure: bool = True
     rlm_notes_version: str = "b1-program-v1"
@@ -121,6 +131,7 @@ class DeclarativePolicies:
             visibility=VisibilityArm(c9.get("visibility", "always_on")),
             recall_top_k=int(c9.get("recall_top_k", 5)),
             positional_first_turn_anchor=str(c9.get("positional_first_turn_anchor", "")),
+            state_placement=StatePlacement(str(c9.get("state_placement", StatePlacement.TAIL.value))),
             extra_checks=tuple(str(x) for x in c10.get("extra_checks", ())),
             revise_on_introduced_failure=bool(c10.get("revise_on_introduced_failure", True)),
             rlm_notes_version=str(c11.get("version", "b1-program-v1")),

@@ -5,6 +5,9 @@
 visibility = "always_on"  # no_views | plain_summary | always_on | selective_tools | hybrid
 recall_top_k = 5
 positional_first_turn_anchor = "FIRST turn: inspect Belief signals and commit an initial subgoal."
+# Per-turn state placement: tail (one message after the history; keeps the prompt prefix cacheable)
+# | system (appended to the system prompt, as in Phase 4)
+state_placement = "tail"
 
 [c10_work_policy]
 # Extra checks the executor may run during its attempt (never replaces fixed assessment protocol §6.3)

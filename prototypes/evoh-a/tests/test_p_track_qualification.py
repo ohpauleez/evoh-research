@@ -31,3 +31,7 @@ def test_p6_stock_and_observe_requests_equal_no_plugin(tmp_path: Path) -> None:
 
 def test_toggles_and_idle_capture_with_redaction(tmp_path: Path) -> None:
     _assert_pass(Q.q_toggles_and_idle_capture(tmp_path))
+
+
+def test_codemode_scripts_load_workspace_sources_and_call_llm(tmp_path: Path) -> None:
+    _assert_pass(Q.q_codemode_sources(tmp_path))

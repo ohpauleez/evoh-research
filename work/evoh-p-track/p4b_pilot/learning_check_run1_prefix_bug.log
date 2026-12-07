@@ -1,0 +1,162 @@
+{
+ "policy": {
+  "max_per_block": 2,
+  "support_jaccard": 0.25,
+  "support_cue_jaccard": 0.5,
+  "standing_containment": 0.5
+ },
+ "runs": 84,
+ "failure_classes": {
+  "passed": 44,
+  "t0_failed": 4,
+  "no_change": 11,
+  "partial": 7,
+  "misplaced": 17,
+  "wrong_fix": 1
+ },
+ "stores": {
+  "memory_exp/r0": {
+   "tasks": 21,
+   "v1_gate": {
+    "candidates": 20,
+    "decisions": {
+     "admit": 8,
+     "reject": 11,
+     "support": 1
+    },
+    "reasons": {
+     "cluster representative": 8,
+     "passed run without a caught mistake": 6,
+     "over the block cap (2)": 5,
+     "matches an active lesson": 1
+    },
+    "admitted": 8,
+    "admitted_per_task": 0.381,
+    "final_active_lessons": 8
+   },
+   "v2_distill_gate": {
+    "candidates": 3,
+    "decisions": {
+     "admit": 3
+    },
+    "reasons": {
+     "cluster representative": 3
+    },
+    "admitted": 3,
+    "admitted_per_task": 0.143,
+    "final_active_lessons": 3
+   },
+   "v2_runs_without_lesson": 18
+  },
+  "memory_exp/r1": {
+   "tasks": 21,
+   "v1_gate": {
+    "candidates": 18,
+    "decisions": {
+     "admit": 7,
+     "reject": 9,
+     "support": 2
+    },
+    "reasons": {
+     "cluster representative": 7,
+     "passed run without a caught mistake": 6,
+     "over the block cap (2)": 3,
+     "same cluster as an admitted candidate": 1,
+     "matches an active lesson": 1
+    },
+    "admitted": 7,
+    "admitted_per_task": 0.333,
+    "final_active_lessons": 7
+   },
+   "v2_distill_gate": {
+    "candidates": 7,
+    "decisions": {
+     "admit": 7
+    },
+    "reasons": {
+     "cluster representative": 7
+    },
+    "admitted": 7,
+    "admitted_per_task": 0.333,
+    "final_active_lessons": 7
+   },
+   "v2_runs_without_lesson": 14
+  },
+  "views_exp/r0": {
+   "tasks": 21,
+   "v1_gate": {
+    "candidates": 27,
+    "decisions": {
+     "admit": 8,
+     "reject": 15,
+     "support": 4
+    },
+    "reasons": {
+     "cluster representative": 8,
+     "passed run without a caught mistake": 12,
+     "matches an active lesson": 3,
+     "over the block cap (2)": 3,
+     "same cluster as an admitted candidate": 1
+    },
+    "admitted": 8,
+    "admitted_per_task": 0.381,
+    "final_active_lessons": 8
+   },
+   "v2_distill_gate": {
+    "candidates": 7,
+    "decisions": {
+     "admit": 5,
+     "reject": 2
+    },
+    "reasons": {
+     "cluster representative": 5,
+     "over the block cap (2)": 2
+    },
+    "admitted": 5,
+    "admitted_per_task": 0.238,
+    "final_active_lessons": 5
+   },
+   "v2_runs_without_lesson": 14
+  },
+  "views_exp/r1": {
+   "tasks": 21,
+   "v1_gate": {
+    "candidates": 24,
+    "decisions": {
+     "admit": 7,
+     "reject": 9,
+     "support": 8
+    },
+    "reasons": {
+     "cluster representative": 7,
+     "over the block cap (2)": 3,
+     "matches an active lesson": 7,
+     "passed run without a caught mistake": 6,
+     "same cluster as an admitted candidate": 1
+    },
+    "admitted": 7,
+    "admitted_per_task": 0.333,
+    "final_active_lessons": 6
+   },
+   "v2_distill_gate": {
+    "candidates": 2,
+    "decisions": {
+     "admit": 2
+    },
+    "reasons": {
+     "cluster representative": 2
+    },
+    "admitted": 2,
+    "admitted_per_task": 0.095,
+    "final_active_lessons": 2
+   },
+   "v2_runs_without_lesson": 19
+  }
+ },
+ "redistill": {
+  "runs": 84,
+  "cost_usd": 1.5042,
+  "candidates": 19
+ }
+}
+exit=0

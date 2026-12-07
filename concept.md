@@ -92,7 +92,9 @@ Agent tooling will help support this embedded evolutionary loop, using approache
 But the harness itself also has a recursive self-improvement construction, following the design from Harness2 using the split of task-level recursion and harness-level recursion. This is further enhanced with a design similar to MemRL, but adapted for overall harness improvements:
 
 - Harness2 ([arXiv](https://arxiv.org/abs/2610.14224), [GitHub](https://github.com/google-research/harness2))
-- EvoHarness-RL ([arXiv](https://arxiv.org/abs/2608.05446), [GitHub](https://github.com/EvoHarnessRL/EvoHarness-RL))
+- [EvoHarness-RL](https://evoharnessrl.github.io/) ([arXiv](https://arxiv.org/abs/2608.05446), [GitHub](https://github.com/EvoHarnessRL/EvoHarness-RL))
+- Harness-cg ([arXiv](https://arxiv.org/abs/2611.28298), [GitHub](https://github.com/alexzhang13/harness-cg))
+- [Meta-Harness](https://yoonholee.com/meta-harness/) ([arXiv](https://arxiv.org/abs/2603.28052), [GitHub](https://github.com/stanford-iris-lab/meta-harness))
 
 Archive-based harness evolution is another direction, informed by [Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents](https://arxiv.org/abs/2505.22954) and [Automated Design of Agentic Systems](https://arxiv.org/abs/2408.08435). Candidate solutions and harness variants may be retained as research stepping stones even when they are not selected for active use. Research-archive retention and promotion to the active harness are distinct decisions whose effects will be studied.
 
@@ -115,3 +117,5 @@ The goal is a useful daily-working prototype throughout this process. [project.m
 - [Strands Agent Framework](https://strandsagents.com/) - including a [System One Decision model](https://github.com/strands-labs/strands-decider) ([GitHub](https://github.com/strands-agents/harness-sdk), [drug discovery research assistant use case](https://aws.amazon.com/blogs/machine-learning/build-a-drug-discovery-research-assistant-using-strands-agents-and-amazon-bedrock/))
 - Looped Transformers: like [Inkling Mini 2](https://thinkingmachines.ai/news/inkling-2-mini/) (26.4B A5.4B) and [GLM 5.4](https://z.ai/blog/glm-5.4) (750B)
 - Small RLM models like [RLM-27B](https://huggingface.co/a1zhang/RLM-27B) (built on top of Qwen 3.8 27B)
+- [Don't train the model, evolve the harness](https://huggingface.co/spaces/joelniklaus/harness-optimization) by Joel Niklaus, July 2026
+- [Harness adapters at scale](https://huggingface.co/blog/harness-adapters-at-scale)

@@ -1,0 +1,29 @@
+{
+ "kind": "evoh.assignment_addendum/v1",
+ "base_manifest_sha256": "8776e31fc85d9ebb3cca62bceabf8076587b122b9f4581ada50462eebc0be7c7",
+ "created": "2026-12-07",
+ "rule": "forced_dev.logprof",
+ "note": "New, harder log/profiling tasks (full-p-plan \u00a78.3) built after the freeze. The frozen manifest's forced_dev rule puts the whole log/profiling stratum in DEV, so no keyed assignment is involved and HOLDOUT/VAULT are unchanged. Not yet calibrated: the Phase 4b pilot's `none` arm is their first stock evidence.",
+ "assignments": [
+  {
+   "group_id": "add-log-two-defects-rare",
+   "source": "logprof",
+   "band": null,
+   "task_ids": [
+    "gson-logprof-log-two-defects-rare"
+   ],
+   "split": "DEV",
+   "reason": "forced DEV: RQ-A2 stratum; the B plan does not draw on it"
+  },
+  {
+   "group_id": "add-profile-adapter-cache-lookup",
+   "source": "logprof",
+   "band": null,
+   "task_ids": [
+    "gson-logprof-profile-adapter-cache-lookup"
+   ],
+   "split": "DEV",
+   "reason": "forced DEV: RQ-A2 stratum; the B plan does not draw on it"
+  }
+ ]
+}

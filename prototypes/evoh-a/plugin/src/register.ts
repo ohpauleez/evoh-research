@@ -111,6 +111,32 @@ export async function registerFeatureHooks(ctx: Plugin.Context, f: EvohFeatures)
       }
     }),
   );
+  if (f.codemodeSources()) {
+    // RQ-A2 `codemode` arm only: Code Mode scripts have no filesystem access, so they get the same
+    // read-only file loading as `evoh_rlm_query` (callable only inside `execute`).
+    regs.push(
+      await ctx.tool.transform((editor) => {
+        editor.namespace({ name: "evoh", description: "Read-only access to workspace files for analysis scripts." });
+        editor.add({
+          name: "sources",
+          description:
+            "Load workspace files for analysis: logs, test reports, saved shell output, JFR recordings (converted to text: summary and hot methods). " +
+            "`sources`: file paths or globs relative to the workspace. Returns a JSON string {files: {path: text}, omitted: [reason]}; parse it with JSON.parse. " +
+            "Each file is cut to 400,000 characters. Combine with llm() to analyze large files in parts.",
+          input: {
+            type: "object",
+            properties: { sources: { type: "array", items: { type: "string" }, description: "File paths or globs relative to the workspace" } },
+            required: ["sources"],
+            additionalProperties: false,
+          },
+          options: { namespace: "evoh", codemode: true },
+          execute: async (input, context) => ({
+            content: await f.loadSources(String(context.sessionID), isRecord(input) ? input["sources"] : undefined),
+          }),
+        });
+      }),
+    );
+  }
   regs.push(
     await ctx.session.hook("context", async (event) => {
       try {

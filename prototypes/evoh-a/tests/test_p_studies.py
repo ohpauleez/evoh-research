@@ -16,7 +16,7 @@ def _fake_run_fn(log: list[tuple[str, str, int, str | None]]):
         injected: list[str] = []
         if arm.exec_store and ctx.snapshot_id:
             b = ExplicitStoreBackend(ctx.memory_dir)
-            injected = [i.item_id for i in b.retrieve_as_of("maven quiet tests", scopes=["evoh/exec/java"],
+            injected = [i.item_id for i in b.retrieve_as_of("flaky serializer retry", scopes=["evoh/exec/java"],
                                                              as_of_time=1e12, snapshot_id=ctx.snapshot_id)]
         # Synthetic effects: views help a little, experience helps once lessons exist.
         score = 0.25 + (0.25 if arm.plugin.get("profile") == "evoh-views" else 0.0) + (0.5 if injected else 0.0)
@@ -24,7 +24,9 @@ def _fake_run_fn(log: list[tuple[str, str, int, str | None]]):
         metrics = {"ok": True, "full_pass": good, "f2p_fraction": score, "t0_passed": True, "steps": 10,
                    "wall_s": 30.0, "input_tokens": 1000, "verbs": {"evoh_track": 1} if arm.plugin.get("profile") == "evoh-views" else {},
                    "injected_ids": injected, "recalled_ids": []}
-        events = ({"event_id": f"ev:{ctx.task.task_id}:1", "kind": "ACTION", "tool": "shell", "snippet": "mvn -o -q test"},)
+        # A failed check in every trace, so lessons from passed runs can cite a caught mistake.
+        events = ({"event_id": f"ev:{ctx.task.task_id}:1", "kind": "OBSERVATION", "tool": "shell", "snippet": "BUILD FAILURE",
+                   "failed_check": True},)
         return RunResult(f"{ctx.task.task_id}-{ctx.arm}", ctx.out_dir, 0.05, metrics, events, "mandatory_passed=True",
                          {"f2p_fraction": 1.0}, {"notes": []})
     return run
@@ -33,7 +35,7 @@ def _fake_run_fn(log: list[tuple[str, str, int, str | None]]):
 def _distill(system: str, user: str) -> tuple[str, float]:
     ev = user.split("<", 1)[1].split(">", 1)[0]
     return json.dumps({"lessons": [
-        {"cue": "maven quiet tests", "procedure": "run mvn -o -q test before finishing", "kind": "procedure", "evidence": [ev]},
+        {"cue": "flaky serializer retry", "procedure": "rerun a flaky serializer check twice before editing", "kind": "procedure", "evidence": [ev]},
         {"cue": "fix name", "procedure": "x", "kind": "task_fact", "evidence": [ev]},
     ]}), 0.01
 
@@ -112,3 +114,62 @@ def test_episode_tokens_count_cached_input(tmp_path: Path) -> None:
     (tmp_path / "episode" / "stdout.jsonl").write_text("\n".join(json.dumps(x) for x in steps) + "\n")
     t = episode_tokens(tmp_path)
     assert t["total_input_tokens"] == 1000 and t["cached_share"] == 0.9 and t["output"] == 12
+
+
+def test_failure_class_compares_changed_files_with_the_reference_fix(tmp_path: Path) -> None:
+    from core.p_studies import failure_class
+
+    bundle, run = tmp_path / "bundle", tmp_path / "run"
+    (bundle / "hidden").mkdir(parents=True)
+    run.mkdir()
+    a, b = "gson/src/main/java/A.java", "gson/src/main/java/B.java"
+    (bundle / "hidden" / "reference_fix.patch").write_text(f"+++ b/{a}\n+x\n+++ b/{b}\n+y\n")
+
+    def cls(files: list[str], **m: Any) -> str:
+        (run / "deliverable.diff").write_text("".join(f"+++ b/{f}\n+z\n" for f in files))
+        return failure_class({"full_pass": False, "t0_passed": True, **m}, run, bundle)
+
+    assert cls([a, b], full_pass=True) == "passed" and cls([a], t0_passed=False) == "t0_failed"
+    assert cls(["gson/src/test/java/ATest.java"]) == "no_change"
+    assert cls(["gson/src/main/java/C.java"]) == "misplaced"
+    assert cls([a, "gson/src/main/java/C.java"]) == "partial"
+    assert cls([a, b]) == "wrong_fix"
+    assert failure_class({"full_pass": None}, run, bundle) == "unknown"
+
+
+def test_manifest_addenda_add_only_new_forced_dev_tasks(tmp_path: Path) -> None:
+    import pytest
+
+    from core.p_studies import ADDENDUM_KIND, dev_task_ids
+
+    base = {"manifest_sha256": "abc", "rules": {"forced_dev": {"logprof": "RQ-A2 stratum"}}, "excluded": [],
+            "assignments": [{"split": "DEV", "source": "raf", "task_ids": ["d1"]}, {"split": "HOLDOUT", "source": "raf", "task_ids": ["h1"]}]}
+    (tmp_path / "m.json").write_text(json.dumps(base))
+
+    def add(name: str, **a: Any) -> Path:
+        p = tmp_path / name
+        p.write_text(json.dumps({"kind": ADDENDUM_KIND, "base_manifest_sha256": a.pop("sha", "abc"),
+                                 "assignments": [{"split": "DEV", "source": "logprof", "task_ids": ["n1"], **a}]}))
+        return p
+
+    m = tmp_path / "m.json"
+    assert dev_task_ids([m]) == {"d1"} and dev_task_ids([m, add("ok.json")]) == {"d1", "n1"}
+    for bad in (add("holdout.json", split="HOLDOUT"), add("source.json", source="raf"), add("known.json", task_ids=["h1"]),
+                add("sha.json", sha="other")):
+        with pytest.raises(ValueError):
+            dev_task_ids([m, bad])
+
+
+def test_distill_accepts_citations_without_the_event_prefix(tmp_path: Path) -> None:
+    from core.p_studies import distill_run
+
+    events = ({"event_id": "ev:run-1:0001:abc", "kind": "OBSERVATION", "tool": "shell", "snippet": "BUILD FAILURE", "failed_check": True},)
+    res = RunResult("run-1", tmp_path, 0.0, {"full_pass": False}, events, "mandatory_passed=True", {"f2p_fraction": 0.0}, {"notes": []})
+
+    def reply(evidence: list[str]):
+        return lambda system, user: (json.dumps({"lessons": [{"cue": "c", "procedure": "p", "kind": "procedure", "evidence": evidence}]}), 0.0)
+
+    for ev in (["ev:run-1:0001:abc"], ["run-1:0001:abc"], ["<ev:run-1:0001:abc>"]):
+        cands, _ = distill_run(res, task_id="t", model_fn=reply(ev), executor_epoch="e", failure="misplaced")
+        assert len(cands) == 1 and cands[0]["cites_failed_check"] and cands[0]["pointers"][0][0] == "ev:run-1:0001:abc"
+    assert distill_run(res, task_id="t", model_fn=reply(["nope"]), executor_epoch="e")[0] == []

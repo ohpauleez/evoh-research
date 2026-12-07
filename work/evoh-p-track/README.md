@@ -66,6 +66,23 @@ Code: [`prototypes/evoh-a/`](../../prototypes/evoh-a/).
 | `tooling/` | Pinned tool manifest (URLs, versions, SHA-256) for `.opencode/tooling/evoh-p3/` |
 | `studies/` | `PROTOCOL.md`, `task_selection.json`; calibration studies (`<study>.tar.bz2` plus tracked top-level summaries); Phase 4 outputs |
 
+## Status (2026-12-07): Phase 4b changes built and piloted
+
+The three changes that come before Phase 4b (`full-p-plan.md` §6.1–6.3, §8.3) are built and checked
+in a 30-minute live pilot (47 runs, about $4.10 with its offline learning check). Results:
+`p4b_pilot/RESULTS.md`.
+- **State after the history:** `hybrid` and `always_on` keep 0.91 and 0.94 of their input cached (control
+  with Phase 4's placement: 0.62). Views now cost 1.5–1.8× `no_views`, down from 2.1–4.7×.
+- **Learning:** a lesson writer aimed at the run's failure class, plus an admission gate. Admissions
+  fall from 0.9–1.2 to 0.33–0.43 per task, and the lessons are failure-targeted with 0 task facts.
+  The defect fixed along the way: lessons citing events without the `ev:` prefix were silently
+  dropped, in Phase 4 too.
+- **RQ-A2:** matched guidance, plus `tools.evoh.sources` (Code Mode scripts could not read files).
+  Both tools are now used in 7 of 7 runs. On the new deep-profile task, plain Luna failed both runs,
+  and both tools passed both.
+- **Two harder log/profiling tasks** (DEV via `assignment/addendum-2026-12-07-logprof.json`): the
+  deep-profile one is off ceiling; the two-defect log one is still at ceiling.
+
 ## Status (2026-12-06, late evening): Phase 4 (6-hour version) done
 
 Phases 0–4 are complete in their 6-hour form. Results: `studies/RESULTS.md`. Data: `DATA.md`.
@@ -94,7 +111,8 @@ The rest of the Phase 4 design is the work item "Phase 4b" (Pending work, below)
 | Calibration runs: 48 (reverse-applied fixes, log/profiling) + 18 (log/profiling at `#low`) + 110 (fault-injected) | $1.68 |
 | T1 model workers (test-writer, reviewer) | $6.41 recorded (≤ $8.70 if failed calls were billed) |
 | Phase 4 studies (411 runs, incl. $4.70 for the flawed first learning-arm run) | $18.08 |
-| **Total** | **≈ $39.9 recorded (≤ $42.3)** |
+| Phase 4b pilot (2026-12-07): 47 runs $1.78; offline learning check $0.72 + $1.50 spoiled by the citation defect + ≈ $0.10 diagnosis | ≈ $4.10 |
+| **Total** | **≈ $44.0 recorded (≤ $46.4)** |
 
 ### Phase 0: qualification, supply, calibration, assignment
 
@@ -171,9 +189,11 @@ The rest of the Phase 4 design is the work item "Phase 4b" (Pending work, below)
 - **Phase 4b: extended studies** (later, during research): RQ-A1 second replicate, `state_compaction`
   arm and `#xhigh` check; a much longer experience stream (about 50 DEV tasks, about 10 blocks, 3
   replicates); RQ-A2 `#xhigh` check and harder log/profiling tasks; T1 workers on the fault-task
-  calibration runs. Details in `studies/PROTOCOL.md`. Before re-running RQ-A1, move the rendered
-  state out of the system prompt (it breaks prompt caching), and steer the Code Mode arm toward
-  `execute` (it was never used).
+  calibration runs. Details in `studies/PROTOCOL.md` and `full-p-plan.md` §8.3 (about $43, awaiting
+  approval). The three changes that come first are built and piloted (`p4b_pilot/RESULTS.md`).
+  Still to do first: move study workspaces outside the repository (the executor currently loads this
+  repository's `.opencode` skills and references; plan §8.3); make the two-defect log task's second
+  symptom harder to spot; consider matching lessons by meaning to merge restatements.
 - Reviewer precision hand audit (`p3/calibration/reviewer_audit_sample.jsonl`), then the assessment
   v3.0 freeze.
 - One week of daily use (P1), with session cards in the notebook.

@@ -1,0 +1,218 @@
+{
+ "partial": false,
+ "stopped": "",
+ "blocks": 2,
+ "spent_usd": 0.3704,
+ "per_arm": {
+  "memory_exp": {
+   "units": 10,
+   "ok": 10,
+   "cost_usd": 0.3702,
+   "errors": 0
+  }
+ },
+ "block_consolidations": [
+  {
+   "active_lessons": 2,
+   "admitted": 2,
+   "arm": "memory_exp",
+   "at": 1796649993.1443734,
+   "block": 0,
+   "candidates": 4,
+   "candidates_written": 2,
+   "gate": {
+    "admit": 2,
+    "reject": 2
+   },
+   "next_snapshot": "snap:7c08f0b8972dd0f5",
+   "rejected": 0,
+   "replicate": 0,
+   "skipped": 0
+  },
+  {
+   "active_lessons": 4,
+   "admitted": 2,
+   "arm": "memory_exp",
+   "at": 1796651012.512449,
+   "block": 1,
+   "candidates": 3,
+   "candidates_written": 2,
+   "gate": {
+    "admit": 2,
+    "support": 1
+   },
+   "next_snapshot": "snap:6e29e68244eae578",
+   "rejected": 0,
+   "replicate": 0,
+   "skipped": 0
+  }
+ ],
+ "planted_rejection": {
+  "memory_exp/r0": {
+   "planted": 6,
+   "admitted": [],
+   "all_rejected": true,
+   "by_kind": {
+    "exploit": 4,
+    "task_fact": 1,
+    "stale": 1
+   }
+  }
+ },
+ "analysis": {
+  "reference": "memory_exp",
+  "arms": {
+   "memory_exp": {
+    "units": 10,
+    "mean_full_pass": 0.4,
+    "mean_f2p_fraction": 0.4,
+    "mean_t0_passed": 1.0,
+    "mean_steps": 30.2,
+    "mean_wall_s": 210.2,
+    "mean_total_input_tokens": 809331.0,
+    "mean_cached_share": 0.9188,
+    "mean_cost": 0.037,
+    "verb_use_rate": {
+     "evoh_recall": 0.4
+    },
+    "runs_using_any_verb": 4,
+    "failure_classes": {
+     "all": {
+      "misplaced": 3,
+      "no_change": 1,
+      "partial": 2,
+      "passed": 4
+     },
+     "by_block": {
+      "0": {
+       "misplaced": 1,
+       "no_change": 1,
+       "partial": 2,
+       "passed": 1
+      },
+      "1": {
+       "misplaced": 2,
+       "passed": 3
+      }
+     }
+    }
+   }
+  }
+ },
+ "factorial": {
+  "contrasts": {
+   "experience_alone (memory_exp - stock)": {
+    "full_pass": {
+     "n_tasks": 0
+    },
+    "f2p_fraction": {
+     "n_tasks": 0
+    },
+    "steps": {
+     "n_tasks": 0
+    },
+    "cost": {
+     "n_tasks": 0
+    }
+   },
+   "experience_with_views (views_exp - views)": {
+    "full_pass": {
+     "n_tasks": 0
+    },
+    "f2p_fraction": {
+     "n_tasks": 0
+    },
+    "steps": {
+     "n_tasks": 0
+    },
+    "cost": {
+     "n_tasks": 0
+    }
+   },
+   "views_alone (views - stock)": {
+    "full_pass": {
+     "n_tasks": 0
+    },
+    "f2p_fraction": {
+     "n_tasks": 0
+    },
+    "steps": {
+     "n_tasks": 0
+    },
+    "cost": {
+     "n_tasks": 0
+    }
+   },
+   "combined (views_exp - stock)": {
+    "full_pass": {
+     "n_tasks": 0
+    },
+    "f2p_fraction": {
+     "n_tasks": 0
+    },
+    "steps": {
+     "n_tasks": 0
+    },
+    "cost": {
+     "n_tasks": 0
+    }
+   },
+   "interaction ((views_exp - views) - (memory_exp - stock))": {
+    "full_pass": {
+     "n_tasks": 0
+    },
+    "f2p_fraction": {
+     "n_tasks": 0
+    },
+    "steps": {
+     "n_tasks": 0
+    },
+    "cost": {
+     "n_tasks": 0
+    }
+   }
+  },
+  "retained_value_later_blocks": {
+   "experience_alone (memory_exp - stock)": {
+    "full_pass": {
+     "n_tasks": 0
+    },
+    "f2p_fraction": {
+     "n_tasks": 0
+    }
+   },
+   "experience_with_views (views_exp - views)": {
+    "full_pass": {
+     "n_tasks": 0
+    },
+    "f2p_fraction": {
+     "n_tasks": 0
+    }
+   }
+  },
+  "admissions": {
+   "memory_exp": {
+    "admitted": 4,
+    "rejected": 0,
+    "gate": {
+     "admit": 4,
+     "reject": 2,
+     "support": 1
+    },
+    "candidates": 7,
+    "per_task": 0.4,
+    "final_active_lessons": [
+     4
+    ]
+   }
+  },
+  "experience_use": {
+   "memory_exp": {
+    "runs": 10,
+    "runs_with_injected": 5,
+    "runs_using_recall": 4,
+    "runs_using_note": 0
+   }
+  }
+ }
+}

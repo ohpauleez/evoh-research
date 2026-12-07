@@ -113,3 +113,22 @@ def test_memory_dirs_are_absolute_even_for_a_relative_out_dir(tmp_path: Path, mo
     monkeypatch.chdir(tmp_path)
     sr = StreamRunner(out_dir=Path("rel/study"), arms=["a"], tasks=[StreamTask("t", 0.0)], runner=lambda c: TaskOutcome(True, 0.0))
     assert sr.memory_dir("a", 0).is_absolute() and str(sr.memory_dir("a", 0)).startswith(str(tmp_path))
+
+
+def test_admission_gate_selects_candidates_and_logs_decisions(tmp_path: Path) -> None:
+    import json
+
+    def runner(ctx: TaskContext) -> TaskOutcome:
+        return TaskOutcome(True, 0.1, {}, candidates=(_cand(ctx.task.task_id),))
+
+    def gate(rows, backend):
+        assert [r["task_id"] for r in rows] == ["t0", "t1", "t2"]  # task-time order, with task ids attached
+        return [{"candidate_id": r["candidate"]["candidate_id"], "decision": "admit" if r["task_id"] == "t1" else "reject"} for r in rows]
+
+    sr = StreamRunner(out_dir=tmp_path, arms=["exp"], tasks=[StreamTask(f"t{i}", float(i)) for i in range(3)], runner=runner,
+                      block_size=3, parallel=3, spend_cap_usd=10, reserve_usd_per_unit=0.1, learning_arms=["exp"], admission_gate=gate)
+    rep = sr.run()
+    b = rep["block_consolidations"][0]
+    assert b["candidates"] == 3 and b["candidates_written"] == 1 and b["gate"] == {"admit": 1, "reject": 2} and b["admitted"] == 1
+    log = [json.loads(l) for l in (sr.memory_dir("exp", 0) / "admission.jsonl").read_text().splitlines()]
+    assert [x["decision"] for x in log] == ["reject", "admit", "reject"] and all(x["block"] == 0 for x in log)

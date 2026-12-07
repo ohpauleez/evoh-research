@@ -1,6 +1,6 @@
 # Source register
 
-Initial access 2026-11-29, with H-JEPA added on 2026-11-30, the supplementary literature review on 2026-12-01, and the directly archived DR Tulu 2/DR-Anything source S66 added the same day. This is a bounded evidence map, not a reproduction study. Paper results below are author-reported; source inspection establishes what a source says, not that this project reproduced it. Local code citations refer to the pinned commits below. Web documentation is an access-date snapshot unless a revision is explicitly pinned.
+Initial access 2026-11-29, with H-JEPA added on 2026-11-30, the supplementary literature review on 2026-12-01, the directly archived DR Tulu 2/DR-Anything source S66 added the same day, and Meta-Harness (S67) cataloged on 2026-12-07. This is a bounded evidence map, not a reproduction study. Paper results below are author-reported; source inspection establishes what a source says, not that this project reproduced it. Local code citations refer to the pinned commits below. Web documentation is an access-date snapshot unless a revision is explicitly pinned.
 
 Evidence levels: **code inspected**, **selected full text inspected**, **abstract and targeted primary-source passages inspected**, **abstract inspected**, **official documentation inspected**, and **secondary/unverified**. Targeted passages can be primary-source excerpts returned by search and do not imply direct inspection of the complete paper. Mathematical deductions in the claim audit are distinct from literature evidence.
 
@@ -479,6 +479,37 @@ The Asta focused result was recovered in memory for REM (corpus 293809761), memo
   a proposed harness experiment, not established by sequential training of one policy. Learned memory,
   daily-work online adaptation and Java/VEK transfer are not demonstrated by this source.
 
+## S67 — Meta-Harness: outer-loop harness-code optimization
+
+- Yoonho Lee, Roshen Nair, Qizheng Zhang, Kangwook Lee, Omar Khattab and Chelsea Finn,
+  *Meta-Harness: End-to-End Optimization of Model Harnesses*. Paper:
+  https://arxiv.org/abs/2603.28052v1, submitted 2026-03-30;
+  [project site](https://yoonholee.com/meta-harness/). Accessed **2026-12-07**.
+  **Abstract, selected full text and official documentation inspected**; no implementation audit or reproduction.
+- [Local PDF](../../references/papers/meta-harness-2603.28052v1.pdf) /
+  [extracted text](../../references/papers/meta-harness-2603.28052v1.txt).
+  PDF SHA-256: `7d9b90f53a9f4801a090f1a4acb843340cde81e4f865f97d53fff2a6a570eb73`.
+  The [provenance manifest](../../references/papers/meta-harness-sources.json) also records hashes for
+  the versioned abstract page, text extract, project-page HTML and pinned root README. Text extraction
+  completed with non-fatal PDF drawing warnings; the PDF remains authoritative for layout.
+- Repository: https://github.com/stanford-iris-lab/meta-harness;
+  [local submodule](../../references/projects/meta-harness/) pinned to
+  `430235011563837090d9c608f8ab4a72dc053de4`, verified against the checkout and parent Git index.
+- **Locators:** paper abstract and introduction/Figure 2 (PDF pp. 1–3; extracted-text lines 55–73,
+  105–108, 141–166); project-page “Learning from Full Execution History”;
+  [root README](../../references/projects/meta-harness/README.md) lines 5–10, 16–22 and 71–73.
+  The README labels the release cleaned-up paper code with limited testing. It links the optimized
+  TerminalBench-2 harness as a [separate artifact repository](https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact),
+  which was not cloned or inspected.
+- **Mechanism and scope:** an agentic outer-loop proposer searches external harness code around a
+  fixed base model, selectively reading prior candidates' source, scores and execution traces from a
+  filesystem. The paper reports online text-classification, retrieval-augmented math and agentic-coding
+  experiments; this catalog entry does not audit their evaluation protocols or reproduce their results.
+- **Relevance and limits:** H6/H7/H8 comparator for persistent harness-artifact search and retained
+  experience access, distinct from task-level retries or policy-parameter RL. Future-task benefit,
+  Java/VEK transfer, independent evaluation and complete discovery cost remain project research questions;
+  no architecture change or new experiment is approved by this source addition.
+
 ## Deferred evidence and retrieval boundaries
 
 The initial pass deferred LEVI, LoongFlow, EvoHarness-RL, ShinkaEvolve, OpenEvolve, and other evolutionary/harness references. The focused second pass covers these as S19–S30; see [review](evolutionary-harness-review.md). The 2026-12-01 supplement adds Metis selected full text (S52), LIFE/EB-JEPA/Program-as-Weights abstracts (S53–S55), and memory, continual-learning, search, planning, orchestration and evaluation comparators (S32–S65). OptiLLM, Strands, original IBM blueprint full text and other broader references remain deferred. HLE, AIME/Math-500, and physical simulators are potential auxiliary diagnostics, not selected primary project domains. The [domain-selection handoff](../initial-domain-selection/README.md) records bounded benchmark/resource checks; model feasibility, current deployment pricing and final experiment thresholds remain baseline inputs. S32–S65 supplementary web sources have no registered local primary-source archives and should not be presented as version-pinned reproduction evidence. S66 has a separate primary-source archive and pinned recipe/card identities as recorded above; it remains source inspection, not reproduction.
@@ -507,5 +538,6 @@ Per the user's storage instruction, downloaded papers and similar references liv
 | S17 | [BigCodeBench HTML](../../references/papers/bigcodebench-2026-11-29.html) |
 | S18 | [Secondary autonomic survey PDF](../../references/papers/autonomic-computing-survey.pdf) |
 | S66 | [DR Tulu 2 report and primary-source archive](../../references/papers/dr-tulu2-2026-12-01/README.md) |
+| S67 | [Meta-Harness PDF](../../references/papers/meta-harness-2603.28052v1.pdf), [provenance manifest](../../references/papers/meta-harness-sources.json), [pinned code](../../references/projects/meta-harness/) |
 
 Fulltext parsing may lose equation layout; equations above were checked against adjacent prose. The three Markdown deliverables are the research synthesis, with original references preserved in the shared reference directory.

@@ -27,7 +27,7 @@ import time
 import traceback
 from typing import Any, Callable, IO, Mapping
 
-from .bpe_se import DeclarativePolicies, VisibilityArm
+from .bpe_se import DeclarativePolicies, StatePlacement, VisibilityArm
 from .daily import RepoData, capture_session, distill_pending, load_or_create_secret, memory_block, render_card, SECRET_PATH
 from .executor_state import ExecutorSession, ExperienceItem, VerbError
 from .memory_backend import ExplicitStoreBackend
@@ -72,6 +72,8 @@ class SidecarApp:
         self._config_stamp = self._config_mtime()
         self.data = RepoData(self.config.repo_root, data_root)
         self.forced = dict(forced or {})
+        if self.forced.get("state_placement"):
+            StatePlacement(str(self.forced["state_placement"]))  # reject an unknown placement at startup
         self.exec_backend = ExplicitStoreBackend(Path(exec_store)) if exec_store else None
         self.exec_scope = exec_scope
         self.exec_snapshot = exec_snapshot
@@ -120,6 +122,7 @@ class SidecarApp:
             "session.status": self.session_status,
             "daily.distill": self.daily_distill,
             "rlm.query": self.rlm_query,
+            "sources.load": self.sources_load,
         }.get(method)
         if fn is None:
             raise RpcError("unknown_method", f"unknown method {method!r}")
@@ -165,6 +168,7 @@ class SidecarApp:
             "injected_ids": m.get("injected_ids", prior.get("injected_ids", [])),
             "omissions": m.get("omissions", prior.get("omissions", [])),
             "rlm_calls": m.get("rlm_calls", prior.get("rlm_calls", 0)),
+            "codemode_source_calls": m.get("codemode_source_calls", prior.get("codemode_source_calls", 0)),
             "summary": sess.summary() if sess else prior.get("summary"),
             "notes": list(sess.notes) if sess else prior.get("notes", []),
             "exposures": list(sess.exposures) if sess else prior.get("exposures", []),
@@ -261,6 +265,11 @@ class SidecarApp:
 
         return _recall
 
+    def state_placement(self) -> StatePlacement:
+        """Per-turn state placement: a controlled run's forced value, else the C9 policy."""
+        forced = self.forced.get("state_placement")
+        return StatePlacement(str(forced)) if forced else self.policies.state_placement
+
     def session_render(self, params: Mapping[str, Any]) -> dict[str, Any]:
         sess = self._session(params)
         sid = sess.session_id
@@ -275,18 +284,21 @@ class SidecarApp:
         if (wants_memory or wants_experience) and m["rendered_memory"] is None and first_user:
             m["rendered_memory"], m["rendered_experience"] = self._prepare_memory(sess, first_user, memory=wants_memory,
                                                                                   experience=wants_experience)
+        # Blocks prepared once per session never change between turns: they stay in the system prompt.
         if m.get("rendered_memory"):
-            blocks.append({"key": "evoh.memory", "text": m["rendered_memory"]})
+            blocks.append({"key": "evoh.memory", "text": m["rendered_memory"], "placement": StatePlacement.SYSTEM.value})
         if m.get("rendered_experience"):
-            blocks.append({"key": "evoh.experience", "text": m["rendered_experience"]})
+            blocks.append({"key": "evoh.experience", "text": m["rendered_experience"], "placement": StatePlacement.SYSTEM.value})
+        placement = self.state_placement().value
         for key, text in sess.render(turn=turn):
-            blocks.append({"key": key, "text": text})
+            blocks.append({"key": key, "text": text, "placement": placement})
         comp = params.get("composition")
         if isinstance(comp, Mapping):
             sess.record_composition(comp)
             if not (self.forced and not self.forced.get("persist", True)):
                 self.data.append_telemetry(sid, {"at": self.clock(), "turn": turn, **{k: v for k, v in comp.items() if isinstance(v, (int, float, str))},
-                                                 "evoh_chars": sum(len(b["text"]) for b in blocks)})
+                                                 "evoh_chars": sum(len(b["text"]) for b in blocks),
+                                                 "tail_chars": sum(len(b["text"]) for b in blocks if b["placement"] == StatePlacement.TAIL.value)})
         m["last_activity_at"] = self.clock()
         return {"blocks": blocks, "tools": list(sess.settings.tools()), "profile": sess.settings.profile.value}
 
@@ -432,6 +444,23 @@ class SidecarApp:
         self._persist(sid)
         return result | {"output": render_rlm_result(result)}
 
+    def sources_load(self, params: Mapping[str, Any]) -> dict[str, Any]:
+        """Workspace files for a Code Mode script (RQ-A2 `codemode` arm): rlm_query's loader, read-only.
+
+        Same confinement and limits as `evoh_rlm_query` (session root and saved tool output, sensitive
+        paths refused, JFR converted to text), so both tool arms see the same evidence.
+        """
+        from .rlm_tool import load_sources
+
+        if not self.forced.get("codemode_sources"):
+            raise RpcError("not_enabled", "Code Mode sources are enabled only in controlled codemode runs")
+        sess = self._session(params)
+        files, omitted = load_sources([str(s) for s in params.get("sources") or []], sess.root)
+        m = self.meta[sess.session_id]
+        m["codemode_source_calls"] = int(m.get("codemode_source_calls", 0)) + 1
+        self._persist(sess.session_id)
+        return {"files": files, "omitted": omitted}
+
 
 # --------------------------------------------------------------------------------------------------
 # stdio server
@@ -515,7 +544,8 @@ def main_sidecar(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="evoh sidecar")
     ap.add_argument("--directory", required=True)
     ap.add_argument("--data-root", default=None)
-    ap.add_argument("--forced-json", default=None, help="Controlled-run settings: profile, arm, capture, persist, rlm_cap_usd")
+    ap.add_argument("--forced-json", default=None,
+                    help="Controlled-run settings: profile, arm, capture, persist, rlm_cap_usd, state_placement, codemode_sources")
     ap.add_argument("--exec-store", default=None)
     ap.add_argument("--exec-scope", default="evoh/exec/java")
     ap.add_argument("--exec-snapshot", default=None)

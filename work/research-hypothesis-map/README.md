@@ -132,6 +132,20 @@ The [S66 validation record](../../references/papers/dr-tulu2-2026-12-01/validati
 12 source/derived hashes, seven repository snapshots, exact code/card pins, unique S01–S66 IDs
 and local links across the ten authored documents. Git whitespace checks also pass.
 
+## Direct Meta-Harness catalog addition — 2026-12-07
+
+At the user's request, added [S67](sources.md#s67--meta-harness-outer-loop-harness-code-optimization)
+for the new Meta-Harness citation in `concept.md`. The versioned paper PDF/text, abstract page,
+project-page HTML and pinned root README are preserved with a
+[separate provenance manifest](../../references/papers/meta-harness-sources.json); the
+[code submodule](../../references/projects/meta-harness/) is pinned to
+`430235011563837090d9c608f8ab4a72dc053de4`.
+
+Updated the reference catalogs and added a dated literature-inventory entry. Inspection is limited
+to the abstract, introduction/Figure 2 and official documentation, not an implementation audit or
+benchmark reproduction. Existing hypotheses, work statuses and historical collection counts are
+unchanged. This catalog addition does not inherit the historical outcome-review verdict below.
+
 # Assessment
 
 ## Verdict

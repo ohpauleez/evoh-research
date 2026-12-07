@@ -1,0 +1,31 @@
+diff --git a/gson/src/main/java/com/google/gson/reflect/TypeToken.java b/gson/src/main/java/com/google/gson/reflect/TypeToken.java
+index 7e228de..6452476 100644
+--- a/gson/src/main/java/com/google/gson/reflect/TypeToken.java
++++ b/gson/src/main/java/com/google/gson/reflect/TypeToken.java
+@@ -54,6 +54,8 @@ import java.util.Objects;
+ public class TypeToken<T> {
+   private final Class<? super T> rawType;
+   private final Type type;
++  // Based on the raw type: equal types always have the same raw type, and this does not depend on
++  // how third-party Type implementations compute their hash codes
+   private final int hashCode;
+ 
+   /**
+@@ -73,7 +75,7 @@ public class TypeToken<T> {
+   protected TypeToken() {
+     this.type = getTypeTokenTypeArgument();
+     this.rawType = (Class<? super T>) GsonTypes.getRawType(type);
+-    this.hashCode = type.hashCode();
++    this.hashCode = rawType.hashCode();
+   }
+ 
+   /** Unsafe. Constructs a type literal manually. */
+@@ -81,7 +83,7 @@ public class TypeToken<T> {
+   private TypeToken(Type type) {
+     this.type = GsonTypes.canonicalize(Objects.requireNonNull(type));
+     this.rawType = (Class<? super T>) GsonTypes.getRawType(this.type);
+-    this.hashCode = this.type.hashCode();
++    this.hashCode = rawType.hashCode();
+   }
+ 
+   private static boolean isCapturingTypeVariablesForbidden() {

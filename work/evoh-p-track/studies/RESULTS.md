@@ -63,8 +63,10 @@ points at a low `stock` draw rather than an experience effect. The same-setup ch
 `views_exp` vs `views`) gives 0.00.
 
 **Reading:** at this scale (21 tasks, 5 consolidations), distilled executor lessons do not
-improve outcomes, and with views they may slightly hurt. Most hidden failures here are
-incomplete fixes, which generic procedure advice does not address. The longer stream in Phase 4b
+improve outcomes, and with views they may slightly hurt. Most failures pass T0 but fail the hidden
+tests (139 of 161 failed runs in RQ-A1 and this study). Compared with the reference fix, 47% of
+failed runs change none of its files, 20% change no code and 16% change only some of them; the
+generic procedure lessons do not target this. The longer stream in Phase 4b
 (about 50 tasks, about 10 blocks, 3 replicates) is needed before drawing a conclusion. The memory
 block is rendered once per session, so it keeps 0.93 cached; distillation adds about $0.02 per
 learning-arm run.
