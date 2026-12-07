@@ -75,7 +75,7 @@ DEFAULT_SUPPLY_DIR = REPO_ROOT / "work" / "evoh-p-track" / "supply"
 # Tasks already used live in the pilot (their fix commits are excluded from new supply).
 DEFAULT_USED_TASK_SOURCES = (
     REPO_ROOT / "work" / "evoh-a-pilot" / "tasks",
-    REPO_ROOT / "work" / "evoh-a-pilot" / "tasks.tar.bz2",
+    REPO_ROOT / "work" / "evoh-a-pilot" / "tasks.tar.zst",
 )
 MAX_MAVEN_PARALLEL = 4
 _GIT_DIFF_FLAGS = (
@@ -177,17 +177,26 @@ def load_used_task_commits(sources: Iterable[Path] = DEFAULT_USED_TASK_SOURCES) 
             if row.get("commit_sha"):
                 out[str(row["commit_sha"])] = str(row.get("task_id", ""))
 
+    def _registry(member: tarfile.TarInfo) -> bool:
+        return member.isfile() and member.name.endswith("/" + REGISTRY_FILE) and member.name.count("/") == 1
+
     for src in sources:
         src = Path(src)
         if src.is_dir() and (src / REGISTRY_FILE).is_file():
             _take((src / REGISTRY_FILE).read_text(encoding="utf-8"))
+        elif src.is_file() and src.name.endswith(".tar.zst"):
+            # Python 3.12's tarfile has no zstd: stream through the zstd CLI (archives use a 128 MiB window).
+            with subprocess.Popen(["zstd", "-dc", "--long=27", "-q", str(src)], stdout=subprocess.PIPE) as proc:
+                assert proc.stdout is not None
+                with tarfile.open(fileobj=proc.stdout, mode="r|") as tf:
+                    for member in tf:
+                        if _registry(member) and (fh := tf.extractfile(member)) is not None:
+                            _take(fh.read().decode("utf-8"))
         elif src.is_file() and tarfile.is_tarfile(src):
             with tarfile.open(src) as tf:
                 for member in tf.getmembers():
-                    if member.isfile() and member.name.endswith("/" + REGISTRY_FILE) and member.name.count("/") == 1:
-                        fh = tf.extractfile(member)
-                        if fh is not None:
-                            _take(fh.read().decode("utf-8"))
+                    if _registry(member) and (fh := tf.extractfile(member)) is not None:
+                        _take(fh.read().decode("utf-8"))
     return out
 
 

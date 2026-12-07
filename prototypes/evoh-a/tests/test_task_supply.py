@@ -258,7 +258,7 @@ def test_raf_isolates_changed_pre_existing_test_methods(tmp_path: Path) -> None:
     assert "testHigh" not in kept and "testLow" in kept
 
 
-def test_used_task_exclusion_by_sha_and_patch_id_from_dir_and_tarball(calc_repo: SimpleNamespace, tmp_path: Path) -> None:
+def test_used_task_exclusion_by_sha_and_patch_id_from_dir_and_tarballs(calc_repo: SimpleNamespace, tmp_path: Path) -> None:
     reg_dir = tmp_path / "pilot" / "tasks"
     reg_dir.mkdir(parents=True)
     (reg_dir / "registry.jsonl").write_text(json.dumps({"task_id": "calc-x", "commit_sha": calc_repo.fix}) + "\n")
@@ -271,6 +271,11 @@ def test_used_task_exclusion_by_sha_and_patch_id_from_dir_and_tarball(calc_repo:
     (tmp_path / "pilot" / "tasks.tar.bz2").write_bytes(buf.getvalue())
     used = load_used_task_commits([reg_dir, tmp_path / "pilot" / "tasks.tar.bz2"])
     assert used == {calc_repo.fix: "calc-x", "f" * 40: "calc-y"}
+    # The committed archives are zstd (`tasks.tar.zst`).
+    raw = subprocess.run(["bzip2", "-dc"], input=buf.getvalue(), capture_output=True, check=True).stdout
+    zst = subprocess.run(["zstd", "-19", "--long=27", "-q", "-c"], input=raw, capture_output=True, check=True).stdout
+    (tmp_path / "pilot" / "tasks.tar.zst").write_bytes(zst)
+    assert load_used_task_commits([reg_dir, tmp_path / "pilot" / "tasks.tar.zst"]) == used
 
     # A cherry-pick of the used fix onto another branch has the same patch-id and is excluded too.
     _git(calc_repo.repo, "checkout", "-q", "-b", "other", calc_repo.base)

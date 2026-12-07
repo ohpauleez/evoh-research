@@ -1,5 +1,7 @@
 # Papers and reference snapshots
 
+**Not redistributed:** the paper PDFs and their `pdftotext -layout` extracts are not in this repository. `scripts/fetch_papers.py --text` (from the repository root) downloads each PDF from the URL listed below, checks it against the SHA-256 recorded here and in [`papers-manifest.json`](papers-manifest.json), and rebuilds the extract (identical with Poppler 24.02.0), so the links and line references in the research notes resolve again. One upstream source snapshot, `alpharesearch-source-evolve_agent__reward_model.py-e6d64542ff2b.txt`, had a hard-coded third-party API key; it is replaced by `***REDACTED-THIRD-PARTY-KEY***`, so that file no longer matches its recorded SHA-256.
+
 Research references are stored here, as requested. Code references live in the Git submodules under `../projects/`. Access date for this collection: **2026-11-29**. PDF names include arXiv versions where available; associated `.txt` files are pdftotext extracts, which can lose mathematical layout.
 
 The [research source register](../../work/research-hypothesis-map/sources.md) records the actual inspection depth, evidence locators, and limitations. Having a full PDF here does not imply its complete contents were reviewed. SHA-256 values identify the downloaded bytes.

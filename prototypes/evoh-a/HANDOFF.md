@@ -148,9 +148,10 @@ Earlier in this revision:
    - **Assignment frozen** (`work/evoh-p-track/assignment/manifest.json`): HOLDOUT 12 groups,
      VAULT 8, DEV 59 (forced DEV: earlier pilot and log/profiling). The secret at
      `~/.config/evoh/assignment.secret` must never be regenerated or lost (daily splits use it too).
-   - **Archived** (`work/evoh-p-track/DATA.md`): task bundles as `tasks.tar.bz2` (nested `.git`
-     stripped) and each calibration study as `studies/<study>.tar.bz2`, with git-ignored working
-     copies. Study runs were cleaned with the pilot's `archive_cleanup.py` (176 of 176 workspaces
+   - **Archived** (`work/evoh-p-track/DATA.md`): task bundles as zstd archives in the repository
+     (`tasks-dev.tar.zst`, and the HOLDOUT/VAULT bundles in `heldout.tar.zst`; nested `.git`
+     stripped), study runs as `<study>.tar.zst` GitHub Release assets (`scripts/fetch_data.py`),
+     with git-ignored working copies. Study runs were cleaned with the pilot's `archive_cleanup.py` (176 of 176 workspaces
      verified before deletion); full provider request bodies were replaced by per-run input
      composition summaries. 6.8 GB of study data became 179 MB of archives.
    - T1 results reach the daily card only when a run was dispatched; daily sessions do not dispatch
@@ -177,7 +178,10 @@ Earlier in this revision:
 
 `work/evoh-a-pilot/` was archived on 2026-12-05 by the one-off
 [`archive_cleanup.py`](../../work/evoh-a-pilot/archive_cleanup.py). Each study root has an
-`ARCHIVE.json`, and each run directory has a `workspace_reconstruction.json`.
+`ARCHIVE.json`, and each run directory has a `workspace_reconstruction.json`. Since the public history
+rewrite (2026-12-07, `work/history-rewrite-2026-12-07/`) the run folders of `author-study-*` and
+`live-*` are GitHub Release assets (`scripts/fetch_data.py fetch author-study-20261204T230000Z.tar.zst
+--extract`); their top-level summaries stay in git, and the pilot task bundles are `tasks.tar.zst`.
 
 - **Workspaces** are gone. `workspace.patch` (exact, verified against the original tree before
   deletion) plus the task's start state rebuilds each one:

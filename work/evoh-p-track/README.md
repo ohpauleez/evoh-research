@@ -59,12 +59,12 @@ Code: [`prototypes/evoh-a/`](../../prototypes/evoh-a/).
 | `p2/` | Belief-accuracy check (replay + re-execution) |
 | `p3/` | Spike go/no-go records, worker costs, Gson fuzz costs, T1 calibration (`calibration/`) |
 | `supply/` | Task supply reports, candidate logs, paid fault-injection replies, run logs |
-| `tasks.tar.bz2` | All 89 new task bundles; `tasks/` is the git-ignored working copy |
+| `tasks-dev.tar.zst`, `heldout.tar.zst` | All 91 task bundles: DEV and others, and the HOLDOUT/VAULT bundles kept compressed (`DATA.md`); `tasks/` is the git-ignored working copy |
 | `assignment/` | Frozen DEV/HOLDOUT/VAULT manifest |
 | `DATA.md` | What is archived where, what was removed and why |
 | `archive_cleanup.py`, `summarize_captures.py` | One-off provenance scripts applied at archiving (not harness code) |
 | `tooling/` | Pinned tool manifest (URLs, versions, SHA-256) for `.opencode/tooling/evoh-p3/` |
-| `studies/` | `PROTOCOL.md`, `task_selection.json`; calibration studies (`<study>.tar.bz2` plus tracked top-level summaries); Phase 4 outputs |
+| `studies/` | `PROTOCOL.md`, `task_selection.json`; calibration and Phase 4 studies (run data as `<study>.tar.zst` release assets, plus tracked top-level summaries) |
 
 ## Status (2026-12-07): Phase 4b changes built and piloted
 

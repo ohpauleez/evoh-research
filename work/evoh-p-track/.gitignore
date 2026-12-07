@@ -2,9 +2,14 @@
 !tooling/
 !*.log
 
-# Working copies extracted from the committed archives (`tasks.tar.bz2`, `studies/<study>.tar.bz2`).
+# Working copies extracted from the zstd archives (`DATA.md`): the task bundles (`tasks-dev.tar.zst` and
+# the held-out `heldout.tar.zst`, both committed) and the study runs (`studies/<study>.tar.zst`,
+# `p4b_pilot/pilot-runs.tar.zst`: GitHub Release assets, fetched by `scripts/fetch_data.py`).
 # Each study's top-level summaries (study_report.json, progress.jsonl, ARCHIVE.json, ...) stay tracked.
 /tasks/
+/supply/heldout/
+/studies/*.tar.zst
+/p4b_pilot/*.tar.zst
 /studies/*/runs/
 /studies/*/t0_baseline/
 /studies/*/*/runs/

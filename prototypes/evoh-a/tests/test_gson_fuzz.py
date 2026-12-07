@@ -250,7 +250,7 @@ def test_applicability(tmp_path: Path) -> None:
 @pytest.fixture(scope="module")
 def real_env(tmp_path_factory):
     if not TASK_WS.is_dir():
-        pytest.skip("task bundle gson-7dd3383124 missing (extract work/evoh-a-pilot/tasks.tar.bz2)")
+        pytest.skip("task bundle gson-7dd3383124 missing (extract work/evoh-a-pilot/tasks.tar.zst)")
     from core.tasks import discover_java_toolchain
 
     try:

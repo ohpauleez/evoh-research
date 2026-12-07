@@ -274,7 +274,8 @@ compiles start + hidden patch, so the defect was invisible to it.
 
 - Bundle workspaces had nested `.git` directories (single `base` commit). They were stripped at
   archiving (`archive_cleanup.py --strip-task-git`); the harness recreates the base commit on copy.
-  The bundles are committed as `tasks.tar.bz2`; `tasks/` is the git-ignored working copy.
+  The bundles are committed as zstd archives (`tasks-dev.tar.zst`, `heldout.tar.zst`; see `../DATA.md`);
+  `tasks/` is the git-ignored working copy.
 - HEAD's own T0 baseline has one failure (`EnumWithObfuscatedTest#testEnumClassWithObfuscated`:
   ProGuard is stripped by the portable profile). It is subtracted from every visible-failure count
   and also appears in the cascading CI logs.

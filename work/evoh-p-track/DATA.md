@@ -1,44 +1,51 @@
-# Data: what is archived, what was removed (2026-12-06)
+# Data: what is archived, where, and what was removed
 
-Everything raw that is useful is in four archives, each verified by extracting it and comparing it
-file by file with the working copy. The working copies stay on disk, git-ignored, for further work.
+Everything raw that is useful is in zstd archives (level 19, `--long=27`, so plain `zstd -d` and
+`tar --zstd` read them). The task bundles are committed; the study runs are GitHub Release assets
+(release `data-2026-12-07` of `ohpauleez/evoh-research`), listed with SHA-256 in
+[`scripts/data_manifest.json`](../../scripts/data_manifest.json). Each archive was verified by extracting
+it and comparing it file by file with its source.
 
-| Archive | Contents | Size | Files |
-|---|---|---:|---:|
-| `tasks.tar.bz2` | All 89 new task bundles (21 reverse-applied fixes, 59 fault-injected, 9 log/profiling) plus `registry.jsonl`, `screen.jsonl`, `rejected.jsonl` | 37 MB | 28,669 |
-| `studies/calibration-1.tar.bz2` | 48 stock calibration runs (reverse-applied fixes, log/profiling) | 56 MB | 1,659 |
-| `studies/calibration-fault.tar.bz2` | 110 stock calibration runs (fault-injected tasks) | 115 MB | 3,653 |
-| `studies/calibration-logprof-low.tar.bz2` | 18 stock runs at Luna `#low` (log/profiling headroom check) | 8 MB | 552 |
+| Archive | Where | Contents | Size | Files |
+|---|---|---|---:|---:|
+| `tasks-dev.tar.zst` | repository | 70 task bundles: every P-track task except HOLDOUT/VAULT (DEV, screen-ineligible, and the 2 harder log/profiling tasks of 2026-12-07), plus `registry.jsonl`, `screen.jsonl` and `rejected.jsonl` without the held-out rows | 1.6 MB | 22,666 |
+| `heldout.tar.zst` | repository | The 21 HOLDOUT and VAULT bundles with their hidden tests and reference fixes, the complete `registry.jsonl`, `screen.jsonl` and `rejected.jsonl`, and `supply/heldout/`: their rows of the fault-injection supply logs | 0.6 MB | 6,655 |
+| `studies/calibration-1.tar.zst` | release | 48 stock calibration runs (reverse-applied fixes, log/profiling) | 55 MB | 1,659 |
+| `studies/calibration-fault.tar.zst` | release | 110 stock calibration runs (fault-injected tasks) | 114 MB | 3,653 |
+| `studies/calibration-logprof-low.tar.zst` | release | 18 stock runs at Luna `#low` (log/profiling headroom check) | 7 MB | 552 |
+| `studies/experience.tar.zst` | release | Experience 2×2: 168 valid runs, the learning stores (`arms/`), and the 84 flawed first learning-arm runs (`flawed-relative-store-path/`, kept as the empty-store control, provider traffic removed) | 302 MB | 9,237 |
+| `studies/rqa1.tar.zst` | release | RQ-A1: 105 runs (5 visibility arms × 21 tasks) | 198 MB | 3,937 |
+| `studies/rqa2.tar.zst` | release | RQ-A2: 54 runs (3 arms × 9 log/profiling tasks) | 49 MB | 1,887 |
+| `p4b_pilot/pilot-runs.tar.zst` | release | The Phase 4b pilot's 4 study directories (`rqa1`, `experience`, `rqa2`, `rqa2_existing`; 47 runs) | 90 MB | 1,942 |
 
-Phase 4 studies (archived the same way after the 6-hour run):
+Get and extract them with [`scripts/fetch_data.py`](../../scripts/fetch_data.py)
+(`tasks [--heldout]`, `fetch <asset> --extract`), or by hand, from `work/evoh-p-track/`:
+`tar --zstd -xf tasks-dev.tar.zst`, then, only if needed, `tar --zstd -xf heldout.tar.zst` (after the
+DEV archive, so its complete registry files replace the filtered ones), and
+`(cd studies && tar --zstd --skip-old-files -xf calibration-1.tar.zst)` and so on for fetched run
+archives. Each study's top-level summaries (`study_report.json` with bands, `progress.jsonl` with
+per-run metrics, `stream_report.json`, `analysis.json`, `ARCHIVE.json`, `CAPTURES_SUMMARY.json`, the
+learning stores) are tracked unarchived; `--skip-old-files` keeps them as committed.
 
-| Archive | Contents | Size | Files |
-|---|---|---:|---:|
-| `studies/experience.tar.bz2` | Experience 2×2: 168 valid runs, the learning stores (`arms/`), and the 84 flawed first learning-arm runs (`flawed-relative-store-path/`, kept as the empty-store control, provider traffic removed) | 304 MB | 9,237 |
-| `studies/rqa1.tar.bz2` | RQ-A1: 105 runs (5 visibility arms × 21 tasks) | 197 MB | 3,937 |
-| `studies/rqa2.tar.bz2` | RQ-A2: 54 runs (3 arms × 9 log/profiling tasks) | 49 MB | 1,887 |
+**HOLDOUT and VAULT** (`assignment/manifest.json`): their bundles are only in `heldout.tar.zst`, so a
+scan of the repository does not read their hidden tests and reference fixes. Extract them only to
+evaluate on them, never where a model or agent under development can read them, and prefer models
+released before the repository became public. The calibration archives contain stock runs on these
+tasks (calibration preceded the assignment freeze), including their hidden-evaluation logs.
 
-Phase 4 data went from 17.4 GB to 797 MB on disk (550 MB archived): 411 workspaces verified and
-deleted, 4,918 full request bodies (1,273 MB) summarized into `request_composition.json`, and the
-flawed runs' provider traffic (150 MB) removed. The flawed runs were moved after they ran, so
-`archive_flawed_runs.py` verified each one's `workspace.patch` against its moved workspace first
-(84 of 84).
+**Until 2026-12-07** the same data was committed as `*.tar.bz2` (the tasks as `tasks.tar.bz2` plus
+`tasks-addendum-2026-12-07.tar.bz2`). The public history rewrite re-compressed them (identical tar
+streams), split the tasks into DEV and held-out archives, and moved the run archives to the release:
+[`../history-rewrite-2026-12-07/`](../history-rewrite-2026-12-07/README.md).
 
-Phase 4b pilot and the new tasks (2026-12-07, archived the same way):
-
-| Archive | Contents | Size | Files |
-|---|---|---:|---:|
-| `tasks-addendum-2026-12-07.tar.bz2` | The 2 harder log/profiling task bundles (`log-two-defects-rare`, `profile-adapter-cache-lookup`, nested `.git` stripped) and the updated `registry.jsonl`; extract after `tasks.tar.bz2` | 1.1 MB | 647 |
-| `p4b_pilot/pilot-runs.tar.bz2` | The pilot's 4 study directories (`rqa1`, `experience`, `rqa2`, `rqa2_existing`; 47 runs) | 90 MB | 1,942 |
-
-The pilot went from 2.1 GB to 128 MB on disk: 47 workspaces verified and deleted, 508 full request
-bodies (118 MB) summarized into `request_composition.json`. `supply/logprof_summary.json` keeps the
-original 13-template supply summary; the 2-template run is in `supply/logprof_summary_2026-12-07_hard.json`.
-
-Extract in place (from `work/evoh-p-track/`): `tar -xjf tasks.tar.bz2`, and
-`(cd studies && tar -xjf calibration-1.tar.bz2)` and so on. Each study's top-level summaries
-(`study_report.json` with bands, `progress.jsonl` with per-run metrics, `stream_report.json`,
-`ARCHIVE.json`, `CAPTURES_SUMMARY.json`) are also tracked unarchived.
+Cleanup record: Phase 4 data went from 17.4 GB to 797 MB on disk (550 MB archived): 411 workspaces
+verified and deleted, 4,918 full request bodies (1,273 MB) summarized into
+`request_composition.json`, and the flawed runs' provider traffic (150 MB) removed. The flawed runs
+were moved after they ran, so `archive_flawed_runs.py` verified each one's `workspace.patch` against
+its moved workspace first (84 of 84). The Phase 4b pilot went from 2.1 GB to 128 MB on disk: 47
+workspaces verified and deleted, 508 full request bodies (118 MB) summarized.
+`supply/logprof_summary.json` keeps the original 13-template supply summary; the 2-template run of
+2026-12-07 is in `supply/logprof_summary_2026-12-07_hard.json`.
 
 ## What a run keeps
 
@@ -60,7 +67,7 @@ checked on the archived form.
 | OpenCode databases and caches per run | most of the ≈ 2.4 GB that state archiving saved | The database held the seeded provider credential (scrubbed at run end) and duplicates the session tables; caches are rebuildable | `session-export.jsonl.xz` (session, message and part tables only); server passwords redacted; captures xz-compressed |
 | Full provider request bodies (`captures/bodies/http.request-*`, 703 files) | 166 MB | Each request repeats the conversation so far (quadratic growth); the calibration studies use none of them | `request_composition.json` per run: input composition computed from the full body, model, variant, size and SHA-256 of each removed body |
 | Nested `.git` of the 89 task bundles | part of 265 MB | Single `base` commit each; the harness recreates it when copying a workspace | — |
-| `supply/fault_prompts/` and `fault_dryrun_summary.json` | 0.5 MB | 40 prompts of the offline dry run, superseded by the live run; prompts are rebuilt deterministically from the targets | `fault_replies.jsonl` (every paid reply), `fault_candidates.jsonl` |
+| `supply/fault_prompts/` and `fault_dryrun_summary.json` | 0.5 MB | 40 prompts of the offline dry run, superseded by the live run; prompts are rebuilt deterministically from the targets | `fault_replies.jsonl` (every paid reply), `fault_candidates.jsonl` (their HOLDOUT/VAULT rows in `heldout.tar.zst` since 2026-12-07) |
 | `supply/head_baseline/` | 0.2 MB | Rebuildable T0 baseline cache for HEAD | HEAD's one failing test is recorded in every task's `validation_summary` |
 | Scratch under `/tmp/opencode` | — | Probe scripts, dry runs, killed-run temp directories and throwaway secrets from this work | — |
 
