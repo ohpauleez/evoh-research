@@ -63,7 +63,7 @@ from .substrate_v2 import OpencodeV2Substrate, RunView
 from .tasks import PreparedJavaTask
 
 DEFAULT_AUTHORS: dict[str, str] = {
-    "opus": "github-copilot/claude-opus-5.5#xhigh",
+    "opus": "github-copilot/claude-opus-5.5#high",
     "sol": "github-copilot/gpt-6.1-sol#high",
 }
 DEFAULT_JUDGE = "github-copilot/kimi-k3#max"

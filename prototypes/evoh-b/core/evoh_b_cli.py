@@ -249,7 +249,14 @@ def _stock_cost_fn() -> Any:
 
 
 def _cmd_stream(args: argparse.Namespace) -> int:
-    from .block_stream import BlockFrozenStreamRunner, StreamLockedError, load_initial_fitness_version
+    from .block_stream import (
+        BlockFrozenStreamRunner,
+        StreamCorruptionError,
+        StreamDefinitionError,
+        StreamLockedError,
+        inspect_published_state,
+        load_initial_fitness_version,
+    )
     from .config import ModelRef
     from .infra_identity import infra_epoch, infra_identity
     from .records import canonical_json, sha256_text
@@ -260,6 +267,17 @@ def _cmd_stream(args: argparse.Namespace) -> int:
         if off not in mechanisms:
             raise SystemExit(f"unknown mechanism {off!r}; known: {sorted(mechanisms)}")
         mechanisms[off] = False
+    if args.no_ablations:
+        mechanisms["ablations"] = False
+    ablations_enabled = bool(mechanisms.get("ablations", True)) or bool(args.force_ablations)
+    from_state_path = Path(args.from_state) if args.from_state else None
+    from_state_preview = None
+    if from_state_path is not None:
+        try:
+            from_state_preview = inspect_published_state(from_state_path)
+        except StreamDefinitionError as exc:
+            print(json.dumps({"status": "refused", "error": str(exc)}, indent=2))
+            return 2
     tasks = load_stream_tasks(Path(args.tasks_dir), only=args.task or None, limit=args.limit,
                               manifest=Path(args.manifest) if args.manifest else None,
                               addenda=[Path(a) for a in args.addendum or ()])
@@ -283,11 +301,11 @@ def _cmd_stream(args: argparse.Namespace) -> int:
         "executor_variant": None if args.mock else args.executor_variant,
         "base_runs": args.base_runs, "max_k": args.k, "refine_rounds": args.refine_rounds,
         "step_cap": args.step_cap, "rollout_timeout": args.rollout_timeout, "b3_mode": args.b3_mode, "seed": args.seed,
-        "editor_shell": not args.no_editor_shell, "ablations": bool(args.ablations), "purchases": list(purchases),
+        "editor_shell": not args.no_editor_shell, "ablations": ablations_enabled, "purchases": list(purchases),
         "faithful_k": args.faithful_k, "faithful_schedule": args.faithful_schedule,
         # Qualification settings, part of the identity (a resume must use the same ones).
         "seed_programs": bool(args.seed_programs), "force_ablations": bool(args.force_ablations),
-        "improver_active_cap": args.improver_cap, "max_ablation_components": args.max_ablation_components,
+        "improver_active_cap": args.improver_cap, "max_ablation_components": max(1, args.max_ablation_components),
         "improver_seed": _improver_seed_digest(args.seed_improver),
         "config_digest": sha256_text(canonical_json({"runtime": dict(cfg.runtime), "allocation": dict(cfg.allocation),
                                                      "budget": dict(cfg.budget_stream)}))[:16],
@@ -307,9 +325,10 @@ def _cmd_stream(args: argparse.Namespace) -> int:
         "mode": identity_extra["mode"],
         "mechanisms": mechanisms,
         "qualification": {"seed_programs": bool(args.seed_programs), "force_ablations": bool(args.force_ablations),
-                          "ablations": bool(args.ablations), "improver_active_cap": args.improver_cap,
-                          "max_ablation_components": args.max_ablation_components,
+                          "ablations": ablations_enabled, "improver_active_cap": args.improver_cap,
+                          "max_ablation_components": max(1, args.max_ablation_components),
                           "improver_seed": args.seed_improver and str(Path(args.seed_improver).resolve())},
+        "from_state": from_state_preview,
         "infra_epoch": epoch,
         "infra_identity": infra,
         "tasks": [{"task_id": t.task_id, "group_id": t.group_id, "time": t.task_time} for t in tasks],
@@ -331,19 +350,19 @@ def _cmd_stream(args: argparse.Namespace) -> int:
         manifest_path=Path(args.manifest) if args.manifest else None, manifest_addenda=[Path(a) for a in args.addendum or ()],
         initial_fitness_version=load_initial_fitness_version(Path(args.fitness_version) if args.fitness_version else None),
         b3_mode=args.b3_mode, repository=repos[0] if len(repos) == 1 else None, identity=identity_extra,
-        improver_active_cap=args.improver_cap,
+        improver_active_cap=args.improver_cap, from_state=from_state_path,
     )
     # The stream's single owner: the writer lock is taken BEFORE the ledger journal is opened (and so
     # before any ledger recovery) and held for the whole mutating lifecycle.
-    stream = BlockFrozenStreamRunner(**stream_kw)
     try:
+        stream = BlockFrozenStreamRunner(**stream_kw)
         with stream.writer():
             if args.close_partial is not None:
                 print(json.dumps(stream.close_partial(args.close_partial), indent=2, sort_keys=True, default=str))
                 return 0
             return _run_owned_stream(args, stream, tasks, cfg=cfg, roles=roles, mechanisms=mechanisms, purchases=purchases,
                                      epoch=epoch, plan=plan, out_dir=out_dir)
-    except StreamLockedError as exc:
+    except (StreamLockedError, StreamDefinitionError, StreamCorruptionError) as exc:
         print(json.dumps({"status": "refused", "error": str(exc)}, indent=2))
         return 2
 
@@ -392,7 +411,9 @@ def _run_owned_stream(args: argparse.Namespace, stream: Any, tasks: list[Any], *
                 step_cap=args.step_cap, rollout_timeout_s=args.rollout_timeout,
                 plugin_mode="record", seed_copilot=live, custom_providers=providers,
                 stream_seed=args.seed, mechanisms=mechanisms, start_mode=args.start,
-                editor_shell=not args.no_editor_shell, ablations=args.ablations, purchases=purchases,
+                editor_shell=not args.no_editor_shell,
+                ablations=bool(mechanisms.get("ablations", True)) and not args.no_ablations,
+                purchases=purchases,
                 force_ablations=args.force_ablations, seed_programs=args.seed_programs,
                 max_ablation_components=max(1, args.max_ablation_components),
                 faithful_k=args.faithful_k, faithful_schedule=args.faithful_schedule, infra_epoch=epoch,
@@ -553,18 +574,23 @@ def add_evoh_b_commands(sub: argparse._SubParsersAction) -> None:
     p_st.add_argument("--off", action="append", help="switch a mechanism off (ablation arm), e.g. --off b3_allocator")
     p_st.add_argument("--fitness-version", default=None, help="initial Fitness v2 version JSON (default: work/evoh-b/fitness)")
     p_st.add_argument("--no-editor-shell", action="store_true")
-    p_st.add_argument("--ablations", action="store_true", help="allow B3 to buy leave-one-out ablations (B-2)")
+    p_st.add_argument("--ablations", action="store_true",
+                      help="(default on main arm) run fixed leave-one-out ablations (and add-one contrasts when redundant)")
+    p_st.add_argument("--no-ablations", action="store_true",
+                      help="disable the main arm's fixed component ablation step (equivalent to --off ablations)")
     p_st.add_argument("--no-purchases", action="store_true", help="B3 never buys extra replicates")
     p_st.add_argument("--force-ablations", action="store_true",
-                      help="qualification: always buy the leave-one-out ablations (logged as a non-randomized decision)")
+                      help="legacy alias: fixed ablations are now default on the main arm")
     p_st.add_argument("--seed-programs", action="store_true",
                       help="qualification: offer the seed C11 programs (policies/programs/) to executor runs whose tree has none")
     p_st.add_argument("--improver-cap", type=int, default=24, help="active-lesson cap of the improver library (default 24)")
     p_st.add_argument("--seed-improver", default=None, metavar="FILE",
                       help="qualification: admit these improver lessons (staged-candidate format) through the stream's "
                            "consolidator as their own version before the first block")
-    p_st.add_argument("--max-ablation-components", type=int, default=1,
-                      help="leave-one-out ablations per bought ablation purchase: this many adopted components (default 1)")
+    p_st.add_argument("--max-ablation-components", type=int, default=4,
+                      help="maximum adopted components evaluated per task in leave-one-out ablations and add-one contrasts (default 4)")
+    p_st.add_argument("--from-state", default=None, metavar="STATE_DIR",
+                      help="continue from another stream's published state version (<stream>/state/vNNNN), recording lineage and epoch boundary")
     p_st.add_argument("--faithful-k", type=int, default=1, choices=[1, 2], help="width of the faithful arm")
     p_st.add_argument("--faithful-schedule", default="agg", choices=["agg", "seq"])
     p_st.add_argument("--append", action="store_true",

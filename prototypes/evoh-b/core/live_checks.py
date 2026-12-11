@@ -142,6 +142,12 @@ def add_live_check_commands(sub: Any) -> None:
     ir.add_argument("--margin-usd", type=float, default=0.1)
     ir.add_argument("--mock", action="store_true", help="zero spend: the local mock model answers as the reflector")
     ir.set_defaults(func=_cmd_improver_reflect)
+    from .b1_l3 import add_b1_l3_parser
+
+    add_b1_l3_parser(lsub)
+    from .opus_replay import add_opus_replay_parser
+
+    add_opus_replay_parser(lsub)
 
 
 # ── C11 call-state matrix ────────────────────────────────────────────────────────────────────────
@@ -376,8 +382,12 @@ def _recorded_reflector_prompt(work: Path, component: str) -> str | None:
 
 
 def rebuild_reflection_inputs(src: Path, blk: str, task_id: str, *, store_dir: Path, tasks_dir: Path | None = None) -> dict[str, Any]:
-    """The inputs production B2 reflection received for one recorded stream task (see `run_improver_reflect`)."""
-    from .b1_analyzer import apply_ablation_results, plan_component_ablations
+    """Recompute content-bound B2 inputs from recorded outcomes (never re-endorse path-only rows).
+
+    `row_matches_recorded` remains an audit comparison, not a requirement: old recordings used
+    pre-composition attribution rows, whereas current reflection must describe the selected diffs.
+    """
+    from .b1_analyzer import apply_ablation_results, plan_component_ablations, selected_intervention_report
     from .block_stream import BlockSnapshot
     from .records import ContrastReport, EvidenceClass, InterventionRecord, SelectionRecord, TaskFact
     from .store import KnowledgeStore
@@ -391,20 +401,30 @@ def rebuild_reflection_inputs(src: Path, blk: str, task_id: str, *, store_dir: P
     parent = str(staged["parent_decision"]["action"])
     if parent not in snap.archive_trees:
         raise SystemExit(f"{task_id}: the parent {parent!r} is not an archive tree of {blk}'s snapshot")
-    chosen = staged.get("derived_source_tree") or (staged.get("derived_candidate") or {}).get("source_tree")
+    chosen = tele.get("selected_tree") or staged.get("derived_source_tree") or (staged.get("derived_candidate") or {}).get("source_tree")
     if not chosen:
         raise SystemExit(f"{task_id}: the chosen tree is not recorded (no derived candidate)")
     base_tree, chosen_tree = dict(snap.archive_trees[parent]), dict(chosen)
 
-    interventions = [InterventionRecord(**{**d, "cited_pointers": tuple(d.get("cited_pointers") or ())}) for d in summ["interventions"]]
-    reports = {tag: ContrastReport.from_dict(r) for tag, r in summ["reports"].items()}
-    post = reports.get("post_probe_r1") or list(reports.values())[-1]
+    recorded_interventions = [InterventionRecord(**{**d, "cited_pointers": tuple(d.get("cited_pointers") or ())})
+                              for d in summ["interventions"]]
+    recorded_report = tele.get("intervention_report")
+    if recorded_report is not None:
+        post = ContrastReport.from_dict(recorded_report)
+        interventions = [InterventionRecord(**{**d, "cited_pointers": tuple(d.get("cited_pointers") or ())})
+                         for d in tele.get("selected_interventions") or ()]
+        if not interventions:
+            raise ValueError("recorded content-bound intervention report is missing its selected diffs")
+    else:
+        post, interventions = selected_intervention_report(task_id, chosen_tree, base_tree)
     abl = {r["component"]: r for r in tele.get("ablations") or ()}
-    specs = [sp for sp in plan_component_ablations(chosen_tree, base_tree, [r for rep in reports.values() for r in rep.edit_rows],
+    specs = [sp for sp in plan_component_ablations(chosen_tree, base_tree, post.edit_rows,
                                                     interventions=interventions) if sp.component in abl]
     results = {sp.spec_id: {"unablated": list(abl[sp.component]["detail"]["unablated"]),
                             "ablated": list(abl[sp.component]["detail"]["ablated"]), "edit_ids": list(sp.edit_ids)} for sp in specs}
-    report = apply_ablation_results(post, results, specs=specs) if results else post
+    # A modern report already records BOTH estimands and their exact execution scope. Never
+    # reinterpret those outcomes under a new planner or a harmful-component-stripped source tree.
+    report = apply_ablation_results(post, results, specs=specs) if results and recorded_report is None else post
 
     sel = summ["selections"][sorted(summ["selections"])[-1]]
     selection = SelectionRecord(selection_id=f"sel:{task_id}:{sel.get('tag')}", task_id=task_id, mode=str(sel.get("mode")),
@@ -418,6 +438,10 @@ def rebuild_reflection_inputs(src: Path, blk: str, task_id: str, *, store_dir: P
         if not store.has_pointer(pid):
             store.register_pointer(pid, kind=rec["kind"], evidence_class=EvidenceClass(rec["evidence_class"]))
     hidden = sorted(p for p in (registry.get("pointers") or {}) if p.startswith(f"sig:{selection.chosen_run_id}:hidden"))
+    if hidden and recorded_report is None:
+        from dataclasses import replace
+
+        report = replace(report, edit_rows=tuple(replace(r, supporting_pointers=tuple(hidden)) for r in report.edit_rows))
     meta_p = Path(tasks_dir or _default_tasks_dir()) / task_id / "task_meta.json"
     parent_sha = json.loads(meta_p.read_text(encoding="utf-8")).get("parent_sha") if meta_p.is_file() else None
 
@@ -425,7 +449,7 @@ def rebuild_reflection_inputs(src: Path, blk: str, task_id: str, *, store_dir: P
     comp = next((r["component"] for r in tele.get("ablations") or () if r.get("label") == "intervention-supported"), None)
     recorded = None
     if comp:
-        for itv in interventions:
+        for itv in recorded_interventions:
             if itv.component.startswith(comp) and (recorded := _recorded_reflector_prompt(work, itv.component)):
                 break
     if recorded and "\nTASK_FEATURES=" in recorded:
@@ -434,9 +458,18 @@ def rebuild_reflection_inputs(src: Path, blk: str, task_id: str, *, store_dir: P
         features = {"repository": snap.library_domain or task_id.split("-")[0], "failure_class": staged.get("failure_class"),
                     "band": staged.get("band"), "selected_outcome": str(staged.get("hidden_quality"))}
     sent_row = recorded.split("\nREPORT_ROW=", 1)[1].split("\nRELATED_ACTIVE_LESSONS:", 1)[0] if recorded else None
+
+    def _strip_default_estimand(text: str) -> str:
+        # Recordings before 2026-12-11 predate the explicit `"estimand": "leave-one-out"` field.
+        return text.replace('"estimand": "leave-one-out", ', "")
+
+    matched = sent_row is not None and (
+        sent_row in {repr(r) for r in report.edit_rows}
+        or sent_row in {_strip_default_estimand(repr(r)) for r in report.edit_rows}
+    )
     return {"staged": staged, "snap": snap, "report": report, "specs": specs, "interventions": interventions, "selection": selection,
             "facts": facts, "store": store, "hidden": hidden, "parent_sha": parent_sha, "component": comp, "features": features,
-            "row_matches_recorded": sent_row is not None and sent_row in {repr(r) for r in report.edit_rows}}
+            "row_matches_recorded": matched}
 
 
 def run_improver_reflect(args: argparse.Namespace) -> dict[str, Any]:

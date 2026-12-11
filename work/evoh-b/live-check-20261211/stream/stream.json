@@ -1,0 +1,99 @@
+{
+  "blocks": [
+    {
+      "block_id": "block-000",
+      "tasks": [
+        {
+          "band": "unknown",
+          "content_digest": "sha256:11f2899b2a7fa3e1861727c2f2ad800ca56338f0f8cfae39aeebf0ab60b5dd79",
+          "failure_class": "unknown",
+          "forced_k": 1,
+          "group_id": "grp-b6dcdab3b885",
+          "task_id": "gson-56283e3343",
+          "task_time": 1794841990.0,
+          "task_type": "maven"
+        }
+      ]
+    },
+    {
+      "block_id": "block-001",
+      "tasks": [
+        {
+          "band": "unknown",
+          "content_digest": "sha256:08b8147872946a0fdb718c2bc14aac8c22c2e7a00eacef57455fc6d9808541f9",
+          "failure_class": "unknown",
+          "forced_k": 1,
+          "group_id": "grp-798888a26b43",
+          "task_id": "gson-2bc8b5ea5b",
+          "task_time": 1795882567.0,
+          "task_type": "maven"
+        }
+      ]
+    }
+  ],
+  "identity": {
+    "ablations": true,
+    "arm": "evoh-b:main",
+    "b3_epsilon": 0.15,
+    "b3_mode": "logged",
+    "base_runs": 2,
+    "block_size": 1,
+    "config_digest": "97878d3fbe6b694f",
+    "editor_shell": true,
+    "exec_scope": "evoh/exec/java",
+    "executor_variant": "medium",
+    "faithful_k": 1,
+    "faithful_schedule": "agg",
+    "force_ablations": false,
+    "improver_active_cap": 24,
+    "improver_scope": "evoh/improve/java",
+    "improver_seed": null,
+    "infra_epoch": "epoch:e8b66913111a9637",
+    "max_ablation_components": 4,
+    "max_k": 1,
+    "mechanisms": {
+      "ablations": true,
+      "b1_analyzer": true,
+      "b2_library": true,
+      "b3_allocator": true,
+      "c10_required_checks": true,
+      "c11_programs": true,
+      "c12_call_budget": true,
+      "experience_bank": true,
+      "fitness_v2": true,
+      "parent_inheritance": true,
+      "transfer_panel": false,
+      "visibility_control": true
+    },
+    "mode": "live",
+    "purchases": [
+      "extra_replicate"
+    ],
+    "refine_rounds": 0,
+    "repository": "gson",
+    "roles": {
+      "consolidator": "github-copilot/gpt-6.1-sol#high",
+      "executor": "github-copilot/gpt-6-luna#medium",
+      "executor_subagent": "github-copilot/gpt-6-luna#xhigh",
+      "fact_splitter": "github-copilot/gpt-6-luna#medium",
+      "improver_author": "github-copilot/claude-opus-5.5#xhigh",
+      "lesson_deduplicator": "github-copilot/gpt-6-luna#medium",
+      "preservation_test_writer": "github-copilot/gpt-6-luna#medium",
+      "probe_writer": "github-copilot/gpt-6.1-sol#high",
+      "program_sub": "github-copilot/gpt-6-luna#medium",
+      "reflector": "github-copilot/gpt-6.1-sol#high",
+      "reviewer": "github-copilot/kimi-k3#max",
+      "rlm_root": "github-copilot/gpt-6.1-sol#high",
+      "rlm_sub": "github-copilot/gpt-6-luna#medium",
+      "selector": "github-copilot/gpt-6.1-sol#high",
+      "signal_worker": "github-copilot/gpt-6-luna#xhigh",
+      "subcall_crosschecker": "github-copilot/gpt-6-luna#medium"
+    },
+    "rollout_timeout": 1500,
+    "schema": "evoh-b.stream/v3",
+    "seed": 0,
+    "seed_programs": true,
+    "start_mode": "parent",
+    "step_cap": 128
+  }
+}

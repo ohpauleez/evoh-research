@@ -183,13 +183,21 @@ Operator decisions, recorded in the design's Appendices B and C:
 
 - **L3 measurements** that need Luna/Sol calls are not run yet.
 - **Improver lifecycle, live:** application and outcome association were not recorded live (defect 11 of §1b was
-  found by the run; the fix is shown by replay on its data). Outcome association counts only a full pass, so on a
-  task where no run passes fully every application is a negative association.
-- **B3's ablation purchase** keys on B1 divergence, which was 0 in every live context; qualification forces
-  ablations (`--force-ablations`).
+  found by the run; the fix is shown by replay on its data). Base-relative outcome association (δ = 0.10; neutral
+  applications record exposure and application only) is now implemented and verified by replay on the recorded
+  `gson-b8bc58254c` run; live confirmation is part of Step 9.
+- **Ablations and add-one contrasts:** component ablations moved out of B3 to a fixed, parallel main-arm step
+  (default up to 4 components, with `ablations` off switch) running before generic derivation, with harmful-component
+  stripping, negative component credit + bounded parent-selection penalty, and add-one contrasts (`estimand="add-one"`)
+  for redundant winning bundles. Live confirmation is part of Step 9.
 - **C11 evolution:** editors never wrote a program live; inherited and editor-written programs are covered at L1.
-- **Selection:** twice the selector chose a composer that the hidden evaluation scored below a base run (the visible
-  fitness did not separate them).
+- **Selection:** audited in [`work/evoh-b/selection-audit-20261211.md`](../../work/evoh-b/selection-audit-20261211.md).
+  In `stream-f2` block 2 (`gson-c616243d1d`), the selector was never called: probe dominance eliminated all three 1.0
+  candidates because of a single inverted Luna entry-point test (`ep2`). In block 3 (`gson-b8bc58254c`), probe
+  dominance abstained and the Sol selector chose an instance method over a static factory under genuine brief
+  ambiguity. The review remediation now excludes entry-point tests from hard probe dominance (they remain
+  advisory) and passes all test descriptions into selector views. The faithful control is unchanged;
+  the old live evidence has not been rerun with the new selection behavior.
 - **Executor shell on the host.** The executor's own OpenCode shell runs on the host in an isolated workspace
   outside the repository (accepted residual risk). Everything the kernel builds or runs from that workspace
   is sandboxed.
@@ -221,12 +229,115 @@ Operator decisions, recorded in the design's Appendices B and C:
 1. Operator decision on block 2's tree `gen:c7976dac7622610b`: restore it from `research` with a genericity
    review id, or leave it. Its re-screen verifies.
 2. Done: the Phase 6 and Phase 8 live checks and the lifecycle evaluation (above).
-3. Decided 2026-12-11 (see [`work/evoh-b/next-steps-20261211.md`](../../work/evoh-b/next-steps-20261211.md)):
-   selection audit; ablations on every main-arm task, with add-one contrasts; base-relative outcome association;
-   stripping proven-harmful components; continuing a stream from saved state. Then the B1 L3 measurement, Opus
-   `#high` against `#xhigh`, and a short live check (about $40 in total).
+3. **Done (2026-12-11, Steps 1–6, $0 spend; see [`work/evoh-b/next-steps-20261211.md`](../../work/evoh-b/next-steps-20261211.md)):**
+   selection audit ([`selection-audit-20261211.md`](../../work/evoh-b/selection-audit-20261211.md)); fixed parallel
+   ablations on every main-arm task before derivation; stripping proven-harmful components with negative component
+   credit and bounded parent-selection penalty; base-relative improver outcome association (δ = 0.10); add-one contrasts
+   (`estimand="add-one"`); and `evoh stream --from-state <stream>/state/vNNNN`. **Pending operator go-ahead for live
+   spend (Steps 7–9, ≤ ~$40):** Phase 4 L3 B1 v2 on the 9 recorded analyses, fresh paired Opus `#high` vs `#xhigh`, and
+   a 2-block live check of Steps 2–5 (plus any selection changes decided from the Step 1 audit).
 4. The L3 measurements that need model calls; then TaskSpec stream tasks, PIT and conditioned-test purchases,
    and the transfer panel.
+
+### Review remediation (2026-12-11, zero provider spend)
+
+Record: [`work/evoh-b/review-remediation-20261211.md`](../../work/evoh-b/review-remediation-20261211.md).
+
+The follow-up review of Steps 1–6 found six defects. The implementation now:
+- namespaces a continued stream's learning/maintenance operations, so imported `block-000` replay
+  markers cannot suppress new archive promotion, pruning or B3 learning;
+- builds fresh intervention rows from exact selected component contents and diffs, rather than
+  attaching a composer's result to a different editor's same-path edit;
+- applies negative parent-selection credit only to matching component content hashes;
+- retains imported learner statistics but honors the destination's B3 execution mode and epsilon;
+- preflight-validates actual contrast trees (including trigger normalization), logs their scope,
+  and records non-separable dependencies/no-ops as untestable without dispatching them;
+- collects completed parallel intervention runs before a spend-cap exception, including partial
+  evidence, identity-stamped registry rows and telemetry.
+
+`tests/test_review_fixes_20261211.py` covers the review counterexamples, including crash/replay after
+state import, genuinely different editor/composer diffs, and caps during both intervention phases.
+Historical path-only credit is not upgraded or migrated into content-bound evidence. The recorded
+reflection helper now recomputes selected-content inputs, so its `row_matches_recorded` audit field
+can legitimately be false for old live recordings. Steps 7–9 remain pending; no paid checks were run.
+
+### Second review (2026-12-11, zero provider spend)
+
+A second, read-only review found ten more issues; all are fixed (record in the
+[remediation file](../../work/evoh-b/review-remediation-20261211.md), tests in
+`tests/test_review2_fixes_20261211.py`):
+- intervention and re-execution runs are tagged by role and kept out of the executor bank and the Fitness v2
+  pools (operator decision: no bank events at all);
+- continued streams keep a repeated source task's H0 outcomes and parent credit under namespaced, epoch-tagged
+  keys and report `repeated_source_tasks` (operator decision; the drop was reproduced);
+- B2 reflects on the content-bound selected report and the selected components only, with or without ablations;
+- stripping a harmful skill redacts mentions in other skills' frontmatter (the invalidation was reproduced);
+- the component cap tests the largest changes first and logs untested components; the leave-one-out reference is two
+  fresh replicates of the selected tree (one more Luna run per ablated task); untestable contrasts no longer block add-one;
+  contrasts record `auxiliary_paths`; B3's probe-pass feature change and the penalty formula are documented.
+
+### Step 7: B1 v2 L3 and the root output limit (2026-12-11, $2.50 live)
+
+- **Root fix (operator decision).** Live B1 roots were cut off at 4096 output tokens in 24 of 29 stream analyses
+  (5 answers).
+  - The root now gets 16384 tokens (`pilot.B1_ROOT_MAX_OUTPUT_TOKENS`).
+  - Cut-off replies are not run, and the root is told.
+  - The last turn asks for a short assembly block.
+  - The raw answer is logged (`*.final_answer.json`).
+  - Tests: `tests/test_b1_root_and_l3_20261211.py`.
+- **Harness.** `evoh live-check b1-l3` (`core/b1_l3.py`; `--mock` for zero spend) runs the 9 recorded analyses with
+  rebuilt workspaces, one spend guard over per-analysis journaled ledgers, and a rubric fixed before the run.
+- **Result** ([record](../../work/evoh-b/b1-l3-20261211/README.md)):
+  - 8 of 9 answers; 7 of 9 `complete` (gate: all 9, fail);
+  - the decisive difference named in 7 of 9, including static vs instance on `b8bc58254c` (B1 v1: none of 3);
+  - 2 of 9 within $0.25 (mean $0.28, fail);
+  - no effect claims.
+
+### Step 8: Opus `#high` against `#xhigh`, paired stage replay (2026-12-11)
+
+- **Harness (operator decision: stage replay).** `evoh live-check opus-replay` (`core/opus_replay.py`; tests in
+  `tests/test_opus_replay.py`; `--mock` and `--dry-run` for zero spend).
+  - It replays 6 recorded `#xhigh` editor stages (inv1, dom1 and agg1 of `gson-56283e3343` from `stream-f4` and of
+    `gson-b8bc58254c` from `stream-f2`), each with one Opus `#high` session on the same mission and context.
+  - It then rolls both trees with Luna `#medium`, 2 runs each.
+  - A stage starts only if its expected cost fits under the cap; an admitted stage always completes its pair.
+- **Result** ([record](../../work/evoh-b/opus-replay-20261211/README.md), $5.28):
+  - `#high` costs 0.45× `#xhigh` per session ($0.83 against $1.83) and takes 0.44× the time;
+  - all 12 trees are valid, and outcomes tie on 5 of 6 pairs (the sixth differs by executor noise);
+  - switching `improver_author` to `#high` is supported but not proven on harder tasks (operator decision; a new
+    infrastructure epoch).
+
+### Step 9: 2-block live check of Steps 2–5 (2026-12-11, $10.95)
+
+[Record](../../work/evoh-b/live-check-20261211/README.md). Blocks: `gson-56283e3343`, then `gson-2bc8b5ea5b`. Both
+committed.
+- **Ablations and add-one.** Fixed leave-one-out ablations were inconclusive (redundant components). Add-one contrasts
+  then found 3 components positive and `intervention-supported`.
+- **Lessons.** B2 wrote the first lessons a stream wrote from its own evidence (3 candidates, 2 active lessons).
+- **B1.** All 4 analyses answered, with no cut-offs.
+- **Run roles.** Every run is tagged; the fresh reference and the cap log behaved as designed.
+- **Not exercised:**
+  - stripping (nothing proven harmful);
+  - base-relative association: block 2's editors were shown the equality lesson and correctly declined it, so there
+    was no application;
+  - executor-bank events (no executor lesson was distilled).
+
+### Opus `#high` default and the B1 follow-ups (2026-12-11, $1.99 live)
+
+- **Default improver author: Opus `#high`** (operator decision after Step 8). Changed in `core/config.py`,
+  `evoh.toml`, the author study's Opus arm and the README.
+  - The role map is part of the infrastructure epoch, so new streams start a new epoch.
+  - An older `#xhigh` stream resumes or appends only with `--config` on a file holding
+    `[models] improver_author = "github-copilot/claude-opus-5.5#xhigh"`; this reproduces its recorded identity
+    exactly (checked on `live-check-20261211`).
+- **B1 follow-ups** (tests: `tests/test_followups_20261211.py`):
+  - 5 root turns, with a warning on the turn before the last;
+  - a glued closing and opening fence closes the first block;
+  - failed sub-calls make a report incomplete only when the answer lacks a run or an edit.
+- **Second L3 run** ([record](../../work/evoh-b/b1-l3-20261211-r2/README.md)):
+  - 9 of 9 complete (gate passes), 8 of 9 name the decisive difference;
+  - mean $0.222, but 4 analyses are over $0.25 by about a cent (cost gate fails narrowly);
+  - no effect claims.
 
 ## 7. Verification
 
@@ -237,10 +348,19 @@ EVOH_SKIP_SLOW=1 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -p no:cach
 cd formal && ./run_tlc.sh          # every configuration, compared with its EXPECT line (≈ 12 min, 16 workers)
 ```
 
-Last full run (2026-12-11, this host, after the lifecycle-evaluation fixes): **629 passed, 1 expected failure**;
-the fast suite after the last fix (editor citations): 590 passed, 41 skipped. The expected
-failure is the JML1 frontier candidate, whose feasibility proof exceeds its recorded 120 s per-method budget here
-and is reported as a disagreement, not as `complete`.
+Last full run (2026-12-11, this host, after the lifecycle-evaluation fixes): **629 passed, 1 expected failure**.
+After implementing Steps 1–6 (2026-12-11): fast suite (`EVOH_SKIP_SLOW=1`) **602 passed, 41 skipped** (including 12 new
+tests in `tests/test_next_steps_20261211.py`); plugin typecheck clean, 35 tests; zero-spend mock rehearsal of
+`evoh stream --mock` and `evoh stream --mock --from-state` passed cleanly through real OpenCode, Maven and Bubblewrap.
+Review remediation: the broad fast run passes **614 tests, 42 skipped**; the final focused run
+passes **121 tests, 1 skipped**, including two cases added after the broad run started. Plugin
+typecheck and all **35 plugin tests** pass. The real offline Maven suite/scoring check also passes.
+Both additional real OpenCode/Maven/Bubblewrap mock checks pass: the continued-stream CLI (acting
+mode and idempotent resume) and the two-block inherited-parent/agg-k=2 stream. No paid calls were made.
+See the [remediation record](../../work/evoh-b/review-remediation-20261211.md) for verification scope
+and test artifact locations.
+The expected failure in the full run is the JML1 frontier candidate, whose feasibility proof exceeds its recorded 120 s
+per-method budget here and is reported as a disagreement, not as `complete`.
 - Longest tests:
   - the two-block stream on real Gson tasks (real OpenCode, Maven and Bubblewrap; mock model): ≈ 12 min;
   - frontier assessor agreement: ≈ 4 min;

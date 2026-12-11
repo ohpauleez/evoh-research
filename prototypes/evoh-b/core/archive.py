@@ -783,6 +783,91 @@ def validate_generic_candidate_tree(
 # ── D-1 derivation (pure, callable inside a task's tail) ─────────────────────────────────────
 
 
+def strip_harmful_components(
+    tree: Mapping[str, str],
+    parent_tree: Mapping[str, str],
+    harmful_components: Sequence[str],
+) -> tuple[HT.Tree, list[str]]:
+    """Revert every component with negative intervention-supported evidence back to `parent_tree` (D-1/D-4).
+
+    When a component was added (absent from `parent_tree`), its files are removed and every line in the
+    remaining Markdown files that references the removed path or skill/program/subagent name is dropped,
+    so no trigger or instruction points at it. Inside another file's leading YAML frontmatter the mention is
+    redacted instead and the field kept: dropping a `description:` line would invalidate that skill (review,
+    2026-12-11). A field that redaction would empty keeps its original text (a mention is not a trigger).
+    Returns `(stripped_tree, stripped_components)` where `stripped_components` lists the components that
+    actually changed.
+    """
+    from .b1_analyzer import component_key
+
+    targets = sorted({component_key(c) for c in harmful_components if str(c).strip()})
+    if not targets:
+        return dict(tree), []
+    out: HT.Tree = dict(tree)
+    stripped: list[str] = []
+    removed_paths: set[str] = set()
+    removed_names: set[str] = set()
+    for comp in targets:
+        paths = [p for p in sorted(set(out) | set(parent_tree)) if component_key(p) == comp and out.get(p) != parent_tree.get(p)]
+        if not paths:
+            continue
+        for p in paths:
+            if p in parent_tree:
+                out[p] = parent_tree[p]
+            else:
+                out.pop(p, None)
+                removed_paths.add(p)
+        stripped.append(comp)
+        if not any(component_key(p) == comp for p in out):
+            removed_paths.add(comp)
+            parts = comp.split("/")
+            if len(parts) >= 2 and parts[0] in ("skills", "programs", "sub_agents"):
+                removed_names.add(parts[1])
+    if removed_paths or removed_names:
+        # A name ends at anything but an identifier character; a period ends it too unless an extension follows
+        # ("run after `x`." matches, `x.md` does not).
+        name_res = [re.compile(rf"(?<![A-Za-z0-9_.-]){re.escape(n)}(?![A-Za-z0-9_-]|\.[A-Za-z0-9_])") for n in sorted(removed_names)]
+        def _removed_ref(r: str) -> bool:
+            return r in removed_paths or any(r.startswith(rp + "/") or rp.startswith(r + "/") for rp in removed_paths)
+
+        for rel in list(out):
+            if not rel.endswith(".md"):
+                continue
+            kept_lines: list[str] = []
+            changed = False
+            lines = out[rel].splitlines()
+            fm_end = (next((i for i in range(1, len(lines)) if lines[i].strip() == "---"), -1)
+                      if lines and lines[0].strip() == "---" else -1)
+            for i, line in enumerate(lines):
+                refs = [m.group(1) for m in _REF_PATH_RE.finditer(line)]
+                hit_path = any(_removed_ref(r) for r in refs)
+                hit_name = any(rx.search(line) for rx in name_res)
+                if not (hit_path or hit_name):
+                    kept_lines.append(line)
+                    continue
+                changed = True
+                if 0 < i < fm_end and ":" in line:
+                    red = line
+                    for r in refs:
+                        if _removed_ref(r):
+                            red = red.replace(f"`{r}`", "").replace(r, "")
+                    for rx in name_res:
+                        red = rx.sub("", red)
+                    key, _, val = red.partition(":")
+                    val = _tidy_redacted(val).strip(" ,;")
+                    kept_lines.append(f"{key}: {val}" if val else line)
+                    continue
+            if changed:
+                cleaned = "\n".join(kept_lines).strip()
+                if cleaned:
+                    out[rel] = cleaned + "\n"
+                elif rel in parent_tree:
+                    out[rel] = parent_tree[rel]
+                else:
+                    out.pop(rel, None)
+    return out, stripped
+
+
 def source_tree_id(tree: Mapping[str, str]) -> str:
     return "src:" + HT.tree_fingerprint(dict(tree))[:16]
 
@@ -1727,15 +1812,23 @@ class HarnessArchive:
 
     # ── D-4 credit ──────────────────────────────────────────────────────────────────────────
 
-    def record_h0_outcomes(self, *, task_id: str, outcomes: Sequence[float | None], band: str = "unknown", task_type: str = "unknown") -> None:
+    def record_h0_outcomes(self, *, task_id: str, outcomes: Sequence[float | None], band: str = "unknown", task_type: str = "unknown",
+                           op_key: str | None = None, epoch: str | None = None) -> None:
         """H0 base runs (reference population for stratum means and incremental value).
 
-        Runs without a valid label (None) are excluded and counted (`missing`), never scored 0.
+        Runs without a valid label (None) are excluded and counted (`missing`), never scored 0. Idempotent
+        per `op_key` (the task id unless the stream namespaces its operations): a continued stream that
+        re-runs a source stream's task adds a new record instead of being mistaken for a replay.
         """
-        if any(r.get("task_id") == task_id for r in self.h0_outcomes):
+        key = op_key or task_id
+        if any(r.get("op_key", r.get("task_id")) == key for r in self.h0_outcomes):
             return
         valid, missing = _valid_outcomes(outcomes, clamp=False)
         rec: dict[str, Any] = {"task_id": task_id, "outcomes": valid, "band": band, "task_type": task_type}
+        if key != task_id:
+            rec["op_key"] = key
+        if epoch:
+            rec["epoch"] = epoch
         if missing:
             rec["missing"] = missing
         self.h0_outcomes.append(rec)
@@ -1751,6 +1844,8 @@ class HarnessArchive:
         matched_h0_outcomes: Sequence[float | None] | None = None,
         task_id: str | None = None,
         measured_failure_class: str | None = None,
+        op_key: str | None = None,
+        epoch: str | None = None,
         # Backward-compatible inputs (final selected outcome; declared class echoed back)
         outcome_score: float | None = None,
         matched_h0_score: float | None = None,
@@ -1763,7 +1858,8 @@ class HarnessArchive:
         - `measured_failure_class`: the failure class of the task as measured on that task (task
           supply metadata). The tree is counted as RESOLVING it only when the base runs pass
           (mean >= 0.5); `stratum_qualified` needs this on >= `qualify_min_tasks` distinct DEV tasks.
-        - Idempotent per (parent, task_id) (P20).
+        - Idempotent per (parent, `op_key`), the task id unless the stream namespaces its operations (P20; a
+          continued stream's repeat of a source task is new evidence, not a replay).
         - Runs without a valid label (None) are excluded and counted (`missing`), never scored 0;
           with no valid base outcome nothing is credited.
         Compatibility: `outcome_score` (a final selected outcome) is accepted as a single base
@@ -1784,12 +1880,17 @@ class HarnessArchive:
         if measured_failure_class is None and resolved_failure_class is not None:
             measured_failure_class = resolved_failure_class
         key = task_id if task_id is not None else f"anon:{len(e.base_outcomes)}"
-        if any(r.get("task_id") == key for r in e.base_outcomes):
+        dedup = op_key or key
+        if any(r.get("op_key", r.get("task_id")) == dedup for r in e.base_outcomes):
             return False
         outs, missing = _valid_outcomes(base_run_outcomes)
         if not outs:
             return False
         rec: dict[str, Any] = {"task_id": key, "outcomes": outs, "band": band, "task_type": task_type, "basis": basis}
+        if dedup != key:
+            rec["op_key"] = dedup
+        if epoch:
+            rec["epoch"] = epoch
         if missing:
             rec["missing"] = missing
         mean_b = sum(outs) / len(outs)
@@ -1928,10 +2029,39 @@ class HarnessArchive:
 
     # ── D-3 parent selection (versioned, seeded, exact propensities) ─────────────────────────
 
+    NEGATIVE_COMPONENT_WEIGHT: float = 0.25
+    MAX_NEGATIVE_COMPONENT_PENALTY: float = 0.50
+
+    def negative_component_penalty(self, entry: ArchiveEntry) -> float:
+        """Bounded selection penalty for active parents carrying components with net negative
+        intervention-supported credit (D-4). Only `intervention-supported` rows contribute."""
+        if not self.component_credits or not entry.tree:
+            return 0.0
+        from .b1_analyzer import component_key
+
+        comps = sorted({component_key(p) for p in entry.tree})
+        penalty = 0.0
+        for comp in comps:
+            content_hash = HT.component_content_hash(entry.tree, comp)
+            rows = [r for r in self.component_credits.get(comp, ())
+                    if r.get("label") == "intervention-supported"
+                    and (r.get("detail") or {}).get("after_component_hash") == content_hash]
+            if not rows:
+                continue
+            mean_diff = sum(float(r.get("graded_diff") or 0.0) for r in rows) / len(rows)
+            if mean_diff < 0.0:
+                penalty += self.NEGATIVE_COMPONENT_WEIGHT * abs(mean_diff)
+        return round(min(self.MAX_NEGATIVE_COMPONENT_PENALTY, penalty), 6)
+
     def _selection_scores(self, pool: Sequence[ArchiveEntry]) -> dict[str, float]:
         means = self.stratum_means()
         return {
-            e.tree_id: round(self.standing_lower_bound(e, means) + 0.25 * (e.incremental_value or 0.0), 6)
+            e.tree_id: round(
+                self.standing_lower_bound(e, means)
+                + 0.25 * (e.incremental_value or 0.0)
+                - self.negative_component_penalty(e),
+                6,
+            )
             for e in pool
         }
 

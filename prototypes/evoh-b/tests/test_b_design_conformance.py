@@ -275,11 +275,12 @@ def test_couplings_1_to_4_and_6_through_two_blocks(tmp_path: Path, monkeypatch: 
     applied = report["block_reports"][0].get("improver_consolidation", {}).get("applied", [])
     assert any(r.get("op") and r.get("applied") for r in applied), applied
     assert any((p / "lessons.md").is_file() and "refine guardrails.md" in (p / "lessons.md").read_text() for p in seen_b)
-    # §2.3 channels of improver lessons: exposure per shown stage; application + outcome where an editor cited it.
+    # §2.3 channels of improver lessons: exposure per shown stage; application recorded where cited;
+    # Decision C: base-relative outcome association (here base=1.0 and candidate=1.0 → neutral, no outcome assoc).
     ich = b["improver_channel_events"]
-    assert ich and any(e["applied"] and e["outcome_passed"] is not None for e in ich), ich
+    assert ich and any(e["applied"] and e["outcome_association"] == "neutral" and e["outcome_passed"] is None for e in ich), ich
     applied = report["block_reports"][1]["improver_channels"]
-    assert applied["exposures"] == len(ich) and applied["applications"] >= 1
+    assert applied["exposures"] == len(ich) and applied["applications"] >= 1 and applied["neutral_applications"] >= 1
     lessons_now = [les for les in stream.improver_store.list_lessons(active_only=True, include_archived=False)
                    if les.cue.endswith("refine guardrails.md")]
     assert lessons_now and lessons_now[0].envelope.channels.application >= 1 and lessons_now[0].envelope.channels.exposure >= 1
@@ -368,11 +369,18 @@ def test_spend_cap_keeps_staged_evidence_and_failures_leave_the_block_uncommitte
         if calls["trip_at"] is not None and calls["n"] >= calls["trip_at"]:
             raise SpendCapReached("test cap")
 
-    # Count one task's guarded units, then trip in the middle of the second task.
-    probe = _stream(tmp_path / "probe")
-    probe.run_stream(_tasks(bundles, [TASK_A]), _runner(tmp_path / "probe", probe, before_unit=guard))
-    per_task, calls["n"] = calls["n"], 0
-    calls["trip_at"] = per_task + per_task // 2
+    # Count the first two tasks' guarded units, then trip in the middle of the second task (the tasks' unit
+    # counts differ, e.g. when a bundle earns add-one contrasts, so each is measured).
+    probe1 = _stream(tmp_path / "probe1")
+    probe1.run_stream(_tasks(bundles, [TASK_A]), _runner(tmp_path / "probe1", probe1, before_unit=guard))
+    units_a = calls["n"]
+    calls["n"] = 0
+    probe2 = _stream(tmp_path / "probe2")
+    probe2.run_stream(_tasks(bundles, [TASK_A, TASK_B]), _runner(tmp_path / "probe2", probe2, before_unit=guard))
+    units_b = calls["n"] - units_a
+    assert units_b >= 2
+    calls["n"] = 0
+    calls["trip_at"] = units_a + max(1, units_b // 2)
 
     stream = _stream(tmp_path)
     tasks = _tasks(bundles, [TASK_A, TASK_B, TASK_C])
@@ -642,8 +650,8 @@ def test_b3_randomized_width_is_decided_after_base_runs_and_b1_and_logged(tmp_pa
         k = art["telemetry"]["agg_k"]
         assert k == w["agg_k"]
         runs = [c["run_id"] for fl in launchers for c in fl.calls if c["run_id"].startswith(f"{tid}-main-")]
-        n_rx = sum(1 for r in runs if "-rx" in r)
-        assert len(runs) - n_rx == 1 + 3 * k  # b + 3k rollouts
+        n_extra = sum(1 for r in runs if any(tag in r for tag in ("-rx", "-abl", "-add1")))
+        assert len(runs) - n_extra == 1 + 3 * k  # b + 3k rollouts (excluding re-executions and fixed ablations)
         if k == 0:
             assert art["telemetry"]["schedule"] == "retry" and art["telemetry"]["selected_label"] == "base1"
 

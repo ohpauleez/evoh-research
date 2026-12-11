@@ -43,11 +43,14 @@ C11_TRANSITIONS = (
     ("c11.program_inherited", "a run executed a program inherited from its parent tree"),
 )
 IMPROVER_TRANSITIONS = (
+    ("imp.ablation.fixed", "ablations executed as a fixed main-arm step"),
+    ("imp.add_one_contrast", "add-one contrasts executed after inconclusive leave-one-out on a winning bundle"),
+    ("imp.harmful_stripped", "a component with negative intervention-supported evidence was stripped before promotion"),
     ("imp.ablation_bought.forced", "ablations bought by the forced qualification setting"),
     ("imp.ablation_bought.randomized", "ablations bought by B3's randomized purchase"),
     ("imp.ablation_skipped.randomized", "B3's randomized purchase skipped ablations"),
-    ("imp.intervention_supported", "an ablation produced an intervention-supported row"),
-    ("imp.intervention_inconclusive", "an ablation was inconclusive"),
+    ("imp.intervention_supported", "an ablation or add-one contrast produced an intervention-supported row"),
+    ("imp.intervention_inconclusive", "an ablation or add-one contrast was inconclusive"),
     ("imp.reflection_candidate", "B2 reflection wrote a lesson candidate"),
     ("imp.reflection_no_entry", "B2 reflection answered NO_ENTRY for a component"),
     ("imp.reflection_failed", "B2 reflection failed (recorded; the task kept its other results)"),
@@ -162,13 +165,21 @@ def scan_stream(t: _Tally, out: Path) -> dict[str, Any]:
                 feats = d.get("features") or {}
                 if "lid_satisfied" in feats and feats.get("lid_satisfied") is not None:
                     t.add("c11.b3_lid_feature", f"{where}/{d.get('kind')} lid_satisfied={feats.get('lid_satisfied')}")
-                if d.get("kind") == "b3_purchase" and d.get("purchase_kind") == "ablation":
+                if d.get("kind") == "ablation" and d.get("behavior") == "fixed":
+                    t.add("imp.ablation.fixed", where)
+                    if d.get("forced"):
+                        t.add("imp.ablation_bought.forced", where)
+                elif d.get("kind") == "add_one_contrast":
+                    t.add("imp.add_one_contrast", where)
+                elif d.get("kind") == "b3_purchase" and d.get("purchase_kind") == "ablation":
                     if d.get("forced"):
                         t.add("imp.ablation_bought.forced", where)
                     elif d.get("buy"):
                         t.add("imp.ablation_bought.randomized", f"{where} (p={d.get('propensity')})")
                     else:
                         t.add("imp.ablation_skipped.randomized", f"{where} (p={d.get('propensity')})")
+            for comp in tele.get("harmful_components_stripped") or ():
+                t.add("imp.harmful_stripped", f"{where}: {comp}")
             if tele.get("program_reliability"):
                 t.add("c11.reliability_staged", where, len(tele["program_reliability"]))
             for row in tele.get("ablations") or ():

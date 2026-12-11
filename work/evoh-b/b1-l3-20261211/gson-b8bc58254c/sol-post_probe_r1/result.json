@@ -1,0 +1,43 @@
+{
+  "key": "gson-b8bc58254c/sol/post_probe_r1",
+  "task_id": "gson-b8bc58254c",
+  "arm": "sol",
+  "tag": "post_probe_r1",
+  "status": "incomplete",
+  "root_turns": 6,
+  "cut_off_turns": 0,
+  "failed_turns": 0,
+  "final_answer": true,
+  "call_counts": {
+    "root": 6,
+    "sub": 2,
+    "turn_errors": 0
+  },
+  "edit_rows": 4,
+  "labels": [
+    "confounded",
+    "inconclusive",
+    "confounded",
+    "inconclusive"
+  ],
+  "label_violations": 0,
+  "intervention_supported_rows": 0,
+  "rows_with_intervention_evidence": 0,
+  "effect_claims_attempted": 0,
+  "pointers_unresolved": 0,
+  "extraction_failures": [
+    "Divergence slice 0 JSON parse failed: Expecting value: line 1 column 1 (char 0)",
+    "Divergence slice 1 JSON parse failed: Expecting value: line 1 column 1 (char 0)"
+  ],
+  "decisive_difference": "`JsonElement.newJsonStringBuilder()` is static in some runs and an instance method in others; the hidden tests call it statically, so instance versions do not compile against them.",
+  "named_by_root": true,
+  "named_by_root_terms": [
+    "static",
+    "instance"
+  ],
+  "present_in_report": true,
+  "spend_capped": false,
+  "cost_usd": 0.2791,
+  "charged_usd": 0.2791,
+  "wall_s": 211.1
+}

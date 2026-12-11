@@ -10,6 +10,10 @@ extracting it and comparing it file by file (SHA-256) with its source.
 | `tasks.tar.zst` | repository | The Phase 1 task bundles: 2 composed Gson tasks (constituents all DEV) with their hidden tests and reference fixes, and the 6 VEK bundles with their evaluator inputs | 0.4 MB | 708 |
 | `live-qual-20261209.tar.zst` | release | The L2 live checks of 2026-12-09 ([report](live-qual-20261209/README.md)): the Phase 6 C10 runs and the Phase 8 two-block stream, complete | 28.8 MB | 2,444 |
 | `live-lifecycle-20261210.tar.zst` | release | The lifecycle evaluation of 2026-12-10 ([report](live-lifecycle-20261210/README.md)): the C11 matrix, every stream (`stream-r`, `stream-f`, `stream-r2`, `stream-f2`, `stream-f3`, `stream-f4`), the improver check and the reflector checks, complete | 204.6 MB | 12,830 |
+| `b1-l3-20261211.tar.zst` | release | Step 7, B1 v2 on the 9 recorded analyses ([report](b1-l3-20261211/README.md)), complete | 10.1 MB | 251 |
+| `b1-l3-20261211-r2.tar.zst` | release | Step 7's second run, after the B1 follow-ups ([report](b1-l3-20261211-r2/README.md)), complete | 7.7 MB | 217 |
+| `opus-replay-20261211.tar.zst` | release | Step 8, the paired Opus `#high` against `#xhigh` stage replay ([report](opus-replay-20261211/README.md)), complete | 49.7 MB | 1,496 |
+| `live-check-20261211.tar.zst` | release | Step 9, the 2-block live check of Steps 2–5 ([report](live-check-20261211/README.md)), complete | 94.1 MB | 3,911 |
 
 Get and extract them with [`scripts/fetch_data.py`](../../scripts/fetch_data.py) (`fetch <asset> --extract`), or
 by hand from `work/evoh-b/`: `tar --zstd -xf tasks.tar.zst`, and, for fetched study archives,
@@ -23,28 +27,38 @@ committed.
   `blocks/<block>/decisions.jsonl` (journaled commit-time model decisions), `seed_improver/` and every published
   state version `state/vNNNN/` (archive, experience bank, improver library, learners, fitness, commit summary);
 - per live check: its report, ledger and staged records;
+- per B1 measurement (`b1-l3-*`): `b1_l3.json`, `b1_l3.md` and, per analysis, `report.json`, `report.md`,
+  `result.json`, `ledger.jsonl` and `turns/` (every root turn and the root's raw answer);
+- the Opus replay (`opus-replay-*`): `opus_replay.json`, `opus_replay.md`, `ledger.jsonl`, and each stage's
+  `result.json` and `session.json`;
 - the offline L3 results (`fitness/`, `p15/`, `lid/`, `visibility_offline/`, `scoreboard/`, `reports/`).
 
 **Only in the study archives:** each stream's raw runs (`blocks/<block>/work/`: executor runs, editor contexts
 and audits, B1 turns, ablation and re-execution runs), its candidate-independent test caches (`cit/`), the
 block-end role gateway (`commit_roles/`), the live checks' runs (`runs/`), and the reflector checks' gateway state.
+The B1 measurements' gateway state (`gw/`) is archive-only too, and so are the Opus replay's rolls (`runs/`,
+`staging/`), its editor contexts and sessions (`stages/*/context/`, `stages/*/editor_audit/`) and its rebuilt stage
+inputs (`tasks/`).
 
 The tests that read recorded live data skip when the study archives are not extracted
 (`tests/test_live_findings.py`, `tests/test_c11_improver_lifecycle.py`).
 
-## Cleanup record (2026-12-11, [`archive_cleanup.py`](archive_cleanup.py))
+## Cleanup record ([`archive_cleanup.py`](archive_cleanup.py), applied on 2026-12-11)
 
-| | `live-qual-20261209` | `live-lifecycle-20261210` |
-|---|---:|---:|
-| Size before → after | 567 MB → 54 MB | 3,105 MB → 342 MB |
-| Executor runs | 23 | 109 |
-| … with a verified `workspace.patch` | 0 | 27 |
-| OpenCode state roots archived | 19 | 125 |
-| Start-state source copies removed (identical) | 14 (33 MB) | 68 (160 MB) |
-| Maven `target/` directories removed | 2 (5 MB) | 13 (30 MB) |
-| Files xz-compressed (verified round trip) | 202 (205 → 32 MB) | 1,470 (1,633 → 297 MB) |
-| Full request bodies summarized and removed | 104 of 359 requests | 821 of 2,404 requests |
-| Secret-scan hits after cleanup | 0 | 0 |
+| | `live-qual-20261209` | `live-lifecycle-20261210` | `b1-l3-20261211` | `b1-l3-20261211-r2` | `opus-replay-20261211` | `live-check-20261211` |
+|---|---:|---:|---:|---:|---:|---:|
+| Size before → after | 567 MB → 54 MB | 3,105 MB → 342 MB | 227 MB → 12 MB | 207 MB → 9 MB | 238 MB → 65 MB | 576 MB → 132 MB |
+| Executor runs | 23 | 109 | 0 | 0 | 24 | 52 |
+| … with a verified `workspace.patch` | 0 | 27 | — | — | 24 | 52 |
+| OpenCode state roots archived | 19 | 125 | 9 | 9 | 30 | 67 |
+| Start-state source copies removed (identical) | 14 (33 MB) | 68 (160 MB) | 0 | 0 | 6 (14 MB) | 10 (24 MB) |
+| Maven `target/` directories removed | 2 (5 MB) | 13 (30 MB) | 0 | 0 | 0 | 3 (6 MB) |
+| Files xz-compressed (verified round trip) | 202 (205 → 32 MB) | 1,470 (1,633 → 297 MB) | 94 (85 → 10 MB) | 71 (65 → 8 MB) | 345 (415 → 101 MB) | 652 (756 → 165 MB) |
+| Full request bodies summarized and removed | 104 of 359 requests | 821 of 2,404 requests | 0 of 91 | 0 of 67 | 219 of 615 | 401 of 1,190 |
+| Secret-scan hits after cleanup | 0 | 0 | 0 | 0 | 0 | 0 |
+
+The 2026-12-11 studies were cleaned while their executor workspaces (under `/tmp/opencode/evoh-ws/`) still existed,
+so every executor run has a verified `workspace.patch`.
 
 ## What a run keeps
 

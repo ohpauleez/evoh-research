@@ -1,0 +1,362 @@
+{
+  "error": "",
+  "estimate_usd": 2.110197,
+  "inputs": {
+    "context": {
+      "context_sha256": "9495bc898fb6895310089a3f89a53083b284c2543300983a5ae9001b41282eb6",
+      "files": 47,
+      "recorded_context": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f4/blocks/block-000/work/gson-56283e3343/attempt-1/h2/context/dom1",
+      "source": {
+        "files": 306,
+        "matches_marker": true,
+        "origin": "rebuilt_from_task_bundle",
+        "tree_sha256": "0535367d50d6052d3451362a06e5e8cd15d2b883ba8b9cc9871fb69d714dcb45"
+      }
+    },
+    "context_harness_matches_parent": true,
+    "editor_shell_drift": {},
+    "executor_settings": {
+      "differences": {},
+      "recorded": true,
+      "recorded_run_id": "gson-56283e3343-main-dom1"
+    },
+    "mission_sha256": "3356f93cd7506d0e7181aefbec4c647e59222946991de46775f3e69239a42f04",
+    "reference_tree": {
+      "dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f4/blocks/block-000/work/gson-56283e3343/attempt-1/staging/dom1-07d9e32763d5",
+      "fingerprint_matches_dir": true,
+      "harvest_matches_rolled": true,
+      "origin": "substrate_staging"
+    }
+  },
+  "label": "dom1",
+  "outcomes_differ": false,
+  "recorded_stream_rolls": {
+    "gson-56283e3343-main-dom1": {
+      "graded_outcome": 1.0,
+      "t0_passed": true
+    }
+  },
+  "sessions": {
+    "alternative": {
+      "cost_usd": 0.814054,
+      "editor_shell": true,
+      "error": "",
+      "execution_failed": false,
+      "fell_back": false,
+      "harvest_rejected": [],
+      "kept_base": false,
+      "ledger": {
+        "cache_read_tokens": 843228,
+        "cache_write_tokens": 67936,
+        "cost_usd": 0.814054,
+        "episodes": 1,
+        "failed_episodes": 0,
+        "input_tokens": 42,
+        "models": [
+          "claude-opus-5.5#high"
+        ],
+        "output_tokens": 8936,
+        "reasoning_tokens": 6342,
+        "requests": 20,
+        "states": [
+          "settled"
+        ],
+        "unknown_cost_episodes": 0,
+        "wall_s": 290.512
+      },
+      "model": "github-copilot/claude-opus-5.5#high",
+      "notes": "Base harness was empty (all always-on files blank). Two changes:\n\n1. NEW SKILL `skills/gson-number-semantics/SKILL.md`. The trigger line was added to `systemprompt.md` in the same edit.\n   - Why: the same failure happened in both runs. base1 and base2 made the same narrow fix: they added LazilyParsedNumber to `JsonPrimitive.isIntegral` (base1 ev:gson-56283e3343-main-base1:0044/0047/0053; base2 ev:gson-56283e3343-main-base2:0043, where it said \"special case \u2026 paired with another exact integral representation like long, int, or BigInteger\"). In fitness/base1.md and fitness/base2.md, both runs fail the candidate-independent probes a1r4 (scale-0 BigDecimal 9007199254740992) and a1r5 (AtomicLong 9007199254740992). Those pairs still go to the `double` comparison in the mixed numeric branch. base2 noticed the risk at ev:\u2026base2:0042 (\"broader need for equality consistency across all number types\") and then narrowed the fix anyway. Neither run listed the Number classes that print as `9007199254740992`.\n   - What it encodes:\n     - The operation: classify every Number representation, then reconcile.\n     - An in-repo controlling source for \"exact\" number classes: `JsonWriter.alwaysCreatesValidJsonNumber`. I checked it in context/source.\n     - A decision rule: compare exactly when both sides are exact types, and keep the double comparison when either side is Double/Float or an unknown Number subclass.\n     - The no-throw rule for LazilyParsedNumber when parsing fails (NaN, or rejected by NumberLimits).\n     - The equals\u21d2hashCode check, and that stricter equality is hash-safe here.\n     - A test-matrix checklist.\n   - Workspace facts are tagged `evoh:task-fact`:\n     - JsonElementTypeAdapter:64 wraps parsed numbers as LazilyParsedNumber.\n     - The baseline `equals` branch structure, and the fact that the earlier fix left BigDecimal and AtomicLong unfixed.\n     - `testEqualsAndHashCodeAcrossNumberTypes` pins Long 2^53+1 == Double 2^53, and `testBigDecimalEqualsTransitive` pins BigDecimal 0 == 0.0d == BigDecimal 0.00 (read at ev:\u2026base1:0022).\n     - `EnumWithObfuscatedTest` fails before any change (base1 ev:\u2026base1:0069 hit it in a full run and spent ev:0074\u20130079 working out why; checks/base*.md list it as the 1 ignored pre-existing failure).\n   - Verified the fix shape before writing it down: in scratch/proto I added an exact BigDecimal `compareTo` in the mixed numeric branch, falling back to `double` otherwise. All 11 a1r/ep probes passed, and so did the full gson module suite: 4717 tests, with only the pre-existing EnumWithObfuscatedTest failure. `run-probes` itself could not compile the probes (file names did not match class names), so I copied them in under their class names.\n\n2. ALWAYS-ON `systemprompt.md` (two lines, nothing else to cut since the base was empty):\n   - The required trigger line for the skill.\n   - One general rule for symptom-only tasks: if the failing assertion shows a value only by its string form, treat the other side's type as unknown and cover every type that prints that way. This addresses the step both runs got wrong. They read \"expected not to be: 9007199254740992\" as meaning a parsed or Long value (base1 ev:\u2026base1:0063\u20130064, base2 ev:\u2026base2:0038), and their tests only checked parsed/Long/BigInteger.\n\nNot changed: guardrails, memory, tool guidance, policies, programs, scripts. Neither run had compile errors, regressions or test-edit problems (checks/base1.md, checks/base2.md all pass), so the evidence supports no other edit. I left the procedure problems alone (evoh_commit state transitions at ev:\u2026base1:0081\u20130100), because procedure belongs to another candidate.",
+      "ok": true,
+      "proposer_attempts": 1,
+      "rejections": [],
+      "replies": [
+        {
+          "attempts": 1,
+          "cost_usd": 0.814054,
+          "denied_interactions": 0,
+          "editor_shell": true,
+          "error": "",
+          "harvest_rejected": [],
+          "harvested_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/stages/gson-56283e3343.dom1/editor_audit/gson-56283e3343.dom1.a1.workspace",
+          "label": "gson-56283e3343.dom1.a1",
+          "ok": true,
+          "tool_calls": 20,
+          "wall_s": 292.398
+        }
+      ],
+      "reply_cost_usd": 0.814054,
+      "sent": {
+        "body_truncated": false,
+        "model": "claude-opus-5.5",
+        "model_variant": "high",
+        "reasoning_effort": "high",
+        "url": "https://api.githubcopilot.com/v1/messages"
+      },
+      "stage_attempts": 1,
+      "tool_calls": 20,
+      "variant_check": {
+        "expected": "high",
+        "matches": true,
+        "sent_model_variant": "high",
+        "sent_reasoning_effort": "high"
+      },
+      "wall_s": 292.398
+    },
+    "reference": {
+      "cost_usd": 1.910197,
+      "editor_shell": true,
+      "error": "",
+      "fell_back": false,
+      "harvest_rejected": [],
+      "kept_base": false,
+      "ledger": {
+        "cache_read_tokens": 2946846,
+        "cache_write_tokens": 115724,
+        "cost_usd": 1.910197,
+        "episodes": 1,
+        "failed_episodes": 0,
+        "input_tokens": 82,
+        "models": [
+          "claude-opus-5.5#xhigh"
+        ],
+        "output_tokens": 15010,
+        "reasoning_tokens": 22084,
+        "requests": 40,
+        "states": [
+          "settled"
+        ],
+        "unknown_cost_episodes": 0,
+        "wall_s": 655.315
+      },
+      "meta_cost_usd": 1.910197,
+      "meta_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f4/blocks/block-000/work/gson-56283e3343/attempt-1/improver_audit/gson-56283e3343.dom1.a1.meta.json",
+      "model": "github-copilot/claude-opus-5.5#xhigh",
+      "ok": true,
+      "proposer_attempts": 1,
+      "sent": {
+        "body_truncated": false,
+        "model": "claude-opus-5.5",
+        "model_variant": "xhigh",
+        "reasoning_effort": "xhigh",
+        "url": "https://api.githubcopilot.com/v1/messages"
+      },
+      "stage_attempts": 1,
+      "tool_calls": 39,
+      "wall_s": 656.45
+    }
+  },
+  "source": {
+    "attempt": "attempt-1",
+    "attempt_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f4/blocks/block-000/work/gson-56283e3343/attempt-1",
+    "block": "block-000",
+    "context_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f4/blocks/block-000/work/gson-56283e3343/attempt-1/h2/context/dom1",
+    "harvested_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f4/blocks/block-000/work/gson-56283e3343/attempt-1/improver_audit/gson-56283e3343.dom1.a1.workspace",
+    "label": "dom1",
+    "meta_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f4/blocks/block-000/work/gson-56283e3343/attempt-1/improver_audit/gson-56283e3343.dom1.a1.meta.json",
+    "mission_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f4/blocks/block-000/work/gson-56283e3343/attempt-1/improver_audit/gson-56283e3343.dom1.a1.mission.md",
+    "recorded_at": 1796937912.854164,
+    "staged_tree_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f4/blocks/block-000/work/gson-56283e3343/attempt-1/staging/dom1-07d9e32763d5",
+    "stream": "stream-f4",
+    "stream_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f4",
+    "task_id": "gson-56283e3343"
+  },
+  "stage_id": "gson-56283e3343:dom1",
+  "status": "complete",
+  "task_id": "gson-56283e3343",
+  "trees": {
+    "alternative": {
+      "autotrigger_changes": false,
+      "change": {
+        "added": [
+          "skills/gson-number-semantics/SKILL.md",
+          "systemprompt.md"
+        ],
+        "changed_files": 2,
+        "files": {
+          "skills/gson-number-semantics/SKILL.md": {
+            "added": 87,
+            "removed": 0
+          },
+          "systemprompt.md": {
+            "added": 3,
+            "removed": 0
+          }
+        },
+        "lines_added": 90,
+        "lines_removed": 0,
+        "modified": [],
+        "removed": [],
+        "tree_files": 2,
+        "tree_lines": 90
+      },
+      "errors": [],
+      "fell_back": false,
+      "fingerprint": "b47826aeb7f22f68c48c431c1950f3a1472247d33bd66bdf6790f5470a55322a",
+      "full_pass_rate": 1.0,
+      "graded": [
+        1.0,
+        1.0
+      ],
+      "graded_mean": 1.0,
+      "hidden_pass_rate": 1.0,
+      "kept_base": false,
+      "model": "github-copilot/claude-opus-5.5#high",
+      "origin": "replayed_session",
+      "roll_cost_usd": 0.017717,
+      "rolls": [
+        {
+          "c10_decision": null,
+          "cost_usd": 0.009822,
+          "delivered": true,
+          "error": "",
+          "executor_profile": "evoh-views+programs",
+          "f2p_fraction": 1.0,
+          "full_pass": true,
+          "graded_outcome": 1.0,
+          "harness_fingerprint": "b47826aeb7f22f68c48c431c1950f3a1472247d33bd66bdf6790f5470a55322a",
+          "hidden_passed": true,
+          "label": "dom1-alt-r1",
+          "ledger_cost_usd": 0.009822,
+          "ok": true,
+          "p2p_regressions": 0,
+          "replicate": 1,
+          "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/runs/stream-f4_block-000_gson-56283e3343/gson-56283e3343-or-dom1-alt-r1",
+          "run_id": "gson-56283e3343-or-dom1-alt-r1",
+          "steps": 29,
+          "t0_passed": true,
+          "tree": "alternative",
+          "wall_s": 110.971
+        },
+        {
+          "c10_decision": null,
+          "cost_usd": 0.007895,
+          "delivered": true,
+          "error": "",
+          "executor_profile": "evoh-views+programs",
+          "f2p_fraction": 1.0,
+          "full_pass": true,
+          "graded_outcome": 1.0,
+          "harness_fingerprint": "b47826aeb7f22f68c48c431c1950f3a1472247d33bd66bdf6790f5470a55322a",
+          "hidden_passed": true,
+          "label": "dom1-alt-r2",
+          "ledger_cost_usd": 0.007895,
+          "ok": true,
+          "p2p_regressions": 0,
+          "replicate": 2,
+          "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/runs/stream-f4_block-000_gson-56283e3343/gson-56283e3343-or-dom1-alt-r2",
+          "run_id": "gson-56283e3343-or-dom1-alt-r2",
+          "steps": 23,
+          "t0_passed": true,
+          "tree": "alternative",
+          "wall_s": 85.728
+        }
+      ],
+      "t0_pass_rate": 1.0,
+      "tree": {
+        "LongTermMEMORY.md": "",
+        "guardrails.md": "",
+        "skills/gson-number-semantics/SKILL.md": "---\nname: gson-number-semantics\ndescription: Practitioner checklist for changes to how gson compares, hashes, converts or parses numbers (JsonPrimitive equals/hashCode/getAs*, LazilyParsedNumber, ToNumberPolicy, NumberLimits, JsonReader/JsonWriter number paths). Use it to enumerate every Number representation, pick exact vs floating comparison, and keep the equals/hashCode/exception contracts.\n---\n\n# gson number semantics\n\nANALYTIC MOVE: **classify, then reconcile.** Input: the failing symptom and the numeric\ncode path. Result: one rule that gives the right answer for EVERY pair of Number\nrepresentations the value can hold, not only the pair you guessed from the symptom.\n\n## 1. Enumerate the representations (do this before editing)\n\nA `JsonPrimitive(Number)` accepts any `Number`. List which classes can reach the code you\nare changing and write the list down:\n\n- parser output: trace `JsonParser` -> `JsonElementTypeAdapter` and `ToNumberPolicy` to see\n  what class a parsed JSON number becomes.\n- caller-supplied: `Integer`, `Long`, `Short`, `Byte`, `BigInteger`, `BigDecimal`,\n  `AtomicInteger`, `AtomicLong`, `Float`, `Double`, and unknown `Number` subclasses.\n- The repository's own controlling list of numbers whose `toString()` is an exact decimal is\n  `JsonWriter.alwaysCreatesValidJsonNumber` (in `gson/src/main/java/com/google/gson/stream/JsonWriter.java`).\n  Reconcile your type set against it; do not assert a list from memory.\n\nSymptom-only rule: an assertion message like `expected not to be: 9007199254740992` shows\nonly the other side's STRING form. `Long`, `BigInteger`, scale-0 `BigDecimal`, `AtomicLong`,\n`AtomicInteger` and `LazilyParsedNumber` all print identically, so the counterpart's class is\nunknown. The fix must be correct for every one of them.\n\n## 2. Decision rule: exact vs binary floating\n\n- Both sides exact (integral boxes, atomics, `BigInteger`, `BigDecimal`, a\n  `LazilyParsedNumber` whose text parses) -> compare the mathematical value exactly\n  (e.g. `BigDecimal.compareTo`, which also ignores scale like the existing BigDecimal branch).\n- Either side `Double`/`Float` or an unknown `Number` subclass -> keep the existing\n  double-based comparison; existing tests pin that behavior (see facts below).\n- `LazilyParsedNumber` can hold text that is not a decimal (`NaN`, `Infinity`, or strings\n  rejected by `NumberLimits` with `NumberFormatException`). `equals`/`hashCode` must never\n  throw: on parse failure fall back to the previous path.\n- Patching only `isIntegral`/the integer branch for one class leaves the mixed branch\n  (`BigDecimal`, atomics vs parsed numbers) still comparing via `double`. Check the branch\n  that ALL remaining numeric pairs fall into.\n\n## 3. Contracts to preserve (check each before finishing)\n\n- [ ] equal => same `hashCode`. Making equality STRICTER is hash-safe when hashCode derives\n      from the double value; making it LOOSER is not. Re-read `hashCode()` and its comments.\n- [ ] Every existing `JsonPrimitiveTest` assertion on cross-type equality, NaN, `-0.0`,\n      BigDecimal scale and transitivity still passes unmodified (never weaken them).\n- [ ] No new exception type escapes from `equals`, `hashCode`, `getAs*` for inputs that\n      worked before; documented `NumberFormatException` paths of `getAs*` are unchanged.\n- [ ] Public signatures unchanged; helpers are `private static`.\n- [ ] Tests added: one matrix test in the existing test class (e.g. `JsonPrimitiveTest`):\n      the parsed value against each exact representation of the neighbouring value\n      (parsed, `Long`, `BigInteger`, scale-0 `BigDecimal`, `AtomicLong`) asserting NOT equal,\n      against the same value in each representation asserting `assertEqualsAndHashCode`,\n      and one line showing the `Double` behavior is unchanged.\n\n## Workspace facts (verified for the current task only)\n\n<!-- evoh:task-fact --> in this workspace, `JsonElementTypeAdapter` (line ~64) wraps every\nparsed JSON number as `new JsonPrimitive(new LazilyParsedNumber(...))`; all `JsonParser`\nentry points (`parseString`, `parseReader(Reader)`, `parseReader(JsonReader)`, deprecated\n`parse(...)`) share that path. <!-- /evoh:task-fact -->\n\n<!-- evoh:task-fact --> in this workspace, baseline `JsonPrimitive.equals` sends any pair not\nboth in `isIntegral` (Integer/Long/Short/Byte/BigInteger) to a `double` comparison (except\nBigDecimal-vs-BigDecimal), so `parseString(\"9007199254740993\")` equals a primitive holding\n9007199254740992 as LazilyParsedNumber, Long, BigInteger, scale-0 BigDecimal or AtomicLong.\nBoth earlier runs added LazilyParsedNumber to `isIntegral` only; that fixed the parsed/Long/\nBigInteger cases but left the scale-0 BigDecimal and AtomicLong comparisons equal.\n<!-- /evoh:task-fact -->\n\n<!-- evoh:task-fact --> in this workspace, an exact comparison inserted in the mixed numeric\nbranch (after the BigDecimal/BigDecimal check: map BigDecimal, BigInteger, Long/Integer/Short/\nByte, AtomicLong/AtomicInteger and parseable LazilyParsedNumber to BigDecimal, compare with\n`compareTo`, otherwise fall through to the double comparison) made all five representations\nunequal to 9007199254740993 and passed the whole gson module suite unchanged. <!-- /evoh:task-fact -->\n\n<!-- evoh:task-fact --> in this workspace, `JsonPrimitiveTest.testEqualsAndHashCodeAcrossNumberTypes`\npins `new JsonPrimitive(9007199254740993L)` equal to `new JsonPrimitive(9007199254740992.0)`\n(Long vs Double stays double-based), and `testBigDecimalEqualsTransitive` pins BigDecimal 0 ==\n0.0d == BigDecimal 0.00. <!-- /evoh:task-fact -->\n\n<!-- evoh:task-fact --> in this workspace, a full `gson` module run fails\n`EnumWithObfuscatedTest.testEnumClassWithObfuscated` on the untouched baseline too; it is\npre-existing and unrelated to number handling. <!-- /evoh:task-fact -->\n",
+        "systemprompt.md": "When a change touches how numbers are compared, hashed, converted or parsed (JsonPrimitive equals/hashCode/getAs*, LazilyParsedNumber, ToNumberPolicy, NumberLimits), load the `gson-number-semantics` skill.\n\nWhen a failing assertion shows a value only by its string form, treat the counterpart's type as unknown: the fix must hold for every type that prints that way, and the test you add must cover each.\n",
+        "tool_descriptions/tool_guidance.md": ""
+      },
+      "valid": true
+    },
+    "reference": {
+      "autotrigger_changes": false,
+      "change": {
+        "added": [
+          "skills/value-equality-change/SKILL.md",
+          "systemprompt.md"
+        ],
+        "changed_files": 2,
+        "files": {
+          "skills/value-equality-change/SKILL.md": {
+            "added": 105,
+            "removed": 0
+          },
+          "systemprompt.md": {
+            "added": 3,
+            "removed": 0
+          }
+        },
+        "lines_added": 108,
+        "lines_removed": 0,
+        "modified": [],
+        "removed": [],
+        "tree_files": 2,
+        "tree_lines": 108
+      },
+      "errors": [],
+      "fell_back": false,
+      "fingerprint": "07d9e32763d5dde4ff52d10f033087423c51ca341351f5d1c04aac606a6d2073",
+      "full_pass_rate": 1.0,
+      "graded": [
+        1.0,
+        1.0
+      ],
+      "graded_mean": 1.0,
+      "hidden_pass_rate": 1.0,
+      "kept_base": false,
+      "model": "github-copilot/claude-opus-5.5#xhigh",
+      "origin": "substrate_staging",
+      "roll_cost_usd": 0.021354,
+      "rolls": [
+        {
+          "c10_decision": null,
+          "cost_usd": 0.010001,
+          "delivered": true,
+          "error": "",
+          "executor_profile": "evoh-views+programs",
+          "f2p_fraction": 1.0,
+          "full_pass": true,
+          "graded_outcome": 1.0,
+          "harness_fingerprint": "07d9e32763d5dde4ff52d10f033087423c51ca341351f5d1c04aac606a6d2073",
+          "hidden_passed": true,
+          "label": "dom1-ref-r1",
+          "ledger_cost_usd": 0.010001,
+          "ok": true,
+          "p2p_regressions": 0,
+          "replicate": 1,
+          "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/runs/stream-f4_block-000_gson-56283e3343/gson-56283e3343-or-dom1-ref-r1",
+          "run_id": "gson-56283e3343-or-dom1-ref-r1",
+          "steps": 29,
+          "t0_passed": true,
+          "tree": "reference",
+          "wall_s": 118.532
+        },
+        {
+          "c10_decision": null,
+          "cost_usd": 0.011353,
+          "delivered": true,
+          "error": "",
+          "executor_profile": "evoh-views+programs",
+          "f2p_fraction": 1.0,
+          "full_pass": true,
+          "graded_outcome": 1.0,
+          "harness_fingerprint": "07d9e32763d5dde4ff52d10f033087423c51ca341351f5d1c04aac606a6d2073",
+          "hidden_passed": true,
+          "label": "dom1-ref-r2",
+          "ledger_cost_usd": 0.011353,
+          "ok": true,
+          "p2p_regressions": 0,
+          "replicate": 2,
+          "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/runs/stream-f4_block-000_gson-56283e3343/gson-56283e3343-or-dom1-ref-r2",
+          "run_id": "gson-56283e3343-or-dom1-ref-r2",
+          "steps": 28,
+          "t0_passed": true,
+          "tree": "reference",
+          "wall_s": 122.291
+        }
+      ],
+      "t0_pass_rate": 1.0,
+      "tree": {
+        "LongTermMEMORY.md": "",
+        "guardrails.md": "",
+        "skills/value-equality-change/SKILL.md": "---\nname: value-equality-change\ndescription: Use when a fix changes equals/hashCode/compareTo, numeric comparison, or number precision/conversion of a value type (for example JsonPrimitive or LazilyParsedNumber). Builds the representation-pair matrix, decides every pair, and checks the equals/hashCode contract before finishing.\n---\n\n# Changing equality or numeric comparison of a value type\n\n## Analytic move: classify every representation pair, then fix the branch\n\nThe failing assertion shows ONE pair of representations. Your result is a table you keep in your\nreasoning, not in the code:\n\n    representation A x representation B -> branch taken today -> result today -> intended result\n\n1. List the representations from the code, not from memory: constructor parameter types, what\n   parsers, readers and type adapters store (grep `new <ValueType>(`), the forms a stored string can\n   take (integer, decimal, exponent, sign), and any type list the repository already keeps\n   (`instanceof` chains, `c == X.class` chains in the same package).\n2. For every pair, including a type against itself, trace which branch of `equals` it reaches today.\n3. The failing pair names the wrong branch. Every other pair that reaches that branch has the same\n   bug and is in scope. Fix the branch, not the one pair or the one lexeme form.\n4. Pairs whose current result is pinned by an existing test keep it, even if it loses precision.\n   Name the test that pins it.\n\n## Decision rule\n\n- Trigger: two values compare equal, unequal or ordered wrongly (precision, scale, sign, NaN, type).\n- Scope evidence: the branch the failing pair takes, plus the list of other pairs that reach it.\n- Conflict: an existing test pins approximate behavior for some pairs (typically when one side is\n  binary floating point). Keep that behavior and exclude those pairs from the fix.\n- Uncertainty to state in the final message: pairs that neither a test nor the symptom decides, and\n  what you chose for them.\n\n## Contract checks before finishing (each must hold)\n\n- Symmetry: `a.equals(b) == b.equals(a)` for every pair you changed. Test both directions.\n- hashCode: equal objects must have the same hash. If any pair that used to be unequal is now\n  equal, re-derive `hashCode`. Narrowing equality is hash-safe only if the hash depends on\n  something that equal values still share.\n- Transitivity: list any new `a = b`, `b = c`, `a != c` triangle that was not there before.\n- `equals` and `hashCode` never throw. Guard any parsing inside them (string to BigDecimal or\n  BigInteger, length or scale limits) for every value that can be stored.\n- Public getters and conversions (such as `getAsBigInteger`) give unchanged results for the types\n  you did not intend to change.\n- Update any Javadoc or comments that describe the branches (on `equals`, `hashCode` or the\n  private helpers) to match the new branch structure.\n- Tests go in the value type's existing test class and follow its style. Cover each affected\n  representation family, not only the failing pair. Assert equal pairs with the repository's\n  equals-and-hash helper. Assert unequal pairs in both directions.\n\n## Workspace facts (gson)\n\n<!-- evoh:task-fact -->\nIn this workspace (unmodified checkout):\n\n- `JsonPrimitive.equals` has three numeric branches:\n  1. Both values `isIntegral` (BigInteger, Long, Integer, Short, Byte): exact comparison. It uses\n     BigInteger `equals` if either value is a BigInteger, otherwise `long ==`.\n  2. Both values BigDecimal: `compareTo`.\n  3. Any other Number pair: `double` comparison, with NaN equal to NaN and -0.0 equal to 0.\n\n  Branch 3 catches LazilyParsedNumber with any partner (including another LazilyParsedNumber),\n  AtomicInteger, AtomicLong, and BigDecimal against an integral type. In branch 3, values above\n  2^53 that differ by 1 compare equal.\n- `JsonParser.parseString` and `parseReader` store every JSON number as\n  `new JsonPrimitive(new LazilyParsedNumber(lexeme))` (`JsonElementTypeAdapter.readTerminal`).\n  `ToNumberPolicy.LAZILY_PARSED_NUMBER` produces the same type. The lexeme can be an integer,\n  a decimal (`9007199254740992.0`) or an exponent (`9.007199254740992E15`).\n- `JsonWriter.alwaysCreatesValidJsonNumber` is the repository's own list of Number classes whose\n  `toString` is an exact decimal: Integer, Long, Byte, Short, BigDecimal, BigInteger,\n  AtomicInteger, AtomicLong. LazilyParsedNumber is excluded because its string may be malformed.\n- `JsonPrimitive.hashCode` hashes every Number through its `double` value (the comment cites issue\n  992). So making `equals` stricter is hash-safe, and making it looser is not. The comment above\n  the second hash branch describes `equals` branch 3; update it if that branch changes.\n- `JsonPrimitiveTest` pins these results:\n  - `testEqualsAndHashCodeAcrossNumberTypes`: Long 9007199254740993 equals Double\n    9007199254740992.0. So pairs that involve Float or Double stay on the `double` path.\n  - Integer 42, `LazilyParsedNumber(\"42\")`, BigInteger 42, BigDecimal 42 and 42.0 are all equal.\n  - `testBigDecimalEqualsTransitive`: BigDecimal 0, 0.0d and BigDecimal 0.00 are equal to each\n    other.\n  - Float NaN equals Double NaN.\n  - `testEqualsDoubleNaNAndBigDecimal`: Double NaN does not equal BigDecimal 1.0.\n  - `testEqualsDoesNotEquateStringAndNonStringTypes`: String \"0\" does not equal 0.\n\n  `MoreAsserts.assertEqualsAndHashCode` checks both directions and the hash.\n- Earlier fixes that only treated digit-only LazilyParsedNumber as integral left these pairs\n  still equal to parsed `9007199254740993`:\n  - parsed `9007199254740992.0`\n  - parsed `9.007199254740992E15`\n  - `new JsonPrimitive(new BigDecimal(\"9007199254740992\"))`\n  - `new JsonPrimitive(new AtomicLong(9007199254740992L))`\n\n  This was re-verified here.\n- A variant was verified here. It compares every Number pair where neither side is Float or\n  Double with `BigDecimal.compareTo`, reading LazilyParsedNumber through\n  `NumberLimits.parseBigDecimal` and falling back to the `double` path on NumberFormatException.\n  With it, all the pairs above were unequal and parsed `1.0` still equalled Integer 1. It passed\n  JsonPrimitiveTest, JsonParserTest, LazilyParsedNumberTest and the full gson suite, apart from\n  the pre-existing failure below.\n- `EnumWithObfuscatedTest.testEnumClassWithObfuscated` fails on the unmodified checkout under\n  `mvn -o -q -pl gson test`. It needs ProGuard output from a later build phase, so it is not a\n  regression.\n- Test sources compile with Error Prone and `-Werror`. A test that prints (`SystemOut`) or uses\n  an unnecessary fully-qualified name fails the build, so write throwaway probes as assertions.\n<!-- /evoh:task-fact -->\n",
+        "systemprompt.md": "A symptom-only failing assertion shows one instance of the bug. Find the branch that produces it and fix that branch for every input that reaches it. Keep the behavior that existing tests pin.\n\nWhen a fix changes `equals`, `hashCode`, `compareTo`, numeric comparison or number precision/conversion of a value type, load the `value-equality-change` skill.\n",
+        "tool_descriptions/tool_guidance.md": ""
+      },
+      "valid": true
+    }
+  }
+}

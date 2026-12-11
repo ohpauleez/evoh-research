@@ -1,0 +1,366 @@
+{
+  "error": "",
+  "estimate_usd": 1.717852,
+  "inputs": {
+    "context": {
+      "context_sha256": "0d87438fa4f324a1383dba2c5f70e541375e9e4975c2758bb85ca2d0f6580f6c",
+      "files": 63,
+      "recorded_context": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-002/work/gson-b8bc58254c/attempt-1/h2/context/agg1",
+      "source": {
+        "files": 306,
+        "matches_marker": true,
+        "origin": "rebuilt_from_task_bundle",
+        "tree_sha256": "98eb42fb539576219857052913bb9554ecbdb7bf314b572ba0c019f8c58afaf3"
+      }
+    },
+    "context_harness_matches_parent": true,
+    "editor_shell_drift": {},
+    "executor_settings": {
+      "differences": {},
+      "recorded": true,
+      "recorded_run_id": "gson-b8bc58254c-main-agg1"
+    },
+    "mission_sha256": "52c0bdd99b09f8e80547dfcc03a33404fdb5e399a7e520122630e659a77ffe40",
+    "reference_tree": {
+      "dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-002/work/gson-b8bc58254c/attempt-1/staging/agg1-398ff2906c49",
+      "fingerprint_matches_dir": true,
+      "harvest_matches_rolled": true,
+      "origin": "substrate_staging"
+    }
+  },
+  "label": "agg1",
+  "outcomes_differ": false,
+  "recorded_stream_rolls": {
+    "gson-b8bc58254c-main-agg1": {
+      "graded_outcome": 0.0,
+      "t0_passed": true
+    },
+    "gson-b8bc58254c-main-agg1rep": {
+      "graded_outcome": 0.9333,
+      "t0_passed": true
+    }
+  },
+  "sessions": {
+    "alternative": {
+      "cost_usd": 0.475404,
+      "editor_shell": true,
+      "error": "",
+      "execution_failed": false,
+      "fell_back": false,
+      "harvest_rejected": [],
+      "kept_base": false,
+      "ledger": {
+        "cache_read_tokens": 378650,
+        "cache_write_tokens": 52774,
+        "cost_usd": 0.475404,
+        "episodes": 1,
+        "failed_episodes": 0,
+        "input_tokens": 26,
+        "models": [
+          "claude-opus-5.5#high"
+        ],
+        "output_tokens": 4702,
+        "reasoning_tokens": 2083,
+        "requests": 12,
+        "states": [
+          "settled"
+        ],
+        "unknown_cost_episodes": 0,
+        "wall_s": 61.364
+      },
+      "model": "github-copilot/claude-opus-5.5#high",
+      "notes": "kept -> dom1 skill `skills/javac-diagnostic-decoding/SKILL.md` + its one-line trigger in `systemprompt.md` (adopted wholesale as the base of the merge) -> base set: 2/2 base rollouts never decoded the `location: class com.google.gson.JsonElement` line, and 1/2 misread it. At ev:gson-b8bc58254c-main-base1:0038:74e83c6016, base1 assumed a `JsonElement` variable receiver, a shape the location line rules out, and built a package-private instance helper (ev:\u2026base1:0040:86df8434b2, ev:\u2026base1:0057:ed105b4f08). base2 chose static without any decoding (ev:\u2026base2:0035:e6c6e533ee). The analysis change model flags `disagree [static_vs_instance]`, and fitness shows the base runs split on probes a2r1 and a2r2. In dom1, the skill loaded at ev:\u2026dom1:0001. The agent then explicitly ruled out a variable receiver and chose static as the minimal-assumption reading (ev:\u2026dom1:0018:86e5e3830d). It put the test in a new `JsonElementTest` in the owner's package and named the instance reading as residual risk in its final message (ev:\u2026dom1:0040:9c4366765c). It delivered in 16 steps against 22\u201325 for base, with 0 errors against 1 in each base run. checks/dom1.md passes all gates. Both rollouts associated with this edit delivered; none produced nothing. Caveat: the analysis rates this edit `confounded` (single rollout, no ablation). dom1 also skipped the skill's \"reproduce on unfixed source\" check, so that line is present but was not shown to act.\ndropped -> inv1 skill `skills/hidden-test-compile-error/SKILL.md` and its trigger line -> it overlaps dom1 on the core decision (static by default, public, name the rejected reading), so keeping both would mean two skills firing on the same trigger. Its rollout also shows a flawed rationale its task-fact wording invited: at ev:gson-b8bc58254c-main-inv1:0003:4883b7ef7b the agent rejected the instance reading \"because a static method called through an expression triggers the warning-as-error\". That is backwards: the warning only constrains which implementation can serve which caller, and it says nothing about which reading the hidden test uses. The skill's reproduce step (step 3) was never performed, and the test landed in `JsonObjectTest`, not in a `JsonElementTest` for the owner class (ev:\u2026inv1:0047). inv1 delivered and passed all gates (checks/inv1.md), so this is a redundancy and precision drop, not a safety one.\nrevised -> merged one item from inv1 into dom1's \u00a77 checklist: run the module suite once and compare against the start-state baseline, with the baseline failure `EnumWithObfuscatedTest.testEnumClassWithObfuscated` tagged as a task fact -> 2/2 base rollouts and dom1 ran only targeted classes plus test-compile (base1 ev:0052/ev:0055, base2 ev:0048/ev:0050, dom1 ev:0025/ev:0038). In inv1 the agent ran `mvn -o -q -pl gson test` (ev:\u2026inv1:0044:cea9bf029e), saw the single pre-existing failure, and correctly declined to chase it (ev:\u2026inv1:0045, ev:\u2026inv1:0056). checks/*.md confirm \"1 pre-existing failure(s) ignored\". It lives in the on-demand skill, so the always-on cost is zero.\nkept -> `guardrails.md`, `LongTermMEMORY.md`, `tool_descriptions/tool_guidance.md` empty; no C9/C10/C12 policies, scripts, subagents or programs -> all 4 rollouts passed every T0 gate (compile, regressions, Error Prone differential, forbidden edits), so there is no ignored invariant for C10 to enforce and no evidence for extra always-on text.\nnote -> the probes a2r1 (static) and a2r2 (instance on an expression) are mutually exclusive under this repo's `failOnWarning`/Error Prone config (both candidate decision files verified this). Every rollout fails exactly one of them. The harness therefore does not claim which reading the hidden test uses; it only makes the choice decoded, defaulted and disclosed.",
+      "ok": true,
+      "proposer_attempts": 1,
+      "rejections": [],
+      "replies": [
+        {
+          "attempts": 1,
+          "cost_usd": 0.475404,
+          "denied_interactions": 0,
+          "editor_shell": true,
+          "error": "",
+          "harvest_rejected": [],
+          "harvested_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/stages/gson-b8bc58254c.agg1/editor_audit/gson-b8bc58254c.agg1.a1.workspace",
+          "label": "gson-b8bc58254c.agg1.a1",
+          "ok": true,
+          "tool_calls": 12,
+          "wall_s": 62.695
+        }
+      ],
+      "reply_cost_usd": 0.475404,
+      "sent": {
+        "body_truncated": false,
+        "model": "claude-opus-5.5",
+        "model_variant": "high",
+        "reasoning_effort": "high",
+        "url": "https://api.githubcopilot.com/v1/messages"
+      },
+      "stage_attempts": 1,
+      "tool_calls": 12,
+      "variant_check": {
+        "expected": "high",
+        "matches": true,
+        "sent_model_variant": "high",
+        "sent_reasoning_effort": "high"
+      },
+      "wall_s": 62.695
+    },
+    "reference": {
+      "cost_usd": 1.517852,
+      "editor_shell": true,
+      "error": "",
+      "fell_back": false,
+      "harvest_rejected": [],
+      "kept_base": false,
+      "ledger": {
+        "cache_read_tokens": 2009691,
+        "cache_write_tokens": 129234,
+        "cost_usd": 1.517852,
+        "episodes": 1,
+        "failed_episodes": 0,
+        "input_tokens": 56,
+        "models": [
+          "claude-opus-5.5#xhigh"
+        ],
+        "output_tokens": 9582,
+        "reasoning_tokens": 13894,
+        "requests": 27,
+        "states": [
+          "settled"
+        ],
+        "unknown_cost_episodes": 0,
+        "wall_s": 227.958
+      },
+      "meta_cost_usd": 1.517852,
+      "meta_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-002/work/gson-b8bc58254c/attempt-1/improver_audit/gson-b8bc58254c.agg1.a1.meta.json",
+      "model": "github-copilot/claude-opus-5.5#xhigh",
+      "ok": true,
+      "proposer_attempts": 1,
+      "sent": {
+        "body_truncated": false,
+        "model": "claude-opus-5.5",
+        "model_variant": "xhigh",
+        "reasoning_effort": "xhigh",
+        "url": "https://api.githubcopilot.com/v1/messages"
+      },
+      "stage_attempts": 1,
+      "tool_calls": 28,
+      "wall_s": 228.981
+    }
+  },
+  "source": {
+    "attempt": "attempt-1",
+    "attempt_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-002/work/gson-b8bc58254c/attempt-1",
+    "block": "block-002",
+    "context_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-002/work/gson-b8bc58254c/attempt-1/h2/context/agg1",
+    "harvested_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-002/work/gson-b8bc58254c/attempt-1/improver_audit/gson-b8bc58254c.agg1.a1.workspace",
+    "label": "agg1",
+    "meta_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-002/work/gson-b8bc58254c/attempt-1/improver_audit/gson-b8bc58254c.agg1.a1.meta.json",
+    "mission_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-002/work/gson-b8bc58254c/attempt-1/improver_audit/gson-b8bc58254c.agg1.a1.mission.md",
+    "recorded_at": 1796925456.2580233,
+    "staged_tree_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-002/work/gson-b8bc58254c/attempt-1/staging/agg1-398ff2906c49",
+    "stream": "stream-f2",
+    "stream_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2",
+    "task_id": "gson-b8bc58254c"
+  },
+  "stage_id": "gson-b8bc58254c:agg1",
+  "status": "complete",
+  "task_id": "gson-b8bc58254c",
+  "trees": {
+    "alternative": {
+      "autotrigger_changes": false,
+      "change": {
+        "added": [
+          "skills/javac-diagnostic-decoding/SKILL.md",
+          "systemprompt.md"
+        ],
+        "changed_files": 2,
+        "files": {
+          "skills/javac-diagnostic-decoding/SKILL.md": {
+            "added": 115,
+            "removed": 0
+          },
+          "systemprompt.md": {
+            "added": 1,
+            "removed": 0
+          }
+        },
+        "lines_added": 116,
+        "lines_removed": 0,
+        "modified": [],
+        "removed": [],
+        "tree_files": 2,
+        "tree_lines": 116
+      },
+      "errors": [],
+      "fell_back": false,
+      "fingerprint": "1c083b7f3eb41f457f1dbef5406c4ffa7f8abea49d423df934e48a2707898860",
+      "full_pass_rate": 0.0,
+      "graded": [
+        0.9333,
+        0.9333
+      ],
+      "graded_mean": 0.9333,
+      "hidden_pass_rate": 0.0,
+      "kept_base": false,
+      "model": "github-copilot/claude-opus-5.5#high",
+      "origin": "replayed_session",
+      "roll_cost_usd": 0.015902,
+      "rolls": [
+        {
+          "c10_decision": null,
+          "cost_usd": 0.006386,
+          "delivered": true,
+          "error": "",
+          "executor_profile": "evoh-memory+programs",
+          "f2p_fraction": 0.9333,
+          "full_pass": false,
+          "graded_outcome": 0.9333,
+          "harness_fingerprint": "1c083b7f3eb41f457f1dbef5406c4ffa7f8abea49d423df934e48a2707898860",
+          "hidden_passed": false,
+          "label": "agg1-alt-r1",
+          "ledger_cost_usd": 0.006386,
+          "ok": true,
+          "p2p_regressions": 0,
+          "replicate": 1,
+          "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/runs/stream-f2_block-002_gson-b8bc58254c/gson-b8bc58254c-or-agg1-alt-r1",
+          "run_id": "gson-b8bc58254c-or-agg1-alt-r1",
+          "steps": 18,
+          "t0_passed": true,
+          "tree": "alternative",
+          "wall_s": 62.167
+        },
+        {
+          "c10_decision": null,
+          "cost_usd": 0.009516,
+          "delivered": true,
+          "error": "",
+          "executor_profile": "evoh-memory+programs",
+          "f2p_fraction": 0.9333,
+          "full_pass": false,
+          "graded_outcome": 0.9333,
+          "harness_fingerprint": "1c083b7f3eb41f457f1dbef5406c4ffa7f8abea49d423df934e48a2707898860",
+          "hidden_passed": false,
+          "label": "agg1-alt-r2",
+          "ledger_cost_usd": 0.009516,
+          "ok": true,
+          "p2p_regressions": 0,
+          "replicate": 2,
+          "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/runs/stream-f2_block-002_gson-b8bc58254c/gson-b8bc58254c-or-agg1-alt-r2",
+          "run_id": "gson-b8bc58254c-or-agg1-alt-r2",
+          "steps": 26,
+          "t0_passed": true,
+          "tree": "alternative",
+          "wall_s": 135.718
+        }
+      ],
+      "t0_pass_rate": 1.0,
+      "tree": {
+        "LongTermMEMORY.md": "",
+        "guardrails.md": "",
+        "skills/javac-diagnostic-decoding/SKILL.md": "---\nname: javac-diagnostic-decoding\ndescription: Turn a javac/Maven compile error reported from a hidden or absent test (cannot find symbol, cannot be applied to given types, non-static ... static context, is not public, has private access, incompatible types) into the exact member shape the caller needs -- static vs instance, owner type, arity, visibility, return type -- before adding or changing API in a Java library, and build a reproduction test that matches the reported diagnostic.\n---\n\n# Decoding a hidden-test compile error into an API shape\n\nANALYTIC MOVE: classify the call shape.\nInputs: the `[line,col]`, the `symbol:` line, the `location:` line, the repository's compiler config.\nRequired result: one member signature (static or instance, owner type, parameter list, visibility,\nreturn type), plus the one reading you excluded, named as residual risk.\n\n## 1. What each diagnostic establishes (javac 21, verified by compiling small callers)\n\n| diagnostic text | what it proves about the hidden caller |\n|---|---|\n| `cannot find symbol` / `symbol: method m()` | No method named `m` exists in the owner or its supertypes, at any arity or visibility. If one existed, javac would print a different message (rows below). The parentheses show the ARGUMENT types at the call site; `m()` means zero arguments. The return type is NOT reported. |\n| `location: class X` (or `interface X`) | The qualifier is either the type name (`X.m()`, a static call, or `X::m`), or a NON-variable expression whose static type is exactly `X`: a method-call result `f().m()` or a cast `((X) v).m()`. |\n| `location: variable v of type X` | The receiver is a local, field or parameter. Every instance call on a variable prints this, including `this.field.m()`. |\n| `location: class Sub` | `new Sub(..).m()` reports the class being constructed, not its supertype. |\n| `location: class <the test class>` | An unqualified call `m()`. |\n| `non-static method m() cannot be referenced from a static context` | `m` exists as an instance method, but the caller wrote `X.m()`. |\n| `m() is not public in X; cannot be accessed from outside package` / `m() has private access in X` | `m` exists, but the caller cannot see it. |\n| `method m in class X cannot be applied to given types` | `m` exists with a different parameter list. |\n| `incompatible types: R cannot be converted to T` | `m` exists, but its return type is wrong for the caller. |\n\nColumn: Maven's `[line,col]` is 1-based and points at the `.` before the member name. For `X::m` it\npoints at the start of the reference. Columns `1..col-1` therefore hold the indentation, any left\ncontext and the full receiver text. Under google-java-format (2-space indent), a statement in a\ntest-method body starts at column 5. Write out the concrete source lines that fit before you choose.\n\n## 2. Build constraints that rule shapes in or out\n\n<!-- evoh:task-fact --> In this workspace (gson), the root `pom.xml` maven-compiler-plugin config sets\n`failOnWarning=true`, `-Xlint:all,-options`, and Error Prone with `-XepAllSuggestionsAsWarnings` and\n`-Xep:StaticQualifiedUsingExpression`, and it applies to test sources too. Verified here: a test\ncalling a static `JsonElement.newJsonStringBuilder()` through an expression fails `test-compile` with\n`[65,27] static method should be qualified by type name, com.google.gson.JsonElement, instead of by\nan expression` followed by `warnings found and -Werror specified`. So a static member cannot serve\nan instance-style caller, and an instance member cannot serve `X.m()`. The two readings are mutually\nexclusive: no single signature serves both. Any new warning (deprecation, Error Prone suggestion)\nin main or test code also breaks the build. <!-- /evoh:task-fact -->\n\n## 3. Decision rule: static or instance when the location is `class X`\n\n1. Rule out a variable receiver, which would have printed `variable v of type X`. Do not reason\n   \"the test probably calls `element.m()` on a `JsonElement` variable\": that line cannot produce\n   this diagnostic.\n2. Rule out a subtype receiver. It would have printed `class Sub` or `variable v of type Sub`.\n3. Two readings remain:\n   (a) `X.m()`, a static call;\n   (b) an instance call on a non-variable expression whose declared type is exactly `X` (a\n   factory, getter or parser that returns `X`).\n4. Choose (a), a static member, by default. It is the only reading that needs no assumption about\n   the receiver. Choose (b) only if you can name a concrete expression from this repository's test\n   idiom that returns exactly `X`, fits the column arithmetic, and the member's name only makes sense\n   with receiver state.\n5. Whichever you choose, state the other reading in the final message as the residual risk.\n   Do not present the choice as certain.\n\n<!-- evoh:task-fact --> In this workspace both readings fit column 27 of the reported\n`[65,27] ... symbol: method newJsonStringBuilder() location: class com.google.gson.JsonElement`.\nExamples are `    assertThat(JsonElement.` and `    Object b = JsonElement.` for (a), and\n`    Object b = jsonValue().` for (b). Nothing in the repository mentions `newJsonStringBuilder`.\nThe only place that builds a `StringBuilder` for JSON text in `JsonElement` is `toString()`, at\nthe end of `gson/src/main/java/com/google/gson/JsonElement.java`, which writes through\n`Streams.writerForAppendable` with `Strictness.LENIENT`.\n`gson/src/test/java/com/google/gson/JsonElementTest.java` does not exist at the start.\n<!-- /evoh:task-fact -->\n\n## 4. Visibility\n\n`cannot find symbol` does not reveal the caller's package. A non-public member called from another\npackage produces a different message (the `is not public` row above), so the report cannot show that the test shares\nthe owner's package. Make a member that a hidden test must call `public`. Because that adds library\nAPI, give it Javadoc in the owner's style (`@return`, `{@link ...}`). Do not invent an `@since`\nversion.\n\n## 5. Semantics and preservation\n\n- Name to type: a member named `new...StringBuilder` returns `java.lang.StringBuilder`, not a wider\n  type, and returns a fresh instance on every call.\n- Give the member a real role: route the existing code path that already does what the name says\n  through it. Leave behaviour outside that path untouched.\n- Keep the output of the routed path byte-identical. For `JsonElement.toString()`, that means the\n  writer stays lenient, so NaN and Infinity are written rather than thrown. Objects, arrays,\n  primitives, `JsonNull` and nested values must still serialize the same.\n- Do not change the signature, exceptions or return type of any existing public method.\n\n## 6. Test artifact contract\n\n- The added test calls the member in the decoded call shape. On the unfixed source it must fail with\n  the SAME `symbol:` and `location:` lines as the report. A test that calls `object.m()` on a\n  `JsonObject` variable reports `location: variable object of type com.google.gson.JsonObject`, so\n  it exercises a different shape than the one reported.\n- Static reading: call it as `X.m()`, never through an instance (that breaks the build, section 2).\n  Instance reading: call it through a non-variable expression whose type is exactly `X`.\n- Assert the contract without over-specifying it. Check for a fresh instance per call, and check\n  that the routed existing behaviour is unchanged (for example, `toString()` on a value containing\n  NaN).\n- Put the test in the owner's test class in the owner's package. Create `XTest` if it is absent.\n\n## 7. Before finishing, confirm each of these\n\n- [ ] The final message states the decoded shape (static or instance, owner, arity, visibility,\n      return type) and names the one excluded reading.\n- [ ] The added test, run against the unfixed source, reproduces the reported `location:` line.\n- [ ] `test-compile` produces no warnings, because `failOnWarning` makes any warning fatal.\n- [ ] The existing behaviour routed through the new member is unchanged, checked against an\n      existing test that already covers it.\n- [ ] The module suite (`mvn -o -q -pl <module> test`) has been run once, and its failures compared\n      with the start-state baseline. Do not chase failures that were already there.\n      <!-- evoh:task-fact --> In this workspace, `mvn -o -q -pl gson test` exits 1 on the untouched\n      start state, with exactly one failure: `EnumWithObfuscatedTest.testEnumClassWithObfuscated`\n      (it needs a later ProGuard phase). <!-- /evoh:task-fact -->\n",
+        "systemprompt.md": "When the task reports a Java compile error from a hidden or absent test (`cannot find symbol`, `cannot be applied to given types`, `non-static ... static context`, `is not public`, `has private access`, `incompatible types`), load the `javac-diagnostic-decoding` skill before choosing the shape of any new or changed member.\n",
+        "tool_descriptions/tool_guidance.md": ""
+      },
+      "valid": true
+    },
+    "reference": {
+      "autotrigger_changes": false,
+      "change": {
+        "added": [
+          "skills/hidden-test-compile-error/SKILL.md",
+          "systemprompt.md"
+        ],
+        "changed_files": 2,
+        "files": {
+          "skills/hidden-test-compile-error/SKILL.md": {
+            "added": 75,
+            "removed": 0
+          },
+          "systemprompt.md": {
+            "added": 1,
+            "removed": 0
+          }
+        },
+        "lines_added": 76,
+        "lines_removed": 0,
+        "modified": [],
+        "removed": [],
+        "tree_files": 2,
+        "tree_lines": 76
+      },
+      "errors": [],
+      "fell_back": false,
+      "fingerprint": "398ff2906c491224253c8651f06f4c4c45e654c5c2321784bb56019539d0738a",
+      "full_pass_rate": 0.0,
+      "graded": [
+        0.9333,
+        0.9333
+      ],
+      "graded_mean": 0.9333,
+      "hidden_pass_rate": 0.0,
+      "kept_base": false,
+      "model": "github-copilot/claude-opus-5.5#xhigh",
+      "origin": "substrate_staging",
+      "roll_cost_usd": 0.010478,
+      "rolls": [
+        {
+          "c10_decision": null,
+          "cost_usd": 0.005207,
+          "delivered": true,
+          "error": "",
+          "executor_profile": "evoh-memory+programs",
+          "f2p_fraction": 0.9333,
+          "full_pass": false,
+          "graded_outcome": 0.9333,
+          "harness_fingerprint": "398ff2906c491224253c8651f06f4c4c45e654c5c2321784bb56019539d0738a",
+          "hidden_passed": false,
+          "label": "agg1-ref-r1",
+          "ledger_cost_usd": 0.005207,
+          "ok": true,
+          "p2p_regressions": 0,
+          "replicate": 1,
+          "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/runs/stream-f2_block-002_gson-b8bc58254c/gson-b8bc58254c-or-agg1-ref-r1",
+          "run_id": "gson-b8bc58254c-or-agg1-ref-r1",
+          "steps": 15,
+          "t0_passed": true,
+          "tree": "reference",
+          "wall_s": 67.734
+        },
+        {
+          "c10_decision": null,
+          "cost_usd": 0.005271,
+          "delivered": true,
+          "error": "",
+          "executor_profile": "evoh-memory+programs",
+          "f2p_fraction": 0.9333,
+          "full_pass": false,
+          "graded_outcome": 0.9333,
+          "harness_fingerprint": "398ff2906c491224253c8651f06f4c4c45e654c5c2321784bb56019539d0738a",
+          "hidden_passed": false,
+          "label": "agg1-ref-r2",
+          "ledger_cost_usd": 0.005271,
+          "ok": true,
+          "p2p_regressions": 0,
+          "replicate": 2,
+          "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/runs/stream-f2_block-002_gson-b8bc58254c/gson-b8bc58254c-or-agg1-ref-r2",
+          "run_id": "gson-b8bc58254c-or-agg1-ref-r2",
+          "steps": 15,
+          "t0_passed": true,
+          "tree": "reference",
+          "wall_s": 81.745
+        }
+      ],
+      "t0_pass_rate": 1.0,
+      "tree": {
+        "LongTermMEMORY.md": "",
+        "guardrails.md": "",
+        "skills/hidden-test-compile-error/SKILL.md": "---\nname: hidden-test-compile-error\ndescription: Turn a javac/Maven compile error reported from a hidden or absent test (cannot find symbol, cannot be applied to given types, non-static ... static context, is not public, incompatible types) into one exact member shape -- static vs instance, owner, arity, visibility, return type -- then implement it, test it in that shape and verify under the project's own compiler settings.\n---\n\n# Hidden-test compile error\n\nThe diagnostic is the specification. Required result: one member signature plus, in the final\nmessage, the reading you rejected (one sentence each).\n\n## 1. Bound the search\n- The hidden test is not in the checkout. Do not open guessed test paths.\n- One whole-repository grep for the exact missing name is enough. No hit means the member is absent:\n  do not grep again for spelling variants, hidden files or history. Matches under `.opencode/` or in\n  `AGENTS.md` are harness files, not repository code.\n\n## 2. Decode every line (javac 21, verified by compiling small callers)\n\n| diagnostic | what it proves about the hidden caller |\n|---|---|\n| `cannot find symbol` / `symbol: method m(A,B)` | No `m` exists in the owner or its supertypes at any arity or visibility (otherwise one of the rows below would print). The parentheses are the ARGUMENT types; `m()` = no arguments. The return type is not reported. |\n| `location: variable v of type X` | Instance call on a local, field or parameter. |\n| `location: class X` | One of: `X.m()` (static); `new X(..).m()` (X concrete); a non-variable expression whose static type is exactly X, such as `f().m()` or `((X) v).m()`. A subtype receiver reports the subtype. |\n| `location: class <the test class>` | Unqualified call: static import, inherited or own member. |\n| `non-static method m() cannot be referenced from a static context` | `m` exists as instance; caller wrote `X.m()`. |\n| `m() is not public in X; cannot be accessed from outside package` | `m` exists but is not visible to the caller. |\n| `method m in class X cannot be applied to given types` | `m` exists with another parameter list. |\n| `incompatible types: R cannot be converted to T` | `m` exists with the wrong return type. |\n\n`[line,col]` is 1-based and points at the `.` before the member name, so columns `1..col-1` hold the\nindentation and the full receiver text. Write out the concrete source lines that fit.\n\n## 3. Choose one shape\n- Never choose a shape the diagnostic rules out (a variable receiver prints `location: variable`).\n- Java forbids a static and an instance method with the same signature. If the build treats warnings\n  as errors, a static method called through an expression also fails test-compile. So when both\n  readings fit, pick one.\n- Default to the class-qualified static reading. Choose instance only if you can write a concrete\n  receiver (`new X(..)` for a concrete X, or a repository method returning exactly X) that fits the\n  column and the member name needs receiver state. Decide within a few steps; do not stall here.\n- `cannot find symbol` does not reveal the caller's package: make the member `public`, with Javadoc\n  in the owner's style (`@return`, `{@link}`), and no invented `@since`.\n\n## 4. Implement\n- Derive semantics from the name and nearby code (`newFoo()` returns a fresh `Foo`). Give the member\n  a real role by routing the existing code path that already does that work through it.\n- Keep existing outputs byte-identical and existing public signatures, exceptions and return types\n  unchanged.\n\n## 5. Test and verify\n- Add the test to the owner's test class in the owner's package (create `XTest` if absent), calling\n  the member in exactly the decoded shape. A call on a variable tests a different shape.\n- `test-compile` (any warning is fatal under `failOnWarning`), then the test class, then the module\n  suite once; compare failures with the start-state baseline and do not chase pre-existing ones.\n- `git status --short` and `git diff`: no stray files, no build-file edits.\n\n## Workspace facts\n<!-- evoh:task-fact -->\nIn this workspace (gson, module `gson`, `newJsonStringBuilder()` cannot find symbol):\n- Nothing named `newJsonStringBuilder` exists in the repository, and\n  `gson/src/test/java/com/google/gson/JsonElementTest.java` does not exist at the start.\n  `JsonElement.toString()` (end of `gson/src/main/java/com/google/gson/JsonElement.java`) is the only\n  place in that class that builds JSON text: `new StringBuilder()`, `Streams.writerForAppendable`, a\n  `Strictness.LENIENT` `JsonWriter` (so NaN/Infinity are written, not thrown).\n- `[65,27] ... location: class com.google.gson.JsonElement` is reproduced both by\n  `    Object b = JsonElement.newJsonStringBuilder();` (static) and by\n  `    Object b = jsonValue().newJsonStringBuilder();` (instance, method returning `JsonElement`).\n  `JsonElement` is abstract, so `new JsonElement()` is not a candidate receiver.\n- The root `pom.xml` sets `failOnWarning`, `-Xlint:all,-options` and Error Prone\n  `StaticQualifiedUsingExpression`. A static `newJsonStringBuilder()` called through an expression\n  fails test-compile, so only one reading can be satisfied. Which one the hidden test uses is not\n  established.\n- `mvn -o -q -pl gson test` on the untouched start state has exactly one failure,\n  `EnumWithObfuscatedTest.testEnumClassWithObfuscated` (baseline; about 15 s for the suite).\n<!-- /evoh:task-fact -->\n",
+        "systemprompt.md": "When the task's only symptom is a Java compile error from a hidden or absent test (`cannot find symbol`, `cannot be applied to given types`, `non-static ... static context`, `is not public`, `incompatible types`), load the `hidden-test-compile-error` skill before choosing the shape of any new or changed member.\n",
+        "tool_descriptions/tool_guidance.md": ""
+      },
+      "valid": true
+    }
+  }
+}

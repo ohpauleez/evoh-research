@@ -168,7 +168,7 @@ Among the 139 that passed T0, hidden-failure AUCs (0.5 = chance) are:
 | Topic | Rule |
 |---|---|
 | Location | Copy evoh-a to `prototypes/evoh-b/` and freeze evoh-a as the historical artifact. Every comparison arm runs inside evoh-b: stock, H2-code-faithful-on-OpenCode-V2, and evoh-b with individual mechanisms switched off. |
-| Models | Existing roles keep their current models: Opus author; Sol selector, reflector, consolidator, B1 root and probe writer; Luna executor, test-writer and sub-calls; Kimi reviewer. **Every new role defaults to Luna**: fact splitter, lesson deduplicator, sub-call cross-checker, preservation-test writer and LM-program sub-calls. All are configurable in `evoh.toml`. |
+| Models | Existing roles keep their current models: Opus author (`#high` since 2026-12-11; `#xhigh` before); Sol selector, reflector, consolidator, B1 root and probe writer; Luna executor, test-writer and sub-calls; Kimi reviewer. **Every new role defaults to Luna**: fact splitter, lesson deduplicator, sub-call cross-checker, preservation-test writer and LM-program sub-calls. All are configurable in `evoh.toml`. |
 | "Learned" | Model weights stay frozen. Learning happens in harness-side statistical models: the visibility policy, fitness feature weights, outcome-associated values, parent selection and the B3 policy. All update only at block boundaries (property P7). |
 | Data use | Development uses DEV tasks only. VEK, JVM1, CON1, JML1 and composed tasks join the manifest as forced-DEV addenda. HOLDOUT and VAULT stay untouched for the later evaluation. |
 | Simplicity | <ul><li>One archive.</li><li>One store with scopes.</li><li>**One fitness interface** with task-applicable features; a missing feature is never treated as zero.</li><li>One visibility policy.</li><li>One stream runner, serving both executor and improver streams.</li><li>B1 (adaptive orchestration) and C11 programs (deterministic orchestration) share one worker and gateway, but remain distinct execution models.</li></ul>Every mechanism has an off switch. |
@@ -296,6 +296,19 @@ policies and LM programs, and drops C8 plugins.
 - A block whose tasks did not all finish (a failure or the spend cap) is not committed; its staged evidence is kept and
   the block completes on resume, or an operator closes it explicitly with the unfinished tasks recorded as skipped.
   Every attempt of a task has its own directory and run ids, so an earlier attempt's artifacts are never overwritten.
+- **Continuing from published state (2026-12-11, Decision F).** A new stream may start from another stream's published
+  version (`evoh stream --from-state <stream>/state/vNNNN`). Its `v0000` copies the published version (archive,
+  experience bank, improver store, library, learners, fitness rows and snapshots), records full multi-hop lineage and
+  the infrastructure epoch boundary in `v0000/commit.json` and `stream.json`, leaves the source version unmodified, and
+  flags earlier-epoch lessons and archive parents as `unvalidated_for_epoch`.
+  Review remediation: a continuation persists its own operation namespace in `v0000/commit.json`.
+  Archive promotion, bank consolidation/pruning and learner refits use this namespace, not the reused
+  local `block-000` name. Imported idempotency histories stay intact. B3 retains its learned statistics
+  but takes the new stream's requested execution mode and exploration setting.
+  Per-task archive records (H0 outcomes, parent credit) are keyed by the same namespace and tagged with their epoch:
+  a continuation that re-runs a task the source chain committed records the new outcomes as new evidence, and
+  `v0000` (`source_task_ids`), the commit summary and `stream_report.json` (`repeated_source_tasks`) report the
+  repeat (operator decision, second review of 2026-12-11).
 - Durability beyond published state is best-effort in this prototype (operator decision): staged evidence and raw
   trajectories are written atomically but not flushed individually.
 
@@ -421,6 +434,8 @@ any candidate exists, so they cannot endorse a candidate's own mistake.
   This targets the partial-fix failure class.
 
 **Probe dominance gate**
+- Only validated Sol reproduction probes and preservation tests participate in hard dominance. Luna
+  entry-point tests remain scored, with descriptions, as advisory checks (2026-12-11 selection audit).
 - A candidate is removed only if another candidate passes a **strict superset** of its valid readings.
 - When readings are legitimately alternative, as on `gson-b8bc58254c` where each candidate passed a different reading,
   no candidate dominates and the gate abstains.
@@ -493,16 +508,61 @@ A diff difference is an **observation, not a mechanism**.
 - Output is capped at 20K characters per turn, and omissions are logged.
 - The budget is stated in the contract: 32 sub-calls, batched.
 - The root interprets divergence points only.
+- **Output limit and cut-off replies (operator decision, 2026-12-11).** At 4096 output tokens per root reply
+  (reasoning included), 24 of 29 live evoh-b analyses ended with a reply cut off mid-program and only 5 set an answer.
+  - The root now gets 16384 tokens per reply; sub-calls keep 4096.
+  - A reply whose `repl` block never closed and does not parse is not run; the root is told it hit the limit.
+  - The last turn asks for a short block that only assembles the answer from existing variables.
+  - The root's raw answer is logged before validation, so effect claims the filter downgrades stay auditable.
+- **Step 7 follow-ups (operator decision, 2026-12-11).**
+  - The root has 5 turns (6 before; every Step 7 analysis used all 6, at about $0.28). The turn before the last says
+    one turn remains.
+  - A closing fence glued to the next block's opening fence on one line still closes the first block.
+  - A failed sub-call (for example a slice answer that is not JSON) makes the report `incomplete` only when the
+    root's answer lacks a run summary or an edit result; otherwise it is logged as a recovered omission.
+- **Workspaces for recorded runs.** `evoh live-check b1-l3` (the Phase 4 L3 harness) analyzes recorded runs with their
+  workspaces rebuilt from the task start state, as live streams do with their own runs. The change model then sees
+  method bodies and not only hunk headers (for example the `JsonPrimitive.equals` body change on `56283e3343`).
 
 **Other changes**
 - The 240-character cut is removed.
 - **Labels follow §2.3.** No effect claim is made without intervention evidence.
-- **Intervention rule.** Leave-one-out ablations of adopted components, with at least 2 replicates each for the ablated
-  and unablated trees (unablated replicates come from fitness replicates). A row is labelled `intervention-supported`
-  only when every replicate agrees in direction and the graded difference is at least δ; otherwise it is
-  `inconclusive`.
+- **Intervention rule (updated 2026-12-11, Decisions A and B).** Leave-one-out ablations of adopted components run as a
+  fixed, logged (non-randomized) step of every main-arm task whose selected tree differs from its parent (default up to
+  4 components, executed in parallel, with an `ablations` off switch), before generic derivation. Each component uses
+  at least 2 valid replicates each for the unablated and ablated trees; a row is labelled `intervention-supported`
+  (`estimand: "leave-one-out"`) only when every valid replicate agrees in direction and the graded difference is at
+  least δ (0.10); otherwise it is `inconclusive`.
+  - **Reference and cap (second review, 2026-12-11).** The unablated reference is two fresh replicates of the selected
+    tree: the selected run won selection, so it would bias the reference upward. The cap applies to testable
+    contrasts, the largest changes (added plus removed lines) first; untestable contrasts cost nothing and are
+    always recorded; components the cap leaves untested are logged with the reason.
+  - **Add-one contrasts (Decision B).** When a multi-component bundle beats the base mean by at least δ, every
+    testable leave-one-out contrast had valid replicates (an untestable one does not block the others), and no
+    leave-one-out row was `intervention-supported` (redundant components), add-one contrasts (`parent + component`, 2 Luna replicates each, in parallel) run against the task's
+    base runs. They are labelled as a separate `estimand: "add-one"`, feed B2 reflection and component credit, and
+    preserve the prior leave-one-out summary in `intervention_evidence`.
   - The rationale is evoh-a's near-determinism under a fixed harness (10 of 10 cells agreed). That evidence came from
     few tasks, so the rule is conservative.
+  - **Content binding (review remediation, 2026-12-11).** Post-selection rows are constructed from the
+    exact parent-to-selected component diffs, with before/after content hashes, actual contrast-tree
+    hashes, changed paths and run/evidence pointers. A composer's result never upgrades a different
+    INV/DOM edit merely because the path matches. B2 reflects on these selected-content rows, and only on the
+    selected components, in every main-arm configuration: with ablations switched off the rows simply stay
+    unsupported (second review, 2026-12-11). The original B1 observations and hypotheses are not rewritten.
+  - Every contrast is preflight-validated using the substrate's trigger normalization. Activation
+    changes are recorded in its changed-path scope; `auxiliary_paths` lists the paths outside the target
+    component (removing an always-on file, or adding a skill alone, inserts generic trigger lines into
+    `guardrails.md`). A dependency contrast that cannot form a valid
+    single-component tree is explicitly `inconclusive`/`untestable` before dispatch, not a failed
+    replicate or evidence of harm. A no-op caused by normalization is untestable too.
+  - Parallel intervention completion is collected incrementally. A spend cap retains completed runs,
+    exact tree identities, partial contrast rows and any already-supported credit in staged evidence;
+    missing or unstarted replicates stay missing. The unfinished task still blocks normal commit.
+  - **Run roles.** Ablation and add-one runs (`intervention`) and re-execution runs (`reexecution`) are tagged in
+    their registry rows (`metadata.run_role`) and telemetry. They record no executor-bank events and stay out of
+    the Fitness v2 refit's pools and training rows: they were never selection candidates (operator decision,
+    second review of 2026-12-11). They remain in cost, LID-reference and visibility diagnostics.
 - **Agreement is not correctness.** A second Luna judgment is labelled agreement, not independent evidence.
 - B1 is **adaptive orchestration**, distinct from deterministic C11 programs. They share the worker and the gateway.
 
@@ -521,18 +581,21 @@ A diff difference is an **observation, not a mechanism**.
     Feature-built queries then reach lessons whose model-written text names none of those features.
   - An editor's citation (`applied-lesson: <id>`) counts when a shown lesson id directly follows the marker, in
     any case, with markup, punctuation or a list around it.
-  - Outcome association counts only a full pass of the candidate's run. On a task where no run passes fully
-    (every run of the targeted check scored 14 of 15 hidden tests), every application is a negative association.
-    An outcome relative to the task's base runs would separate them; this is open.
+  - **Base-relative outcome association (2026-12-11, Decision C).** Improver-lesson outcome association compares the
+    stage's settled candidate outcome against the task's settled base-run mean with declared margin δ = 0.10:
+    positive when `q - base_mean >= δ`, negative when `q - base_mean <= -δ`, and neutral when `|q - base_mean| < δ`.
+    Neutral applications (and applications without settled candidate/base labels) record exposure and application only,
+    with no outcome association.
   - A negative intervention-supported row (removing the component helped) supports no lesson. This is a
     deliberate limit: the library learns only what helped.
-  - Live B1 labels bundled edits `confounded`, so lessons come only from ablations. B3's ablation purchase keys on
-    B1's divergence count, which was 0 in every live purchase context, so qualification uses
-    `--force-ablations` (logged as a non-randomized decision).
+  - Fixed ablations and add-one contrasts (B-2, Decisions A and B) supply intervention evidence directly on every
+    main-arm task whose selected tree differs from its parent; `--force-ablations` stays only as a legacy alias.
 
 #### B-4 Executor experience bank: managed and heuristic
 
-- Five channels (§2.3).
+- Five channels (§2.3), recorded from the task's own executor runs only. Ablation, add-one and re-execution runs show
+  lessons only because they are deliberate contrasts of (often degraded) trees, so they record no bank events
+  (operator decision, 2026-12-11).
 - **Value** is outcome association only: a Beta over associated outcomes, labelled heuristic, not causal.
 - **Pruning heuristic:**
   - decay;
@@ -661,13 +724,19 @@ This is a narrower substitute for Harness2's enforcement plugins, and is listed 
 New module `core/archive.py`.
 
 1. **Preserve** the selected task-specific tree unchanged.
-2. **Derive** a separate generic candidate (D-2).
-3. **Assign** it a new content identity and a lineage edge (`derived_from`).
-4. **Validate:** syntax, references (no dangling paths), C9/C10/C11/C12 schemas, program contracts (D-6) and hygiene
+2. **Run ablations and strip proven-harmful components (2026-12-11, Decision D).** Leave-one-out ablations (B-2) run
+   before derivation. Any component with a negative leave-one-out `intervention-supported` row (removing it improved
+   the graded outcome) is reverted to the parent tree (and dangling references/triggers to removed components dropped)
+   before deriving and re-executing the generic candidate; if stripping reverts the tree to the parent, derivation is
+   skipped. In another skill's YAML frontmatter a mention of a removed component is redacted, not dropped, so that
+   skill stays valid.
+3. **Derive** a separate generic candidate (D-2) from the (possibly stripped) tree.
+4. **Assign** it a new content identity and a lineage edge (`derived_from`).
+5. **Validate:** syntax, references (no dangling paths), C9/C10/C11/C12 schemas, program contracts (D-6) and hygiene
    screening (P15).
-5. **Re-execute** it on its origin DEV task as the task's last, explicitly budgeted step: 2 Luna replicates, about
+6. **Re-execute** it on its origin DEV task as the task's last, explicitly budgeted step: 2 Luna replicates, about
    $0.02–0.08. Its own fitness report is recorded.
-6. **Promote** at block end. Only a validated, re-executed candidate becomes an **active parent**. Its standing is its
+7. **Promote** at block end. Only a validated, re-executed candidate becomes an **active parent**. Its standing is its
    own re-execution result, never the source tree's fitness.
    - **Strict genericity screen (2026-12-09).** Because the measured P15 false-accept rate is high (0.15–0.30, weak
      evidence), a candidate becomes active only if the fact splitter actually ran, no fix identifier remains, and no
@@ -739,7 +808,14 @@ reject.
 #### D-4 Credit
 
 - A parent is credited with the outcomes of base runs that started from it, as stratum-adjusted association.
-- Components are credited only through intervention-supported evidence (B-2).
+- Components are credited only through `intervention-supported` evidence (B-2), carrying their estimand
+  (`leave-one-out` or `add-one`) and signed `graded_diff` (positive or negative).
+- Active parents carrying components with net negative `intervention-supported` credit receive a bounded penalty in
+  parent selection (`HarnessArchive._selection_scores`): 0.25 × |mean graded difference| per component whose tested
+  content has a net negative mean, summed and capped at 0.50 (2026-12-11, Decision D).
+- The penalty matches the **tested content hash**, not just the component path. Corrected or restored
+  content is not penalized for a different version's negative result. Historical path-only credit
+  remains diagnostic and does not acquire a content-specific penalty retroactively.
 - Children inherit lineage.
 
 #### D-5 Promotion between scopes
@@ -810,10 +886,11 @@ LID is never used as evidence of compositional generalization.
 
 #### D-9 B3 allocation
 
-**Decisions**
+**Decisions (updated 2026-12-11, Decision A)**
 - agg width k ∈ {0, 1, 2};
 - whether to continue a sequential round;
-- whether to buy PIT, extra replicates (as additional candidates), candidate-conditioned tests or ablations.
+- whether to buy extra replicates (as additional candidates); PIT and candidate-conditioned tests remain deferred.
+  Component ablations moved out of B3 to a fixed, logged main-arm step (B-2).
 
 **Policy**
 - First an ε-randomized heuristic with logged propensities.
@@ -823,7 +900,8 @@ LID is never used as evidence of compositional generalization.
 **Features**
 - base-run disagreement from the change model;
 - fitness spread;
-- probe pass fraction;
+- probe pass fraction (since 2026-12-11 over the reproduction and preservation tests only, the hard-dominance
+  readings; imported B3 statistics from earlier streams were learned with entry-point tests included);
 - B1 divergence count;
 - retrieval and LID diagnostics;
 - the parent's value.
@@ -974,7 +1052,7 @@ Run as individual off-arms with the full system as reference. The design is fixe
 | Sequential confounding in visibility control | v1 limited to one randomized run-start decision; sequential control is v2 |
 | Inheritance within a block, or double-counting on resume | Block-frozen contract; atomic, idempotent commits (P20) |
 | Leaks through the editor sandbox or broker | Authority boundary (§2.5); views only; harvest revalidation; scoped broker capability (P17) |
-| Opus authoring cost with agg k=2 | k=1 default during qualification; B3 width decisions; Luna replicates instead of more authoring; Opus `#high` as a measured option later |
+| Opus authoring cost with agg k=2 | k=1 default during qualification; B3 width decisions; Luna replicates instead of more authoring; Opus `#high`, measured on 2026-12-11 (0.45× the session cost of `#xhigh`, outcomes tied on 6 paired stages) and the default since |
 | Corpus double counting | Deduplicated run registry (A13) |
 | Dollar cap overshoot | Reservations in observable units; conservative estimates; unknown charges recorded explicitly |
 
@@ -993,7 +1071,8 @@ Run as individual off-arms with the full system as reference. The design is fixe
 
 1. Size and membership of the development transfer panel (D-3).
 2. Block size for the later persistent-archive streams. Five tasks gives about 12 updates per 60-task stream.
-3. Whether to measure Opus `#high` against `#xhigh` as an authoring-cost lever.
+3. ~~Whether to measure Opus `#high` against `#xhigh` as an authoring-cost lever.~~ Measured (Step 8, 2026-12-11);
+   `#high` is the default improver author since (operator decision).
 
 ## Appendix A. Changes from revision 1
 
@@ -1061,9 +1140,23 @@ Report: [`work/evoh-b/live-lifecycle-20261210/README.md`](../work/evoh-b/live-li
 | A crash left seeded credentials in gateway state and undercounted interrupted sessions | §2.4: the first process to own a stream scrubs stale gateway credentials under it (`evoh scrub-credentials` for other directories); an interrupted call counts at least the cost its streaming log reported |
 | Qualification settings | `--force-ablations`, `--max-ablation-components`, `--seed-programs`, `--improver-cap` and `--seed-improver` (operator-supplied lessons admitted through the consolidator as their own published version before the first block); all part of the stream identity |
 
-**Adopted for the next tranche (operator, 2026-12-11).** Ablations on every main-arm task that adopts a tree, with
-add-one contrasts when leave-one-out finds nothing; outcome association relative to the task's base runs; proven
-harmful components stripped before promotion, with negative credit recorded; a selection audit before any selector
-change; continuing a stream from another stream's published state. Details and open items:
-[`work/evoh-b/next-steps-20261211.md`](../work/evoh-b/next-steps-20261211.md). The sections above change as each is
-implemented.
+**Implemented from the 2026-12-11 decisions (Steps 1–6; zero-spend milestone):**
+- **Step 1 (Decision E, audit):** [`work/evoh-b/selection-audit-20261211.md`](../work/evoh-b/selection-audit-20261211.md)
+  audited all 24 live selection pools. The subsequent implementation-review remediation keeps Luna
+  entry-point tests advisory and passes test descriptions into selector `fitness.md` in the main arm.
+  The faithful control is unchanged. Earlier audit counts remain historical evidence, not a rerun.
+- **Steps 2–6 (Decisions D, A, C, B, F):** fixed parallel leave-one-out ablations (default 4 components, with off
+  switch; B3 keeps width, continue and extra replicates); ablations before derivation with harmful-component stripping,
+  negative component credit and bounded parent-selection penalty; base-relative improver outcome association (δ = 0.10;
+  neutral records exposure and application only); add-one contrasts (`estimand: "add-one"`) for redundant winning
+  bundles; and `evoh stream --from-state <stream>/state/vNNNN` with lineage and epoch-boundary recording. Remaining
+  steps (7–9: B1 L3, paired Opus `#high` vs `#xhigh`, 2-block live check) live in
+  [`work/evoh-b/next-steps-20261211.md`](../work/evoh-b/next-steps-20261211.md).
+
+**Second review of Steps 1–6 (2026-12-11; record
+[`work/evoh-b/review-remediation-20261211.md`](../work/evoh-b/review-remediation-20261211.md)).** Intervention and
+re-execution runs are tagged by role and kept out of the executor bank and the Fitness v2 pools; continued streams keep
+a repeated task's evidence under namespaced, epoch-tagged keys and report the repeat; B2 always reflects on the
+selected report and components; stripping redacts frontmatter mentions; the component cap tests the largest changes
+first and logs the rest; the leave-one-out reference is two fresh replicates; untestable contrasts no longer block
+add-one; contrasts record `auxiliary_paths`.

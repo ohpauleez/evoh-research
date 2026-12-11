@@ -63,3 +63,39 @@ def test_stream_mock_run_commits_one_block_with_zero_spend(capsys: pytest.Captur
     assert json.loads((out / "state" / "v0001" / "commit.json").read_text())["tasks"] == [TASK]
     assert (out / "ledger.jsonl").is_file()  # durable ledger journal
     assert not (tasks_dir / TASK / "hidden_eval_logs").exists()  # nothing is written into a task bundle
+
+
+@needs_tasks
+@pytest.mark.skipif(os.environ.get("EVOH_SKIP_SLOW") == "1", reason="real OpenCode + Maven (EVOH_SKIP_SLOW=1)")
+@pytest.mark.skipif(not DEFAULT_OPENCODE_BIN.is_file(), reason="opencode v2.4.4 binary missing")
+def test_stream_mock_from_state_uses_new_operation_keys_and_requested_mode(capsys, tmp_path: Path) -> None:
+    from core.block_stream import BlockFrozenStreamRunner
+    from tests.test_review_fixes_20261211 import _evidence
+
+    source = BlockFrozenStreamRunner(out_dir=tmp_path / "source", require_manifest=False)
+    source.take_block_snapshot(0, "block-000")
+    source.commit_block_atomic(0, "block-000", [_evidence("synthetic-dev", "- Retained generic rule.\n")])
+    source_digest = source.state_digest()
+    out = tmp_path / "continued"
+    tasks_dir = tmp_path / "tasks"
+    shutil.copytree(DEFAULT_TASKS_DIR / TASK, tasks_dir / TASK, ignore=shutil.ignore_patterns("hidden_eval_logs", "t0_baseline"))
+    args = ["stream", "--out-dir", str(out), "--mock", "--tasks-dir", str(tasks_dir), "--task", TASK,
+            "--from-state", str(source.current_dir()), "--b3-mode", "acting", "--block-size", "1", "--base-runs", "1",
+            "--forced-k", "0", "--parallel", "1", "--step-cap", "16", "--rollout-timeout", "600", "--no-editor-shell"]
+    assert evoh_cli_main(args) == 0
+    capsys.readouterr()
+    report = json.loads((out / "stream_report.json").read_text())
+    assert report["blocks"] == 1 and not report["errors"]
+    assert report["ledger"]["observed_copilot_cost_usd"] in (None, 0.0)
+    version = out / "state" / (out / "state" / "CURRENT").read_text().strip()
+    learners = json.loads((version / "learners.json").read_text())
+    assert learners["b3"]["mode"] == "acting" and learners["b3"]["blocks_observed"] == 2
+    assert len(set(learners["b3"]["blocks_seen"])) == 2
+    assert report["block_reports"][0]["learning_block_id"] != "block-000"
+    assert not report["block_reports"][0]["bank_prune"].get("replayed_noop")
+    assert source.state_digest() == source_digest
+    # CLI resume must not apply any of the new observations twice.
+    assert evoh_cli_main(args) == 0
+    capsys.readouterr()
+    assert (out / "state" / "CURRENT").read_text().strip() == version.name
+    assert json.loads((version / "learners.json").read_text())["b3"] == learners["b3"]

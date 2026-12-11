@@ -16,6 +16,7 @@ Phase 3 hardening:
 """
 from __future__ import annotations
 
+import ast
 from dataclasses import dataclass, field
 import hashlib
 import json
@@ -26,6 +27,7 @@ import tempfile
 from typing import Any, Callable, Mapping, Protocol, Sequence
 
 from .change_model import build_agree_disagree_table, build_change_model, find_first_divergence
+from . import harness_tree as HT
 from .config import ModelRef
 from .improver_adapter import ImproverProposer
 from .projection import ProjectedTrace, TraceEvent, project_cli_file, render_trajectory
@@ -51,13 +53,17 @@ _JSON_BLOCK_RE = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.S)
 # up to the first "```" cut every such program mid-string in the first live runs.
 _REPL_BLOCK_RE = re.compile(r"```(?:repl|python)[^\n]*\n(.*?)^[ \t]*```[ \t]*$", re.S | re.M)
 _REPL_OPEN_RE = re.compile(r"```(?:repl|python)[^\n]*\n(.*)", re.S)
+# A closing fence with the next block's opening glued to it on one line ("``````repl"); seen live 2026-12-11.
+_GLUED_FENCE_RE = re.compile(r"^([ \t]*```)(```(?:repl|python))", re.M)
 
 
 def extract_repl_code(reply: str) -> tuple[str, bool]:
     """The root's program: the first fenced repl/python block (closing fence at line start).
 
-    Tier A11: replies without a code fence are NEVER executed (returns `("", False)`).
+    Tier A11: replies without a code fence are NEVER executed (returns `("", False)`). A closing fence glued to the
+    next block's opening fence (on one line) still closes the first block.
     """
+    reply = _GLUED_FENCE_RE.sub(r"\1\n\2", reply)
     m = _REPL_BLOCK_RE.search(reply)
     if m:
         return m.group(1), True
@@ -65,6 +71,20 @@ def extract_repl_code(reply: str) -> tuple[str, bool]:
     if m:
         return m.group(1), False
     return "", False
+
+
+def reply_cut_off(code: str, block_closed: bool) -> bool:
+    """A root reply that hit its output limit: the ```repl``` block never closed and the code does not parse.
+
+    An unclosed block that parses (the model left out the closing fence) still runs; a cut-off one never does,
+    since running half a program only produces a SyntaxError or a partial state."""
+    if block_closed or not code.strip():
+        return False
+    try:
+        ast.parse(code)
+    except (SyntaxError, ValueError):
+        return True
+    return False
 
 
 def _exec_failed(exec_res: Any) -> bool:
@@ -426,6 +446,7 @@ def evaluate_ablation_intervention(
     *,
     delta: float = 0.10,
     min_replicates: int = MIN_ABLATION_REPLICATES,
+    estimand: str = "leave-one-out",
 ) -> tuple[str, dict[str, Any]]:
     """§B-2 intervention rule: require >= `min_replicates` (at least 2) VALID replicates each,
     unanimous direction, and |diff| >= delta.
@@ -434,6 +455,9 @@ def evaluate_ablation_intervention(
     `missing_ablated`); they never count as a 0 outcome. With too few valid replicates on either side
     the label is `inconclusive` and `graded_diff` is None. Means and `graded_diff` use valid
     replicates only. Returns `("intervention-supported", detail)` or `("inconclusive", detail)`.
+
+    `estimand` distinguishes `"leave-one-out"` (`adopted` vs `adopted - component`, testing necessity)
+    from `"add-one"` (`parent + component` vs `parent`, testing sufficiency).
     """
     need = max(MIN_ABLATION_REPLICATES, int(min_replicates))
     u_raw = [valid_outcome(x) for x in unablated_scores]
@@ -441,6 +465,7 @@ def evaluate_ablation_intervention(
     u = [x for x in u_raw if x is not None]
     a = [x for x in a_raw if x is not None]
     counts = {
+        "estimand": estimand,
         "min_replicates": need,
         "valid_unablated": len(u),
         "valid_ablated": len(a),
@@ -492,20 +517,17 @@ def evaluate_ablation_intervention(
     }
 
 
-# ── B-2 intervention rule: leave-one-out component ablations ────────────────────────────────
+# ── B-2 intervention rule: leave-one-out ablations and add-one contrasts ────────────────────
 
 
 def component_key(path: str) -> str:
-    """Ablation unit of a harness path: a skill, subagent or program directory, else the file."""
-    parts = str(path).strip().lstrip("./").split("/")
-    if len(parts) >= 2 and parts[0] in ("skills", "sub_agents", "programs"):
-        return f"{parts[0]}/{parts[1]}"
-    return "/".join(parts)
+    """Compatibility export of the shared logical-component definition."""
+    return HT.component_key(path)
 
 
 @dataclass(frozen=True)
 class AblationSpec:
-    """One leave-one-out ablation: the adopted tree with one adopted component reverted to base."""
+    """One component intervention: leave-one-out (`adopted - comp`) or add-one (`base + comp`)."""
 
     spec_id: str
     component: str
@@ -514,17 +536,142 @@ class AblationSpec:
     edit_ids: tuple[str, ...] = ()
     paths: tuple[str, ...] = ()
     min_replicates: int = 2
+    estimand: str = "leave-one-out"  # "leave-one-out" | "add-one"
+    before_component_hash: str = ""
+    after_component_hash: str = ""
+    reference_tree_hash: str = ""
+    intervention_tree_hash: str = ""
+    intervention_paths: tuple[str, ...] = ()
+    # Paths outside the target component that the contrast also changes (trigger repair adds generic trigger
+    # lines to an always-on file when a skill loses or gains its trigger): logged scope, not an error.
+    auxiliary_paths: tuple[str, ...] = ()
+    validation_errors: tuple[str, ...] = ()
+    changed_lines: int = 0  # size of the component's change (added + removed lines): the cap tests the largest
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "spec_id": self.spec_id,
             "component": self.component,
             "change": self.change,
+            "estimand": self.estimand,
             "edit_ids": list(self.edit_ids),
             "paths": list(self.paths),
             "min_replicates": self.min_replicates,
             "ablated_tree_files": sorted(self.ablated_tree),
+            "before_component_hash": self.before_component_hash,
+            "after_component_hash": self.after_component_hash,
+            "reference_tree_hash": self.reference_tree_hash,
+            "intervention_tree_hash": self.intervention_tree_hash,
+            "intervention_paths": list(self.intervention_paths),
+            "auxiliary_paths": list(self.auxiliary_paths),
+            "validation_errors": list(self.validation_errors),
+            "changed_lines": self.changed_lines,
         }
+
+
+def _collect_edits_and_paths(
+    adopted_tree: Mapping[str, str],
+    base_tree: Mapping[str, str],
+    rows: Sequence[Any],
+    interventions: Sequence[InterventionRecord],
+) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
+    records = {i.intervention_id: i for i in interventions}
+    edits_by_comp: dict[str, list[str]] = {}
+    for r in rows:
+        if isinstance(r, InterventionRecord):
+            eid, itv = r.intervention_id, r
+        elif isinstance(r, Mapping):
+            eid = str(r.get("edit_id") or r.get("intervention_id") or "")
+            itv = records.get(eid)
+        else:
+            eid = str(getattr(r, "edit_id", "") or "")
+            itv = records.get(eid)
+        if itv is None:
+            continue
+        comp = component_key(itv.component)
+        if (eid and comp and itv.before_component_hash and itv.after_component_hash
+                and itv.before_component_hash == HT.component_content_hash(base_tree, comp)
+                and itv.after_component_hash == HT.component_content_hash(adopted_tree, comp)):
+            edits_by_comp.setdefault(comp, []).append(eid)
+
+    paths_by_comp: dict[str, list[str]] = {}
+    for path in sorted(set(adopted_tree) | set(base_tree)):
+        if adopted_tree.get(path) != base_tree.get(path):
+            paths_by_comp.setdefault(component_key(path), []).append(path)
+    return edits_by_comp, paths_by_comp
+
+
+def selected_intervention_report(
+    task_id: str, adopted_tree: Mapping[str, str], base_tree: Mapping[str, str], *,
+    supporting_pointers: Sequence[str] = (),
+) -> tuple[ContrastReport, list[InterventionRecord]]:
+    """New post-selection rows describe the EXACT selected diffs, never an earlier editor's proposal.
+
+    No model hypothesis is inherited. Intervention results may label these rows later; the reflector
+    gets the actual selected diff and its content-bound contrast. Caller supplies settled DEV pointers
+    only after selection, never as input to pre-selection B1 or editors.
+    """
+    raw, _ = HT.extract_interventions_and_facts(
+        task_id=task_id, round_index=0, editor="SELECTED", base_tree=dict(base_tree),
+        candidate_tree=dict(adopted_tree), source_fingerprint="", cited_pointers=supporting_pointers,
+    )
+    grouped: dict[str, list[InterventionRecord]] = {}
+    for itv in raw:
+        grouped.setdefault(component_key(itv.component), []).append(itv)
+    interventions, rows = [], []
+    for comp, items in sorted(grouped.items()):
+        before, after = HT.component_content_hash(base_tree, comp), HT.component_content_hash(adopted_tree, comp)
+        eid = "int:" + task_id + ":selected:" + sha256_text(before + after)[:20]
+        diff = "\n".join(i.diff_text for i in items)
+        kind = "task-fact" if all(i.kind == "task-fact" for i in items) else "procedure"
+        interventions.append(InterventionRecord(eid, task_id, 0, "SELECTED", comp, diff, kind,
+                                                tuple(supporting_pointers), before, after))
+        rows.append(AttributionRow(
+            edit_id=eid, observed_fact=f"Selected component `{comp}` changed from {before} to {after}.",
+            mechanism_hypothesis="", outcome_association="Not inferred from selection.",
+            intervention_evidence=None, label="confounded", confidence=0.0,
+            supporting_pointers=tuple(supporting_pointers),
+        ))
+    return ContrastReport("selected:" + task_id, task_id, edit_rows=tuple(rows),
+                          analyzer_version="selected-content-v1"), interventions
+
+
+def _intervention_metadata(
+    tree: dict[str, str], reference: Mapping[str, str], comp: str, *,
+    expected_component_hash: str, allow_subagents: bool,
+) -> dict[str, Any]:
+    """Preflight exactly what the substrate would deliver, including logged trigger repair.
+
+    Dependencies that cannot be separated as a valid component contrast are explicitly untestable;
+    they are not paid rollouts, failures, or evidence of harm.
+    """
+    HT.autotrigger(HT.EVOH_B_SURFACE, tree)
+    errors = []
+    try:
+        HT.validate_tree(HT.EVOH_B_SURFACE, tree, allow_subagents=allow_subagents)
+    except ValueError as exc:
+        errors.append(str(exc))
+    if HT.component_content_hash(tree, comp) == HT.component_content_hash(reference, comp):
+        errors.append("normalization leaves the target component unchanged (no intervention)")
+    if HT.component_content_hash(tree, comp) != expected_component_hash:
+        errors.append("normalization changed the intended target component; cannot isolate this contrast")
+    changed = tuple(p for p in sorted(set(tree) | set(reference)) if tree.get(p) != reference.get(p))
+    return {"reference_tree_hash": HT.tree_fingerprint(dict(reference)),
+            "intervention_tree_hash": HT.tree_fingerprint(tree), "intervention_paths": changed,
+            "auxiliary_paths": tuple(p for p in changed if component_key(p) != comp),
+            "validation_errors": tuple(errors)}
+
+
+def _changed_lines(adopted_tree: Mapping[str, str], base_tree: Mapping[str, str], paths: Sequence[str]) -> int:
+    """Added plus removed lines of one component's change (its size, for ordering under the component cap)."""
+    import difflib
+
+    n = 0
+    for p in paths:
+        a, b = str(adopted_tree.get(p, "")).splitlines(), str(base_tree.get(p, "")).splitlines()
+        n += sum(1 for ln in difflib.unified_diff(b, a, lineterm="", n=0)
+                 if ln[:1] in "+-" and not ln.startswith(("+++", "---")))
+    return n
 
 
 def plan_component_ablations(
@@ -535,6 +682,7 @@ def plan_component_ablations(
     interventions: Sequence[InterventionRecord] = (),
     max_specs: int | None = None,
     min_replicates: int = 2,
+    allow_subagents: bool = True,
 ) -> list[AblationSpec]:
     """Plan leave-one-out ablations of every adopted component (B-2 intervention rule).
 
@@ -545,25 +693,7 @@ def plan_component_ablations(
     first. The runner executes >= `min_replicates` rollouts per spec, plus unablated replicates,
     and calls `apply_ablation_results`.
     """
-    comp_of_edit: dict[str, str] = {i.intervention_id: component_key(i.component) for i in interventions}
-    edits_by_comp: dict[str, list[str]] = {}
-    for r in rows:
-        if isinstance(r, InterventionRecord):
-            eid, comp = r.intervention_id, component_key(r.component)
-        elif isinstance(r, Mapping):
-            eid = str(r.get("edit_id") or r.get("intervention_id") or "")
-            comp = component_key(str(r.get("component") or comp_of_edit.get(eid, "")))
-        else:
-            eid = str(getattr(r, "edit_id", "") or "")
-            comp = comp_of_edit.get(eid, "")
-        if eid and comp:
-            edits_by_comp.setdefault(comp, []).append(eid)
-
-    paths_by_comp: dict[str, list[str]] = {}
-    for path in sorted(set(adopted_tree) | set(base_tree)):
-        if adopted_tree.get(path) != base_tree.get(path):
-            paths_by_comp.setdefault(component_key(path), []).append(path)
-
+    edits_by_comp, paths_by_comp = _collect_edits_and_paths(adopted_tree, base_tree, rows, interventions)
     specs: list[AblationSpec] = []
     for comp, paths in paths_by_comp.items():
         ablated = dict(adopted_tree)
@@ -575,7 +705,13 @@ def plan_component_ablations(
         in_adopted = any(p in adopted_tree for p in paths)
         in_base = any(p in base_tree for p in paths)
         change = "modified" if (in_adopted and in_base) else ("added" if in_adopted else "removed")
-        sid = "abl:" + sha256_text(f"{comp}:{sorted(paths)}:{sorted(ablated.items())}")[:12]
+        metadata = _intervention_metadata(ablated, adopted_tree, comp,
+                                          expected_component_hash=HT.component_content_hash(base_tree, comp),
+                                          allow_subagents=allow_subagents)
+        sid = "abl:" + sha256_text(
+            f"{HT.component_content_hash(base_tree, comp)}:{HT.component_content_hash(adopted_tree, comp)}:"
+            f"{metadata['reference_tree_hash']}:{metadata['intervention_tree_hash']}"
+        )[:20]
         specs.append(
             AblationSpec(
                 spec_id=sid,
@@ -585,9 +721,70 @@ def plan_component_ablations(
                 edit_ids=tuple(dict.fromkeys(edits_by_comp.get(comp, []))),
                 paths=tuple(paths),
                 min_replicates=max(2, int(min_replicates)),
+                estimand="leave-one-out",
+                before_component_hash=HT.component_content_hash(base_tree, comp),
+                after_component_hash=HT.component_content_hash(adopted_tree, comp),
+                changed_lines=_changed_lines(adopted_tree, base_tree, paths),
+                **metadata,
             )
         )
-    specs.sort(key=lambda sp: (0 if sp.edit_ids else 1, sp.component))
+    # Bound edits first, then the largest changes (the component cap keeps the edits most likely to matter).
+    specs.sort(key=lambda sp: (0 if sp.edit_ids else 1, -sp.changed_lines, sp.component))
+    return specs[:max_specs] if max_specs is not None else specs
+
+
+def plan_add_one_contrasts(
+    adopted_tree: Mapping[str, str],
+    base_tree: Mapping[str, str],
+    rows: Sequence[Any],
+    *,
+    interventions: Sequence[InterventionRecord] = (),
+    max_specs: int | None = None,
+    min_replicates: int = 2,
+    allow_subagents: bool = True,
+) -> list[AblationSpec]:
+    """Plan add-one contrasts (B-2): `base_tree` plus ONE changed component from `adopted_tree`.
+
+    Used when a multi-component bundle beats the base runs by at least `delta` yet no single
+    leave-one-out ablation is supported (redundant components). Each spec tests sufficiency on
+    top of `base_tree` and is labelled with `estimand="add-one"` (distinct from leave-one-out).
+    """
+    edits_by_comp, paths_by_comp = _collect_edits_and_paths(adopted_tree, base_tree, rows, interventions)
+    specs: list[AblationSpec] = []
+    for comp, paths in paths_by_comp.items():
+        single = dict(base_tree)
+        for path in paths:
+            if path in adopted_tree:
+                single[path] = adopted_tree[path]
+            else:
+                single.pop(path, None)
+        in_adopted = any(p in adopted_tree for p in paths)
+        in_base = any(p in base_tree for p in paths)
+        change = "modified" if (in_adopted and in_base) else ("added" if in_adopted else "removed")
+        metadata = _intervention_metadata(single, base_tree, comp,
+                                          expected_component_hash=HT.component_content_hash(adopted_tree, comp),
+                                          allow_subagents=allow_subagents)
+        sid = "add1:" + sha256_text(
+            f"{HT.component_content_hash(base_tree, comp)}:{HT.component_content_hash(adopted_tree, comp)}:"
+            f"{metadata['reference_tree_hash']}:{metadata['intervention_tree_hash']}"
+        )[:20]
+        specs.append(
+            AblationSpec(
+                spec_id=sid,
+                component=comp,
+                change=change,
+                ablated_tree=single,
+                edit_ids=tuple(dict.fromkeys(edits_by_comp.get(comp, []))),
+                paths=tuple(paths),
+                min_replicates=max(2, int(min_replicates)),
+                estimand="add-one",
+                before_component_hash=HT.component_content_hash(base_tree, comp),
+                after_component_hash=HT.component_content_hash(adopted_tree, comp),
+                changed_lines=_changed_lines(adopted_tree, base_tree, paths),
+                **metadata,
+            )
+        )
+    specs.sort(key=lambda sp: (0 if sp.edit_ids else 1, -sp.changed_lines, sp.component))
     return specs[:max_specs] if max_specs is not None else specs
 
 
@@ -598,14 +795,15 @@ def apply_ablation_results(
     specs: Sequence[AblationSpec] = (),
     delta: float = 0.10,
 ) -> ContrastReport:
-    """Set `intervention_evidence` and labels from executed ablations (B-2 intervention rule).
+    """Set `intervention_evidence` and labels from executed ablations or add-one contrasts (B-2).
 
     `results` maps a spec id (or component) to `{"unablated": [...], "ablated": [...]}` graded
-    outcomes (None for a replicate without a valid label), optionally with `edit_ids`. Each linked
-    row gets the `evaluate_ablation_intervention` verdict, with the spec's `min_replicates` valid
-    replicates required on each side: `intervention-supported` (every valid replicate agrees in
-    direction and |diff| >= delta; direction positive = the component helped) or `inconclusive`
-    (including too few valid replicates). Rows without a result are kept.
+    outcomes (None for a replicate without a valid label), optionally with `edit_ids` and
+    `estimand`. Each linked row gets the `evaluate_ablation_intervention` verdict, with the
+    spec's `min_replicates` valid replicates required on each side: `intervention-supported`
+    (every valid replicate agrees in direction and |diff| >= delta; direction positive = the
+    component helped) or `inconclusive` (including too few valid replicates). Rows without a
+    result are kept.
     """
     spec_by_key: dict[str, AblationSpec] = {}
     for sp in specs:
@@ -617,16 +815,33 @@ def apply_ablation_results(
         sp = spec_by_key.get(str(key))
         edit_ids = tuple(res_map.get("edit_ids") or (sp.edit_ids if sp else ()))
         need = sp.min_replicates if sp else MIN_ABLATION_REPLICATES
+        estimand = str(res_map.get("estimand") or (sp.estimand if sp else "leave-one-out"))
         label, detail = evaluate_ablation_intervention(
-            res_map.get("unablated") or (), res_map.get("ablated") or (), delta=delta, min_replicates=need
+            res_map.get("unablated") or (), res_map.get("ablated") or (), delta=delta, min_replicates=need,
+            estimand=estimand,
         )
         detail = {
             "spec_id": sp.spec_id if sp else str(key),
             "component": sp.component if sp else str(res_map.get("component") or key),
-            "rule": f"leave-one-out, >={detail['min_replicates']} valid replicates each, unanimous direction, |diff| >= delta",
+            "estimand": estimand,
+            "rule": f"{estimand}, >={detail['min_replicates']} valid replicates each, unanimous direction, |diff| >= delta",
             "label": label,
             **detail,
         }
+        if sp is not None and sp.after_component_hash:
+            detail.update({k: v for k, v in sp.to_dict().items() if k in (
+                "before_component_hash", "after_component_hash", "reference_tree_hash",
+                "intervention_tree_hash", "intervention_paths", "auxiliary_paths", "validation_errors", "changed_lines",
+            )})
+        if sp is not None and sp.validation_errors:
+            label = "inconclusive"
+            detail.update(label=label, direction="none", graded_diff=None,
+                          reason="structurally untestable contrast: " + "; ".join(sp.validation_errors))
+        for name in ("unablated_run_ids", "ablated_run_ids", "execution_status"):
+            if name in res_map:
+                detail[name] = res_map[name]
+        if res_map.get("evidence_pointers"):
+            detail["evidence_pointers"] = list(res_map["evidence_pointers"])
         for eid in edit_ids:
             verdict_by_edit[eid] = (label, detail)
     rows: list[AttributionRow] = []
@@ -636,6 +851,14 @@ def apply_ablation_results(
             rows.append(row)
             continue
         label, detail = got
+        # Preserve an earlier leave-one-out summary when an add-one contrast follows it.
+        if detail.get("estimand") == "add-one" and row.intervention_evidence:
+            try:
+                prior = json.loads(row.intervention_evidence)
+                if isinstance(prior, dict) and prior.get("estimand") == "leave-one-out":
+                    detail = {**detail, "leave_one_out_prior": prior}
+            except ValueError:
+                pass
         supported = label == "intervention-supported"
         rows.append(
             AttributionRow(
@@ -646,11 +869,16 @@ def apply_ablation_results(
                 intervention_evidence=json.dumps(detail, sort_keys=True),
                 label="intervention-supported" if supported else "inconclusive",
                 confidence=round(max(row.confidence, 0.8), 4) if supported else round(min(row.confidence, 0.5), 4),
-                supporting_pointers=row.supporting_pointers,
+                supporting_pointers=tuple(dict.fromkeys((*row.supporting_pointers, *detail.get("evidence_pointers", ())))),
                 contradicting_pointers=row.contradicting_pointers,
                 direction=str(detail.get("direction", "none")) if supported else "none",
             )
         )
+    suffix = "+add1" if any((r.get("estimand") if isinstance(r, Mapping) else None) == "add-one" for r in results.values()) or any(sp.estimand == "add-one" for sp in specs) else "+ablation"
+    ver = report.analyzer_version if report.analyzer_version.endswith(suffix) else report.analyzer_version + suffix
+    counts = dict(report.call_counts)
+    count_key = "add_one_contrasts" if suffix == "+add1" else "ablations"
+    counts[count_key] = len(results)
     return ContrastReport(
         report_id=report.report_id,
         task_id=report.task_id,
@@ -663,10 +891,10 @@ def apply_ablation_results(
         omitted_regions=report.omitted_regions,
         extraction_failures=report.extraction_failures,
         status=report.status,
-        analyzer_version=report.analyzer_version + "+ablation",
+        analyzer_version=ver,
         root_model=report.root_model,
         sub_model=report.sub_model,
-        call_counts={**dict(report.call_counts), "ablations": len(results)},
+        call_counts=counts,
         pointer_validation=report.pointer_validation,
     )
 
@@ -1418,6 +1646,15 @@ class AdaptiveRLMAnalyzer:
             json.dumps(dict(record), indent=2, default=str) + "\n", encoding="utf-8"
         )
 
+    def _log_final_answer(self, rollout_id: str, text: str, parsed: Mapping[str, Any] | None) -> None:
+        if self.log_dir is None:
+            return
+        self.log_dir.mkdir(parents=True, exist_ok=True)
+        safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", rollout_id)
+        (self.log_dir / f"{safe}.final_answer.json").write_text(
+            json.dumps({"text": text, "parsed": parsed}, indent=2, default=str) + "\n", encoding="utf-8"
+        )
+
     def _program_notes_text(self) -> str:
         if self.program_notes_path.is_file():
             return self.program_notes_path.read_text(encoding="utf-8")
@@ -1495,6 +1732,7 @@ class AdaptiveRLMAnalyzer:
                     f"async_llm_query={is_async}."
                 )
                 final_answer_text: str | None = None
+                cut_offs = 0
                 for turn in range(1, self.max_root_turns + 1):
                     # B1 v2 C12-style history budget: structured summary of earlier turns + last N turns verbatim.
                     earlier = history_summaries[: max(0, len(history_verbatim) - self.keep_last_turns)]
@@ -1511,7 +1749,18 @@ class AdaptiveRLMAnalyzer:
                         + ("`await llm_query(...)`" if is_async else "`llm_query(...)` / `llm_query_batched(...)`")
                         + " on divergence slices, and sets `answer['content'] = json.dumps({...}); "
                         "answer['ready'] = True` when finished. Finish by the last turn even if "
-                        "some slices were skipped (list them in `omitted_slices`)."
+                        "some slices were skipped (list them in `omitted_slices`). Each reply has an output "
+                        "limit (reasoning included); a block cut off before its closing fence is not run, so "
+                        "keep blocks short."
+                        + (
+                            "\nTHIS IS THE LAST TURN. Emit a SHORT block that only assembles `answer['content']` "
+                            "from variables you already computed (no new analysis, no sub-calls) and sets "
+                            "`answer['ready'] = True`; list anything unfinished in `omitted_slices`."
+                            if turn == self.max_root_turns
+                            else "\nOne turn remains after this one: if the analysis is done, set `answer` now."
+                            if turn == self.max_root_turns - 1
+                            else ""
+                        )
                     )
                     r_res = scoped_root.invoke(root_prompt, rollout_id=f"{rollout_id}-root")
                     root_calls += 1
@@ -1527,6 +1776,19 @@ class AdaptiveRLMAnalyzer:
                         self._log_turn(rollout_id, turn, {"turn": turn, "root_response": resp_text, "code_block_found": False})
                         history_verbatim.append(f"Turn {turn} ERROR: no ```repl``` code fence found; reply with a ```repl``` block.")
                         history_summaries.append(f"Turn {turn}: missing code fence (not executed)")
+                        continue
+                    if reply_cut_off(code, block_closed):
+                        cut_offs += 1
+                        turn_errors.append(f"repl_turn_{turn}:reply_cut_off_at_output_limit")
+                        self._log_turn(rollout_id, turn, {"turn": turn, "root_response": resp_text,
+                                                          "code_block_found": False, "cut_off": True,
+                                                          "exec_ok": None, "final_answer_set": False,
+                                                          "sub_calls_so_far": scoped_sub.call_count})
+                        history_verbatim.append(
+                            f"Turn {turn} NOT RUN: your reply reached the output limit before the ```repl``` block "
+                            "closed, so none of it ran. Send a shorter block; variables from earlier turns persist."
+                        )
+                        history_summaries.append(f"Turn {turn}: reply cut off at the output limit (not run)")
                         continue
                     exec_res = runtime.execute(code)
                     failed = _exec_failed(exec_res)
@@ -1575,12 +1837,16 @@ class AdaptiveRLMAnalyzer:
                         break
                 if final_answer_text:
                     parsed = _parse_json_object(final_answer_text)
+                    # The root's answer before validation, so effect claims the filter downgrades stay auditable.
+                    self._log_final_answer(rollout_id, final_answer_text, parsed)
                     if parsed is not None:
                         payload = parsed
                     else:
                         extraction_failures.append("repl_final_answer_unparseable")
                 else:
                     extraction_failures.append("repl_no_final_answer_within_root_turns")
+                if cut_offs:
+                    turn_omissions.append(f"root_replies_cut_off={cut_offs}")
                 if not payload:
                     extraction_failures.extend(turn_errors)
             else:
@@ -1606,8 +1872,7 @@ class AdaptiveRLMAnalyzer:
             runtime.stop()
 
         sub_calls = scoped_sub.call_count
-        for err in payload.get("sub_errors", ()):
-            extraction_failures.append(str(err))
+        sub_errors = [str(err) for err in payload.get("sub_errors", ())]
 
         run_obs = dict(extracted["run_observations"])
         for lbl, raw_summary in dict(payload.get("run_summaries", {})).items():
@@ -1657,6 +1922,19 @@ class AdaptiveRLMAnalyzer:
                 )
             )
 
+        # A failed sub-call (e.g. a slice answer that is not JSON) makes the report incomplete only when the root's
+        # answer then lacks a run summary or an edit result; otherwise it is a recovered omission (2026-12-11).
+        summarized = {str(lbl) for lbl, raw in dict(payload.get("run_summaries", {})).items()
+                      if (_parse_json_object(str(raw)) or {}).get("observation")}
+        answered = {str(i.get("edit_id")) for i in payload.get("edit_results", ())
+                    if not i.get("error") and _parse_json_object(str(i.get("raw", "")))}
+        covered = (bool(payload) and all(rv.label in summarized for rv in bundle.runs)
+                   and all(itv.intervention_id in answered for itv in bundle.interventions))
+        if sub_errors and covered:
+            turn_omissions.append(f"sub_errors_recovered={len(sub_errors)}")
+        else:
+            extraction_failures.extend(sub_errors)
+
         inspected_runs = [str(r) for r in payload.get("inspected_runs", ())]
         all_run_labels = [rv.label for rv in bundle.runs]
         omitted_regions = [f"run:{lbl}:skipped_clean_base" for lbl in all_run_labels if lbl not in inspected_runs]
@@ -1684,7 +1962,7 @@ class AdaptiveRLMAnalyzer:
             analyzer_version=f"b1-v2-rlm-{self.runtime_backend}-{mode_tag}-notes-{notes_digest}",
             root_model=self.root_model.canonical if root_calls > 0 else "scripted-program",
             sub_model=self.sub_bridge.model.canonical,
-            call_counts={"root": root_calls, "sub": sub_calls, "turn_errors": len(turn_errors)},
+            call_counts={"root": root_calls, "sub": sub_calls, "turn_errors": len(turn_errors), "sub_errors": len(sub_errors)},
         )
         return validate_and_filter_report(raw, bundle, strict_v2_labels=self.v2_mode)
 

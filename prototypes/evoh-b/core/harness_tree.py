@@ -519,6 +519,21 @@ def _validate_policy_doc(rel: str, doc: Mapping[str, Any]) -> list[str]:
     return []
 
 
+def component_key(path: str) -> str:
+    """The intervention unit: an entire skill/program/subagent directory, else one file."""
+    parts = str(path).strip().lstrip("./").split("/")
+    if len(parts) >= 2 and parts[0] in ("skills", "sub_agents", "programs"):
+        return "/".join(parts[:2])
+    return "/".join(parts)
+
+
+def component_content_hash(tree: Mapping[str, str], component: str) -> str:
+    """Content identity, including paths and explicit absence, for one logical component."""
+    comp = component_key(component)
+    files = {p: tree[p] for p in sorted(tree) if component_key(p) == comp}
+    return "component:" + sha256_text(canonical_json({"component": comp, "files": files}))
+
+
 def diff_trees(base: Tree, candidate: Tree) -> dict[str, Any]:
     """Compute added, removed, modified paths and unified diffs between two harness trees."""
     keys = sorted(set(base) | set(candidate))
@@ -581,6 +596,8 @@ def extract_interventions_and_facts(
                 diff_text=diff_text,
                 kind=kind,
                 cited_pointers=tuple(cited_pointers),
+                before_component_hash=component_content_hash(base_tree, rel),
+                after_component_hash=component_content_hash(candidate_tree, rel),
             )
         )
         for f_idx, match in enumerate(fact_matches, start=1):

@@ -1,0 +1,45 @@
+{
+  "report_id": "cr:gson-b8bc58254c:rlm:fd89ad6701",
+  "task_id": "gson-b8bc58254c",
+  "schema": "evoh.contrast_report/v1",
+  "run_observations": {
+    "base1": "run=gson-b8bc58254c-cal-medium; ok=True; t0_passed=True; steps=27; actions=27; errors=2; signals=[compile_error_prone=passed, regression_tests=passed, candidate_tests=passed, error_prone_differential=passed, bytecode_jdeps=passed]; summary=mandatory_passed=True; compile_error_prone=passed, regression_tests=passed, candidate_tests=passed, error_prone_differen | rlm: Delivered and recorded ok=true; all five recorded T0 checks and the mandatory gate passed. The implementation patch adds public static newJsonStringBuilder(), returning a fresh empty StringBuilder; toString() calls this factory while retaining its serialization logic. Its added test checks freshness, initial emptiness and independent mutation; the candidate-test signal reports 1 test, 0 failures. The regression signal reports 1854 tests, 1 baseline failure and 0 regressions. Error Prone differential reports no new/resolved/moved findings. Two tool errors occurred: reading the not-yet-created JsonElementTest.java and a permission-denied external-directory read; neither is shared with base2. Compared with base2, this run used 27 versus 15 recorded steps (+12), without a recorded pass/fail difference. The first LCS tool divergence is grep versus glob, with no preceding matched action and equal outcomes; it is not decisive. Hypothesis: the implementations reflect different interpretations of the requested API (empty-builder factory versus receiver-serializing instance method); the evidence does not establish why they diverged or which interpretation the task requires.",
+    "base2": "run=gson-b8bc58254c-stock2; ok=True; t0_passed=True; steps=15; actions=15; errors=0; signals=[compile_error_prone=passed, regression_tests=passed, candidate_tests=passed, error_prone_differential=passed, bytecode_jdeps=passed]; summary=mandatory_passed=True; compile_error_prone=passed, regression_tests=passed, candidate_tests=passed, error_prone_differen | rlm: Delivered and recorded ok=true; all five recorded T0 checks and the mandatory gate passed. The implementation patch adds public instance newJsonStringBuilder(), writes this element into a fresh builder using a LENIENT JsonWriter and Streams.write, and delegates toString() to newJsonStringBuilder().toString(). Its added tests cover serialized content, a new builder on each call and non-finite numbers; the candidate-test signal reports 2 tests, 0 failures. This directly confirms the implementation behavior that the earlier semantic slice could only infer from test names. Base1 instead exposes a static empty-builder factory: these are different API contracts despite both runs passing their own tests. The regression signal again reports 1854 tests, 1 baseline failure and 0 regressions. Both runs have passing compile, differential and bytecode-dependency signals; there is no recorded mandatory-gate status transition or finding-list difference. No T1 records are supplied, so a T0-to-T1 transition cannot be assessed. There is no shared ERROR signature or failing assessment signal across the two supplied runs. The shared baseline failure count does not identify a shared candidate-induced failure. No harness interventions, edited C5/C6/C7/C11 components or replicated leave-one-out ablations were supplied; component-use attribution and intervention effects are therefore not established, and edit_results is empty. This is an observational contract contrast, not a demonstrated improvement."
+  },
+  "edit_rows": [],
+  "shared_failures": [],
+  "cross_run_relations": [
+    "change_model[static_vs_instance]: gson/src/main/java/com/google/gson/JsonElement.java:JsonElement.newJsonStringBuilder",
+    "change_model[method_coverage]: gson/src/test/java/com/google/gson/JsonElementTest.java:JsonElementTest.newJsonStringBuilder_allowsNonFiniteNumbersLikeToString",
+    "change_model[method_coverage]: gson/src/test/java/com/google/gson/JsonElementTest.java:JsonElementTest.newJsonStringBuilder_returnsFreshEmptyBuilder",
+    "change_model[method_coverage]: gson/src/test/java/com/google/gson/JsonElementTest.java:JsonElementTest.newJsonStringBuilder_serializesElementAndReturnsNewBuilder",
+    "change_model[body_region]: gson/src/main/java/com/google/gson/JsonElement.java:instance JsonElement.toString()"
+  ],
+  "inspected_regions": [
+    "run:base1",
+    "run:base2"
+  ],
+  "omitted_regions": [
+    "Earlier root inspection stdout was truncated; bulk evidence remains in context and is re-inspected selectively.",
+    "root_turn_1:stdout_omitted=599_chars",
+    "root_turn_2:stdout_omitted=12541_chars"
+  ],
+  "extraction_failures": [],
+  "status": "complete",
+  "analyzer_version": "b1-v2-rlm-harness-cg-adaptive-notes-7c71fa39",
+  "root_model": "github-copilot/gpt-6.1-sol#high",
+  "sub_model": "github-copilot/gpt-6-luna#medium",
+  "call_counts": {
+    "root": 4,
+    "sub": 2,
+    "turn_errors": 0,
+    "sub_errors": 0
+  },
+  "pointer_validation": {
+    "total_checked": 0,
+    "resolved": 0,
+    "unresolved": [],
+    "resolution_rate": 1.0,
+    "all_admitted_resolved": true
+  }
+}

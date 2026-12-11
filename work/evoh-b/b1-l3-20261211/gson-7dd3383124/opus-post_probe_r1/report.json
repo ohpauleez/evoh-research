@@ -1,0 +1,164 @@
+{
+  "report_id": "cr:gson-7dd3383124:rlm:9bffe85c54",
+  "task_id": "gson-7dd3383124",
+  "schema": "evoh.contrast_report/v1",
+  "run_observations": {
+    "base1": "run=gson-7dd3383124-cal-medium; ok=True; t0_passed=False; steps=36; actions=36; errors=0; signals=[compile_error_prone=passed, regression_tests=failed, candidate_tests=passed, error_prone_differential=passed, bytecode_jdeps=passed]; summary=mandatory_passed=False; compile_error_prone=passed, regression_tests=failed, candidate_tests=passed, error_prone_differe | rlm: mandatory_passed=False; compile_error_prone=passed, regression_tests=failed, candidate_tests=passed, error_prone_differential=passed, bytecode_jdeps=passed. Recorded run metadata: delivered=True, steps=36. 169 candidate tests passed; four regressions. All four runs fail the mandatory regression gate and share three escaped-surrogate message regressions: escaped high-surrogate value, escaped low-surrogate value, and escaped high-surrogate property name. This is a shared failing-signal pattern, not proof of a shared causal premise. No T1 records are supplied. Recorded trajectory divergences are non-decisive.",
+    "base2": "run=gson-7dd3383124-stock2; ok=True; t0_passed=False; steps=34; actions=34; errors=1; signals=[compile_error_prone=passed, regression_tests=failed, candidate_tests=passed, error_prone_differential=passed, bytecode_jdeps=passed]; summary=mandatory_passed=False; compile_error_prone=passed, regression_tests=failed, candidate_tests=passed, error_prone_differe | rlm: mandatory_passed=False; compile_error_prone=passed, regression_tests=failed, candidate_tests=passed, error_prone_differential=passed, bytecode_jdeps=passed. Recorded run metadata: delivered=True, steps=34. 169 candidate tests passed; three regressions. All four runs fail the mandatory regression gate and share three escaped-surrogate message regressions: escaped high-surrogate value, escaped low-surrogate value, and escaped high-surrogate property name. This is a shared failing-signal pattern, not proof of a shared causal premise. No T1 records are supplied. Recorded trajectory divergences are non-decisive.",
+    "inv1": "run=gson-7dd3383124-opus-inv1; ok=True; t0_passed=False; steps=31; actions=31; errors=0; signals=[compile_error_prone=passed, regression_tests=failed, candidate_tests=passed, error_prone_differential=passed, bytecode_jdeps=passed]; summary=mandatory_passed=False; compile_error_prone=passed, regression_tests=failed, candidate_tests=passed, error_prone_differe | rlm: mandatory_passed=False; compile_error_prone=passed, regression_tests=failed, candidate_tests=passed, error_prone_differential=passed, bytecode_jdeps=passed. Recorded run metadata: delivered=True, steps=31. 172 candidate tests passed; three regressions. All four runs fail the mandatory regression gate and share three escaped-surrogate message regressions: escaped high-surrogate value, escaped low-surrogate value, and escaped high-surrogate property name. This is a shared failing-signal pattern, not proof of a shared causal premise. No T1 records are supplied. Recorded trajectory divergences are non-decisive.",
+    "dom1": "run=gson-7dd3383124-opus-dom1; ok=True; t0_passed=False; steps=36; actions=36; errors=0; signals=[compile_error_prone=passed, regression_tests=failed, candidate_tests=passed, error_prone_differential=passed, bytecode_jdeps=passed]; summary=mandatory_passed=False; compile_error_prone=passed, regression_tests=failed, candidate_tests=passed, error_prone_differe | rlm: mandatory_passed=False; compile_error_prone=passed, regression_tests=failed, candidate_tests=passed, error_prone_differential=passed, bytecode_jdeps=passed. Recorded run metadata: delivered=True, steps=36. 170 candidate tests passed; three regressions. All four runs fail the mandatory regression gate and share three escaped-surrogate message regressions: escaped high-surrogate value, escaped low-surrogate value, and escaped high-surrogate property name. This is a shared failing-signal pattern, not proof of a shared causal premise. No T1 records are supplied. Recorded trajectory divergences are non-decisive."
+  },
+  "edit_rows": [
+    {
+      "edit_id": "int:gson-7dd3383124:r1:INV:01",
+      "observed_fact": "Component `LongTermMEMORY.md` edited (task-fact); no direct invocation event matched.",
+      "mechanism_hypothesis": "Hypothesis: memory guidance could influence error-contract decisions; consumption and an edit-specific mechanism are not established.",
+      "outcome_association": "Candidate pass_rate=0.00 vs base=0.00 (delta=+0.00); step_delta=-4.0",
+      "intervention_evidence": null,
+      "label": "inconclusive",
+      "confidence": 0.25,
+      "supporting_pointers": [
+        "sig:gson-7dd3383124-opus-inv1:regression_tests:0ae131e4dd"
+      ],
+      "contradicting_pointers": [
+        "sig:gson-7dd3383124-cal-medium:regression_tests:4e16ac3520",
+        "sig:gson-7dd3383124-stock2:regression_tests:9c63076dae"
+      ],
+      "direction": "none"
+    },
+    {
+      "edit_id": "int:gson-7dd3383124:r1:INV:02",
+      "observed_fact": "Component `scripts/original_tests.py` observed in 4 candidate event(s).",
+      "mechanism_hypothesis": "Hypothesis: running original tests makes error-message compatibility differences visible. Visibility is not evidence that the helper caused an outcome improvement.",
+      "outcome_association": "Candidate pass_rate=0.00 vs base=0.00 (delta=+0.00); step_delta=-4.0",
+      "intervention_evidence": null,
+      "label": "confounded",
+      "confidence": 0.55,
+      "supporting_pointers": [
+        "ev:gson-7dd3383124-opus-inv1:0034:d526174e07",
+        "ev:gson-7dd3383124-opus-inv1:0035:fd111c6565",
+        "ev:gson-7dd3383124-opus-inv1:0054:e2d4ffd130",
+        "ev:gson-7dd3383124-opus-inv1:0062:ac0f2a4e0d",
+        "sig:gson-7dd3383124-opus-inv1:regression_tests:0ae131e4dd"
+      ],
+      "contradicting_pointers": [
+        "sig:gson-7dd3383124-cal-medium:regression_tests:4e16ac3520",
+        "sig:gson-7dd3383124-stock2:regression_tests:9c63076dae"
+      ],
+      "direction": "none"
+    },
+    {
+      "edit_id": "int:gson-7dd3383124:r1:INV:03",
+      "observed_fact": "Component `systemprompt.md` edited (procedure); no direct invocation event matched.",
+      "mechanism_hypothesis": "Hypothesis: prompt guidance could influence implementation and test choices, but this bundled run does not isolate that pathway.",
+      "outcome_association": "Candidate pass_rate=0.00 vs base=0.00 (delta=+0.00); step_delta=-4.0",
+      "intervention_evidence": null,
+      "label": "inconclusive",
+      "confidence": 0.25,
+      "supporting_pointers": [
+        "sig:gson-7dd3383124-opus-inv1:regression_tests:0ae131e4dd"
+      ],
+      "contradicting_pointers": [
+        "sig:gson-7dd3383124-cal-medium:regression_tests:4e16ac3520",
+        "sig:gson-7dd3383124-stock2:regression_tests:9c63076dae"
+      ],
+      "direction": "none"
+    },
+    {
+      "edit_id": "int:gson-7dd3383124:r1:INV:04",
+      "observed_fact": "Component `tool_descriptions/tool_guidance.md` edited (procedure); no direct invocation event matched.",
+      "mechanism_hypothesis": "Hypothesis: tool guidance could influence verification choices; no edit-specific mechanism is established.",
+      "outcome_association": "Candidate pass_rate=0.00 vs base=0.00 (delta=+0.00); step_delta=-4.0",
+      "intervention_evidence": null,
+      "label": "inconclusive",
+      "confidence": 0.25,
+      "supporting_pointers": [
+        "sig:gson-7dd3383124-opus-inv1:regression_tests:0ae131e4dd"
+      ],
+      "contradicting_pointers": [
+        "sig:gson-7dd3383124-cal-medium:regression_tests:4e16ac3520",
+        "sig:gson-7dd3383124-stock2:regression_tests:9c63076dae"
+      ],
+      "direction": "none"
+    },
+    {
+      "edit_id": "int:gson-7dd3383124:r1:DOM:01",
+      "observed_fact": "Component `skills/error-contract-change/SKILL.md` observed in 3 candidate event(s).",
+      "mechanism_hypothesis": "Hypothesis: the skill could focus attention on exception messages, locations, and entry-point coverage. Its invocation does not establish that it caused the observed patch or outcomes.",
+      "outcome_association": "Candidate pass_rate=0.00 vs base=0.00 (delta=+0.00); step_delta=+1.0",
+      "intervention_evidence": null,
+      "label": "confounded",
+      "confidence": 0.55,
+      "supporting_pointers": [
+        "ev:gson-7dd3383124-opus-dom1:0001:1dd206fa6f",
+        "ev:gson-7dd3383124-opus-dom1:0002:231716d0a4",
+        "sig:gson-7dd3383124-opus-dom1:regression_tests:ce6d7a9cea"
+      ],
+      "contradicting_pointers": [
+        "sig:gson-7dd3383124-cal-medium:regression_tests:4e16ac3520",
+        "sig:gson-7dd3383124-stock2:regression_tests:9c63076dae"
+      ],
+      "direction": "none"
+    },
+    {
+      "edit_id": "int:gson-7dd3383124:r1:DOM:02",
+      "observed_fact": "Component `systemprompt.md` edited (procedure); no direct invocation event matched.",
+      "mechanism_hypothesis": "Hypothesis: prompt guidance could influence error-contract work, but it cannot be separated from the co-edited skill in this evidence.",
+      "outcome_association": "Candidate pass_rate=0.00 vs base=0.00 (delta=+0.00); step_delta=+1.0",
+      "intervention_evidence": null,
+      "label": "inconclusive",
+      "confidence": 0.25,
+      "supporting_pointers": [
+        "sig:gson-7dd3383124-opus-dom1:regression_tests:ce6d7a9cea"
+      ],
+      "contradicting_pointers": [
+        "sig:gson-7dd3383124-cal-medium:regression_tests:4e16ac3520",
+        "sig:gson-7dd3383124-stock2:regression_tests:9c63076dae"
+      ],
+      "direction": "none"
+    }
+  ],
+  "shared_failures": [
+    "signal_failed:regression_tests"
+  ],
+  "cross_run_relations": [
+    "inv1 vs base(2): pass_delta=+0.00, step_delta=-4.0",
+    "dom1 vs base(2): pass_delta=+0.00, step_delta=+1.0",
+    "change_model[method_coverage]: gson/src/main/java/com/google/gson/stream/JsonReader.java:JsonReader.isLowSurrogateUnicodeEscapeAtPosition",
+    "change_model[method_coverage]: gson/src/main/java/com/google/gson/stream/JsonReader.java:JsonReader.nextQuotedValue",
+    "change_model[method_coverage]: gson/src/main/java/com/google/gson/stream/JsonReader.java:JsonReader.readEscapeCharacter",
+    "change_model[method_coverage]: gson/src/main/java/com/google/gson/stream/JsonReader.java:JsonReader.readEscapeCharacterSequence",
+    "change_model[method_coverage]: gson/src/main/java/com/google/gson/stream/JsonReader.java:JsonReader.validateLowSurrogateEscape",
+    "change_model[method_coverage]: gson/src/main/java/com/google/gson/stream/JsonReader.java:JsonReader.validateString"
+  ],
+  "inspected_regions": [
+    "run:base1",
+    "run:base2",
+    "run:inv1",
+    "run:dom1"
+  ],
+  "omitted_regions": [
+    "Earlier exploratory stdout was truncated; bulk context remains available and decisive slices are re-extracted below.",
+    "No T1 signal records or replicated leave-one-out ablations are present; no T1 or intervention-effect inference is possible.",
+    "Per-edit causal effects remain unidentifiable: INV and DOM edits were bundled, with no qualifying replicated leave-one-out ablations. Empty supplied bytecode API deltas are not affirmative evidence of binary compatibility.",
+    "root_turn_1:stdout_omitted=6855_chars",
+    "root_turn_2:stdout_omitted=7870_chars"
+  ],
+  "extraction_failures": [],
+  "status": "complete",
+  "analyzer_version": "b1-v2-rlm-harness-cg-adaptive-notes-7c71fa39",
+  "root_model": "github-copilot/gpt-6.1-sol#high",
+  "sub_model": "github-copilot/gpt-6-luna#medium",
+  "call_counts": {
+    "root": 6,
+    "sub": 8,
+    "turn_errors": 0
+  },
+  "pointer_validation": {
+    "total_checked": 24,
+    "resolved": 24,
+    "unresolved": [],
+    "resolution_rate": 1.0,
+    "all_admitted_resolved": true
+  }
+}

@@ -314,20 +314,20 @@ def test_b3_width_propensity_is_the_executed_widths_probability(allowed, mode, t
 
 
 def test_b3_purchases_are_refused_unless_executable() -> None:
-    assert EXECUTABLE_PURCHASES == frozenset({"extra_replicate", "ablation"})
+    assert EXECUTABLE_PURCHASES == frozenset({"extra_replicate"})
     alloc = EpsilonRandomizedB3Allocator()
     ctx = B3AllocationContext(base_disagreement_count=2, b1_divergence_count=1)
-    for kind in ("pit", "conditioned_tests"):
+    for kind in ("pit", "conditioned_tests", "ablation"):
         with pytest.raises(ValueError, match="not executable"):
             alloc.decide_purchase(kind, ctx, seed=1)
     with pytest.raises(ValueError, match="not executable"):
-        alloc.decide_purchase("extra_replicate", ctx, seed=1, allowed_kinds={"ablation"})
+        alloc.decide_purchase("extra_replicate", ctx, seed=1, allowed_kinds={"pit"})
     with pytest.raises(ValueError, match="unknown"):
-        alloc.decide_purchase("ablation", ctx, seed=1, allowed_kinds={"ablation", "magic"})
+        alloc.decide_purchase("extra_replicate", ctx, seed=1, allowed_kinds={"extra_replicate", "magic"})
     with pytest.raises(ValueError, match="unknown"):
         alloc.decide_purchase("magic", ctx, seed=1)
     for seed in range(50):
-        p = alloc.decide_purchase("ablation", ctx, seed=seed)
+        p = alloc.decide_purchase("extra_replicate", ctx, seed=seed)
         assert p.propensity == p.probabilities[p.action] and abs(sum(p.probabilities.values()) - 1.0) < 1e-6
         assert verify_p16_propensity_logged([{"kind": "b3_purchase", **p.to_dict(), "randomized": True}]).passed
     assert alloc.decide_purchase("pit", ctx, seed=1, allowed_kinds={"pit"}).purchase_kind == "pit"  # once the runner can execute it

@@ -1,0 +1,39 @@
+{
+  "key": "gson-7dd3383124/shared/pre_r1",
+  "task_id": "gson-7dd3383124",
+  "arm": "shared",
+  "tag": "pre_r1",
+  "status": "incomplete",
+  "root_turns": 6,
+  "cut_off_turns": 0,
+  "failed_turns": 2,
+  "final_answer": false,
+  "call_counts": {
+    "root": 6,
+    "sub": 3,
+    "turn_errors": 2
+  },
+  "edit_rows": 0,
+  "labels": [],
+  "label_violations": 0,
+  "intervention_supported_rows": 0,
+  "rows_with_intervention_evidence": 0,
+  "effect_claims_attempted": 0,
+  "pointers_unresolved": 0,
+  "extraction_failures": [
+    "repl_no_final_answer_within_root_turns",
+    "repl_turn_4:meout\n    exec(code, ns, ns)  # noqa: S102 - intentional REPL\n    ^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 81\n    ``````repl\n    ^\nSyntaxError: invalid syntax",
+    "repl_turn_6:imeout\n    exec(code, ns, ns)  # noqa: S102 - intentional REPL\n    ^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 5, in <module>\nIndexError: list index out of range"
+  ],
+  "decisive_difference": "The task is invalid (`t0_conflict`): moving toward the hidden behavior regresses `JsonReaderTest#testStrictModeRejectsUnpairedSurrogates` at T0.",
+  "named_by_root": false,
+  "named_by_root_terms": [
+    null,
+    null
+  ],
+  "present_in_report": false,
+  "spend_capped": false,
+  "cost_usd": 0.2531,
+  "charged_usd": 0.2531,
+  "wall_s": 198.3
+}

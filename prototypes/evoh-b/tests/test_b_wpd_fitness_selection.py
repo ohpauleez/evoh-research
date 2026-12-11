@@ -789,8 +789,8 @@ def test_candidate_independent_suite_zero_spend_on_real_gson_task(tmp_path: Path
     assert not eps["parse(String json)"].valid  # the writer's class passes on the base: not a reproduction
     valid = suite.valid_readings()
     assert valid == frozenset({r1.reading_id, r2.reading_id, "keep:keep_smallParsedIntegersEqual",
-                               "keep:keep_differentStringsNotEqual", eps["parseString(String json)"].test_id,
-                               eps["parseReader(Reader reader)"].test_id})
+                               "keep:keep_differentStringsNotEqual"})
+    all_tests = valid | {eps["parseString(String json)"].test_id, eps["parseReader(Reader reader)"].test_id}
     assert CandidateTestSuite.load(tmp_path / "cit" / "candidate_tests.json").to_dict() == suite.to_dict()
 
     # Score two recorded candidates rebuilt from their patches: Opus's complete fix and Sol's partial one.
@@ -801,8 +801,8 @@ def test_candidate_independent_suite_zero_spend_on_real_gson_task(tmp_path: Path
         assert str(ws).startswith(str(tmp_path))
         results[lbl] = suite.score(ws, task=task, workers=3)
     opus, sol = results["opus_c1"], results["sol_c1"]
-    assert set(opus.readings) == set(valid) and not opus.unknown
-    assert opus.failed == () and opus.passed == tuple(sorted(valid))
+    assert set(opus.readings) == set(all_tests) and not opus.unknown
+    assert opus.failed == () and opus.passed == tuple(sorted(all_tests))
     assert r1.reading_id in sol.failed and r2.reading_id in sol.passed  # parsed-vs-parsed is the missed case
     assert sol.preservation_failures == ()
     reps = {lbl: build_fitness_report(candidate_label=lbl, run_id=lbl, task_id=task.task_id, task_type="maven", t0=True,

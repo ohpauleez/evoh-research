@@ -1,0 +1,368 @@
+{
+  "error": "",
+  "estimate_usd": 1.659371,
+  "inputs": {
+    "context": {
+      "context_sha256": "e04d0735042812c6248f6174bdc44cc1dcc8497e5aeb5010af1b45343010f7e7",
+      "files": 38,
+      "recorded_context": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-002/work/gson-b8bc58254c/attempt-1/h2/context/inv1",
+      "source": {
+        "files": 306,
+        "matches_marker": true,
+        "origin": "rebuilt_from_task_bundle",
+        "tree_sha256": "98eb42fb539576219857052913bb9554ecbdb7bf314b572ba0c019f8c58afaf3"
+      }
+    },
+    "context_harness_matches_parent": true,
+    "editor_shell_drift": {},
+    "executor_settings": {
+      "differences": {},
+      "recorded": true,
+      "recorded_run_id": "gson-b8bc58254c-main-inv1"
+    },
+    "mission_sha256": "10f03ced50a23bd3d297b1985db8df1c695a4921a60967395f9153259e7297c3",
+    "reference_tree": {
+      "dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-002/work/gson-b8bc58254c/attempt-1/staging/inv1-e6f02fef9c7b",
+      "fingerprint_matches_dir": true,
+      "harvest_matches_rolled": true,
+      "origin": "substrate_staging"
+    }
+  },
+  "label": "inv1",
+  "outcomes_differ": false,
+  "recorded_stream_rolls": {
+    "gson-b8bc58254c-main-inv1": {
+      "graded_outcome": 0.9333,
+      "t0_passed": true
+    }
+  },
+  "sessions": {
+    "alternative": {
+      "cost_usd": 1.087684,
+      "editor_shell": true,
+      "error": "",
+      "execution_failed": false,
+      "fell_back": false,
+      "harvest_rejected": [],
+      "kept_base": false,
+      "ledger": {
+        "cache_read_tokens": 1156045,
+        "cache_write_tokens": 78971,
+        "cost_usd": 1.087684,
+        "episodes": 1,
+        "failed_episodes": 0,
+        "input_tokens": 50,
+        "models": [
+          "claude-opus-5.5#high"
+        ],
+        "output_tokens": 12895,
+        "reasoning_tokens": 10176,
+        "requests": 24,
+        "states": [
+          "settled"
+        ],
+        "unknown_cost_episodes": 0,
+        "wall_s": 252.671
+      },
+      "model": "github-copilot/claude-opus-5.5#high",
+      "notes": "**Summary.** I changed how the agent handles a \"cannot find symbol\" error from a hidden test. It now has to work out the call shape before editing, check that shape with a script, and name the shape it chose. I tested the new script against the original checkout and both rollouts' changes, and it behaved as expected. No agent has used it in a run yet.\n\n**What I changed**\n\n1. **New skill: `skills/hidden-symbol-compile-error/SKILL.md`, with its helper `skills/hidden-symbol-compile-error/scripts/symbol_probe.py`.**\n\n   *Why.* The two runs disagreed on what the error meant:\n   - base1 added an instance helper (decided at ev:gson-b8bc58254c-main-base1:0038 and 0040).\n   - base2 added a `public static` factory (ev:gson-b8bc58254c-main-base2:0035 and 0039).\n\n   The fitness reports show the cost. base1 passes the instance-call probe `a2r2` and fails the static-call probe `a2r1`. base2 is the exact opposite. The analysis file records the same split as \"static_vs_instance\" in `pre_r1.md`.\n\n   Neither run checked its reading against the error message before or after editing:\n   - Both went from reading `JsonElement.java` straight to a patch.\n   - The tests they wrote use only their own reading, so passing them proved nothing about the other one.\n   - base1 noticed the two readings at ev:\u2026base1:0038 but never compared them.\n\n   *What the skill makes the agent do:*\n   - **Decode the error.** Maven's `[line,col]` column points at the `.` before the method name. `location: class X` means either `X.m()` (a static call) or a call on an expression such as `foo().m()`. `location: variable v of type X` means a call on a variable.\n   - **Run the script.** It compiles small test calls for the static, expression and variable shapes with plain javac (`-Xlint:all -Werror`), outside the repository. It says which shapes reproduce the reported error, and after the fix, which shape now compiles. It also prints the column arithmetic. If it cannot read the error text it stops with exit 2 rather than guessing.\n   - **Pick one shape and say why.** Under this build, no single method can satisfy both the static and the expression shape, so the final message has to name the chosen shape and the rejected one.\n   - **Check again after the fix.** The chosen shape must compile, then the narrow test class and `test-compile` run.\n\n   *Checks I ran on the script* (in `scratch/`, against compiled classes):\n   - Original checkout: static and expression shapes both match the report; the variable shape does not.\n   - base1's change: only the expression and variable shapes compile; the static shape fails (\"non-static method \u2026 static context\").\n   - base2's change: only the static shape compiles; the other shapes fail on the `[static]` warning.\n   - Garbage input: exits 2.\n\n   These results match the fitness reports for both runs.\n\n2. **Facts about this workspace, tagged as task facts inside the skill.** Each one was checked here:\n   - The name `newJsonStringBuilder` appears nowhere in the repository.\n   - `JsonElementTest.java` does not exist.\n   - The root `pom.xml` sets `failOnWarning` with `-Xlint:all`. Plain javac confirmed that a static method called through an expression fails with the `[static]` warning under `-Werror`. So no one declaration can satisfy both readings.\n   - Column arithmetic: gson test method bodies are indented 4 spaces, and `    assertThat(` is the most common opening of a test line (2984 lines). With that opening, `JsonElement.` puts its `.` exactly at column 27. The expression reading needs 22 characters of text ending at column 26.\n   - The skill presents these as evidence for choosing a reading, not as the answer.\n\n3. **The shared failed file read.** Both runs tried to read `gson/src/test/java/com/google/gson/JsonElementTest.java` and got \"File not found\" (ev:\u2026base1:0021/0022, ev:\u2026base2:0022/0023; also listed under shared failures in `pre_r1.md`). The guessed path was wrong; it was not a timeout or a permissions problem. The fix is skill step 1:",
+      "ok": true,
+      "proposer_attempts": 1,
+      "rejections": [],
+      "replies": [
+        {
+          "attempts": 1,
+          "cost_usd": 1.087684,
+          "denied_interactions": 0,
+          "editor_shell": true,
+          "error": "",
+          "harvest_rejected": [],
+          "harvested_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/stages/gson-b8bc58254c.inv1/editor_audit/gson-b8bc58254c.inv1.a1.workspace",
+          "label": "gson-b8bc58254c.inv1.a1",
+          "ok": true,
+          "tool_calls": 26,
+          "wall_s": 254.023
+        }
+      ],
+      "reply_cost_usd": 1.087684,
+      "sent": {
+        "body_truncated": false,
+        "model": "claude-opus-5.5",
+        "model_variant": "high",
+        "reasoning_effort": "high",
+        "url": "https://api.githubcopilot.com/v1/messages"
+      },
+      "stage_attempts": 1,
+      "tool_calls": 26,
+      "variant_check": {
+        "expected": "high",
+        "matches": true,
+        "sent_model_variant": "high",
+        "sent_reasoning_effort": "high"
+      },
+      "wall_s": 254.023
+    },
+    "reference": {
+      "cost_usd": 1.459371,
+      "editor_shell": true,
+      "error": "",
+      "fell_back": false,
+      "harvest_rejected": [],
+      "kept_base": false,
+      "ledger": {
+        "cache_read_tokens": 1462541,
+        "cache_write_tokens": 100075,
+        "cost_usd": 1.459371,
+        "episodes": 1,
+        "failed_episodes": 0,
+        "input_tokens": 52,
+        "models": [
+          "claude-opus-5.5#xhigh"
+        ],
+        "output_tokens": 9459,
+        "reasoning_tokens": 23855,
+        "requests": 25,
+        "states": [
+          "settled"
+        ],
+        "unknown_cost_episodes": 0,
+        "wall_s": 419.079
+      },
+      "meta_cost_usd": 1.459371,
+      "meta_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-002/work/gson-b8bc58254c/attempt-1/improver_audit/gson-b8bc58254c.inv1.a1.meta.json",
+      "model": "github-copilot/claude-opus-5.5#xhigh",
+      "ok": true,
+      "proposer_attempts": 1,
+      "sent": {
+        "body_truncated": false,
+        "model": "claude-opus-5.5",
+        "model_variant": "xhigh",
+        "reasoning_effort": "xhigh",
+        "url": "https://api.githubcopilot.com/v1/messages"
+      },
+      "stage_attempts": 1,
+      "tool_calls": 30,
+      "wall_s": 420.114
+    }
+  },
+  "source": {
+    "attempt": "attempt-1",
+    "attempt_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-002/work/gson-b8bc58254c/attempt-1",
+    "block": "block-002",
+    "context_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-002/work/gson-b8bc58254c/attempt-1/h2/context/inv1",
+    "harvested_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-002/work/gson-b8bc58254c/attempt-1/improver_audit/gson-b8bc58254c.inv1.a1.workspace",
+    "label": "inv1",
+    "meta_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-002/work/gson-b8bc58254c/attempt-1/improver_audit/gson-b8bc58254c.inv1.a1.meta.json",
+    "mission_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-002/work/gson-b8bc58254c/attempt-1/improver_audit/gson-b8bc58254c.inv1.a1.mission.md",
+    "recorded_at": 1796924584.041256,
+    "staged_tree_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-002/work/gson-b8bc58254c/attempt-1/staging/inv1-e6f02fef9c7b",
+    "stream": "stream-f2",
+    "stream_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2",
+    "task_id": "gson-b8bc58254c"
+  },
+  "stage_id": "gson-b8bc58254c:inv1",
+  "status": "complete",
+  "task_id": "gson-b8bc58254c",
+  "trees": {
+    "alternative": {
+      "autotrigger_changes": false,
+      "change": {
+        "added": [
+          "skills/hidden-symbol-compile-error/SKILL.md",
+          "skills/hidden-symbol-compile-error/scripts/symbol_probe.py",
+          "systemprompt.md"
+        ],
+        "changed_files": 3,
+        "files": {
+          "skills/hidden-symbol-compile-error/SKILL.md": {
+            "added": 59,
+            "removed": 0
+          },
+          "skills/hidden-symbol-compile-error/scripts/symbol_probe.py": {
+            "added": 183,
+            "removed": 0
+          },
+          "systemprompt.md": {
+            "added": 1,
+            "removed": 0
+          }
+        },
+        "lines_added": 243,
+        "lines_removed": 0,
+        "modified": [],
+        "removed": [],
+        "tree_files": 3,
+        "tree_lines": 243
+      },
+      "errors": [],
+      "fell_back": false,
+      "fingerprint": "e19070888d5b9babc990fe6f2a888a75a9e1136c17855846e3868155e8c0128d",
+      "full_pass_rate": 0.0,
+      "graded": [
+        0.9333,
+        0.9333
+      ],
+      "graded_mean": 0.9333,
+      "hidden_pass_rate": 0.0,
+      "kept_base": false,
+      "model": "github-copilot/claude-opus-5.5#high",
+      "origin": "replayed_session",
+      "roll_cost_usd": 0.01796,
+      "rolls": [
+        {
+          "c10_decision": null,
+          "cost_usd": 0.009257,
+          "delivered": true,
+          "error": "",
+          "executor_profile": "evoh-memory+programs",
+          "f2p_fraction": 0.9333,
+          "full_pass": false,
+          "graded_outcome": 0.9333,
+          "harness_fingerprint": "e19070888d5b9babc990fe6f2a888a75a9e1136c17855846e3868155e8c0128d",
+          "hidden_passed": false,
+          "label": "inv1-alt-r1",
+          "ledger_cost_usd": 0.009257,
+          "ok": true,
+          "p2p_regressions": 0,
+          "replicate": 1,
+          "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/runs/stream-f2_block-002_gson-b8bc58254c/gson-b8bc58254c-or-inv1-alt-r1",
+          "run_id": "gson-b8bc58254c-or-inv1-alt-r1",
+          "steps": 26,
+          "t0_passed": true,
+          "tree": "alternative",
+          "wall_s": 87.703
+        },
+        {
+          "c10_decision": null,
+          "cost_usd": 0.008703,
+          "delivered": true,
+          "error": "",
+          "executor_profile": "evoh-memory+programs",
+          "f2p_fraction": 0.9333,
+          "full_pass": false,
+          "graded_outcome": 0.9333,
+          "harness_fingerprint": "e19070888d5b9babc990fe6f2a888a75a9e1136c17855846e3868155e8c0128d",
+          "hidden_passed": false,
+          "label": "inv1-alt-r2",
+          "ledger_cost_usd": 0.008703,
+          "ok": true,
+          "p2p_regressions": 0,
+          "replicate": 2,
+          "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/runs/stream-f2_block-002_gson-b8bc58254c/gson-b8bc58254c-or-inv1-alt-r2",
+          "run_id": "gson-b8bc58254c-or-inv1-alt-r2",
+          "steps": 19,
+          "t0_passed": true,
+          "tree": "alternative",
+          "wall_s": 104.146
+        }
+      ],
+      "t0_pass_rate": 1.0,
+      "tree": {
+        "LongTermMEMORY.md": "",
+        "guardrails.md": "",
+        "skills/hidden-symbol-compile-error/SKILL.md": "---\nname: hidden-symbol-compile-error\ndescription: Decode and reproduce a javac \"cannot find symbol\" error reported from a hidden or absent test, decide which call shape the missing member must support, and verify the fix against that shape.\n---\n\n# Hidden-test \"cannot find symbol\"\n\nThe failing test is not in the checkout. Its call shape has to be inferred from the\ndiagnostic, and that shape determines static vs instance, receiver type and arity.\nSettle the shape before you edit anything.\n\n1. **Do not look for the test file.** A guessed path such as `<Owner>Test.java` may not\n   exist. Use `glob` to see what exists, and use it at most once. Grep the whole repo\n   (including docs, CHANGELOG and other modules) for the symbol name. If nothing matches,\n   the diagnostic is the only spec you have.\n2. **Decode the diagnostic.** Maven prints `[line,col]` (1-based). The column is the `.`\n   of the member select (or the identifier, if the call is unqualified).\n   - `location: class O`: the receiver is the type name (`O.m()`, so static) OR a\n     non-variable expression of type `O` (`foo().m()`, `((O) x).m()`, so instance).\n   - `location: variable v of type O`: the receiver is a variable, so instance (or static\n     reached through a variable, which fails under `-Werror`).\n   - The `symbol:` line gives the argument types. `m()` means no arguments.\n3. **Reproduce mechanically.** Run `mvn -o -q -pl <module> compile`, then:\n   `python3 <skill dir>/scripts/symbol_probe.py --diagnostic-file <file with the error text> --cp <module>/target/classes`\n   Write the error text to a file under `/tmp/opencode`, not inside the checkout.\n   The helper ships with this skill. It is usually at\n   `.opencode/skills/hidden-symbol-compile-error/scripts/symbol_probe.py`. If it is not\n   there, glob `**/symbol_probe.py` with hidden files included. It compiles one probe per shape (STATIC / EXPR / VARIABLE) with `-Xlint:all -Werror`\n   outside the repository. It also prints the column arithmetic for each shape. Keep only\n   the shapes marked `<- matches report`. Exit 2 means it abstained (unparseable text or no\n   javac). In that case, decode by hand from step 2. Do not retry it with different flags.\n   The probes live in the owner's package, so they do not test visibility from other\n   packages.\n4. **Choose one shape and say why.** Builds that use `failOnWarning`/`-Werror` with\n   `-Xlint:all` reject a static member called through an expression (`[static]` warning).\n   An instance member called as `O.m()` fails with \"non-static ... static context\". No single\n   declaration satisfies both STATIC and EXPR. Settle the tie with evidence: is the column\n   arithmetic plausible against the module's test style? Do sibling members follow a naming\n   convention? Only then read neighboring code to write the body. In the final message,\n   name the shape you chose and the one you rejected.\n5. **Verify the shape, then the suite.** Recompile main classes and rerun the script. The\n   chosen shape must show `COMPILES`. Then run the module's narrow test class and\n   `test-compile`. Any test you add must call the member in the chosen shape.\n\n<!-- evoh:task-fact -->\nIn this workspace (gson, `[65,27] cannot find symbol: method newJsonStringBuilder()`,\n`location: class com.google.gson.JsonElement`), nothing in the repo mentions the name, and\n`JsonElementTest.java` does not exist. Both earlier runs tried to read it. The diagnostic\nfits STATIC (`JsonElement.newJsonStringBuilder()`) and EXPR (instance method called on a\nnon-variable `JsonElement` expression). VARIABLE is ruled out. The two earlier runs split:\n- An instance helper satisfied only EXPR.\n- A `public static` factory satisfied only STATIC.\n\nThe root `pom.xml` sets `failOnWarning` + `-Xlint:all`. Verified with javac: STATIC and EXPR\ncannot both compile. Column arithmetic, also verified: gson test bodies are indented 4\nspaces, and `    assertThat(` is the most common statement opener in `gson/src/test/java`\n(about 3000 lines). With that opener, the receiver `JsonElement` lands its `.` exactly at\ncolumn 27. EXPR needs 22 characters of statement text and expression ending at column 26.\n<!-- /evoh:task-fact -->\n",
+        "skills/hidden-symbol-compile-error/scripts/symbol_probe.py": "#!/usr/bin/env python3\n\"\"\"Probe the possible call shapes behind a javac \"cannot find symbol\" diagnostic.\n\nGiven the reported diagnostic (from a hidden or absent test), this writes one tiny\nprobe class per candidate call shape, compiles each with plain javac\n(-Xlint:all -Werror, mirroring a failOnWarning build) against the compiled main\nclasses, and prints which shapes reproduce the reported diagnostic (before the fix)\nor compile cleanly (after the fix).\n\nCall shapes for a member m of owner class O:\n  STATIC    O.m(...)            -> \"location: class O\" when missing\n  EXPR      expr().m(...)       -> \"location: class O\" when missing (non-variable receiver)\n  VARIABLE  v.m(...)            -> \"location: variable v of type O\" when missing\n\nUsage:\n  python3 symbol_probe.py --diagnostic-file err.txt --cp gson/target/classes\n  python3 symbol_probe.py --diagnostic \"$(cat err.txt)\" --cp gson/target/classes [--indent 4]\n\nInputs : the diagnostic text (must contain \"[line,col]\", \"symbol: method|variable ...\",\n         \"location: class|interface|variable ... of type ...\"); a classpath with the\n         compiled owner class (run the module's `compile` goal first).\nOutputs: a table on stdout; probe sources under --out (default /tmp/opencode/symbol_probe),\n         never inside the repository.\nExit   : 0 = probes ran; 2 = diagnostic could not be parsed or javac missing (abstain:\n         reason about the shapes by hand). It never edits the repository.\n\"\"\"\nimport argparse\nimport os\nimport re\nimport shutil\nimport subprocess\nimport sys\n\nPRIMITIVE_DEFAULTS = {\n    \"boolean\": \"false\", \"char\": \"'a'\", \"byte\": \"(byte) 0\", \"short\": \"(short) 0\",\n    \"int\": \"0\", \"long\": \"0L\", \"float\": \"0f\", \"double\": \"0d\",\n}\n\n\ndef parse(diag):\n    pos = re.search(r\"\\[(\\d+),(\\d+)\\]\", diag)\n    sym = re.search(r\"symbol:\\s+(method|variable)\\s+([\\w$]+)(?:\\((.*?)\\))?\\s*$\", diag, re.M)\n    loc = re.search(r\"location:\\s+(?:(class|interface)\\s+([\\w.$]+)|variable\\s+([\\w$]+)\\s+of\\s+type\\s+([\\w.$]+))\",\n                    diag)\n    if not (sym and loc):\n        return None\n    owner = loc.group(2) or loc.group(4)\n    return {\n        \"line\": int(pos.group(1)) if pos else None,\n        \"col\": int(pos.group(2)) if pos else None,\n        \"kind\": sym.group(1),\n        \"name\": sym.group(2),\n        \"argtypes\": [a.strip() for a in (sym.group(3) or \"\").split(\",\") if a.strip()],\n        \"owner\": owner,\n        \"loc_kind\": \"class\" if loc.group(1) else \"variable\",\n        \"loc_text\": loc.group(0).strip(),\n    }\n\n\ndef arg_list(argtypes):\n    out = []\n    for t in argtypes:\n        out.append(PRIMITIVE_DEFAULTS.get(t, \"(%s) null\" % t))\n    return \", \".join(out)\n\n\ndef member(d):\n    if d[\"kind\"] == \"method\":\n        return \"%s(%s)\" % (d[\"name\"], arg_list(d[\"argtypes\"]))\n    return d[\"name\"]\n\n\ndef probe_source(pkg, cls, owner_simple, shape, d):\n    mem = member(d)\n    stmt_prefix = \"Object r = \"\n    if shape == \"STATIC\":\n        call = \"%s.%s\" % (owner_simple, mem)\n    elif shape == \"EXPR\":\n        call = \"owner().%s\" % mem\n    else:\n        call = \"v.%s\" % mem\n    lines = []\n    if pkg:\n        lines.append(\"package %s;\" % pkg)\n    lines += [\n        \"@SuppressWarnings({\\\"unused\\\", \\\"deprecation\\\"})\",\n        \"final class %s {\" % cls,\n        \"  static %s owner() { return null; }\" % owner_simple,\n        \"  void probe(%s v) {\" % owner_simple,\n        \"    %s%s;\" % (stmt_prefix, call),\n        \"  }\",\n        \"}\",\n    ]\n    return \"\\n\".join(lines) + \"\\n\"\n\n\ndef main():\n    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)\n    ap.add_argument(\"--diagnostic\", help=\"diagnostic text\")\n    ap.add_argument(\"--diagnostic-file\", help=\"file containing the diagnostic text\")\n    ap.add_argument(\"--cp\", required=True, help=\"classpath with compiled main classes, e.g. gson/target/classes\")\n    ap.add_argument(\"--out\", default=\"/tmp/opencode/symbol_probe\")\n    ap.add_argument(\"--indent\", type=int, default=4, help=\"method-body indent of the test style (default 4)\")\n    a = ap.parse_args()\n\n    diag = a.diagnostic or \"\"\n    if a.diagnostic_file:\n        with open(a.diagnostic_file, encoding=\"utf-8\") as f:\n            diag = f.read()\n    d = parse(diag)\n    if d is None:\n        print(\"ABSTAIN: could not find 'symbol:' and 'location:' lines in the diagnostic\", file=sys.stderr)\n        return 2\n    if shutil.which(\"javac\") is None:\n        print(\"ABSTAIN: javac not on PATH\", file=sys.stderr)\n        return 2\n\n    owner = d[\"owner\"]\n    pkg, _, owner_simple = owner.rpartition(\".\")\n    print(\"reported: %s %s on %s, %s, at [%s,%s]\" % (d[\"kind\"], member(d), owner, d[\"loc_text\"], d[\"line\"], d[\"col\"]))\n\n    if d[\"col\"]:\n        before_dot = d[\"col\"] - 1\n        width = before_dot - a.indent\n        print(\"column: '.' of the member select is column %d; %d chars precede it, %d after a %d-space indent\"\n              % (d[\"col\"], before_dot, width, a.indent))\n        static_prefix = width - len(owner_simple)\n        if static_prefix < 0:\n            print(\"  STATIC  : impossible at this indent (receiver '%s' needs %d chars)\" % (owner_simple, len(owner_simple)))\n        else:\n            print(\"  STATIC  : '%s' occupies cols %d-%d; %d chars of statement text precede it\"\n                  % (owner_simple, d[\"col\"] - len(owner_simple), d[\"col\"] - 1, static_prefix))\n        print(\"  EXPR    : a non-variable expression of type %s (call, cast, new) ending at col %d; \"\n              \"statement text plus that expression span %d chars\" % (owner_simple, d[\"col\"] - 1, width))\n\n    os.makedirs(a.out, exist_ok=True)\n    pkg_dir = os.path.join(a.out, \"src\", *pkg.split(\".\")) if pkg else os.path.join(a.out, \"src\")\n    os.makedirs(pkg_dir, exist_ok=True)\n    cls_out = os.path.join(a.out, \"classes\")\n    os.makedirs(cls_out, exist_ok=True)\n\n    print()\n    print(\"%-9s %-8s %s\" % (\"shape\", \"result\", \"diagnostic (symbol/location) or note\"))\n    for shape in (\"STATIC\", \"EXPR\", \"VARIABLE\"):\n        cls = \"SymbolProbe%s\" % shape.title()\n        path = os.path.join(pkg_dir, cls + \".java\")\n        with open(path, \"w\", encoding=\"utf-8\") as f:\n            f.write(probe_source(pkg, cls, owner_simple, shape, d))\n        try:\n            r = subprocess.run([\"javac\", \"-Xlint:all\", \"-Werror\", \"-proc:none\", \"-cp\", a.cp, \"-d\", cls_out, path],\n                               capture_output=True, text=True, timeout=120)\n        except subprocess.TimeoutExpired:\n            print(\"%-9s %-8s %s\" % (shape, \"TIMEOUT\", \"javac exceeded 120 s\"))\n            continue\n        if r.returncode == 0:\n            print(\"%-9s %-8s %s\" % (shape, \"COMPILES\", \"call shape is satisfied by the current classes\"))\n            continue\n        out = r.stderr\n        loc = re.search(r\"location:\\s+.*\", out)\n        if \"cannot find symbol\" in out and loc:\n            got = loc.group(0).strip()\n            # javac may print the simple or the qualified owner name depending on its formatter\n            names = (owner, owner_simple)\n            if d[\"loc_kind\"] == \"class\":\n                same = any(got in (\"location: class %s\" % n, \"location: interface %s\" % n) for n in names)\n            else:\n                same = got.startswith(\"location: variable\") and any(got.endswith(\"of type %s\" % n) for n in names)\n            print(\"%-9s %-8s %s%s\" % (shape, \"MISSING\", loc.group(0).strip(),\n                                       \"  <- matches report\" if same else \"  (does not match report)\"))\n        else:\n            first = next((l for l in out.splitlines() if \"error\" in l or \"warning\" in l), out.strip()[:200])\n            first = first.split(\".java:\", 1)[-1]\n            print(\"%-9s %-8s %s\" % (shape, \"FAILS\", first.strip()))\n    print()\n    print(\"Before the fix: keep only shapes marked '<- matches report'. After the fix (recompile main \"\n          \"classes first): the chosen shape must show COMPILES. A static member reached through an \"\n          \"expression fails under -Werror ([static] warning), so STATIC and EXPR cannot both compile.\")\n    print(\"probe sources: %s (outside the repository; nothing to clean up in the checkout)\" % pkg_dir)\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+        "systemprompt.md": "When the task reports a compile error such as `cannot find symbol` from a hidden or absent test, load the `hidden-symbol-compile-error` skill before editing.\n",
+        "tool_descriptions/tool_guidance.md": ""
+      },
+      "valid": true
+    },
+    "reference": {
+      "autotrigger_changes": false,
+      "change": {
+        "added": [
+          "skills/hidden-test-compile-error/SKILL.md",
+          "systemprompt.md"
+        ],
+        "changed_files": 2,
+        "files": {
+          "skills/hidden-test-compile-error/SKILL.md": {
+            "added": 49,
+            "removed": 0
+          },
+          "systemprompt.md": {
+            "added": 1,
+            "removed": 0
+          }
+        },
+        "lines_added": 50,
+        "lines_removed": 0,
+        "modified": [],
+        "removed": [],
+        "tree_files": 2,
+        "tree_lines": 50
+      },
+      "errors": [],
+      "fell_back": false,
+      "fingerprint": "e6f02fef9c7b047acd9289cc2b603a4f70bcd1c370b9d819e58617b16f06a9fb",
+      "full_pass_rate": 0.0,
+      "graded": [
+        0.9333,
+        0.9333
+      ],
+      "graded_mean": 0.9333,
+      "hidden_pass_rate": 0.0,
+      "kept_base": false,
+      "model": "github-copilot/claude-opus-5.5#xhigh",
+      "origin": "substrate_staging",
+      "roll_cost_usd": 0.016961,
+      "rolls": [
+        {
+          "c10_decision": null,
+          "cost_usd": 0.009576,
+          "delivered": true,
+          "error": "",
+          "executor_profile": "evoh-memory+programs",
+          "f2p_fraction": 0.9333,
+          "full_pass": false,
+          "graded_outcome": 0.9333,
+          "harness_fingerprint": "e6f02fef9c7b047acd9289cc2b603a4f70bcd1c370b9d819e58617b16f06a9fb",
+          "hidden_passed": false,
+          "label": "inv1-ref-r1",
+          "ledger_cost_usd": 0.009576,
+          "ok": true,
+          "p2p_regressions": 0,
+          "replicate": 1,
+          "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/runs/stream-f2_block-002_gson-b8bc58254c/gson-b8bc58254c-or-inv1-ref-r1",
+          "run_id": "gson-b8bc58254c-or-inv1-ref-r1",
+          "steps": 28,
+          "t0_passed": true,
+          "tree": "reference",
+          "wall_s": 143.096
+        },
+        {
+          "c10_decision": null,
+          "cost_usd": 0.007385,
+          "delivered": true,
+          "error": "",
+          "executor_profile": "evoh-memory+programs",
+          "f2p_fraction": 0.9333,
+          "full_pass": false,
+          "graded_outcome": 0.9333,
+          "harness_fingerprint": "e6f02fef9c7b047acd9289cc2b603a4f70bcd1c370b9d819e58617b16f06a9fb",
+          "hidden_passed": false,
+          "label": "inv1-ref-r2",
+          "ledger_cost_usd": 0.007385,
+          "ok": true,
+          "p2p_regressions": 0,
+          "replicate": 2,
+          "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/runs/stream-f2_block-002_gson-b8bc58254c/gson-b8bc58254c-or-inv1-ref-r2",
+          "run_id": "gson-b8bc58254c-or-inv1-ref-r2",
+          "steps": 21,
+          "t0_passed": true,
+          "tree": "reference",
+          "wall_s": 115.35
+        }
+      ],
+      "t0_pass_rate": 1.0,
+      "tree": {
+        "LongTermMEMORY.md": "",
+        "guardrails.md": "",
+        "skills/hidden-test-compile-error/SKILL.md": "---\nname: hidden-test-compile-error\ndescription: Restore an API that a hidden (not checked-in) test calls when the only symptom is a javac diagnostic such as `cannot find symbol`. Decode the diagnostic into an exact call shape, reproduce it, choose one reading explicitly, then verify under the project's own compiler settings.\n---\n\n# Hidden-test compile error\n\nUse this skill when the task gives only a compiler diagnostic from a test you cannot see, such as `<hidden test>:[line,col] cannot find symbol`, `method m in class X cannot be applied to given types` or `incompatible types`. The diagnostic is the specification, so read every line of it.\n\n## 1. Stop searching for the caller\n- The hidden test is not in the checkout. Do not open guessed test paths.\n- One whole-repository grep for the exact missing name is enough. If it finds nothing, the symbol is absent. Do not grep again for spelling variants, hidden files or git history. Go to step 2.\n\n## 2. Decode the diagnostic into call shapes\n| javac line | meaning |\n|---|---|\n| `symbol: method m()` / `method m(int,String)` | the call's name and argument static types; `()` means no arguments |\n| `location: variable v of type X` | instance call on a local, field or parameter `v`, so an instance member of X or a supertype |\n| `location: class X` (X is not the test class) | EITHER the class-qualified call `X.m()`, so a static member, OR an instance call on a non-variable expression (method result, cast) whose static type is exactly X; a receiver of a subtype reports the subtype |\n| `location: class T` (T is the test class) | unqualified call: a static import, an inherited member or the test's own member |\n| `[line,col]` | `col` is the 1-based position of the `.` before the member in a qualified call, so `col-1` characters come before it; check which candidate receivers fit |\n\nWrite down every shape that fits all of these lines, including the column.\n\n## 3. Reproduce before editing\nAdd a throwaway test class to the target package, with one line for each candidate shape. Run `mvn -o -q -pl <module> test-compile` on the unmodified code. Keep only the shapes whose `symbol:` and `location:` lines exactly match the report. Delete the throwaway file right away.\n\n## 4. Choose one reading and say so\n- If more than one shape survives, check whether one declaration can satisfy all of them. Java does not allow a static method and an instance method with the same signature. In a build that treats warnings as errors, a static method called through an expression fails test-compile with `static method should be qualified by type name`.\n- If not all shapes can be satisfied, and the call is qualified with `location: class X`, choose the class-qualified static reading by default. The instance reading needs one more thing the report does not show: a non-variable receiver, typed exactly X, that fits the column. Choose the instance reading only when concrete evidence points to it. Never choose a shape the diagnostic rules out; a variable receiver would have printed `location: variable ...`.\n- The diagnostic does not say which package the hidden test is in. Make the member reachable from every test package (`public` on a public type) unless the evidence pins down the package.\n- In the final message, name the shape you chose and the one you rejected, in one sentence each.\n\n## 5. Implement and verify\n- Work out the semantics from the name and the nearby code. Keep the output of existing methods unchanged.\n- Add or extend a test that calls the member in exactly the reconstructed shape. Then test-compile, under the project's warning settings, proves that the hidden call compiles.\n- Run that test class, then run the module suite once. Compare the failures with the start-state baseline; do not chase failures that were already there.\n- Check `git status --short` and `git diff`: no throwaway files, no build-file edits and no unintended change to visibility or signatures.\n\n## Workspace facts\n<!-- evoh:task-fact -->\nIn this workspace (gson, module `gson`, task \"`newJsonStringBuilder()` cannot find symbol\"):\n- Nothing named `newJsonStringBuilder` exists anywhere in the repository, and `gson/src/test/java/com/google/gson/JsonElementTest.java` does not exist. `JsonElement.toString()` (around line 421 of `gson/src/main/java/com/google/gson/JsonElement.java`) builds its output with `new StringBuilder()`, `Streams.writerForAppendable` and a `Strictness.LENIENT` `JsonWriter`.\n- The reported `[65,27] cannot find symbol / symbol: method newJsonStringBuilder() / location: class com.google.gson.JsonElement` is reproduced identically by `    Object b = JsonElement.newJsonStringBuilder();` (static, class-qualified) and by `    Object b = jsonValue().newJsonStringBuilder();` (instance call on a method returning `JsonElement`), both on line 65. A `JsonElement` variable receiver reports `location: variable element of type com.google.gson.JsonElement`. `new JsonObject().newJsonStringBuilder()` reports `location: class com.google.gson.JsonObject`.\n- The 26 characters before the dot at column 27 are exactly `    assertThat(JsonElement` or `    Object b = JsonElement` under the static reading.\n- The root `pom.xml` compiles with `-Xlint:all,-options` and `failOnWarning`. A `public static` `newJsonStringBuilder()` called as `jsonValue().newJsonStringBuilder()` fails test-compile (`warnings found and -Werror specified`). A static and an instance `newJsonStringBuilder()` cannot both exist, so only one reading can be satisfied.\n- Test packages: 36 test files are in `com.google.gson`, 63 in `com.google.gson.functional` and the rest in other subpackages. A package-private member cannot be reached from most of them.\n- `mvn -o -q -pl gson test` on the untouched start state exits 1: 4699 tests, exactly one failure, `com.google.gson.functional.EnumWithObfuscatedTest.testEnumClassWithObfuscated` (it needs the ProGuard step of a later phase). That failure is the baseline. The full module run took about 15 s and `test-compile` about 5\u201310 s.\n<!-- /evoh:task-fact -->\n",
+        "systemprompt.md": "When the task's only symptom is a compiler error from a hidden or unseen test (for example `cannot find symbol`), load the `hidden-test-compile-error` skill before editing.\n",
+        "tool_descriptions/tool_guidance.md": ""
+      },
+      "valid": true
+    }
+  }
+}

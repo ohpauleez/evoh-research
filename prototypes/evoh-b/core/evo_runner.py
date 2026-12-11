@@ -33,8 +33,8 @@ from typing import Any, Callable, Iterator, Mapping, Sequence
 from . import h2_library as L
 from . import harness_tree as HT
 from . import recursion_v2 as R
-from .archive import HarnessArchive, derive_generic_candidate, fix_identifiers_from_patch
-from .b1_analyzer import DeterministicDiffAnalyzer, build_evidence_bundle_from_runs
+from .archive import HarnessArchive, derive_generic_candidate, fix_identifiers_from_patch, source_tree_id, strip_harmful_components
+from .b1_analyzer import DeterministicDiffAnalyzer, build_evidence_bundle_from_runs, selected_intervention_report
 from .b3_allocator import B3AllocationContext
 from .block_stream import (
     EXEC_SCOPE,
@@ -92,17 +92,20 @@ class EvoRunnerConfig:
     thinking: bool = True
     propose_workers: int = 2
     rollout_workers: int = 2
-    ablations: bool = False
-    # Qualification settings (never defaults): buy ablations deterministically (logged as a non-randomized
-    # decision, like `forced_k`), and offer the seed C11 programs (`policies/programs/`, design D-6) to every
-    # executor run whose tree delivers none.
+    # Fixed main-arm component ablations (Decision A, 2026-12-11): whenever the selected tree differs from
+    # its parent, run leave-one-out ablations (up to `max_ablation_components`, in parallel) before deriving
+    # the generic tree, with add-one contrasts (Decision B) when the bundle beats base and LOO finds nothing.
+    # Switch off via `ablations=False` or `mechanisms={"ablations": False}`.
+    ablations: bool = True
+    # Legacy alias (kept for compatibility with qualification scripts/tests); fixed ablations are now default.
     force_ablations: bool = False
     seed_programs: bool = False
-    max_ablation_components: int = 1
+    max_ablation_components: int = 4
+    outcome_delta: float = 0.10  # declared margin δ for ablations, add-one contrasts and base-relative association
     faithful_schedule: str = "agg"  # "agg" | "seq"
     faithful_k: int = 1
     stock_cost_usd: float = 0.04  # declared fallback when no measured same-task stock cost exists
-    purchases: tuple[str, ...] = ("extra_replicate",)  # B3 purchases the runner executes (plus "ablation" via `ablations`)
+    purchases: tuple[str, ...] = ("extra_replicate",)  # B3 purchases the runner executes (width, continue, replicates)
     role_service: bool = False  # per-task role gateway for adaptive B1 and the B2 reflector (live and mock CLI runs)
     adaptive_b1: bool = False  # Sol root over the REPL with Luna sub-calls (B-2); deterministic B1 otherwise
     cit_live: bool = False  # build candidate-independent tests with the configured probe and test writers
@@ -368,9 +371,11 @@ class EvoTaskRunner:
 
     def _registry_rows(self, ctx: "_TaskCtx", launcher: JavaOpencodeLauncher, runs: Mapping[str, RunView],
                        trees: Mapping[str, HT.Tree],
-                       stamp_fn: Callable[[HT.Tree], Mapping[str, Any]] | None = None) -> list[dict[str, Any]]:
-        """DEV registry rows of the task's runs (Fitness refit input), each with its §2.2 identity stamp,
-        which is also written next to the run as `identity_stamp.json`."""
+                       stamp_fn: Callable[[HT.Tree], Mapping[str, Any]] | None = None,
+                       run_roles: Mapping[str, str] | None = None) -> list[dict[str, Any]]:
+        """DEV registry rows of the task's runs, each with its §2.2 identity stamp (also written next to the run
+        as `identity_stamp.json`) and `metadata.run_role`: the task's own runs are `selection` (the Fitness refit
+        input); ablation, add-one (`intervention`) and `reexecution` runs are kept as diagnostics only."""
         from .fitness import _signal_dict
         from .pilot import hidden_details
         from .registry import RegistryEntry
@@ -407,7 +412,8 @@ class EvoTaskRunner:
                 empty_diff=not bool(rv.deliverable_text.strip()),
                 signals={str(_signal_dict(s).get("signal_kind") or _signal_dict(s).get("worker") or i): _signal_dict(s)
                          for i, s in enumerate(launcher.signals_by_run.get(rv.run_id, ()))},
-                metadata={"label": lbl, "tree_fingerprint": HT.tree_fingerprint(dict(trees.get(lbl, {})))},
+                metadata={"label": lbl, "tree_fingerprint": HT.tree_fingerprint(dict(trees.get(lbl, {}))),
+                          "run_role": (run_roles or {}).get(rv.run_id, "selection")},
             )
             if stamp_fn is not None:
                 stamp = dict(stamp_fn(dict(trees.get(lbl, {}))))
@@ -686,33 +692,76 @@ class EvoTaskRunner:
         q_sel = graded_outcome(launcher, chosen) if chosen is not None else None
         stock_usd, stock_source = self._stock_cost(t.task_id)
 
-        # D-1/D-2: derive a generic candidate from the selected task-specific tree; re-execute it last.
-        derived: dict[str, Any] | None = None
-        reexec: dict[str, Any] | None = None
-        if not spend_capped and cfg.on("parent_inheritance") and chosen_tree and chosen_tree != parent_tree:
-            try:
-                derived, reexec = self._derive_and_reexecute(ctx, substrate, launcher, chosen_tree, fit)
-            except SpendCapReached:
-                spend_capped = True
+        # Content-bound post-selection rows (B-2): B2 reflects on the exact parent-to-selected diffs whether or not
+        # ablations run, so the `ablations` off-arm differs from the main arm only in the missing interventions
+        # (review, 2026-12-11). A selected base run adopted nothing: no rows, no lesson.
+        if outcome is not None and chosen is not None:
+            hidden_sel = launcher.hidden_signals_by_run.get(chosen.run_id)
+            ctx.intervention_report, ctx.selected_interventions = selected_intervention_report(
+                t.task_id, chosen_tree, parent_tree,
+                supporting_pointers=(hidden_sel.signal_id,) if hidden_sel is not None else (),
+            )
 
-        # B-2 leave-one-out ablations of adopted components (a B3 purchase; intervention-supported credit only).
+        # B-2 / Decision A, B, D: run component ablations (and add-one contrasts when redundant) as a fixed,
+        # logged step BEFORE deriving the generic tree, so proven-harmful components are stripped before
+        # re-execution and promotion, and intervention-supported credit (positive or negative) is recorded.
         credits: list[dict[str, Any]] = []
-        if (not spend_capped and (cfg.ablations or cfg.force_ablations) and outcome is not None and chosen is not None
+        run_ablations = (cfg.on("ablations") and cfg.ablations) or cfg.force_ablations
+        if (not spend_capped and run_ablations and outcome is not None and chosen is not None
                 and chosen_tree != parent_tree):
             try:
-                credits = self._ablations(ctx, substrate, launcher, outcome, chosen_lbl, chosen_tree, parent_tree, b3, b3_ctx, decisions)
+                credits = self._ablations(ctx, substrate, launcher, outcome, chosen_lbl, chosen_tree, parent_tree,
+                                          base_outs, decisions)
             except SpendCapReached:
                 spend_capped = True
 
-        # Executor experience (B-4): candidates from the delivered run; channel events from every run.
+        # A capped parallel phase still collected all completed runs and evaluated any complete
+        # contrasts. Do not lose their credit merely because the phase could not return normally.
+        credits = [r for r in ctx.ablations if r.get("label") == "intervention-supported"]
+
+        # Decision D: strip any component with a negative leave-one-out intervention-supported row before
+        # deriving and re-executing the generic candidate tree.
+        harmful_components = sorted({
+            str(r["component"])
+            for r in credits
+            if r.get("estimand", "leave-one-out") == "leave-one-out"
+            and r.get("label") == "intervention-supported"
+            and (r.get("detail") or {}).get("direction") == "negative"
+        })
+        if harmful_components:
+            derive_source_tree, stripped_harmful = strip_harmful_components(chosen_tree, parent_tree, harmful_components)
+        else:
+            derive_source_tree, stripped_harmful = chosen_tree, []
+
+        # D-1/D-2: derive a generic candidate from the (possibly stripped) selected tree; re-execute it last.
+        derived: dict[str, Any] | None = None
+        reexec: dict[str, Any] | None = None
+        derivation_skipped: str | None = None
+        if not spend_capped and cfg.on("parent_inheritance") and chosen_tree and chosen_tree != parent_tree:
+            def _nonempty(tree: Mapping[str, str]) -> dict[str, str]:
+                return {k: v for k, v in tree.items() if str(v).strip()}
+
+            if not _nonempty(derive_source_tree) or _nonempty(derive_source_tree) == _nonempty(parent_tree):
+                derivation_skipped = "harmful_components_stripped_to_parent" if stripped_harmful else "empty_after_strip"
+            else:
+                try:
+                    derived, reexec = self._derive_and_reexecute(ctx, substrate, launcher, derive_source_tree, fit)
+                    if stripped_harmful and derived is not None:
+                        derived["harmful_components_stripped"] = list(stripped_harmful)
+                        derived["original_source_tree_id"] = source_tree_id(chosen_tree)
+                except SpendCapReached:
+                    spend_capped = True
+
+        # Executor experience (B-4): candidates from the delivered run; channel events from the task's own runs only.
+        # Ablation, add-one and re-execution runs show lessons only because they are deliberate contrasts of
+        # (often degraded) trees: they record no bank events at all (operator decision, 2026-12-11).
         exec_cands, exec_ptrs = self._exec_candidates(ctx, launcher, chosen, q_sel) if (not spend_capped and chosen is not None) else ([], [])
+        all_runs = {**rollouts, **ctx.extra_runs}
+        all_trees = {**trees, **ctx.extra_trees}
+        run_roles = {rv.run_id: ctx.run_roles.get(rv.run_id, "selection") for rv in all_runs.values()}
         events = self._channel_events(launcher, rollouts)
         imp_cands, imp_ptrs, reflection = (self._improver_candidates(ctx, launcher, outcome, chosen, fit)
                                            if outcome is not None and not spend_capped else ([], [], {}))
-        all_runs = dict(rollouts)
-        for rx_id, rv in ctx.extra_runs.items():
-            all_runs.setdefault(rx_id, rv)
-
         cost, by_role = self._task_cost(ctx)
         side_cost, side_unledgered, side_unknown = self._sidecar_costs(all_runs.values())
         cost += side_unledgered
@@ -744,8 +793,9 @@ class EvoTaskRunner:
             fix_identifiers=tuple(fix_identifiers_from_patch(fix_patch_text(task))),
             lesson_candidates=tuple(exec_cands),
             channel_events=tuple(events),
-            registry_entries=tuple(self._registry_rows(ctx, launcher, rollouts, trees,
-                                                       stamp_fn=lambda tree: self._stamp(ctx, pdec, vdec, tree).to_dict())),
+            registry_entries=tuple(self._registry_rows(ctx, launcher, all_runs, all_trees,
+                                                       stamp_fn=lambda tree: self._stamp(ctx, pdec, vdec, tree).to_dict(),
+                                                       run_roles=run_roles)),
             task_type=t.task_type,
             start_mode=cfg.start_mode,
             base_run_outcomes=tuple(base_outs),
@@ -756,8 +806,16 @@ class EvoTaskRunner:
             exec_pointers=tuple(exec_ptrs),
             event_pointers=tuple(self._event_pointers(events)),
             improver_pointers=tuple(imp_ptrs),
-            improver_channel_events=tuple(improver_channel_events(lessons_hook.log, outcome, lambda rv: graded_outcome(launcher, rv))
-                                          if lessons_hook is not None and outcome is not None and not spend_capped else ()),
+            improver_channel_events=tuple(
+                improver_channel_events(
+                    lessons_hook.log,
+                    outcome,
+                    lambda rv: graded_outcome(launcher, rv),
+                    base_outcomes=base_outs,
+                    delta=cfg.outcome_delta,
+                )
+                if lessons_hook is not None and outcome is not None and not spend_capped else ()
+            ),
             visibility_observations=tuple(self._visibility_rows(launcher, all_runs, vdec_d, stock_usd)),
             b3_observations=tuple(
                 {"action": d["action"], "round_index": d.get("round_index", 0), "features": d.get("features") or {}}
@@ -768,6 +826,11 @@ class EvoTaskRunner:
             telemetry={
                 "arm": cfg.arm,
                 "selected_label": chosen_lbl,
+                # Preserve the selected task-specific artifact even if harmful stripping leaves
+                # no derived candidate, and let recorded reflection bind the original contrasts.
+                "selected_tree": dict(chosen_tree),
+                "selected_interventions": [i.to_dict() for i in ctx.selected_interventions],
+                "run_roles": run_roles,
                 "schedule": outcome.schedule if outcome is not None else None,
                 "agg_k": outcome.agg_k if outcome is not None else None,
                 "fitness_decisions": dict(outcome.fitness_decisions) if outcome is not None else {},
@@ -799,6 +862,9 @@ class EvoTaskRunner:
                 "replicates": list(outcome.replicate_labels) if outcome is not None else [],
                 "acquisition_cost_usd": round(acquisition_usd, 6),
                 "ablations": list(ctx.ablations),  # every evaluated intervention, including inconclusive ones
+                "intervention_report": ctx.intervention_report.to_dict() if ctx.intervention_report is not None else None,
+                "harmful_components_stripped": list(stripped_harmful),
+                "derivation_skipped": derivation_skipped,
                 "attempt": ctx.attempt,
                 "work_dir": str(ctx.work),
             },
@@ -986,6 +1052,8 @@ class EvoTaskRunner:
                          hooks=R.RecursionHooks(before_unit=self.deps.before_unit), allow_subagents=self.cfg.allow_subagents,
                          run_prefix=ctx.run_prefix(self.cfg.arm))
             ctx.extra_runs[rv.run_id] = rv
+            ctx.extra_trees[rv.run_id] = dict(cand.generic_tree)
+            ctx.run_roles[rv.run_id] = "reexecution"
             q = graded_outcome(launcher, rv)
             outs.append(None if q is None else float(q))
             run_ids.append(rv.run_id)
@@ -999,65 +1067,194 @@ class EvoTaskRunner:
             "cost_usd": 0.0,
         }
 
-    def _ablations(self, ctx: "_TaskCtx", substrate: OpencodeV2Substrate, launcher: JavaOpencodeLauncher,
-                   outcome: R.RecursionOutcome, chosen_lbl: str, chosen_tree: HT.Tree, base_tree: HT.Tree, b3: Any,
-                   b3_ctx: Callable[[R.RecursionOutcome], B3AllocationContext], decisions: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        from .b1_analyzer import evaluate_ablation_intervention, plan_component_ablations
+    def _ablations(
+        self,
+        ctx: "_TaskCtx",
+        substrate: OpencodeV2Substrate,
+        launcher: JavaOpencodeLauncher,
+        outcome: R.RecursionOutcome,
+        chosen_lbl: str,
+        chosen_tree: HT.Tree,
+        base_tree: HT.Tree,
+        base_outs: Sequence[float | None],
+        decisions: list[dict[str, Any]],
+    ) -> list[dict[str, Any]]:
+        """Fixed main-arm component ablations (Decision A) with add-one contrasts when redundant (Decision B).
 
-        from .b3_allocator import EXECUTABLE_PURCHASES
+        Runs leave-one-out ablations on every main-arm task whose selected tree differs from its parent, logged as
+        a non-randomized fixed step, over the content-bound rows `ctx.intervention_report` (built after selection).
+        - **Component cap.** At most `max_ablation_components` testable contrasts run, the largest changes first;
+          structurally untestable ones cost nothing and are always recorded; components left untested by the cap
+          are logged with the reason.
+        - **Reference.** Two fresh replicates of the selected tree (`abl-u1`, `abl-u2`). The selected run itself
+          won selection, so using it would bias the reference upward (review, 2026-12-11).
+        - **Add-one.** When a multi-component bundle beats the base mean by `outcome_delta`, every testable
+          leave-one-out contrast had valid replicates and none was supported (redundant components), runs add-one
+          contrasts (`parent + component`, 2 replicates each, in parallel) against the task's base runs, labelled
+          as a separate `add-one` estimand.
+        """
+        from .b1_analyzer import (
+            apply_ablation_results,
+            evaluate_ablation_intervention,
+            plan_add_one_contrasts,
+            plan_component_ablations,
+        )
 
-        if self.cfg.force_ablations:
-            decisions.append({"kind": "b3_purchase", "action": "buy:ablation", "purchase_kind": "ablation", "buy": True,
-                              "propensity": 1.0, "randomized": False, "forced": True, "behavior": "forced"})
-        else:
-            bctx = b3_ctx(outcome)
-            dec = b3.decide_purchase("ablation", bctx, seed=_seed(ctx.seed, "b3-ablation"), allowed_kinds=EXECUTABLE_PURCHASES)
-            decisions.append({"kind": "b3_purchase", **dec.to_dict(), "randomized": self.cfg.on("b3_allocator"),
-                              "features": asdict(bctx)})
-            if not dec.buy:
-                return []
-        rows = [r for rep in outcome.reports_by_tag.values() for r in rep.edit_rows]
-        specs = plan_component_ablations(chosen_tree, base_tree, rows, interventions=outcome.interventions,
-                                         max_specs=self.cfg.max_ablation_components)
-        if not specs:
+        rows = list(ctx.intervention_report.edit_rows) if ctx.intervention_report is not None else []
+        interventions = list(ctx.selected_interventions)
+        cap = max(1, int(self.cfg.max_ablation_components))
+
+        def capped(all_specs: Sequence[Any]) -> tuple[list[Any], list[Any]]:
+            testable = [sp for sp in all_specs if not sp.validation_errors]
+            untestable = [sp for sp in all_specs if sp.validation_errors]
+            return testable[:cap] + untestable, testable[cap:]
+
+        all_loo = plan_component_ablations(chosen_tree, base_tree, rows, interventions=interventions,
+                                           max_specs=None, allow_subagents=self.cfg.allow_subagents)
+        if not all_loo:
             return []
-        # Missing or invalid replicates stay missing: too few valid ones make the intervention inconclusive.
-        unablated = [graded_outcome(launcher, outcome.rollouts[chosen_lbl])]
-        rv = R._roll(substrate, task_id=ctx.task.task_id, label="abl-u2", tree=dict(chosen_tree), runs_root=ctx.work / "ablation" / "runs",
-                     timeout=self.cfg.rollout_timeout_s, hooks=R.RecursionHooks(before_unit=self.deps.before_unit),
-                     allow_subagents=self.cfg.allow_subagents, run_prefix=ctx.run_prefix(self.cfg.arm))
-        ctx.extra_runs[rv.run_id] = rv
-        unablated.append(graded_outcome(launcher, rv))
+        specs, untested = capped(all_loo)
+        decisions.append({
+            "kind": "ablation",
+            "action": "run:ablation",
+            "purchase_kind": "ablation",
+            "buy": True,
+            "propensity": 1.0,
+            "randomized": False,
+            "behavior": "fixed",
+            "forced": bool(self.cfg.force_ablations),
+            "components": [sp.component for sp in specs],
+            "untested_components": [sp.component for sp in untested],
+            "untested_reason": f"component cap {cap} (largest changes tested first)" if untested else None,
+            "plans": [sp.to_dict() for sp in specs],
+        })
+        delta = float(self.cfg.outcome_delta)
         credits: list[dict[str, Any]] = []
-        results: dict[str, dict[str, Any]] = {}
-        for n, sp in enumerate(specs, 1):
-            ablated = []
-            for i in range(1, sp.min_replicates + 1):
-                rv = R._roll(substrate, task_id=ctx.task.task_id, label=f"abl{n}-{i}", tree=dict(sp.ablated_tree),
-                             runs_root=ctx.work / "ablation" / "runs", timeout=self.cfg.rollout_timeout_s,
-                             hooks=R.RecursionHooks(before_unit=self.deps.before_unit), allow_subagents=self.cfg.allow_subagents,
-                             run_prefix=ctx.run_prefix(self.cfg.arm))
-                ctx.extra_runs[rv.run_id] = rv
-                ablated.append(graded_outcome(launcher, rv))
-            label, detail = evaluate_ablation_intervention(unablated, ablated, min_replicates=sp.min_replicates)
-            results[sp.spec_id] = {"unablated": list(unablated), "ablated": list(ablated), "edit_ids": list(sp.edit_ids)}
-            row = {"component": sp.component, "label": label, "graded_diff": detail.get("graded_diff"), "detail": detail,
-                   "edit_ids": list(sp.edit_ids)}
-            if label == "intervention-supported":
-                credits.append(row)
-            ctx.ablations.append(row)
-        # B-2: the ablation verdicts become the B1 rows' intervention evidence, so B2 reflection (which runs
-        # next) can admit lessons only where an intervention supports them.
-        rep = outcome.last_post_probe_report or next(reversed(list(outcome.reports_by_tag.values())), None)
-        if rep is not None and results:
-            from .b1_analyzer import apply_ablation_results
 
-            upd = apply_ablation_results(rep, results, specs=specs)
-            outcome.last_post_probe_report = upd
-            for tag, r in list(outcome.reports_by_tag.items()):
-                if r is rep:
-                    outcome.reports_by_tag[tag] = upd
+        def q(rv: RunView | None) -> float | None:
+            return graded_outcome(launcher, rv) if rv is not None else None
+
+        def record(sp_list: Sequence[Any], rolled: Mapping[str, RunView], reference_scores: Sequence[float | None],
+                   reference_runs: Sequence[RunView | None], *, prefix: str, capped_run: bool) -> None:
+            results: dict[str, dict[str, Any]] = {}
+            for n, sp in enumerate(sp_list, 1):
+                tested_runs = [rolled.get(f"{prefix}{n}-{i}") for i in range(1, sp.min_replicates + 1)]
+                tested = [q(rv) for rv in tested_runs]
+                u, a = (tested, reference_scores) if sp.estimand == "add-one" else (reference_scores, tested)
+                u_runs, a_runs = (tested_runs, reference_runs) if sp.estimand == "add-one" else (reference_runs, tested_runs)
+                label, detail = evaluate_ablation_intervention(
+                    u, a, delta=delta, min_replicates=sp.min_replicates, estimand=sp.estimand,
+                )
+                detail.update({k: v for k, v in sp.to_dict().items() if k != "ablated_tree_files"})
+                detail.update(unablated_run_ids=[rv.run_id if rv else None for rv in u_runs],
+                              ablated_run_ids=[rv.run_id if rv else None for rv in a_runs],
+                              execution_status="untestable" if sp.validation_errors else ("spend-capped" if capped_run else "complete"))
+                if sp.validation_errors:
+                    label = "inconclusive"
+                    detail.update(graded_diff=None, direction="none",
+                                  reason="structurally untestable contrast: " + "; ".join(sp.validation_errors))
+                evidence = [sig.signal_id for rv in [*u_runs, *a_runs] if rv is not None
+                            and (sig := launcher.hidden_signals_by_run.get(rv.run_id)) is not None]
+                results[sp.spec_id] = {"unablated": list(u), "ablated": list(a), "edit_ids": list(sp.edit_ids),
+                                       "estimand": sp.estimand, "evidence_pointers": evidence,
+                                       "unablated_run_ids": detail["unablated_run_ids"],
+                                       "ablated_run_ids": detail["ablated_run_ids"],
+                                       "execution_status": detail["execution_status"]}
+                row = {"component": sp.component, "estimand": sp.estimand, "label": label,
+                       "graded_diff": detail.get("graded_diff"), "detail": detail, "edit_ids": list(sp.edit_ids)}
+                if label == "intervention-supported":
+                    credits.append(row)
+                ctx.ablations.append(row)
+            if ctx.intervention_report is not None:
+                ctx.intervention_report = apply_ablation_results(ctx.intervention_report, results, specs=sp_list, delta=delta)
+
+        # Preflight-invalid contrasts never reach the provider. Completed runs are collected by the
+        # callback even when one worker raises a spend cap; missing/unstarted replicates stay missing.
+        runnable = [sp for sp in specs if not sp.validation_errors]
+        loo_jobs: list[tuple[str, HT.Tree]] = [("abl-u1", dict(chosen_tree)), ("abl-u2", dict(chosen_tree))] if runnable else []
+        for n, sp in enumerate(specs, 1):
+            if not sp.validation_errors:
+                loo_jobs.extend((f"abl{n}-{i}", dict(sp.ablated_tree)) for i in range(1, sp.min_replicates + 1))
+        rolled, capped_run = self._roll_interventions(ctx, substrate, loo_jobs)
+        reference_runs = [rolled.get("abl-u1"), rolled.get("abl-u2")]
+        unablated = [q(rv) for rv in reference_runs]
+        record(specs, rolled, unablated, reference_runs, prefix="abl", capped_run=capped_run)
+        if capped_run:
+            raise SpendCapReached("spend cap during leave-one-out ablations (completed evidence staged)")
+
+        # Decision B (add-one contrasts): when the selected bundle (its fresh replicates) beats the base mean by
+        # >= delta, every TESTABLE leave-one-out contrast had valid replicates, none was supported, and >= 2
+        # components changed (so parent + comp != chosen), test each component on top of parent_tree as a
+        # separate `add-one` estimand. An untestable contrast no longer blocks the others (review, 2026-12-11).
+        loo_rows = [r for r in ctx.ablations if r.get("estimand") == "leave-one-out"
+                    and (r.get("detail") or {}).get("execution_status") != "untestable"]
+        loo_all_evaluated = bool(loo_rows) and all(r.get("graded_diff") is not None for r in loo_rows)
+        u_valid = [x for x in unablated if x is not None]
+        b_valid = [float(x) for x in base_outs if x is not None]
+        bundle_beats_base = bool(u_valid and b_valid and ((sum(u_valid) / len(u_valid)) - (sum(b_valid) / len(b_valid))) >= delta)
+        if not credits and loo_all_evaluated and len(all_loo) >= 2 and bundle_beats_base:
+            all_add = plan_add_one_contrasts(
+                chosen_tree, base_tree, rows, interventions=interventions,
+                max_specs=None, allow_subagents=self.cfg.allow_subagents,
+            )
+            add_specs, add_untested = capped(all_add)
+            if add_specs:
+                decisions.append({
+                    "kind": "add_one_contrast",
+                    "action": "run:add_one_contrast",
+                    "propensity": 1.0,
+                    "randomized": False,
+                    "behavior": "fixed",
+                    "estimand": "add-one",
+                    "components": [sp.component for sp in add_specs],
+                    "untested_components": [sp.component for sp in add_untested],
+                    "untested_reason": f"component cap {cap} (largest changes tested first)" if add_untested else None,
+                    "plans": [sp.to_dict() for sp in add_specs],
+                })
+                need_base = max(sp.min_replicates for sp in add_specs)
+                extra_base = max(0, need_base - len(base_outs)) if any(not sp.validation_errors for sp in add_specs) else 0
+                add_jobs: list[tuple[str, HT.Tree]] = [(f"add1-base{j}", dict(base_tree)) for j in range(1, extra_base + 1)]
+                for n, sp in enumerate(add_specs, 1):
+                    if not sp.validation_errors:
+                        add_jobs.extend((f"add1-{n}-{i}", dict(sp.ablated_tree)) for i in range(1, sp.min_replicates + 1))
+                add_rolled, capped_run = self._roll_interventions(ctx, substrate, add_jobs)
+                base_contrast: list[float | None] = [
+                    *base_outs,
+                    *(q(add_rolled.get(f"add1-base{j}")) for j in range(1, extra_base + 1)),
+                ]
+                base_run_views = [rv for lbl, rv in outcome.rollouts.items()
+                                  if lbl.startswith("base") and q(rv) is not None]
+                base_run_views.extend(add_rolled.get(f"add1-base{j}") for j in range(1, extra_base + 1))
+                record(add_specs, add_rolled, base_contrast, base_run_views, prefix="add1-", capped_run=capped_run)
+                if capped_run:
+                    raise SpendCapReached("spend cap during add-one contrasts (completed evidence staged)")
         return credits
+
+    def _roll_interventions(self, ctx: "_TaskCtx", substrate: OpencodeV2Substrate,
+                            jobs: Sequence[tuple[str, HT.Tree]]) -> tuple[dict[str, RunView], bool]:
+        """Collect each finished intervention, including successes before a parallel spend cap."""
+        completed: dict[str, RunView] = {}
+        trees = dict(jobs)
+
+        def collect(rv: RunView) -> None:
+            with self._guard:
+                completed[rv.label] = rv
+                ctx.extra_runs[rv.run_id] = rv
+                ctx.extra_trees[rv.run_id] = dict(trees[rv.label])
+                ctx.run_roles[rv.run_id] = "intervention"
+
+        try:
+            rolled = R._roll_many(
+                substrate, jobs, width=max(1, self.cfg.rollout_workers), task_id=ctx.task.task_id,
+                runs_root=ctx.work / "ablation" / "runs", timeout=self.cfg.rollout_timeout_s,
+                hooks=R.RecursionHooks(before_unit=self.deps.before_unit, on_rollout=collect),
+                allow_subagents=self.cfg.allow_subagents, run_prefix=ctx.run_prefix(self.cfg.arm),
+            )
+        except SpendCapReached:
+            return completed, True  # executor shutdown has joined all workers; callbacks have finished
+        for rv in rolled.values():
+            collect(rv)
+        return completed, False
 
     def _exec_candidates(self, ctx: "_TaskCtx", launcher: JavaOpencodeLauncher, rv: RunView,
                          q: float | None) -> tuple[list[dict[str, Any]], list[tuple[str, str, str]]]:
@@ -1129,7 +1326,7 @@ class EvoTaskRunner:
         from .memory_backend import _candidate_to_dict
         from .store import KnowledgeStore
 
-        report = outcome.last_post_probe_report or next(reversed(list(outcome.reports_by_tag.values())), None)
+        report = ctx.intervention_report or outcome.last_post_probe_report or next(reversed(list(outcome.reports_by_tag.values())), None)
         if report is None or outcome.selection is None:
             return [], [], {"no_entry": True, "reason": "no B1 report or selection"}
         store = KnowledgeStore(ctx.improver_view)  # private copy: registering the task's pointers is local
@@ -1158,7 +1355,10 @@ class EvoTaskRunner:
         return reflect_on_task(
             task_id=ctx.task.task_id, group_id=ctx.t.group_id, split=SplitKind.DEV, domain=ctx.task.repository, task_type="bugfix",
             scope=f"{ctx.snap.improver_scope}/{ctx.task.repository}", report=report, selection=outcome.selection,
-            interventions=outcome.interventions, task_facts=outcome.task_facts, store=store, snapshot=snapshot,
+            # The exact selected diffs when the content-bound report is in use: the editors' earlier edits have
+            # no rows there and would only add NO_ENTRY noise to the decision record (review, 2026-12-11).
+            interventions=ctx.selected_interventions if ctx.intervention_report is not None else outcome.interventions,
+            task_facts=outcome.task_facts, store=store, snapshot=snapshot,
             executor_epoch=ctx.snap.infra_epoch, valid_from_commit=ctx.task.parent_sha, d_class_passed=_full_pass(launcher, chosen),
             d_class_pointer_id=hidden.signal_id if hidden is not None else None,
             derived_under=(ctx.snap.infra_epoch, f"task:{ctx.task.task_id}"),
@@ -1306,6 +1506,11 @@ class _TaskCtx:
     improver_view: Path | None = None
     role_client: Any = None
     extra_runs: dict[str, RunView] = field(default_factory=dict)  # re-executions and ablation runs
+    extra_trees: dict[str, HT.Tree] = field(default_factory=dict)
+    intervention_report: Any = None  # post-selection, exact-content intervention rows (never editor input)
+    selected_interventions: list[Any] = field(default_factory=list)  # the exact parent-to-selected component diffs
+    # run_id -> "intervention" (ablation / add-one) or "reexecution"; the task's own runs are "selection".
+    run_roles: dict[str, str] = field(default_factory=dict)
     attempt: int = 1
     suite_cost_in_ledger: bool = False
 
@@ -1379,7 +1584,9 @@ class _Fitness:
         if not reports:
             return None
         valid = tuple(sorted(self.suite.valid_readings())) if self.suite is not None else None
-        return R.FitnessBundle(reports=reports, fitness_version=self.ctx.snap.fitness_version, valid_readings=valid)
+        descriptions = self.suite.descriptions() if self.suite is not None else None
+        return R.FitnessBundle(reports=reports, fitness_version=self.ctx.snap.fitness_version,
+                               valid_readings=valid, descriptions=descriptions)
 
 
 class _B1:
@@ -1496,13 +1703,16 @@ class _Lessons:
         if res.no_match or not res.selected_ids:
             return None
         values = {str(r.get("lesson_id") or r.get("id") or ""): r for r in reports}
+        cands_by_id = {c.record_id: c for c in res.candidates}
         lines = ["# Lessons from earlier tasks (improver library)", "",
                  "Ranked by outcome association: a heuristic value, not a causal estimate.",
                  "If you apply one of these lessons, cite it in your notes as `applied-lesson: <id>`.", ""]
         for lid in res.selected_ids:
             les = store.get_lesson(lid)
             if les is not None:
-                lines += [f"## `{lid}`", f"- cue: {les.cue}", f"- lesson: {les.procedure}"]
+                c = cands_by_id.get(lid)
+                ep_note = " (unvalidated for this epoch)" if (c is not None and c.unvalidated_for_epoch) else ""
+                lines += [f"## `{lid}`{ep_note}", f"- cue: {les.cue}", f"- lesson: {les.procedure}"]
                 if lid in values:
                     lines.append(f"- value: {json.dumps(values[lid], default=str)[:300]}")
                 lines.append("")
@@ -1536,11 +1746,38 @@ def _stage_labels(stage: str, t: int, labels: Sequence[str]) -> list[str]:
     return [lbl for lbl in labels if re.fullmatch(pat, lbl)]
 
 
-def improver_channel_events(log: Sequence[Mapping[str, Any]], outcome: R.RecursionOutcome,
-                            outcome_of: Callable[[RunView], float | None]) -> list[dict[str, Any]]:
-    """§2.3 events for improver lessons: each lesson shown to an editor stage is an exposure; it is applied
-    when that editor cites it (`applied-lesson: <id>`), with the stage's candidate run outcome (DEV, used
-    only at block end, after selection; None when no label settled)."""
+DEFAULT_OUTCOME_ASSOCIATION_DELTA: float = 0.10
+
+
+def improver_channel_events(
+    log: Sequence[Mapping[str, Any]],
+    outcome: R.RecursionOutcome,
+    outcome_of: Callable[[RunView], float | None],
+    *,
+    base_outcomes: Sequence[float | None] | None = None,
+    delta: float = DEFAULT_OUTCOME_ASSOCIATION_DELTA,
+) -> list[dict[str, Any]]:
+    """§2.3 events for improver lessons (Decision C: base-relative outcome association).
+
+    Each lesson shown to an editor stage is an exposure; it is applied when that editor cites it
+    (`applied-lesson: <id>`). Outcome association compares the stage's settled candidate outcome `q`
+    against the task's settled base-run mean (`base_mean`) with declared margin `delta` (default 0.10):
+    - `q - base_mean >= delta` → positive (`outcome_passed=True`, `outcome_association="positive"`);
+    - `q - base_mean <= -delta` → negative (`outcome_passed=False`, `outcome_association="negative"`);
+    - `|q - base_mean| < delta` → neutral (`outcome_passed=None`, `outcome_association="neutral"`:
+      records exposure and application only, no outcome association);
+    - missing candidate or base outcome → unavailable (`outcome_passed=None`).
+    """
+    if base_outcomes is None:
+        base_rvs = [rv for lbl, rv in sorted(outcome.rollouts.items()) if lbl.startswith("base")]
+        if base_rvs:
+            raw_base: list[float | None] | None = [outcome_of(rv) for rv in base_rvs]
+        else:
+            raw_base = None  # standalone call without base runs
+    else:
+        raw_base = list(base_outcomes)
+    settled_base = [float(x) for x in raw_base if x is not None] if raw_base is not None else []
+    base_mean: float | None = round(sum(settled_base) / len(settled_base), 6) if settled_base else None
     stages = {st.label: st for st in outcome.stages}
     events: list[dict[str, Any]] = []
     for entry in log:
@@ -1551,10 +1788,33 @@ def improver_channel_events(log: Sequence[Mapping[str, Any]], outcome: R.Recursi
             cited = cited_lessons(stages[lbl].notes or "", shown)
             rv = outcome.rollouts.get(lbl)
             q = outcome_of(rv) if rv is not None else None
+            diff: float | None = None
+            if q is not None and base_mean is not None:
+                diff = round(float(q) - base_mean, 6)
+                if diff >= delta:
+                    assoc, passed = "positive", True
+                elif diff <= -delta:
+                    assoc, passed = "negative", False
+                else:
+                    assoc, passed = "neutral", None
+            elif q is not None and raw_base is None:
+                # Backward-compatible standalone call with no base runs supplied.
+                assoc, passed = ("positive", True) if float(q) >= 1.0 else ("negative", False)
+            else:
+                assoc, passed = "unavailable", None
             for lid in shown:
-                events.append({"lesson_id": lid, "stage_label": lbl, "applied": lid in cited,
-                               "run_id": rv.run_id if rv is not None else None,
-                               "outcome_passed": None if q is None else bool(q >= 1.0)})
+                events.append({
+                    "lesson_id": lid,
+                    "stage_label": lbl,
+                    "applied": lid in cited,
+                    "run_id": rv.run_id if rv is not None else None,
+                    "outcome_passed": passed,
+                    "outcome_association": assoc,
+                    "candidate_outcome": q,
+                    "base_mean": base_mean,
+                    "outcome_delta": diff,
+                    "delta_threshold": delta,
+                })
     return events
 
 
@@ -1593,7 +1853,8 @@ class _Views:
         for tid in self.ctx.snap.archive_active_ids:
             ent = arch.entries.get(tid)
             if ent is not None:
-                lines.append(f"- `{tid}` {ent.stratum}: applications {ent.applications}, posterior {round(ent.posterior_mean, 3)}")
+                ep = " [unvalidated_for_epoch]" if (self.ctx.snap.infra_epoch and ent.epoch and ent.epoch != self.ctx.snap.infra_epoch) else ""
+                lines.append(f"- `{tid}` {ent.stratum}: applications {ent.applications}, posterior {round(ent.posterior_mean, 3)}{ep}")
         out["archive/README.md"] = "\n".join(lines) + "\n"
         out["telemetry/visibility.md"] = (
             "# Run-start visibility decision (B-5)\n\n"
@@ -1643,4 +1904,3 @@ class _Views:
             ))
         rows = [m.to_dict() if hasattr(m, "to_dict") else dict(m.__dict__) for m in ms]
         return render_lid_md(ms), rows
-

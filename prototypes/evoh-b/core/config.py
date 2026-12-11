@@ -24,7 +24,9 @@ DEFAULT_ROLES: dict[str, str] = {
     "executor": "github-copilot/gpt-6-luna#xhigh",
     "executor_subagent": "github-copilot/gpt-6-luna#xhigh",
     "signal_worker": "github-copilot/gpt-6-luna#xhigh",
-    "improver_author": "github-copilot/claude-opus-5.5#xhigh",
+    # `#high` since 2026-12-11 (operator decision after Step 8's paired replay: 0.45x the session cost of `#xhigh`,
+    # all trees valid, outcomes tied on 6 stages). The role map is part of the infrastructure epoch.
+    "improver_author": "github-copilot/claude-opus-5.5#high",
     "rlm_root": "github-copilot/gpt-6.1-sol#high",
     "rlm_sub": "github-copilot/gpt-6-luna#medium",
     "selector": "github-copilot/gpt-6.1-sol#high",
@@ -43,6 +45,7 @@ DEFAULT_MECHANISMS: dict[str, bool] = {
     "fitness_v2": True,
     "b1_analyzer": True,
     "b2_library": True,
+    "ablations": True,
     "experience_bank": True,
     "visibility_control": True,
     "c10_required_checks": True,

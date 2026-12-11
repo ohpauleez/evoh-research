@@ -1,0 +1,144 @@
+{
+  "report_id": "cr:gson-b8bc58254c:rlm:59162136d8",
+  "task_id": "gson-b8bc58254c",
+  "schema": "evoh.contrast_report/v1",
+  "run_observations": {
+    "base1": "run=gson-b8bc58254c-cal-medium; ok=True; t0_passed=True; steps=27; actions=27; errors=2; signals=[compile_error_prone=passed, regression_tests=passed, candidate_tests=passed, error_prone_differential=passed, bytecode_jdeps=passed]; summary=mandatory_passed=True; compile_error_prone=passed, regression_tests=passed, candidate_tests=passed, error_prone_differen | rlm: Delivered in 27 steps/58 events. Added a static newJsonStringBuilder() returning a fresh empty builder. All five supplied T0 gates passed; candidate coverage was one test. Regression signals report 1,854 tests, one pre-existing failure, and zero regressions. No failing signal or error signature was shared across every candidate.",
+    "base2": "run=gson-b8bc58254c-stock2; ok=True; t0_passed=True; steps=15; actions=15; errors=0; signals=[compile_error_prone=passed, regression_tests=passed, candidate_tests=passed, error_prone_differential=passed, bytecode_jdeps=passed]; summary=mandatory_passed=True; compile_error_prone=passed, regression_tests=passed, candidate_tests=passed, error_prone_differen | rlm: Delivered in 15 steps/31 events. Added an instance serialization-to-builder API, unlike base1. All five supplied T0 gates passed; candidate coverage was two tests. Passing gates do not resolve the API-contract disagreement. Regression signals report 1,854 tests, one pre-existing failure, and zero regressions. No failing signal or error signature was shared across every candidate.",
+    "inv1": "run=gson-b8bc58254c-sol-inv1; ok=True; t0_passed=True; steps=30; actions=30; errors=1; signals=[compile_error_prone=passed, regression_tests=passed, candidate_tests=passed, error_prone_differential=passed, bytecode_jdeps=passed]; summary=mandatory_passed=True; compile_error_prone=passed, regression_tests=passed, candidate_tests=passed, error_prone_differen | rlm: Delivered in 30 steps/64 events. Loaded java-change-review and delivered an instance serialization-to-builder API. All five T0 gates passed; candidate coverage was two tests. Effort was +3 steps versus base1 and +15 versus base2, without a pass/fail improvement. Regression signals report 1,854 tests, one pre-existing failure, and zero regressions. No failing signal or error signature was shared across every candidate.",
+    "dom1": "run=gson-b8bc58254c-sol-dom1; ok=True; t0_passed=True; steps=15; actions=15; errors=0; signals=[compile_error_prone=passed, regression_tests=passed, candidate_tests=passed, error_prone_differential=passed, bytecode_jdeps=passed]; summary=mandatory_passed=True; compile_error_prone=passed, regression_tests=passed, candidate_tests=passed, error_prone_differen | rlm: Delivered in 15 steps/32 events. Loaded java-api-contract and delivered an instance serialization-to-builder API. All five T0 gates passed; candidate coverage was 32 JsonPrimitiveTest tests, not 32 new API tests. Effort was -12 steps versus base1 and unchanged versus base2, without a pass/fail improvement. Regression signals report 1,854 tests, one pre-existing failure, and zero regressions. No failing signal or error signature was shared across every candidate."
+  },
+  "edit_rows": [
+    {
+      "edit_id": "int:gson-b8bc58254c:r1:INV:01",
+      "observed_fact": "Component `skills/java-change-review/SKILL.md` observed in 2 candidate event(s).",
+      "mechanism_hypothesis": "Hypothesis: the loaded review guidance helped organize verification and closing work. Skill content and prompt-trigger edits were bundled, so their individual contributions cannot be separated.",
+      "outcome_association": "Candidate pass_rate=1.00 vs base=1.00 (delta=+0.00); step_delta=+9.0",
+      "intervention_evidence": null,
+      "label": "confounded",
+      "confidence": 0.65,
+      "supporting_pointers": [
+        "ev:gson-b8bc58254c-sol-inv1:0043:3feaaa8f17",
+        "ev:gson-b8bc58254c-sol-inv1:0044:e39e45faa9",
+        "ev:gson-b8bc58254c-sol-inv1:0049:3760a47f38",
+        "ev:gson-b8bc58254c-sol-inv1:0050:7612e8374f",
+        "sig:gson-b8bc58254c-sol-inv1:regression_tests:a622f36a4c"
+      ],
+      "contradicting_pointers": [
+        "ev:gson-b8bc58254c-cal-medium:0056:cb39a0bad0",
+        "ev:gson-b8bc58254c-cal-medium:0057:b23e2d13b5",
+        "ev:gson-b8bc58254c-stock2:0031:0ccd6bdec8"
+      ],
+      "direction": "none"
+    },
+    {
+      "edit_id": "int:gson-b8bc58254c:r1:INV:02",
+      "observed_fact": "Component `systemprompt.md` edited (procedure); no direct invocation event matched.",
+      "mechanism_hypothesis": "Hypothesis: the loaded review guidance helped organize verification and closing work. Skill content and prompt-trigger edits were bundled, so their individual contributions cannot be separated.",
+      "outcome_association": "Candidate pass_rate=1.00 vs base=1.00 (delta=+0.00); step_delta=+9.0",
+      "intervention_evidence": null,
+      "label": "confounded",
+      "confidence": 0.65,
+      "supporting_pointers": [
+        "ev:gson-b8bc58254c-sol-inv1:0043:3feaaa8f17",
+        "ev:gson-b8bc58254c-sol-inv1:0044:e39e45faa9",
+        "ev:gson-b8bc58254c-sol-inv1:0049:3760a47f38",
+        "ev:gson-b8bc58254c-sol-inv1:0050:7612e8374f",
+        "sig:gson-b8bc58254c-sol-inv1:regression_tests:a622f36a4c"
+      ],
+      "contradicting_pointers": [
+        "ev:gson-b8bc58254c-cal-medium:0056:cb39a0bad0",
+        "ev:gson-b8bc58254c-cal-medium:0057:b23e2d13b5",
+        "ev:gson-b8bc58254c-stock2:0031:0ccd6bdec8"
+      ],
+      "direction": "none"
+    },
+    {
+      "edit_id": "int:gson-b8bc58254c:r1:DOM:01",
+      "observed_fact": "Component `skills/java-api-contract/SKILL.md` observed in 2 candidate event(s).",
+      "mechanism_hypothesis": "Hypothesis: the loaded contract guidance favored exposing receiver serialization rather than an empty-allocation factory. Bundled skill and prompt edits, baseline variability, and the unavailable invocation oracle prevent individual causal attribution.",
+      "outcome_association": "Candidate pass_rate=1.00 vs base=1.00 (delta=+0.00); step_delta=-6.0",
+      "intervention_evidence": null,
+      "label": "confounded",
+      "confidence": 0.65,
+      "supporting_pointers": [
+        "ev:gson-b8bc58254c-sol-dom1:0001:27fb306e47",
+        "ev:gson-b8bc58254c-sol-dom1:0002:2163254f53",
+        "ev:gson-b8bc58254c-sol-dom1:0022:7b81049b15",
+        "sig:gson-b8bc58254c-sol-dom1:candidate_tests:15160982c7"
+      ],
+      "contradicting_pointers": [
+        "ev:gson-b8bc58254c-cal-medium:0058:70b3754709",
+        "ev:gson-b8bc58254c-stock2:0021:b001198b65",
+        "sig:gson-b8bc58254c-cal-medium:candidate_tests:9cf1da6501"
+      ],
+      "direction": "none"
+    },
+    {
+      "edit_id": "int:gson-b8bc58254c:r1:DOM:02",
+      "observed_fact": "Component `systemprompt.md` edited (procedure); no direct invocation event matched.",
+      "mechanism_hypothesis": "Hypothesis: the loaded contract guidance favored exposing receiver serialization rather than an empty-allocation factory. Bundled skill and prompt edits, baseline variability, and the unavailable invocation oracle prevent individual causal attribution.",
+      "outcome_association": "Candidate pass_rate=1.00 vs base=1.00 (delta=+0.00); step_delta=-6.0",
+      "intervention_evidence": null,
+      "label": "confounded",
+      "confidence": 0.65,
+      "supporting_pointers": [
+        "ev:gson-b8bc58254c-sol-dom1:0001:27fb306e47",
+        "ev:gson-b8bc58254c-sol-dom1:0002:2163254f53",
+        "ev:gson-b8bc58254c-sol-dom1:0022:7b81049b15",
+        "sig:gson-b8bc58254c-sol-dom1:candidate_tests:15160982c7"
+      ],
+      "contradicting_pointers": [
+        "ev:gson-b8bc58254c-cal-medium:0058:70b3754709",
+        "ev:gson-b8bc58254c-stock2:0021:b001198b65",
+        "sig:gson-b8bc58254c-cal-medium:candidate_tests:9cf1da6501"
+      ],
+      "direction": "none"
+    }
+  ],
+  "shared_failures": [],
+  "cross_run_relations": [
+    "inv1 vs base(2): pass_delta=+0.00, step_delta=+9.0",
+    "dom1 vs base(2): pass_delta=+0.00, step_delta=-6.0",
+    "change_model[file_presence]: gson/src/test/java/com/google/gson/JsonElementTest.java",
+    "change_model[file_presence]: gson/src/test/java/com/google/gson/JsonPrimitiveTest.java",
+    "change_model[method_coverage]: gson/src/main/java/com/google/gson/JsonElement.java:JsonElement.createJsonStringBuilder",
+    "change_model[static_vs_instance]: gson/src/main/java/com/google/gson/JsonElement.java:JsonElement.newJsonStringBuilder",
+    "change_model[method_coverage]: gson/src/test/java/com/google/gson/JsonElementTest.java:JsonElementTest.newJsonStringBuilder_allowsNonFiniteNumbersLikeToString",
+    "change_model[method_coverage]: gson/src/test/java/com/google/gson/JsonElementTest.java:JsonElementTest.newJsonStringBuilder_containsJsonRepresentationAndIsMutable"
+  ],
+  "inspected_regions": [
+    "run:base1",
+    "run:base2",
+    "run:inv1",
+    "run:dom1"
+  ],
+  "omitted_regions": [
+    "Turn 3 compact inspection stdout: 21007 characters retained in REPL, not printed.",
+    "inv1: semantic slice excludes nondecisive event IDs ev:gson-b8bc58254c-sol-inv1:0006:5bef5032ba,ev:gson-b8bc58254c-sol-inv1:0007:eafa0c7f01,ev:gson-b8bc58254c-sol-inv1:0008:ff3ab28d70,ev:gson-b8bc58254c-sol-inv1:0009:67c8745a6e,ev:gson-b8bc58254c-sol-inv1:0010:9ea39ad3c7,ev:gson-b8bc58254c-sol-inv1:0011:10362e6dd5,ev:gson-b8bc58254c-sol-inv1:0014:a64fdb588d,ev:gson-b8bc58254c-sol-inv1:0015:1f4cdcc502,ev:gson-b8bc58254c-sol-inv1:0016:e2ecbc2a4f,ev:gson-b8bc58254c-sol-inv1:0017:e5e2d966a2,ev:gson-b8bc58254c-sol-inv1:0018:a65d568b60,ev:gson-b8bc58254c-sol-inv1:0019:da30f23ee9,ev:gson-b8bc58254c-sol-inv1:0020:50a8427b42,ev:gson-b8bc58254c-sol-inv1:0021:a094aae6f2,ev:gson-b8bc58254c-sol-inv1:0022:a03195dd0d,ev:gson-b8bc58254c-sol-inv1:0023:72fe6fce41,ev:gson-b8bc58254c-sol-inv1:0024:3dd4783427,ev:gson-b8bc58254c-sol-inv1:0025:4018f09fee,ev:gson-b8bc58254c-sol-inv1:0026:5bc3fb5849,ev:gson-b8bc58254c-sol-inv1:0027:e33196077c,ev:gson-b8bc58254c-sol-inv1:0028:532fb94c27,ev:gson-b8bc58254c-sol-inv1:0029:36d9d98460,ev:gson-b8bc58254c-sol-inv1:0030:307aaf9d5f,ev:gson-b8bc58254c-sol-inv1:0031:4a4b5b95c5,ev:gson-b8bc58254c-sol-inv1:0032:0660eaa9e2,ev:gson-b8bc58254c-sol-inv1:0033:ee61f313fa,ev:gson-b8bc58254c-sol-inv1:0034:a6bf306508,ev:gson-b8bc58254c-sol-inv1:0035:cc0f79a9c5,ev:gson-b8bc58254c-sol-inv1:0036:fb2885acee,ev:gson-b8bc58254c-sol-inv1:0037:d678750576,ev:gson-b8bc58254c-sol-inv1:0038:25b6fdfd44,ev:gson-b8bc58254c-sol-inv1:0039:f6f7120db4,ev:gson-b8bc58254c-sol-inv1:0040:15342e9ed6,ev:gson-b8bc58254c-sol-inv1:0045:38e05bfaca,ev:gson-b8bc58254c-sol-inv1:0046:dac05c9a8c,ev:gson-b8bc58254c-sol-inv1:0051:2f1c807eb6,ev:gson-b8bc58254c-sol-inv1:0052:4e7af803ac,ev:gson-b8bc58254c-sol-inv1:0053:b13f72803f,ev:gson-b8bc58254c-sol-inv1:0058:e56fb42b96,ev:gson-b8bc58254c-sol-inv1:0059:c2f51214a5",
+    "dom1: semantic slice excludes nondecisive event IDs ev:gson-b8bc58254c-sol-dom1:0007:15a7fa4db5,ev:gson-b8bc58254c-sol-dom1:0008:f43fa4af4a,ev:gson-b8bc58254c-sol-dom1:0011:09659e9b1b,ev:gson-b8bc58254c-sol-dom1:0012:2b2f17fa5e,ev:gson-b8bc58254c-sol-dom1:0013:1883ac6cfe,ev:gson-b8bc58254c-sol-dom1:0014:e844778ca7,ev:gson-b8bc58254c-sol-dom1:0015:48b72fb736,ev:gson-b8bc58254c-sol-dom1:0016:045d37d412,ev:gson-b8bc58254c-sol-dom1:0017:345c2c29f6,ev:gson-b8bc58254c-sol-dom1:0018:cbca104e6e,ev:gson-b8bc58254c-sol-dom1:0019:f99317058e,ev:gson-b8bc58254c-sol-dom1:0020:fc99a5fdf4,ev:gson-b8bc58254c-sol-dom1:0021:d841652fab",
+    "Earlier verbose stdout was truncated; bulk evidence remains in context.",
+    "Earlier semantic responses were not retained as reusable result variables; final rows use retained evidence and bounded summaries, without additional sub-calls.",
+    "root_turn_1:stdout_omitted=8295_chars",
+    "root_turn_2:stdout_omitted=71287_chars",
+    "sub_errors_recovered=2"
+  ],
+  "extraction_failures": [],
+  "status": "complete",
+  "analyzer_version": "b1-v2-rlm-harness-cg-adaptive-notes-7c71fa39",
+  "root_model": "github-copilot/gpt-6.1-sol#high",
+  "sub_model": "github-copilot/gpt-6-luna#medium",
+  "call_counts": {
+    "root": 5,
+    "sub": 2,
+    "turn_errors": 0,
+    "sub_errors": 2
+  },
+  "pointer_validation": {
+    "total_checked": 30,
+    "resolved": 30,
+    "unresolved": [],
+    "resolution_rate": 1.0,
+    "all_admitted_resolved": true
+  }
+}

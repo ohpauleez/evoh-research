@@ -1,0 +1,35 @@
+{
+  "key": "gson-56283e3343/shared/pre_r1",
+  "task_id": "gson-56283e3343",
+  "arm": "shared",
+  "tag": "pre_r1",
+  "status": "complete",
+  "root_turns": 6,
+  "cut_off_turns": 0,
+  "failed_turns": 0,
+  "final_answer": true,
+  "call_counts": {
+    "root": 6,
+    "sub": 4,
+    "turn_errors": 0
+  },
+  "edit_rows": 0,
+  "labels": [],
+  "label_violations": 0,
+  "intervention_supported_rows": 0,
+  "rows_with_intervention_evidence": 0,
+  "effect_claims_attempted": 0,
+  "pointers_unresolved": 0,
+  "extraction_failures": [],
+  "decisive_difference": "base1 failed T0: it rewrote `JsonPrimitive.equals`, removed an `assertEqualsAndHashCode` assertion (a forbidden test edit) and regressed `JsonPrimitiveTest#testEqualsAndHashCodeAcrossNumberTypes`; base2 compares exactly (BigDecimal) whenever either side is a `LazilyParsedNumber`.",
+  "named_by_root": true,
+  "named_by_root_terms": [
+    "LazilyParsedNumber",
+    "testEqualsAndHashCodeAcrossNumberTypes"
+  ],
+  "present_in_report": true,
+  "spend_capped": false,
+  "cost_usd": 0.2365,
+  "charged_usd": 0.2365,
+  "wall_s": 179.0
+}

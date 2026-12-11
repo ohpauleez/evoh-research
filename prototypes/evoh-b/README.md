@@ -238,7 +238,7 @@ Model assignments live in `prototypes/evoh-b/evoh.toml` and resolve in order:
 | `executor` | `gpt-6-luna#xhigh` *(daily)* / calibrated *(controlled)* | Solves the coding task inside OpenCode (multi-turn agent loop). | **Highest** — 1 run in daily use; **11 full multi-turn runs** per adapted task (`b=2, R_max=3`, or `4k` in code-faithful). | Primary latency & volume driver. Use a fast, strong coding model (`medium` in controlled streams if `xhigh` latency dominates). |
 | `executor_subagent` | `gpt-6-luna#xhigh` | Delegated C5 subagents spawned by the executor when present. | **Low–medium** — 0 in stock H0; invoked only if a candidate harness adds C5 subagents. | Match `executor` capability or step down one tier for routine read/search subagents. |
 | `signal_worker` | `gpt-6-luna#xhigh` | LLM-backed T1 signal workers (`test-writer`, etc.; `analyzer-runner` makes 0 model calls). | **Optional / low** — 0 by default; 1–2 per round when T1 signal purchases are enabled. | Fast coding model; deterministic checks avoid LLM calls altogether. |
-| `improver_author` | `claude-opus-5.5#xhigh` | Proposes INV/DOM harness edits and composes candidates in `context/harness/` (multi-turn agent session). | **High cost lever** — **9 multi-turn sessions** per adapted task (`3 * R_max`, or `3k` in code-faithful); 0 in normal daily use. | Highest per-session cost. Needs strong reasoning/editing; stepping this down is the #1 budget lever for large sweeps. |
+| `improver_author` | `claude-opus-5.5#high` (`#xhigh` until 2026-12-11) | Proposes INV/DOM harness edits and composes candidates in `context/harness/` (multi-turn agent session). | **High cost lever** — **9 multi-turn sessions** per adapted task (`3 * R_max`, or `3k` in code-faithful); 0 in normal daily use. | Highest per-session cost. Needs strong reasoning/editing; stepping this down is the #1 budget lever for large sweeps. |
 | `rlm_root` | `gpt-6.1-sol#high` | Root orchestrator for the B1 evidence analyzer (`ContrastReport`, Stage 3+). | **Moderate** — up to **3 runs** per task (pre-propose, post-probe, reflection). | Needs reliable structured orchestration/planning; modest call count. |
 | `rlm_sub` | `gpt-6-luna#medium` | Delegated chunk-reading sub-calls invoked by `rlm_root` (Stage 3+). | **High fan-out** — many short single-turn `session.generate` calls per analysis. | Optimize for low cost and speed; bounded local sub-tasks tolerate a cheaper tier. |
 | `selector` | `gpt-6.1-sol#high` | Blind anonymized deliverable selection over eligible candidates (`session.generate`). | **Moderate** — **4 single-turn calls** per adapted task (`retry` + `r=1..3`), 1 in code-faithful. | Keep distinct from `improver_author` family to reduce self-preference bias; moderate cost. |
@@ -257,7 +257,7 @@ In controlled experiments (`experiment_mode=True`), daily session overrides are 
 executor          = "github-copilot/gpt-6-luna#xhigh"
 executor_subagent = "github-copilot/gpt-6-luna#xhigh"
 signal_worker     = "github-copilot/gpt-6-luna#xhigh"
-improver_author   = "github-copilot/claude-opus-5.5#xhigh"
+improver_author   = "github-copilot/claude-opus-5.5#high"
 rlm_root          = "github-copilot/gpt-6.1-sol#high"
 rlm_sub           = "github-copilot/gpt-6-luna#medium"
 selector          = "github-copilot/gpt-6.1-sol#high"

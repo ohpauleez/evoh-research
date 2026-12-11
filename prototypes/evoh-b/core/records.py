@@ -459,6 +459,10 @@ class InterventionRecord:
     diff_text: str
     kind: str  # "procedure" | "task-fact"
     cited_pointers: tuple[str, ...] = ()
+    # Exact logical component (all files of a skill/program), not just its pathname.
+    # Empty on historical records; those records cannot acquire new intervention credit by path.
+    before_component_hash: str = ""
+    after_component_hash: str = ""
 
     def __post_init__(self) -> None:
         if self.kind not in ("procedure", "task-fact"):

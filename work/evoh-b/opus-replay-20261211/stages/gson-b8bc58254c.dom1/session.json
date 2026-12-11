@@ -1,0 +1,66 @@
+{
+  "editor_shell": true,
+  "error": "",
+  "execution_failed": false,
+  "fell_back": false,
+  "kept_base": false,
+  "ledger": {
+    "cache_read_tokens": 994109,
+    "cache_write_tokens": 66294,
+    "cost_usd": 0.833664,
+    "episodes": 1,
+    "failed_episodes": 0,
+    "input_tokens": 48,
+    "models": [
+      "claude-opus-5.5#high"
+    ],
+    "output_tokens": 8077,
+    "reasoning_tokens": 7082,
+    "requests": 23,
+    "states": [
+      "settled"
+    ],
+    "unknown_cost_episodes": 0,
+    "wall_s": 239.254
+  },
+  "model": "github-copilot/claude-opus-5.5#high",
+  "notes": "Dimension: DOM (practitioner knowledge). The base harness was empty. I made two changes: one new on-demand skill, and one trigger line for it.\n\n1. **New skill: `skills/hidden-test-missing-symbol/SKILL.md`**\n   - **What it covers:** how to rebuild a missing API from a javac `cannot find symbol` error raised by a hidden test.\n     - It reads the `symbol:` line, the `location:` line and the column of the error.\n     - It checks whether the build's warning settings let a static method also be called through an instance.\n     - It gives a rule for choosing between static and instance, and says which uncertainty the final message must state.\n     - It ends with a pre-finish checklist covering: same name and argument count, the call shape compiling under `-Werror`, unchanged `toString()` behaviour, and a diff that touches only the class and its tests.\n   - **Why it was needed (where the runs diverged):** the two runs disagreed on whether the method is static or an instance method. The analysis lists this as `disagree [static_vs_instance] JsonElement.newJsonStringBuilder`.\n     - base1 added an instance method, base2 a static one. Each passed one of the two reproduction tests and failed the other (`fitness/base1.md`, `fitness/base2.md`).\n   - **The specific mistake it targets:**\n     - At `ev:gson-b8bc58254c-main-base1:0038:74e83c6016`, base1 decided the hidden line was probably `jsonElement.newJsonStringBuilder()` called on a variable. That reading is impossible: javac prints `location: variable x of type \u2026` for a variable receiver, not `location: class \u2026`.\n     - base2 (`ev:\u2026base2:0035`\u2013`0038`) picked static without ever decoding the error message.\n     - Neither run used the column, and neither checked whether one signature could work for both call shapes.\n   - **Facts I checked in this sandbox:**\n     - I compiled the possible receiver shapes with JDK 21 javac. The table in the skill matches what it printed, and the error caret points at the `.` before the method name.\n     - I applied base2's patch and added the instance-call test (`EvohProbe2Test`). The test compile failed at `[65,27]` with \"static method should be qualified by type name \u2026 warnings found and -Werror specified\".\n     - That failure comes from the root `pom.xml` settings: `failOnWarning=true`, `-Xlint:all,-options`, and Error Prone `StaticQualifiedUsingExpression`. So in this repo the static and instance readings cannot both be satisfied; the agent has to pick one.\n   - **Workspace facts tagged as task facts:**\n     - The settings above and the failure result.\n     - Column 27 fits `    assertThat(JsonElement.newJsonStringBuilder()` exactly. `assertThat(` is the Truth assertion style the repo's tests use.\n     - No `JsonElementTest.java` exists. Both runs tried to read it and got the same error, `ev:\u2026base1:0021/0022` and `ev:\u2026base2:0022`.\n     - The name `newJsonStringBuilder` appears nowhere in the repo.\n   - **Deliberate choice:** the skill defaults to a class-qualified static factory, but requires the final message to say which call shape was chosen and that the other one would not compile.\n   - **Test rule:** the agent's own test must call the method in the decoded shape. base1's added test (`object.newJsonStringBuilder()` in `JsonObjectTest`) used a variable receiver, which the error message had already ruled out.\n\n2. **`systemprompt.md`: one trigger line for the skill.** This is the only always-on text added. Without it the skill would never be loaded.\n\n**Not changed:** the memory file, the guardrails, the tool guidance, the policies and the scripts. Both runs already passed every mandatory check: compile, no regressions, no forbidden edits (`checks/base1.md`, `checks/base2.md`). Their workflow (find the class, make the change, run the focused test and the test compile, review the diff) was sound, so nothing there needed fixing.\n\n**Separate issue:** `run-probes` reported a compile error for all 6 probes. The probe files are named `a2r1.java` etc. while they ",
+  "rejections": [],
+  "replies": [
+    {
+      "attempts": 1,
+      "cost_usd": 0.833664,
+      "denied_interactions": 0,
+      "editor_shell": true,
+      "error": "",
+      "harvest_rejected": [],
+      "harvested_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/stages/gson-b8bc58254c.dom1/editor_audit/gson-b8bc58254c.dom1.a1.workspace",
+      "label": "gson-b8bc58254c.dom1.a1",
+      "ok": true,
+      "tool_calls": 25,
+      "wall_s": 241.078
+    }
+  ],
+  "reply_cost_usd": 0.833664,
+  "sent": {
+    "body_truncated": false,
+    "model": "claude-opus-5.5",
+    "model_variant": "high",
+    "reasoning_effort": "high",
+    "url": "https://api.githubcopilot.com/v1/messages"
+  },
+  "stage_attempts": 1,
+  "tree": {
+    "LongTermMEMORY.md": "",
+    "guardrails.md": "",
+    "skills/hidden-test-missing-symbol/SKILL.md": "---\nname: hidden-test-missing-symbol\ndescription: Reconstruct the API a hidden/absent test needs from a javac \"cannot find symbol\" diagnostic -- decode call shape (static vs instance vs unqualified), arity and line/column, check the build's warning strictness, then add the smallest compatible member.\n---\n\n# Hidden test fails to compile: reconstruct the missing API\n\nThe diagnostic is the only specification of the caller. Decode it fully BEFORE choosing a\nsignature; a signature that compiles your own test but not the hidden caller's call shape\nfixes nothing.\n\n## 1. Decode the diagnostic (classify)\n\nInputs: `<file>:[line,col]`, `symbol:` line, `location:` line.\n\n- `symbol: method m()` -- name and exact ARITY/argument types are fixed by this line.\n  `symbol: class X` / `variable x` / `constructor X(..)` are different change types.\n- `location:` decodes the RECEIVER (verified with JDK 21 javac):\n\n  | caller writes | `location:` printed |\n  |---|---|\n  | `C.m()` (type-qualified, i.e. static call) | `class C` |\n  | `someCall().m()`, `((C) x).m()`, `(expr).m()` with static type C | `class C` |\n  | `local.m()`, `param.m()`, `field.m()` | `variable local of type C` |\n  | unqualified `m()` inside test class T | `class T` |\n\n  So `location: class C` NEVER means \"called on a variable of type C\". It means either a\n  type-qualified static call, or an instance call on a non-variable expression (method-call\n  result, cast, parenthesised expression) whose static type is exactly C (a subclass-typed\n  expression would print the subclass).\n- Column: javac's caret (and Maven's `[line,col]`, 1-based) points at the `.` before the\n  method name for qualified calls, at the identifier for unqualified calls. Reconstruct the\n  line: `col - 1` characters precede the dot. Using the repository's test conventions\n  (indent width, assertion style -- read one neighbouring test), check which receivers fit\n  exactly. Write the candidate line(s) down; prefer the one that fits a conventional prefix.\n\n## 2. Check whether one signature can satisfy several shapes (reconcile)\n\nA static method called through an instance expression compiles in plain javac only with a\nwarning. Read the compiler configuration (root `pom.xml` `maven-compiler-plugin`):\n`failOnWarning`/`-Werror`, `-Xlint:all`, Error Prone `StaticQualifiedUsingExpression`.\nIf warnings fail the build, static and instance readings are MUTUALLY EXCLUSIVE -- pick one.\n\n<!-- evoh:task-fact -->\nIn this workspace (gson): the compiler plugin sets `failOnWarning=true`, `-Xlint:all,-options`\nand enables Error Prone `StaticQualifiedUsingExpression`. Calling a static\n`JsonElement.newJsonStringBuilder()` through an expression fails test-compile with\n\"static method should be qualified by type name ... warnings found and -Werror specified\"\n(reproduced on run base2's patch). Making the member static therefore does NOT cover the\ninstance reading, and an instance member cannot be called as `JsonElement.newJsonStringBuilder()`.\nThe reported `[65,27]` with `location: class com.google.gson.JsonElement` fits exactly\n`    assertThat(JsonElement.newJsonStringBuilder()...` (4-space indent + `assertThat(` + `JsonElement`\nputs the `.` at column 27) -- the repository's Truth-style assertion. A variable receiver is\nruled out by the `location:` line. No `JsonElementTest.java` exists in\n`gson/src/test/java/com/google/gson/` and the name `newJsonStringBuilder` appears nowhere in the repo.\n<!-- /evoh:task-fact -->\n\n## 3. Decide (decision rule)\n\n- Trigger: `location: class C` for a no-arg `newXxx()`-style name and no in-repo usage.\n- Default: a type-qualified static factory on C (the most common source of `location: class C`,\n  and `newXxx()` with no inputs is factory naming). Choose the instance reading only if the\n  column reconstruction or a repository convention shows a non-variable receiver expression\n  (e.g. a sibling API where `newXxx` depends on receiver state).\n- Conflicts to resolve explicitly: a semantics you invent (e.g. \"serialise the receiver\"\n  under a `new...Builder` name) must not contradict the name; return the type the name\n  promises (`newJsonStringBuilder` -> a `StringBuilder`), and do not make it carry hidden\n  state the name does not imply.\n- Visibility: tests in this kind of repo live in the same package as the class, but a\n  hidden caller in another package needs `public`. If public, add Javadoc matching the\n  class's style; do not invent an `@since` version you cannot verify.\n- Uncertainty that must stay explicit: state in the final message which call shape you\n  chose, the evidence (`location:` line, column fit, build strictness), and that the\n  alternative shape would not compile.\n\n## 4. Implement and test (artifact contract)\n\n- Add the member next to the code that naturally uses it; route existing code through it\n  only if behaviour is byte-for-byte unchanged (e.g. `toString()` output, leniency for NaN).\n- Your new test must invoke the member in EXACTLY the decoded call shape\n  (e.g. `JsonElement.newJsonStringBuilder()` class-qualified, not via an instance), in the\n  same package as the hidden test, so it would have caught a wrong shape.\n- Before finishing, confirm each of:\n  1. `symbol` name and arity match the diagnostic exactly;\n  2. the decoded receiver shape compiles under the project's warning settings (`-Werror`\n     fails on warnings in new test code too);\n  3. existing behaviour of touched methods is unchanged (run the existing test class for the\n     touched type plus the module suite if time allows);\n  4. the diff touches only the class owning the symbol and test files.\n",
+    "systemprompt.md": "When the task reports a compile error from a hidden or absent test (`cannot find symbol` for a method, class, constructor or field), load the `hidden-test-missing-symbol` skill before choosing a signature.\n",
+    "tool_descriptions/tool_guidance.md": ""
+  },
+  "variant_check": {
+    "expected": "high",
+    "matches": true,
+    "sent_model_variant": "high",
+    "sent_reasoning_effort": "high"
+  }
+}

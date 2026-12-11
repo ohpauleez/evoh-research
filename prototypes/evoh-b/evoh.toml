@@ -6,7 +6,7 @@
 executor                = "github-copilot/gpt-6-luna#xhigh"
 executor_subagent       = "github-copilot/gpt-6-luna#xhigh"
 signal_worker           = "github-copilot/gpt-6-luna#xhigh"
-improver_author         = "github-copilot/claude-opus-5.5#xhigh"
+improver_author         = "github-copilot/claude-opus-5.5#high"   # #high since 2026-12-11 (Step 8)
 rlm_root                = "github-copilot/gpt-6.1-sol#high"
 rlm_sub                 = "github-copilot/gpt-6-luna#medium"
 selector                = "github-copilot/gpt-6.1-sol#high"
@@ -53,6 +53,7 @@ wall_seconds_per_task = 21600.0
 fitness_v2 = true
 b1_analyzer = true
 b2_library = true
+ablations = true
 experience_bank = true
 visibility_control = true
 c10_required_checks = true

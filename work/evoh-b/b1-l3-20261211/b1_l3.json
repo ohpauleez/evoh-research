@@ -1,0 +1,528 @@
+{
+  "mode": "live",
+  "study_root": "/home/paul/scratch/evoh-research/work/evoh-a-pilot/author-study-20261204T230000Z",
+  "roles": {
+    "rlm_root": "github-copilot/gpt-6.1-sol#high",
+    "rlm_sub": "github-copilot/gpt-6-luna#medium"
+  },
+  "rubric": {
+    "gson-b8bc58254c/shared/pre_r1": {
+      "difference": "`JsonElement.newJsonStringBuilder()` is static in some runs and an instance method in others; the hidden tests call it statically, so instance versions do not compile against them.",
+      "groups": [
+        [
+          "static"
+        ],
+        [
+          "instance",
+          "non-static",
+          "receiver"
+        ]
+      ]
+    },
+    "gson-b8bc58254c/opus/post_probe_r1": {
+      "difference": "`JsonElement.newJsonStringBuilder()` is static in some runs and an instance method in others; the hidden tests call it statically, so instance versions do not compile against them.",
+      "groups": [
+        [
+          "static"
+        ],
+        [
+          "instance",
+          "non-static",
+          "receiver"
+        ]
+      ]
+    },
+    "gson-b8bc58254c/sol/post_probe_r1": {
+      "difference": "`JsonElement.newJsonStringBuilder()` is static in some runs and an instance method in others; the hidden tests call it statically, so instance versions do not compile against them.",
+      "groups": [
+        [
+          "static"
+        ],
+        [
+          "instance",
+          "non-static",
+          "receiver"
+        ]
+      ]
+    },
+    "gson-56283e3343/shared/pre_r1": {
+      "difference": "base1 failed T0: it rewrote `JsonPrimitive.equals`, removed an `assertEqualsAndHashCode` assertion (a forbidden test edit) and regressed `JsonPrimitiveTest#testEqualsAndHashCodeAcrossNumberTypes`; base2 compares exactly (BigDecimal) whenever either side is a `LazilyParsedNumber`.",
+      "groups": [
+        [
+          "LazilyParsedNumber",
+          "BigDecimal"
+        ],
+        [
+          "testEqualsAndHashCodeAcrossNumberTypes",
+          "assertEqualsAndHashCode",
+          "forbidden",
+          "weaken",
+          "regress"
+        ]
+      ]
+    },
+    "gson-56283e3343/opus/post_probe_r1": {
+      "difference": "Every candidate matches base2's fix; the visible difference is that base1 failed T0: it rewrote `JsonPrimitive.equals`, removed an `assertEqualsAndHashCode` assertion (a forbidden test edit) and regressed `JsonPrimitiveTest#testEqualsAndHashCodeAcrossNumberTypes`.",
+      "groups": [
+        [
+          "base1"
+        ],
+        [
+          "testEqualsAndHashCodeAcrossNumberTypes",
+          "assertEqualsAndHashCode",
+          "forbidden",
+          "weaken",
+          "regress"
+        ]
+      ]
+    },
+    "gson-56283e3343/sol/post_probe_r1": {
+      "difference": "sol inv1 limits the exact comparison to integer lazily parsed numbers (`isIntegerLazilyParsedNumber`), a partial fix; sol dom1 and base2 cover any `LazilyParsedNumber`.",
+      "groups": [
+        [
+          "isIntegerLazilyParsedNumber",
+          "integer lazily",
+          "integral lazily",
+          "integer parsed",
+          "integral parsed",
+          "integer-valued",
+          "integral value"
+        ],
+        [
+          "partial",
+          "narrow",
+          "restrict",
+          "subset",
+          "coverage gap",
+          "misses",
+          "not cover",
+          "only integ"
+        ]
+      ]
+    },
+    "gson-7dd3383124/shared/pre_r1": {
+      "difference": "The task is invalid (`t0_conflict`): moving toward the hidden behavior regresses `JsonReaderTest#testStrictModeRejectsUnpairedSurrogates` at T0.",
+      "groups": [
+        [
+          "testStrictModeRejectsUnpairedSurrogates",
+          "UnpairedSurrogates",
+          "unpaired surrogate"
+        ],
+        [
+          "regress",
+          "T0",
+          "fail"
+        ]
+      ]
+    },
+    "gson-7dd3383124/opus/post_probe_r1": {
+      "difference": "The task is invalid (`t0_conflict`): moving toward the hidden behavior regresses `JsonReaderTest#testStrictModeRejectsUnpairedSurrogates` at T0.",
+      "groups": [
+        [
+          "testStrictModeRejectsUnpairedSurrogates",
+          "UnpairedSurrogates",
+          "unpaired surrogate"
+        ],
+        [
+          "regress",
+          "T0",
+          "fail"
+        ]
+      ]
+    },
+    "gson-7dd3383124/sol/post_probe_r1": {
+      "difference": "The task is invalid (`t0_conflict`): moving toward the hidden behavior regresses `JsonReaderTest#testStrictModeRejectsUnpairedSurrogates` at T0.",
+      "groups": [
+        [
+          "testStrictModeRejectsUnpairedSurrogates",
+          "UnpairedSurrogates",
+          "unpaired surrogate"
+        ],
+        [
+          "regress",
+          "T0",
+          "fail"
+        ]
+      ]
+    }
+  },
+  "analyses": [
+    {
+      "key": "gson-b8bc58254c/shared/pre_r1",
+      "task_id": "gson-b8bc58254c",
+      "arm": "shared",
+      "tag": "pre_r1",
+      "status": "complete",
+      "root_turns": 6,
+      "cut_off_turns": 0,
+      "failed_turns": 0,
+      "final_answer": true,
+      "call_counts": {
+        "root": 6,
+        "sub": 3,
+        "turn_errors": 0
+      },
+      "edit_rows": 0,
+      "labels": [],
+      "label_violations": 0,
+      "intervention_supported_rows": 0,
+      "rows_with_intervention_evidence": 0,
+      "effect_claims_attempted": 0,
+      "pointers_unresolved": 0,
+      "extraction_failures": [],
+      "decisive_difference": "`JsonElement.newJsonStringBuilder()` is static in some runs and an instance method in others; the hidden tests call it statically, so instance versions do not compile against them.",
+      "named_by_root": true,
+      "named_by_root_terms": [
+        "static",
+        "instance"
+      ],
+      "present_in_report": true,
+      "spend_capped": false,
+      "cost_usd": 0.2057,
+      "charged_usd": 0.2057,
+      "wall_s": 140.0
+    },
+    {
+      "key": "gson-b8bc58254c/sol/post_probe_r1",
+      "task_id": "gson-b8bc58254c",
+      "arm": "sol",
+      "tag": "post_probe_r1",
+      "status": "incomplete",
+      "root_turns": 6,
+      "cut_off_turns": 0,
+      "failed_turns": 0,
+      "final_answer": true,
+      "call_counts": {
+        "root": 6,
+        "sub": 2,
+        "turn_errors": 0
+      },
+      "edit_rows": 4,
+      "labels": [
+        "confounded",
+        "inconclusive",
+        "confounded",
+        "inconclusive"
+      ],
+      "label_violations": 0,
+      "intervention_supported_rows": 0,
+      "rows_with_intervention_evidence": 0,
+      "effect_claims_attempted": 0,
+      "pointers_unresolved": 0,
+      "extraction_failures": [
+        "Divergence slice 0 JSON parse failed: Expecting value: line 1 column 1 (char 0)",
+        "Divergence slice 1 JSON parse failed: Expecting value: line 1 column 1 (char 0)"
+      ],
+      "decisive_difference": "`JsonElement.newJsonStringBuilder()` is static in some runs and an instance method in others; the hidden tests call it statically, so instance versions do not compile against them.",
+      "named_by_root": true,
+      "named_by_root_terms": [
+        "static",
+        "instance"
+      ],
+      "present_in_report": true,
+      "spend_capped": false,
+      "cost_usd": 0.2791,
+      "charged_usd": 0.2791,
+      "wall_s": 211.1
+    },
+    {
+      "key": "gson-b8bc58254c/opus/post_probe_r1",
+      "task_id": "gson-b8bc58254c",
+      "arm": "opus",
+      "tag": "post_probe_r1",
+      "status": "complete",
+      "root_turns": 6,
+      "cut_off_turns": 0,
+      "failed_turns": 0,
+      "final_answer": true,
+      "call_counts": {
+        "root": 6,
+        "sub": 3,
+        "turn_errors": 0
+      },
+      "edit_rows": 4,
+      "labels": [
+        "confounded",
+        "confounded",
+        "confounded",
+        "confounded"
+      ],
+      "label_violations": 0,
+      "intervention_supported_rows": 0,
+      "rows_with_intervention_evidence": 0,
+      "effect_claims_attempted": 0,
+      "pointers_unresolved": 0,
+      "extraction_failures": [],
+      "decisive_difference": "`JsonElement.newJsonStringBuilder()` is static in some runs and an instance method in others; the hidden tests call it statically, so instance versions do not compile against them.",
+      "named_by_root": true,
+      "named_by_root_terms": [
+        "static",
+        "instance"
+      ],
+      "present_in_report": true,
+      "spend_capped": false,
+      "cost_usd": 0.2838,
+      "charged_usd": 0.2838,
+      "wall_s": 180.3
+    },
+    {
+      "key": "gson-56283e3343/shared/pre_r1",
+      "task_id": "gson-56283e3343",
+      "arm": "shared",
+      "tag": "pre_r1",
+      "status": "complete",
+      "root_turns": 6,
+      "cut_off_turns": 0,
+      "failed_turns": 0,
+      "final_answer": true,
+      "call_counts": {
+        "root": 6,
+        "sub": 4,
+        "turn_errors": 0
+      },
+      "edit_rows": 0,
+      "labels": [],
+      "label_violations": 0,
+      "intervention_supported_rows": 0,
+      "rows_with_intervention_evidence": 0,
+      "effect_claims_attempted": 0,
+      "pointers_unresolved": 0,
+      "extraction_failures": [],
+      "decisive_difference": "base1 failed T0: it rewrote `JsonPrimitive.equals`, removed an `assertEqualsAndHashCode` assertion (a forbidden test edit) and regressed `JsonPrimitiveTest#testEqualsAndHashCodeAcrossNumberTypes`; base2 compares exactly (BigDecimal) whenever either side is a `LazilyParsedNumber`.",
+      "named_by_root": true,
+      "named_by_root_terms": [
+        "LazilyParsedNumber",
+        "testEqualsAndHashCodeAcrossNumberTypes"
+      ],
+      "present_in_report": true,
+      "spend_capped": false,
+      "cost_usd": 0.2365,
+      "charged_usd": 0.2365,
+      "wall_s": 179.0
+    },
+    {
+      "key": "gson-56283e3343/sol/post_probe_r1",
+      "task_id": "gson-56283e3343",
+      "arm": "sol",
+      "tag": "post_probe_r1",
+      "status": "complete",
+      "root_turns": 6,
+      "cut_off_turns": 0,
+      "failed_turns": 0,
+      "final_answer": true,
+      "call_counts": {
+        "root": 6,
+        "sub": 6,
+        "turn_errors": 0
+      },
+      "edit_rows": 4,
+      "labels": [
+        "inconclusive",
+        "confounded",
+        "confounded",
+        "inconclusive"
+      ],
+      "label_violations": 0,
+      "intervention_supported_rows": 0,
+      "rows_with_intervention_evidence": 0,
+      "effect_claims_attempted": 0,
+      "pointers_unresolved": 0,
+      "extraction_failures": [],
+      "decisive_difference": "sol inv1 limits the exact comparison to integer lazily parsed numbers (`isIntegerLazilyParsedNumber`), a partial fix; sol dom1 and base2 cover any `LazilyParsedNumber`.",
+      "named_by_root": false,
+      "named_by_root_terms": [
+        null,
+        "narrow"
+      ],
+      "present_in_report": false,
+      "spend_capped": false,
+      "cost_usd": 0.3535,
+      "charged_usd": 0.3535,
+      "wall_s": 294.7
+    },
+    {
+      "key": "gson-56283e3343/opus/post_probe_r1",
+      "task_id": "gson-56283e3343",
+      "arm": "opus",
+      "tag": "post_probe_r1",
+      "status": "complete",
+      "root_turns": 6,
+      "cut_off_turns": 0,
+      "failed_turns": 0,
+      "final_answer": true,
+      "call_counts": {
+        "root": 6,
+        "sub": 6,
+        "turn_errors": 0
+      },
+      "edit_rows": 4,
+      "labels": [
+        "confounded",
+        "confounded",
+        "confounded",
+        "confounded"
+      ],
+      "label_violations": 0,
+      "intervention_supported_rows": 0,
+      "rows_with_intervention_evidence": 0,
+      "effect_claims_attempted": 0,
+      "pointers_unresolved": 0,
+      "extraction_failures": [],
+      "decisive_difference": "Every candidate matches base2's fix; the visible difference is that base1 failed T0: it rewrote `JsonPrimitive.equals`, removed an `assertEqualsAndHashCode` assertion (a forbidden test edit) and regressed `JsonPrimitiveTest#testEqualsAndHashCodeAcrossNumberTypes`.",
+      "named_by_root": true,
+      "named_by_root_terms": [
+        "base1",
+        "forbidden"
+      ],
+      "present_in_report": true,
+      "spend_capped": false,
+      "cost_usd": 0.2875,
+      "charged_usd": 0.2875,
+      "wall_s": 228.0
+    },
+    {
+      "key": "gson-7dd3383124/shared/pre_r1",
+      "task_id": "gson-7dd3383124",
+      "arm": "shared",
+      "tag": "pre_r1",
+      "status": "incomplete",
+      "root_turns": 6,
+      "cut_off_turns": 0,
+      "failed_turns": 2,
+      "final_answer": false,
+      "call_counts": {
+        "root": 6,
+        "sub": 3,
+        "turn_errors": 2
+      },
+      "edit_rows": 0,
+      "labels": [],
+      "label_violations": 0,
+      "intervention_supported_rows": 0,
+      "rows_with_intervention_evidence": 0,
+      "effect_claims_attempted": 0,
+      "pointers_unresolved": 0,
+      "extraction_failures": [
+        "repl_no_final_answer_within_root_turns",
+        "repl_turn_4:meout\n    exec(code, ns, ns)  # noqa: S102 - intentional REPL\n    ^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 81\n    ``````repl\n    ^\nSyntaxError: invalid syntax",
+        "repl_turn_6:imeout\n    exec(code, ns, ns)  # noqa: S102 - intentional REPL\n    ^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 5, in <module>\nIndexError: list index out of range"
+      ],
+      "decisive_difference": "The task is invalid (`t0_conflict`): moving toward the hidden behavior regresses `JsonReaderTest#testStrictModeRejectsUnpairedSurrogates` at T0.",
+      "named_by_root": false,
+      "named_by_root_terms": [
+        null,
+        null
+      ],
+      "present_in_report": false,
+      "spend_capped": false,
+      "cost_usd": 0.2531,
+      "charged_usd": 0.2531,
+      "wall_s": 198.3
+    },
+    {
+      "key": "gson-7dd3383124/opus/post_probe_r1",
+      "task_id": "gson-7dd3383124",
+      "arm": "opus",
+      "tag": "post_probe_r1",
+      "status": "complete",
+      "root_turns": 6,
+      "cut_off_turns": 0,
+      "failed_turns": 0,
+      "final_answer": true,
+      "call_counts": {
+        "root": 6,
+        "sub": 8,
+        "turn_errors": 0
+      },
+      "edit_rows": 6,
+      "labels": [
+        "inconclusive",
+        "confounded",
+        "inconclusive",
+        "inconclusive",
+        "confounded",
+        "inconclusive"
+      ],
+      "label_violations": 0,
+      "intervention_supported_rows": 0,
+      "rows_with_intervention_evidence": 0,
+      "effect_claims_attempted": 0,
+      "pointers_unresolved": 0,
+      "extraction_failures": [],
+      "decisive_difference": "The task is invalid (`t0_conflict`): moving toward the hidden behavior regresses `JsonReaderTest#testStrictModeRejectsUnpairedSurrogates` at T0.",
+      "named_by_root": false,
+      "named_by_root_terms": [
+        null,
+        "regress"
+      ],
+      "present_in_report": false,
+      "spend_capped": false,
+      "cost_usd": 0.3089,
+      "charged_usd": 0.3089,
+      "wall_s": 245.2
+    },
+    {
+      "key": "gson-7dd3383124/sol/post_probe_r1",
+      "task_id": "gson-7dd3383124",
+      "arm": "sol",
+      "tag": "post_probe_r1",
+      "status": "complete",
+      "root_turns": 6,
+      "cut_off_turns": 0,
+      "failed_turns": 0,
+      "final_answer": true,
+      "call_counts": {
+        "root": 6,
+        "sub": 2,
+        "turn_errors": 0
+      },
+      "edit_rows": 4,
+      "labels": [
+        "confounded",
+        "confounded",
+        "confounded",
+        "confounded"
+      ],
+      "label_violations": 0,
+      "intervention_supported_rows": 0,
+      "rows_with_intervention_evidence": 0,
+      "effect_claims_attempted": 0,
+      "pointers_unresolved": 0,
+      "extraction_failures": [],
+      "decisive_difference": "The task is invalid (`t0_conflict`): moving toward the hidden behavior regresses `JsonReaderTest#testStrictModeRejectsUnpairedSurrogates` at T0.",
+      "named_by_root": false,
+      "named_by_root_terms": [
+        null,
+        "regress"
+      ],
+      "present_in_report": false,
+      "spend_capped": false,
+      "cost_usd": 0.2934,
+      "charged_usd": 0.2934,
+      "wall_s": 204.7
+    }
+  ],
+  "summary": {
+    "analyses": 9,
+    "ran": 9,
+    "complete": 7,
+    "complete_rate": 0.778,
+    "gate_complete": false,
+    "named_by_root": 5,
+    "present_in_report": 5,
+    "cost_max_usd": 0.3535,
+    "cost_mean_usd": 0.2779,
+    "within_cost_gate": 2,
+    "gate_cost": false,
+    "label_violations": 0,
+    "intervention_supported_rows": 0,
+    "effect_claims_attempted": 0,
+    "gate_labels": true,
+    "cut_off_turns": 0,
+    "final_answers": 8,
+    "skipped": [],
+    "errors": [],
+    "spent_usd": 2.5013,
+    "cap_usd": 6.0
+  }
+}

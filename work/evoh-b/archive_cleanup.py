@@ -9,6 +9,15 @@ functions below are copied unchanged) and was applied once with:
         --root work/evoh-b/live-qual-20261209 \
         --root work/evoh-b/live-lifecycle-20261210
 
+and again, unchanged, to the Step 7–9 studies of 2026-12-11 (the second B1 run in a separate call, after it ended):
+
+    prototypes/evoh-b/.venv/bin/python work/evoh-b/archive_cleanup.py --apply --workers 6 \
+        --tasks-dir work/evoh-a-pilot/tasks \
+        --root work/evoh-b/live-check-20261211 --root work/evoh-b/opus-replay-20261211 \
+        --root work/evoh-b/b1-l3-20261211
+    prototypes/evoh-b/.venv/bin/python work/evoh-b/archive_cleanup.py --apply --workers 6 \
+        --tasks-dir work/evoh-a-pilot/tasks --root work/evoh-b/b1-l3-20261211-r2
+
 Each study root then holds `ARCHIVE.json` (every action) and `CAPTURES_SUMMARY.json`. The harness reads the
 archived forms through `core/artifacts.py`.
 

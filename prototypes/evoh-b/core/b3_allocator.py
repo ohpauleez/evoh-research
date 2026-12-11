@@ -1280,9 +1280,11 @@ def evaluate_optional_signal_offpolicy(
 
 
 VALID_B3_PURCHASES = frozenset({"pit", "extra_replicate", "conditioned_tests", "ablation"})
-# Purchases the runner can actually execute today. `decide_purchase` refuses any other kind, so no
-# propensity is ever logged for a purchase that cannot be executed.
-EXECUTABLE_PURCHASES = frozenset({"extra_replicate", "ablation"})
+# Purchases the runner executes via B3 (D-9). Ablations are a fixed, logged step of every main-arm
+# task whose selected tree differs from its parent, so B3 keeps width, continue and extra replicates.
+# `decide_purchase` refuses any non-executable kind, so no propensity is ever logged for an
+# unexecuted purchase.
+EXECUTABLE_PURCHASES = frozenset({"extra_replicate"})
 AGG_WIDTHS: tuple[int, ...] = (0, 1, 2)
 
 

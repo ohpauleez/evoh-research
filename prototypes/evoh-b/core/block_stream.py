@@ -398,6 +398,9 @@ def default_fitness_refit(entries: Sequence[RegistryEntry], block_id: str, previ
     forward validation) with the stream's own pools; recorded probe evaluations and the evoh-a pilot's
     decisions belong to the initial version, not to block refits.
     """
+    # Ablation, add-one and re-execution runs carry `metadata.run_role`; they are never selection candidates, so
+    # they stay out of the refit's pools and training rows (review, 2026-12-11). Untagged rows are task runs.
+    entries = [e for e in entries if str((e.metadata or {}).get("run_role") or "selection") == "selection"]
     if len(entries) >= previous.min_train_rows:
         fv, _ = fit_fitness_v2_on_registry(
             list(entries), block_id=block_id, pilot_dir=None, probe_results={},
@@ -607,6 +610,64 @@ def published_version_of(path: Path) -> Path | None:
     return None
 
 
+def inspect_published_state(path: Path) -> dict[str, Any]:
+    """Validate `<stream>/state/vNNNN` as a complete published state version and return its lineage metadata."""
+    p = Path(path).resolve()
+    if not p.is_dir():
+        raise StreamDefinitionError(f"--from-state path does not exist or is not a directory: {p}")
+    if p.name.endswith(".tmp") or ".tmp" in p.name or not p.name.startswith("v"):
+        raise StreamDefinitionError(f"--from-state must name a published state version directory (vNNNN), not {p.name!r}")
+    commit_path = p / "commit.json"
+    if not commit_path.is_file():
+        raise StreamDefinitionError(f"--from-state {p} is not a complete published version (missing commit.json)")
+    meta = json.loads(commit_path.read_text(encoding="utf-8"))
+    stream_dir = p.parent.parent if p.parent.name == "state" else None
+    source_def: dict[str, Any] | None = None
+    if stream_dir is not None and (stream_dir / "stream.json").is_file():
+        source_def = json.loads((stream_dir / "stream.json").read_text(encoding="utf-8"))
+    source_epoch = (
+        str((source_def.get("identity") or {}).get("infra_epoch"))
+        if source_def is not None and (source_def.get("identity") or {}).get("infra_epoch")
+        else (str(meta.get("infra_epoch")) if meta.get("infra_epoch") else None)
+    )
+    prior_from = meta.get("from_state") if isinstance(meta.get("from_state"), Mapping) else None
+    if prior_from is None and p.parent.name == "state":
+        v0_commit = p.parent / "v0000" / "commit.json"
+        if v0_commit.is_file():
+            v0_meta = json.loads(v0_commit.read_text(encoding="utf-8"))
+            if isinstance(v0_meta.get("from_state"), Mapping):
+                prior_from = v0_meta["from_state"]
+    prior_lineage = list(prior_from.get("lineage") or ()) if prior_from else []
+    # Tasks the source chain committed up to this version (every hop): a continuation that re-runs one is
+    # reported, and its records are kept as new evidence under the continuation's operation namespace.
+    task_ids: set[str] = set(prior_from.get("source_task_ids") or ()) if prior_from else set()
+    if p.parent.name == "state":
+        upto = int(p.name[1:]) if p.name[1:].isdigit() else None
+        for vdir in sorted(p.parent.iterdir()):
+            if not (vdir.is_dir() and vdir.name.startswith("v") and vdir.name[1:].isdigit()):
+                continue
+            if upto is not None and int(vdir.name[1:]) > upto:
+                continue
+            cm = vdir / "commit.json"
+            if cm.is_file():
+                task_ids.update(json.loads(cm.read_text(encoding="utf-8")).get("tasks") or ())
+    return {
+        "source_state_dir": str(p),
+        "source_stream_dir": str(stream_dir) if stream_dir is not None else None,
+        "source_version": p.name,
+        "source_commit_version": meta.get("version"),
+        "source_blocks_committed": int(meta.get("blocks_committed", 0)),
+        "source_infra_epoch": source_epoch,
+        "source_definition_digest": stable_digest(source_def) if source_def is not None else None,
+        "source_summary_state_digest": (meta.get("summary") or {}).get("state_digest"),
+        "source_commit_horizon": float(meta.get("commit_horizon") or 0.0),
+        "source_bank_snapshot_id": str(meta.get("bank_snapshot_id") or ""),
+        "source_improver_snapshot_id": str(meta.get("improver_snapshot_id") or ""),
+        "prior_lineage": prior_lineage,
+        "source_task_ids": sorted(task_ids),
+    }
+
+
 class _ArmState:
     """Read/write view of one state-version directory (the commit opens it on the temporary copy)."""
 
@@ -704,6 +765,7 @@ class BlockFrozenStreamRunner:
         identity: Mapping[str, Any] | None = None,
         before_model_call: Callable[[str, str], None] | None = None,
         commit_roles_factory: Callable[[], Any] | None = None,
+        from_state: Path | None = None,
     ) -> None:
         self.out_dir = Path(out_dir).resolve()
         self.out_dir.mkdir(parents=True, exist_ok=True)
@@ -734,6 +796,8 @@ class BlockFrozenStreamRunner:
         self.identity_extra = dict(identity or {})
         self.before_model_call = before_model_call  # the stream's spend guard, consulted before commit-time calls
         self.commit_roles_factory = commit_roles_factory  # lazily started block-end role gateway (live runs)
+        self.from_state: Path | None = Path(from_state).resolve() if from_state is not None else None
+        self._from_state_info: dict[str, Any] | None = inspect_published_state(self.from_state) if self.from_state is not None else None
         self._digests: dict[str, str] = {}
         self._archive_kwargs = dict(archive_kwargs or {})
         self._bank_kwargs = dict(bank_kwargs or {})
@@ -807,15 +871,148 @@ class BlockFrozenStreamRunner:
         tmp = self.state_root / f"{_version_name(0)}.tmp"
         if tmp.exists():
             shutil.rmtree(tmp)
-        tmp.mkdir(parents=True)
-        st = _ArmState(tmp, self)
-        st.save_learners()
-        (tmp / "commit.json").write_text(json.dumps({"version": 0, "from_version": None, "kind": "init", "block_id": None,
-                                                     "blocks_committed": 0, "tasks": [], "skipped": [], "commit_horizon": 0.0},
-                                                    indent=2) + "\n", encoding="utf-8")
+        if self.from_state is not None and self._from_state_info is not None:
+            info = self._from_state_info
+            copy_tree(self.from_state, tmp)
+            for drop in ("commit.json", "labels"):
+                p = tmp / drop
+                if p.is_dir():
+                    shutil.rmtree(p)
+                elif p.exists():
+                    p.unlink()
+            st = _ArmState(tmp, self)
+            source_state_digest = stable_digest(st.components(self.improver_scope))
+            # Respect this stream's configured off switches on imported learners.
+            st.visibility.enabled = bool(self.mechanisms.get("visibility_control", True))
+            st.b3.enabled = bool(self.mechanisms.get("b3_allocator", True))
+            # Learned sufficient statistics persist; execution controls belong to the NEW stream.
+            st.b3.mode = self.b3_mode
+            st.b3.epsilon = self.b3_epsilon
+            st.save_learners()
+            horizon = float(info["source_commit_horizon"])
+            bank_snap = str(info["source_bank_snapshot_id"])
+            imp_snap = str(info["source_improver_snapshot_id"])
+            if not bank_snap and st.bank.backend.store.list_lessons(scope=st.bank.scope, active_only=True, include_archived=False):
+                horizon = max(horizon, float(self.clock()))
+                bank_snap = st.bank.backend.snapshot(as_of_time=horizon)
+            if not imp_snap and st.improver_store.list_lessons(active_only=True, include_archived=False):
+                horizon = max(horizon, float(self.clock()))
+                imp_snap = st.improver_store.create_snapshot(as_of_time=horizon, persist=True).snapshot_id
+            src_epoch = info["source_infra_epoch"]
+            if src_epoch is None:
+                entry_epochs = sorted({e.epoch for e in st.archive.entries.values() if e.epoch})
+                src_epoch = entry_epochs[-1] if len(entry_epochs) == 1 else None
+            epoch_boundary = bool(src_epoch is not None and src_epoch != self.infra_epoch)
+            edge = {
+                "source_state_dir": info["source_state_dir"],
+                "source_stream_dir": info["source_stream_dir"],
+                "source_version": info["source_version"],
+                "source_commit_version": info["source_commit_version"],
+                "source_blocks_committed": info["source_blocks_committed"],
+                "source_infra_epoch": src_epoch,
+                "target_infra_epoch": self.infra_epoch,
+                "epoch_boundary": epoch_boundary,
+                "source_definition_digest": info["source_definition_digest"],
+                "source_state_digest": source_state_digest,
+                "source_task_ids": list(info["source_task_ids"]),
+            }
+            lineage = [*info["prior_lineage"], edge]
+            meta = {
+                "version": 0,
+                "from_version": None,
+                "kind": "init_from_state",
+                "block_id": None,
+                "blocks_committed": 0,
+                "tasks": [],
+                "skipped": [],
+                "infra_epoch": self.infra_epoch,
+                # Persist once: moving/resuming this stream must not change its operation keys.
+                # Imported idempotency records are historical evidence, not destination commits.
+                "operation_namespace": "continued-" + stable_digest({
+                    "destination": str(self.out_dir), "source_state_digest": source_state_digest,
+                })[:20],
+                "learner_execution": {"b3_mode": st.b3.mode, "b3_epsilon": st.b3.epsilon},
+                "commit_horizon": horizon,
+                "bank_snapshot_id": bank_snap,
+                "improver_snapshot_id": imp_snap,
+                "from_state": {**edge, "lineage": lineage},
+            }
+        else:
+            tmp.mkdir(parents=True)
+            st = _ArmState(tmp, self)
+            st.save_learners()
+            meta = {
+                "version": 0,
+                "from_version": None,
+                "kind": "init",
+                "block_id": None,
+                "blocks_committed": 0,
+                "tasks": [],
+                "skipped": [],
+                "infra_epoch": self.infra_epoch,
+                "commit_horizon": 0.0,
+            }
+        (tmp / "commit.json").write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         fsync_tree(tmp)
         durable_rename(tmp, v0)
         atomic_write_text(self.state_root / "CURRENT", _version_name(0) + "\n")
+
+    def from_state_lineage(self) -> dict[str, Any] | None:
+        """The `from_state` lineage record of `v0000`, if this stream continued from a published version."""
+        v0_commit = self.state_root / _version_name(0) / "commit.json"
+        if not v0_commit.is_file():
+            return None
+        meta = json.loads(v0_commit.read_text(encoding="utf-8"))
+        fs = meta.get("from_state")
+        return dict(fs) if isinstance(fs, Mapping) else None
+
+    def learning_block_id(self, block_id: str) -> str:
+        """Stream-scoped idempotency key, distinct from the local block/artifact name.
+
+        Empty-start streams keep their historical keys. Continued streams retain all source
+        histories but never mistake a destination block for one of those source operations.
+        """
+        meta = self._meta(0)
+        namespace = meta.get("operation_namespace")
+        if meta.get("from_state") and not namespace:
+            # Also isolate an already-created continuation from before namespacing was added.
+            namespace = "continued-" + stable_digest({
+                "destination": str(self.out_dir), "source_state_digest": meta["from_state"]["source_state_digest"],
+            })[:20]
+        return f"{namespace}--{block_id}" if namespace else block_id
+
+    def learning_task_key(self, task_id: str) -> str:
+        """Per-task idempotency key of the archive's task records (H0 outcomes, parent credit).
+
+        The task id itself for empty-start streams; namespaced like `learning_block_id` for continued streams,
+        so re-running a source stream's task records new evidence instead of being taken for a replay."""
+        ns_block = self.learning_block_id("")
+        return f"{ns_block}{task_id}" if ns_block else task_id
+
+    def repeated_source_tasks(self, task_ids: Sequence[str]) -> list[str]:
+        """Tasks of `task_ids` that a source stream of this continuation already committed (any hop)."""
+        fs = self.from_state_lineage() or {}
+        seen = set(fs.get("source_task_ids") or ())
+        return sorted(t for t in dict.fromkeys(task_ids) if t in seen)
+
+    def _verify_from_state_matches_v0(self) -> None:
+        if self.from_state is None or self._from_state_info is None:
+            return
+        existing = self.from_state_lineage()
+        if existing is None:
+            raise StreamDefinitionError(
+                f"stream {self.out_dir} was initialized empty (not with --from-state), refusing --from-state {self.from_state}"
+            )
+        if existing.get("source_state_dir") != self._from_state_info["source_state_dir"]:
+            raise StreamDefinitionError(
+                f"stream {self.out_dir} started from {existing.get('source_state_dir')}, not {self._from_state_info['source_state_dir']}"
+            )
+        # Recompute source digest to ensure source published version was not altered.
+        src_digest = stable_digest(_ArmState(self.from_state, self).components(self.improver_scope))
+        if existing.get("source_state_digest") != src_digest:
+            raise StreamDefinitionError(
+                f"--from-state {self.from_state} digest changed ({existing.get('source_state_digest')} != {src_digest})"
+            )
 
     def recover(self) -> dict[str, Any]:
         """Delete temporary versions and roll `CURRENT` forward to a complete next version (crash recovery)."""
@@ -834,9 +1031,11 @@ class BlockFrozenStreamRunner:
         if not cur.is_file():
             if (self.state_root / _version_name(0)).is_dir():
                 atomic_write_text(cur, _version_name(0) + "\n")
+                self._verify_from_state_matches_v0()
             else:
                 self._init_v0()
             return done
+        self._verify_from_state_matches_v0()
         # Roll forward through EVERY complete pending version: a crash before CURRENT's directory flush and a
         # power loss before the next one's can leave more than one (formal/ finding F1).
         while True:
@@ -1031,6 +1230,7 @@ class BlockFrozenStreamRunner:
             "kind": "block",
             "blocks_committed": block_index + 1,
             "block_id": block_id,
+            "infra_epoch": self.infra_epoch,
             "tasks": [st.task_id for st in ordered],
             "skipped": sorted(skipped),
             "commit_horizon": summary["commit_horizon"],
@@ -1166,7 +1366,7 @@ class BlockFrozenStreamRunner:
     # ── stream definition ────────────────────────────────────────────────────────────────────
 
     def _identity(self) -> dict[str, Any]:
-        return {
+        out = {
             "schema": STREAM_SCHEMA,
             "arm": self.arm_name,
             "start_mode": self.start_mode,
@@ -1176,8 +1376,21 @@ class BlockFrozenStreamRunner:
             "exec_scope": self.exec_scope,
             "improver_scope": self.improver_scope,
             "repository": self.repository,
+            "b3_mode": self.b3_mode,
+            "b3_epsilon": self.b3_epsilon,
             **{k: self.identity_extra[k] for k in sorted(self.identity_extra)},
         }
+        if self.from_state is not None:
+            fs = self.from_state_lineage()
+            if fs is not None:
+                out["from_state"] = {
+                    "source_state_dir": fs["source_state_dir"],
+                    "source_version": fs["source_version"],
+                    "source_infra_epoch": fs["source_infra_epoch"],
+                    "source_state_digest": fs["source_state_digest"],
+                    "epoch_boundary": fs["epoch_boundary"],
+                }
+        return out
 
     def _bind_content(self, t: BlockTaskInput) -> BlockTaskInput:
         """Record the bundle's content digest in the task (part of the stream definition)."""
@@ -1471,6 +1684,8 @@ class BlockFrozenStreamRunner:
             "state_version": _version_name(self.current_index()),
             "definition_digest": stable_digest(d),
             "final_state_digest": self.state_digest(),
+            "from_state": self.from_state_lineage(),
+            "repeated_source_tasks": self.repeated_source_tasks([t["task_id"] for blk in d["blocks"] for t in blk["tasks"]]),
         }
         atomic_write_json(self.out_dir / "stream_report.json", report)
         return report
@@ -1505,6 +1720,7 @@ def _apply_block(
     Model-backed roles come journaled (`roles`), so a retried commit replays their decisions."""
     r = runner
     mech = r.mechanisms
+    learning_id = r.learning_block_id(block_id)
     summary: dict[str, Any] = {}
     # Bitemporal record times: after this block's snapshot and before the next one.
     t_base = as_of + 1.0
@@ -1567,7 +1783,7 @@ def _apply_block(
                 return ent.tree_id
 
             op(f"step2:submit:{a.task_id}", submit)
-        op(f"step2:promote:{block_id}", lambda: st.archive.promote_block_candidates(block_id), "archive_promotion")
+        op(f"step2:promote:{block_id}", lambda: st.archive.promote_block_candidates(learning_id), "archive_promotion")
     crash(2)
 
     # Step 3: consolidate the executor experience bank and the improver library, then prune.
@@ -1586,10 +1802,10 @@ def _apply_block(
         cands = [dict(c) for a in ordered for c in a.lesson_candidates]
         op(f"step3:bank:{block_id}", lambda: st.bank.consolidate_block(
             [_legacy_exec_candidate(c, ordered, st.bank.scope, r.infra_epoch) for c in cands],
-            record_time=t_base + 50.0, block_id=block_id, dedup_fn=roles.dedup_fn,
+            record_time=t_base + 50.0, block_id=learning_id, dedup_fn=roles.dedup_fn,
             require_pointers=True, proposal_fn=roles.consolidator_fn, prune=False,
         ) if cands else {"considered": 0}, "bank_consolidation")
-        op(f"step3:prune:{block_id}", lambda: st.bank.prune_block(record_time=t_base + 90.0, block_id=block_id, dedup_fn=roles.dedup_fn),
+        op(f"step3:prune:{block_id}", lambda: st.bank.prune_block(record_time=t_base + 90.0, block_id=learning_id, dedup_fn=roles.dedup_fn),
            "bank_prune")
     if mech.get("b2_library", True):
         for a in ordered:
@@ -1605,7 +1821,7 @@ def _apply_block(
                "improver_channels")
         icands = [(a, c) for a in ordered for c in a.improver_lesson_candidates]
         if icands:
-            op(f"step3:improver:{block_id}", lambda: _consolidate_improver(r, st, icands, record_time=t_base + 60.0, block_id=block_id,
+            op(f"step3:improver:{block_id}", lambda: _consolidate_improver(r, st, icands, record_time=t_base + 60.0, block_id=learning_id,
                                                                            proposal_fn=roles.consolidator_fn),
                "improver_consolidation")
     crash(3)
@@ -1619,14 +1835,17 @@ def _apply_block(
                 parent, base_run_outcomes=outs, band=a.band, task_type=a.task_type,
                 matched_h0_outcomes=list(a.matched_h0_outcomes) or None, task_id=a.task_id,
                 measured_failure_class=a.measured_failure_class,
+                op_key=r.learning_task_key(a.task_id), epoch=r.infra_epoch,
             ))
         elif parent in ("h0", "") and outs:
             op(f"step4:h0:{a.task_id}", lambda a=a: st.archive.record_h0_outcomes(
-                task_id=a.task_id, outcomes=list(a.base_run_outcomes), band=a.band, task_type=a.task_type))
+                task_id=a.task_id, outcomes=list(a.base_run_outcomes), band=a.band, task_type=a.task_type,
+                op_key=r.learning_task_key(a.task_id), epoch=r.infra_epoch))
         for j, row in enumerate(a.component_credits):
-            op(f"step4:component:{a.task_id}:{j}", lambda a=a, row=row: st.archive.credit_component(
+            det = {**({"estimand": row["estimand"]} if "estimand" in row else {}), **dict(row.get("detail") or {})}
+            op(f"step4:component:{a.task_id}:{j}", lambda a=a, row=row, det=det: st.archive.credit_component(
                 str(row["component"]), task_id=a.task_id, evidence_label=str(row.get("label") or ""),
-                graded_diff=float(row.get("graded_diff") or 0.0), detail=dict(row.get("detail") or {})))
+                graded_diff=float(row.get("graded_diff") or 0.0), detail=det))
         if a.telemetry.get("program_reliability"):
             op(f"step4:programs:{a.task_id}", lambda a=a: _record_program_reliability(st, a))
     op(f"step4:champion:{block_id}", lambda: st.archive.refresh_research_champion(), "research_champion")
@@ -1639,7 +1858,7 @@ def _apply_block(
             out["scope"] = scope
             out["promoted"] = st.bank.promote_to_improver_library(
                 promos, improver_store=st.improver_store, improver_scope=scope, record_time=t_base + 95.0,
-                executor_epoch=r.infra_epoch, block_id=block_id, proposal_fn=roles.consolidator_fn,
+                executor_epoch=r.infra_epoch, block_id=learning_id, proposal_fn=roles.consolidator_fn,
             )
         return out
 
@@ -1651,14 +1870,14 @@ def _apply_block(
     if mech.get("fitness_v2", True):
         def refit_fitness() -> str:
             rows = _accumulate_registry_rows(st, ordered)
-            fv = r.fitness_refit_fn([*r.fitness_base_entries, *rows], block_id, st.fitness_version)
+            fv = r.fitness_refit_fn([*r.fitness_base_entries, *rows], learning_id, st.fitness_version)
             if fv.frozen_for_block is None:
-                fv = FitnessVersion(**{**fv.__dict__, "frozen_for_block": block_id})
-            p18 = verify_p18_fitness_versioning(fv.to_dict(), expected_block_id=block_id)
+                fv = FitnessVersion(**{**fv.__dict__, "frozen_for_block": learning_id})
+            p18 = verify_p18_fitness_versioning(fv.to_dict(), expected_block_id=learning_id)
             if not p18.passed:
                 raise RuntimeError(p18.detail)
             st.fitness_version = fv
-            fv.save(st.fitness_dir / f"fitness_version_{block_id}.json")
+            fv.save(st.fitness_dir / f"fitness_version_{learning_id}.json")
             return fv.version
 
         op(f"step5:fit:{block_id}", refit_fitness, "fitness_version")
@@ -1667,13 +1886,13 @@ def _apply_block(
         def refit_visibility() -> str:
             obs = [o for a in ordered for o in _visibility_observations(a)]
             if obs:
-                st.visibility.update_block(obs, block_id=block_id)
+                st.visibility.update_block(obs, block_id=learning_id)
             return st.visibility.version
 
         op(f"step5:vis:{block_id}", refit_visibility, "visibility_version")
-    op(f"step5:parent_selection:{block_id}", lambda: st.archive.refit_parent_selection(block_id), "parent_selection_version")
+    op(f"step5:parent_selection:{block_id}", lambda: st.archive.refit_parent_selection(learning_id), "parent_selection_version")
     if mech.get("b3_allocator", True):
-        op(f"step5:b3:{block_id}", lambda: (st.b3.update_block(block_id=block_id, observations=[o for a in ordered for o in _b3_observations(a)]),
+        op(f"step5:b3:{block_id}", lambda: (st.b3.update_block(block_id=learning_id, observations=[o for a in ordered for o in _b3_observations(a)]),
                                             st.b3.version)[1], "b3_version")
     st.save_learners()
     crash(5)
@@ -1685,7 +1904,9 @@ def _apply_block(
     summary.update({
         "block_index": block_index,
         "block_id": block_id,
+        "learning_block_id": learning_id,
         "tasks_committed": [a.task_id for a in ordered],
+        "repeated_source_tasks": r.repeated_source_tasks([a.task_id for a in ordered]),
         "active_archive_count": len(st.archive.active_entries()),
         "research_champion_id": st.archive.research_champion_id,
         "visibility_version": st.visibility.version,
@@ -1730,14 +1951,27 @@ def _consolidate_improver(r: BlockFrozenStreamRunner, st: _ArmState, items: Sequ
 
 def _record_improver_channels(st: _ArmState, items: Sequence[tuple[StagedTaskArtifacts, Mapping[str, Any]]], *,
                               record_time: float) -> dict[str, Any]:
-    """§2.3 channels of improver lessons: exposure for every shown lesson; application and outcome
-    association only where the editor cited the lesson and its candidate's outcome settled (DEV, after
-    selection). A failed run is a negative association, never harm."""
+    """§2.3 channels of improver lessons (Decision C: base-relative outcome association).
+
+    - Every shown lesson records an exposure (`add_exposure=1`).
+    - When the editor cited it (`applied=True`):
+      - if `outcome_passed` is True/False (beat/trailed base mean by >= δ) and `run_id` is set,
+        records application AND outcome association (`run_id` or `neg:<run_id>`).
+      - if neutral (within ±δ of base mean) or unsettled, records application ONLY (`add_application=1`),
+        no outcome association.
+    """
     from .b2_library import record_run_evidence_channels
     from .store import StoreIntegrityError
 
     heads: dict[str, str] = {}  # a lesson's newest revision within this commit
-    out = {"exposures": 0, "applications": 0, "skipped": []}
+    out: dict[str, Any] = {
+        "exposures": 0,
+        "applications": 0,
+        "positive_associations": 0,
+        "negative_associations": 0,
+        "neutral_applications": 0,
+        "skipped": [],
+    }
     for n, (_a, ev) in enumerate(items):
         lid = str(ev["lesson_id"])
         head = heads.get(lid, lid)
@@ -1745,11 +1979,26 @@ def _record_improver_channels(st: _ArmState, items: Sequence[tuple[StagedTaskArt
         try:
             head = st.improver_store.record_channel_event(head, record_time=t, add_exposure=1)
             out["exposures"] += 1
-            if ev.get("applied") and ev.get("outcome_passed") is not None and ev.get("run_id"):
-                made = record_run_evidence_channels(st.improver_store, applied_lesson_ids=[head], run_id=str(ev["run_id"]),
-                                                    passed=bool(ev["outcome_passed"]), record_time=t + 5e-4)
-                head = made[-1] if made else head
-                out["applications"] += 1
+            if ev.get("applied"):
+                if ev.get("outcome_passed") is not None and ev.get("run_id"):
+                    made = record_run_evidence_channels(
+                        st.improver_store,
+                        applied_lesson_ids=[head],
+                        run_id=str(ev["run_id"]),
+                        passed=bool(ev["outcome_passed"]),
+                        record_time=t + 5e-4,
+                    )
+                    head = made[-1] if made else head
+                    out["applications"] += 1
+                    if ev["outcome_passed"]:
+                        out["positive_associations"] += 1
+                    else:
+                        out["negative_associations"] += 1
+                else:
+                    head = st.improver_store.record_channel_event(head, record_time=t + 5e-4, add_application=1)
+                    out["applications"] += 1
+                    if ev.get("outcome_association") == "neutral":
+                        out["neutral_applications"] += 1
         except StoreIntegrityError as exc:
             out["skipped"].append(f"{lid}: {exc}"[:200])
         heads[lid] = head

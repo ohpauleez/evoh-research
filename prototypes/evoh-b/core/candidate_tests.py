@@ -202,9 +202,13 @@ class CandidateTestSuite:
         return [t for t in self.tests if t.valid and (include_preservation or t.kind != "preservation")]
 
     def valid_readings(self, *, include_preservation: bool = True) -> frozenset[str]:
-        """The task's dominance readings: validated reproductions and entry-point reproductions, plus (by
-        default) preservation methods that pass on the base."""
-        return frozenset(t.test_id for t in self.valid_tests(include_preservation=include_preservation))
+        """Hard dominance uses reproduction/preservation tests only (selection audit, 2026-12-11).
+
+        Entry-point tests remain scored and described, but start-state failure does not establish
+        their semantic correctness. In particular, they must not eliminate correct candidates.
+        """
+        return frozenset(t.test_id for t in self.valid_tests(include_preservation=include_preservation)
+                         if t.kind in ("reproduction", "preservation"))
 
     def descriptions(self) -> dict[str, str]:
         return {t.test_id: t.description for t in self.tests if t.valid}

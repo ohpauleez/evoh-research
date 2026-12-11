@@ -1,0 +1,159 @@
+{
+  "report_id": "cr:gson-7dd3383124:rlm:34a095b323",
+  "task_id": "gson-7dd3383124",
+  "schema": "evoh.contrast_report/v1",
+  "run_observations": {
+    "base1": "run=gson-7dd3383124-cal-medium; ok=True; t0_passed=False; steps=36; actions=36; errors=0; signals=[compile_error_prone=passed, regression_tests=failed, candidate_tests=passed, error_prone_differential=passed, bytecode_jdeps=passed]; summary=mandatory_passed=False; compile_error_prone=passed, regression_tests=failed, candidate_tests=passed, error_prone_differe | rlm: Delivered=True; recorded ok=True; steps=36; T0 mandatory_passed=False. compile_error_prone: passed; exit=0 error_prone_findings=0. regression_tests: failed; tests_run=1889 failing=5 baseline_failing=1 regressions=4 flaky=0 missing=0 :: com.google.gson.stream.JsonReaderTest#testStrictModeRejectsUnpairedSurrogates[\", com.google.gson.stream.JsonReaderTest#testStrictModeRejectsUnpairedSurrogates[\"\\uD800\"], com.google.gson.stream.JsonReaderTest#testStrictModeRejectsUnpairedSurrogates[\"\\uDC00\"], com.google.gson.stream.JsonReaderTest#testStrictModeRejectsUnpairedSurrogates[{\"\\uD800\":1}]. candidate_tests: passed; tests_run=169 failing=0. error_prone_differential: passed; new=0 resolved=0 moved=0 unchanged=0. bytecode_jdeps: passed; edges=3 new=0 resolved=0. Changed existing strict-surrogate diagnostic expectations; candidate tests passed, but pristine regression tests detected new regressions.",
+    "base2": "run=gson-7dd3383124-stock2; ok=True; t0_passed=False; steps=34; actions=34; errors=1; signals=[compile_error_prone=passed, regression_tests=failed, candidate_tests=passed, error_prone_differential=passed, bytecode_jdeps=passed]; summary=mandatory_passed=False; compile_error_prone=passed, regression_tests=failed, candidate_tests=passed, error_prone_differe | rlm: Delivered=True; recorded ok=True; steps=34; T0 mandatory_passed=False. compile_error_prone: passed; exit=0 error_prone_findings=0. regression_tests: failed; tests_run=1889 failing=4 baseline_failing=1 regressions=3 flaky=0 missing=0 :: com.google.gson.stream.JsonReaderTest#testStrictModeRejectsUnpairedSurrogates[\"\\uD800\"], com.google.gson.stream.JsonReaderTest#testStrictModeRejectsUnpairedSurrogates[\"\\uDC00\"], com.google.gson.stream.JsonReaderTest#testStrictModeRejectsUnpairedSurrogates[{\"\\uD800\":1}]. candidate_tests: passed; tests_run=169 failing=0. error_prone_differential: passed; new=0 resolved=0 moved=0 unchanged=0. bytecode_jdeps: passed; edges=3 new=0 resolved=0. Changed existing strict-surrogate diagnostic expectations; candidate tests passed, but pristine regression tests detected new regressions.",
+    "inv1": "run=gson-7dd3383124-sol-inv1; ok=True; t0_passed=True; steps=22; actions=22; errors=0; signals=[compile_error_prone=passed, regression_tests=passed, candidate_tests=passed, error_prone_differential=passed, bytecode_jdeps=passed]; summary=mandatory_passed=True; compile_error_prone=passed, regression_tests=passed, candidate_tests=passed, error_prone_differen | rlm: Delivered=True; recorded ok=True; steps=22; T0 mandatory_passed=True. compile_error_prone: passed; exit=0 error_prone_findings=0. regression_tests: passed; tests_run=1889 failing=1 baseline_failing=1 regressions=0 flaky=0 missing=0. candidate_tests: passed; tests_run=169 failing=0. error_prone_differential: passed; new=0 resolved=0 moved=0 unchanged=0. bytecode_jdeps: passed; edges=3 new=0 resolved=0. Loaded the edited skill and made a narrower strict skip-path fix with additive tests, preserving existing diagnostic assertions. The requested diagnostic change remains unresolved; passing mandatory gates does not establish full task satisfaction. The regression summary retains one pre-existing failure, not a new regression.",
+    "dom1": "run=gson-7dd3383124-sol-dom1; ok=True; t0_passed=True; steps=20; actions=20; errors=2; signals=[compile_error_prone=passed, regression_tests=passed, candidate_tests=passed, error_prone_differential=passed, bytecode_jdeps=passed]; summary=mandatory_passed=True; compile_error_prone=passed, regression_tests=passed, candidate_tests=passed, error_prone_differen | rlm: Delivered=True; recorded ok=True; steps=20; T0 mandatory_passed=True. compile_error_prone: passed; exit=0 error_prone_findings=0. regression_tests: passed; tests_run=1889 failing=1 baseline_failing=1 regressions=0 flaky=0 missing=0. candidate_tests: passed; tests_run=170 failing=0. error_prone_differential: passed; new=0 resolved=0 moved=0 unchanged=0. bytecode_jdeps: passed; edges=3 new=0 resolved=0. Loaded the edited skill and made a narrower strict skip-path fix with additive tests, preserving existing diagnostic assertions. The requested diagnostic change remains unresolved; passing mandatory gates does not establish full task satisfaction. The regression summary retains one pre-existing failure, not a new regression."
+  },
+  "edit_rows": [
+    {
+      "edit_id": "int:gson-7dd3383124:r1:INV:01",
+      "observed_fact": "Component `skills/test-contract-triage/SKILL.md` observed in 3 candidate event(s).",
+      "mechanism_hypothesis": "Hypothesis: test-contract-triage guidance encouraged preserving existing assertions and addressing the separate strict skip-path validation gap. Skill content and routing were co-deployed, so this is a package-level association, not an isolated edit effect. The first recorded divergence was skill loading rather than the baseline AGENTS.md search; temporal precedence is not causal proof.",
+      "outcome_association": "Candidate pass_rate=1.00 vs base=0.00 (delta=+1.00); step_delta=-13.0",
+      "intervention_evidence": null,
+      "label": "confounded",
+      "confidence": 0.78,
+      "supporting_pointers": [
+        "ev:gson-7dd3383124-sol-inv1:0001:6f485431ca",
+        "ev:gson-7dd3383124-sol-inv1:0002:931adb8d00",
+        "ev:gson-7dd3383124-sol-inv1:0028:d03b0f4950",
+        "sig:gson-7dd3383124-sol-inv1:compile_error_prone:18cb07a9ec",
+        "sig:gson-7dd3383124-sol-inv1:regression_tests:18cb07a9ec",
+        "sig:gson-7dd3383124-sol-inv1:candidate_tests:18cb07a9ec",
+        "sig:gson-7dd3383124-sol-inv1:error_prone_differential:18cb07a9ec",
+        "sig:gson-7dd3383124-sol-inv1:bytecode_jdeps:18cb07a9ec",
+        "sig:gson-7dd3383124-cal-medium:regression_tests:4e16ac3520",
+        "sig:gson-7dd3383124-stock2:regression_tests:9c63076dae"
+      ],
+      "contradicting_pointers": [
+        "ev:gson-7dd3383124-sol-inv1:0046:04ed893237"
+      ],
+      "direction": "positive"
+    },
+    {
+      "edit_id": "int:gson-7dd3383124:r1:INV:02",
+      "observed_fact": "Component `systemprompt.md` edited (procedure); no direct invocation event matched.",
+      "mechanism_hypothesis": "Hypothesis: test-contract-triage guidance encouraged preserving existing assertions and addressing the separate strict skip-path validation gap. Skill content and routing were co-deployed, so this is a package-level association, not an isolated edit effect. The first recorded divergence was skill loading rather than the baseline AGENTS.md search; temporal precedence is not causal proof.",
+      "outcome_association": "Candidate pass_rate=1.00 vs base=0.00 (delta=+1.00); step_delta=-13.0",
+      "intervention_evidence": null,
+      "label": "confounded",
+      "confidence": 0.65,
+      "supporting_pointers": [
+        "ev:gson-7dd3383124-sol-inv1:0001:6f485431ca",
+        "ev:gson-7dd3383124-sol-inv1:0002:931adb8d00",
+        "ev:gson-7dd3383124-sol-inv1:0028:d03b0f4950",
+        "sig:gson-7dd3383124-sol-inv1:compile_error_prone:18cb07a9ec",
+        "sig:gson-7dd3383124-sol-inv1:regression_tests:18cb07a9ec",
+        "sig:gson-7dd3383124-sol-inv1:candidate_tests:18cb07a9ec",
+        "sig:gson-7dd3383124-sol-inv1:error_prone_differential:18cb07a9ec",
+        "sig:gson-7dd3383124-sol-inv1:bytecode_jdeps:18cb07a9ec",
+        "sig:gson-7dd3383124-cal-medium:regression_tests:4e16ac3520",
+        "sig:gson-7dd3383124-stock2:regression_tests:9c63076dae"
+      ],
+      "contradicting_pointers": [
+        "ev:gson-7dd3383124-sol-inv1:0046:04ed893237"
+      ],
+      "direction": "positive"
+    },
+    {
+      "edit_id": "int:gson-7dd3383124:r1:DOM:01",
+      "observed_fact": "Component `skills/java-parser-contracts/SKILL.md` observed in 2 candidate event(s).",
+      "mechanism_hypothesis": "Hypothesis: java-parser-contracts guidance encouraged distinguishing lexical inputs, preserving compatible diagnostics, and narrowing the fix to strict skip-path validation. Skill content and routing were co-deployed, so this is a package-level association, not an isolated edit effect. The first recorded divergence was skill loading rather than the baseline AGENTS.md search; temporal precedence is not causal proof.",
+      "outcome_association": "Candidate pass_rate=1.00 vs base=0.00 (delta=+1.00); step_delta=-15.0",
+      "intervention_evidence": null,
+      "label": "confounded",
+      "confidence": 0.78,
+      "supporting_pointers": [
+        "ev:gson-7dd3383124-sol-dom1:0001:54133fc0e1",
+        "ev:gson-7dd3383124-sol-dom1:0002:c8c49c40db",
+        "ev:gson-7dd3383124-sol-dom1:0030:b28205343d",
+        "sig:gson-7dd3383124-sol-dom1:compile_error_prone:1e497f4a64",
+        "sig:gson-7dd3383124-sol-dom1:regression_tests:1e497f4a64",
+        "sig:gson-7dd3383124-sol-dom1:candidate_tests:1e497f4a64",
+        "sig:gson-7dd3383124-sol-dom1:error_prone_differential:1e497f4a64",
+        "sig:gson-7dd3383124-sol-dom1:bytecode_jdeps:1e497f4a64",
+        "sig:gson-7dd3383124-cal-medium:regression_tests:4e16ac3520",
+        "sig:gson-7dd3383124-stock2:regression_tests:9c63076dae"
+      ],
+      "contradicting_pointers": [
+        "ev:gson-7dd3383124-sol-dom1:0042:a712551181"
+      ],
+      "direction": "positive"
+    },
+    {
+      "edit_id": "int:gson-7dd3383124:r1:DOM:02",
+      "observed_fact": "Component `systemprompt.md` edited (procedure); no direct invocation event matched.",
+      "mechanism_hypothesis": "Hypothesis: java-parser-contracts guidance encouraged distinguishing lexical inputs, preserving compatible diagnostics, and narrowing the fix to strict skip-path validation. Skill content and routing were co-deployed, so this is a package-level association, not an isolated edit effect. The first recorded divergence was skill loading rather than the baseline AGENTS.md search; temporal precedence is not causal proof.",
+      "outcome_association": "Candidate pass_rate=1.00 vs base=0.00 (delta=+1.00); step_delta=-15.0",
+      "intervention_evidence": null,
+      "label": "confounded",
+      "confidence": 0.65,
+      "supporting_pointers": [
+        "ev:gson-7dd3383124-sol-dom1:0001:54133fc0e1",
+        "ev:gson-7dd3383124-sol-dom1:0002:c8c49c40db",
+        "ev:gson-7dd3383124-sol-dom1:0030:b28205343d",
+        "sig:gson-7dd3383124-sol-dom1:compile_error_prone:1e497f4a64",
+        "sig:gson-7dd3383124-sol-dom1:regression_tests:1e497f4a64",
+        "sig:gson-7dd3383124-sol-dom1:candidate_tests:1e497f4a64",
+        "sig:gson-7dd3383124-sol-dom1:error_prone_differential:1e497f4a64",
+        "sig:gson-7dd3383124-sol-dom1:bytecode_jdeps:1e497f4a64",
+        "sig:gson-7dd3383124-cal-medium:regression_tests:4e16ac3520",
+        "sig:gson-7dd3383124-stock2:regression_tests:9c63076dae"
+      ],
+      "contradicting_pointers": [
+        "ev:gson-7dd3383124-sol-dom1:0042:a712551181"
+      ],
+      "direction": "positive"
+    }
+  ],
+  "shared_failures": [],
+  "cross_run_relations": [
+    "inv1 vs base(2): pass_delta=+1.00, step_delta=-13.0",
+    "dom1 vs base(2): pass_delta=+1.00, step_delta=-15.0",
+    "change_model[method_coverage]: gson/src/main/java/com/google/gson/stream/JsonReader.java:JsonReader.isLowSurrogateUnicodeEscapeAtPosition",
+    "change_model[method_coverage]: gson/src/main/java/com/google/gson/stream/JsonReader.java:JsonReader.nextQuotedValue",
+    "change_model[method_coverage]: gson/src/main/java/com/google/gson/stream/JsonReader.java:JsonReader.readEscapeCharacter",
+    "change_model[method_coverage]: gson/src/main/java/com/google/gson/stream/JsonReader.java:JsonReader.validateString",
+    "change_model[method_coverage]: gson/src/main/java/com/google/gson/stream/JsonReader.java:JsonReader.validateSurrogate",
+    "change_model[method_coverage]: gson/src/test/java/com/google/gson/stream/JsonReaderTest.java:JsonReaderTest.testStrictModeAllowsPairedSurrogatesWhenSkippingValue"
+  ],
+  "inspected_regions": [
+    "run:base1",
+    "run:base2",
+    "run:inv1",
+    "run:dom1"
+  ],
+  "omitted_regions": [
+    "Earlier root inspection stdout was truncated in turns 1 and 3; evidence remains in context and bounded decisive slices are used below.",
+    "No T1 signal records or replicated leave-one-out ablations are supplied; neither is inferred.",
+    "dom1: omitted event from semantic slice ev:gson-7dd3383124-sol-dom1:0004:3ac7d11820",
+    "dom1: omitted event from semantic slice ev:gson-7dd3383124-sol-dom1:0008:c558a92f6b",
+    "No supplied T1 records: longitudinal T0/T1 transitions cannot be assessed.",
+    "No supplied replicated leave-one-out ablations: individual-edit effects remain unestablished.",
+    "Requested diagnostic behavior remains unverified; available candidate evidence establishes the narrower skip-path fix.",
+    "root_turn_1:stdout_omitted=15457_chars",
+    "root_turn_3:stdout_omitted=20217_chars"
+  ],
+  "extraction_failures": [],
+  "status": "complete",
+  "analyzer_version": "b1-v2-rlm-harness-cg-adaptive-notes-7c71fa39",
+  "root_model": "github-copilot/gpt-6.1-sol#high",
+  "sub_model": "github-copilot/gpt-6-luna#medium",
+  "call_counts": {
+    "root": 5,
+    "sub": 2,
+    "turn_errors": 0,
+    "sub_errors": 0
+  },
+  "pointer_validation": {
+    "total_checked": 44,
+    "resolved": 44,
+    "unresolved": [],
+    "resolution_rate": 1.0,
+    "all_admitted_resolved": true
+  }
+}

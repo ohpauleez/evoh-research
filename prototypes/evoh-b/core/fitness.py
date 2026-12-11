@@ -600,6 +600,12 @@ def render_fitness_md(report: FitnessReport, *, descriptions: Mapping[str, str] 
         for r in sorted(report.valid_probe_readings):
             desc = (descriptions or {}).get(r, r)
             lines.append(f"- {desc}: **{report.probe_status(r)}**")
+    advisory_tests = sorted(set(report.probe_results) - set(report.valid_probe_readings))
+    if advisory_tests:
+        lines += ["", "## Advisory candidate-independent tests (not used for hard probe dominance)", ""]
+        for r in advisory_tests:
+            desc = (descriptions or {}).get(r, r)
+            lines.append(f"- {desc}: **{report.probe_status(r)}**")
     present = [(k, v) for k, v in sorted(report.features.items()) if v.applicable]
     if present:
         lines += ["", "## Advisory signals", ""]
@@ -1324,7 +1330,8 @@ def build_selection_pools(
     if include_study_task:
         groups: dict[tuple[str, str], list[RegistryEntry]] = {}
         for e in entries:
-            if _labelled(e):
+            # Stream intervention and re-execution runs (`metadata.run_role`) were never selection candidates.
+            if _labelled(e) and str((e.metadata or {}).get("run_role") or "selection") == "selection":
                 groups.setdefault((e.primary_study, e.task_id), []).append(e)
         for (st, tid), es in sorted(groups.items()):
             if len(es) < 2:

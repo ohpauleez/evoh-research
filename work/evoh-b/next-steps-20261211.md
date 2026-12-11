@@ -190,6 +190,42 @@ starts from its own archive.
 Steps 2–6 each come with regression tests, the fast suite and a mock rehearsal; the design doc (B-2, B-3, D-1, D-4,
 D-9, §2.1) is updated with each.
 
+**Implementation-review remediation (2026-12-11).** The six review findings are addressed: continued
+streams use distinct persisted operation keys; intervention evidence and penalties bind exact component
+contents; imported B3 statistics retain destination execution settings; contrast trees are preflighted
+with explicit untestable outcomes; and completed parallel runs survive a spend cap in staged evidence.
+The main arm also implements the audit's two recommended selection changes: entry-point tests stay
+advisory and selector views include descriptions. The faithful control and historical live results are
+unchanged. This is L1 remediation, not completion of the measurements or live checks in Steps 7–9.
+
+**Second review (2026-12-11).** Ten further issues were found and fixed before the live check (operator request):
+intervention runs are kept out of the executor bank and the fitness pools; continued streams keep repeated tasks'
+evidence; B2 always reflects on the selected report; frontmatter-aware stripping; cap order and logging; fresh
+leave-one-out reference replicates; add-one no longer blocked by untestable contrasts. See the
+[remediation record](review-remediation-20261211.md).
+
+**Step 7 (done, $2.50).** The B1 root got a 16384-token output limit and cut-off handling (operator decision) after
+the survey found 24 of 29 live root analyses cut off. On the 9 recorded analyses: 8 answers, 7 `complete`, the
+decisive difference named in 7, mean cost $0.28. The completeness and cost gates fail narrowly; labelling holds.
+[Record](b1-l3-20261211/README.md).
+
+**Step 8 (done, $5.28).** A paired stage replay of 6 recorded `#xhigh` editor stages with Opus `#high`: 0.45× the
+session cost, 0.44× the time, all trees valid, outcomes tied on 5 of 6 pairs (the sixth is executor noise).
+[Record](opus-replay-20261211/README.md).
+
+**Step 9 (done, $10.95).** Two live blocks (`gson-56283e3343`, `gson-2bc8b5ea5b`) committed. Leave-one-out was
+inconclusive on redundant components; add-one contrasts found 3 positive components, and B2 wrote the stream's first
+own lessons. Stripping and base-relative association were not exercised: nothing proved harmful, and the one exposed
+lesson did not fit the task. [Record](live-check-20261211/README.md). Steps 7–9 spent $18.73, so evoh-b live spend
+totals $114.17.
+
+**After Steps 7–9 (operator decisions).**
+- Opus `#high` is the default improver author.
+- The B1 follow-ups are in: 5 root turns with a warning before the last, glued-fence parsing, and failed sub-calls
+  that no longer make a covered answer `incomplete`.
+- A second L3 run ($1.99): 9 of 9 complete, 8 of 9 named, mean $0.222 ([record](b1-l3-20261211-r2/README.md)).
+- evoh-b live spend totals $116.16.
+
 ## Next steps (initial proposal)
 
 | Step | Content | Spend | Depends on |

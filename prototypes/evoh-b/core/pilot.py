@@ -78,9 +78,15 @@ ROOT_SYSTEM_PROMPT = (
 )
 
 
-# The first live pilot's post-probe root turn hit a 180 s per-call timeout on turn 4 of 4.
-B1_ROOT_TURNS = 6
+# The first live pilot's post-probe root turn hit a 180 s per-call timeout on turn 4 of 4. Six turns then cost about
+# $0.28 per analysis, every analysis using all six (Step 7, 2026-12-11); with the last-turn assembly instruction,
+# five meet the $0.25 target (operator decision, 2026-12-11).
+B1_ROOT_TURNS = 5
 B1_ROOT_TIMEOUT_S = 480.0
+# Output limit per call, reasoning tokens included. At 4096 the root's reply was cut off mid-program in 24 of 29 live
+# evoh-b analyses and only 5 set an answer (operator decision, 2026-12-11): the root gets 16384; sub-calls keep 4096.
+B1_ROOT_MAX_OUTPUT_TOKENS = 16_384
+B1_SUB_MAX_OUTPUT_TOKENS = 4096
 
 
 def make_b1_bridge(
@@ -94,6 +100,7 @@ def make_b1_bridge(
     replayed: bool,
     system: str | None = None,
     timeout_s: float = 180.0,
+    max_output_tokens: int = B1_SUB_MAX_OUTPUT_TOKENS,
 ) -> GatewaySubCallBridge:
     kw: dict[str, Any] = dict(
         ledger=ledger,
@@ -103,7 +110,7 @@ def make_b1_bridge(
         max_sub_calls=max_calls,
         gateway_client=client,
         per_call_timeout_s=timeout_s,
-        max_output_tokens_per_call=4096,
+        max_output_tokens_per_call=max_output_tokens,
         replayed=replayed,
     )
     if system is not None:
@@ -131,7 +138,8 @@ def make_adaptive_analyzer(
         sub_bridge=make_b1_bridge(role="rlm_sub", max_calls=B1_SUB_CALLS, **common),
         root_model=roles["rlm_root"],
         root_bridge=make_b1_bridge(
-            role="rlm_root", max_calls=B1_ROOT_TURNS, system=ROOT_SYSTEM_PROMPT, timeout_s=B1_ROOT_TIMEOUT_S, **common
+            role="rlm_root", max_calls=B1_ROOT_TURNS, system=ROOT_SYSTEM_PROMPT, timeout_s=B1_ROOT_TIMEOUT_S,
+            max_output_tokens=B1_ROOT_MAX_OUTPUT_TOKENS, **common
         ),
         exec_timeout_s=420.0,
         max_root_turns=B1_ROOT_TURNS,

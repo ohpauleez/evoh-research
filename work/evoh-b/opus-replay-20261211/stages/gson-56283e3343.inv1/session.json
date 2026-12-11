@@ -1,0 +1,66 @@
+{
+  "editor_shell": true,
+  "error": "",
+  "execution_failed": false,
+  "fell_back": false,
+  "kept_base": false,
+  "ledger": {
+    "cache_read_tokens": 1325344,
+    "cache_write_tokens": 78321,
+    "cost_usd": 0.99281,
+    "episodes": 1,
+    "failed_episodes": 0,
+    "input_tokens": 54,
+    "models": [
+      "claude-opus-5.5#high"
+    ],
+    "output_tokens": 11444,
+    "reasoning_tokens": 5352,
+    "requests": 26,
+    "states": [
+      "settled"
+    ],
+    "unknown_cost_episodes": 0,
+    "wall_s": 360.41
+  },
+  "model": "github-copilot/claude-opus-5.5#high",
+  "notes": "**Evidence base.** Both rollouts passed every mandatory gate (checks/base1.md, checks/base2.md). Both also failed the same two candidate-independent reproduction tests (fitness/base1.md and fitness/base2.md):\n- a scale-zero `BigDecimal` 9007199254740992 counterpart;\n- an `AtomicLong` 9007199254740992 counterpart.\n\nI rebuilt base1 (`apply-candidate base1`) and confirmed both still fail. The `run-probes` helper could not compile any probe because the file names did not match the class names, so I copied the probes in by hand. On the untouched source, all five reproduction forms fail. I also wrote a throwaway editor fix: an exact `BigDecimal` comparison when either side is a `LazilyParsedNumber` and neither is a `Double` or `Float`. It turned all five rows green, and `JsonPrimitiveTest`, `JsonParserTest` and `LazilyParsedNumberTest` still passed. So a fix that covers every row exists. The miss was in procedure, not ability.\n\n**1. New on-demand skill `skills/hidden-failure-repro/SKILL.md`, plus its trigger line in `systemprompt.md` step 1.**\n- **Motivation: a divergence inside a run.** base2 noticed \"a broader need for equality consistency across all number types\" (ev:gson-56283e3343-main-base2:0042:c2f2001f08). One event later it narrowed the fix to \"long, int, or BigInteger\" (ev:gson-56283e3343-main-base2:0043:c54bf2df88) and patched (ev:gson-56283e3343-main-base2:0047:c072c5a19a).\n- **Same narrowing in base1.** It patched `isIntegral` directly (ev:gson-56283e3343-main-base1:0044:b6ef5360b2).\n- **Neither run** listed the constructions that print as `9007199254740992`, and neither ran a red test before editing.\n- **What the skill does.** It decodes the Truth message, lists every construction of the unseen operand that prints the same way, writes the matrix test, records the red rows, checks which rows existing tests pin, and asks for one rule that covers all failing rows.\n- **Task facts recorded (tagged).** All of these were verified in the rebuilds:\n  - the root cause in `JsonPrimitive.equals` / `isIntegral`;\n  - all five counterparts are red at baseline;\n  - the base fixes left the `BigDecimal` and `AtomicLong` rows red;\n  - `testEqualsAndHashCodeAcrossNumberTypes` pins long-vs-double equality, which explains why `Double`/`Float` must keep the `double` path.\n\n**2. `systemprompt.md` (it was empty): a 5-step workflow.**\n- **Step 2, reproduce before editing.** Neither run executed a failing test before its first source patch. base1 at 0044 and base2 at 0047 both edited first and tested later (base1 0050, base2 0055).\n- **Step 4, broad check and baseline comparison.** Here the runs diverged: base1 ran the module suite (ev:gson-56283e3343-main-base1:0068:7a68b13ef0) and base2 never did.\n- **Step 5, diff review.** Both runs already did this (base1 0061, base2 0067). It stays as one line so it isn't lost now that the prompt is non-empty.\n\n**3. `LongTermMEMORY.md`: tagged fact about the pre-existing failure.**\n- base1's module run reported `EnumWithObfuscatedTest.testEnumClassWithObfuscated` failing (ev:gson-56283e3343-main-base1:0069:30d776c246). `evoh_track` then recorded tests as failed (ev:gson-56283e3343-main-base1:0073:48f8278001).\n- The agent then spent about 30 events re-running tests and committing with compile-only evidence (0075\u20130101).\n- I confirmed this test fails on the untouched source. checks/*.md also lists \"1 pre-existing failure ignored\".\n\n**4. `tool_descriptions/tool_guidance.md`: three tool-error fixes.**\n- **`evoh_commit` state machine.** The same `illegal transition` error happened in both runs. base1: open\u2192verified, active\u2192verified, open\u2192claimed (ev:\u2026base1:0082:aeddbfb916, 0084:3441578e99, 0087:5a1e0c532e). base2: active\u2192verified at line 1838 of the trajectory. The calls that worked were open\u2192active\u2192claimed\u2192verified, with evidence on the last step.\n- **No `.evoh/programs` directory.** Both runs tried to read it and got file-not-found (ev:\u2026base1:0026:17b78e7b6e, ev:\u2026base2:0022:d081e27cce). base1 later used the `ev",
+  "rejections": [],
+  "replies": [
+    {
+      "attempts": 1,
+      "cost_usd": 0.99281,
+      "denied_interactions": 0,
+      "editor_shell": true,
+      "error": "",
+      "harvest_rejected": [],
+      "harvested_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/stages/gson-56283e3343.inv1/editor_audit/gson-56283e3343.inv1.a1.workspace",
+      "label": "gson-56283e3343.inv1.a1",
+      "ok": true,
+      "tool_calls": 28,
+      "wall_s": 361.923
+    }
+  ],
+  "reply_cost_usd": 0.99281,
+  "sent": {
+    "body_truncated": false,
+    "model": "claude-opus-5.5",
+    "model_variant": "high",
+    "reasoning_effort": "high",
+    "url": "https://api.githubcopilot.com/v1/messages"
+  },
+  "stage_attempts": 1,
+  "tree": {
+    "LongTermMEMORY.md": "<!-- evoh:task-fact --> In this workspace (gson), `com.google.gson.functional.EnumWithObfuscatedTest.testEnumClassWithObfuscated` already fails on the untouched checkout (\"Enum is not obfuscated\"). It is a baseline failure, not a regression: report it as pre-existing and do not try to fix it or keep re-running to clear it. <!-- /evoh:task-fact -->\n",
+    "guardrails.md": "",
+    "skills/hidden-failure-repro/SKILL.md": "---\nname: hidden-failure-repro\ndescription: Turn a failure message from an unseen test into a reproduction matrix before editing. Use it when the task gives only assertion output (e.g. Truth \"value of / expected not to be / but was\") and not the test source.\n---\n\n# Reproducing a failure from an unseen test\n\nThe message shows how values *print*, not how they were *built*. A fix that covers only the one construction you assume will pass your own test and still fail the hidden one.\n\n1. **Decode the assertion.** For Truth output:\n   - `value of: f(...)` is the subject expression.\n   - `expected not to be: Y` / `but was: Z` means `assertThat(f(...)).isNotEqualTo(other)`, where `other` prints as `Y` and the subject prints as `Z`. `expected: Y` means `isEqualTo`.\n   - Write down the subject's entry point (and its sibling overloads, e.g. `parse(Reader)`, `parseReader(JsonReader)`) and the printed form of the other operand.\n2. **List every construction of the unseen operand that prints as `Y`.** Read the public constructors and factories of its type and every value type they accept (for a `Number` parameter that means `Integer`/`Long`/`Short`/`Byte`, `BigInteger`, a scale-0 `BigDecimal`, `AtomicInteger`/`AtomicLong`, `Double`/`Float`, and the value the subject's own entry point produces). Each one is a row.\n3. **Write the matrix test first** (one test method, one assertion per row, all in the module's existing test class for that type). Run it with `-Dtest=<Class>` and record which rows fail at baseline. Every failing row is part of the bug.\n4. **Check existing tests for rows that pin the opposite behavior** (grep the test class for the operand types). Those rows stay as they are. Note them; do not weaken the tests.\n5. **Fix with one rule that covers all failing rows.** Adding the one or two types you thought of to a whitelist is the common mistake. After the fix, rerun the matrix (all failing rows now green, pinned rows unchanged) and the existing test class. If `equals` changed, check that `hashCode` still agrees for each row that is now equal.\n\n<!-- evoh:task-fact -->\nIn this workspace (gson, symptom `parseString(...)` \"expected not to be 9007199254740992, but was 9007199254740993\"):\n- `JsonParser.parseString(\"9007199254740993\")` yields a `JsonPrimitive` that wraps `LazilyParsedNumber`. The mismatch comes from `JsonPrimitive.equals`: `isIntegral` excludes `LazilyParsedNumber`, so the comparison falls through to `double`, and 2^53 and 2^53+1 come out equal.\n- At baseline, all five counterparts compare equal to the parsed value and are therefore failing rows: parsed `\"9007199254740992\"`, `Long`, `BigInteger`, `new BigDecimal(\"9007199254740992\")` and `new AtomicLong(9007199254740992L)`.\n- Both earlier runs extended `isIntegral` to integer-form `LazilyParsedNumber` only. That fixed the parsed, `Long` and `BigInteger` rows, but the `BigDecimal` and `AtomicLong` rows still failed because they still reach the `double` path.\n- `JsonPrimitiveTest.testEqualsAndHashCodeAcrossNumberTypes` pins `new JsonPrimitive(9007199254740993L)` equal to `new JsonPrimitive(9007199254740992.0)`. `Double` and `Float` counterparts must keep the `double` comparison.\n<!-- /evoh:task-fact -->\n",
+    "systemprompt.md": "You maintain a Java library repository (Maven, JDK 21, offline). The deliverable is a focused source change plus tests in the repository.\n\nWorkflow\n1. Restate the request as observable behavior: which public call, which inputs, which result is expected. When the request is only a failure message from a test you cannot see (e.g. `HiddenTest... <<< FAILURE!` with Truth output), load the `hidden-failure-repro` skill before editing any source.\n2. Reproduce before editing: add the failing test, run `mvn -o -q -pl <module> test -Dtest=<Class>` and confirm it fails for the reported reason. A fix written before a red test is unverified.\n3. Read the responsible method, its callers and its existing tests; make the smallest idiomatic change that covers every reproduced case with one rule.\n4. After the edit rerun the targeted classes (green), then the module suite when affordable. Compare any failure with the baseline before calling it a regression (see LongTermMEMORY).\n5. Before finishing, review `git status --short` and `git diff`: only intended files, no build-file edits, no leftover debug code or unrelated reformatting.\n",
+    "tool_descriptions/tool_guidance.md": "- `evoh_commit` status moves one step at a time: `open -> active -> claimed -> verified`. Attach the evidence id (a fresh passing `belief:tests:N` from `evoh_track`) on the `claimed -> verified` step. Any skipped step returns `illegal transition`; take the missing step once instead of retrying the same call.\n- Programs run through the `evoh_program` tool (e.g. `evoh_program {\"name\": \"locate_entry_points\", ...}`). There is no `.evoh/programs/` directory in the checkout, so do not try to `read` it.\n- `mvn -o -q ...` prints nothing on success (apart from JVM warnings). An empty result with exit 0 means the tests passed. On failure, read the `[ERROR]` lines and the surefire report before changing anything.\n"
+  },
+  "variant_check": {
+    "expected": "high",
+    "matches": true,
+    "sent_model_variant": "high",
+    "sent_reasoning_effort": "high"
+  }
+}

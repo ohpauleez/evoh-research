@@ -690,9 +690,12 @@ def test_b1_contract_states_the_configured_sub_call_budget() -> None:
 
 
 def test_component_ablation_plan_and_apply(tmp_path: Path) -> None:
+    from dataclasses import replace
+    from core import harness_tree as HT
+
     base = {"systemprompt.md": "base\n", "guardrails.md": "- old\n"}
     adopted = {
-        "systemprompt.md": "base\n",
+        "systemprompt.md": "base\nLoad `overloads`.\n",
         "guardrails.md": "- old\n- new rule\n",
         "skills/overloads/SKILL.md": "---\nname: overloads\ndescription: d\n---\n",
         "skills/overloads/scripts/find.py": "print(1)\n",
@@ -701,10 +704,12 @@ def test_component_ablation_plan_and_apply(tmp_path: Path) -> None:
         InterventionRecord("e-skill", "t", 1, "INV", "skills/overloads/SKILL.md", "+", "procedure", ()),
         InterventionRecord("e-guard", "t", 1, "DOM", "guardrails.md", "+", "procedure", ()),
     ]
+    itvs = [replace(i, before_component_hash=HT.component_content_hash(base, i.component),
+                    after_component_hash=HT.component_content_hash(adopted, i.component)) for i in itvs]
     rows = [_row("e-skill", "association"), _row("e-guard", "association")]
     specs = plan_component_ablations(adopted, base, rows, interventions=itvs)
     by = {s.component: s for s in specs}
-    assert set(by) == {"skills/overloads", "guardrails.md"}
+    assert set(by) == {"skills/overloads", "guardrails.md", "systemprompt.md"}
     assert "skills/overloads/SKILL.md" not in by["skills/overloads"].ablated_tree
     assert "skills/overloads/scripts/find.py" not in by["skills/overloads"].ablated_tree
     assert by["guardrails.md"].ablated_tree["guardrails.md"] == "- old\n" and by["guardrails.md"].edit_ids == ("e-guard",)

@@ -1,0 +1,51 @@
+{
+  "report_id": "cr:gson-7dd3383124:rlm:6daa98b959",
+  "task_id": "gson-7dd3383124",
+  "schema": "evoh.contrast_report/v1",
+  "run_observations": {
+    "base1": "run=gson-7dd3383124-cal-medium; ok=True; t0_passed=False; steps=36; actions=36; errors=0; signals=[compile_error_prone=passed, regression_tests=failed, candidate_tests=passed, error_prone_differential=passed, bytecode_jdeps=passed]; summary=mandatory_passed=False; compile_error_prone=passed, regression_tests=failed, candidate_tests=passed, error_prone_differe",
+    "base2": "run=gson-7dd3383124-stock2; ok=True; t0_passed=False; steps=34; actions=34; errors=1; signals=[compile_error_prone=passed, regression_tests=failed, candidate_tests=passed, error_prone_differential=passed, bytecode_jdeps=passed]; summary=mandatory_passed=False; compile_error_prone=passed, regression_tests=failed, candidate_tests=passed, error_prone_differe"
+  },
+  "edit_rows": [],
+  "shared_failures": [
+    "signal_failed:regression_tests"
+  ],
+  "cross_run_relations": [
+    "change_model[method_coverage]: gson/src/main/java/com/google/gson/stream/JsonReader.java:JsonReader.isLowSurrogateUnicodeEscapeAtPosition",
+    "change_model[method_coverage]: gson/src/main/java/com/google/gson/stream/JsonReader.java:JsonReader.nextQuotedValue",
+    "change_model[method_coverage]: gson/src/main/java/com/google/gson/stream/JsonReader.java:JsonReader.validateString",
+    "change_model[method_coverage]: gson/src/main/java/com/google/gson/stream/JsonReader.java:JsonReader.validateSurrogate",
+    "change_model[body_region]: gson/src/main/java/com/google/gson/stream/JsonReader.java:instance JsonReader.readEscapeCharacter()",
+    "change_model[body_region]: gson/src/main/java/com/google/gson/stream/JsonReader.java:instance JsonReader.skipQuotedValue(char quote)"
+  ],
+  "inspected_regions": [
+    "run:base1",
+    "run:base2"
+  ],
+  "omitted_regions": [
+    "run:base1:skipped_clean_base",
+    "run:base2:skipped_clean_base",
+    "root_turn_1:stdout_omitted=1501_chars"
+  ],
+  "extraction_failures": [
+    "repl_no_final_answer_within_root_turns",
+    "repl_turn_4:meout\n    exec(code, ns, ns)  # noqa: S102 - intentional REPL\n    ^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 81\n    ``````repl\n    ^\nSyntaxError: invalid syntax",
+    "repl_turn_6:imeout\n    exec(code, ns, ns)  # noqa: S102 - intentional REPL\n    ^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 5, in <module>\nIndexError: list index out of range"
+  ],
+  "status": "incomplete",
+  "analyzer_version": "b1-v2-rlm-harness-cg-adaptive-notes-7c71fa39",
+  "root_model": "github-copilot/gpt-6.1-sol#high",
+  "sub_model": "github-copilot/gpt-6-luna#medium",
+  "call_counts": {
+    "root": 6,
+    "sub": 3,
+    "turn_errors": 2
+  },
+  "pointer_validation": {
+    "total_checked": 0,
+    "resolved": 0,
+    "unresolved": [],
+    "resolution_rate": 1.0,
+    "all_admitted_resolved": true
+  }
+}

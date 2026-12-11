@@ -46,19 +46,18 @@ def test_forced_ablations_turn_b1_rows_into_intervention_evidence_and_b2_writes_
     bundles = {TASK_A: _bundle(TASK_A, tmp_path / "b")}
 
     control = _stream(tmp_path / "control")
-    rep0 = control.run_stream(_tasks(bundles, [TASK_A]), _runner(tmp_path / "control", control))
+    rep0 = control.run_stream(_tasks(bundles, [TASK_A]), _runner(tmp_path / "control", control, ablations=False))
     assert not rep0["errors"], rep0
     c0 = _staged(tmp_path / "control")
     assert {d["decision"] for d in c0["telemetry"]["b2_reflection"]["decisions"]} == {"NO_ENTRY"}
     assert not c0["improver_lesson_candidates"] and not c0["telemetry"]["ablations"]
 
     stream = _stream(tmp_path)
-    rep = stream.run_stream(_tasks(bundles, [TASK_A]), _runner(tmp_path, stream, force_ablations=True))
+    rep = stream.run_stream(_tasks(bundles, [TASK_A]), _runner(tmp_path, stream))
     assert not rep["errors"] and rep["p16_propensities_passed"], rep
     a = _staged(tmp_path)
-    forced = [d for d in a["decisions"] if d.get("purchase_kind") == "ablation"]
-    assert forced == [{"kind": "b3_purchase", "action": "buy:ablation", "purchase_kind": "ablation", "buy": True,
-                       "propensity": 1.0, "randomized": False, "forced": True, "behavior": "forced"}]
+    fixed = [d for d in a["decisions"] if d.get("kind") == "ablation"]
+    assert len(fixed) == 1 and fixed[0]["behavior"] == "fixed" and fixed[0]["randomized"] is False and fixed[0]["propensity"] == 1.0
     abl = {r["component"]: r for r in a["telemetry"]["ablations"]}
     assert abl["guardrails.md"]["label"] == "intervention-supported" and abl["guardrails.md"]["graded_diff"] == 1.0
     assert all(v["label"] != "intervention-supported" for k, v in abl.items() if k != "guardrails.md")
@@ -69,20 +68,24 @@ def test_forced_ablations_turn_b1_rows_into_intervention_evidence_and_b2_writes_
     assert any(r["op"] == "add" and r["applied"] for r in applied), applied
 
     cov = {r["transition"]: r["observed"] for r in lifecycle_report([tmp_path / "stream"])["transitions"]}
-    assert cov["imp.ablation_bought.forced"] == 1 and cov["imp.intervention_supported"] >= 1
+    assert cov["imp.ablation.fixed"] == 1 and cov["imp.intervention_supported"] >= 1
     assert cov["imp.reflection_candidate"] >= 1 and cov["imp.admitted"] >= 1
 
 
 @needs_tasks
-def test_randomized_ablation_purchase_is_logged_with_its_propensity(tmp_path: Path) -> None:
+def test_fixed_ablations_are_non_randomized_while_b3_keeps_randomized_replicates(tmp_path: Path) -> None:
+    """Decision A: ablations run as a fixed non-randomized main-arm step; B3 keeps randomized replicate purchases."""
     bundles = {TASK_A: _bundle(TASK_A, tmp_path / "b")}
     stream = _stream(tmp_path)
-    rep = stream.run_stream(_tasks(bundles, [TASK_A]), _runner(tmp_path, stream, ablations=True))
+    rep = stream.run_stream(_tasks(bundles, [TASK_A]), _runner(tmp_path, stream, purchases=("extra_replicate",)))
     assert not rep["errors"] and rep["p16_propensities_passed"], rep
-    d = [x for x in _staged(tmp_path)["decisions"] if x.get("purchase_kind") == "ablation"]
-    assert len(d) == 1 and d[0]["randomized"] is True and not d[0].get("forced")
-    assert d[0]["propensity"] == d[0]["probabilities"][d[0]["action"]]
-    assert "lid_satisfied" in d[0]["features"]  # the context B3 decided on is logged with the decision
+    decs = _staged(tmp_path)["decisions"]
+    abl = [x for x in decs if x.get("kind") == "ablation"]
+    assert len(abl) == 1 and abl[0]["randomized"] is False and abl[0]["behavior"] == "fixed" and abl[0]["propensity"] == 1.0
+    rep_d = [x for x in decs if x.get("kind") == "b3_purchase" and x.get("purchase_kind") == "extra_replicate"]
+    assert len(rep_d) == 1 and rep_d[0]["randomized"] is True
+    assert rep_d[0]["propensity"] == rep_d[0]["probabilities"][rep_d[0]["action"]]
+    assert "lid_satisfied" in rep_d[0]["features"]  # the context B3 decided on is logged with the decision
 
 
 @needs_tasks
@@ -207,13 +210,46 @@ LIVE_F2 = Path(__file__).resolve().parents[3] / "work" / "evoh-b" / "live-lifecy
 
 @pytest.mark.skipif(not (LIVE_F2 / "blocks" / "block-003" / "work" / "gson-2bc8b5ea5b" / "attempt-1" / "h2" / "summary.json").is_file(),
                     reason="recorded lifecycle stream F2 runs missing (release archive; scripts/fetch_data.py)")
-def test_reflection_inputs_rebuilt_from_a_recorded_task_match_what_the_live_run_sent(tmp_path: Path) -> None:
+def test_recorded_reflection_is_recomputed_from_selected_content_not_old_path_credit(tmp_path: Path) -> None:
     from core.live_checks import rebuild_reflection_inputs
 
     inp = rebuild_reflection_inputs(LIVE_F2, "block-003", "gson-2bc8b5ea5b", store_dir=tmp_path / "view")
-    assert inp["component"] == "skills/hidden-test-compile-error" and inp["row_matches_recorded"]
+    assert inp["component"] == "skills/hidden-test-compile-error" and not inp["row_matches_recorded"]
+    itv = next(i for i in inp["interventions"] if i.component == inp["component"])
     rows = {r.edit_id: r for r in inp["report"].edit_rows}
-    assert rows["int:gson-2bc8b5ea5b:r1:DOM:01"].label == "intervention-supported"
+    assert itv.editor == "SELECTED" and itv.after_component_hash
+    assert rows[itv.intervention_id].label == "intervention-supported"
+    assert "int:gson-2bc8b5ea5b:r1:DOM:01" not in rows
     assert inp["hidden"] and inp["store"].has_pointer(inp["hidden"][0])
-    diff = next(i.diff_text for i in inp["interventions"] if i.intervention_id == "int:gson-2bc8b5ea5b:r1:DOM:01")
+    diff = itv.diff_text
     assert len(diff) > 4000  # the whole diff, not the 500-character cut
+
+
+@pytest.mark.skipif(not (LIVE_F2 / "blocks" / "block-003" / "work" / "gson-2bc8b5ea5b" / "attempt-1" / "h2" / "summary.json").is_file(),
+                    reason="recorded lifecycle stream F2 runs missing")
+def test_modern_reflection_replay_preserves_content_bound_report_after_harmful_stripping(tmp_path: Path) -> None:
+    from core.live_checks import rebuild_reflection_inputs
+
+    task, block = "gson-2bc8b5ea5b", "block-003"
+    old = rebuild_reflection_inputs(LIVE_F2, block, task, store_dir=tmp_path / "old-view")
+    staged = json.loads(json.dumps(old["staged"]))
+    staged["telemetry"]["selected_tree"] = staged["derived_candidate"]["source_tree"]
+    staged["telemetry"]["intervention_report"] = old["report"].to_dict()
+    staged["telemetry"]["selected_interventions"] = [i.to_dict() for i in old["interventions"]]
+    # Stripping may revert to the parent and skip derivation altogether. Its absence must not
+    # make the reflection helper lose or reinterpret the preserved selected-content evidence.
+    staged["derived_candidate"] = None
+    replay = tmp_path / "modern"
+    original_block = LIVE_F2 / "blocks" / block
+    dest_block = replay / "blocks" / block
+    dest_work = dest_block / "work" / task / "attempt-1"
+    for rel in ("h2/summary.json", "state_view/improver_store/pointers/registry.json"):
+        dest = dest_work / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes((original_block / "work" / task / "attempt-1" / rel).read_bytes())
+    (dest_block / "snapshot.json").write_bytes((original_block / "snapshot.json").read_bytes())
+    (dest_block / "staging").mkdir()
+    (dest_block / "staging" / f"{task}.json").write_text(json.dumps(staged))
+    restored = rebuild_reflection_inputs(replay, block, task, store_dir=tmp_path / "new-view")
+    assert restored["report"].to_dict() == old["report"].to_dict()
+    assert restored["interventions"] == old["interventions"]

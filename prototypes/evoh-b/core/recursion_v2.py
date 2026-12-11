@@ -112,6 +112,7 @@ class FitnessBundle:
     reports: Mapping[str, Any]  # label -> core.fitness.FitnessReport
     fitness_version: Any  # core.fitness.FitnessVersion (frozen for the block)
     valid_readings: tuple[str, ...] | None = None
+    descriptions: Mapping[str, str] | None = None
 
 
 @dataclass
@@ -1907,7 +1908,7 @@ def _select(
             if fsel.chosen_label is not None:
                 restrict_to = [fsel.chosen_label]
             else:
-                inputs = selector_inputs(fsel, bundle.reports)
+                inputs = selector_inputs(fsel, bundle.reports, descriptions=bundle.descriptions)
                 restrict_to = list(inputs["restrict_to"]) or None
                 fitness_md = inputs["fitness_md"]
     sel = S.run_selection(

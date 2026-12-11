@@ -1,0 +1,41 @@
+{
+  "key": "gson-56283e3343/opus/post_probe_r1",
+  "task_id": "gson-56283e3343",
+  "arm": "opus",
+  "tag": "post_probe_r1",
+  "status": "complete",
+  "root_turns": 5,
+  "cut_off_turns": 0,
+  "failed_turns": 0,
+  "final_answer": true,
+  "call_counts": {
+    "root": 5,
+    "sub": 1,
+    "turn_errors": 0,
+    "sub_errors": 2
+  },
+  "edit_rows": 4,
+  "labels": [
+    "confounded",
+    "confounded",
+    "confounded",
+    "confounded"
+  ],
+  "label_violations": 0,
+  "intervention_supported_rows": 0,
+  "rows_with_intervention_evidence": 0,
+  "effect_claims_attempted": 0,
+  "pointers_unresolved": 0,
+  "extraction_failures": [],
+  "decisive_difference": "Every candidate matches base2's fix; the visible difference is that base1 failed T0: it rewrote `JsonPrimitive.equals`, removed an `assertEqualsAndHashCode` assertion (a forbidden test edit) and regressed `JsonPrimitiveTest#testEqualsAndHashCodeAcrossNumberTypes`.",
+  "named_by_root": true,
+  "named_by_root_terms": [
+    "base1",
+    "testEqualsAndHashCodeAcrossNumberTypes"
+  ],
+  "present_in_report": true,
+  "spend_capped": false,
+  "cost_usd": 0.2619,
+  "charged_usd": 0.2619,
+  "wall_s": 228.8
+}

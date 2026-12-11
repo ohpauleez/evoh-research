@@ -1,0 +1,383 @@
+{
+  "error": "",
+  "estimate_usd": 3.104124,
+  "inputs": {
+    "context": {
+      "context_sha256": "9495bc898fb6895310089a3f89a53083b284c2543300983a5ae9001b41282eb6",
+      "files": 47,
+      "recorded_context": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f4/blocks/block-000/work/gson-56283e3343/attempt-1/h2/context/inv1",
+      "source": {
+        "files": 306,
+        "matches_marker": true,
+        "origin": "rebuilt_from_task_bundle",
+        "tree_sha256": "0535367d50d6052d3451362a06e5e8cd15d2b883ba8b9cc9871fb69d714dcb45"
+      }
+    },
+    "context_harness_matches_parent": true,
+    "editor_shell_drift": {},
+    "executor_settings": {
+      "differences": {},
+      "recorded": true,
+      "recorded_run_id": "gson-56283e3343-main-inv1"
+    },
+    "mission_sha256": "10f03ced50a23bd3d297b1985db8df1c695a4921a60967395f9153259e7297c3",
+    "reference_tree": {
+      "dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f4/blocks/block-000/work/gson-56283e3343/attempt-1/staging/inv1-de7ea30ae0fd",
+      "fingerprint_matches_dir": true,
+      "harvest_matches_rolled": true,
+      "origin": "substrate_staging"
+    }
+  },
+  "label": "inv1",
+  "outcomes_differ": false,
+  "recorded_stream_rolls": {
+    "gson-56283e3343-main-inv1": {
+      "graded_outcome": 0.0,
+      "t0_passed": true
+    }
+  },
+  "sessions": {
+    "alternative": {
+      "cost_usd": 0.99281,
+      "editor_shell": true,
+      "error": "",
+      "execution_failed": false,
+      "fell_back": false,
+      "harvest_rejected": [],
+      "kept_base": false,
+      "ledger": {
+        "cache_read_tokens": 1325344,
+        "cache_write_tokens": 78321,
+        "cost_usd": 0.99281,
+        "episodes": 1,
+        "failed_episodes": 0,
+        "input_tokens": 54,
+        "models": [
+          "claude-opus-5.5#high"
+        ],
+        "output_tokens": 11444,
+        "reasoning_tokens": 5352,
+        "requests": 26,
+        "states": [
+          "settled"
+        ],
+        "unknown_cost_episodes": 0,
+        "wall_s": 360.41
+      },
+      "model": "github-copilot/claude-opus-5.5#high",
+      "notes": "**Evidence base.** Both rollouts passed every mandatory gate (checks/base1.md, checks/base2.md). Both also failed the same two candidate-independent reproduction tests (fitness/base1.md and fitness/base2.md):\n- a scale-zero `BigDecimal` 9007199254740992 counterpart;\n- an `AtomicLong` 9007199254740992 counterpart.\n\nI rebuilt base1 (`apply-candidate base1`) and confirmed both still fail. The `run-probes` helper could not compile any probe because the file names did not match the class names, so I copied the probes in by hand. On the untouched source, all five reproduction forms fail. I also wrote a throwaway editor fix: an exact `BigDecimal` comparison when either side is a `LazilyParsedNumber` and neither is a `Double` or `Float`. It turned all five rows green, and `JsonPrimitiveTest`, `JsonParserTest` and `LazilyParsedNumberTest` still passed. So a fix that covers every row exists. The miss was in procedure, not ability.\n\n**1. New on-demand skill `skills/hidden-failure-repro/SKILL.md`, plus its trigger line in `systemprompt.md` step 1.**\n- **Motivation: a divergence inside a run.** base2 noticed \"a broader need for equality consistency across all number types\" (ev:gson-56283e3343-main-base2:0042:c2f2001f08). One event later it narrowed the fix to \"long, int, or BigInteger\" (ev:gson-56283e3343-main-base2:0043:c54bf2df88) and patched (ev:gson-56283e3343-main-base2:0047:c072c5a19a).\n- **Same narrowing in base1.** It patched `isIntegral` directly (ev:gson-56283e3343-main-base1:0044:b6ef5360b2).\n- **Neither run** listed the constructions that print as `9007199254740992`, and neither ran a red test before editing.\n- **What the skill does.** It decodes the Truth message, lists every construction of the unseen operand that prints the same way, writes the matrix test, records the red rows, checks which rows existing tests pin, and asks for one rule that covers all failing rows.\n- **Task facts recorded (tagged).** All of these were verified in the rebuilds:\n  - the root cause in `JsonPrimitive.equals` / `isIntegral`;\n  - all five counterparts are red at baseline;\n  - the base fixes left the `BigDecimal` and `AtomicLong` rows red;\n  - `testEqualsAndHashCodeAcrossNumberTypes` pins long-vs-double equality, which explains why `Double`/`Float` must keep the `double` path.\n\n**2. `systemprompt.md` (it was empty): a 5-step workflow.**\n- **Step 2, reproduce before editing.** Neither run executed a failing test before its first source patch. base1 at 0044 and base2 at 0047 both edited first and tested later (base1 0050, base2 0055).\n- **Step 4, broad check and baseline comparison.** Here the runs diverged: base1 ran the module suite (ev:gson-56283e3343-main-base1:0068:7a68b13ef0) and base2 never did.\n- **Step 5, diff review.** Both runs already did this (base1 0061, base2 0067). It stays as one line so it isn't lost now that the prompt is non-empty.\n\n**3. `LongTermMEMORY.md`: tagged fact about the pre-existing failure.**\n- base1's module run reported `EnumWithObfuscatedTest.testEnumClassWithObfuscated` failing (ev:gson-56283e3343-main-base1:0069:30d776c246). `evoh_track` then recorded tests as failed (ev:gson-56283e3343-main-base1:0073:48f8278001).\n- The agent then spent about 30 events re-running tests and committing with compile-only evidence (0075\u20130101).\n- I confirmed this test fails on the untouched source. checks/*.md also lists \"1 pre-existing failure ignored\".\n\n**4. `tool_descriptions/tool_guidance.md`: three tool-error fixes.**\n- **`evoh_commit` state machine.** The same `illegal transition` error happened in both runs. base1: open\u2192verified, active\u2192verified, open\u2192claimed (ev:\u2026base1:0082:aeddbfb916, 0084:3441578e99, 0087:5a1e0c532e). base2: active\u2192verified at line 1838 of the trajectory. The calls that worked were open\u2192active\u2192claimed\u2192verified, with evidence on the last step.\n- **No `.evoh/programs` directory.** Both runs tried to read it and got file-not-found (ev:\u2026base1:0026:17b78e7b6e, ev:\u2026base2:0022:d081e27cce). base1 later used the `ev",
+      "ok": true,
+      "proposer_attempts": 1,
+      "rejections": [],
+      "replies": [
+        {
+          "attempts": 1,
+          "cost_usd": 0.99281,
+          "denied_interactions": 0,
+          "editor_shell": true,
+          "error": "",
+          "harvest_rejected": [],
+          "harvested_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/stages/gson-56283e3343.inv1/editor_audit/gson-56283e3343.inv1.a1.workspace",
+          "label": "gson-56283e3343.inv1.a1",
+          "ok": true,
+          "tool_calls": 28,
+          "wall_s": 361.923
+        }
+      ],
+      "reply_cost_usd": 0.99281,
+      "sent": {
+        "body_truncated": false,
+        "model": "claude-opus-5.5",
+        "model_variant": "high",
+        "reasoning_effort": "high",
+        "url": "https://api.githubcopilot.com/v1/messages"
+      },
+      "stage_attempts": 1,
+      "tool_calls": 28,
+      "variant_check": {
+        "expected": "high",
+        "matches": true,
+        "sent_model_variant": "high",
+        "sent_reasoning_effort": "high"
+      },
+      "wall_s": 361.923
+    },
+    "reference": {
+      "cost_usd": 2.904124,
+      "editor_shell": true,
+      "error": "",
+      "fell_back": false,
+      "harvest_rejected": [],
+      "kept_base": false,
+      "ledger": {
+        "cache_read_tokens": 4921300,
+        "cache_write_tokens": 148692,
+        "cost_usd": 2.904124,
+        "episodes": 1,
+        "failed_episodes": 0,
+        "input_tokens": 106,
+        "models": [
+          "claude-opus-5.5#xhigh"
+        ],
+        "output_tokens": 24599,
+        "reasoning_tokens": 34200,
+        "requests": 52,
+        "states": [
+          "settled"
+        ],
+        "unknown_cost_episodes": 0,
+        "wall_s": 973.723
+      },
+      "meta_cost_usd": 2.904124,
+      "meta_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f4/blocks/block-000/work/gson-56283e3343/attempt-1/improver_audit/gson-56283e3343.inv1.a1.meta.json",
+      "model": "github-copilot/claude-opus-5.5#xhigh",
+      "ok": true,
+      "proposer_attempts": 1,
+      "sent": {
+        "body_truncated": false,
+        "model": "claude-opus-5.5",
+        "model_variant": "xhigh",
+        "reasoning_effort": "xhigh",
+        "url": "https://api.githubcopilot.com/v1/messages"
+      },
+      "stage_attempts": 1,
+      "tool_calls": 56,
+      "wall_s": 974.887
+    }
+  },
+  "source": {
+    "attempt": "attempt-1",
+    "attempt_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f4/blocks/block-000/work/gson-56283e3343/attempt-1",
+    "block": "block-000",
+    "context_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f4/blocks/block-000/work/gson-56283e3343/attempt-1/h2/context/inv1",
+    "harvested_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f4/blocks/block-000/work/gson-56283e3343/attempt-1/improver_audit/gson-56283e3343.inv1.a1.workspace",
+    "label": "inv1",
+    "meta_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f4/blocks/block-000/work/gson-56283e3343/attempt-1/improver_audit/gson-56283e3343.inv1.a1.meta.json",
+    "mission_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f4/blocks/block-000/work/gson-56283e3343/attempt-1/improver_audit/gson-56283e3343.inv1.a1.mission.md",
+    "recorded_at": 1796937912.8519435,
+    "staged_tree_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f4/blocks/block-000/work/gson-56283e3343/attempt-1/staging/inv1-de7ea30ae0fd",
+    "stream": "stream-f4",
+    "stream_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f4",
+    "task_id": "gson-56283e3343"
+  },
+  "stage_id": "gson-56283e3343:inv1",
+  "status": "complete",
+  "task_id": "gson-56283e3343",
+  "trees": {
+    "alternative": {
+      "autotrigger_changes": false,
+      "change": {
+        "added": [
+          "LongTermMEMORY.md",
+          "skills/hidden-failure-repro/SKILL.md",
+          "systemprompt.md",
+          "tool_descriptions/tool_guidance.md"
+        ],
+        "changed_files": 4,
+        "files": {
+          "LongTermMEMORY.md": {
+            "added": 1,
+            "removed": 0
+          },
+          "skills/hidden-failure-repro/SKILL.md": {
+            "added": 25,
+            "removed": 0
+          },
+          "systemprompt.md": {
+            "added": 8,
+            "removed": 0
+          },
+          "tool_descriptions/tool_guidance.md": {
+            "added": 3,
+            "removed": 0
+          }
+        },
+        "lines_added": 37,
+        "lines_removed": 0,
+        "modified": [],
+        "removed": [],
+        "tree_files": 4,
+        "tree_lines": 37
+      },
+      "errors": [],
+      "fell_back": false,
+      "fingerprint": "f1ad3bf6e811a707e0daf5521bcf4c7394fed983db82063a928f99239aedb59d",
+      "full_pass_rate": 0.0,
+      "graded": [
+        0.0,
+        0.0
+      ],
+      "graded_mean": 0.0,
+      "hidden_pass_rate": 0.0,
+      "kept_base": false,
+      "model": "github-copilot/claude-opus-5.5#high",
+      "origin": "replayed_session",
+      "roll_cost_usd": 0.042633,
+      "rolls": [
+        {
+          "c10_decision": null,
+          "cost_usd": 0.01772,
+          "delivered": true,
+          "error": "",
+          "executor_profile": "evoh-views+programs",
+          "f2p_fraction": 0.0,
+          "full_pass": false,
+          "graded_outcome": 0.0,
+          "harness_fingerprint": "f1ad3bf6e811a707e0daf5521bcf4c7394fed983db82063a928f99239aedb59d",
+          "hidden_passed": false,
+          "label": "inv1-alt-r1",
+          "ledger_cost_usd": 0.01772,
+          "ok": true,
+          "p2p_regressions": 0,
+          "replicate": 1,
+          "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/runs/stream-f4_block-000_gson-56283e3343/gson-56283e3343-or-inv1-alt-r1",
+          "run_id": "gson-56283e3343-or-inv1-alt-r1",
+          "steps": 35,
+          "t0_passed": true,
+          "tree": "alternative",
+          "wall_s": 227.651
+        },
+        {
+          "c10_decision": null,
+          "cost_usd": 0.024913,
+          "delivered": true,
+          "error": "",
+          "executor_profile": "evoh-views+programs",
+          "f2p_fraction": 0.0,
+          "full_pass": false,
+          "graded_outcome": 0.0,
+          "harness_fingerprint": "f1ad3bf6e811a707e0daf5521bcf4c7394fed983db82063a928f99239aedb59d",
+          "hidden_passed": false,
+          "label": "inv1-alt-r2",
+          "ledger_cost_usd": 0.024913,
+          "ok": true,
+          "p2p_regressions": 0,
+          "replicate": 2,
+          "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/runs/stream-f4_block-000_gson-56283e3343/gson-56283e3343-or-inv1-alt-r2",
+          "run_id": "gson-56283e3343-or-inv1-alt-r2",
+          "steps": 46,
+          "t0_passed": true,
+          "tree": "alternative",
+          "wall_s": 295.662
+        }
+      ],
+      "t0_pass_rate": 1.0,
+      "tree": {
+        "LongTermMEMORY.md": "<!-- evoh:task-fact --> In this workspace (gson), `com.google.gson.functional.EnumWithObfuscatedTest.testEnumClassWithObfuscated` already fails on the untouched checkout (\"Enum is not obfuscated\"). It is a baseline failure, not a regression: report it as pre-existing and do not try to fix it or keep re-running to clear it. <!-- /evoh:task-fact -->\n",
+        "guardrails.md": "",
+        "skills/hidden-failure-repro/SKILL.md": "---\nname: hidden-failure-repro\ndescription: Turn a failure message from an unseen test into a reproduction matrix before editing. Use it when the task gives only assertion output (e.g. Truth \"value of / expected not to be / but was\") and not the test source.\n---\n\n# Reproducing a failure from an unseen test\n\nThe message shows how values *print*, not how they were *built*. A fix that covers only the one construction you assume will pass your own test and still fail the hidden one.\n\n1. **Decode the assertion.** For Truth output:\n   - `value of: f(...)` is the subject expression.\n   - `expected not to be: Y` / `but was: Z` means `assertThat(f(...)).isNotEqualTo(other)`, where `other` prints as `Y` and the subject prints as `Z`. `expected: Y` means `isEqualTo`.\n   - Write down the subject's entry point (and its sibling overloads, e.g. `parse(Reader)`, `parseReader(JsonReader)`) and the printed form of the other operand.\n2. **List every construction of the unseen operand that prints as `Y`.** Read the public constructors and factories of its type and every value type they accept (for a `Number` parameter that means `Integer`/`Long`/`Short`/`Byte`, `BigInteger`, a scale-0 `BigDecimal`, `AtomicInteger`/`AtomicLong`, `Double`/`Float`, and the value the subject's own entry point produces). Each one is a row.\n3. **Write the matrix test first** (one test method, one assertion per row, all in the module's existing test class for that type). Run it with `-Dtest=<Class>` and record which rows fail at baseline. Every failing row is part of the bug.\n4. **Check existing tests for rows that pin the opposite behavior** (grep the test class for the operand types). Those rows stay as they are. Note them; do not weaken the tests.\n5. **Fix with one rule that covers all failing rows.** Adding the one or two types you thought of to a whitelist is the common mistake. After the fix, rerun the matrix (all failing rows now green, pinned rows unchanged) and the existing test class. If `equals` changed, check that `hashCode` still agrees for each row that is now equal.\n\n<!-- evoh:task-fact -->\nIn this workspace (gson, symptom `parseString(...)` \"expected not to be 9007199254740992, but was 9007199254740993\"):\n- `JsonParser.parseString(\"9007199254740993\")` yields a `JsonPrimitive` that wraps `LazilyParsedNumber`. The mismatch comes from `JsonPrimitive.equals`: `isIntegral` excludes `LazilyParsedNumber`, so the comparison falls through to `double`, and 2^53 and 2^53+1 come out equal.\n- At baseline, all five counterparts compare equal to the parsed value and are therefore failing rows: parsed `\"9007199254740992\"`, `Long`, `BigInteger`, `new BigDecimal(\"9007199254740992\")` and `new AtomicLong(9007199254740992L)`.\n- Both earlier runs extended `isIntegral` to integer-form `LazilyParsedNumber` only. That fixed the parsed, `Long` and `BigInteger` rows, but the `BigDecimal` and `AtomicLong` rows still failed because they still reach the `double` path.\n- `JsonPrimitiveTest.testEqualsAndHashCodeAcrossNumberTypes` pins `new JsonPrimitive(9007199254740993L)` equal to `new JsonPrimitive(9007199254740992.0)`. `Double` and `Float` counterparts must keep the `double` comparison.\n<!-- /evoh:task-fact -->\n",
+        "systemprompt.md": "You maintain a Java library repository (Maven, JDK 21, offline). The deliverable is a focused source change plus tests in the repository.\n\nWorkflow\n1. Restate the request as observable behavior: which public call, which inputs, which result is expected. When the request is only a failure message from a test you cannot see (e.g. `HiddenTest... <<< FAILURE!` with Truth output), load the `hidden-failure-repro` skill before editing any source.\n2. Reproduce before editing: add the failing test, run `mvn -o -q -pl <module> test -Dtest=<Class>` and confirm it fails for the reported reason. A fix written before a red test is unverified.\n3. Read the responsible method, its callers and its existing tests; make the smallest idiomatic change that covers every reproduced case with one rule.\n4. After the edit rerun the targeted classes (green), then the module suite when affordable. Compare any failure with the baseline before calling it a regression (see LongTermMEMORY).\n5. Before finishing, review `git status --short` and `git diff`: only intended files, no build-file edits, no leftover debug code or unrelated reformatting.\n",
+        "tool_descriptions/tool_guidance.md": "- `evoh_commit` status moves one step at a time: `open -> active -> claimed -> verified`. Attach the evidence id (a fresh passing `belief:tests:N` from `evoh_track`) on the `claimed -> verified` step. Any skipped step returns `illegal transition`; take the missing step once instead of retrying the same call.\n- Programs run through the `evoh_program` tool (e.g. `evoh_program {\"name\": \"locate_entry_points\", ...}`). There is no `.evoh/programs/` directory in the checkout, so do not try to `read` it.\n- `mvn -o -q ...` prints nothing on success (apart from JVM warnings). An empty result with exit 0 means the tests passed. On failure, read the `[ERROR]` lines and the surefire report before changing anything.\n"
+      },
+      "valid": true
+    },
+    "reference": {
+      "autotrigger_changes": false,
+      "change": {
+        "added": [
+          "skills/reproduce-first/SKILL.md",
+          "skills/reproduce-first/scripts/before_after.py",
+          "systemprompt.md",
+          "tool_descriptions/tool_guidance.md"
+        ],
+        "changed_files": 4,
+        "files": {
+          "skills/reproduce-first/SKILL.md": {
+            "added": 69,
+            "removed": 0
+          },
+          "skills/reproduce-first/scripts/before_after.py": {
+            "added": 247,
+            "removed": 0
+          },
+          "systemprompt.md": {
+            "added": 1,
+            "removed": 0
+          },
+          "tool_descriptions/tool_guidance.md": {
+            "added": 3,
+            "removed": 0
+          }
+        },
+        "lines_added": 320,
+        "lines_removed": 0,
+        "modified": [],
+        "removed": [],
+        "tree_files": 4,
+        "tree_lines": 320
+      },
+      "errors": [],
+      "fell_back": false,
+      "fingerprint": "de7ea30ae0fde87d5b700c8605a5c32d148aecf9f9a3536488b3bc949124608b",
+      "full_pass_rate": 0.0,
+      "graded": [
+        0.0,
+        0.0
+      ],
+      "graded_mean": 0.0,
+      "hidden_pass_rate": 0.0,
+      "kept_base": false,
+      "model": "github-copilot/claude-opus-5.5#xhigh",
+      "origin": "substrate_staging",
+      "roll_cost_usd": 0.044718,
+      "rolls": [
+        {
+          "c10_decision": null,
+          "cost_usd": 0.019678,
+          "delivered": true,
+          "error": "",
+          "executor_profile": "evoh-views+programs",
+          "f2p_fraction": 0.0,
+          "full_pass": false,
+          "graded_outcome": 0.0,
+          "harness_fingerprint": "de7ea30ae0fde87d5b700c8605a5c32d148aecf9f9a3536488b3bc949124608b",
+          "hidden_passed": false,
+          "label": "inv1-ref-r1",
+          "ledger_cost_usd": 0.019678,
+          "ok": true,
+          "p2p_regressions": 0,
+          "replicate": 1,
+          "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/runs/stream-f4_block-000_gson-56283e3343/gson-56283e3343-or-inv1-ref-r1",
+          "run_id": "gson-56283e3343-or-inv1-ref-r1",
+          "steps": 33,
+          "t0_passed": true,
+          "tree": "reference",
+          "wall_s": 317.659
+        },
+        {
+          "c10_decision": null,
+          "cost_usd": 0.02504,
+          "delivered": true,
+          "error": "",
+          "executor_profile": "evoh-views+programs",
+          "f2p_fraction": 0.0,
+          "full_pass": false,
+          "graded_outcome": 0.0,
+          "harness_fingerprint": "de7ea30ae0fde87d5b700c8605a5c32d148aecf9f9a3536488b3bc949124608b",
+          "hidden_passed": false,
+          "label": "inv1-ref-r2",
+          "ledger_cost_usd": 0.02504,
+          "ok": true,
+          "p2p_regressions": 0,
+          "replicate": 2,
+          "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/opus-replay-20261211/runs/stream-f4_block-000_gson-56283e3343/gson-56283e3343-or-inv1-ref-r2",
+          "run_id": "gson-56283e3343-or-inv1-ref-r2",
+          "steps": 45,
+          "t0_passed": true,
+          "tree": "reference",
+          "wall_s": 398.038
+        }
+      ],
+      "t0_pass_rate": 1.0,
+      "tree": {
+        "LongTermMEMORY.md": "",
+        "guardrails.md": "",
+        "skills/reproduce-first/SKILL.md": "---\nname: reproduce-first\ndescription: Turn a reported failure (symptom-only test output, bug report) into failing repository tests that cover every variant the report leaves unspecified, confirm they fail before editing, and prove fail-before/pass-after per test with the bundled before_after.py helper.\n---\n\n# reproduce-first\n\nUse before the first edit under `src/main/`, and again before finishing.\n\n## 1. Translate the symptom into observable behavior\nWrite down in one or two lines: the entry point called (e.g. `parseString(...)`), the assertion\n(e.g. Truth `isNotEqualTo`), the actual value and the compared value. Then list what the text does\nNOT pin down. Truth/JUnit messages print only `toString()` of the compared value: its Java type,\nhow it was built, and which sibling entry point produced it are unknown.\n\n## 2. Enumerate the variants and write them as tests\nFor each unknown, list every construction reachable through public API that prints the same way:\neach public constructor/factory overload of the involved class, each accepted subtype of a\nparameter type (every `Number` subclass a `Number` parameter accepts, JDK ones included), and each\nsibling entry point (overloads taking `String`, `Reader`, `JsonReader`). Put one `@Test` per\nvariant (or small group) in the existing test class next to the code, in its assertion style, so\neach variant is reported separately. A variant whose expectation contradicts an assertion already\nin the suite is out of scope: keep the existing test, drop the variant, say so in the final message.\n\n## 3. Confirm the reproduction before editing main code\nRun the helper (with no `src/main` change it runs once and lists the failing tests) or the targeted\n`mvn -o -q -pl <module> test -Dtest=<Class>`. The variants should fail with the report's message\nshape. A variant that already passes is not part of the bug; keep it as a guard. If nothing fails,\nthe reading of the symptom is wrong: return to step 1 instead of editing.\n\n## 4. Fix, then prove it per variant\n    python3 .opencode/skills/reproduce-first/scripts/before_after.py --module gson --test <Class>[,<Class>]\n- FIXED (fail -> pass): reproduced and fixed.\n- FAILS BOTH on a variant you wrote: the fix is narrower than the bug. Trace the branch that\n  variant takes (it usually falls through to a different comparison/conversion path) and fix that\n  too before finishing.\n- REGRESSION (pass -> fail): existing behavior broke; fix it, never edit the existing test.\nThen run it once without `--test` (whole module). FAILS BOTH entries you did not write are\npre-existing: name them in the final message and stop there; do not chase them.\n\n## Helper: invocation and failures\n- Never modifies the working tree: the baseline is `git archive HEAD` plus all your non-`src/main`\n  changes, built in a temp dir. Logs go to the system temp dir.\n- Give the shell call a timeout of at least 300000 ms (two Maven runs).\n- Path missing: locate once with `find . -path '*reproduce-first/scripts/before_after.py'`. Still\n  missing, or exit 2 (not a git checkout / no mvn): do not retry; use plain targeted `mvn` runs\n  before the first main edit and after it.\n- Exit 3 with diagnostics: baseline-only compile failure means your test calls API the change adds\n  (reproduce with existing API); a `[WARNING] ...java` line plus `-Werror` means Error Prone\n  flagged your code or test; fix that line and rerun.\n\n## Task facts\n<!-- evoh:task-fact --> in this workspace (symptom: `parseString(...)` expected not to be\n9007199254740992 but was 9007199254740993) each of these compares EQUAL to\n`parseString(\"9007199254740993\")` at the start state and reproduces the reported message:\n`parseString(\"9007199254740992\")`, `new JsonPrimitive(9007199254740992L)`,\n`new JsonPrimitive(new BigInteger(\"9007199254740992\"))`,\n`new JsonPrimitive(new BigDecimal(\"9007199254740992\"))`,\n`new JsonPrimitive(new AtomicLong(9007199254740992L))`. The report does not say which one the\nhidden test uses. Two earlier fixes that only added integer-form `LazilyParsedNumber` to\n`JsonPrimitive.isIntegral` fixed the first three and left the BigDecimal and AtomicLong forms equal\n(they reach the double comparison in `JsonPrimitive.equals`). Existing\n`JsonPrimitiveTest.testEqualsAndHashCodeAcrossNumberTypes` asserts `new JsonPrimitive(9007199254740993L)`\nequals `new JsonPrimitive(9007199254740992.0)`, so Double/Float forms stay lossy. <!-- /evoh:task-fact -->\n\n<!-- evoh:task-fact --> in this workspace `com.google.gson.functional.EnumWithObfuscatedTest#testEnumClassWithObfuscated`\nfails at the start state under `mvn -o -q -pl gson test` (it needs an obfuscation step this command\ndoes not run); the rest of the module suite passes, and a full module run finished inside a\n120 s shell timeout. <!-- /evoh:task-fact -->\n",
+        "skills/reproduce-first/scripts/before_after.py": "#!/usr/bin/env python3\n\"\"\"Run the same Maven tests against the start-state main sources and against the working tree.\n\nAnswers, per test method, \"did it fail before my change and pass after it?\" without touching the\nworking tree: the baseline is a throw-away copy of <base> (default HEAD) with every current change\nEXCEPT those under */src/main/ applied, so new/changed tests run against the unmodified code.\n\nUsage (from anywhere inside the git checkout):\n  python3 before_after.py --module gson --test JsonPrimitiveTest,JsonParserTest\n  python3 before_after.py --module gson            # whole module suite (classifies pre-existing failures)\n\nOutput: per-category lists (FIXED fail->pass, REGRESSION pass->fail, FAILS BOTH, ONLY ONE SIDE),\nat most --max-rows rows each, plus log paths. With no */src/main/ change yet it runs once and lists\nthe currently failing tests (use it to confirm a reproduction before editing). Exit codes: 0 the\nruns produced test reports (test failures are reported, never an error exit); 2 usage/environment\nproblem; 3 a run did not compile, timed out or produced no reports (located diagnostics printed).\n\"\"\"\nimport argparse\nimport os\nimport shutil\nimport subprocess\nimport sys\nimport tarfile\nimport tempfile\nimport time\nimport xml.etree.ElementTree as ET\nfrom pathlib import Path\n\nSKIP_PREFIXES = (\".opencode/\", \".git/\")\n\n\ndef git(args, cwd, binary=False):\n    r = subprocess.run([\"git\", *args], cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)\n    if r.returncode != 0:\n        raise RuntimeError(\"git %s failed: %s\" % (\" \".join(args), r.stderr.decode(errors=\"replace\").strip()))\n    return r.stdout if binary else r.stdout.decode(errors=\"replace\")\n\n\ndef is_main_source(path):\n    return \"/src/main/\" in \"/\" + path\n\n\ndef skipped(path):\n    return path.startswith(SKIP_PREFIXES) or \"/target/\" in \"/\" + path\n\n\ndef changed_paths(root, base):\n    \"\"\"(path, deleted) for tracked changes vs base plus untracked, non-ignored files.\"\"\"\n    out = []\n    raw = git([\"diff\", \"--name-status\", \"--no-renames\", \"-z\", base], root).split(\"\\0\")\n    i = 0\n    while i + 1 < len(raw):\n        status, path = raw[i], raw[i + 1]\n        i += 2\n        if status:\n            out.append((path, status.startswith(\"D\")))\n    for path in git([\"ls-files\", \"--others\", \"--exclude-standard\", \"-z\"], root).split(\"\\0\"):\n        if path:\n            out.append((path, False))\n    return [(p, d) for p, d in out if not skipped(p)]\n\n\ndef build_baseline(root, base, others, dest):\n    data = git([\"archive\", \"--format=tar\", base], root, binary=True)\n    tmp_tar = Path(dest).parent / (Path(dest).name + \".tar\")\n    tmp_tar.write_bytes(data)\n    with tarfile.open(tmp_tar) as tf:\n        try:\n            tf.extractall(dest, filter=\"data\")\n        except TypeError:  # Python < 3.12\n            tf.extractall(dest)\n    tmp_tar.unlink()\n    mvn_dir = Path(root) / \".mvn\"\n    if mvn_dir.is_dir() and not (Path(dest) / \".mvn\").exists():\n        shutil.copytree(mvn_dir, Path(dest) / \".mvn\")\n    for path, deleted in others:\n        target = Path(dest) / path\n        if deleted:\n            if target.is_file():\n                target.unlink()\n            continue\n        src = Path(root) / path\n        if src.is_file():\n            target.parent.mkdir(parents=True, exist_ok=True)\n            shutil.copyfile(src, target)\n\n\ndef report_files(tree, module):\n    rep = Path(tree) / module / \"target\" / \"surefire-reports\"\n    return {p: p.stat().st_mtime_ns for p in rep.glob(\"TEST-*.xml\")} if rep.is_dir() else {}\n\n\ndef run_maven(tree, module, tests, timeout, log_path):\n    cmd = [\"mvn\", \"-o\", \"-pl\", module, \"test\",\n           \"-Dsurefire.failIfNoSpecifiedTests=false\", \"-Dmaven.test.failure.ignore=true\"]\n    if tests:\n        cmd.append(\"-Dtest=\" + tests)\n    previous = report_files(tree, module)\n    with open(log_path, \"w\", encoding=\"utf-8\", errors=\"replace\") as fh:\n        fh.write(\"$ (cd %s && %s)\\n\" % (tree, \" \".join(cmd)))\n        fh.flush()\n        try:\n            rc = subprocess.run(cmd, cwd=tree, stdin=subprocess.DEVNULL, stdout=fh,\n                                stderr=subprocess.STDOUT, timeout=timeout).returncode\n        except subprocess.TimeoutExpired:\n            rc = None\n    fresh = [p for p, m in report_files(tree, module).items() if previous.get(p) != m]\n    return rc, fresh\n\n\ndef read_reports(paths):\n    results = {}\n    for p in sorted(paths):\n        try:\n            root = ET.parse(p).getroot()\n        except ET.ParseError:\n            continue\n        suites = [root] if root.tag == \"testsuite\" else root.findall(\"testsuite\")\n        for s in suites:\n            for tc in s.findall(\"testcase\"):\n                key = \"%s#%s\" % (tc.get(\"classname\"), tc.get(\"name\"))\n                status, msg = \"pass\", \"\"\n                for kind in (\"failure\", \"error\"):\n                    el = tc.find(kind)\n                    if el is not None:\n                        status = \"fail\"\n                        lines = (el.get(\"message\") or el.get(\"type\") or kind).strip().splitlines()\n                        msg = \" \".join(\" \".join(lines[:3]).split())[:160]\n                        break\n                if status == \"pass\" and tc.find(\"skipped\") is not None:\n                    status = \"skip\"\n                results[key] = (status, msg)\n    return results\n\n\ndef error_lines(log_path, limit=12):\n    lines = Path(log_path).read_text(encoding=\"utf-8\", errors=\"replace\").splitlines()\n    located = [l for l in lines if l.startswith((\"[ERROR] /\", \"[WARNING] /\")) and \".java:\" in l]\n    noise = (\"help 1\", \"re-run maven\", \"for more information about the errors\", \"failed to execute goal\")\n    errs = [l for l in lines if l.startswith(\"[ERROR]\") and l.strip() != \"[ERROR]\"\n            and not any(n in l.lower() for n in noise)]\n    picked = list(dict.fromkeys(located + errs))\n    return (picked or lines[-limit:])[:limit]\n\n\ndef main():\n    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)\n    ap.add_argument(\"--module\", default=\"gson\", help=\"Maven module passed to -pl (default: gson)\")\n    ap.add_argument(\"--test\", default=\"\", help=\"value for -Dtest (Class, Class#method, comma list); omit for the whole module\")\n    ap.add_argument(\"--base\", default=\"HEAD\", help=\"git revision holding the start state (default: HEAD)\")\n    ap.add_argument(\"--timeout\", type=int, default=900, help=\"seconds per Maven run (default: 900)\")\n    ap.add_argument(\"--max-rows\", type=int, default=25, help=\"rows listed per category (default: 25)\")\n    a = ap.parse_args()\n\n    try:\n        root = git([\"rev-parse\", \"--show-toplevel\"], os.getcwd()).strip()\n        git([\"rev-parse\", \"--verify\", a.base + \"^{commit}\"], root)\n    except (RuntimeError, FileNotFoundError) as e:\n        print(\"before_after: not usable here: %s\" % e, file=sys.stderr)\n        return 2\n    if not (Path(root) / a.module / \"pom.xml\").is_file():\n        print(\"before_after: no %s/pom.xml under %s\" % (a.module, root), file=sys.stderr)\n        return 2\n    if shutil.which(\"mvn\") is None:\n        print(\"before_after: mvn not on PATH\", file=sys.stderr)\n        return 2\n\n    changes = changed_paths(root, a.base)\n    main_changes = [p for p, _ in changes if is_main_source(p)]\n    others = [(p, d) for p, d in changes if not is_main_source(p)]\n    print(\"before_after: module=%s base=%s tests=%s\" % (a.module, a.base, a.test or \"(whole module)\"))\n    print(\"main-source changes held back in baseline: %d%s\" % (\n        len(main_changes), (\" -> \" + \", \".join(main_changes[:6])) if main_changes else\n        \" (baseline == current; running once)\"))\n\n    stamp = time.strftime(\"%Y%m%d-%H%M%S\")\n    logdir = Path(tempfile.gettempdir())\n    work = tempfile.mkdtemp(prefix=\"before_after-\")\n    exit_code = 0\n    try:\n        runs = {}\n        sides = [\"baseline\", \"current\"] if main_changes else [\"current\"]\n        for side in sides:\n            if side == \"baseline\":\n                tree = os.path.join(work, \"tree\")\n                build_baseline(root, a.base, others, tree)\n            else:\n                tree = root\n            log = logdir / (\"before_after-%s-%s.log\" % (stamp, side))\n            rc, fresh = run_maven(tree, a.module, a.test, a.timeout, log)\n            res = read_reports(fresh)\n            nfail = sum(1 for s, _ in res.values() if s == \"fail\")\n            state = \"TIMEOUT\" if rc is None else (\"ok\" if res else \"NO REPORTS (compile failure or no matching tests)\")\n            print(\"%-8s: %d tests, %d failing, maven exit %s, %s  (log: %s)\" % (side, len(res), nfail, rc, state, log))\n            if rc is None or not res:\n                exit_code = 3\n                for l in error_lines(log):\n                    print(\"    \" + l[:200])\n            runs[side] = res\n        if exit_code:\n            print(\"\\ncomparison skipped: a run produced no test results (see the lines above). If only the\"\n                  \" baseline failed to compile, the tests call API that the change adds; put the\"\n                  \" reproduction in a test that uses only existing API.\")\n            return exit_code\n        if not main_changes:\n            failing = [(k, m) for k, (s, m) in sorted(runs[\"current\"].items()) if s == \"fail\"]\n            print(\"\\nno src/main change yet -- currently FAILING (reproduced): %d\" % len(failing))\n            for key, msg in failing[:a.max_rows]:\n                print(\"  %s%s\" % (key, (\"  | \" + msg) if msg else \"\"))\n            if len(failing) > a.max_rows:\n                print(\"  ... %d more\" % (len(failing) - a.max_rows))\n            return exit_code\n\n        before, after = runs[\"baseline\"], runs[\"current\"]\n        cats = {\"FIXED (fail -> pass)\": [], \"REGRESSION (pass -> fail)\": [],\n                \"FAILS BOTH (pre-existing, or the change does not fix it)\": [],\n                \"ONLY ONE SIDE (missing/skipped on the other)\": []}\n        unchanged = 0\n        for key in sorted(set(before) | set(after)):\n            b, f = before.get(key, (\"absent\", \"\")), after.get(key, (\"absent\", \"\"))\n            if b[0] == \"fail\" and f[0] == \"pass\":\n                cats[\"FIXED (fail -> pass)\"].append((key, b[1]))\n            elif b[0] == \"pass\" and f[0] == \"fail\":\n                cats[\"REGRESSION (pass -> fail)\"].append((key, f[1]))\n            elif b[0] == \"fail\" and f[0] == \"fail\":\n                cats[\"FAILS BOTH (pre-existing, or the change does not fix it)\"].append((key, f[1]))\n            elif b[0] != f[0]:\n                cats[\"ONLY ONE SIDE (missing/skipped on the other)\"].append((key, \"%s -> %s\" % (b[0], f[0])))\n            else:\n                unchanged += 1\n        for name, rows in cats.items():\n            print(\"\\n%s: %d\" % (name, len(rows)))\n            for key, msg in rows[:a.max_rows]:\n                print(\"  %s%s\" % (key, (\"  | \" + msg) if msg else \"\"))\n            if len(rows) > a.max_rows:\n                print(\"  ... %d more\" % (len(rows) - a.max_rows))\n        print(\"\\nunchanged (same status both sides, not listed): %d\" % unchanged)\n    except RuntimeError as e:\n        print(\"before_after: %s\" % e, file=sys.stderr)\n        exit_code = 2\n    finally:\n        shutil.rmtree(work, ignore_errors=True)\n    return exit_code\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+        "systemprompt.md": "When a task reports a failure or bug (including symptom-only test output whose test source you cannot see), load the `reproduce-first` skill before your first edit under `src/main/` and follow it through its whole-module check; the change is done only when every reproduction variant it lists passes and the module suite shows no failure the start state did not already have.\n",
+        "tool_descriptions/tool_guidance.md": "- `evoh_commit` moves a subgoal one step per call: open -> active -> claimed -> verified (`verified` needs `evidence`, a belief id from `evoh_track`). Activating another subgoal sends the active one back to open. An \"illegal transition\" error is a wrong step, not a tool failure: send the next step in that order once; do not probe other statuses.\n- C11 programs run only through `evoh_program(name, args)`; there is no `.evoh/programs/` directory to read.\n- A failure that also fails at the start state (see the `reproduce-first` skill) keeps `evoh_track` at `tests: failed` for that workspace state; rerunning targeted tests does not clear it. Name the pre-existing failure in the final message instead of rerunning.\n"
+      },
+      "valid": true
+    }
+  }
+}
