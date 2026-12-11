@@ -1,0 +1,90 @@
+{
+ "kind": "evoh.assignment_addendum/v1",
+ "base_manifest_sha256": "8776e31fc85d9ebb3cca62bceabf8076587b122b9f4581ada50462eebc0be7c7",
+ "created": "2026-12-08",
+ "rule": "evoh-b.forced_dev",
+ "rules": {
+  "composed": "evoh-b Tier E: compositions of DEV primitives (all constituents DEV in the frozen manifest)",
+  "frontier": "evoh-b \u00a70: capability-frontier tasks validate assessors against strong deterministic graders",
+  "vek": "evoh-b \u00a70: Verified Event Kernel tasks validate assessors against strong deterministic graders"
+ },
+ "note": "evoh-b-forced-dev-v1: evoh-b forced-DEV tasks (docs/evoh_prototypeB.md \u00a70, Tier E)",
+ "assignments": [
+  {
+   "group_id": "add-vek-statekernel",
+   "source": "vek",
+   "band": "hard",
+   "task_ids": [
+    "vek-t01-statekernel",
+    "vek-t02-atomicity",
+    "vek-t02-generation",
+    "vek-t02-ordering",
+    "vek-t02-owner",
+    "vek-t02-preservation"
+   ],
+   "split": "DEV",
+   "reason": "forced DEV: evoh-b \u00a70: Verified Event Kernel tasks validate assessors against strong deterministic graders"
+  },
+  {
+   "group_id": "add-frontier-con1",
+   "source": "frontier",
+   "band": "hard",
+   "task_ids": [
+    "frontier-con1"
+   ],
+   "split": "DEV",
+   "reason": "forced DEV: evoh-b \u00a70: capability-frontier tasks validate assessors against strong deterministic graders"
+  },
+  {
+   "group_id": "add-frontier-jml1",
+   "source": "frontier",
+   "band": "hard",
+   "task_ids": [
+    "frontier-jml1"
+   ],
+   "split": "DEV",
+   "reason": "forced DEV: evoh-b \u00a70: capability-frontier tasks validate assessors against strong deterministic graders"
+  },
+  {
+   "group_id": "add-frontier-jvm1",
+   "source": "frontier",
+   "band": "hard",
+   "task_ids": [
+    "frontier-jvm1"
+   ],
+   "split": "DEV",
+   "reason": "forced DEV: evoh-b \u00a70: capability-frontier tasks validate assessors against strong deterministic graders"
+  },
+  {
+   "group_id": "add-composed-7db520edce",
+   "source": "composed",
+   "band": "uncalibrated",
+   "task_ids": [
+    "gson-composed-7db520edce"
+   ],
+   "split": "DEV",
+   "reason": "forced DEV: evoh-b Tier E: compositions of DEV primitives (all constituents DEV in the frozen manifest)",
+   "ancestry_group_ids": [
+    "grp-665bb54a4383",
+    "grp-d76a6b93d611"
+   ],
+   "cg_role": "unseen_combination"
+  },
+  {
+   "group_id": "add-composed-8c20033f66",
+   "source": "composed",
+   "band": "uncalibrated",
+   "task_ids": [
+    "gson-composed-8c20033f66"
+   ],
+   "split": "DEV",
+   "reason": "forced DEV: evoh-b Tier E: compositions of DEV primitives (all constituents DEV in the frozen manifest)",
+   "ancestry_group_ids": [
+    "grp-f3078a6c2f3d",
+    "grp-07d25456c9cd"
+   ],
+   "cg_role": "unseen_combination"
+  }
+ ],
+ "addendum_id": "evoh-b-forced-dev-v1"
+}

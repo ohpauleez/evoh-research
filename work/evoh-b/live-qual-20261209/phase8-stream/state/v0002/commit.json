@@ -1,0 +1,104 @@
+{
+  "bank_snapshot_id": "snap:2b99aa1685a72751",
+  "block_id": "block-001",
+  "blocks_committed": 2,
+  "commit_horizon": 1796860989.4501529,
+  "from_version": 1,
+  "improver_snapshot_id": "snap:62cda459debc8a5d",
+  "kind": "block",
+  "skipped": [],
+  "summary": {
+    "active_archive_count": 1,
+    "archive_promotion": {
+      "evicted_retired": [],
+      "evicted_to_research": [],
+      "genericity_unverified": [
+        "gen:c7976dac7622610b"
+      ],
+      "promoted": [],
+      "rejected_to_research": [
+        "gen:c7976dac7622610b"
+      ],
+      "retired": []
+    },
+    "b3_version": "b3-d9:learned-softmax:block-001",
+    "bank_consolidation": {
+      "admitted": [
+        "xcand:a60b29137f16"
+      ],
+      "block_id": "block-001",
+      "considered": 1,
+      "decisions": {
+        "xcand:a60b29137f16": {
+          "applied": true,
+          "candidate_id": "xcand:a60b29137f16",
+          "decision": "admit",
+          "failure_class": "passed",
+          "lineage_id": "les:c6c7d52503d1",
+          "op": "add",
+          "reason": "cluster representative",
+          "reason_store": "No active lessons are in scope, so add this lesson while preserving the observed diagnostic and the caller-context verification procedure.",
+          "revision": "les:c6c7d52503d1",
+          "support_tasks": 1,
+          "task_id": "gson-2bc8b5ea5b"
+        }
+      },
+      "folded": {
+        "events": 0,
+        "items_missing": 0,
+        "items_updated": 0
+      },
+      "prune": null,
+      "rejected": [],
+      "replayed_noop": [],
+      "supported": []
+    },
+    "bank_prune": {
+      "active_after": 1,
+      "active_before": 1,
+      "archived_cap": [],
+      "archived_dedup": [],
+      "archived_threshold": [],
+      "block_id": "block-001",
+      "decay_applied": true,
+      "dedup_method": "injected-dedup_fn",
+      "total_pruned": 0,
+      "trimmed": [],
+      "trimmed_length": 0,
+      "value_kind": "heuristic_association"
+    },
+    "bank_snapshot_id": "snap:2b99aa1685a72751",
+    "block_id": "block-001",
+    "block_index": 1,
+    "commit_decisions": {
+      "called": 1,
+      "replayed": 0
+    },
+    "commit_horizon": 1796860989.4501529,
+    "fitness_version": "fit-v2:a2b4645e0c",
+    "improver_snapshot_id": "snap:62cda459debc8a5d",
+    "labels_settled": 1,
+    "p19": {
+      "gson-2bc8b5ea5b": {
+        "detail": "lineage src:39163b6c -> gen:c7976dac verified",
+        "passed": true
+      }
+    },
+    "parent_selection_version": "ps:60de570a2ae7",
+    "promotions": {
+      "promotion_candidates": 0
+    },
+    "research_champion": "gen:1602b2634a5b6c7b",
+    "research_champion_id": "gen:1602b2634a5b6c7b",
+    "skipped_tasks": [],
+    "state_digest": "e0692ab10c7ae406705d8c87fac432d31d13a80ecc46adfd889e14655688f0b8",
+    "tasks_committed": [
+      "gson-2bc8b5ea5b"
+    ],
+    "visibility_version": "vis-v1:block-001:7eec612c"
+  },
+  "tasks": [
+    "gson-2bc8b5ea5b"
+  ],
+  "version": 2
+}

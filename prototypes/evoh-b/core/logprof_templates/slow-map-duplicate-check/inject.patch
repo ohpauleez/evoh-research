@@ -1,0 +1,43 @@
+diff --git a/gson/src/main/java/com/google/gson/internal/bind/MapTypeAdapterFactory.java b/gson/src/main/java/com/google/gson/internal/bind/MapTypeAdapterFactory.java
+index da3a5bc..5c0d2d7 100644
+--- a/gson/src/main/java/com/google/gson/internal/bind/MapTypeAdapterFactory.java
++++ b/gson/src/main/java/com/google/gson/internal/bind/MapTypeAdapterFactory.java
+@@ -36,6 +36,7 @@ import java.lang.reflect.Type;
+ import java.util.ArrayList;
+ import java.util.List;
+ import java.util.Map;
++import java.util.Objects;
+ 
+ /**
+  * Adapts maps to either JSON objects or JSON arrays.
+@@ -206,7 +207,7 @@ public final class MapTypeAdapterFactory implements TypeAdapterFactory {
+       String keyPath = (key == null) ? in.getPreviousPath() : null;
+       boolean duplicate;
+       try {
+-        duplicate = map.containsKey(key);
++        duplicate = containsEqualKey(map, key);
+       } catch (NullPointerException e) {
+         if (key == null) {
+           throw nullJsonSyntaxException("key", map, keyPath, e);
+@@ -230,6 +231,21 @@ public final class MapTypeAdapterFactory implements TypeAdapterFactory {
+       }
+     }
+ 
++    /**
++     * Whether {@code map} already holds a key equal to {@code key}. Compares with {@link
++     * Objects#equals} instead of {@link Map#containsKey} so that duplicate detection follows JSON
++     * key equality and not the key semantics of the target map (for example the comparator of a
++     * {@code TreeMap} or the identity semantics of an {@code IdentityHashMap}).
++     */
++    private boolean containsEqualKey(Map<K, V> map, K key) {
++      for (K existing : map.keySet()) {
++        if (Objects.equals(existing, key)) {
++          return true;
++        }
++      }
++      return false;
++    }
++
+     private JsonSyntaxException nullJsonSyntaxException(
+         String keyOrValue, Map<?, ?> map, String path, NullPointerException e) {
+       return new JsonSyntaxException(

@@ -1,0 +1,71 @@
+# Data: what is archived, where, and what was removed
+
+Everything raw that is useful is in zstd archives (level 19, `--long=27`, so plain `zstd -d` and `tar --zstd`
+read them). The task bundles are committed; the live studies' raw runs are GitHub Release assets, listed with
+SHA-256 in [`scripts/data_manifest.json`](../../scripts/data_manifest.json). Each archive was verified by
+extracting it and comparing it file by file (SHA-256) with its source.
+
+| Archive | Where | Contents | Size | Files |
+|---|---|---|---:|---:|
+| `tasks.tar.zst` | repository | The Phase 1 task bundles: 2 composed Gson tasks (constituents all DEV) with their hidden tests and reference fixes, and the 6 VEK bundles with their evaluator inputs | 0.4 MB | 708 |
+| `live-qual-20261209.tar.zst` | release | The L2 live checks of 2026-12-09 ([report](live-qual-20261209/README.md)): the Phase 6 C10 runs and the Phase 8 two-block stream, complete | 28.8 MB | 2,444 |
+| `live-lifecycle-20261210.tar.zst` | release | The lifecycle evaluation of 2026-12-10 ([report](live-lifecycle-20261210/README.md)): the C11 matrix, every stream (`stream-r`, `stream-f`, `stream-r2`, `stream-f2`, `stream-f3`, `stream-f4`), the improver check and the reflector checks, complete | 204.6 MB | 12,830 |
+
+Get and extract them with [`scripts/fetch_data.py`](../../scripts/fetch_data.py) (`fetch <asset> --extract`), or
+by hand from `work/evoh-b/`: `tar --zstd -xf tasks.tar.zst`, and, for fetched study archives,
+`tar --zstd --skip-old-files -xf live-lifecycle-20261210.tar.zst`. `--skip-old-files` keeps the tracked files as
+committed.
+
+**Tracked unarchived** (also inside the study archives):
+- the reports (`README.md`, `lifecycle_report.*`), CLI logs, `ARCHIVE.json` and `CAPTURES_SUMMARY.json`;
+- per stream: `stream.json` (definition and identity), `stream_report.json`, `ledger.jsonl` (every reservation
+  and cost), `blocks/<block>/snapshot.json`, `blocks/<block>/staging/` (each task's staged record),
+  `blocks/<block>/decisions.jsonl` (journaled commit-time model decisions), `seed_improver/` and every published
+  state version `state/vNNNN/` (archive, experience bank, improver library, learners, fitness, commit summary);
+- per live check: its report, ledger and staged records;
+- the offline L3 results (`fitness/`, `p15/`, `lid/`, `visibility_offline/`, `scoreboard/`, `reports/`).
+
+**Only in the study archives:** each stream's raw runs (`blocks/<block>/work/`: executor runs, editor contexts
+and audits, B1 turns, ablation and re-execution runs), its candidate-independent test caches (`cit/`), the
+block-end role gateway (`commit_roles/`), the live checks' runs (`runs/`), and the reflector checks' gateway state.
+
+The tests that read recorded live data skip when the study archives are not extracted
+(`tests/test_live_findings.py`, `tests/test_c11_improver_lifecycle.py`).
+
+## Cleanup record (2026-12-11, [`archive_cleanup.py`](archive_cleanup.py))
+
+| | `live-qual-20261209` | `live-lifecycle-20261210` |
+|---|---:|---:|
+| Size before → after | 567 MB → 54 MB | 3,105 MB → 342 MB |
+| Executor runs | 23 | 109 |
+| … with a verified `workspace.patch` | 0 | 27 |
+| OpenCode state roots archived | 19 | 125 |
+| Start-state source copies removed (identical) | 14 (33 MB) | 68 (160 MB) |
+| Maven `target/` directories removed | 2 (5 MB) | 13 (30 MB) |
+| Files xz-compressed (verified round trip) | 202 (205 → 32 MB) | 1,470 (1,633 → 297 MB) |
+| Full request bodies summarized and removed | 104 of 359 requests | 821 of 2,404 requests |
+| Secret-scan hits after cleanup | 0 | 0 |
+
+## What a run keeps
+
+Per executor run (in the study archives): the event stream (`episode/stdout.jsonl`), trajectory, task brief, T0
+assessment and checks, `deliverable.diff` (what the loop saw), `workspace_reconstruction.json`, the sidecar data
+(`evoh/`: sessions, program calls, sub-call logs), and, where the run's OpenCode state survived, that state in
+archived form: session tables (`session-export.jsonl.xz`), the capture log (`gateway-captures.jsonl.xz`),
+response bodies, `request_composition.json` and replay fixtures (`replay_rules.json.xz`). Editor sessions keep
+their mission, response, harvested tree and gateway state in the same archived form. The harness reads the
+archived forms through `core/artifacts.py`.
+
+## What was removed, and why
+
+| Removed | Why | What remains instead |
+|---|---|---|
+| OpenCode databases (`opencode.db*`, 1.8 GB) and package caches | The databases had held the seeded provider credential (scrubbed after every run, and after the 2026-12-10 crash; 0 rows remained) and duplicate the session tables; caches are rebuildable | `session-export.jsonl.xz` (session, message and part tables only); server passwords redacted |
+| Full provider request bodies (925) | Each repeats the conversation so far (quadratic growth) | `request_composition.json` per capture directory: input composition computed from the full body, model, variant, size and SHA-256 of each removed body; the capture log keeps bodies up to the capture limit |
+| `source/` copies in editor, selector and probe-writer contexts (82) | Identical, file by file, to the task's start state | `SOURCE_REMOVED.json` (task, file count, tree digest) |
+| Maven `target/` directories (15) | Build output | — |
+
+**Not recoverable.** Executor workspaces and executor OpenCode state lived under `/tmp/opencode/evoh-ws/` (outside
+the repository by design). They were lost for every run before the host-session crash of 2026-12-10, when `/tmp`
+was reset: the 23 runs of 2026-12-09 and 82 of 2026-12-10. Their `deliverable.diff`, event streams and sidecar
+data are kept. The 27 later runs keep a verified `workspace.patch` and their executor state.

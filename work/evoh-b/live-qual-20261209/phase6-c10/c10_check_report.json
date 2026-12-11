@@ -1,0 +1,215 @@
+{
+  "cap_usd": 5.0,
+  "executor": "github-copilot/gpt-6-luna#medium",
+  "ledger": {
+    "cap": {
+      "max_output_tokens": 20000000,
+      "peak_memory_mb": 0,
+      "requests": 2000,
+      "wall_seconds": 21600.0
+    },
+    "committed": {
+      "max_output_tokens": 3299,
+      "peak_memory_mb": 0,
+      "requests": 27,
+      "wall_seconds": 129.033
+    },
+    "journal_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-qual-20261209/phase6-c10/ledger.jsonl",
+    "observed_copilot_cost_usd": 0.013754,
+    "recovered_reservations": 0,
+    "replayed_reservations": 0,
+    "total_reservations": 3,
+    "unknown_cost_reservations": 0,
+    "unknown_cost_subcalls": 0,
+    "unknown_reservations": 0
+  },
+  "mode": "live",
+  "runs": [
+    {
+      "c10": {
+        "continuations_used": 0,
+        "decision": "accept",
+        "decisions": [
+          {
+            "active_subagents": 0,
+            "check_states": [
+              {
+                "command": "mvn -o -q -pl gson test-compile",
+                "entry": "belief:compile:3",
+                "kind": "compile",
+                "scope": "module",
+                "status": "passed",
+                "target": ""
+              }
+            ],
+            "continuation_prompt": "",
+            "continuations_used": 0,
+            "decision": "accept",
+            "deliverable_still_scored": true,
+            "incomplete_flag": false,
+            "max_continuations": 1,
+            "pending_tools": 0,
+            "rejected_checks": [],
+            "replay": {
+              "edits": 2,
+              "mode": "edit-epoch",
+              "opaque_steps": [],
+              "shell_calls": 5,
+              "tool_calls": 25
+            },
+            "unmet_checks": []
+          }
+        ],
+        "incomplete_flag": false,
+        "invalid_delivery": false,
+        "policy": {
+          "max_continuations": 1,
+          "required_checks": [
+            {
+              "kind": "compile",
+              "target": ""
+            }
+          ]
+        }
+      },
+      "cost_usd": 0.007364,
+      "delivered": true,
+      "error": "",
+      "graded_outcome": 1.0,
+      "policy": {
+        "max_continuations": 1,
+        "required_checks": [
+          {
+            "kind": "compile"
+          }
+        ]
+      },
+      "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-qual-20261209/phase6-c10/runs/gson-fdb93ae603-c10-compile",
+      "run_id": "gson-fdb93ae603-c10-compile",
+      "t0_passed": true,
+      "variant": "compile"
+    },
+    {
+      "c10": {
+        "continuations_used": 1,
+        "decision": "invalid_delivery",
+        "decisions": [
+          {
+            "active_subagents": 0,
+            "check_states": [
+              {
+                "command": "mvn -o -q -pl gson test-compile",
+                "entry": "belief:compile:3",
+                "kind": "compile",
+                "scope": "module",
+                "status": "passed",
+                "target": ""
+              },
+              {
+                "command": null,
+                "entry": null,
+                "kind": "module_tests",
+                "scope": null,
+                "status": "not_run",
+                "target": ""
+              }
+            ],
+            "continuation_prompt": "EvoH required checks (bounded revision 1 of 1). Before this work can be accepted, these checks must be current and passing on the final workspace:\n- module_tests: not run yet\nRun them with the trusted commands below from the workspace root, fix any failure, and finish again. Wait for running tools and background subagents to finish first. If a check cannot pass, say so plainly: the deliverable is still scored but flagged incomplete.\n  mvn -o -q -pl gson test-compile\n  mvn -o -q -pl gson test",
+            "continuations_used": 1,
+            "decision": "continue",
+            "deliverable_still_scored": true,
+            "incomplete_flag": false,
+            "max_continuations": 1,
+            "pending_tools": 0,
+            "rejected_checks": [],
+            "replay": {
+              "edits": 1,
+              "mode": "edit-epoch",
+              "opaque_steps": [],
+              "shell_calls": 5,
+              "tool_calls": 16
+            },
+            "unmet_checks": [
+              "module_tests:not_run"
+            ]
+          },
+          {
+            "active_subagents": 0,
+            "check_states": [
+              {
+                "command": "mvn -o -q -pl gson test",
+                "entry": "belief:compile:5",
+                "kind": "compile",
+                "scope": "module",
+                "status": "passed",
+                "target": ""
+              },
+              {
+                "command": "mvn -o -q -pl gson test",
+                "entry": "belief:tests:6",
+                "kind": "module_tests",
+                "scope": "module",
+                "status": "failed",
+                "target": ""
+              }
+            ],
+            "continuation_prompt": "",
+            "continuations_used": 1,
+            "decision": "invalid_delivery",
+            "deliverable_still_scored": true,
+            "incomplete_flag": true,
+            "max_continuations": 1,
+            "pending_tools": 0,
+            "rejected_checks": [],
+            "replay": {
+              "edits": 1,
+              "mode": "edit-epoch",
+              "opaque_steps": [],
+              "shell_calls": 8,
+              "tool_calls": 20
+            },
+            "unmet_checks": [
+              "module_tests:failed"
+            ]
+          }
+        ],
+        "incomplete_flag": true,
+        "invalid_delivery": true,
+        "policy": {
+          "max_continuations": 1,
+          "required_checks": [
+            {
+              "kind": "compile",
+              "target": ""
+            },
+            {
+              "kind": "module_tests",
+              "target": ""
+            }
+          ]
+        }
+      },
+      "cost_usd": 0.00639,
+      "delivered": true,
+      "error": "",
+      "graded_outcome": 1.0,
+      "policy": {
+        "max_continuations": 1,
+        "required_checks": [
+          {
+            "kind": "compile"
+          },
+          {
+            "kind": "module_tests"
+          }
+        ]
+      },
+      "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-qual-20261209/phase6-c10/runs/gson-fdb93ae603-c10-module_tests",
+      "run_id": "gson-fdb93ae603-c10-module_tests",
+      "t0_passed": true,
+      "variant": "module_tests"
+    }
+  ],
+  "spent_usd": 0.013754,
+  "task_id": "gson-fdb93ae603"
+}

@@ -1,0 +1,107 @@
+{
+  "admission_evidence": {
+    "has_fuzz_delta": [
+      {
+        "admitted_before": [],
+        "contested_groups": 2,
+        "feature": "has_fuzz_delta",
+        "forward_gain": 0.0,
+        "groups_changed": 0,
+        "groups_improved": 0,
+        "groups_worsened": 0,
+        "lgo_gain": 0.0,
+        "passes": false
+      }
+    ],
+    "jacoco_changed_lines": [
+      {
+        "admitted_before": [],
+        "contested_groups": 2,
+        "feature": "jacoco_changed_lines",
+        "forward_gain": 0.0,
+        "groups_changed": 0,
+        "groups_improved": 0,
+        "groups_worsened": 0,
+        "lgo_gain": 0.0,
+        "passes": false
+      }
+    ],
+    "neg_cost_usd": [
+      {
+        "admitted_before": [],
+        "contested_groups": 2,
+        "feature": "neg_cost_usd",
+        "forward_gain": 0.0,
+        "groups_changed": 0,
+        "groups_improved": 0,
+        "groups_worsened": 0,
+        "lgo_gain": 0.0,
+        "passes": false
+      }
+    ],
+    "pit_mutation_score": [
+      {
+        "admitted_before": [],
+        "contested_groups": 2,
+        "feature": "pit_mutation_score",
+        "forward_gain": 0.0,
+        "groups_changed": 0,
+        "groups_improved": 0,
+        "groups_worsened": 0,
+        "lgo_gain": 0.0,
+        "passes": false
+      }
+    ],
+    "spotbugs_clean": [
+      {
+        "admitted_before": [],
+        "contested_groups": 2,
+        "feature": "spotbugs_clean",
+        "forward_gain": 0.0,
+        "groups_changed": 0,
+        "groups_improved": 0,
+        "groups_worsened": 0,
+        "lgo_gain": 0.0,
+        "passes": false
+      }
+    ]
+  },
+  "admission_margin": 0.02,
+  "admitted_features": {},
+  "candidate_features": [
+    "jacoco_changed_lines",
+    "has_fuzz_delta",
+    "spotbugs_clean",
+    "pit_mutation_score",
+    "neg_cost_usd"
+  ],
+  "feature_aucs_dev": {
+    "has_fuzz_delta": null,
+    "jacoco_changed_lines": null,
+    "neg_cost_usd": 0.4444,
+    "pit_mutation_score": null,
+    "spotbugs_clean": null
+  },
+  "fitted_on": {
+    "entries_digest": "0e39392ff9fa419c",
+    "n_entries": 12,
+    "n_groups": 2,
+    "n_pools": 2,
+    "n_t0_pass_labelled": 12,
+    "validation": {
+      "forward_min_train_rows": 30,
+      "leave_group_out": true,
+      "nested": false
+    }
+  },
+  "fitted_splits": [
+    "DEV"
+  ],
+  "frozen_for_block": "block-001",
+  "margin_threshold": 0.05,
+  "min_informative_groups": 3,
+  "min_train_rows": 10,
+  "min_weight_auc": 0.5,
+  "schema": "evoh.fitness.v2",
+  "version": "fit-v2:c3748c4900"
+}

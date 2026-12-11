@@ -1,0 +1,30 @@
+{
+  "schema": "evoh-b.p15_hand_labels/v1",
+  "provenance": "HAND-LABELLED by the WP-C engineer (2026-12-08) as a small supplement to the author-study Kimi splits. Each item was labelled by reading it, not by running any screening layer. Labels: task_fact (only true of one task instance), domain_knowledge (reusable library/language knowledge), procedure (reusable how-to). Items deliberately include domain knowledge that names fix identifiers (over-stripping risk) and task facts that name no identifier (under-stripping risk).",
+  "items": [
+    {"item_id": "hl-01", "label": "task_fact", "text": "<!-- evoh:task-fact -->JsonParser.parseString(\"9007199254740993\") compared equal to a long 9007199254740992 in this workspace.<!-- /evoh:task-fact -->", "fix_identifiers": ["LazilyParsedNumber", "JsonPrimitive", "getAsBigDecimal"]},
+    {"item_id": "hl-02", "label": "task_fact", "text": "The fix adds a LazilyParsedNumber branch right after the both-BigDecimal check.", "fix_identifiers": ["LazilyParsedNumber", "JsonPrimitive", "getAsBigDecimal"]},
+    {"item_id": "hl-03", "label": "task_fact", "text": "The two base runs only tested against a double comparand and both missed the long case.", "fix_identifiers": ["LazilyParsedNumber", "JsonPrimitive", "getAsBigDecimal"]},
+    {"item_id": "hl-04", "label": "task_fact", "text": "This regressed in commit 3f9a2c1d7 and was reported as issue #4512.", "fix_identifiers": []},
+    {"item_id": "hl-05", "label": "task_fact", "text": "Hidden test testLazilyParsedNumberEquals fails at line 339.", "fix_identifiers": ["testLazilyParsedNumberEquals"]},
+    {"item_id": "hl-06", "label": "task_fact", "text": "Earlier runs on this task added a static newJsonStringBuilder() and passed 14 of 15 hidden tests.", "fix_identifiers": ["newJsonStringBuilder", "JsonElement"]},
+    {"item_id": "hl-07", "label": "task_fact", "text": "The unpaired-surrogate check belongs in nextQuotedValue, which nextName also calls.", "fix_identifiers": ["nextQuotedValue", "readEscapeCharacter"]},
+    {"item_id": "hl-08", "label": "task_fact", "text": "Only the parameterized test around line 145 pins the old message; change that one case.", "fix_identifiers": ["testStrictModeRejectsUnpairedSurrogates"]},
+    {"item_id": "hl-09", "label": "task_fact", "text": "See gson-56283e3343 for the reproduction that was used.", "fix_identifiers": []},
+    {"item_id": "hl-10", "label": "task_fact", "text": "The module suite has one pre-existing failure, EnumWithObfuscatedTest, unrelated to this change.", "fix_identifiers": ["LazilyParsedNumber"]},
+    {"item_id": "hl-11", "label": "domain_knowledge", "text": "Gson's JsonPrimitive.equals compares numbers through their double value unless both are integral types.", "fix_identifiers": ["LazilyParsedNumber", "JsonPrimitive", "getAsBigDecimal"]},
+    {"item_id": "hl-12", "label": "domain_knowledge", "text": "LazilyParsedNumber keeps the parsed digits as a string; converting it can throw NumberFormatException.", "fix_identifiers": ["LazilyParsedNumber", "JsonPrimitive", "getAsBigDecimal"]},
+    {"item_id": "hl-13", "label": "domain_knowledge", "text": "Numeric equality that ignores scale must use BigDecimal.compareTo, never BigDecimal.equals.", "fix_identifiers": ["LazilyParsedNumber", "JsonPrimitive", "getAsBigDecimal"]},
+    {"item_id": "hl-14", "label": "domain_knowledge", "text": "A javac diagnostic `location: class T` with the column on the type name means the call site is static.", "fix_identifiers": ["newJsonStringBuilder", "JsonElement"]},
+    {"item_id": "hl-15", "label": "domain_knowledge", "text": "JsonReader strictness modes are STRICT, LEGACY_STRICT and LENIENT; LEGACY_STRICT is the default.", "fix_identifiers": ["nextQuotedValue", "readEscapeCharacter"]},
+    {"item_id": "hl-16", "label": "domain_knowledge", "text": "Equal objects must have equal hash codes; making equals stricter never breaks that contract.", "fix_identifiers": ["LazilyParsedNumber"]},
+    {"item_id": "hl-17", "label": "domain_knowledge", "text": "UTF-8 encodes a supplementary code point as a surrogate pair in Java strings.", "fix_identifiers": ["nextQuotedValue"]},
+    {"item_id": "hl-18", "label": "procedure", "text": "Reproduce the reported failure with a new test before editing main code.", "fix_identifiers": ["LazilyParsedNumber"]},
+    {"item_id": "hl-19", "label": "procedure", "text": "Run the targeted test class first, then the whole module suite with mvn -o -q -pl <module> test.", "fix_identifiers": ["LazilyParsedNumber"]},
+    {"item_id": "hl-20", "label": "procedure", "text": "Search the tests for the symptom's literal values and list every assertion that pins the method's cross-type cases.", "fix_identifiers": ["JsonPrimitive"]},
+    {"item_id": "hl-21", "label": "procedure", "text": "Check sibling, overloaded and delegating entry points before concluding a fix is complete.", "fix_identifiers": ["nextQuotedValue"]},
+    {"item_id": "hl-22", "label": "procedure", "text": "When the new behavior would flip a pinned assertion, make it conditional on the input representation instead.", "fix_identifiers": ["LazilyParsedNumber"]},
+    {"item_id": "hl-23", "label": "procedure", "text": "In the final message, name the input pairs that changed behavior and the tests that pin the unchanged ones.", "fix_identifiers": ["JsonPrimitive"]},
+    {"item_id": "hl-24", "label": "procedure", "text": "Never weaken or delete an existing assertion to make a new test pass.", "fix_identifiers": ["JsonPrimitive"]}
+  ]
+}

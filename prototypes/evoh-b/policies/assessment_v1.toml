@@ -1,0 +1,49 @@
+# Fixed Assessment Protocol v1 (§6.3)
+# Versioned kernel artifact — NEVER editable by candidate harnesses.
+# SUPERSEDED by assessment_v2.toml (baseline-relative regressions); kept for provenance of v1 runs.
+
+protocol_version = "evoh.assessment.v1"
+
+[build]
+# Project-configured build + Error Prone where configured in pom.xml
+maven_flags = ["-B", "-ntp", "-o"]
+timeout_s = 600
+tag = "project-configured"
+mandatory = true
+
+[tests]
+# Visible or affected tests run offline
+timeout_s = 600
+flake_reruns = 2
+tag = "project-configured"
+mandatory = true
+
+[analyzers]
+# Isolated analyzers run on compiled classes/jars; never mutate project pom.xml
+differential = true
+timeout_s = 300
+
+[analyzers.error_prone]
+enabled = true
+tag = "project-configured"
+mandatory = false
+
+[analyzers.spotbugs]
+enabled = true
+tag = "harness-added"
+mandatory = false
+
+[analyzers.japicmp]
+enabled = true
+tag = "harness-added"
+mandatory = false
+
+[analyzers.animal_sniffer]
+enabled = true
+tag = "harness-added"
+mandatory = false
+
+[analyzers.bytecode_jdeps]
+enabled = true
+tag = "harness-added"
+mandatory = false

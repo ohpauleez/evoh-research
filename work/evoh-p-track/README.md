@@ -157,7 +157,7 @@ The rest of the Phase 4 design is the work item "Phase 4b" (Pending work, below)
   tick (182 of 199 in a stress test). Files modified during the session are now content-hashed.
 - Experience loop: dry runs on real Gson tasks inject block-0 lessons into block-1 runs of the
   learning arm only. Planted exploit (4), stale (1) and task-fact (1) entries are all rejected.
-- Studies (`evoh p-study rqa1|experience|rqa2`) are built with dry-run modes; **not run** (≈ $70).
+- Studies (`evoh p-study rqa1|experience|rqa2`): 6-hour Phase 4 completed (411 runs, $18.08; see `studies/RESULTS.md`), followed by the 47-run Phase 4b pilot (`p4b_pilot/RESULTS.md`). Remaining full Phase 4b studies are superseded/deferred into `evoh-b` (`docs/evoh_prototypeB.md`).
 
 ### P3: T1 signals
 

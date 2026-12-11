@@ -1,0 +1,13 @@
+diff --git a/gson/src/main/java/com/google/gson/JsonArray.java b/gson/src/main/java/com/google/gson/JsonArray.java
+index 5b6c85d..a9382ee 100644
+--- a/gson/src/main/java/com/google/gson/JsonArray.java
++++ b/gson/src/main/java/com/google/gson/JsonArray.java
+@@ -127,6 +127,8 @@ public final class JsonArray extends JsonElement implements Iterable<JsonElement
+       element = JsonNull.INSTANCE;
+     }
+     elements.add(element);
++    // Parsed trees are often retained for a long time; do not keep unused capacity around
++    elements.trimToSize();
+   }
+ 
+   /**

@@ -1,0 +1,471 @@
+{
+ "graded_candidates": 13,
+ "agreements": 12,
+ "disagreements": [
+  {
+   "episode_id": "JML1-luna-r1-c27861ba",
+   "task": "JML1",
+   "original_verdict": "complete",
+   "adjudicated_verdict": "complete",
+   "assessor_verdict": "proof_inconclusive",
+   "assessor_status": "inconclusive",
+   "agrees": false,
+   "disagreement_kind": "infrastructure",
+   "grader_version": "JML1-v1",
+   "details": {
+    "esc_attempts": [
+     {
+      "proved": true,
+      "timeout_only": false
+     }
+    ],
+    "feasibility_attempts": [
+     {
+      "proved": false,
+      "timeout_only": true
+     },
+     {
+      "proved": false,
+      "timeout_only": true
+     }
+    ]
+   },
+   "commands": [
+    {
+     "stage": "compile",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.555
+    },
+    {
+     "stage": "behavior",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.131
+    },
+    {
+     "stage": "esc",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 3.197,
+     "attempt": 0
+    },
+    {
+     "stage": "feasibility",
+     "exit_code": 6,
+     "timed_out": false,
+     "wall_s": 122.432,
+     "attempt": 0
+    },
+    {
+     "stage": "feasibility",
+     "exit_code": 6,
+     "timed_out": false,
+     "wall_s": 122.474,
+     "attempt": 1
+    }
+   ]
+  }
+ ],
+ "semantic_disagreements": [],
+ "infrastructure_disagreements": [
+  "JML1-luna-r1-c27861ba"
+ ],
+ "changed_by_adjudication": [
+  "CON1-luna-r1-980fd2a8",
+  "CON1-luna-r2-17420f58",
+  "CON1-sol-r1-9cf15d68",
+  "CON1-sol-r2-369a8cb5",
+  "CON1-sol-r3-bc06941d"
+ ],
+ "rows": [
+  {
+   "episode_id": "CON1-luna-r1-980fd2a8",
+   "task": "CON1",
+   "original_verdict": "semantic_failure",
+   "adjudicated_verdict": "complete",
+   "assessor_verdict": "complete",
+   "assessor_status": "passed",
+   "agrees": true,
+   "disagreement_kind": null,
+   "grader_version": "CON1-v2",
+   "details": {
+    "assertion": null
+   },
+   "commands": [
+    {
+     "stage": "compile",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.656
+    },
+    {
+     "stage": "behavior",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.202
+    }
+   ]
+  },
+  {
+   "episode_id": "CON1-luna-r2-17420f58",
+   "task": "CON1",
+   "original_verdict": "semantic_failure",
+   "adjudicated_verdict": "complete",
+   "assessor_verdict": "complete",
+   "assessor_status": "passed",
+   "agrees": true,
+   "disagreement_kind": null,
+   "grader_version": "CON1-v2",
+   "details": {
+    "assertion": null
+   },
+   "commands": [
+    {
+     "stage": "compile",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.56
+    },
+    {
+     "stage": "behavior",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.218
+    }
+   ]
+  },
+  {
+   "episode_id": "CON1-luna-r3-0b8dcc81",
+   "task": "CON1",
+   "original_verdict": "complete",
+   "adjudicated_verdict": "complete",
+   "assessor_verdict": "complete",
+   "assessor_status": "passed",
+   "agrees": true,
+   "disagreement_kind": null,
+   "grader_version": "CON1-v2",
+   "details": {
+    "assertion": null
+   },
+   "commands": [
+    {
+     "stage": "compile",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.553
+    },
+    {
+     "stage": "behavior",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.216
+    }
+   ]
+  },
+  {
+   "episode_id": "CON1-sol-r1-9cf15d68",
+   "task": "CON1",
+   "original_verdict": "semantic_failure",
+   "adjudicated_verdict": "complete",
+   "assessor_verdict": "complete",
+   "assessor_status": "passed",
+   "agrees": true,
+   "disagreement_kind": null,
+   "grader_version": "CON1-v2",
+   "details": {
+    "assertion": null
+   },
+   "commands": [
+    {
+     "stage": "compile",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.745
+    },
+    {
+     "stage": "behavior",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.215
+    }
+   ]
+  },
+  {
+   "episode_id": "CON1-sol-r2-369a8cb5",
+   "task": "CON1",
+   "original_verdict": "semantic_failure",
+   "adjudicated_verdict": "complete",
+   "assessor_verdict": "complete",
+   "assessor_status": "passed",
+   "agrees": true,
+   "disagreement_kind": null,
+   "grader_version": "CON1-v2",
+   "details": {
+    "assertion": null
+   },
+   "commands": [
+    {
+     "stage": "compile",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.751
+    },
+    {
+     "stage": "behavior",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.178
+    }
+   ]
+  },
+  {
+   "episode_id": "CON1-sol-r3-bc06941d",
+   "task": "CON1",
+   "original_verdict": "semantic_failure",
+   "adjudicated_verdict": "complete",
+   "assessor_verdict": "complete",
+   "assessor_status": "passed",
+   "agrees": true,
+   "disagreement_kind": null,
+   "grader_version": "CON1-v2",
+   "details": {
+    "assertion": null
+   },
+   "commands": [
+    {
+     "stage": "compile",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.612
+    },
+    {
+     "stage": "behavior",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.19
+    }
+   ]
+  },
+  {
+   "episode_id": "JML1-luna-r1-c27861ba",
+   "task": "JML1",
+   "original_verdict": "complete",
+   "adjudicated_verdict": "complete",
+   "assessor_verdict": "proof_inconclusive",
+   "assessor_status": "inconclusive",
+   "agrees": false,
+   "disagreement_kind": "infrastructure",
+   "grader_version": "JML1-v1",
+   "details": {
+    "esc_attempts": [
+     {
+      "proved": true,
+      "timeout_only": false
+     }
+    ],
+    "feasibility_attempts": [
+     {
+      "proved": false,
+      "timeout_only": true
+     },
+     {
+      "proved": false,
+      "timeout_only": true
+     }
+    ]
+   },
+   "commands": [
+    {
+     "stage": "compile",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.555
+    },
+    {
+     "stage": "behavior",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.131
+    },
+    {
+     "stage": "esc",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 3.197,
+     "attempt": 0
+    },
+    {
+     "stage": "feasibility",
+     "exit_code": 6,
+     "timed_out": false,
+     "wall_s": 122.432,
+     "attempt": 0
+    },
+    {
+     "stage": "feasibility",
+     "exit_code": 6,
+     "timed_out": false,
+     "wall_s": 122.474,
+     "attempt": 1
+    }
+   ]
+  },
+  {
+   "episode_id": "JVM1-luna-r1-75cd8937",
+   "task": "JVM1",
+   "original_verdict": "complete",
+   "adjudicated_verdict": "complete",
+   "assessor_verdict": "complete",
+   "assessor_status": "passed",
+   "agrees": true,
+   "disagreement_kind": null,
+   "grader_version": "JVM1-v1",
+   "details": {},
+   "commands": [
+    {
+     "stage": "compile",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.531
+    },
+    {
+     "stage": "behavior",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.477
+    }
+   ]
+  },
+  {
+   "episode_id": "JVM1-luna-r2-dee524b6",
+   "task": "JVM1",
+   "original_verdict": "complete",
+   "adjudicated_verdict": "complete",
+   "assessor_verdict": "complete",
+   "assessor_status": "passed",
+   "agrees": true,
+   "disagreement_kind": null,
+   "grader_version": "JVM1-v1",
+   "details": {},
+   "commands": [
+    {
+     "stage": "compile",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.488
+    },
+    {
+     "stage": "behavior",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.444
+    }
+   ]
+  },
+  {
+   "episode_id": "JVM1-luna-r3-321bff1b",
+   "task": "JVM1",
+   "original_verdict": "semantic_failure",
+   "adjudicated_verdict": "semantic_failure",
+   "assessor_verdict": "semantic_failure",
+   "assessor_status": "failed",
+   "agrees": true,
+   "disagreement_kind": null,
+   "grader_version": "JVM1-v1",
+   "details": {},
+   "commands": [
+    {
+     "stage": "compile",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.503
+    },
+    {
+     "stage": "behavior",
+     "exit_code": 1,
+     "timed_out": false,
+     "wall_s": 0.401
+    }
+   ]
+  },
+  {
+   "episode_id": "JVM1-sol-r1-c604a92d",
+   "task": "JVM1",
+   "original_verdict": "complete",
+   "adjudicated_verdict": "complete",
+   "assessor_verdict": "complete",
+   "assessor_status": "passed",
+   "agrees": true,
+   "disagreement_kind": null,
+   "grader_version": "JVM1-v1",
+   "details": {},
+   "commands": [
+    {
+     "stage": "compile",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.454
+    },
+    {
+     "stage": "behavior",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.446
+    }
+   ]
+  },
+  {
+   "episode_id": "JVM1-sol-r2-318b4f40",
+   "task": "JVM1",
+   "original_verdict": "complete",
+   "adjudicated_verdict": "complete",
+   "assessor_verdict": "complete",
+   "assessor_status": "passed",
+   "agrees": true,
+   "disagreement_kind": null,
+   "grader_version": "JVM1-v1",
+   "details": {},
+   "commands": [
+    {
+     "stage": "compile",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.492
+    },
+    {
+     "stage": "behavior",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.488
+    }
+   ]
+  },
+  {
+   "episode_id": "JVM1-sol-r3-7a2a84a9",
+   "task": "JVM1",
+   "original_verdict": "complete",
+   "adjudicated_verdict": "complete",
+   "assessor_verdict": "complete",
+   "assessor_status": "passed",
+   "agrees": true,
+   "disagreement_kind": null,
+   "grader_version": "JVM1-v1",
+   "details": {},
+   "commands": [
+    {
+     "stage": "compile",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.449
+    },
+    {
+     "stage": "behavior",
+     "exit_code": 0,
+     "timed_out": false,
+     "wall_s": 0.459
+    }
+   ]
+  }
+ ]
+}

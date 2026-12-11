@@ -1,0 +1,39 @@
+# Declarative Executor Policies C9–C12 (Parallel Track P2, §10.4; evoh-b B-5, B-6, B-7)
+# Candidate harnesses may edit these declarative parameters; plugin code is never editable.
+# A delivered tree overrides them per run with `.evoh/policies/{c9_coordination,c10_work,c12_budget}.json`,
+# validated against the ONE kernel schema of each policy (core/visibility_control.py::validate_c9_config,
+# core/c10_checks.py, core/call_budget.py::validate_c12_policy); an invalid document is refused as a whole
+# (kernel defaults plus an error record), never clamped or partially applied.
+# Only the C12 keys of [c12_per_call_budget] (core/call_budget.py C12_BOUNDS) are C12 kernel defaults; the
+# other keys of that table, and the [c9_coordination] table, are read by core/bpe_se.py.
+
+[c9_coordination]
+visibility = "always_on"  # no_views | plain_summary | always_on | selective_tools | hybrid
+recall_top_k = 5
+positional_first_turn_anchor = "FIRST turn: inspect Belief signals and commit an initial subgoal."
+# Per-turn state placement: a FIXED kernel setting in this prototype (operator decision; may be revisited):
+# state is rendered after the conversation history ("tail"; keeps the prompt prefix cacheable). It is not a
+# C9 key: a delivered c9_coordination.json that sets it is refused (visibility_control.validate_c9_config).
+state_placement = "tail"
+
+[c10_work_policy]
+# Extra checks the executor may run during its attempt (never replaces fixed assessment protocol §6.3)
+extra_checks = ["targeted_unit_test"]
+revise_on_introduced_failure = true
+
+[c11_rlm_notes]
+version = "b1-program-v1"
+
+[c12_per_call_budget]
+# Per-call character caps (§3.1, §10.4; evoh-b B-7). Enforced by core/call_budget.py in the sidecar's
+# render path (the plugin `context` hook): always-on system text, rendered state, lessons, program listing.
+max_total_chars = 120000
+max_scaffolding_chars = 24000
+max_always_on_chars = 24000
+max_state_chars = 8000
+max_lessons_chars = 4000
+max_programs_chars = 2000
+max_history_chars = 56000
+max_context_chars = 32000
+offload_threshold_chars = 6000
+compaction_trigger_chars = 120000

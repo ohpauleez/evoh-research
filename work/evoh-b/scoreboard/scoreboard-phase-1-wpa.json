@@ -1,0 +1,173 @@
+{
+  "calibration_reproduction": {
+    "aucs_t0_passed_failure_polarity": {
+      "animal_sniffer": 0.4933,
+      "bytecode_api_delta": 0.5,
+      "cross_family_review": 0.4844,
+      "generated_tests": 0.4131,
+      "gson_diff_fuzz": 0.6359,
+      "jacoco_changed_lines": 0.5989,
+      "jfr_delta": 0.4597,
+      "override_completeness": 0.5,
+      "pit_changed_lines": 0.3792,
+      "spotbugs_delta": 0.5138
+    },
+    "aucs_t0_passed_source_polarity": {
+      "animal_sniffer": 0.4933,
+      "bytecode_api_delta": 0.5,
+      "cross_family_review": 0.4844,
+      "generated_tests": 0.4131,
+      "gson_diff_fuzz": 0.3641,
+      "jacoco_changed_lines": 0.5989,
+      "jfr_delta": 0.4597,
+      "override_completeness": 0.5,
+      "pit_changed_lines": 0.3792,
+      "spotbugs_delta": 0.5138
+    },
+    "corpus": "work/evoh-p-track/p3/calibration (rows.jsonl merged with rows_rerun.jsonl)",
+    "eligible_by_split": {
+      "DEV": 126,
+      "EXCLUDED": 34,
+      "HOLDOUT": 12
+    },
+    "eligible_rows": 172,
+    "eligible_tasks": 32,
+    "empty_diff_rows": 2,
+    "hidden_fail_among_t0_passed": 64,
+    "n_t0_passed_per_signal": {
+      "animal_sniffer": 139,
+      "bytecode_api_delta": 139,
+      "cross_family_review": 40,
+      "generated_tests": 45,
+      "gson_diff_fuzz": 139,
+      "jacoco_changed_lines": 139,
+      "jfr_delta": 112,
+      "override_completeness": 139,
+      "pit_changed_lines": 128,
+      "spotbugs_delta": 139
+    },
+    "note": "historical reproduction of a published report; includes runs labelled before the manifest froze",
+    "raw_rows": 174,
+    "t0_passed": 139
+  },
+  "dev_hidden_fail_among_t0_pass": 183,
+  "dev_hidden_pass_rate": 0.6483,
+  "dev_runs": 600,
+  "dev_signal_aucs_t0_pass": {
+    "animal_sniffer": 0.4925,
+    "bytecode_api_delta": 0.5,
+    "cross_family_review": 0.4872,
+    "generated_tests": 0.4279,
+    "gson_diff_fuzz": 0.757,
+    "jacoco_changed_lines": 0.5212,
+    "jfr_delta": 0.4571,
+    "override_completeness": 0.5,
+    "pit_changed_lines": 0.389,
+    "spotbugs_delta": 0.4293
+  },
+  "dev_t0_pass_rate": 0.94,
+  "dev_t1_signal_coverage": {
+    "animal_sniffer": 128,
+    "bytecode_api": 2,
+    "bytecode_api_delta": 126,
+    "cross_family_review": 32,
+    "generated_tests": 34,
+    "gson_diff_fuzz": 128,
+    "jacoco_changed_lines": 128,
+    "jfr_delta": 128,
+    "override_completeness": 126,
+    "pit_changed_lines": 128,
+    "reviewer": 4,
+    "spotbugs_delta": 126,
+    "spotbugs_spike": 2,
+    "test_writer": 2
+  },
+  "excluded_from_dev": {
+    "EXCLUDED": 34,
+    "HOLDOUT": 24,
+    "VAULT": 18
+  },
+  "notes": [],
+  "phase": "phase-1-wpa",
+  "registry_summary": {
+    "by_primary_study": {
+      "author-study-20261204T230000Z": 83,
+      "author-study-lean-20261205T112951Z": 32,
+      "calibration-1": 48,
+      "calibration-fault": 110,
+      "calibration-logprof-low": 18,
+      "experience": 168,
+      "live-20261204T203721Z": 11,
+      "p4b_pilot/experience": 10,
+      "p4b_pilot/rqa1": 16,
+      "p4b_pilot/rqa2": 12,
+      "p4b_pilot/rqa2_existing": 9,
+      "rqa1": 105,
+      "rqa2": 54
+    },
+    "by_source_study": {
+      "author-study-20261204T230000Z": 83,
+      "author-study-lean-20261205T112951Z": 32,
+      "calibration-1": 48,
+      "calibration-fault": 110,
+      "calibration-logprof-low": 18,
+      "evoh-a-pilot": 126,
+      "experience": 168,
+      "live-20261204T203721Z": 11,
+      "p-track-calibration": 176,
+      "p-track-phase4": 327,
+      "p3-calibration": 174,
+      "p4b-pilot": 47,
+      "p4b_pilot/experience": 10,
+      "p4b_pilot/rqa1": 16,
+      "p4b_pilot/rqa2": 12,
+      "p4b_pilot/rqa2_existing": 9,
+      "rqa1": 105,
+      "rqa2": 54
+    },
+    "by_split": {
+      "DEV": 600,
+      "EXCLUDED": 34,
+      "HOLDOUT": 24,
+      "VAULT": 18
+    },
+    "collisions": 174,
+    "cross_source_merges": 174,
+    "duplicate_keys": 0,
+    "empty_diff_runs": 30,
+    "hidden_passed": 422,
+    "label_joins": {
+      "ambiguous": 0,
+      "matched": 126,
+      "unlabelled": 0
+    },
+    "runs_with_t1_signals": 174,
+    "t0_passed": 622,
+    "t1_calibration": {
+      "eligible_by_split": {
+        "DEV": 126,
+        "EXCLUDED": 34,
+        "HOLDOUT": 12
+      },
+      "eligible_rows": 172,
+      "eligible_t0_passed": 139,
+      "empty_diff_rows": 2,
+      "raw_rows": 174
+    },
+    "total_unique_runs": 676,
+    "unique_groups": 83,
+    "unique_tasks": 90,
+    "unmatched_calibration_rows": 0
+  },
+  "signal_polarity": {
+    "default": "status 'failed' (a flag) predicts a hidden failure",
+    "gson_diff_fuzz": "reversed: 'no behaviour delta' (status 'passed') predicts a hidden failure"
+  },
+  "study_counts": {
+    "evoh-a-pilot": 126,
+    "p-track-calibration": 176,
+    "p-track-phase4": 327,
+    "p3-calibration": 174,
+    "p4b-pilot": 47
+  }
+}

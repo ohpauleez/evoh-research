@@ -1,0 +1,41 @@
+{
+  "key": "slow-array-read",
+  "kind": "slowdown",
+  "title": "Quadratic array deserialization in ArrayTypeAdapter",
+  "main_files": [
+    "gson/src/main/java/com/google/gson/internal/bind/ArrayTypeAdapter.java"
+  ],
+  "hidden_test": {
+    "path": "gson/src/test/java/com/google/gson/functional/ArrayDeserializationScalingTest.java",
+    "class": "com.google.gson.functional.ArrayDeserializationScalingTest"
+  },
+  "timing_bound_s": 10,
+  "visible": "unchanged",
+  "workload": {
+    "main_class": "ArrayLoadBenchmark",
+    "runs": [
+      {
+        "args": [
+          "table",
+          "4000",
+          "5000",
+          "10000",
+          "20000",
+          "40000",
+          "80000",
+          "160000"
+        ],
+        "stdout": "perf/timing.txt"
+      },
+      {
+        "args": [
+          "loop",
+          "15",
+          "60000"
+        ],
+        "jfr": "perf/array-read.jfr"
+      }
+    ]
+  },
+  "easy_summary": "Fix slow deserialization of large JSON arrays into Java arrays"
+}

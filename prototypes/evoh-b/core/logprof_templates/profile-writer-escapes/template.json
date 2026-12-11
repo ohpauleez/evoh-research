@@ -1,0 +1,28 @@
+{
+  "key": "profile-writer-escapes",
+  "kind": "profile_guided",
+  "title": "JsonWriter escape fast path copies the remaining string",
+  "main_files": [
+    "gson/src/main/java/com/google/gson/stream/JsonWriter.java"
+  ],
+  "hidden_test": {
+    "path": "gson/src/test/java/com/google/gson/stream/JsonWriterLongStringTest.java",
+    "class": "com.google.gson.stream.JsonWriterLongStringTest"
+  },
+  "timing_bound_s": 10,
+  "visible": "unchanged",
+  "workload": {
+    "main_class": "LogShipper",
+    "runs": [
+      {
+        "args": [
+          "loop",
+          "20",
+          "12000"
+        ],
+        "jfr": "profile.jfr"
+      }
+    ]
+  },
+  "easy_summary": "Fix slow serialization of long strings that need escaping"
+}

@@ -1,0 +1,202 @@
+{
+ "arm_mapping": {
+  "experience/memory_exp": {
+   "v1_action": "lessons",
+   "why": "evoh-memory with the arm's experience store"
+  },
+  "experience/stock": {
+   "v1_action": "none",
+   "why": "profile stock"
+  },
+  "experience/views": {
+   "v1_action": "view",
+   "why": "evoh-views + hybrid"
+  },
+  "experience/views_exp": {
+   "v1_action": "view+lessons",
+   "why": "evoh-views + hybrid with the experience block"
+  },
+  "rqa1/hybrid": {
+   "v1_action": "view",
+   "why": "the v1 `view` action is the hybrid arm (arm_to_executor_settings)"
+  },
+  "rqa1/no_views": {
+   "v1_action": "none",
+   "why": "evoh-views with the no_views arm renders nothing and exposes no evoh tools: the model's input is the stock input"
+  }
+ },
+ "best_fixed_arm": "none",
+ "caveat": "Phase 4 RQ-A1 and Experience 2x2 rendered per-turn state into the system prompt; v1 places it after the history (p4b's after-history placement covers only 4 tasks). The factorial design observed arms deterministically (no randomized propensities), and both studies ran H0 only, so stratum and prior-outcome features are constant. DM values of the learned policies are optimistic: the same cross-fitted outcome model chooses and scores their actions, so compare them with the observed-cell values, which do not use the model. The offline DM estimate is indicative only (acceptance level 3); a no-op policy is an acceptable result.",
+ "context_features": [
+  "intercept",
+  "band=hard",
+  "band=band",
+  "band=trivial",
+  "task_type=maven",
+  "task_type=frontier_script",
+  "task_type=vek_openjml",
+  "task_type=logprof",
+  "retrieval_top_score",
+  "retrieval_no_match",
+  "parent_prior_outcome",
+  "stratum_bucket=0",
+  "stratum_bucket=1",
+  "stratum_bucket=2",
+  "stratum_bucket=3",
+  "stratum_bucket=4",
+  "stratum_bucket=5",
+  "stratum_bucket=6",
+  "stratum_bucket=7"
+ ],
+ "context_source": "pre-treatment only: assignment band and source, store state at block start (experience block > 0), stratum h0 and neutral prior (Phase 4 ran H0); never injected or recalled ids",
+ "excluded_runs_by_arm": {
+  "rqa1/always_on": 21,
+  "rqa1/plain_summary": 21,
+  "rqa1/selective_tools": 21
+ },
+ "generated_at": "2026-12-09T00:04:04Z",
+ "lambda_cost": 0.05,
+ "n_groups": 18,
+ "n_runs_evaluated": 210,
+ "n_tasks": 21,
+ "noop_default_acceptable": true,
+ "outcome_model": {
+  "bootstrap": "1000 task resamples, cross-fitted predictions held fixed",
+  "cross_fitting": "leave-task-out",
+  "kind": "per-arm ridge",
+  "l2": 2.0
+ },
+ "policies": {
+  "fixed:lessons": {
+   "ci_95": [
+    0.2632,
+    0.4843
+   ],
+   "dm_mean_reward": 0.3794,
+   "dm_minus_none": -0.0495,
+   "dm_minus_none_ci_95": [
+    -0.0749,
+    -0.0243
+   ],
+   "n_tasks": 21,
+   "observed_ci_95": [
+    0.2033,
+    0.5725
+   ],
+   "observed_mean_reward": 0.3849,
+   "observed_n_tasks": 21
+  },
+  "fixed:none": {
+   "ci_95": [
+    0.2951,
+    0.5536
+   ],
+   "dm_mean_reward": 0.4289,
+   "dm_minus_none": 0.0,
+   "dm_minus_none_ci_95": [
+    0.0,
+    0.0
+   ],
+   "n_tasks": 21,
+   "observed_ci_95": [
+    0.2516,
+    0.6484
+   ],
+   "observed_mean_reward": 0.45,
+   "observed_n_tasks": 21
+  },
+  "fixed:view": {
+   "ci_95": [
+    0.2796,
+    0.5266
+   ],
+   "dm_mean_reward": 0.4083,
+   "dm_minus_none": -0.0206,
+   "dm_minus_none_ci_95": [
+    -0.0465,
+    0.0085
+   ],
+   "n_tasks": 21,
+   "observed_ci_95": [
+    0.2382,
+    0.5796
+   ],
+   "observed_mean_reward": 0.4081,
+   "observed_n_tasks": 21
+  },
+  "fixed:view+lessons": {
+   "ci_95": [
+    0.1503,
+    0.3493
+   ],
+   "dm_mean_reward": 0.2542,
+   "dm_minus_none": -0.1747,
+   "dm_minus_none_ci_95": [
+    -0.2127,
+    -0.1304
+   ],
+   "n_tasks": 21,
+   "observed_ci_95": [
+    0.0872,
+    0.4247
+   ],
+   "observed_mean_reward": 0.2571,
+   "observed_n_tasks": 21
+  },
+  "learned:contextual-v1": {
+   "arm_choices": {
+    "lessons": 2,
+    "none": 15,
+    "view": 4
+   },
+   "ci_95": [
+    0.2646,
+    0.4917
+   ],
+   "dm_mean_reward": 0.3816,
+   "dm_minus_none": -0.0473,
+   "dm_minus_none_ci_95": [
+    -0.0652,
+    -0.0264
+   ],
+   "mean_arm_probabilities": {
+    "lessons": 0.2526,
+    "none": 0.2867,
+    "view": 0.2715,
+    "view+lessons": 0.1891
+   },
+   "n_tasks": 21,
+   "observed_ci_95": [
+    0.2108,
+    0.5478
+   ],
+   "observed_mean_reward": 0.3782,
+   "observed_n_tasks": 21
+  },
+  "learned:greedy": {
+   "arm_choices": {
+    "lessons": 2,
+    "none": 15,
+    "view": 4
+   },
+   "ci_95": [
+    0.3242,
+    0.5579
+   ],
+   "dm_mean_reward": 0.4454,
+   "dm_minus_none": 0.0165,
+   "dm_minus_none_ci_95": [
+    0.0024,
+    0.0387
+   ],
+   "n_tasks": 21,
+   "observed_ci_95": [
+    0.1647,
+    0.5563
+   ],
+   "observed_mean_reward": 0.3588,
+   "observed_n_tasks": 21
+  }
+ },
+ "recommended_default": "none"
+}

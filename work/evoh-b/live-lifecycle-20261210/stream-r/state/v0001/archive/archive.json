@@ -1,0 +1,167 @@
+{
+  "component_credits": {},
+  "daily_champion_id": null,
+  "daily_promotions": [],
+  "entries": {
+    "gen:29e6339840eb819e": {
+      "applications": 0,
+      "band": "unknown",
+      "base_outcomes": [],
+      "component_mix": "always_on+skills",
+      "created_at": "2026-12-10T13:06:58.190151Z",
+      "declared_failure_class": "unknown",
+      "derivations": [
+        {
+          "at": "2026-12-10T13:06:58.190089Z",
+          "declared_failure_class": "unknown",
+          "genericity_problems": [],
+          "genericity_verified": true,
+          "origin_group_id": "grp-b6dcdab3b885",
+          "origin_task_id": "gson-56283e3343",
+          "parent_tree_id": null,
+          "screening": {
+            "clean_of_fix_identifiers": true,
+            "code_identifier_hits": [],
+            "fix_identifiers_checked": 18,
+            "flagged_task_fact_spans": 6,
+            "genericity_problems": [],
+            "genericity_verified": true,
+            "identifier_check_ran": true,
+            "kept_flagged_spans": [],
+            "layers_triggered": [
+              "layer1_tags",
+              "layer3_identifiers"
+            ],
+            "residual_identifiers": [],
+            "splitter_error": null,
+            "splitter_ran": true,
+            "stripped_by_layer": {
+              "layer1_tags": 3,
+              "layer3_identifiers": 1
+            },
+            "task_facts": 4,
+            "unmatched_splitter_spans": []
+          },
+          "source_tree_id": "src:d6c5add428b592ed"
+        }
+      ],
+      "derived_from": "src:d6c5add428b592ed",
+      "epoch": "epoch:cabb3df76f6d52d8",
+      "eviction_count": 0,
+      "genericity_problems": [],
+      "genericity_review": {},
+      "genericity_verified": true,
+      "matched_h0_deltas": [],
+      "origin_group_id": "grp-b6dcdab3b885",
+      "origin_task_id": "gson-56283e3343",
+      "outcomes_by_band": {},
+      "panel_scores": {},
+      "parent_tree_id": null,
+      "promoted_block": null,
+      "reexecution_fitness": {},
+      "reexecution_missing": 0,
+      "reexecution_passes": 0,
+      "reexecution_runs": 0,
+      "reexecution_score": null,
+      "reexecutions": [],
+      "resolved_tasks_by_class": {},
+      "source_tree_id": "src:d6c5add428b592ed",
+      "status": "retired",
+      "status_reason": "invalid: skills/java-value-equality/SKILL.md needs a `description:` in its frontmatter, or the skill is dropped SILENTLY at load",
+      "stratum_qualified": false,
+      "success_sum": 0.0,
+      "task_type": "maven",
+      "tree": {
+        "skills/java-value-equality/SKILL.md": "---\nname: java-value-equality\n---\n\n# Value-equality fixes\n\n## 1. Map the symptom onto `equals`\n- Truth `isNotEqualTo` failing with \"but was; string representation of actual value\" means\n  `equals` returned true although `toString` differs. `isEqualTo` failing with identical strings\n  means `equals` returned false for values that render the same.\n- Take the counterpart list from `symptom-reproduction` step 1 (every type a caller can construct\n  through public API that renders as printed). Trace each (actual type x counterpart type) pair\n  through `equals` to the branch it takes. Write the matrix down: pair -> branch -> current result\n  -> required result. The fix target is the whole row of the root-cause type, not the first pair\n  you reproduce.\n\n## 2. Decide the change\n- Change how branches are chosen for every pair in that row. A fix that handles two counterpart\n  types and leaves a third on the lossy path is incomplete.\n- Before editing, grep the existing test class for the method and list the pairs it pins. Keep\n  them, even ones that look wrong (deliberately lossy cross-type equality, transitivity tests).\n- Narrowing equality (fewer pairs equal) stays consistent with `hashCode` if the hash comes from a\n  value every equal pair shares. Widening it requires a `hashCode` review and a test.\n- `equals` must never throw. If the exact path parses text, find out what the parser throws (limit\n  checks, non-numeric text) and fall back to the previous comparison in that case.\n- Keep public signatures and the semantics of public getters unless the symptom requires a change.\n  Prefer private helpers inside the class that owns `equals`.\n\n## 3. Equality-specific test coverage\n- For each counterpart, cover the \"not equal\" case and the \"equal\" case for the same value.\n- Check both directions (`a.equals(b)` and `b.equals(a)`) and `hashCode` for at least one pair that\n  is still equal. Add one assertion that a previously pinned behaviour is unchanged.\n- Before finishing: every pair in the row gives the required result; symmetric; hash-consistent;\n  no new exception path out of `equals`; pinned pairs still hold.\n\n## Workspace facts\n",
+        "skills/symptom-reproduction/SKILL.md": "---\nname: symptom-reproduction\ndescription: For symptom-only tasks (a failing assertion or hidden-test output instead of a described change). Turns the printed failure into a list of every reading it is consistent with, reproduces each as a failing test before editing, and keeps every reading in scope through fix and verification.\n---\n\n# Symptom-only bug: reproduce every reading before fixing\n\nUse when the task gives a failure message (e.g. `HiddenTest.x <<< FAILURE!` with a Truth/JUnit diff) rather than the change to make.\n\n## 1. Decode the message into observable behavior\n- `value of: <expr>` names the call under test. `expected not to be` means an `equals`/`isNotEqualTo` returned true; `expected: / but was:` is a value mismatch; `expected ... to be thrown` is a missing exception.\n- Printed values are `toString()` output. The runtime type of the other operand is NOT printed. List every value the codebase can build that prints exactly that text (each relevant value/`Number` class, values produced by the parser, other public constructors), and every public entry point that reaches the same code (delegates, overloads, sibling readers; `evoh_program` `locate_entry_points` lists them for a class and method).\n- Drop a reading only for a concrete reason (it prints differently; an existing test pins the opposite behavior). The remaining list is the requirement set.\n\n## 2. Reproduce before editing main code\n- Add one assertion per reading to the existing test class of the responsible type, next to its neighbouring tests and in their style.\n- Run that class once (`mvn -o -q -pl <module> test -Dtest=<Class>`). Each reading of the bug must fail with the reported message. A reading that already passes at the start state is not the bug; keep it only as a preservation assertion.\n\n## 3. Localize and constrain\n- Follow the call from the entry point to the line that produces the wrong result; read that whole method and the existing tests that pin its current behavior. Those tests are the contract and must keep passing.\n\n## 4. Fix\n- Make the smallest idiomatic change where the wrong result is produced. It must turn ALL failing readings green, not only the first one written. No new public API, no build-file edits.\n- A reading you think of mid-fix or after the tests pass goes into the test class and is run before finishing. If you choose not to cover it, state it and the reason in the final message.\n\n## 5. Verify and review\n- Targeted class, then the module suite once. If the suite fails outside your change, check that one class at the start state (`git stash` without `-u`, run `-Dtest=<Class>`, `git stash pop`) before calling it pre-existing.\n- `git status --short` and `git diff`: only the intended main and test files; no scratch tests, debug output or formatting churn.\n\n## Workspace facts\n",
+        "systemprompt.md": "- When the task gives only failing-test or assertion output instead of the change to make (a symptom-only task), load the `symptom-reproduction` skill before reading code.\n- When the symptom is an equals/hashCode/compareTo outcome (Truth `isEqualTo`/`isNotEqualTo`, values equal after precision loss, mixed-type comparison), load the `java-value-equality` skill.\n- A case you notice mid-task (another input type, overload or entry point) becomes a test you run, or is named as unhandled in your final message. Never leave it only in your reasoning.\n",
+        "tool_descriptions/tool_guidance.md": "- `evoh_commit`: status goes `active` -> `claimed` -> `verified`; `active` -> `verified` is rejected. `verified` needs `evidence` set to a belief id from `evoh_track` (e.g. `belief:tests:4`).\n"
+      },
+      "tree_id": "gen:29e6339840eb819e",
+      "validation_errors": [
+        "skills/java-value-equality/SKILL.md needs a `description:` in its frontmatter, or the skill is dropped SILENTLY at load"
+      ],
+      "validation_passed": false
+    }
+  },
+  "gate_evaluations": {},
+  "h0_outcomes": [
+    {
+      "band": "unknown",
+      "outcomes": [
+        0.0,
+        0.0
+      ],
+      "task_id": "gson-56283e3343",
+      "task_type": "maven"
+    }
+  ],
+  "parent_selection_history": [
+    {
+      "block_id": "block-000",
+      "version": "ps:9adb100f881f"
+    }
+  ],
+  "parent_selection_state": {
+    "block_id": "block-000",
+    "champion": null,
+    "scores": {},
+    "version": "ps:9adb100f881f"
+  },
+  "promoted_blocks": {
+    "block-000": {
+      "evicted_retired": [],
+      "evicted_to_research": [],
+      "genericity_unverified": [],
+      "promoted": [],
+      "rejected_to_research": [],
+      "retired": [
+        "gen:29e6339840eb819e"
+      ]
+    }
+  },
+  "research_champion_id": null,
+  "schema": "evoh-b.archive/v2",
+  "task_facts": {
+    "src:d6c5add428b592ed": [
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:001",
+        "fact_text": "In this workspace, `com.google.gson.functional.EnumWithObfuscatedTest.testEnumClassWithObfuscated` fails in the unmodified start state when the gson module suite runs (`mvn -o -q -pl gson test`: \"Enum is not obfuscated\"). It is not caused by your change and rerunning tests will not clear it; report it as pre-existing. Do not try to exclude it with `-Dtest=*,!EnumWithObfuscatedTest`: that pattern also selects `OSGiManifestIT`, which fails outside `mvn verify`. If `evoh_track` keeps `ob:tests` open only for this failure, commit `ob:tests` as `abandoned` with that reason.",
+        "source_fingerprint": "src:d6c5add428b592ed",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:002",
+        "fact_text": "In this workspace (gson, `gson/src/main/java/com/google/gson/`):\n- Every number that `JsonParser.parseString`/`parseReader` reads becomes\n  `JsonPrimitive(new LazilyParsedNumber(text))` (`internal/bind/JsonElementTypeAdapter.readTerminal`).\n  It stores the exact text.\n- `JsonPrimitive.equals` has three branches. (1) Both sides `isIntegral`, meaning BigInteger, Long,\n  Integer, Short or Byte (not LazilyParsedNumber, not BigDecimal): exact BigInteger/long compare.\n  (2) Both sides BigDecimal: `compareTo`. (3) Any other Number pair: `double` compare, which loses\n  precision. A LazilyParsedNumber always takes branch 3.\n- `hashCode` uses the double value for every numeric branch, so narrowing `equals` keeps hash\n  consistency.\n- `JsonPrimitiveTest` pins these results: Long 9007199254740993 equals Double 9007199254740992.0 with\n  the same hash; Integer 42 and BigInteger 42 each equal LazilyParsedNumber \"42\"; BigDecimal 0,\n  Double 0.0 and BigDecimal 0.00 are transitive; NaN equals NaN; String \"0\" does not equal Integer 0.\n  `com.google.gson.common.MoreAsserts.assertEqualsAndHashCode` checks both directions and the hash.\n- `internal/NumberLimits.parseBigInteger`/`parseBigDecimal` throw NumberFormatException above 10_000\n  characters or for |scale| >= 10_000. `new LazilyParsedNumber(\"NaN\")` is constructible, and\n  parsing it as BigInteger/BigDecimal throws.\n- Treating integer-text LazilyParsedNumber as integral leaves LazilyParsedNumber vs scale-zero\n  BigDecimal on the double path (9007199254740993 still equals BigDecimal 9007199254740992), and\n  widening `isIntegral` that way makes `equals` throw NumberFormatException for two\n  `LazilyParsedNumber(\"NaN\")` values, which compare equal at the start state.\n- A shape that passed JsonPrimitiveTest, all four readings and the module suite: inside the Number\n  branch, after the BigDecimal/BigDecimal case, if either side is a LazilyParsedNumber and both\n  sides are exact (isIntegral, BigDecimal or LazilyParsedNumber), compare with\n  `getAsBigDecimal().compareTo(...) == 0`, falling through to the existing double comparison on\n  NumberFormatException. Pairs with Double or Float keep double semantics.",
+        "source_fingerprint": "src:d6c5add428b592ed",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:003",
+        "fact_text": "description: Fixing a Java library bug whose observable symptom is an equals/hashCode/compareTo outcome on value objects (Truth isEqualTo/isNotEqualTo failures, numbers equal after precision loss, mixed-type comparisons). Pair-to-branch matrix, equality-contract checks, equality test coverage, and gson JsonPrimitive number facts.",
+        "source_fingerprint": "src:d6c5add428b592ed",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:004",
+        "fact_text": "In this workspace (gson; symptom: `JsonParser.parseString(\"9007199254740993\")` reported equal to a value printing `9007199254740992`), the parsed primitive holds a `LazilyParsedNumber`, and at the start state `JsonPrimitive.equals` reaches its `double` comparison and reports it equal to each of: `JsonParser.parseString(\"9007199254740992\")`, `new JsonPrimitive(9007199254740992L)`, `new JsonPrimitive(new BigInteger(\"9007199254740992\"))` and `new JsonPrimitive(new BigDecimal(\"9007199254740992\"))`. All four print `9007199254740992` and all four fail an `isNotEqualTo` at the start state. A `Double` prints `9.007199254740992E15` and a string prints quoted, so neither is a reading of this symptom; `JsonPrimitiveTest.testEqualsAndHashCodeAcrossNumberTypes` requires `Long 9007199254740993` to stay equal to `Double 9007199254740992.0`.",
+        "source_fingerprint": "src:d6c5add428b592ed",
+        "task_id": "gson-56283e3343"
+      }
+    ]
+  },
+  "task_specific_trees": {
+    "src:d6c5add428b592ed": {
+      "LongTermMEMORY.md": "<!-- evoh:task-fact --> In this workspace, `com.google.gson.functional.EnumWithObfuscatedTest.testEnumClassWithObfuscated` fails in the unmodified start state when the gson module suite runs (`mvn -o -q -pl gson test`: \"Enum is not obfuscated\"). It is not caused by your change and rerunning tests will not clear it; report it as pre-existing. Do not try to exclude it with `-Dtest=*,!EnumWithObfuscatedTest`: that pattern also selects `OSGiManifestIT`, which fails outside `mvn verify`. If `evoh_track` keeps `ob:tests` open only for this failure, commit `ob:tests` as `abandoned` with that reason. <!-- /evoh:task-fact -->\n",
+      "guardrails.md": "",
+      "skills/java-value-equality/SKILL.md": "---\nname: java-value-equality\ndescription: Fixing a Java library bug whose observable symptom is an equals/hashCode/compareTo outcome on value objects (Truth isEqualTo/isNotEqualTo failures, numbers equal after precision loss, mixed-type comparisons). Pair-to-branch matrix, equality-contract checks, equality test coverage, and gson JsonPrimitive number facts.\n---\n\n# Value-equality fixes\n\n## 1. Map the symptom onto `equals`\n- Truth `isNotEqualTo` failing with \"but was; string representation of actual value\" means\n  `equals` returned true although `toString` differs. `isEqualTo` failing with identical strings\n  means `equals` returned false for values that render the same.\n- Take the counterpart list from `symptom-reproduction` step 1 (every type a caller can construct\n  through public API that renders as printed). Trace each (actual type x counterpart type) pair\n  through `equals` to the branch it takes. Write the matrix down: pair -> branch -> current result\n  -> required result. The fix target is the whole row of the root-cause type, not the first pair\n  you reproduce.\n\n## 2. Decide the change\n- Change how branches are chosen for every pair in that row. A fix that handles two counterpart\n  types and leaves a third on the lossy path is incomplete.\n- Before editing, grep the existing test class for the method and list the pairs it pins. Keep\n  them, even ones that look wrong (deliberately lossy cross-type equality, transitivity tests).\n- Narrowing equality (fewer pairs equal) stays consistent with `hashCode` if the hash comes from a\n  value every equal pair shares. Widening it requires a `hashCode` review and a test.\n- `equals` must never throw. If the exact path parses text, find out what the parser throws (limit\n  checks, non-numeric text) and fall back to the previous comparison in that case.\n- Keep public signatures and the semantics of public getters unless the symptom requires a change.\n  Prefer private helpers inside the class that owns `equals`.\n\n## 3. Equality-specific test coverage\n- For each counterpart, cover the \"not equal\" case and the \"equal\" case for the same value.\n- Check both directions (`a.equals(b)` and `b.equals(a)`) and `hashCode` for at least one pair that\n  is still equal. Add one assertion that a previously pinned behaviour is unchanged.\n- Before finishing: every pair in the row gives the required result; symmetric; hash-consistent;\n  no new exception path out of `equals`; pinned pairs still hold.\n\n## Workspace facts\n<!-- evoh:task-fact -->\nIn this workspace (gson, `gson/src/main/java/com/google/gson/`):\n- Every number that `JsonParser.parseString`/`parseReader` reads becomes\n  `JsonPrimitive(new LazilyParsedNumber(text))` (`internal/bind/JsonElementTypeAdapter.readTerminal`).\n  It stores the exact text.\n- `JsonPrimitive.equals` has three branches. (1) Both sides `isIntegral`, meaning BigInteger, Long,\n  Integer, Short or Byte (not LazilyParsedNumber, not BigDecimal): exact BigInteger/long compare.\n  (2) Both sides BigDecimal: `compareTo`. (3) Any other Number pair: `double` compare, which loses\n  precision. A LazilyParsedNumber always takes branch 3.\n- `hashCode` uses the double value for every numeric branch, so narrowing `equals` keeps hash\n  consistency.\n- `JsonPrimitiveTest` pins these results: Long 9007199254740993 equals Double 9007199254740992.0 with\n  the same hash; Integer 42 and BigInteger 42 each equal LazilyParsedNumber \"42\"; BigDecimal 0,\n  Double 0.0 and BigDecimal 0.00 are transitive; NaN equals NaN; String \"0\" does not equal Integer 0.\n  `com.google.gson.common.MoreAsserts.assertEqualsAndHashCode` checks both directions and the hash.\n- `internal/NumberLimits.parseBigInteger`/`parseBigDecimal` throw NumberFormatException above 10_000\n  characters or for |scale| >= 10_000. `new LazilyParsedNumber(\"NaN\")` is constructible, and\n  parsing it as BigInteger/BigDecimal throws.\n- Treating integer-text LazilyParsedNumber as integral leaves LazilyParsedNumber vs scale-zero\n  BigDecimal on the double path (9007199254740993 still equals BigDecimal 9007199254740992), and\n  widening `isIntegral` that way makes `equals` throw NumberFormatException for two\n  `LazilyParsedNumber(\"NaN\")` values, which compare equal at the start state.\n- A shape that passed JsonPrimitiveTest, all four readings and the module suite: inside the Number\n  branch, after the BigDecimal/BigDecimal case, if either side is a LazilyParsedNumber and both\n  sides are exact (isIntegral, BigDecimal or LazilyParsedNumber), compare with\n  `getAsBigDecimal().compareTo(...) == 0`, falling through to the existing double comparison on\n  NumberFormatException. Pairs with Double or Float keep double semantics.\n<!-- /evoh:task-fact -->\n",
+      "skills/symptom-reproduction/SKILL.md": "---\nname: symptom-reproduction\ndescription: For symptom-only tasks (a failing assertion or hidden-test output instead of a described change). Turns the printed failure into a list of every reading it is consistent with, reproduces each as a failing test before editing, and keeps every reading in scope through fix and verification.\n---\n\n# Symptom-only bug: reproduce every reading before fixing\n\nUse when the task gives a failure message (e.g. `HiddenTest.x <<< FAILURE!` with a Truth/JUnit diff) rather than the change to make.\n\n## 1. Decode the message into observable behavior\n- `value of: <expr>` names the call under test. `expected not to be` means an `equals`/`isNotEqualTo` returned true; `expected: / but was:` is a value mismatch; `expected ... to be thrown` is a missing exception.\n- Printed values are `toString()` output. The runtime type of the other operand is NOT printed. List every value the codebase can build that prints exactly that text (each relevant value/`Number` class, values produced by the parser, other public constructors), and every public entry point that reaches the same code (delegates, overloads, sibling readers; `evoh_program` `locate_entry_points` lists them for a class and method).\n- Drop a reading only for a concrete reason (it prints differently; an existing test pins the opposite behavior). The remaining list is the requirement set.\n\n## 2. Reproduce before editing main code\n- Add one assertion per reading to the existing test class of the responsible type, next to its neighbouring tests and in their style.\n- Run that class once (`mvn -o -q -pl <module> test -Dtest=<Class>`). Each reading of the bug must fail with the reported message. A reading that already passes at the start state is not the bug; keep it only as a preservation assertion.\n\n## 3. Localize and constrain\n- Follow the call from the entry point to the line that produces the wrong result; read that whole method and the existing tests that pin its current behavior. Those tests are the contract and must keep passing.\n\n## 4. Fix\n- Make the smallest idiomatic change where the wrong result is produced. It must turn ALL failing readings green, not only the first one written. No new public API, no build-file edits.\n- A reading you think of mid-fix or after the tests pass goes into the test class and is run before finishing. If you choose not to cover it, state it and the reason in the final message.\n\n## 5. Verify and review\n- Targeted class, then the module suite once. If the suite fails outside your change, check that one class at the start state (`git stash` without `-u`, run `-Dtest=<Class>`, `git stash pop`) before calling it pre-existing.\n- `git status --short` and `git diff`: only the intended main and test files; no scratch tests, debug output or formatting churn.\n\n## Workspace facts\n<!-- evoh:task-fact --> In this workspace (gson; symptom: `JsonParser.parseString(\"9007199254740993\")` reported equal to a value printing `9007199254740992`), the parsed primitive holds a `LazilyParsedNumber`, and at the start state `JsonPrimitive.equals` reaches its `double` comparison and reports it equal to each of: `JsonParser.parseString(\"9007199254740992\")`, `new JsonPrimitive(9007199254740992L)`, `new JsonPrimitive(new BigInteger(\"9007199254740992\"))` and `new JsonPrimitive(new BigDecimal(\"9007199254740992\"))`. All four print `9007199254740992` and all four fail an `isNotEqualTo` at the start state. A `Double` prints `9.007199254740992E15` and a string prints quoted, so neither is a reading of this symptom; `JsonPrimitiveTest.testEqualsAndHashCodeAcrossNumberTypes` requires `Long 9007199254740993` to stay equal to `Double 9007199254740992.0`. <!-- /evoh:task-fact -->\n",
+      "systemprompt.md": "- When the task gives only failing-test or assertion output instead of the change to make (a symptom-only task), load the `symptom-reproduction` skill before reading code.\n- When the symptom is an equals/hashCode/compareTo outcome (Truth `isEqualTo`/`isNotEqualTo`, values equal after precision loss, mixed-type comparison), load the `java-value-equality` skill.\n- A case you notice mid-task (another input type, overload or entry point) becomes a test you run, or is named as unhandled in your final message. Never leave it only in your reasoning.\n",
+      "tool_descriptions/tool_guidance.md": "- `evoh_commit`: status goes `active` -> `claimed` -> `verified`; `active` -> `verified` is rejected. `verified` needs `evidence` set to a belief id from `evoh_track` (e.g. `belief:tests:4`).\n"
+    }
+  }
+}

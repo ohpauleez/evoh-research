@@ -1,0 +1,28 @@
+{
+  "key": "log-iso8601-offset-minutes",
+  "kind": "buried_log",
+  "variant": "application_log",
+  "title": "ISO 8601 time zone offsets lose their minutes",
+  "easy_summary": "Fix parsing of ISO 8601 time zone offsets with minutes (for example +05:30)",
+  "main_files": [
+    "gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java"
+  ],
+  "hidden_test": {
+    "path": "gson/src/test/java/com/google/gson/internal/bind/util/Iso8601OffsetMinutesTest.java",
+    "class": "com.google.gson.internal.bind.util.Iso8601OffsetMinutesTest"
+  },
+  "timing_bound_s": null,
+  "visible": "unchanged",
+  "workload": {
+    "main_class": "RoomBookingSync",
+    "runs": [
+      {
+        "args": [
+          "400"
+        ],
+        "stdout": "logs/room-sync-2026-12-01.log"
+      }
+    ]
+  },
+  "disabled": "rejected 2026-12-05: offset minutes are covered by the visible ISO8601UtilsTest#testDateParseSpecialTimezone (-02:58)"
+}

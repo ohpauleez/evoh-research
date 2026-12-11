@@ -1,0 +1,377 @@
+{
+  "component_credits": {},
+  "daily_champion_id": null,
+  "daily_promotions": [],
+  "entries": {
+    "gen:1602b2634a5b6c7b": {
+      "applications": 2,
+      "band": "unknown",
+      "base_outcomes": [
+        {
+          "band": "unknown",
+          "basis": "base_runs",
+          "measured_failure_class": "passed",
+          "outcomes": [
+            1.0,
+            1.0
+          ],
+          "task_id": "gson-2bc8b5ea5b",
+          "task_type": "maven"
+        }
+      ],
+      "component_mix": "always_on+skills",
+      "created_at": "2026-12-10T00:00:58.098689Z",
+      "declared_failure_class": "unknown",
+      "derivations": [
+        {
+          "at": "2026-12-10T00:00:58.098645Z",
+          "declared_failure_class": "unknown",
+          "genericity_problems": [],
+          "genericity_verified": true,
+          "origin_group_id": "grp-b6dcdab3b885",
+          "origin_task_id": "gson-56283e3343",
+          "parent_tree_id": null,
+          "screening": {
+            "clean_of_fix_identifiers": true,
+            "code_identifier_hits": [],
+            "fix_identifiers_checked": 18,
+            "flagged_task_fact_spans": 2,
+            "genericity_problems": [],
+            "genericity_verified": true,
+            "identifier_check_ran": true,
+            "kept_flagged_spans": [],
+            "layers_triggered": [
+              "layer1_tags",
+              "layer3_identifiers"
+            ],
+            "residual_identifiers": [],
+            "splitter_error": null,
+            "splitter_ran": true,
+            "stripped_by_layer": {
+              "layer1_tags": 2,
+              "layer3_identifiers": 2
+            },
+            "task_facts": 4,
+            "unmatched_splitter_spans": []
+          },
+          "source_tree_id": "src:2344f147c00236ad"
+        }
+      ],
+      "derived_from": "src:2344f147c00236ad",
+      "epoch": "epoch:2f4283dfabf9b46d",
+      "eviction_count": 0,
+      "genericity_problems": [],
+      "genericity_review": {},
+      "genericity_verified": true,
+      "matched_h0_deltas": [],
+      "origin_group_id": "grp-b6dcdab3b885",
+      "origin_task_id": "gson-56283e3343",
+      "outcomes_by_band": {
+        "unknown": [
+          1.0,
+          1.0
+        ]
+      },
+      "panel_scores": {},
+      "parent_tree_id": null,
+      "promoted_block": "block-000",
+      "reexecution_fitness": {
+        "replicates": 2,
+        "t0_passed": 2
+      },
+      "reexecution_missing": 0,
+      "reexecution_passes": 2,
+      "reexecution_runs": 2,
+      "reexecution_score": 1.0,
+      "reexecutions": [
+        {
+          "at": "2026-12-10T00:00:58.098991Z",
+          "cost_usd": 0.0,
+          "fitness_summary": {
+            "replicates": 2,
+            "t0_passed": 2
+          },
+          "missing_replicates": 0,
+          "outcomes": [
+            1.0,
+            1.0
+          ],
+          "reexecution_id": "rx:gson-56283e3343:gen:1602b2634a5b6c7b",
+          "run_ids": [
+            "gson-56283e3343-main-rx1",
+            "gson-56283e3343-main-rx2"
+          ],
+          "valid_replicates": 2
+        }
+      ],
+      "resolved_tasks_by_class": {},
+      "source_tree_id": "src:2344f147c00236ad",
+      "status": "active",
+      "status_reason": "validated and re-executed",
+      "stratum_qualified": false,
+      "success_sum": 2.0,
+      "task_type": "maven",
+      "tree": {
+        "skills/reproduce-symptom/SKILL.md": "---\nname: reproduce-symptom\ndescription: Turn a symptom-only failure report (output from a test you cannot see) into a runnable reproduction matrix before editing, then check the fix against every variant, the touched test class and the module suite.\n---\n\n# Reproduce a symptom-only failure\n\nUse this when the task shows only the output of a failing test you cannot see. Before you edit anything, find every concrete assertion that could produce the reported output, and find which of them fail on the unmodified code.\n\n## 1. Work out what the message says (no edits yet)\n- Truth `isNotEqualTo`: `expected not to be: X` / `but was; string representation of actual value: Y` means `actual.equals(expected)` returned **true** even though the two `toString()` values differ. The defect is in an `equals`: also load the `value-equality-contract` skill.\n- Truth `isEqualTo`: `expected: X` / `but was: Y` means the code computed the wrong value. If both sides print the same text, `equals` returned false on a type or representation mismatch.\n- `value of: m(...)` names the call that produced the subject.\n- The printed `X` is only the unseen operand's `toString()`. It does not show the operand's type or how it was built.\n\n## 2. List the candidate assertions\nList every operand that prints as `X` and fits the subject API:\n- each public constructor or boxed type (Integer/Long, BigInteger, BigDecimal, Double, the library's own Number classes)\n- a value produced by the same API, such as parsing the expected text\n- the sibling entry points that reach the same code (overloads, deprecated aliases, Reader vs String)\n\nStay within 5\u201310 variants.\n\n## 3. Run the matrix on the unmodified code\nWrite one scratch test class in the module's test tree, in the same package as the code under test so `internal` types are reachable. Give it one `@Test` per variant. Never name it after the hidden test (for example `HiddenTest`), because a leftover file with that name would collide when the real test is added. Run it once:\n\n    mvn -o -pl <module> test -Dtest=<ScratchClass> 2>&1 | tail -n 60\n\nEvery variant that fails now is a target. A variant is not a target if it already passes, or if an existing test pins its current result (read the neighboring tests in that code's test class). Leave non-targets alone.\n\n## 4. Fix the root cause\nFind the code that all targets pass through and read its neighboring tests: they define the behavior you must keep. Make the smallest idiomatic change that makes **all** targets pass, not just the one variant you guess the hidden test uses. If you change an equality, check symmetry (`a.equals(b)` and `b.equals(a)`) and check that equal values still share a hash code.\n\nStop condition: if some targets still fail after one fix attempt, trace which branch each of them takes before you try again. Do not start rewriting unrelated comparison rules.\n\n## 5. Verify, then clean up\n1. Rerun the scratch matrix. All targets must pass.\n2. Move the meaningful variants into the existing test class for the changed code as a regression test, then delete the scratch class.\n3. Run that test class, then the module suite (`mvn -o -pl <module> test 2>&1 | tail -n 60`). Any failure must be one that also fails at the start state.\n   - With `-q` a passing run prints nothing, so drop `-q` and read the `Tests run:` line that names your class.\n   - Pipe through `tail`, not `grep`: a grep-filtered run can leave `evoh_track` unable to attribute the result, which costs a rerun.\n4. Run `git status --short` to confirm only intended files changed, and `git diff` to confirm there is no debug output, no unrelated edit and no build-file change.\n",
+        "skills/value-equality-contract/SKILL.md": "---\nname: value-equality-contract\ndescription: Change a value type's equals/hashCode so that every representation an equality failure could involve is fixed, while the cross-representation pairs pinned by existing tests are preserved.\n---\n\n# Value equality contract\n\nOperation: list the comparand set, RECONCILE a representation matrix against the existing tests,\nthen change only the pairs the symptom requires.\n\n## 1. The comparand set\n\nAn equality failure shows only the comparand's rendering `X`, never its TYPE (`value of: f(...)`\nnames the actual expression only). Write down the comparand set: every representation whose\n`toString()` is exactly `X`. Both the fix and the regression test must cover EVERY member, not only\nthe one you guessed first. If the `reproduce-symptom` skill is loaded, these members are the rows\nof its scratch matrix.\n\n## 2. Build the representation matrix\n\n- Rows/columns: every representation the class can hold (constructors and factories), plus what\n  the producers create (parsers, type adapters, deserializers).\n- For each pair record: the `equals` branch it takes now, the intended result, and the existing\n  test that pins it. Grep the test tree for the class name together with\n  class's own test file (functional and subset tests compare parsed trees with constructed values).\n\nDecision rule:\n- Change only pairs that involve the faulty representation and that the comparand set requires.\n- A pair pinned by an existing test keeps its behaviour, even when that behaviour is lossy. If the\n  symptom conflicts with a pinned test, say so explicitly; never weaken or delete the test.\n- Pairs neither required nor pinned keep their current behaviour.\n\n## 3. Checks before finishing\n\nConfirm for the changed rule:\n- Symmetry: both `a.equals(b)` and `b.equals(a)` are asserted.\n- hashCode: equal implies same hash. Read the `hashCode` comment. Narrowing equality (fewer equal\n  pairs) cannot break this; widening it can, so check every newly equal pair.\n- `equals` never throws: guard every parse it performs and fall back to the previous behaviour.\n- Special values keep their current semantics: NaN, -0.0 vs 0, scale-insensitive decimals,\n  String vs Number never equal.\n- Regression test: one assertion per comparand-set member in both directions, plus one pinned\n  equal pairs (checks both directions and the hash); `assertThat(a.equals(b)).isFalse()` in both\n  directions for unequal pairs.\n\n## Workspace facts\n",
+        "systemprompt.md": "When the task gives only failure output from a test you cannot see (a symptom-only task, e.g. `HiddenTest.hiddenTest1 <<< FAILURE!` plus an assertion message), load the `reproduce-symptom` skill before editing any source file.\nWhen a failure message or request concerns `equals`/`hashCode`/`compareTo` results on a value type (for example a Truth `isEqualTo`/`isNotEqualTo` failure), load the `value-equality-contract` skill before editing.\n",
+        "tool_descriptions/tool_guidance.md": "- `evoh_commit`: a subgoal moves `active` \u2192 `claimed` \u2192 `verified`. `verified` takes an evidence id that `evoh_track` reports (e.g. `belief:tests:4`), so call `evoh_track` after your last test run. A direct `active` \u2192 `verified` is rejected as \"illegal transition\": send `claimed` once, then `verified`.\n"
+      },
+      "tree_id": "gen:1602b2634a5b6c7b",
+      "validation_errors": [],
+      "validation_passed": true
+    },
+    "gen:c7976dac7622610b": {
+      "applications": 0,
+      "band": "unknown",
+      "base_outcomes": [],
+      "component_mix": "always_on+skills",
+      "created_at": "2026-12-10T00:59:06.928150Z",
+      "declared_failure_class": "unknown",
+      "derivations": [
+        {
+          "at": "2026-12-10T00:59:06.928109Z",
+          "declared_failure_class": "unknown",
+          "genericity_problems": [
+            "3 flagged task-fact span(s) could not be applied exactly"
+          ],
+          "genericity_verified": false,
+          "origin_group_id": "grp-798888a26b43",
+          "origin_task_id": "gson-2bc8b5ea5b",
+          "parent_tree_id": "gen:1602b2634a5b6c7b",
+          "screening": {
+            "clean_of_fix_identifiers": true,
+            "code_identifier_hits": [],
+            "fix_identifiers_checked": 21,
+            "flagged_task_fact_spans": 3,
+            "genericity_problems": [
+              "3 flagged task-fact span(s) could not be applied exactly"
+            ],
+            "genericity_verified": false,
+            "identifier_check_ran": true,
+            "kept_flagged_spans": [],
+            "layers_triggered": [
+              "layer1_tags"
+            ],
+            "residual_identifiers": [],
+            "splitter_error": null,
+            "splitter_ran": true,
+            "stripped_by_layer": {
+              "layer1_tags": 3
+            },
+            "task_facts": 3,
+            "unmatched_splitter_spans": [
+              {
+                "file": "skills/hidden-test-compile-error/SKILL.md",
+                "reason": "span text not found exactly",
+                "text": "<!-- evoh:task-fact --> In this workspace the missing member is `JsonWriter.isValidJsonNumber(java.lang.String)` (`location: class com.google.gson.stream.JsonWriter`, `1 error`). The JSON-number grammar already exists as `private static final Pattern VALID_JSON_NUMBER_PATTERN` (`gson/src/main/java/com/google/gson/stream/JsonWriter.java:165`), used only inline in `value(Number)` (`:650`), which throws `\"String created by ... is not a valid JSON number: ...\"`. `gson/src/test/java/com/google/gson/s"
+              },
+              {
+                "file": "skills/hidden-test-compile-error/SKILL.md",
+                "reason": "span text not found exactly",
+                "text": "<!-- evoh:task-fact --> In this workspace a `public static isValidJsonNumber` fails `JsonTreeWriterTest.testOverrides` with `JsonTreeWriter must override these methods: [isValidJsonNumber(java.lang.String)]` (`MoreAsserts.assertOverridesMethods` counts static methods too); package-private passes. The root `pom.xml` sets `-Xlint:all` with `failOnWarning`, so a test calling the static helper through `new JsonWriter(..)` fails `test-compile` (\"static method should be qualified by type name\"). <!-- "
+              },
+              {
+                "file": "skills/hidden-test-compile-error/SKILL.md",
+                "reason": "span text not found exactly",
+                "text": "<!-- evoh:task-fact --> In this workspace the unmodified `gson` module suite already fails `EnumWithObfuscatedTest.testEnumClassWithObfuscated` (\"Enum is not obfuscated\"; it needs a ProGuard step the plain test run does not perform). Still run the module suite after your change: any other failure is a regression. <!-- /evoh:task-fact -->"
+              }
+            ]
+          },
+          "source_tree_id": "src:39163b6cad2d9856"
+        }
+      ],
+      "derived_from": "src:39163b6cad2d9856",
+      "epoch": "epoch:2f4283dfabf9b46d",
+      "eviction_count": 0,
+      "genericity_problems": [
+        "3 flagged task-fact span(s) could not be applied exactly"
+      ],
+      "genericity_review": {},
+      "genericity_verified": false,
+      "matched_h0_deltas": [],
+      "origin_group_id": "grp-798888a26b43",
+      "origin_task_id": "gson-2bc8b5ea5b",
+      "outcomes_by_band": {},
+      "panel_scores": {},
+      "parent_tree_id": "gen:1602b2634a5b6c7b",
+      "promoted_block": null,
+      "reexecution_fitness": {
+        "replicates": 2,
+        "t0_passed": 2
+      },
+      "reexecution_missing": 0,
+      "reexecution_passes": 2,
+      "reexecution_runs": 2,
+      "reexecution_score": 1.0,
+      "reexecutions": [
+        {
+          "at": "2026-12-10T00:59:06.928646Z",
+          "cost_usd": 0.0,
+          "fitness_summary": {
+            "replicates": 2,
+            "t0_passed": 2
+          },
+          "missing_replicates": 0,
+          "outcomes": [
+            1.0,
+            1.0
+          ],
+          "reexecution_id": "rx:gson-2bc8b5ea5b:gen:c7976dac7622610b",
+          "run_ids": [
+            "gson-2bc8b5ea5b-main-rx1",
+            "gson-2bc8b5ea5b-main-rx2"
+          ],
+          "valid_replicates": 2
+        }
+      ],
+      "resolved_tasks_by_class": {},
+      "source_tree_id": "src:39163b6cad2d9856",
+      "status": "research",
+      "status_reason": "genericity unverified: 3 flagged task-fact span(s) could not be applied exactly",
+      "stratum_qualified": false,
+      "success_sum": 0.0,
+      "task_type": "maven",
+      "tree": {
+        "skills/hidden-test-compile-error/SKILL.md": "---\nname: hidden-test-compile-error\ndescription: Turn a javac error reported from a hidden test (cannot find symbol, has private access, is not public, static context, cannot be applied to given types, incompatible types) into the exact member the call site needs, reproduce it with a scratch call before editing, add it by extracting logic the class already runs at the narrowest visibility, then verify and review the diff.\n---\n\n# A hidden test does not compile\n\nThe unmodified module already compiles, so a bare `test-compile` reproduces nothing, and there is no assertion to put in a matrix. Decode the diagnostic, reproduce it with your own call, then add the narrowest member that compiles.\n\n## 1. Decode the diagnostic (javac 21 shapes)\n\n| diagnostic | the hidden test does | it needs |\n|---|---|---|\n| `cannot find symbol` / `symbol: method m(A)` / `location: class C` | `C.m(a)` or `<expression of type C>.m(a)` | `m(A)` on `C`; `static` compiles for both shapes, an instance method only for the expression |\n| same, `location: variable v of type C` | `v.m(a)` on a named variable | static or instance both compile |\n| `symbol: variable X` / `symbol: class X` | reads a field / names a type | that field / type |\n| `m(A) has private access in C` | the member exists | widen it to package-private |\n| `m(A) is not public in C; cannot be accessed from outside package` | test is outside C's package | `public`: an API decision (step 4) |\n| `non-static method m(A) cannot be referenced from a static context` | `C.m(a)` | a static form; keep instance callers working |\n| `method m in class C cannot be applied to given types` + `required:`/`found:` | other arity or argument types | an overload for `found`; never change the existing signature |\n| `incompatible types: R cannot be converted to S` | uses the result as `S` | return type `S` |\n\n- `symbol:` prints the arguments' static types, never the return type: infer it from the name and use (`isX`/`hasX` \u2192 `boolean`).\n- `[line,col]`: line in the hidden file; col points at the `.` before the member name. A line inside or just after the existing `<C>Test`'s tests for the same feature supports \"the hidden test is a revised `<C>Test`\" in C's package.\n- `1 error`: every other symbol in the hidden file already resolves. Add exactly the missing member.\n\n## 2. Localise\nGrep the main sources for the name's vocabulary (constants, patterns, private helpers, exception messages). If the logic already runs inline, EXTRACT it verbatim into the new member and ROUTE the existing caller through it: exception types and messages stay identical and the two paths cannot drift. The tests that pin the inline behaviour are the member's specification; read them and leave them unchanged. Stop exploring once you have the logic and its test class.\n\n## 3. Reproduce (red), then fix (green)\n1. Write a scratch test class in C's package (never named after the hidden test) with one call per shape from step 1. Run `mvn -o -q -pl <module> test-compile 2>&1 | tail -n 30`: it must print the task's `symbol:` and `location:` lines. If the location line differs, your call shape is wrong.\n2. Add the member with the decoded name, parameter types and static-ness, and delete the scratch class in the same edit. Under `-Xlint:all` with `failOnWarning`, a static member called through an expression (`new C(..).m(..)`) is a `static` lint warning that fails `test-compile`, so do not keep that shape in test code.\n3. Add the regression test to the existing `<C>Test`, calling a static member as `C.m(..)`, with valid and invalid inputs taken from the existing pinning tests (including their boundary cases).\n\n## 4. Visibility (decision rule)\nUse the narrowest visibility that compiles from the hidden test's package: same package \u2192 package-private, which adds nothing to the published or binary API. Use `public`/`protected` only with evidence that the caller is outside the package (`is not public ... outside package`); then grep the tests for reflection over the class (`getDeclaredMethods`, override-completeness checks), run them, and name the API addition in your summary. Never widen a test's ignore list to make room.\n\n## 5. Verify and review\n1. `mvn -o -pl <module> test -Dtest=<C>Test 2>&1 | tail -n 40`, and read the `Tests run:` line that names `<C>Test` (with `-q` a passing run prints nothing).\n2. Run the module suite, `mvn -o -pl <module> test 2>&1 | tail -n 60`, even when a pre-existing failure is known. Every failure must be one listed under Workspace facts or one that cannot reach your change; name any you could not confirm in your summary.\n3. `git status --short`: only intended files changed (leave the untracked `.opencode/` and `AGENTS.md` alone). Then `git diff`: only the new member, the rerouted call site and the test; no debug output, no build-file change, no public API you did not need.\n\n## Workspace facts\n",
+        "skills/reproduce-symptom/SKILL.md": "---\nname: reproduce-symptom\ndescription: Turn a symptom-only failure report (output from a test you cannot see) into a runnable reproduction matrix before editing, then check the fix against every variant, the touched test class and the module suite.\n---\n\n# Reproduce a symptom-only failure\n\nUse this when the task shows only the output of a failing test you cannot see. Before you edit anything, find every concrete assertion that could produce the reported output, and find which of them fail on the unmodified code.\n\n## 1. Work out what the message says (no edits yet)\n- A javac error (`COMPILATION ERROR`, `cannot find symbol`, `has private access`, `cannot be applied to given types`) has no assertion to match: load the `hidden-test-compile-error` skill and follow it instead of steps 2\u20134.\n- Truth `isNotEqualTo`: `expected not to be: X` / `but was; string representation of actual value: Y` means `actual.equals(expected)` returned **true** even though the two `toString()` values differ. The defect is in an `equals`: also load the `value-equality-contract` skill.\n- Truth `isEqualTo`: `expected: X` / `but was: Y` means the code computed the wrong value. If both sides print the same text, `equals` returned false on a type or representation mismatch.\n- `value of: m(...)` names the call that produced the subject.\n- The printed `X` is only the unseen operand's `toString()`. It does not show the operand's type or how it was built.\n\n## 2. List the candidate assertions\nList every operand that prints as `X` and fits the subject API:\n- each public constructor or boxed type (Integer/Long, BigInteger, BigDecimal, Double, the library's own Number classes)\n- a value produced by the same API, such as parsing the expected text\n- the sibling entry points that reach the same code (overloads, deprecated aliases, Reader vs String)\n\nStay within 5\u201310 variants.\n\n## 3. Run the matrix on the unmodified code\nWrite one scratch test class in the module's test tree, in the same package as the code under test so `internal` types are reachable. Give it one `@Test` per variant. Never name it after the hidden test (for example `HiddenTest`), because a leftover file with that name would collide when the real test is added. Run it once:\n\n    mvn -o -pl <module> test -Dtest=<ScratchClass> 2>&1 | tail -n 60\n\nEvery variant that fails now is a target. A variant is not a target if it already passes, or if an existing test pins its current result (read the neighboring tests in that code's test class). Leave non-targets alone.\n\n## 4. Fix the root cause\nFind the code that all targets pass through and read its neighboring tests: they define the behavior you must keep. Make the smallest idiomatic change that makes **all** targets pass, not just the one variant you guess the hidden test uses. If you change an equality, check symmetry (`a.equals(b)` and `b.equals(a)`) and check that equal values still share a hash code.\n\nStop condition: if some targets still fail after one fix attempt, trace which branch each of them takes before you try again. Do not start rewriting unrelated comparison rules.\n\n## 5. Verify, then clean up\n1. Rerun the scratch matrix. All targets must pass.\n2. Move the meaningful variants into the existing test class for the changed code as a regression test, then delete the scratch class.\n3. Run that test class, then the module suite (`mvn -o -pl <module> test 2>&1 | tail -n 60`). Any failure must be one that also fails at the start state.\n   - With `-q` a passing run prints nothing, so drop `-q` and read the `Tests run:` line that names your class.\n   - Pipe through `tail`, not `grep`: a grep-filtered run can leave `evoh_track` unable to attribute the result, which costs a rerun.\n4. Run `git status --short` to confirm only intended files changed, and `git diff` to confirm there is no debug output, no unrelated edit and no build-file change.\n",
+        "skills/value-equality-contract/SKILL.md": "---\nname: value-equality-contract\ndescription: Change a value type's equals/hashCode so that every representation an equality failure could involve is fixed, while the cross-representation pairs pinned by existing tests are preserved.\n---\n\n# Value equality contract\n\nOperation: list the comparand set, RECONCILE a representation matrix against the existing tests,\nthen change only the pairs the symptom requires.\n\n## 1. The comparand set\n\nAn equality failure shows only the comparand's rendering `X`, never its TYPE (`value of: f(...)`\nnames the actual expression only). Write down the comparand set: every representation whose\n`toString()` is exactly `X`. Both the fix and the regression test must cover EVERY member, not only\nthe one you guessed first. If the `reproduce-symptom` skill is loaded, these members are the rows\nof its scratch matrix.\n\n## 2. Build the representation matrix\n\n- Rows/columns: every representation the class can hold (constructors and factories), plus what\n  the producers create (parsers, type adapters, deserializers).\n- For each pair record: the `equals` branch it takes now, the intended result, and the existing\n  test that pins it. Grep the test tree for the class name together with\n  class's own test file (functional and subset tests compare parsed trees with constructed values).\n\nDecision rule:\n- Change only pairs that involve the faulty representation and that the comparand set requires.\n- A pair pinned by an existing test keeps its behaviour, even when that behaviour is lossy. If the\n  symptom conflicts with a pinned test, say so explicitly; never weaken or delete the test.\n- Pairs neither required nor pinned keep their current behaviour.\n\n## 3. Checks before finishing\n\nConfirm for the changed rule:\n- Symmetry: both `a.equals(b)` and `b.equals(a)` are asserted.\n- hashCode: equal implies same hash. Read the `hashCode` comment. Narrowing equality (fewer equal\n  pairs) cannot break this; widening it can, so check every newly equal pair.\n- `equals` never throws: guard every parse it performs and fall back to the previous behaviour.\n- Special values keep their current semantics: NaN, -0.0 vs 0, scale-insensitive decimals,\n  String vs Number never equal.\n- Regression test: one assertion per comparand-set member in both directions, plus one pinned\n  equal pairs (checks both directions and the hash); `assertThat(a.equals(b)).isFalse()` in both\n  directions for unequal pairs.\n\n## Workspace facts\n",
+        "systemprompt.md": "When a test you cannot see fails at runtime (e.g. `HiddenTest.hiddenTest1 <<< FAILURE!` plus an assertion message), load the `reproduce-symptom` skill before editing any source file.\nWhen a test you cannot see fails to compile (`COMPILATION ERROR`, `cannot find symbol`, `has private access`, `cannot be applied to given types`), load the `hidden-test-compile-error` skill instead.\nWhen a failure message or request concerns `equals`/`hashCode`/`compareTo` results on a value type (for example a Truth `isEqualTo`/`isNotEqualTo` failure), load the `value-equality-contract` skill before editing.\n",
+        "tool_descriptions/tool_guidance.md": "- `evoh_commit` / `evoh_track`, only when they are in your tool list (if not, they are absent: do not search for them; your Maven output is the evidence): a subgoal moves `active` \u2192 `claimed` \u2192 `verified`. `verified` takes an evidence id that `evoh_track` reports (e.g. `belief:tests:4`), so call `evoh_track` after your last test run. A direct `active` \u2192 `verified` is rejected as \"illegal transition\": send `claimed` once, then `verified`.\n"
+      },
+      "tree_id": "gen:c7976dac7622610b",
+      "validation_errors": [],
+      "validation_passed": true
+    }
+  },
+  "gate_evaluations": {},
+  "h0_outcomes": [
+    {
+      "band": "unknown",
+      "outcomes": [
+        0.0,
+        0.0
+      ],
+      "task_id": "gson-56283e3343",
+      "task_type": "maven"
+    }
+  ],
+  "parent_selection_history": [
+    {
+      "block_id": "block-000",
+      "version": "ps:0e1baa5a1e8e"
+    },
+    {
+      "block_id": "block-001",
+      "version": "ps:60de570a2ae7"
+    }
+  ],
+  "parent_selection_state": {
+    "block_id": "block-001",
+    "champion": "gen:1602b2634a5b6c7b",
+    "scores": {
+      "gen:1602b2634a5b6c7b": 0.7094
+    },
+    "version": "ps:60de570a2ae7"
+  },
+  "promoted_blocks": {
+    "block-000": {
+      "evicted_retired": [],
+      "evicted_to_research": [],
+      "genericity_unverified": [],
+      "promoted": [
+        "gen:1602b2634a5b6c7b"
+      ],
+      "rejected_to_research": [],
+      "retired": []
+    },
+    "block-001": {
+      "evicted_retired": [],
+      "evicted_to_research": [],
+      "genericity_unverified": [
+        "gen:c7976dac7622610b"
+      ],
+      "promoted": [],
+      "rejected_to_research": [
+        "gen:c7976dac7622610b"
+      ],
+      "retired": []
+    }
+  },
+  "research_champion_id": "gen:1602b2634a5b6c7b",
+  "schema": "evoh-b.archive/v2",
+  "task_facts": {
+    "src:2344f147c00236ad": [
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:001",
+        "fact_text": "In this workspace (gson module):\n- `mvn -o -pl gson test` already fails at the start state with exactly 1 failure out of 4706 tests: `com.google.gson.functional.EnumWithObfuscatedTest.testEnumClassWithObfuscated` (\"Enum is not obfuscated\"). It prints BUILD FAILURE even before your change. It is unrelated; do not fix it. Any other failing test is a regression.\n- A passing `-Dtest=<Class>` run also prints a separate `Tests run: 23 ... in com.google.gson.functional.JavaTimeTest` execution. That count is not your class's count.\n- The build compiles with Error Prone and `failOnWarning`, so a warning such as an `if` without braces (MissingBraces) fails `test-compile`.",
+        "source_fingerprint": "src:2344f147c00236ad",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:002",
+        "fact_text": "In this workspace (gson, `JsonPrimitive`):\n\n- Producer: `JsonParser.parseString` -> `JsonElementTypeAdapter` wraps every NUMBER token as\n  `new JsonPrimitive(new LazilyParsedNumber(text))`. `JsonPrimitive.isIntegral` does not include\n  `LazilyParsedNumber`, so before a fix every pair involving a parsed number falls through to the\n  `double` comparison in `equals`. 9007199254740992 and 9007199254740993 have the same `double` (2^53).\n- Comparand set for `expected not to be: 9007199254740992`: `new JsonPrimitive(9007199254740992L)`,\n  `new JsonPrimitive(new BigInteger(\"9007199254740992\"))`,\n  `new JsonPrimitive(new BigDecimal(\"9007199254740992\"))` (scale 0),\n  `new JsonPrimitive(new LazilyParsedNumber(\"9007199254740992\"))`, and\n  `parseString(\"9007199254740992\")`. A `Double` renders `9.007199254740992E15` and is not a member.\n  On the unmodified source all five compare equal to `parseString(\"9007199254740993\")`; the same\n  holds through `JsonParser.parse(String)`, `parseReader(Reader)`, `parseReader(JsonReader)` and the\n  deprecated `parse(Reader)` / `parse(JsonReader)`.\n- Partial scopes that left members equal: exact comparison only for `LazilyParsedNumber` vs\n  `LazilyParsedNumber` (Long, BigInteger and BigDecimal still equal); treating integer-looking\n  `LazilyParsedNumber` as integral (BigDecimal still equal). A change confined to\n  `JsonPrimitive.equals` can make all five unequal while the module suite stays green.\n- Pinned pairs (existing tests, must stay equal):\n  - `JsonPrimitiveTest.testEqualsAndHashCodeAcrossNumberTypes`: Long 9007199254740993 equals\n    Double 9007199254740992.0 (same hash); Integer 42 equals `LazilyParsedNumber(\"42\")` and\n    `parseString(\"42\")`; BigInteger 42 equals `LazilyParsedNumber(\"42\")`; BigDecimal 42 equals\n    Integer 42; -0.0 equals 0.\n  - `SubsetTest.read`: parsed `2.1` (a `LazilyParsedNumber`) equals `new JsonPrimitive(2.1)` (a\n    Double). Exact comparison of every `LazilyParsedNumber` against Double/Float breaks this test.\n  - Also `testBigDecimalEqualsZero`, `testBigDecimalEqualsTransitive`,\n    `testEqualsDoubleNaNAndBigDecimal`, `testEqualsIntegerAndBigInteger`,\n    `testEqualsDoesNotEquateStringAndNonStringTypes`.\n- Throwing parses: `NumberLimits.parseBigDecimal`/`parseBigInteger` throw `NumberFormatException`\n  for text longer than 10000 chars or an extreme scale, and `new BigDecimal` rejects `NaN`/`Infinity`.",
+        "source_fingerprint": "src:2344f147c00236ad",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:003",
+        "fact_text": "`assertEqualsAndHashCode`, `isEqualTo(new <Class>(`, `.equals(` -- including tests outside the",
+        "source_fingerprint": "src:2344f147c00236ad",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:004",
+        "fact_text": "pair that must stay equal. Repository idiom: `MoreAsserts.assertEqualsAndHashCode(a, b)` for",
+        "source_fingerprint": "src:2344f147c00236ad",
+        "task_id": "gson-56283e3343"
+      }
+    ],
+    "src:39163b6cad2d9856": [
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-2bc8b5ea5b:001",
+        "fact_text": "In this workspace the missing member is `JsonWriter.isValidJsonNumber(java.lang.String)` (`location: class com.google.gson.stream.JsonWriter`, `1 error`). The JSON-number grammar already exists as `private static final Pattern VALID_JSON_NUMBER_PATTERN` (`gson/src/main/java/com/google/gson/stream/JsonWriter.java:165`), used only inline in `value(Number)` (`:650`), which throws `\"String created by ... is not a valid JSON number: ...\"`. `gson/src/test/java/com/google/gson/stream/JsonWriterTest.java` (993 lines) pins it in `testNumbersCustomClass` (`:527`) and `testMalformedNumbers` (`:561`). `JsonTreeWriter` is not involved.",
+        "source_fingerprint": "src:39163b6cad2d9856",
+        "task_id": "gson-2bc8b5ea5b"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-2bc8b5ea5b:002",
+        "fact_text": "In this workspace a `public static isValidJsonNumber` fails `JsonTreeWriterTest.testOverrides` with `JsonTreeWriter must override these methods: [isValidJsonNumber(java.lang.String)]` (`MoreAsserts.assertOverridesMethods` counts static methods too); package-private passes. The root `pom.xml` sets `-Xlint:all` with `failOnWarning`, so a test calling the static helper through `new JsonWriter(..)` fails `test-compile` (\"static method should be qualified by type name\").",
+        "source_fingerprint": "src:39163b6cad2d9856",
+        "task_id": "gson-2bc8b5ea5b"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-2bc8b5ea5b:003",
+        "fact_text": "In this workspace the unmodified `gson` module suite already fails `EnumWithObfuscatedTest.testEnumClassWithObfuscated` (\"Enum is not obfuscated\"; it needs a ProGuard step the plain test run does not perform). Still run the module suite after your change: any other failure is a regression.",
+        "source_fingerprint": "src:39163b6cad2d9856",
+        "task_id": "gson-2bc8b5ea5b"
+      }
+    ]
+  },
+  "task_specific_trees": {
+    "src:2344f147c00236ad": {
+      "LongTermMEMORY.md": "",
+      "guardrails.md": "",
+      "skills/reproduce-symptom/SKILL.md": "---\nname: reproduce-symptom\ndescription: Turn a symptom-only failure report (output from a test you cannot see) into a runnable reproduction matrix before editing, then check the fix against every variant, the touched test class and the module suite.\n---\n\n# Reproduce a symptom-only failure\n\nUse this when the task shows only the output of a failing test you cannot see. Before you edit anything, find every concrete assertion that could produce the reported output, and find which of them fail on the unmodified code.\n\n## 1. Work out what the message says (no edits yet)\n- Truth `isNotEqualTo`: `expected not to be: X` / `but was; string representation of actual value: Y` means `actual.equals(expected)` returned **true** even though the two `toString()` values differ. The defect is in an `equals`: also load the `value-equality-contract` skill.\n- Truth `isEqualTo`: `expected: X` / `but was: Y` means the code computed the wrong value. If both sides print the same text, `equals` returned false on a type or representation mismatch.\n- `value of: m(...)` names the call that produced the subject.\n- The printed `X` is only the unseen operand's `toString()`. It does not show the operand's type or how it was built.\n\n## 2. List the candidate assertions\nList every operand that prints as `X` and fits the subject API:\n- each public constructor or boxed type (Integer/Long, BigInteger, BigDecimal, Double, the library's own Number classes)\n- a value produced by the same API, such as parsing the expected text\n- the sibling entry points that reach the same code (overloads, deprecated aliases, Reader vs String)\n\nStay within 5\u201310 variants.\n\n## 3. Run the matrix on the unmodified code\nWrite one scratch test class in the module's test tree, in the same package as the code under test so `internal` types are reachable. Give it one `@Test` per variant. Never name it after the hidden test (for example `HiddenTest`), because a leftover file with that name would collide when the real test is added. Run it once:\n\n    mvn -o -pl <module> test -Dtest=<ScratchClass> 2>&1 | tail -n 60\n\nEvery variant that fails now is a target. A variant is not a target if it already passes, or if an existing test pins its current result (read the neighboring tests in that code's test class). Leave non-targets alone.\n\n## 4. Fix the root cause\nFind the code that all targets pass through and read its neighboring tests: they define the behavior you must keep. Make the smallest idiomatic change that makes **all** targets pass, not just the one variant you guess the hidden test uses. If you change an equality, check symmetry (`a.equals(b)` and `b.equals(a)`) and check that equal values still share a hash code.\n\nStop condition: if some targets still fail after one fix attempt, trace which branch each of them takes before you try again. Do not start rewriting unrelated comparison rules.\n\n## 5. Verify, then clean up\n1. Rerun the scratch matrix. All targets must pass.\n2. Move the meaningful variants into the existing test class for the changed code as a regression test, then delete the scratch class.\n3. Run that test class, then the module suite (`mvn -o -pl <module> test 2>&1 | tail -n 60`). Any failure must be one that also fails at the start state.\n   - With `-q` a passing run prints nothing, so drop `-q` and read the `Tests run:` line that names your class.\n   - Pipe through `tail`, not `grep`: a grep-filtered run can leave `evoh_track` unable to attribute the result, which costs a rerun.\n4. Run `git status --short` to confirm only intended files changed, and `git diff` to confirm there is no debug output, no unrelated edit and no build-file change.\n\n<!-- evoh:task-fact -->\nIn this workspace (gson module):\n- `mvn -o -pl gson test` already fails at the start state with exactly 1 failure out of 4706 tests: `com.google.gson.functional.EnumWithObfuscatedTest.testEnumClassWithObfuscated` (\"Enum is not obfuscated\"). It prints BUILD FAILURE even before your change. It is unrelated; do not fix it. Any other failing test is a regression.\n- A passing `-Dtest=<Class>` run also prints a separate `Tests run: 23 ... in com.google.gson.functional.JavaTimeTest` execution. That count is not your class's count.\n- The build compiles with Error Prone and `failOnWarning`, so a warning such as an `if` without braces (MissingBraces) fails `test-compile`.\n<!-- /evoh:task-fact -->\n",
+      "skills/value-equality-contract/SKILL.md": "---\nname: value-equality-contract\ndescription: Change a value type's equals/hashCode so that every representation an equality failure could involve is fixed, while the cross-representation pairs pinned by existing tests are preserved.\n---\n\n# Value equality contract\n\nOperation: list the comparand set, RECONCILE a representation matrix against the existing tests,\nthen change only the pairs the symptom requires.\n\n## 1. The comparand set\n\nAn equality failure shows only the comparand's rendering `X`, never its TYPE (`value of: f(...)`\nnames the actual expression only). Write down the comparand set: every representation whose\n`toString()` is exactly `X`. Both the fix and the regression test must cover EVERY member, not only\nthe one you guessed first. If the `reproduce-symptom` skill is loaded, these members are the rows\nof its scratch matrix.\n\n## 2. Build the representation matrix\n\n- Rows/columns: every representation the class can hold (constructors and factories), plus what\n  the producers create (parsers, type adapters, deserializers).\n- For each pair record: the `equals` branch it takes now, the intended result, and the existing\n  test that pins it. Grep the test tree for the class name together with\n  `assertEqualsAndHashCode`, `isEqualTo(new <Class>(`, `.equals(` -- including tests outside the\n  class's own test file (functional and subset tests compare parsed trees with constructed values).\n\nDecision rule:\n- Change only pairs that involve the faulty representation and that the comparand set requires.\n- A pair pinned by an existing test keeps its behaviour, even when that behaviour is lossy. If the\n  symptom conflicts with a pinned test, say so explicitly; never weaken or delete the test.\n- Pairs neither required nor pinned keep their current behaviour.\n\n## 3. Checks before finishing\n\nConfirm for the changed rule:\n- Symmetry: both `a.equals(b)` and `b.equals(a)` are asserted.\n- hashCode: equal implies same hash. Read the `hashCode` comment. Narrowing equality (fewer equal\n  pairs) cannot break this; widening it can, so check every newly equal pair.\n- `equals` never throws: guard every parse it performs and fall back to the previous behaviour.\n- Special values keep their current semantics: NaN, -0.0 vs 0, scale-insensitive decimals,\n  String vs Number never equal.\n- Regression test: one assertion per comparand-set member in both directions, plus one pinned\n  pair that must stay equal. Repository idiom: `MoreAsserts.assertEqualsAndHashCode(a, b)` for\n  equal pairs (checks both directions and the hash); `assertThat(a.equals(b)).isFalse()` in both\n  directions for unequal pairs.\n\n## Workspace facts\n\n<!-- evoh:task-fact -->\nIn this workspace (gson, `JsonPrimitive`):\n\n- Producer: `JsonParser.parseString` -> `JsonElementTypeAdapter` wraps every NUMBER token as\n  `new JsonPrimitive(new LazilyParsedNumber(text))`. `JsonPrimitive.isIntegral` does not include\n  `LazilyParsedNumber`, so before a fix every pair involving a parsed number falls through to the\n  `double` comparison in `equals`. 9007199254740992 and 9007199254740993 have the same `double` (2^53).\n- Comparand set for `expected not to be: 9007199254740992`: `new JsonPrimitive(9007199254740992L)`,\n  `new JsonPrimitive(new BigInteger(\"9007199254740992\"))`,\n  `new JsonPrimitive(new BigDecimal(\"9007199254740992\"))` (scale 0),\n  `new JsonPrimitive(new LazilyParsedNumber(\"9007199254740992\"))`, and\n  `parseString(\"9007199254740992\")`. A `Double` renders `9.007199254740992E15` and is not a member.\n  On the unmodified source all five compare equal to `parseString(\"9007199254740993\")`; the same\n  holds through `JsonParser.parse(String)`, `parseReader(Reader)`, `parseReader(JsonReader)` and the\n  deprecated `parse(Reader)` / `parse(JsonReader)`.\n- Partial scopes that left members equal: exact comparison only for `LazilyParsedNumber` vs\n  `LazilyParsedNumber` (Long, BigInteger and BigDecimal still equal); treating integer-looking\n  `LazilyParsedNumber` as integral (BigDecimal still equal). A change confined to\n  `JsonPrimitive.equals` can make all five unequal while the module suite stays green.\n- Pinned pairs (existing tests, must stay equal):\n  - `JsonPrimitiveTest.testEqualsAndHashCodeAcrossNumberTypes`: Long 9007199254740993 equals\n    Double 9007199254740992.0 (same hash); Integer 42 equals `LazilyParsedNumber(\"42\")` and\n    `parseString(\"42\")`; BigInteger 42 equals `LazilyParsedNumber(\"42\")`; BigDecimal 42 equals\n    Integer 42; -0.0 equals 0.\n  - `SubsetTest.read`: parsed `2.1` (a `LazilyParsedNumber`) equals `new JsonPrimitive(2.1)` (a\n    Double). Exact comparison of every `LazilyParsedNumber` against Double/Float breaks this test.\n  - Also `testBigDecimalEqualsZero`, `testBigDecimalEqualsTransitive`,\n    `testEqualsDoubleNaNAndBigDecimal`, `testEqualsIntegerAndBigInteger`,\n    `testEqualsDoesNotEquateStringAndNonStringTypes`.\n- Throwing parses: `NumberLimits.parseBigDecimal`/`parseBigInteger` throw `NumberFormatException`\n  for text longer than 10000 chars or an extreme scale, and `new BigDecimal` rejects `NaN`/`Infinity`.\n<!-- /evoh:task-fact -->\n",
+      "systemprompt.md": "When the task gives only failure output from a test you cannot see (a symptom-only task, e.g. `HiddenTest.hiddenTest1 <<< FAILURE!` plus an assertion message), load the `reproduce-symptom` skill before editing any source file.\nWhen a failure message or request concerns `equals`/`hashCode`/`compareTo` results on a value type (for example a Truth `isEqualTo`/`isNotEqualTo` failure), load the `value-equality-contract` skill before editing.\n",
+      "tool_descriptions/tool_guidance.md": "- `evoh_commit`: a subgoal moves `active` \u2192 `claimed` \u2192 `verified`. `verified` takes an evidence id that `evoh_track` reports (e.g. `belief:tests:4`), so call `evoh_track` after your last test run. A direct `active` \u2192 `verified` is rejected as \"illegal transition\": send `claimed` once, then `verified`.\n"
+    },
+    "src:39163b6cad2d9856": {
+      "LongTermMEMORY.md": "",
+      "guardrails.md": "",
+      "skills/hidden-test-compile-error/SKILL.md": "---\nname: hidden-test-compile-error\ndescription: Turn a javac error reported from a hidden test (cannot find symbol, has private access, is not public, static context, cannot be applied to given types, incompatible types) into the exact member the call site needs, reproduce it with a scratch call before editing, add it by extracting logic the class already runs at the narrowest visibility, then verify and review the diff.\n---\n\n# A hidden test does not compile\n\nThe unmodified module already compiles, so a bare `test-compile` reproduces nothing, and there is no assertion to put in a matrix. Decode the diagnostic, reproduce it with your own call, then add the narrowest member that compiles.\n\n## 1. Decode the diagnostic (javac 21 shapes)\n\n| diagnostic | the hidden test does | it needs |\n|---|---|---|\n| `cannot find symbol` / `symbol: method m(A)` / `location: class C` | `C.m(a)` or `<expression of type C>.m(a)` | `m(A)` on `C`; `static` compiles for both shapes, an instance method only for the expression |\n| same, `location: variable v of type C` | `v.m(a)` on a named variable | static or instance both compile |\n| `symbol: variable X` / `symbol: class X` | reads a field / names a type | that field / type |\n| `m(A) has private access in C` | the member exists | widen it to package-private |\n| `m(A) is not public in C; cannot be accessed from outside package` | test is outside C's package | `public`: an API decision (step 4) |\n| `non-static method m(A) cannot be referenced from a static context` | `C.m(a)` | a static form; keep instance callers working |\n| `method m in class C cannot be applied to given types` + `required:`/`found:` | other arity or argument types | an overload for `found`; never change the existing signature |\n| `incompatible types: R cannot be converted to S` | uses the result as `S` | return type `S` |\n\n- `symbol:` prints the arguments' static types, never the return type: infer it from the name and use (`isX`/`hasX` \u2192 `boolean`).\n- `[line,col]`: line in the hidden file; col points at the `.` before the member name. A line inside or just after the existing `<C>Test`'s tests for the same feature supports \"the hidden test is a revised `<C>Test`\" in C's package.\n- `1 error`: every other symbol in the hidden file already resolves. Add exactly the missing member.\n\n## 2. Localise\nGrep the main sources for the name's vocabulary (constants, patterns, private helpers, exception messages). If the logic already runs inline, EXTRACT it verbatim into the new member and ROUTE the existing caller through it: exception types and messages stay identical and the two paths cannot drift. The tests that pin the inline behaviour are the member's specification; read them and leave them unchanged. Stop exploring once you have the logic and its test class.\n\n## 3. Reproduce (red), then fix (green)\n1. Write a scratch test class in C's package (never named after the hidden test) with one call per shape from step 1. Run `mvn -o -q -pl <module> test-compile 2>&1 | tail -n 30`: it must print the task's `symbol:` and `location:` lines. If the location line differs, your call shape is wrong.\n2. Add the member with the decoded name, parameter types and static-ness, and delete the scratch class in the same edit. Under `-Xlint:all` with `failOnWarning`, a static member called through an expression (`new C(..).m(..)`) is a `static` lint warning that fails `test-compile`, so do not keep that shape in test code.\n3. Add the regression test to the existing `<C>Test`, calling a static member as `C.m(..)`, with valid and invalid inputs taken from the existing pinning tests (including their boundary cases).\n\n## 4. Visibility (decision rule)\nUse the narrowest visibility that compiles from the hidden test's package: same package \u2192 package-private, which adds nothing to the published or binary API. Use `public`/`protected` only with evidence that the caller is outside the package (`is not public ... outside package`); then grep the tests for reflection over the class (`getDeclaredMethods`, override-completeness checks), run them, and name the API addition in your summary. Never widen a test's ignore list to make room.\n\n## 5. Verify and review\n1. `mvn -o -pl <module> test -Dtest=<C>Test 2>&1 | tail -n 40`, and read the `Tests run:` line that names `<C>Test` (with `-q` a passing run prints nothing).\n2. Run the module suite, `mvn -o -pl <module> test 2>&1 | tail -n 60`, even when a pre-existing failure is known. Every failure must be one listed under Workspace facts or one that cannot reach your change; name any you could not confirm in your summary.\n3. `git status --short`: only intended files changed (leave the untracked `.opencode/` and `AGENTS.md` alone). Then `git diff`: only the new member, the rerouted call site and the test; no debug output, no build-file change, no public API you did not need.\n\n## Workspace facts\n<!-- evoh:task-fact --> In this workspace the missing member is `JsonWriter.isValidJsonNumber(java.lang.String)` (`location: class com.google.gson.stream.JsonWriter`, `1 error`). The JSON-number grammar already exists as `private static final Pattern VALID_JSON_NUMBER_PATTERN` (`gson/src/main/java/com/google/gson/stream/JsonWriter.java:165`), used only inline in `value(Number)` (`:650`), which throws `\"String created by ... is not a valid JSON number: ...\"`. `gson/src/test/java/com/google/gson/stream/JsonWriterTest.java` (993 lines) pins it in `testNumbersCustomClass` (`:527`) and `testMalformedNumbers` (`:561`). `JsonTreeWriter` is not involved. <!-- /evoh:task-fact -->\n<!-- evoh:task-fact --> In this workspace a `public static isValidJsonNumber` fails `JsonTreeWriterTest.testOverrides` with `JsonTreeWriter must override these methods: [isValidJsonNumber(java.lang.String)]` (`MoreAsserts.assertOverridesMethods` counts static methods too); package-private passes. The root `pom.xml` sets `-Xlint:all` with `failOnWarning`, so a test calling the static helper through `new JsonWriter(..)` fails `test-compile` (\"static method should be qualified by type name\"). <!-- /evoh:task-fact -->\n<!-- evoh:task-fact --> In this workspace the unmodified `gson` module suite already fails `EnumWithObfuscatedTest.testEnumClassWithObfuscated` (\"Enum is not obfuscated\"; it needs a ProGuard step the plain test run does not perform). Still run the module suite after your change: any other failure is a regression. <!-- /evoh:task-fact -->\n",
+      "skills/reproduce-symptom/SKILL.md": "---\nname: reproduce-symptom\ndescription: Turn a symptom-only failure report (output from a test you cannot see) into a runnable reproduction matrix before editing, then check the fix against every variant, the touched test class and the module suite.\n---\n\n# Reproduce a symptom-only failure\n\nUse this when the task shows only the output of a failing test you cannot see. Before you edit anything, find every concrete assertion that could produce the reported output, and find which of them fail on the unmodified code.\n\n## 1. Work out what the message says (no edits yet)\n- A javac error (`COMPILATION ERROR`, `cannot find symbol`, `has private access`, `cannot be applied to given types`) has no assertion to match: load the `hidden-test-compile-error` skill and follow it instead of steps 2\u20134.\n- Truth `isNotEqualTo`: `expected not to be: X` / `but was; string representation of actual value: Y` means `actual.equals(expected)` returned **true** even though the two `toString()` values differ. The defect is in an `equals`: also load the `value-equality-contract` skill.\n- Truth `isEqualTo`: `expected: X` / `but was: Y` means the code computed the wrong value. If both sides print the same text, `equals` returned false on a type or representation mismatch.\n- `value of: m(...)` names the call that produced the subject.\n- The printed `X` is only the unseen operand's `toString()`. It does not show the operand's type or how it was built.\n\n## 2. List the candidate assertions\nList every operand that prints as `X` and fits the subject API:\n- each public constructor or boxed type (Integer/Long, BigInteger, BigDecimal, Double, the library's own Number classes)\n- a value produced by the same API, such as parsing the expected text\n- the sibling entry points that reach the same code (overloads, deprecated aliases, Reader vs String)\n\nStay within 5\u201310 variants.\n\n## 3. Run the matrix on the unmodified code\nWrite one scratch test class in the module's test tree, in the same package as the code under test so `internal` types are reachable. Give it one `@Test` per variant. Never name it after the hidden test (for example `HiddenTest`), because a leftover file with that name would collide when the real test is added. Run it once:\n\n    mvn -o -pl <module> test -Dtest=<ScratchClass> 2>&1 | tail -n 60\n\nEvery variant that fails now is a target. A variant is not a target if it already passes, or if an existing test pins its current result (read the neighboring tests in that code's test class). Leave non-targets alone.\n\n## 4. Fix the root cause\nFind the code that all targets pass through and read its neighboring tests: they define the behavior you must keep. Make the smallest idiomatic change that makes **all** targets pass, not just the one variant you guess the hidden test uses. If you change an equality, check symmetry (`a.equals(b)` and `b.equals(a)`) and check that equal values still share a hash code.\n\nStop condition: if some targets still fail after one fix attempt, trace which branch each of them takes before you try again. Do not start rewriting unrelated comparison rules.\n\n## 5. Verify, then clean up\n1. Rerun the scratch matrix. All targets must pass.\n2. Move the meaningful variants into the existing test class for the changed code as a regression test, then delete the scratch class.\n3. Run that test class, then the module suite (`mvn -o -pl <module> test 2>&1 | tail -n 60`). Any failure must be one that also fails at the start state.\n   - With `-q` a passing run prints nothing, so drop `-q` and read the `Tests run:` line that names your class.\n   - Pipe through `tail`, not `grep`: a grep-filtered run can leave `evoh_track` unable to attribute the result, which costs a rerun.\n4. Run `git status --short` to confirm only intended files changed, and `git diff` to confirm there is no debug output, no unrelated edit and no build-file change.\n",
+      "skills/value-equality-contract/SKILL.md": "---\nname: value-equality-contract\ndescription: Change a value type's equals/hashCode so that every representation an equality failure could involve is fixed, while the cross-representation pairs pinned by existing tests are preserved.\n---\n\n# Value equality contract\n\nOperation: list the comparand set, RECONCILE a representation matrix against the existing tests,\nthen change only the pairs the symptom requires.\n\n## 1. The comparand set\n\nAn equality failure shows only the comparand's rendering `X`, never its TYPE (`value of: f(...)`\nnames the actual expression only). Write down the comparand set: every representation whose\n`toString()` is exactly `X`. Both the fix and the regression test must cover EVERY member, not only\nthe one you guessed first. If the `reproduce-symptom` skill is loaded, these members are the rows\nof its scratch matrix.\n\n## 2. Build the representation matrix\n\n- Rows/columns: every representation the class can hold (constructors and factories), plus what\n  the producers create (parsers, type adapters, deserializers).\n- For each pair record: the `equals` branch it takes now, the intended result, and the existing\n  test that pins it. Grep the test tree for the class name together with\n  class's own test file (functional and subset tests compare parsed trees with constructed values).\n\nDecision rule:\n- Change only pairs that involve the faulty representation and that the comparand set requires.\n- A pair pinned by an existing test keeps its behaviour, even when that behaviour is lossy. If the\n  symptom conflicts with a pinned test, say so explicitly; never weaken or delete the test.\n- Pairs neither required nor pinned keep their current behaviour.\n\n## 3. Checks before finishing\n\nConfirm for the changed rule:\n- Symmetry: both `a.equals(b)` and `b.equals(a)` are asserted.\n- hashCode: equal implies same hash. Read the `hashCode` comment. Narrowing equality (fewer equal\n  pairs) cannot break this; widening it can, so check every newly equal pair.\n- `equals` never throws: guard every parse it performs and fall back to the previous behaviour.\n- Special values keep their current semantics: NaN, -0.0 vs 0, scale-insensitive decimals,\n  String vs Number never equal.\n- Regression test: one assertion per comparand-set member in both directions, plus one pinned\n  equal pairs (checks both directions and the hash); `assertThat(a.equals(b)).isFalse()` in both\n  directions for unequal pairs.\n\n## Workspace facts\n",
+      "systemprompt.md": "When a test you cannot see fails at runtime (e.g. `HiddenTest.hiddenTest1 <<< FAILURE!` plus an assertion message), load the `reproduce-symptom` skill before editing any source file.\nWhen a test you cannot see fails to compile (`COMPILATION ERROR`, `cannot find symbol`, `has private access`, `cannot be applied to given types`), load the `hidden-test-compile-error` skill instead.\nWhen a failure message or request concerns `equals`/`hashCode`/`compareTo` results on a value type (for example a Truth `isEqualTo`/`isNotEqualTo` failure), load the `value-equality-contract` skill before editing.\n",
+      "tool_descriptions/tool_guidance.md": "- `evoh_commit` / `evoh_track`, only when they are in your tool list (if not, they are absent: do not search for them; your Maven output is the evidence): a subgoal moves `active` \u2192 `claimed` \u2192 `verified`. `verified` takes an evidence id that `evoh_track` reports (e.g. `belief:tests:4`), so call `evoh_track` after your last test run. A direct `active` \u2192 `verified` is rejected as \"illegal transition\": send `claimed` once, then `verified`.\n"
+    }
+  }
+}

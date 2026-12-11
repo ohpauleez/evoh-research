@@ -1,0 +1,538 @@
+{
+  "component_credits": {
+    "skills/entry-point-matrix": [
+      {
+        "at": "2026-12-10T16:18:32.885031Z",
+        "detail": {
+          "ablated": [
+            1.0,
+            1.0
+          ],
+          "ablated_outcomes": [
+            1.0,
+            1.0
+          ],
+          "delta_threshold": 0.1,
+          "direction": "negative",
+          "graded_diff": -0.5,
+          "mean_ablated": 1.0,
+          "mean_unablated": 0.5,
+          "min_replicates": 2,
+          "missing_ablated": 0,
+          "missing_unablated": 0,
+          "unablated": [
+            0.5,
+            0.5
+          ],
+          "unablated_outcomes": [
+            0.5,
+            0.5
+          ],
+          "valid_ablated": 2,
+          "valid_unablated": 2
+        },
+        "graded_diff": -0.5,
+        "label": "intervention-supported",
+        "task_id": "gson-c616243d1d"
+      }
+    ]
+  },
+  "daily_champion_id": null,
+  "daily_promotions": [],
+  "entries": {
+    "gen:209952724ae556c4": {
+      "applications": 0,
+      "band": "unknown",
+      "base_outcomes": [],
+      "component_mix": "always_on+skills",
+      "created_at": "2026-12-10T14:58:24.341687Z",
+      "declared_failure_class": "unknown",
+      "derivations": [
+        {
+          "at": "2026-12-10T14:58:24.341627Z",
+          "declared_failure_class": "unknown",
+          "genericity_problems": [
+            "1 flagged task-fact span(s) could not be applied exactly"
+          ],
+          "genericity_verified": false,
+          "origin_group_id": "grp-b6dcdab3b885",
+          "origin_task_id": "gson-56283e3343",
+          "parent_tree_id": null,
+          "screening": {
+            "clean_of_fix_identifiers": true,
+            "code_identifier_hits": [],
+            "fix_identifiers_checked": 18,
+            "flagged_task_fact_spans": 16,
+            "genericity_problems": [
+              "1 flagged task-fact span(s) could not be applied exactly"
+            ],
+            "genericity_verified": false,
+            "identifier_check_ran": true,
+            "kept_flagged_spans": [],
+            "layers_triggered": [
+              "layer1_tags",
+              "layer2_splitter",
+              "layer3_identifiers"
+            ],
+            "residual_identifiers": [],
+            "splitter_error": null,
+            "splitter_ran": true,
+            "stripped_by_layer": {
+              "layer1_tags": 2,
+              "layer2_splitter": 5,
+              "layer3_identifiers": 6,
+              "layer3_identifiers_redacted": 1
+            },
+            "task_facts": 14,
+            "unmatched_splitter_spans": [
+              {
+                "file": "skills/gson-number-semantics/SKILL.md",
+                "reason": "span text not found exactly",
+                "text": "- Pinned by `JsonPrimitiveTest`: `testEqualsAndHashCodeAcrossNumberTypes` (Long 9007199254740993\n  EQUALS Double 9007199254740992.0 with equal hash; Integer 42 equals LazilyParsedNumber \"42\" with\n  equal hash; BigDecimal \"42\" equals 42), `testEqualsAcrossTypes` (BigDecimal \"0\" = 0),\n  `testBigDecimalEqualsTransitive`, `testEqualsDoesNotEquateStringAndNonStringTypes`\n  (`JsonPrimitive(\"0\") != JsonPrimitive(0))."
+              }
+            ]
+          },
+          "source_tree_id": "src:47dc240f7d8bcfce"
+        }
+      ],
+      "derived_from": "src:47dc240f7d8bcfce",
+      "epoch": "epoch:657c280600cf6932",
+      "eviction_count": 0,
+      "genericity_problems": [
+        "1 flagged task-fact span(s) could not be applied exactly"
+      ],
+      "genericity_review": {},
+      "genericity_verified": false,
+      "matched_h0_deltas": [],
+      "origin_group_id": "grp-b6dcdab3b885",
+      "origin_task_id": "gson-56283e3343",
+      "outcomes_by_band": {},
+      "panel_scores": {},
+      "parent_tree_id": null,
+      "promoted_block": null,
+      "reexecution_fitness": {},
+      "reexecution_missing": 0,
+      "reexecution_passes": 0,
+      "reexecution_runs": 0,
+      "reexecution_score": null,
+      "reexecutions": [],
+      "resolved_tasks_by_class": {},
+      "source_tree_id": "src:47dc240f7d8bcfce",
+      "status": "retired",
+      "status_reason": "invalid: skill 'gson-number-semantics' is never named in the always-on text, so the agent will not know to invoke it \u2014 an untriggered skill is dead weight. Fix it by adding a trigger line naming `gson-number-semantics` to systemprompt.md or guardrails.md, e.g. \"When <the situation this skill handles>, load t",
+      "stratum_qualified": false,
+      "success_sum": 0.0,
+      "task_type": "maven",
+      "tree": {
+        "skills/gson-number-semantics/SKILL.md": "---\nname: gson-number-semantics\ndescription: Representation catalogue and the equals/hashCode/conversion contract for JSON numbers in gson (, , NumberLimits, ToNumberPolicy), with a red-first counterpart matrix. Use when fixing or changing how numbers are compared, hashed, converted or bounded.\n---\n\n# Gson number semantics\n\nA JSON number reaches user code in several Java representations. A precision or equality fix that\nworks for one of them and not for the others is the typical incomplete fix in this area.\n\n## 1. Build the counterpart matrix before editing\n\nCLASSIFY, do not guess. Inputs: the value from the symptom, the current bodies of\n(in your reasoning, never in the deliverable): for every counterpart class in the catalogue below,\n\n    pair (symptom value, counterpart class) -> branch of equals it takes today -> result today -> result after the change\n\nGet the list of \"exact\" Number classes from the repository, not from memory: gson enumerates them\nitself where it decides which `Number` classes always print a valid JSON number.\n\nThen:\n\n1. **Pinned rows.** Grep the existing test class for cross-type assertions. They are constraints the\n   fix must keep. If a pinned assertion and a new row cannot both hold, keep the pinned behavior and\n   say so in the final message.\n2. **Red first.** Add the rows as one test method in the existing test class and run it against\n   the unmodified main code (`mvn -o -q -pl gson test -Dtest=JsonPrimitiveTest`). Every failing\n   row is the same defect and in scope; a row that already passes needs no code change.\n3. **Fix and rerun** until every row and every pinned assertion passes.\n\n## 2. Decision rules\n\n1. COUNTERPART TYPE IS NOT IN THE SYMPTOM. A Truth message like `expected not to be: N ... but was;\n   string representation of actual value: M` means `equals` returned true while the `toString`s\n   differ, so the defect is in equality, not in parsing. It shows the counterpart only as text, and\n   only the one you assumed.\n2. EXACT vs FLOATING. Compare exactly when both sides have an exact decimal value (the exact list\n   `double` path; the pinned Long-vs-Double test shows that is the contract.\n3. SCOPE. Change only pairs that involve the representation named in the symptom. Pairs between\n   two other types (for example Long vs AtomicLong, Long vs BigDecimal) are unrelated behavior\n   unless the request names them.\n4. NARROW vs WIDEN. Making `equals` return false for more pairs never breaks hash consistency.\n   Making it return true for a new pair requires both sides to have the same `double` value, or\n   `hashCode` must change in the same edit.\n5. equals/hashCode MUST NOT START THROWING. Any `NumberLimits` parse added to `equals`/`hashCode`\n   goes in `try { ... } catch (NumberFormatException e)` and falls back to the old branch. A\n   hand-written digit scan is not a substitute: it lets 10_001-digit text through to a parse that\n   throws.\n6. `getAs*` methods document `@throws NumberFormatException`; keep each one's result and exception\n   for inputs outside the requested change.\n\n## 3. Before finishing, confirm\n",
+        "systemprompt.md": "A symptom-only failure message shows one instance of the broken behavior. When it reports a wrong comparison, it shows the other operand only as text, and several types can print that same text. Before finishing, list the types that print it in this repository, and make sure both the fix and your added test cover each of them paired with the reported value; pairs between two other types are outside the request.\n",
+        "tool_descriptions/tool_guidance.md": "# Tool notes\n\n- `evoh_commit`: a subgoal goes `active` \u2192 `claimed` \u2192 `verified`; `active` \u2192 `verified` is rejected. `verified` needs the latest evidence id from `evoh_track`, recorded after your last edit. The runtime opens and closes `ob:*` subgoals itself; committing one is rejected. If `ob:tests` stays open after a fresh passing run (for example because the module suite has a pre-existing failure), leave it.\n"
+      },
+      "tree_id": "gen:209952724ae556c4",
+      "validation_errors": [
+        "skill 'gson-number-semantics' is never named in the always-on text, so the agent will not know to invoke it \u2014 an untriggered skill is dead weight. Fix it by adding a trigger line naming `gson-number-semantics` to systemprompt.md or guardrails.md, e.g. \"When <the situation this skill handles>, load the `gson-number-semantics` skill.\""
+      ],
+      "validation_passed": false
+    },
+    "gen:a37d17173ba5bb20": {
+      "applications": 0,
+      "band": "unknown",
+      "base_outcomes": [],
+      "component_mix": "always_on+skills",
+      "created_at": "2026-12-10T16:18:25.057054Z",
+      "declared_failure_class": "unknown",
+      "derivations": [
+        {
+          "at": "2026-12-10T16:18:25.056980Z",
+          "declared_failure_class": "unknown",
+          "genericity_problems": [
+            "1 flagged task-fact span(s) could not be applied exactly"
+          ],
+          "genericity_verified": false,
+          "origin_group_id": "grp-4df667f19ff4",
+          "origin_task_id": "gson-c616243d1d",
+          "parent_tree_id": null,
+          "screening": {
+            "clean_of_fix_identifiers": true,
+            "code_identifier_hits": [],
+            "fix_identifiers_checked": 21,
+            "flagged_task_fact_spans": 8,
+            "genericity_problems": [
+              "1 flagged task-fact span(s) could not be applied exactly"
+            ],
+            "genericity_verified": false,
+            "identifier_check_ran": true,
+            "kept_flagged_spans": [],
+            "layers_triggered": [
+              "layer1_tags",
+              "layer3_identifiers"
+            ],
+            "residual_identifiers": [],
+            "splitter_error": null,
+            "splitter_ran": true,
+            "stripped_by_layer": {
+              "layer1_tags": 3,
+              "layer3_identifiers": 12
+            },
+            "task_facts": 15,
+            "unmatched_splitter_spans": [
+              {
+                "file": "tool_descriptions/tool_guidance.md",
+                "reason": "span text not found exactly",
+                "text": "- <!-- evoh:task-fact --> In this workspace main code compiles with `--release 8`, so no pattern-matching `instanceof`, `var`, records or switch expressions in main code. Test code compiles with release 11. Checks the runs hit: `IdentifierName` (write acronyms as words: `parseWithIoException`, not `parseWithIOException`), a raw type in a test (`TypeAdapter<Id>`; use `gson.getAdapter(new TypeToken<Id<?>>() {})`), unused imports, and `SystemOut` in tests. <!-- /evoh:task-fact -->"
+              }
+            ]
+          },
+          "source_tree_id": "src:88a67eadcda82df2"
+        }
+      ],
+      "derived_from": "src:88a67eadcda82df2",
+      "epoch": "epoch:657c280600cf6932",
+      "eviction_count": 0,
+      "genericity_problems": [
+        "1 flagged task-fact span(s) could not be applied exactly"
+      ],
+      "genericity_review": {},
+      "genericity_verified": false,
+      "matched_h0_deltas": [],
+      "origin_group_id": "grp-4df667f19ff4",
+      "origin_task_id": "gson-c616243d1d",
+      "outcomes_by_band": {},
+      "panel_scores": {},
+      "parent_tree_id": null,
+      "promoted_block": null,
+      "reexecution_fitness": {
+        "replicates": 2,
+        "t0_passed": 2
+      },
+      "reexecution_missing": 0,
+      "reexecution_passes": 2,
+      "reexecution_runs": 2,
+      "reexecution_score": 0.5,
+      "reexecutions": [
+        {
+          "at": "2026-12-10T16:18:25.058220Z",
+          "cost_usd": 0.0,
+          "fitness_summary": {
+            "replicates": 2,
+            "t0_passed": 2
+          },
+          "missing_replicates": 0,
+          "outcomes": [
+            0.5,
+            0.5
+          ],
+          "reexecution_id": "rx:gson-c616243d1d:gen:a37d17173ba5bb20",
+          "run_ids": [
+            "gson-c616243d1d-main-rx1",
+            "gson-c616243d1d-main-rx2"
+          ],
+          "valid_replicates": 2
+        }
+      ],
+      "resolved_tasks_by_class": {},
+      "source_tree_id": "src:88a67eadcda82df2",
+      "status": "research",
+      "status_reason": "genericity unverified: 1 flagged task-fact span(s) could not be applied exactly",
+      "stratum_qualified": false,
+      "success_sum": 0.0,
+      "task_type": "maven",
+      "tree": {
+        "skills/entry-point-matrix/SKILL.md": "---\nname: entry-point-matrix\ndescription: Use before editing main code when a fix changes what a shared helper or public method throws, wraps or returns (exception type or cause, I/O-versus-syntax mapping) and more than one public entry point reaches that code. Measure a before/after outcome table per entry point, choose the fix location that changes only the requested rows, and report every other changed row.\n---\n\n# Entry-point matrix\n\nAn exception type is public API: callers catch it by class. A helper's behavior reaches every public method that calls it, and existing tests rarely cover I/O-failure paths, so the module suite can stay green while a documented `@throws` silently changes. Measure before the edit and after it; do not infer the effect from the diff.\n\n## Steps\n\n1. **Trace.** Find the producer: the frame that does the unwanted conversion, e.g. `catch (X e) { throw new Y(e); }`. Run `grep -rn \"<Helper>.<method>(\" <module>/src/main/java`. For each caller, list the public methods users call, including overloads and siblings of the reported entry point and facades that call `adapter.read(...)` directly. For each one, note its declared `throws`, its javadoc `@throws`, and every catch block between it and the producer. An outer `catch (IOException e)` silently re-maps anything you newly let propagate.\n2. **Choose inputs** that reach the producer at different depths: a failure on the first read, and a failure after a complete first token plus a few more chars (facades peek or read ahead, so the same failing reader lands in different catch blocks). Add one unrelated input that must not change, such as malformed JSON that should give a syntax exception.\n3. **Baseline before editing main code.** Copy the template into the module's test tree, add one row per entry point and input, and run `mvn -o -q -pl <module> test -Dtest=MatrixProbeTest`. Keep the printed table.\n4. **Edit, rerun, compare** the new table with the baseline row by row.\n5. **Decide.** Keep a fix location only if the changed rows are the requested ones (plus overloads that delegate to it). For any other changed row, move the fix closer to the reported entry point and repeat step 4. If a change is truly unavoidable, pin it with a test and name it in the final message as `entry point: before -> after`.\n   - Do not rewrite a facade's catch-all mapping (even one marked TODO) inside a narrow fix: it re-maps the outcome for every adapter and caller.\n   - Syntax-flavoured `IOException` subclasses (`MalformedJsonException`, `EOFException`) stay syntax errors, and an \"empty document -> null/JsonNull\" special case must survive.\n   - A documented `@throws` is the contract. Never add a checked `throws` to a public method.\n   - When unwrapping, rethrow the cause only if it is the checked type the method declares (`cause instanceof IOException`); rethrow everything else unchanged.\n\n## Template\n\nA gson example; adapt the package, adapters and calls. Under an Error Prone `-Werror` build keep `@SuppressWarnings(\"SystemOut\")`, and assign results you do not use (`var unused = in.peek();`).\n\n```java\npackage com.google.gson;\n\nimport java.io.IOException;\nimport java.io.Reader;\nimport org.junit.Test;\n\npublic class MatrixProbeTest {\n  interface Call {\n    Object run() throws Exception;\n  }\n\n  private static String outcome(Call call) {\n    try {\n      return \"returned \" + call.run();\n    } catch (Throwable t) {\n      Throwable c = t.getCause();\n      return t.getClass().getSimpleName() + (c == null ? \"\" : \" <- \" + c.getClass().getSimpleName());\n    }\n  }\n\n  /** Returns {@code prefix} one char per read, then throws. */\n  private static Reader failingAfter(String prefix) {\n    return new Reader() {\n      private int pos;\n\n      @Override\n      public int read(char[] buf, int off, int len) throws IOException {\n        if (len == 0) {\n          return 0;\n        }\n        if (pos < prefix.length()) {\n          buf[off] = prefix.charAt(pos++);\n          return 1;\n        }\n      }\n\n      @Override\n      public void close() {}\n    };\n  }\n\n  @Test\n  @SuppressWarnings(\"SystemOut\")\n  public void matrix() {\n    StringBuilder sb = new StringBuilder(\"\\nMATRIX\\n\");\n    for (String prefix : new String[] {\"\", \"[\\\"a\\\",\"}) {\n          .append('\\n');\n          .append('\\n');\n    }\n        .append('\\n');\n    System.out.println(sb);\n  }\n}\n```\n\n## Measured in this workspace\n",
+        "systemprompt.md": "Outside the requested change, public API, documented `@throws` types and messages, and the existing tests are the contract.\n\n1. Reproduce before editing main code: write the regression test first and run it on the unmodified code. It must fail for the reported reason.\n2. After the edit, verify in widening steps: the reproducing test class, then the test classes of the changed code's callers, then the whole module once (`mvn -o -q -pl <module> test`). Compare that run with the baseline failures, not with zero.\n\nWhen a fix changes what a shared helper or public method throws, wraps or returns, and more than one public entry point reaches that code, load the `entry-point-matrix` skill before editing main code.\n",
+        "tool_descriptions/tool_guidance.md": "## Maven output\n\n- Main and test code compile with Error Prone under `-Werror`. With `-q`, a build that fails on a warning prints only `warnings found and -Werror specified`, without the warning itself. Rerun the same command once without `-q`, piped through `grep -A3 '\\.java:\\['`, to get `file:[line,col] [CheckName] message`, and fix the code it names. Do not add `@SuppressWarnings` to main code just to make the build pass. If the grep prints nothing, read the last 60 lines of the unfiltered output once.\n-\n"
+      },
+      "tree_id": "gen:a37d17173ba5bb20",
+      "validation_errors": [],
+      "validation_passed": true
+    }
+  },
+  "gate_evaluations": {},
+  "h0_outcomes": [
+    {
+      "band": "unknown",
+      "outcomes": [
+        0.0,
+        0.0
+      ],
+      "task_id": "gson-56283e3343",
+      "task_type": "maven"
+    },
+    {
+      "band": "unknown",
+      "outcomes": [
+        1.0,
+        1.0
+      ],
+      "task_id": "gson-c616243d1d",
+      "task_type": "maven"
+    }
+  ],
+  "parent_selection_history": [
+    {
+      "block_id": "block-000",
+      "version": "ps:9adb100f881f"
+    },
+    {
+      "block_id": "block-001",
+      "version": "ps:9adb100f881f"
+    }
+  ],
+  "parent_selection_state": {
+    "block_id": "block-001",
+    "champion": null,
+    "scores": {},
+    "version": "ps:9adb100f881f"
+  },
+  "promoted_blocks": {
+    "block-000": {
+      "evicted_retired": [],
+      "evicted_to_research": [],
+      "genericity_unverified": [],
+      "promoted": [],
+      "rejected_to_research": [],
+      "retired": [
+        "gen:209952724ae556c4"
+      ]
+    },
+    "block-001": {
+      "evicted_retired": [],
+      "evicted_to_research": [],
+      "genericity_unverified": [
+        "gen:a37d17173ba5bb20"
+      ],
+      "promoted": [],
+      "rejected_to_research": [
+        "gen:a37d17173ba5bb20"
+      ],
+      "retired": []
+    }
+  },
+  "research_champion_id": null,
+  "schema": "evoh-b.archive/v2",
+  "task_facts": {
+    "src:47dc240f7d8bcfce": [
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:001",
+        "fact_text": "in this workspace:\n- Every tree entry point (`JsonParser.parseString`, `parseReader(Reader)`, `parseReader(JsonReader)`,\n  deprecated `new JsonParser().parse(...)`) goes through `JsonElementTypeAdapter.readTerminal`, which\n  wraps the verbatim token text: `new JsonPrimitive(new LazilyParsedNumber(number))`\n  (`internal/bind/JsonElementTypeAdapter.java:64`). The text may be integer form, decimal, or\n  exponent (`1e9999`). `ToNumberPolicy.LAZILY_PARSED_NUMBER` uses `in.nextString()`, so a\n  LazilyParsedNumber can also hold quoted or malformed text.\n- The repository's exact-decimal list is `JsonWriter.alwaysCreatesValidJsonNumber`: Integer, Long,\n  Byte, Short, BigDecimal, BigInteger, AtomicInteger, AtomicLong. LazilyParsedNumber is excluded\n  \"because it could contain a malformed string\"; Float/Double are excluded (NaN/Infinity).\n- `JsonPrimitive.isIntegral` covers only BigInteger, Long, Integer, Short, Byte. It does NOT cover\n  LazilyParsedNumber, BigDecimal, AtomicInteger or AtomicLong; those pairs fall through to the\n  `double` comparison in `equals` (BigDecimal-vs-BigDecimal alone uses `compareTo`).\n- `hashCode` hashes the `double` value in every numeric branch (comment cites issue 992).\n- Pinned by `JsonPrimitiveTest`: `testEqualsAndHashCodeAcrossNumberTypes` (Long 9007199254740993\n  EQUALS Double 9007199254740992.0 with equal hash; Integer 42 equals LazilyParsedNumber \"42\" with\n  equal hash; BigDecimal \"42\" equals 42), `testEqualsAcrossTypes` (BigDecimal \"0\" = 0),\n  `testBigDecimalEqualsTransitive`, `testEqualsDoesNotEquateStringAndNonStringTypes`\n  (JsonPrimitive(\"0\") != JsonPrimitive(0)).\n- `NumberLimits.parseBigDecimal/parseBigInteger` throw NumberFormatException for text longer than\n  10_000 chars (\"Number string too large: ...\") or |scale| >= 10_000 (\"Number has unsupported scale:\n  ...\"); `functional/NumberLimitsTest` pins those messages.\n- Every main package is `@CheckReturnValue` and Error Prone runs with `-Werror` (main and test): a\n  discarded result such as `NumberLimits.parseBigInteger(s);` or `lazy.hashCode();` fails\n  `test-compile`; assign it (`var unused = ...`) or assert on it.\n- `mvn -o -q -pl gson test` (whole module) fails at the start state with exactly one unrelated\n  failure, `functional.EnumWithObfuscatedTest.testEnumClassWithObfuscated`; any other failure is yours.",
+        "source_fingerprint": "src:47dc240f7d8bcfce",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:002",
+        "fact_text": "in this workspace, verified by rebuilding the earlier deliverables in the\neditor sandbox:\n- Two fixes that made parsed integers compare via BigInteger only against integral counterparts\n  still left `parseString(\"9007199254740993\")` EQUAL to\n  `new JsonPrimitive(new BigDecimal(\"9007199254740992\"))` and to\n  `new JsonPrimitive(new AtomicLong(9007199254740992L))` (same message as the symptom). One of them,\n  using a digit-scan helper, also made `equals` throw \"Number string too large\" for a 10_001-digit\n  LazilyParsedNumber, where the start state returns normally.\n- An `equals` branch taken only when one side is a LazilyParsedNumber and both sides are in the exact\n  list, comparing `BigDecimal` values with `compareTo` (lazy text via `NumberLimits.parseBigDecimal`\n  in a try/catch that falls through on NumberFormatException), made both rows unequal, kept\n  lazy-vs-Double unchanged, left non-lazy pairs unchanged, and the module suite listed only the\n  pre-existing failure.\n- Applying the exact comparison to EVERY exact pair also flips `new JsonPrimitive(9007199254740993L)`\n  vs BigDecimal / AtomicLong 9007199254740992 from equal to unequal: pairs outside the request.",
+        "source_fingerprint": "src:47dc240f7d8bcfce",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:003",
+        "fact_text": "- [ ] The added test asserts the symptom's inequality once per counterpart class: parsed\n      (`JsonParser.parseString`), Long, BigInteger, scale-0 BigDecimal, AtomicLong (plus Integer and\n      AtomicInteger where the value fits), and it failed on the unmodified main code.",
+        "source_fingerprint": "src:47dc240f7d8bcfce",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:004",
+        "fact_text": "- [ ] The equal value in each of those classes still compares equal with an equal hash\n      (`MoreAsserts.assertEqualsAndHashCode`).",
+        "source_fingerprint": "src:47dc240f7d8bcfce",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:005",
+        "fact_text": "- [ ] Float/Double counterparts give the same result as before the change.",
+        "source_fingerprint": "src:47dc240f7d8bcfce",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:006",
+        "fact_text": "- [ ] Text that NumberLimits rejects (`\"1\".repeat(10_001)`, `\"1e10000\"`) wrapped in a\n      LazilyParsedNumber does not make `equals` or `hashCode` throw.",
+        "source_fingerprint": "src:47dc240f7d8bcfce",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:007",
+        "fact_text": "- [ ] `JsonPrimitiveTest` and `functional.NumberLimitsTest` pass; the module suite shows no new\n      failures.",
+        "source_fingerprint": "src:47dc240f7d8bcfce",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:008",
+        "fact_text": "description: Representation catalogue and the equals/hashCode/conversion contract for JSON numbers in gson (JsonPrimitive, LazilyParsedNumber, NumberLimits, ToNumberPolicy), with a red-first counterpart matrix. Use when fixing or changing how numbers are compared, hashed, converted or bounded.",
+        "source_fingerprint": "src:47dc240f7d8bcfce",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:009",
+        "fact_text": "`JsonPrimitive.equals`, `hashCode`, `isIntegral` and the `getAs*` method involved. Required result",
+        "source_fingerprint": "src:47dc240f7d8bcfce",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:010",
+        "fact_text": "JsonPrimitive prints Long, BigInteger, scale-0 BigDecimal, AtomicLong/AtomicInteger and",
+        "source_fingerprint": "src:47dc240f7d8bcfce",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:011",
+        "fact_text": "LazilyParsedNumber identically. The fix must hold for EVERY exact class in the catalogue, not",
+        "source_fingerprint": "src:47dc240f7d8bcfce",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:012",
+        "fact_text": "plus a LazilyParsedNumber whose text parses). Leave pairs involving Float/Double on the existing",
+        "source_fingerprint": "src:47dc240f7d8bcfce",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:013",
+        "fact_text": "When a change touches how gson represents, compares, hashes or converts JSON numbers (JsonPrimitive equals/hashCode/getAs*, LazilyParsedNumber, NumberLimits, ToNumberPolicy), load the `gson-number-semantics` skill before editing.",
+        "source_fingerprint": "src:47dc240f7d8bcfce",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:014",
+        "fact_text": "- `evoh_program`: call it directly, e.g. `evoh_program(name=\"locate_entry_points\", args={\"class_name\": \"JsonPrimitive\", \"method_name\": \"equals\"})`. Its PROGRAM.md is not in the checkout; do not look for `.evoh/programs/`.",
+        "source_fingerprint": "src:47dc240f7d8bcfce",
+        "task_id": "gson-56283e3343"
+      }
+    ],
+    "src:88a67eadcda82df2": [
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:001",
+        "fact_text": "In this workspace (gson, module `gson`), measured on the start state. STE = `SocketTimeoutException`; \"deser\" = a `JsonDeserializer<String>` registered for `String` (the `TreeTypeAdapter` path); \"mid\" = the reader delivers `[\"a\",` and then throws.\n\n- `Streams.parse(JsonReader)` maps an empty-document `EOFException` to `JsonNull`; other `EOFException`, `MalformedJsonException` and `NumberFormatException` to `JsonSyntaxException`; any other `IOException` to `JsonIOException`. Its main callers: `TreeTypeAdapter.read` (`internal/bind/TreeTypeAdapter.java:91`, only when a deserializer is registered), `JsonParser.parseReader(JsonReader)` (`JsonParser.java:144`), `JsonStreamParser.next` (`JsonStreamParser.java:89`).\n- `TypeAdapter.fromJson(Reader)` (`TypeAdapter.java:211`) is `read(new JsonReader(in))`, and `fromJson(String)` delegates to it. `fromJsonTree(JsonElement)` declares no checked exception and documents `@throws JsonIOException wrapping IOExceptions thrown by read`.\n- `Gson.fromJson(JsonReader, TypeToken)` (`Gson.java:1087`), where every `Gson.fromJson` Reader/String overload ends, switches a default reader to LENIENT and peeks before calling the adapter. It maps an empty-document `EOFException` to null, and `IllegalStateException` and every `IOException` to `JsonSyntaxException` (`:1127`, marked TODO). A `JsonIOException` thrown by the adapter passes through unchanged.\n- Start-state table:\n  - deser, `getAdapter(String.class).fromJson(reader)` and `.read(new JsonReader(reader))`, both depths: `JsonIOException <- STE`. This is the reported bug.\n  - deser, `gson.fromJson(reader, String.class)`: immediate failure gives `JsonSyntaxException <- STE`; mid gives `JsonIOException <- STE`.\n  - Plain `new Gson()`, `fromJson(reader, String[].class)`, both depths, and a custom `TypeAdapter` whose `read` throws a plain `IOException` called through `gson.fromJson(String)`: `JsonSyntaxException <- STE`.\n  - `JsonParser.parseReader`, both depths: `JsonIOException <- STE`. Malformed `{a:1,,}` through `Gson.fromJson`: `JsonSyntaxException <- MalformedJsonException`. `\"{\"` through the deser adapter: `JsonSyntaxException <- EOFException`; `\"\"`: returns null.\n- Measured fix locations (each passes the module suite):\n  - `TreeTypeAdapter.read` propagating the raw `IOException` (a propagating variant of `Streams.parse`): fixes the reported rows, but deser `gson.fromJson` mid changes `JsonIOException -> JsonSyntaxException`.\n  - Also changing `Gson.fromJson`'s `catch (IOException)` to `JsonIOException`: changes the immediate-failure rows, every plain-Gson row and the custom-adapter row `JsonSyntaxException -> JsonIOException`. Without an extra `MalformedJsonException` catch it also fails `functional.JsonParserTest.testExtraCommasInMaps`.\n  - Unwrapping in `TypeAdapter.fromJson(Reader)` (catch `JsonIOException` whose cause is an `IOException`, rethrow the cause): fixes the reported rows and `fromJson(String)`, with every `Gson.fromJson` and `JsonParser` row unchanged. Residuals: a direct `read(JsonReader)` on the deser adapter still throws `JsonIOException`, and a custom adapter's own `JsonIOException(IOException)` is unwrapped by `fromJson` too.",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:002",
+        "fact_text": "6. **Clean up and report.** Delete `MatrixProbeTest`. Encode the requested row, plus any deliberately preserved neighbouring row, as asserting tests in the existing test class for that API (`assertThrows` with the exact type, or `isSameInstanceAs` on the original exception). Check that `git status --short` lists no probe file. Claims in the final message about other entry points come from the AFTER table, including paths that still behave the old way.",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:003",
+        "fact_text": "import java.io.StringReader;",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:004",
+        "fact_text": "import java.net.SocketTimeoutException;",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:005",
+        "fact_text": "throw new SocketTimeoutException(\"response timed out\");",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:006",
+        "fact_text": "JsonDeserializer<String> deserializer = (json, type, context) -> json.getAsString();",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:007",
+        "fact_text": "Gson tree = new GsonBuilder().registerTypeAdapter(String.class, deserializer).create();",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:008",
+        "fact_text": "sb.append(\"TypeAdapter.fromJson(Reader) after '\" + prefix + \"': \")",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:009",
+        "fact_text": ".append(outcome(() -> tree.getAdapter(String.class).fromJson(failingAfter(prefix))))",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:010",
+        "fact_text": "sb.append(\"Gson.fromJson(Reader) after '\" + prefix + \"': \")",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:011",
+        "fact_text": ".append(outcome(() -> tree.fromJson(failingAfter(prefix), String.class)))",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:012",
+        "fact_text": "sb.append(\"unrelated: Gson.fromJson malformed: \")",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:013",
+        "fact_text": ".append(outcome(() -> tree.fromJson(new StringReader(\"{a:1,,}\"), Object.class)))",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:014",
+        "fact_text": "In this workspace the full `gson` module suite takes about 20-30 s. `functional.EnumWithObfuscatedTest.testEnumClassWithObfuscated` fails on the untouched checkout because it expects ProGuard obfuscation, which `mvn test` does not run. Every other test passes at baseline.",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:015",
+        "fact_text": "In this workspace main code compiles with `--release 8`, so no pattern-matching `instanceof`, `var`, records or switch expressions in main code. Test code compiles with release 11. Checks the runs hit: `IdentifierName` (write acronyms as words: `parseWithIoException`, not `parseWithIOException`), a raw type in a test (`TypeAdapter<Id>`; use `gson.getAdapter(new TypeToken<Id<?>>() {})`), unused imports, and `SystemOut` in tests.",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      }
+    ]
+  },
+  "task_specific_trees": {
+    "src:47dc240f7d8bcfce": {
+      "LongTermMEMORY.md": "",
+      "guardrails.md": "",
+      "skills/gson-number-semantics/SKILL.md": "---\nname: gson-number-semantics\ndescription: Representation catalogue and the equals/hashCode/conversion contract for JSON numbers in gson (JsonPrimitive, LazilyParsedNumber, NumberLimits, ToNumberPolicy), with a red-first counterpart matrix. Use when fixing or changing how numbers are compared, hashed, converted or bounded.\n---\n\n# Gson number semantics\n\nA JSON number reaches user code in several Java representations. A precision or equality fix that\nworks for one of them and not for the others is the typical incomplete fix in this area.\n\n## 1. Build the counterpart matrix before editing\n\nCLASSIFY, do not guess. Inputs: the value from the symptom, the current bodies of\n`JsonPrimitive.equals`, `hashCode`, `isIntegral` and the `getAs*` method involved. Required result\n(in your reasoning, never in the deliverable): for every counterpart class in the catalogue below,\n\n    pair (symptom value, counterpart class) -> branch of equals it takes today -> result today -> result after the change\n\nGet the list of \"exact\" Number classes from the repository, not from memory: gson enumerates them\nitself where it decides which `Number` classes always print a valid JSON number.\n\nThen:\n\n1. **Pinned rows.** Grep the existing test class for cross-type assertions. They are constraints the\n   fix must keep. If a pinned assertion and a new row cannot both hold, keep the pinned behavior and\n   say so in the final message.\n2. **Red first.** Add the rows as one test method in the existing test class and run it against\n   the unmodified main code (`mvn -o -q -pl gson test -Dtest=JsonPrimitiveTest`). Every failing\n   row is the same defect and in scope; a row that already passes needs no code change.\n3. **Fix and rerun** until every row and every pinned assertion passes.\n\n<!-- evoh:task-fact --> in this workspace:\n- Every tree entry point (`JsonParser.parseString`, `parseReader(Reader)`, `parseReader(JsonReader)`,\n  deprecated `new JsonParser().parse(...)`) goes through `JsonElementTypeAdapter.readTerminal`, which\n  wraps the verbatim token text: `new JsonPrimitive(new LazilyParsedNumber(number))`\n  (`internal/bind/JsonElementTypeAdapter.java:64`). The text may be integer form, decimal, or\n  exponent (`1e9999`). `ToNumberPolicy.LAZILY_PARSED_NUMBER` uses `in.nextString()`, so a\n  LazilyParsedNumber can also hold quoted or malformed text.\n- The repository's exact-decimal list is `JsonWriter.alwaysCreatesValidJsonNumber`: Integer, Long,\n  Byte, Short, BigDecimal, BigInteger, AtomicInteger, AtomicLong. LazilyParsedNumber is excluded\n  \"because it could contain a malformed string\"; Float/Double are excluded (NaN/Infinity).\n- `JsonPrimitive.isIntegral` covers only BigInteger, Long, Integer, Short, Byte. It does NOT cover\n  LazilyParsedNumber, BigDecimal, AtomicInteger or AtomicLong; those pairs fall through to the\n  `double` comparison in `equals` (BigDecimal-vs-BigDecimal alone uses `compareTo`).\n- `hashCode` hashes the `double` value in every numeric branch (comment cites issue 992).\n- Pinned by `JsonPrimitiveTest`: `testEqualsAndHashCodeAcrossNumberTypes` (Long 9007199254740993\n  EQUALS Double 9007199254740992.0 with equal hash; Integer 42 equals LazilyParsedNumber \"42\" with\n  equal hash; BigDecimal \"42\" equals 42), `testEqualsAcrossTypes` (BigDecimal \"0\" = 0),\n  `testBigDecimalEqualsTransitive`, `testEqualsDoesNotEquateStringAndNonStringTypes`\n  (JsonPrimitive(\"0\") != JsonPrimitive(0)).\n- `NumberLimits.parseBigDecimal/parseBigInteger` throw NumberFormatException for text longer than\n  10_000 chars (\"Number string too large: ...\") or |scale| >= 10_000 (\"Number has unsupported scale:\n  ...\"); `functional/NumberLimitsTest` pins those messages.\n- Every main package is `@CheckReturnValue` and Error Prone runs with `-Werror` (main and test): a\n  discarded result such as `NumberLimits.parseBigInteger(s);` or `lazy.hashCode();` fails\n  `test-compile`; assign it (`var unused = ...`) or assert on it.\n- `mvn -o -q -pl gson test` (whole module) fails at the start state with exactly one unrelated\n  failure, `functional.EnumWithObfuscatedTest.testEnumClassWithObfuscated`; any other failure is yours.\n<!-- /evoh:task-fact -->\n\n## 2. Decision rules\n\n1. COUNTERPART TYPE IS NOT IN THE SYMPTOM. A Truth message like `expected not to be: N ... but was;\n   string representation of actual value: M` means `equals` returned true while the `toString`s\n   differ, so the defect is in equality, not in parsing. It shows the counterpart only as text, and\n   JsonPrimitive prints Long, BigInteger, scale-0 BigDecimal, AtomicLong/AtomicInteger and\n   LazilyParsedNumber identically. The fix must hold for EVERY exact class in the catalogue, not\n   only the one you assumed.\n2. EXACT vs FLOATING. Compare exactly when both sides have an exact decimal value (the exact list\n   plus a LazilyParsedNumber whose text parses). Leave pairs involving Float/Double on the existing\n   `double` path; the pinned Long-vs-Double test shows that is the contract.\n3. SCOPE. Change only pairs that involve the representation named in the symptom. Pairs between\n   two other types (for example Long vs AtomicLong, Long vs BigDecimal) are unrelated behavior\n   unless the request names them.\n4. NARROW vs WIDEN. Making `equals` return false for more pairs never breaks hash consistency.\n   Making it return true for a new pair requires both sides to have the same `double` value, or\n   `hashCode` must change in the same edit.\n5. equals/hashCode MUST NOT START THROWING. Any `NumberLimits` parse added to `equals`/`hashCode`\n   goes in `try { ... } catch (NumberFormatException e)` and falls back to the old branch. A\n   hand-written digit scan is not a substitute: it lets 10_001-digit text through to a parse that\n   throws.\n6. `getAs*` methods document `@throws NumberFormatException`; keep each one's result and exception\n   for inputs outside the requested change.\n\n## 3. Before finishing, confirm\n\n- [ ] The added test asserts the symptom's inequality once per counterpart class: parsed\n      (`JsonParser.parseString`), Long, BigInteger, scale-0 BigDecimal, AtomicLong (plus Integer and\n      AtomicInteger where the value fits), and it failed on the unmodified main code.\n- [ ] The equal value in each of those classes still compares equal with an equal hash\n      (`MoreAsserts.assertEqualsAndHashCode`).\n- [ ] Float/Double counterparts give the same result as before the change.\n- [ ] Text that NumberLimits rejects (`\"1\".repeat(10_001)`, `\"1e10000\"`) wrapped in a\n      LazilyParsedNumber does not make `equals` or `hashCode` throw.\n- [ ] `JsonPrimitiveTest` and `functional.NumberLimitsTest` pass; the module suite shows no new\n      failures.\n\n<!-- evoh:task-fact --> in this workspace, verified by rebuilding the earlier deliverables in the\neditor sandbox:\n- Two fixes that made parsed integers compare via BigInteger only against integral counterparts\n  still left `parseString(\"9007199254740993\")` EQUAL to\n  `new JsonPrimitive(new BigDecimal(\"9007199254740992\"))` and to\n  `new JsonPrimitive(new AtomicLong(9007199254740992L))` (same message as the symptom). One of them,\n  using a digit-scan helper, also made `equals` throw \"Number string too large\" for a 10_001-digit\n  LazilyParsedNumber, where the start state returns normally.\n- An `equals` branch taken only when one side is a LazilyParsedNumber and both sides are in the exact\n  list, comparing `BigDecimal` values with `compareTo` (lazy text via `NumberLimits.parseBigDecimal`\n  in a try/catch that falls through on NumberFormatException), made both rows unequal, kept\n  lazy-vs-Double unchanged, left non-lazy pairs unchanged, and the module suite listed only the\n  pre-existing failure.\n- Applying the exact comparison to EVERY exact pair also flips `new JsonPrimitive(9007199254740993L)`\n  vs BigDecimal / AtomicLong 9007199254740992 from equal to unequal: pairs outside the request.\n<!-- /evoh:task-fact -->\n",
+      "systemprompt.md": "When a change touches how gson represents, compares, hashes or converts JSON numbers (JsonPrimitive equals/hashCode/getAs*, LazilyParsedNumber, NumberLimits, ToNumberPolicy), load the `gson-number-semantics` skill before editing.\n\nA symptom-only failure message shows one instance of the broken behavior. When it reports a wrong comparison, it shows the other operand only as text, and several types can print that same text. Before finishing, list the types that print it in this repository, and make sure both the fix and your added test cover each of them paired with the reported value; pairs between two other types are outside the request.\n",
+      "tool_descriptions/tool_guidance.md": "# Tool notes\n\n- `evoh_program`: call it directly, e.g. `evoh_program(name=\"locate_entry_points\", args={\"class_name\": \"JsonPrimitive\", \"method_name\": \"equals\"})`. Its PROGRAM.md is not in the checkout; do not look for `.evoh/programs/`.\n- `evoh_commit`: a subgoal goes `active` \u2192 `claimed` \u2192 `verified`; `active` \u2192 `verified` is rejected. `verified` needs the latest evidence id from `evoh_track`, recorded after your last edit. The runtime opens and closes `ob:*` subgoals itself; committing one is rejected. If `ob:tests` stays open after a fresh passing run (for example because the module suite has a pre-existing failure), leave it.\n"
+    },
+    "src:88a67eadcda82df2": {
+      "LongTermMEMORY.md": "",
+      "guardrails.md": "",
+      "skills/entry-point-matrix/SKILL.md": "---\nname: entry-point-matrix\ndescription: Use before editing main code when a fix changes what a shared helper or public method throws, wraps or returns (exception type or cause, I/O-versus-syntax mapping) and more than one public entry point reaches that code. Measure a before/after outcome table per entry point, choose the fix location that changes only the requested rows, and report every other changed row.\n---\n\n# Entry-point matrix\n\nAn exception type is public API: callers catch it by class. A helper's behavior reaches every public method that calls it, and existing tests rarely cover I/O-failure paths, so the module suite can stay green while a documented `@throws` silently changes. Measure before the edit and after it; do not infer the effect from the diff.\n\n## Steps\n\n1. **Trace.** Find the producer: the frame that does the unwanted conversion, e.g. `catch (X e) { throw new Y(e); }`. Run `grep -rn \"<Helper>.<method>(\" <module>/src/main/java`. For each caller, list the public methods users call, including overloads and siblings of the reported entry point and facades that call `adapter.read(...)` directly. For each one, note its declared `throws`, its javadoc `@throws`, and every catch block between it and the producer. An outer `catch (IOException e)` silently re-maps anything you newly let propagate.\n2. **Choose inputs** that reach the producer at different depths: a failure on the first read, and a failure after a complete first token plus a few more chars (facades peek or read ahead, so the same failing reader lands in different catch blocks). Add one unrelated input that must not change, such as malformed JSON that should give a syntax exception.\n3. **Baseline before editing main code.** Copy the template into the module's test tree, add one row per entry point and input, and run `mvn -o -q -pl <module> test -Dtest=MatrixProbeTest`. Keep the printed table.\n4. **Edit, rerun, compare** the new table with the baseline row by row.\n5. **Decide.** Keep a fix location only if the changed rows are the requested ones (plus overloads that delegate to it). For any other changed row, move the fix closer to the reported entry point and repeat step 4. If a change is truly unavoidable, pin it with a test and name it in the final message as `entry point: before -> after`.\n   - Do not rewrite a facade's catch-all mapping (even one marked TODO) inside a narrow fix: it re-maps the outcome for every adapter and caller.\n   - Syntax-flavoured `IOException` subclasses (`MalformedJsonException`, `EOFException`) stay syntax errors, and an \"empty document -> null/JsonNull\" special case must survive.\n   - A documented `@throws` is the contract. Never add a checked `throws` to a public method.\n   - When unwrapping, rethrow the cause only if it is the checked type the method declares (`cause instanceof IOException`); rethrow everything else unchanged.\n6. **Clean up and report.** Delete `MatrixProbeTest`. Encode the requested row, plus any deliberately preserved neighbouring row, as asserting tests in the existing test class for that API (`assertThrows` with the exact type, or `isSameInstanceAs` on the original exception). Check that `git status --short` lists no probe file. Claims in the final message about other entry points come from the AFTER table, including paths that still behave the old way.\n\n## Template\n\nA gson example; adapt the package, adapters and calls. Under an Error Prone `-Werror` build keep `@SuppressWarnings(\"SystemOut\")`, and assign results you do not use (`var unused = in.peek();`).\n\n```java\npackage com.google.gson;\n\nimport java.io.IOException;\nimport java.io.Reader;\nimport java.io.StringReader;\nimport java.net.SocketTimeoutException;\nimport org.junit.Test;\n\npublic class MatrixProbeTest {\n  interface Call {\n    Object run() throws Exception;\n  }\n\n  private static String outcome(Call call) {\n    try {\n      return \"returned \" + call.run();\n    } catch (Throwable t) {\n      Throwable c = t.getCause();\n      return t.getClass().getSimpleName() + (c == null ? \"\" : \" <- \" + c.getClass().getSimpleName());\n    }\n  }\n\n  /** Returns {@code prefix} one char per read, then throws. */\n  private static Reader failingAfter(String prefix) {\n    return new Reader() {\n      private int pos;\n\n      @Override\n      public int read(char[] buf, int off, int len) throws IOException {\n        if (len == 0) {\n          return 0;\n        }\n        if (pos < prefix.length()) {\n          buf[off] = prefix.charAt(pos++);\n          return 1;\n        }\n        throw new SocketTimeoutException(\"response timed out\");\n      }\n\n      @Override\n      public void close() {}\n    };\n  }\n\n  @Test\n  @SuppressWarnings(\"SystemOut\")\n  public void matrix() {\n    JsonDeserializer<String> deserializer = (json, type, context) -> json.getAsString();\n    Gson tree = new GsonBuilder().registerTypeAdapter(String.class, deserializer).create();\n    StringBuilder sb = new StringBuilder(\"\\nMATRIX\\n\");\n    for (String prefix : new String[] {\"\", \"[\\\"a\\\",\"}) {\n      sb.append(\"TypeAdapter.fromJson(Reader) after '\" + prefix + \"': \")\n          .append(outcome(() -> tree.getAdapter(String.class).fromJson(failingAfter(prefix))))\n          .append('\\n');\n      sb.append(\"Gson.fromJson(Reader) after '\" + prefix + \"': \")\n          .append(outcome(() -> tree.fromJson(failingAfter(prefix), String.class)))\n          .append('\\n');\n    }\n    sb.append(\"unrelated: Gson.fromJson malformed: \")\n        .append(outcome(() -> tree.fromJson(new StringReader(\"{a:1,,}\"), Object.class)))\n        .append('\\n');\n    System.out.println(sb);\n  }\n}\n```\n\n## Measured in this workspace\n\n<!-- evoh:task-fact -->\nIn this workspace (gson, module `gson`), measured on the start state. STE = `SocketTimeoutException`; \"deser\" = a `JsonDeserializer<String>` registered for `String` (the `TreeTypeAdapter` path); \"mid\" = the reader delivers `[\"a\",` and then throws.\n\n- `Streams.parse(JsonReader)` maps an empty-document `EOFException` to `JsonNull`; other `EOFException`, `MalformedJsonException` and `NumberFormatException` to `JsonSyntaxException`; any other `IOException` to `JsonIOException`. Its main callers: `TreeTypeAdapter.read` (`internal/bind/TreeTypeAdapter.java:91`, only when a deserializer is registered), `JsonParser.parseReader(JsonReader)` (`JsonParser.java:144`), `JsonStreamParser.next` (`JsonStreamParser.java:89`).\n- `TypeAdapter.fromJson(Reader)` (`TypeAdapter.java:211`) is `read(new JsonReader(in))`, and `fromJson(String)` delegates to it. `fromJsonTree(JsonElement)` declares no checked exception and documents `@throws JsonIOException wrapping IOExceptions thrown by read`.\n- `Gson.fromJson(JsonReader, TypeToken)` (`Gson.java:1087`), where every `Gson.fromJson` Reader/String overload ends, switches a default reader to LENIENT and peeks before calling the adapter. It maps an empty-document `EOFException` to null, and `IllegalStateException` and every `IOException` to `JsonSyntaxException` (`:1127`, marked TODO). A `JsonIOException` thrown by the adapter passes through unchanged.\n- Start-state table:\n  - deser, `getAdapter(String.class).fromJson(reader)` and `.read(new JsonReader(reader))`, both depths: `JsonIOException <- STE`. This is the reported bug.\n  - deser, `gson.fromJson(reader, String.class)`: immediate failure gives `JsonSyntaxException <- STE`; mid gives `JsonIOException <- STE`.\n  - Plain `new Gson()`, `fromJson(reader, String[].class)`, both depths, and a custom `TypeAdapter` whose `read` throws a plain `IOException` called through `gson.fromJson(String)`: `JsonSyntaxException <- STE`.\n  - `JsonParser.parseReader`, both depths: `JsonIOException <- STE`. Malformed `{a:1,,}` through `Gson.fromJson`: `JsonSyntaxException <- MalformedJsonException`. `\"{\"` through the deser adapter: `JsonSyntaxException <- EOFException`; `\"\"`: returns null.\n- Measured fix locations (each passes the module suite):\n  - `TreeTypeAdapter.read` propagating the raw `IOException` (a propagating variant of `Streams.parse`): fixes the reported rows, but deser `gson.fromJson` mid changes `JsonIOException -> JsonSyntaxException`.\n  - Also changing `Gson.fromJson`'s `catch (IOException)` to `JsonIOException`: changes the immediate-failure rows, every plain-Gson row and the custom-adapter row `JsonSyntaxException -> JsonIOException`. Without an extra `MalformedJsonException` catch it also fails `functional.JsonParserTest.testExtraCommasInMaps`.\n  - Unwrapping in `TypeAdapter.fromJson(Reader)` (catch `JsonIOException` whose cause is an `IOException`, rethrow the cause): fixes the reported rows and `fromJson(String)`, with every `Gson.fromJson` and `JsonParser` row unchanged. Residuals: a direct `read(JsonReader)` on the deser adapter still throws `JsonIOException`, and a custom adapter's own `JsonIOException(IOException)` is unwrapped by `fromJson` too.\n<!-- /evoh:task-fact -->\n",
+      "systemprompt.md": "Outside the requested change, public API, documented `@throws` types and messages, and the existing tests are the contract.\n\n1. Reproduce before editing main code: write the regression test first and run it on the unmodified code. It must fail for the reported reason.\n2. After the edit, verify in widening steps: the reproducing test class, then the test classes of the changed code's callers, then the whole module once (`mvn -o -q -pl <module> test`). Compare that run with the baseline failures, not with zero.\n\nWhen a fix changes what a shared helper or public method throws, wraps or returns, and more than one public entry point reaches that code, load the `entry-point-matrix` skill before editing main code.\n\n<!-- evoh:task-fact --> In this workspace the full `gson` module suite takes about 20-30 s. `functional.EnumWithObfuscatedTest.testEnumClassWithObfuscated` fails on the untouched checkout because it expects ProGuard obfuscation, which `mvn test` does not run. Every other test passes at baseline. <!-- /evoh:task-fact -->\n",
+      "tool_descriptions/tool_guidance.md": "## Maven output\n\n- Main and test code compile with Error Prone under `-Werror`. With `-q`, a build that fails on a warning prints only `warnings found and -Werror specified`, without the warning itself. Rerun the same command once without `-q`, piped through `grep -A3 '\\.java:\\['`, to get `file:[line,col] [CheckName] message`, and fix the code it names. Do not add `@SuppressWarnings` to main code just to make the build pass. If the grep prints nothing, read the last 60 lines of the unfiltered output once.\n- <!-- evoh:task-fact --> In this workspace main code compiles with `--release 8`, so no pattern-matching `instanceof`, `var`, records or switch expressions in main code. Test code compiles with release 11. Checks the runs hit: `IdentifierName` (write acronyms as words: `parseWithIoException`, not `parseWithIOException`), a raw type in a test (`TypeAdapter<Id>`; use `gson.getAdapter(new TypeToken<Id<?>>() {})`), unused imports, and `SystemOut` in tests. <!-- /evoh:task-fact -->\n"
+    }
+  }
+}

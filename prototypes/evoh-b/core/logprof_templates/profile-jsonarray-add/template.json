@@ -1,0 +1,28 @@
+{
+  "key": "profile-jsonarray-add",
+  "kind": "profile_guided",
+  "title": "JsonArray.add trims the backing list on every add",
+  "main_files": [
+    "gson/src/main/java/com/google/gson/JsonArray.java"
+  ],
+  "hidden_test": {
+    "path": "gson/src/test/java/com/google/gson/JsonArrayScalingTest.java",
+    "class": "com.google.gson.JsonArrayScalingTest"
+  },
+  "timing_bound_s": 10,
+  "visible": "unchanged",
+  "workload": {
+    "main_class": "MetricsTreeLoader",
+    "runs": [
+      {
+        "args": [
+          "loop",
+          "20",
+          "60000"
+        ],
+        "jfr": "profile.jfr"
+      }
+    ]
+  },
+  "easy_summary": "Fix slow construction of large JsonArray trees"
+}

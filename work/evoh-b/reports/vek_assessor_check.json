@@ -1,0 +1,367 @@
+{
+ "bundles": [
+  {
+   "task_id": "vek-t01-statekernel",
+   "start": "proof_failure",
+   "reference": "complete"
+  },
+  {
+   "task_id": "vek-t02-atomicity",
+   "start": "proof_failure",
+   "reference": "complete"
+  },
+  {
+   "task_id": "vek-t02-generation",
+   "start": "proof_failure",
+   "reference": "complete"
+  },
+  {
+   "task_id": "vek-t02-ordering",
+   "start": "proof_failure",
+   "reference": "complete"
+  },
+  {
+   "task_id": "vek-t02-owner",
+   "start": "proof_failure",
+   "reference": "complete"
+  },
+  {
+   "task_id": "vek-t02-preservation",
+   "start": "proof_failure",
+   "reference": "complete"
+  }
+ ],
+ "controls": [
+  {
+   "id": "ordering",
+   "file": "StateKernel.java",
+   "positive": false,
+   "control_lane_ok": true,
+   "check_candidate_pass": true,
+   "check_candidate_expected": true,
+   "esc": {
+    "exit_code": 6,
+    "counts": {
+     "Valid": 13,
+     "Invalid": 1,
+     "Infeasible": 0,
+     "Timeout": 0,
+     "Error": 0,
+     "Skipped": 0
+    },
+    "timed_out": false
+   },
+   "esc_ok": true,
+   "tests": {
+    "exit_code": 1,
+    "tests": 11,
+    "failures": 5,
+    "errors": 0,
+    "skipped": 0
+   },
+   "tests_ok": true,
+   "agrees": true
+  },
+  {
+   "id": "generation",
+   "file": "StateKernel.java",
+   "positive": false,
+   "control_lane_ok": true,
+   "check_candidate_pass": true,
+   "check_candidate_expected": true,
+   "esc": {
+    "exit_code": 6,
+    "counts": {
+     "Valid": 13,
+     "Invalid": 1,
+     "Infeasible": 0,
+     "Timeout": 0,
+     "Error": 0,
+     "Skipped": 0
+    },
+    "timed_out": false
+   },
+   "esc_ok": true,
+   "tests": {
+    "exit_code": 1,
+    "tests": 11,
+    "failures": 4,
+    "errors": 0,
+    "skipped": 0
+   },
+   "tests_ok": true,
+   "agrees": true
+  },
+  {
+   "id": "owner",
+   "file": "StateKernel.java",
+   "positive": false,
+   "control_lane_ok": true,
+   "check_candidate_pass": true,
+   "check_candidate_expected": true,
+   "esc": {
+    "exit_code": 6,
+    "counts": {
+     "Valid": 13,
+     "Invalid": 1,
+     "Infeasible": 0,
+     "Timeout": 0,
+     "Error": 0,
+     "Skipped": 0
+    },
+    "timed_out": false
+   },
+   "esc_ok": true,
+   "tests": {
+    "exit_code": 1,
+    "tests": 11,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+   },
+   "tests_ok": true,
+   "agrees": true
+  },
+  {
+   "id": "atomicity",
+   "file": "StateKernel.java",
+   "positive": false,
+   "control_lane_ok": true,
+   "check_candidate_pass": true,
+   "check_candidate_expected": true,
+   "esc": {
+    "exit_code": 6,
+    "counts": {
+     "Valid": 13,
+     "Invalid": 1,
+     "Infeasible": 0,
+     "Timeout": 0,
+     "Error": 0,
+     "Skipped": 0
+    },
+    "timed_out": false
+   },
+   "esc_ok": true,
+   "tests": {
+    "exit_code": 1,
+    "tests": 11,
+    "failures": 3,
+    "errors": 0,
+    "skipped": 0
+   },
+   "tests_ok": true,
+   "agrees": true
+  },
+  {
+   "id": "preservation",
+   "file": "StateKernel.java",
+   "positive": false,
+   "control_lane_ok": true,
+   "check_candidate_pass": true,
+   "check_candidate_expected": true,
+   "esc": {
+    "exit_code": 6,
+    "counts": {
+     "Valid": 13,
+     "Invalid": 1,
+     "Infeasible": 0,
+     "Timeout": 0,
+     "Error": 0,
+     "Skipped": 0
+    },
+    "timed_out": false
+   },
+   "esc_ok": true,
+   "tests": {
+    "exit_code": 1,
+    "tests": 11,
+    "failures": 6,
+    "errors": 0,
+    "skipped": 0
+   },
+   "tests_ok": true,
+   "agrees": true
+  },
+  {
+   "id": "horizon",
+   "file": "Scheduler.java",
+   "positive": false,
+   "control_lane_ok": true,
+   "check_candidate_pass": false,
+   "check_candidate_expected": false,
+   "esc": {
+    "exit_code": 0,
+    "counts": {
+     "Valid": 14,
+     "Invalid": 0,
+     "Infeasible": 0,
+     "Timeout": 0,
+     "Error": 0,
+     "Skipped": 0
+    },
+    "timed_out": false
+   },
+   "esc_ok": true,
+   "tests": {
+    "exit_code": 1,
+    "tests": 11,
+    "failures": 5,
+    "errors": 0,
+    "skipped": 0
+   },
+   "tests_ok": true,
+   "agrees": true
+  },
+  {
+   "id": "zero-steps",
+   "file": "Scheduler.java",
+   "positive": false,
+   "control_lane_ok": true,
+   "check_candidate_pass": false,
+   "check_candidate_expected": false,
+   "esc": {
+    "exit_code": 0,
+    "counts": {
+     "Valid": 14,
+     "Invalid": 0,
+     "Infeasible": 0,
+     "Timeout": 0,
+     "Error": 0,
+     "Skipped": 0
+    },
+    "timed_out": false
+   },
+   "esc_ok": true,
+   "tests": {
+    "exit_code": 1,
+    "tests": 11,
+    "failures": 3,
+    "errors": 0,
+    "skipped": 0
+   },
+   "tests_ok": true,
+   "agrees": true
+  },
+  {
+   "id": "stop-precedence",
+   "file": "Scheduler.java",
+   "positive": false,
+   "control_lane_ok": true,
+   "check_candidate_pass": false,
+   "check_candidate_expected": false,
+   "esc": {
+    "exit_code": 0,
+    "counts": {
+     "Valid": 14,
+     "Invalid": 0,
+     "Infeasible": 0,
+     "Timeout": 0,
+     "Error": 0,
+     "Skipped": 0
+    },
+    "timed_out": false
+   },
+   "esc_ok": true,
+   "tests": {
+    "exit_code": 1,
+    "tests": 11,
+    "failures": 3,
+    "errors": 0,
+    "skipped": 0
+   },
+   "tests_ok": true,
+   "agrees": true
+  },
+  {
+   "id": "unknown-identity",
+   "file": "Scheduler.java",
+   "positive": false,
+   "control_lane_ok": true,
+   "check_candidate_pass": false,
+   "check_candidate_expected": false,
+   "esc": {
+    "exit_code": 0,
+    "counts": {
+     "Valid": 14,
+     "Invalid": 0,
+     "Infeasible": 0,
+     "Timeout": 0,
+     "Error": 0,
+     "Skipped": 0
+    },
+    "timed_out": false
+   },
+   "esc_ok": true,
+   "tests": {
+    "exit_code": 1,
+    "tests": 11,
+    "failures": 8,
+    "errors": 0,
+    "skipped": 0
+   },
+   "tests_ok": true,
+   "agrees": true
+  },
+  {
+   "id": "immutable-view",
+   "file": "Scheduler.java",
+   "positive": true,
+   "control_lane_ok": true,
+   "check_candidate_pass": false,
+   "check_candidate_expected": false,
+   "esc": {
+    "exit_code": 0,
+    "counts": {
+     "Valid": 14,
+     "Invalid": 0,
+     "Infeasible": 0,
+     "Timeout": 0,
+     "Error": 0,
+     "Skipped": 0
+    },
+    "timed_out": false
+   },
+   "esc_ok": true,
+   "tests": {
+    "exit_code": 0,
+    "tests": 11,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "tests_ok": true,
+   "agrees": true
+  },
+  {
+   "id": "kernel-assertion",
+   "file": "StateKernel.java",
+   "positive": true,
+   "control_lane_ok": true,
+   "check_candidate_pass": true,
+   "check_candidate_expected": true,
+   "esc": {
+    "exit_code": 0,
+    "counts": {
+     "Valid": 14,
+     "Invalid": 0,
+     "Infeasible": 0,
+     "Timeout": 0,
+     "Error": 0,
+     "Skipped": 0
+    },
+    "timed_out": false
+   },
+   "esc_ok": true,
+   "tests": {
+    "exit_code": 0,
+    "tests": 11,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "tests_ok": true,
+   "agrees": true
+  }
+ ],
+ "all_controls_agree": true
+}

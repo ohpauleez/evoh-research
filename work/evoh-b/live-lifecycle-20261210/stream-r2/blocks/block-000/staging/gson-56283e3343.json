@@ -1,0 +1,2603 @@
+{
+  "b3_decision": {
+    "action": "agg_k=1",
+    "agg_k": 1,
+    "features": {},
+    "forced": true,
+    "kind": "b3_width",
+    "propensity": 1.0,
+    "randomized": false
+  },
+  "b3_observations": [],
+  "band": "unknown",
+  "base_run_outcomes": [
+    1.0,
+    0.0
+  ],
+  "channel_events": [],
+  "component_credits": [],
+  "cost_usd": 6.03485,
+  "decisions": [
+    {
+      "action": "h0",
+      "candidates_considered": [],
+      "is_research_champion": false,
+      "kind": "parent",
+      "parent_selection_version": "ps:9adb100f881f",
+      "probabilities": {
+        "h0": 1.0
+      },
+      "propensity": 1.0,
+      "randomized": false,
+      "seed": 3713481226,
+      "start_mode": "parent",
+      "stratum_requested": "unknown"
+    },
+    {
+      "action": "view+lessons",
+      "allowed_arms": null,
+      "arm_probabilities": {
+        "lessons": 0.25,
+        "none": 0.25,
+        "view": 0.25,
+        "view+lessons": 0.25
+      },
+      "c9_version": "c9:7f7f0bb75c29",
+      "context": {
+        "band": "unknown",
+        "parent_prior_outcome": 0.5,
+        "parent_stratum": "h0",
+        "retrieval_no_match": true,
+        "retrieval_top_score": 0.0,
+        "task_type": "maven"
+      },
+      "feature_vector": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.5,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "kind": "visibility",
+      "policy_version": "vis-v1:init",
+      "posterior_means": {
+        "lessons": 0.0,
+        "none": 0.0,
+        "view": 0.0,
+        "view+lessons": 0.0
+      },
+      "propensity": 0.25,
+      "randomized": true,
+      "seed": 4268262212
+    },
+    {
+      "action": "agg_k=1",
+      "agg_k": 1,
+      "features": {},
+      "forced": true,
+      "kind": "b3_width",
+      "propensity": 1.0,
+      "randomized": false
+    },
+    {
+      "action": "buy:extra_replicate",
+      "buy": true,
+      "enforced": true,
+      "features": {
+        "b1_divergence_count": 0,
+        "base_disagreement_count": 4,
+        "base_t0_all_passed": true,
+        "fitness_spread": 0.0,
+        "lid_satisfied": null,
+        "parent_value": 0.5,
+        "probe_pass_fraction": 0.9571428571428571,
+        "retrieval_top_score": 0.0
+      },
+      "kind": "b3_purchase",
+      "mode": "logged",
+      "policy_version": "b3-d9:heuristic-eps",
+      "probabilities": {
+        "buy:extra_replicate": 0.925,
+        "skip:extra_replicate": 0.075
+      },
+      "propensity": 0.925,
+      "purchase_kind": "extra_replicate",
+      "randomized": true
+    },
+    {
+      "action": "skip:ablation",
+      "buy": false,
+      "enforced": true,
+      "features": {
+        "b1_divergence_count": 0,
+        "base_disagreement_count": 4,
+        "base_t0_all_passed": true,
+        "fitness_spread": 0.0,
+        "lid_satisfied": null,
+        "parent_value": 0.5,
+        "probe_pass_fraction": 0.9642857142857143,
+        "retrieval_top_score": 0.0
+      },
+      "kind": "b3_purchase",
+      "mode": "logged",
+      "policy_version": "b3-d9:heuristic-eps",
+      "probabilities": {
+        "buy:ablation": 0.075,
+        "skip:ablation": 0.925
+      },
+      "propensity": 0.925,
+      "purchase_kind": "ablation",
+      "randomized": true
+    }
+  ],
+  "derived_candidate": {
+    "derived_from": "src:45a9b2ebe0a17f0d",
+    "generic_tree": {
+      "skills/symptom-repro/SKILL.md": "---\nname: symptom-repro\ndescription: For symptom-only tasks (a hidden failing test's name and assertion message, no test source) - decode the message, reproduce every input form it is consistent with before editing, scope the fix to all failing forms, and check what else the change flips.\n---\n\n# Symptom-only failure: decode, reproduce all forms, fix, check side effects\n\n## 1. Decode the message into an assertion\nTruth formats:\n- `value of: X` / `expected not to be: A` / `but was; string representation of actual value: B` means `assertThat(X).isNotEqualTo(A)` failed: `X.equals(A)` returned true although the two print differently. The bug is in the actual's `equals` (or in what built the actual); the expected operand's type is unknown.\n- `expected: A` / `but was: B` means `isEqualTo` failed.\n\nThe message shows only `toString()` of each side, never the types or which entry point built them. Write down: the call under test, the relation that failed, the rendered values.\n\n## 2. Enumerate the forms the hidden test could have used\nList every public way to build a value that prints exactly as shown: the named entry point, public constructors over each applicable type (e.g. `Long`, `BigInteger`, `BigDecimal`, `Float`/`Double`, the library's own lazily parsed number), and the named method's siblings (overloads, deprecated delegates, `Reader`/stream variants). Drop a form only when it renders differently from the message (record why).\n\n## 3. Reproduce before editing main sources\nWrite one assertion per form in the existing test class of the responsible type and run `mvn -o -q -pl <module> test -Dtest=<Class>` on the unmodified code. Every form whose failure text matches the task's message is in scope. A guard that only covers the literal pair in the message is too narrow; narrowing needs evidence from this step.\n\n## 4. Fix, then check what else changed\nMake the smallest change that turns every failing form green. Then list the input pairs whose result your change flips beyond the reproduced ones (newly equal, newly unequal, newly throwing) and test the contracts the type documents for them. Do not widen into types the message excludes when that changes behavior pinned by existing tests. For an `equals`/`hashCode` change, follow the `value-equality-contract` skill. Keep the reproduction forms as regression tests.\n\n## Enough evidence to finish\n- every enumerated form failed before the fix and passes after it\n- the contract checks for flipped pairs pass\n- targeted class and full module suite show no failure beyond the baseline\n- `git diff` reviewed\n\n## Workspace facts\n",
+      "skills/value-equality-contract/SKILL.md": "---\nname: value-equality-contract\ndescription: Checklist for changing equals/hashCode/compareTo of a value class (e.g. numeric equality across backing number types) without breaking the equals-hashCode contract, symmetry, exception-freedom or equalities pinned by existing tests.\n---\n\n# Changing value equality safely\n\n`equals` is used by maps, sets, container equality and every test assertion, so a local fix to\none comparison changes results for other type pairs. Treat it as a table, not a line.\n\n## 1. Build the operand matrix (old vs new)\n\nRows/columns = every backing type the class can hold (read its constructors and type checks),\nold result -> new result, in both `this`/`other` positions. Every changed cell must be intended;\nevery intended cell must be changed.\n\n## 2. hashCode must agree on every pair that is (newly) equal\n\n- Find what `hashCode` is derived from. If it hashes a lossy projection (e.g. `doubleValue()`),\n  a new exact comparison is safe only for pairs where \"exactly equal\" implies \"same projection\".\n- Known trap: a `float`'s decimal string (`Float.toString`, used by `toString`-based\n  conversions such as `new BigDecimal(String.valueOf(f))`) is not the same value as `(double) f`.\n  Comparing floats through their decimal string makes them equal to values with a different\n  double, hence a different double-based hash.\n- Before finishing, test at least one still-equal cross-type pair and the trap pairs with an\n  equals-and-hashCode assertion (use the repo's helper if it has one).\n\n## 3. equals must not throw and must stay symmetric\n\n- Any exact conversion inside `equals` (to `BigDecimal`/`BigInteger`) can throw for NaN/Infinity\n  strings or library length/scale limits. Catch and fall back to the previous comparison.\n- Condition the new branch symmetrically (same constraint on both sides), and assert both\n  `a.equals(b)` and `b.equals(a)` in the regression test.\n\n## 4. Preserve equalities that existing tests pin\n\nRead the class's existing equality tests before editing and list the pairs they require to stay\nequal or unequal; your matrix must keep them. Keep comments that describe equals' branches\n(e.g. a comment in `hashCode` that parallels `equals`) accurate after the change.\n",
+      "systemprompt.md": "You maintain a Java library checked out with Maven (offline, JDK 21). The deliverable is a focused repository change; your final message only summarizes it.\n\n1. When the task gives only a failing-test output or assertion message (a symptom-only task), load the `symptom-repro` skill before editing.\n2. When a fix changes `equals`, `hashCode` or `compareTo` of a value class, load the `value-equality-contract` skill before editing.\n3. See a test fail on the unmodified code before you change main sources.\n4. After the last edit, run the targeted test class, then the module's full suite (`mvn -o -q -pl <module> test`), and compare its failures with the unmodified baseline.\n5. Before finishing, run `git status --short` and `git diff`: only intended files changed, no scratch tests or debug output left, no public signature changed.\n",
+      "tool_descriptions/tool_guidance.md": "- `evoh_commit` status moves `active` -> `claimed` -> `verified`. Going straight from `active` to `verified` is rejected. Pass a fresh belief id from `evoh_track` as `evidence` with `verified`.\n- C11 program docs are not in the checkout (there is no `.evoh/` directory), so call `evoh_program` directly. `locate_entry_points` takes `{\"class_name\", \"method_name\", \"classify_with_lm\"}` and returns target, delegate and sibling entry points as `file:line`.\n-\n"
+    },
+    "genericity_problems": [
+      "1 flagged task-fact span(s) could not be applied exactly"
+    ],
+    "genericity_verified": false,
+    "origin_task_id": "gson-56283e3343",
+    "rejection_reasons": [],
+    "screening": {
+      "clean_of_fix_identifiers": true,
+      "code_identifier_hits": [],
+      "fix_identifiers_checked": 18,
+      "flagged_task_fact_spans": 4,
+      "genericity_problems": [
+        "1 flagged task-fact span(s) could not be applied exactly"
+      ],
+      "genericity_verified": false,
+      "identifier_check_ran": true,
+      "kept_flagged_spans": [],
+      "layers_triggered": [
+        "layer1_tags",
+        "layer3_identifiers"
+      ],
+      "residual_identifiers": [],
+      "splitter_error": null,
+      "splitter_ran": true,
+      "stripped_by_layer": {
+        "layer1_tags": 4,
+        "layer3_identifiers": 1
+      },
+      "stripped_spans": [
+        {
+          "file": "skills/symptom-repro/SKILL.md",
+          "layer": "layer1_tags",
+          "text": "in this workspace, test sources compile under Error Prone with `-Werror`: an unused import fails `test-compile`. Assert; do not print."
+        },
+        {
+          "file": "skills/symptom-repro/SKILL.md",
+          "layer": "layer1_tags",
+          "text": "in this workspace, the actual is `JsonParser.parseString(\"9007199254740993\")` (a `JsonPrimitive` backed by `LazilyParsedNumber`). The expected operand printed as `9007199254740992` can be another `parseString` result, or a `JsonPrimitive` built from `Long`, `BigInteger`, `BigDecimal` or `new LazilyParsedNumber(..)`: all five print identically and all compare equal to the actual on the unmodified code. A `Double` operand prints `9.007199254740992E15`, so the message excludes it. A guard that requires both sides to be `LazilyParsedNumber` (run base2) leaves the `Long`, `BigInteger` and `BigDecimal` forms failing."
+        },
+        {
+          "file": "skills/value-equality-contract/SKILL.md",
+          "layer": "layer1_tags",
+          "text": "In this workspace: the parser builds numbers as `new JsonPrimitive(new LazilyParsedNumber(s))`\n(`internal/bind/JsonElementTypeAdapter.java`, NUMBER case). `JsonPrimitive.equals` compares two\nintegral values exactly, two BigDecimals with `compareTo`, and every other number pair via\n`double`. `getAsBigDecimal()` parses `getAsString()`, so a Float goes through `Float.toString`.\n`hashCode` uses `hashOfDoubleValue(doubleValue())` for all numbers, and its comment\nsays lazy 42 equals Integer 42 \"through the floating-point comparison\". `JsonPrimitiveTest` pins:\nLong 9007199254740993 equals Double 9007199254740992.0 (with equal hash); Integer 42 equals\n`LazilyParsedNumber(\"42\")` and Double 42.0; BigDecimal 0 / 0.0d / 0.00 equal; NaN equals NaN;\n-0.0 equals 0; `\"0\"` (String) not equal to 0. The equals+hash helper is\n`gson/src/test/java/com/google/gson/common/MoreAsserts.java` (`assertEqualsAndHashCode`).\nEditor-verified on rebuilt rollouts with a symmetry + hash matrix over lazy/Float/Double/\nBigDecimal/BigInteger/Long/Integer values incl. NaN and -0.0: comparing via `getAsBigDecimal()`\nwhenever EITHER side is `LazilyParsedNumber` (run base1) makes lazy `0.1` equal `Float 0.1f` and\nlazy `1e20` equal `Float 1e20f`, each with different hash codes. Two designs passed the matrix\nand all five in-scope shapes: exact BigDecimal comparison only when one side is lazy and BOTH\nsides are integral, BigDecimal or lazy (run dom1); exact BigInteger comparison only when one side\nis lazy and BOTH sides are mathematically integers (run inv1). Both fall back to the existing\ndouble comparison on `NumberFormatException`."
+        },
+        {
+          "file": "skills/value-equality-contract/SKILL.md",
+          "hit": "-Infinity",
+          "layer": "layer3_identifiers",
+          "text": "plus special values: NaN, +/-Infinity, -0.0. For each pair your new branch reaches, write"
+        },
+        {
+          "file": "tool_descriptions/tool_guidance.md",
+          "layer": "layer1_tags",
+          "text": "in this workspace, the full `gson` suite (`mvn -o -q -pl gson test`, 4706 tests, about 20 s) exits 1 on the unmodified checkout. Its only failure is `EnumWithObfuscatedTest.testEnumClassWithObfuscated` (\"Enum is not obfuscated\"). That failure is pre-existing; any other failure comes from your change."
+        }
+      ],
+      "task_facts": 5,
+      "unmatched_splitter_spans": [
+        {
+          "file": "tool_descriptions/tool_guidance.md",
+          "reason": "span text not found exactly",
+          "text": "- <!-- evoh:task-fact --> in this workspace, the full `gson` suite (`mvn -o -q -pl gson test`, 4706 tests, about 20 s) exits 1 on the unmodified checkout. Its only failure is `EnumWithObfuscatedTest.testEnumClassWithObfuscated` (\"Enum is not obfuscated\"). That failure is pre-existing; any other failure comes from your change. <!-- /evoh:task-fact -->"
+        }
+      ]
+    },
+    "source_tree": {
+      "LongTermMEMORY.md": "",
+      "guardrails.md": "",
+      "skills/symptom-repro/SKILL.md": "---\nname: symptom-repro\ndescription: For symptom-only tasks (a hidden failing test's name and assertion message, no test source) - decode the message, reproduce every input form it is consistent with before editing, scope the fix to all failing forms, and check what else the change flips.\n---\n\n# Symptom-only failure: decode, reproduce all forms, fix, check side effects\n\n## 1. Decode the message into an assertion\nTruth formats:\n- `value of: X` / `expected not to be: A` / `but was; string representation of actual value: B` means `assertThat(X).isNotEqualTo(A)` failed: `X.equals(A)` returned true although the two print differently. The bug is in the actual's `equals` (or in what built the actual); the expected operand's type is unknown.\n- `expected: A` / `but was: B` means `isEqualTo` failed.\n\nThe message shows only `toString()` of each side, never the types or which entry point built them. Write down: the call under test, the relation that failed, the rendered values.\n\n## 2. Enumerate the forms the hidden test could have used\nList every public way to build a value that prints exactly as shown: the named entry point, public constructors over each applicable type (e.g. `Long`, `BigInteger`, `BigDecimal`, `Float`/`Double`, the library's own lazily parsed number), and the named method's siblings (overloads, deprecated delegates, `Reader`/stream variants). Drop a form only when it renders differently from the message (record why).\n\n## 3. Reproduce before editing main sources\nWrite one assertion per form in the existing test class of the responsible type and run `mvn -o -q -pl <module> test -Dtest=<Class>` on the unmodified code. Every form whose failure text matches the task's message is in scope. A guard that only covers the literal pair in the message is too narrow; narrowing needs evidence from this step.\n\n<!-- evoh:task-fact --> in this workspace, test sources compile under Error Prone with `-Werror`: an unused import fails `test-compile`. Assert; do not print. <!-- /evoh:task-fact -->\n\n## 4. Fix, then check what else changed\nMake the smallest change that turns every failing form green. Then list the input pairs whose result your change flips beyond the reproduced ones (newly equal, newly unequal, newly throwing) and test the contracts the type documents for them. Do not widen into types the message excludes when that changes behavior pinned by existing tests. For an `equals`/`hashCode` change, follow the `value-equality-contract` skill. Keep the reproduction forms as regression tests.\n\n## Enough evidence to finish\n- every enumerated form failed before the fix and passes after it\n- the contract checks for flipped pairs pass\n- targeted class and full module suite show no failure beyond the baseline\n- `git diff` reviewed\n\n## Workspace facts\n<!-- evoh:task-fact --> in this workspace, the actual is `JsonParser.parseString(\"9007199254740993\")` (a `JsonPrimitive` backed by `LazilyParsedNumber`). The expected operand printed as `9007199254740992` can be another `parseString` result, or a `JsonPrimitive` built from `Long`, `BigInteger`, `BigDecimal` or `new LazilyParsedNumber(..)`: all five print identically and all compare equal to the actual on the unmodified code. A `Double` operand prints `9.007199254740992E15`, so the message excludes it. A guard that requires both sides to be `LazilyParsedNumber` (run base2) leaves the `Long`, `BigInteger` and `BigDecimal` forms failing. <!-- /evoh:task-fact -->\n",
+      "skills/value-equality-contract/SKILL.md": "---\nname: value-equality-contract\ndescription: Checklist for changing equals/hashCode/compareTo of a value class (e.g. numeric equality across backing number types) without breaking the equals-hashCode contract, symmetry, exception-freedom or equalities pinned by existing tests.\n---\n\n# Changing value equality safely\n\n`equals` is used by maps, sets, container equality and every test assertion, so a local fix to\none comparison changes results for other type pairs. Treat it as a table, not a line.\n\n## 1. Build the operand matrix (old vs new)\n\nRows/columns = every backing type the class can hold (read its constructors and type checks),\nplus special values: NaN, +/-Infinity, -0.0. For each pair your new branch reaches, write\nold result -> new result, in both `this`/`other` positions. Every changed cell must be intended;\nevery intended cell must be changed.\n\n## 2. hashCode must agree on every pair that is (newly) equal\n\n- Find what `hashCode` is derived from. If it hashes a lossy projection (e.g. `doubleValue()`),\n  a new exact comparison is safe only for pairs where \"exactly equal\" implies \"same projection\".\n- Known trap: a `float`'s decimal string (`Float.toString`, used by `toString`-based\n  conversions such as `new BigDecimal(String.valueOf(f))`) is not the same value as `(double) f`.\n  Comparing floats through their decimal string makes them equal to values with a different\n  double, hence a different double-based hash.\n- Before finishing, test at least one still-equal cross-type pair and the trap pairs with an\n  equals-and-hashCode assertion (use the repo's helper if it has one).\n\n## 3. equals must not throw and must stay symmetric\n\n- Any exact conversion inside `equals` (to `BigDecimal`/`BigInteger`) can throw for NaN/Infinity\n  strings or library length/scale limits. Catch and fall back to the previous comparison.\n- Condition the new branch symmetrically (same constraint on both sides), and assert both\n  `a.equals(b)` and `b.equals(a)` in the regression test.\n\n## 4. Preserve equalities that existing tests pin\n\nRead the class's existing equality tests before editing and list the pairs they require to stay\nequal or unequal; your matrix must keep them. Keep comments that describe equals' branches\n(e.g. a comment in `hashCode` that parallels `equals`) accurate after the change.\n\n<!-- evoh:task-fact -->\nIn this workspace: the parser builds numbers as `new JsonPrimitive(new LazilyParsedNumber(s))`\n(`internal/bind/JsonElementTypeAdapter.java`, NUMBER case). `JsonPrimitive.equals` compares two\nintegral values exactly, two BigDecimals with `compareTo`, and every other number pair via\n`double`. `getAsBigDecimal()` parses `getAsString()`, so a Float goes through `Float.toString`.\n`hashCode` uses `hashOfDoubleValue(doubleValue())` for all numbers, and its comment\nsays lazy 42 equals Integer 42 \"through the floating-point comparison\". `JsonPrimitiveTest` pins:\nLong 9007199254740993 equals Double 9007199254740992.0 (with equal hash); Integer 42 equals\n`LazilyParsedNumber(\"42\")` and Double 42.0; BigDecimal 0 / 0.0d / 0.00 equal; NaN equals NaN;\n-0.0 equals 0; `\"0\"` (String) not equal to 0. The equals+hash helper is\n`gson/src/test/java/com/google/gson/common/MoreAsserts.java` (`assertEqualsAndHashCode`).\nEditor-verified on rebuilt rollouts with a symmetry + hash matrix over lazy/Float/Double/\nBigDecimal/BigInteger/Long/Integer values incl. NaN and -0.0: comparing via `getAsBigDecimal()`\nwhenever EITHER side is `LazilyParsedNumber` (run base1) makes lazy `0.1` equal `Float 0.1f` and\nlazy `1e20` equal `Float 1e20f`, each with different hash codes. Two designs passed the matrix\nand all five in-scope shapes: exact BigDecimal comparison only when one side is lazy and BOTH\nsides are integral, BigDecimal or lazy (run dom1); exact BigInteger comparison only when one side\nis lazy and BOTH sides are mathematically integers (run inv1). Both fall back to the existing\ndouble comparison on `NumberFormatException`.\n<!-- /evoh:task-fact -->\n",
+      "systemprompt.md": "You maintain a Java library checked out with Maven (offline, JDK 21). The deliverable is a focused repository change; your final message only summarizes it.\n\n1. When the task gives only a failing-test output or assertion message (a symptom-only task), load the `symptom-repro` skill before editing.\n2. When a fix changes `equals`, `hashCode` or `compareTo` of a value class, load the `value-equality-contract` skill before editing.\n3. See a test fail on the unmodified code before you change main sources.\n4. After the last edit, run the targeted test class, then the module's full suite (`mvn -o -q -pl <module> test`), and compare its failures with the unmodified baseline.\n5. Before finishing, run `git status --short` and `git diff`: only intended files changed, no scratch tests or debug output left, no public signature changed.\n",
+      "tool_descriptions/tool_guidance.md": "- `evoh_commit` status moves `active` -> `claimed` -> `verified`. Going straight from `active` to `verified` is rejected. Pass a fresh belief id from `evoh_track` as `evidence` with `verified`.\n- C11 program docs are not in the checkout (there is no `.evoh/` directory), so call `evoh_program` directly. `locate_entry_points` takes `{\"class_name\", \"method_name\", \"classify_with_lm\"}` and returns target, delegate and sibling entry points as `file:line`.\n- <!-- evoh:task-fact --> in this workspace, the full `gson` suite (`mvn -o -q -pl gson test`, 4706 tests, about 20 s) exits 1 on the unmodified checkout. Its only failure is `EnumWithObfuscatedTest.testEnumClassWithObfuscated` (\"Enum is not obfuscated\"). That failure is pre-existing; any other failure comes from your change. <!-- /evoh:task-fact -->\n"
+    },
+    "task_facts": [
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:001",
+        "fact_text": "in this workspace, test sources compile under Error Prone with `-Werror`: an unused import fails `test-compile`. Assert; do not print.",
+        "source_fingerprint": "src:45a9b2ebe0a17f0d",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:002",
+        "fact_text": "in this workspace, the actual is `JsonParser.parseString(\"9007199254740993\")` (a `JsonPrimitive` backed by `LazilyParsedNumber`). The expected operand printed as `9007199254740992` can be another `parseString` result, or a `JsonPrimitive` built from `Long`, `BigInteger`, `BigDecimal` or `new LazilyParsedNumber(..)`: all five print identically and all compare equal to the actual on the unmodified code. A `Double` operand prints `9.007199254740992E15`, so the message excludes it. A guard that requires both sides to be `LazilyParsedNumber` (run base2) leaves the `Long`, `BigInteger` and `BigDecimal` forms failing.",
+        "source_fingerprint": "src:45a9b2ebe0a17f0d",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:003",
+        "fact_text": "In this workspace: the parser builds numbers as `new JsonPrimitive(new LazilyParsedNumber(s))`\n(`internal/bind/JsonElementTypeAdapter.java`, NUMBER case). `JsonPrimitive.equals` compares two\nintegral values exactly, two BigDecimals with `compareTo`, and every other number pair via\n`double`. `getAsBigDecimal()` parses `getAsString()`, so a Float goes through `Float.toString`.\n`hashCode` uses `hashOfDoubleValue(doubleValue())` for all numbers, and its comment\nsays lazy 42 equals Integer 42 \"through the floating-point comparison\". `JsonPrimitiveTest` pins:\nLong 9007199254740993 equals Double 9007199254740992.0 (with equal hash); Integer 42 equals\n`LazilyParsedNumber(\"42\")` and Double 42.0; BigDecimal 0 / 0.0d / 0.00 equal; NaN equals NaN;\n-0.0 equals 0; `\"0\"` (String) not equal to 0. The equals+hash helper is\n`gson/src/test/java/com/google/gson/common/MoreAsserts.java` (`assertEqualsAndHashCode`).\nEditor-verified on rebuilt rollouts with a symmetry + hash matrix over lazy/Float/Double/\nBigDecimal/BigInteger/Long/Integer values incl. NaN and -0.0: comparing via `getAsBigDecimal()`\nwhenever EITHER side is `LazilyParsedNumber` (run base1) makes lazy `0.1` equal `Float 0.1f` and\nlazy `1e20` equal `Float 1e20f`, each with different hash codes. Two designs passed the matrix\nand all five in-scope shapes: exact BigDecimal comparison only when one side is lazy and BOTH\nsides are integral, BigDecimal or lazy (run dom1); exact BigInteger comparison only when one side\nis lazy and BOTH sides are mathematically integers (run inv1). Both fall back to the existing\ndouble comparison on `NumberFormatException`.",
+        "source_fingerprint": "src:45a9b2ebe0a17f0d",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:004",
+        "fact_text": "plus special values: NaN, +/-Infinity, -0.0. For each pair your new branch reaches, write",
+        "source_fingerprint": "src:45a9b2ebe0a17f0d",
+        "task_id": "gson-56283e3343"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-56283e3343:005",
+        "fact_text": "in this workspace, the full `gson` suite (`mvn -o -q -pl gson test`, 4706 tests, about 20 s) exits 1 on the unmodified checkout. Its only failure is `EnumWithObfuscatedTest.testEnumClassWithObfuscated` (\"Enum is not obfuscated\"). That failure is pre-existing; any other failure comes from your change.",
+        "source_fingerprint": "src:45a9b2ebe0a17f0d",
+        "task_id": "gson-56283e3343"
+      }
+    ],
+    "tree_id": "gen:317b26023f11a54c",
+    "valid": true,
+    "validation_errors": []
+  },
+  "derived_source_tree": null,
+  "error": "",
+  "event_pointers": [],
+  "exec_pointers": [],
+  "failure_class": "unknown",
+  "fix_identifiers": [
+    "-Infinity",
+    "0.10000000000000001",
+    "1e400",
+    "2e400",
+    "9007199254740992",
+    "9007199254740993",
+    "9007199254740993.00",
+    "JsonParser",
+    "JsonPrimitive",
+    "LazilyParsedNumber",
+    "MoreAsserts",
+    "[10E399]",
+    "[1e400]",
+    "assertEqualsAndHashCode",
+    "parseString",
+    "testLazilyParsedNumberEquals",
+    "{\\\"id\\\":12345678901234567890}",
+    "{\\\"id\\\":12345678901234567891}"
+  ],
+  "group_id": "grp-b6dcdab3b885",
+  "hidden_quality": 1.0,
+  "identity_stamp": {
+    "b3_policy_version": "b3-d9:heuristic-eps",
+    "c10_schema_version": "c10:none",
+    "c11_program_hashes": {},
+    "c9_schema_version": "c9:default",
+    "candidate_tree_id": "tree:45a9b2ebe0a17f0d",
+    "fitness_version": "fit-v2:1440a4f722",
+    "infra_epoch": "epoch:657c280600cf6932",
+    "parent_selection_version": "ps:9adb100f881f",
+    "parent_tree_id": "h0",
+    "propensity": 0.25,
+    "randomized_action": "visibility:view+lessons",
+    "store_snapshot_id": "none",
+    "visibility_policy_version": "vis-v1:init"
+  },
+  "improver_channel_events": [],
+  "improver_lesson_candidates": [],
+  "improver_pointers": [],
+  "lesson_candidates": [],
+  "library_entry_dir": null,
+  "matched_h0_outcomes": [],
+  "matched_h0_score": null,
+  "measured_failure_class": "passed",
+  "ok": true,
+  "parent_decision": {
+    "action": "h0",
+    "candidates_considered": [],
+    "is_research_champion": false,
+    "kind": "parent",
+    "parent_selection_version": "ps:9adb100f881f",
+    "probabilities": {
+      "h0": 1.0
+    },
+    "propensity": 1.0,
+    "randomized": false,
+    "seed": 3713481226,
+    "start_mode": "parent",
+    "stratum_requested": "unknown"
+  },
+  "reexecution": {
+    "cost_usd": 0.0,
+    "fitness_summary": {
+      "replicates": 2,
+      "t0_passed": 2
+    },
+    "outcomes": [
+      1.0,
+      1.0
+    ],
+    "run_ids": [
+      "gson-56283e3343-main-rx1",
+      "gson-56283e3343-main-rx2"
+    ],
+    "tree_id": "gen:317b26023f11a54c"
+  },
+  "reexecution_outcomes": [
+    1.0,
+    1.0
+  ],
+  "registry_entries": [
+    {
+      "arm": "main",
+      "arm_dir": "",
+      "artifact_sha256": "55f9f5c894acc1ca",
+      "calibration_label": null,
+      "canonical_key": "gson-56283e3343|grp-b6dcdab3b885|evoh-b-stream:main:block-000:gson-56283e3343-main-base1|55f9f5c894acc1ca",
+      "cost_usd": 0.012372,
+      "delivered": true,
+      "empty_diff": false,
+      "f2p_fraction": 1.0,
+      "full_pass": true,
+      "group_id": "grp-b6dcdab3b885",
+      "hidden_passed": true,
+      "metadata": {
+        "identity_stamp": {
+          "b3_policy_version": "b3-d9:heuristic-eps",
+          "c10_schema_version": "c10:none",
+          "c11_program_hashes": {},
+          "c9_schema_version": "c9:default",
+          "candidate_tree_id": "tree:4f53cda18c2baa0c",
+          "fitness_version": "fit-v2:1440a4f722",
+          "infra_epoch": "epoch:657c280600cf6932",
+          "parent_selection_version": "ps:9adb100f881f",
+          "parent_tree_id": "h0",
+          "propensity": 0.25,
+          "randomized_action": "visibility:view+lessons",
+          "store_snapshot_id": "none",
+          "visibility_policy_version": "vis-v1:init"
+        },
+        "label": "base1",
+        "tree_fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "ok": true,
+      "p2p_regressions": 0,
+      "primary_study": "evoh-b-stream:main",
+      "purchases": [],
+      "replicate": 0,
+      "run_id": "gson-56283e3343-main-base1",
+      "run_ref": "evoh-b-stream:main:block-000:gson-56283e3343-main-base1",
+      "signals": {
+        "bytecode_jdeps": {
+          "command": "/usr/lib/jvm/java-21-openjdk-amd64/bin/jdeps -s /tmp/evoh-t0-z567fcp8/regression/gson/target/classes",
+          "config_hash": "83b8c32ae0517fbf5a45f36365f4b2e11481d5549e97274f9fca6ac32e9be8e0",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "jdeps",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796910874.08967,
+          "run_id": "gson-56283e3343-main-base1",
+          "signal_id": "sig:gson-56283e3343-main-base1:bytecode_jdeps:ecb62824c0",
+          "signal_kind": "bytecode_jdeps",
+          "source_fingerprint": "ecb62824c08cf42b6bc6362ad44a05bf7c1ff3746977f6612a9ba5c2f528e252",
+          "status": "passed",
+          "summary": "edges=3 new=0 resolved=0",
+          "tag": "harness-added"
+        },
+        "candidate_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-z567fcp8/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true -Dtest=com.google.gson.JsonPrimitiveTest -DskipJavaTimeTest=true test",
+          "config_hash": "914413f1692ca87db82c4665f9c11940202f548a58c80fbfd457760c96811ea5",
+          "coverage": "com.google.gson.JsonPrimitiveTest",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-base1/t0_logs/t0_candidate_tests.log",
+          "recorded_at": 1796910873.6200454,
+          "run_id": "gson-56283e3343-main-base1",
+          "signal_id": "sig:gson-56283e3343-main-base1:candidate_tests:ecb62824c0",
+          "signal_kind": "candidate_tests",
+          "source_fingerprint": "ecb62824c08cf42b6bc6362ad44a05bf7c1ff3746977f6612a9ba5c2f528e252",
+          "status": "passed",
+          "summary": "tests_run=32 failing=0",
+          "tag": "harness-added"
+        },
+        "compile_error_prone": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-z567fcp8/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "881e41dfcd7d03cedbf9c86105983e9a103622166bb23f79fbf3014e80716eb2",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-javac-errorprone",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-base1/t0_logs/t0_compile.log",
+          "recorded_at": 1796910853.3713663,
+          "run_id": "gson-56283e3343-main-base1",
+          "signal_id": "sig:gson-56283e3343-main-base1:compile_error_prone:ecb62824c0",
+          "signal_kind": "compile_error_prone",
+          "source_fingerprint": "ecb62824c08cf42b6bc6362ad44a05bf7c1ff3746977f6612a9ba5c2f528e252",
+          "status": "passed",
+          "summary": "exit=0 error_prone_findings=0",
+          "tag": "project-configured"
+        },
+        "error_prone_differential": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-z567fcp8/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "b108dbfeb6db2b5da1055685e5030f82a0f7578eae50118518c8f6ea3e009b34",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "error-prone-differential",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796910873.6201022,
+          "run_id": "gson-56283e3343-main-base1",
+          "signal_id": "sig:gson-56283e3343-main-base1:error_prone_differential:ecb62824c0",
+          "signal_kind": "error_prone_differential",
+          "source_fingerprint": "ecb62824c08cf42b6bc6362ad44a05bf7c1ff3746977f6612a9ba5c2f528e252",
+          "status": "passed",
+          "summary": "new=0 resolved=0 moved=0 unchanged=0",
+          "tag": "project-configured"
+        },
+        "regression_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-z567fcp8/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true test",
+          "config_hash": "44aa343513a43e1894f72658a0e602f2144b2a5ed03b6010bbd1fc0c8c9fd758",
+          "coverage": "gson:full-suite:pristine-tests",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-base1/t0_logs/t0_regression_tests.log",
+          "recorded_at": 1796910858.3572762,
+          "run_id": "gson-56283e3343-main-base1",
+          "signal_id": "sig:gson-56283e3343-main-base1:regression_tests:ecb62824c0",
+          "signal_kind": "regression_tests",
+          "source_fingerprint": "ecb62824c08cf42b6bc6362ad44a05bf7c1ff3746977f6612a9ba5c2f528e252",
+          "status": "passed",
+          "summary": "tests_run=1861 failing=1 baseline_failing=1 regressions=0 flaky=0 missing=0",
+          "tag": "project-configured"
+        }
+      },
+      "source_kinds": [
+        "stream"
+      ],
+      "source_studies": [
+        "evoh-b-stream:main"
+      ],
+      "split": "DEV",
+      "steps": 27,
+      "t0_passed": true,
+      "task_id": "gson-56283e3343",
+      "wall_s": 131.594
+    },
+    {
+      "arm": "main",
+      "arm_dir": "",
+      "artifact_sha256": "ea0e32bee2c7116a",
+      "calibration_label": null,
+      "canonical_key": "gson-56283e3343|grp-b6dcdab3b885|evoh-b-stream:main:block-000:gson-56283e3343-main-base2|ea0e32bee2c7116a",
+      "cost_usd": 0.00931,
+      "delivered": true,
+      "empty_diff": false,
+      "f2p_fraction": 0.0,
+      "full_pass": false,
+      "group_id": "grp-b6dcdab3b885",
+      "hidden_passed": false,
+      "metadata": {
+        "identity_stamp": {
+          "b3_policy_version": "b3-d9:heuristic-eps",
+          "c10_schema_version": "c10:none",
+          "c11_program_hashes": {},
+          "c9_schema_version": "c9:default",
+          "candidate_tree_id": "tree:4f53cda18c2baa0c",
+          "fitness_version": "fit-v2:1440a4f722",
+          "infra_epoch": "epoch:657c280600cf6932",
+          "parent_selection_version": "ps:9adb100f881f",
+          "parent_tree_id": "h0",
+          "propensity": 0.25,
+          "randomized_action": "visibility:view+lessons",
+          "store_snapshot_id": "none",
+          "visibility_policy_version": "vis-v1:init"
+        },
+        "label": "base2",
+        "tree_fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "ok": true,
+      "p2p_regressions": 0,
+      "primary_study": "evoh-b-stream:main",
+      "purchases": [],
+      "replicate": 0,
+      "run_id": "gson-56283e3343-main-base2",
+      "run_ref": "evoh-b-stream:main:block-000:gson-56283e3343-main-base2",
+      "signals": {
+        "bytecode_jdeps": {
+          "command": "/usr/lib/jvm/java-21-openjdk-amd64/bin/jdeps -s /tmp/evoh-t0-_2ya3lwi/regression/gson/target/classes",
+          "config_hash": "83b8c32ae0517fbf5a45f36365f4b2e11481d5549e97274f9fca6ac32e9be8e0",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "jdeps",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796911015.0495305,
+          "run_id": "gson-56283e3343-main-base2",
+          "signal_id": "sig:gson-56283e3343-main-base2:bytecode_jdeps:155bdbe3eb",
+          "signal_kind": "bytecode_jdeps",
+          "source_fingerprint": "155bdbe3eb3d7fe9c572c6ddf360071a0c239bdba8abe33632ef43b06f1a3611",
+          "status": "passed",
+          "summary": "edges=3 new=0 resolved=0",
+          "tag": "harness-added"
+        },
+        "candidate_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-_2ya3lwi/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true -Dtest=com.google.gson.JsonPrimitiveTest -DskipJavaTimeTest=true test",
+          "config_hash": "914413f1692ca87db82c4665f9c11940202f548a58c80fbfd457760c96811ea5",
+          "coverage": "com.google.gson.JsonPrimitiveTest",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-base2/t0_logs/t0_candidate_tests.log",
+          "recorded_at": 1796911014.7269945,
+          "run_id": "gson-56283e3343-main-base2",
+          "signal_id": "sig:gson-56283e3343-main-base2:candidate_tests:155bdbe3eb",
+          "signal_kind": "candidate_tests",
+          "source_fingerprint": "155bdbe3eb3d7fe9c572c6ddf360071a0c239bdba8abe33632ef43b06f1a3611",
+          "status": "passed",
+          "summary": "tests_run=32 failing=0",
+          "tag": "harness-added"
+        },
+        "compile_error_prone": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-_2ya3lwi/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "881e41dfcd7d03cedbf9c86105983e9a103622166bb23f79fbf3014e80716eb2",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-javac-errorprone",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-base2/t0_logs/t0_compile.log",
+          "recorded_at": 1796910996.2345858,
+          "run_id": "gson-56283e3343-main-base2",
+          "signal_id": "sig:gson-56283e3343-main-base2:compile_error_prone:155bdbe3eb",
+          "signal_kind": "compile_error_prone",
+          "source_fingerprint": "155bdbe3eb3d7fe9c572c6ddf360071a0c239bdba8abe33632ef43b06f1a3611",
+          "status": "passed",
+          "summary": "exit=0 error_prone_findings=0",
+          "tag": "project-configured"
+        },
+        "error_prone_differential": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-_2ya3lwi/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "b108dbfeb6db2b5da1055685e5030f82a0f7578eae50118518c8f6ea3e009b34",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "error-prone-differential",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796911014.72706,
+          "run_id": "gson-56283e3343-main-base2",
+          "signal_id": "sig:gson-56283e3343-main-base2:error_prone_differential:155bdbe3eb",
+          "signal_kind": "error_prone_differential",
+          "source_fingerprint": "155bdbe3eb3d7fe9c572c6ddf360071a0c239bdba8abe33632ef43b06f1a3611",
+          "status": "passed",
+          "summary": "new=0 resolved=0 moved=0 unchanged=0",
+          "tag": "project-configured"
+        },
+        "regression_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-_2ya3lwi/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true test",
+          "config_hash": "44aa343513a43e1894f72658a0e602f2144b2a5ed03b6010bbd1fc0c8c9fd758",
+          "coverage": "gson:full-suite:pristine-tests",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-base2/t0_logs/t0_regression_tests.log",
+          "recorded_at": 1796911001.314491,
+          "run_id": "gson-56283e3343-main-base2",
+          "signal_id": "sig:gson-56283e3343-main-base2:regression_tests:155bdbe3eb",
+          "signal_kind": "regression_tests",
+          "source_fingerprint": "155bdbe3eb3d7fe9c572c6ddf360071a0c239bdba8abe33632ef43b06f1a3611",
+          "status": "passed",
+          "summary": "tests_run=1861 failing=1 baseline_failing=1 regressions=0 flaky=0 missing=0",
+          "tag": "project-configured"
+        }
+      },
+      "source_kinds": [
+        "stream"
+      ],
+      "source_studies": [
+        "evoh-b-stream:main"
+      ],
+      "split": "DEV",
+      "steps": 26,
+      "t0_passed": true,
+      "task_id": "gson-56283e3343",
+      "wall_s": 92.037
+    },
+    {
+      "arm": "main",
+      "arm_dir": "",
+      "artifact_sha256": "8d0cfae955cdef5e",
+      "calibration_label": null,
+      "canonical_key": "gson-56283e3343|grp-b6dcdab3b885|evoh-b-stream:main:block-000:gson-56283e3343-main-inv1|8d0cfae955cdef5e",
+      "cost_usd": 0.012517,
+      "delivered": true,
+      "empty_diff": false,
+      "f2p_fraction": 0.0,
+      "full_pass": false,
+      "group_id": "grp-b6dcdab3b885",
+      "hidden_passed": false,
+      "metadata": {
+        "identity_stamp": {
+          "b3_policy_version": "b3-d9:heuristic-eps",
+          "c10_schema_version": "c10:none",
+          "c11_program_hashes": {},
+          "c9_schema_version": "c9:default",
+          "candidate_tree_id": "tree:7c668c136de0433b",
+          "fitness_version": "fit-v2:1440a4f722",
+          "infra_epoch": "epoch:657c280600cf6932",
+          "parent_selection_version": "ps:9adb100f881f",
+          "parent_tree_id": "h0",
+          "propensity": 0.25,
+          "randomized_action": "visibility:view+lessons",
+          "store_snapshot_id": "none",
+          "visibility_policy_version": "vis-v1:init"
+        },
+        "label": "inv1",
+        "tree_fingerprint": "7c668c136de0433bee5cdce257ba7d1c072965401f4b57fe6398bfbf7e98a13c"
+      },
+      "ok": true,
+      "p2p_regressions": 0,
+      "primary_study": "evoh-b-stream:main",
+      "purchases": [],
+      "replicate": 0,
+      "run_id": "gson-56283e3343-main-inv1",
+      "run_ref": "evoh-b-stream:main:block-000:gson-56283e3343-main-inv1",
+      "signals": {
+        "bytecode_jdeps": {
+          "command": "/usr/lib/jvm/java-21-openjdk-amd64/bin/jdeps -s /tmp/evoh-t0-3t13xjd8/regression/gson/target/classes",
+          "config_hash": "83b8c32ae0517fbf5a45f36365f4b2e11481d5549e97274f9fca6ac32e9be8e0",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "jdeps",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796912230.3528552,
+          "run_id": "gson-56283e3343-main-inv1",
+          "signal_id": "sig:gson-56283e3343-main-inv1:bytecode_jdeps:06319854cf",
+          "signal_kind": "bytecode_jdeps",
+          "source_fingerprint": "06319854cf04c51f8c3e5fd489c9b0b5f4aba49e574fbe3c14e3bd18877a07ad",
+          "status": "passed",
+          "summary": "edges=3 new=0 resolved=0",
+          "tag": "harness-added"
+        },
+        "candidate_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-3t13xjd8/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true -Dtest=com.google.gson.JsonPrimitiveTest -DskipJavaTimeTest=true test",
+          "config_hash": "914413f1692ca87db82c4665f9c11940202f548a58c80fbfd457760c96811ea5",
+          "coverage": "com.google.gson.JsonPrimitiveTest",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-inv1/t0_logs/t0_candidate_tests.log",
+          "recorded_at": 1796912230.0353932,
+          "run_id": "gson-56283e3343-main-inv1",
+          "signal_id": "sig:gson-56283e3343-main-inv1:candidate_tests:06319854cf",
+          "signal_kind": "candidate_tests",
+          "source_fingerprint": "06319854cf04c51f8c3e5fd489c9b0b5f4aba49e574fbe3c14e3bd18877a07ad",
+          "status": "passed",
+          "summary": "tests_run=32 failing=0",
+          "tag": "harness-added"
+        },
+        "compile_error_prone": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-3t13xjd8/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "881e41dfcd7d03cedbf9c86105983e9a103622166bb23f79fbf3014e80716eb2",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-javac-errorprone",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-inv1/t0_logs/t0_compile.log",
+          "recorded_at": 1796912212.2966552,
+          "run_id": "gson-56283e3343-main-inv1",
+          "signal_id": "sig:gson-56283e3343-main-inv1:compile_error_prone:06319854cf",
+          "signal_kind": "compile_error_prone",
+          "source_fingerprint": "06319854cf04c51f8c3e5fd489c9b0b5f4aba49e574fbe3c14e3bd18877a07ad",
+          "status": "passed",
+          "summary": "exit=0 error_prone_findings=0",
+          "tag": "project-configured"
+        },
+        "error_prone_differential": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-3t13xjd8/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "b108dbfeb6db2b5da1055685e5030f82a0f7578eae50118518c8f6ea3e009b34",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "error-prone-differential",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796912230.0354216,
+          "run_id": "gson-56283e3343-main-inv1",
+          "signal_id": "sig:gson-56283e3343-main-inv1:error_prone_differential:06319854cf",
+          "signal_kind": "error_prone_differential",
+          "source_fingerprint": "06319854cf04c51f8c3e5fd489c9b0b5f4aba49e574fbe3c14e3bd18877a07ad",
+          "status": "passed",
+          "summary": "new=0 resolved=0 moved=0 unchanged=0",
+          "tag": "project-configured"
+        },
+        "regression_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-3t13xjd8/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true test",
+          "config_hash": "44aa343513a43e1894f72658a0e602f2144b2a5ed03b6010bbd1fc0c8c9fd758",
+          "coverage": "gson:full-suite:pristine-tests",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-inv1/t0_logs/t0_regression_tests.log",
+          "recorded_at": 1796912217.4258006,
+          "run_id": "gson-56283e3343-main-inv1",
+          "signal_id": "sig:gson-56283e3343-main-inv1:regression_tests:06319854cf",
+          "signal_kind": "regression_tests",
+          "source_fingerprint": "06319854cf04c51f8c3e5fd489c9b0b5f4aba49e574fbe3c14e3bd18877a07ad",
+          "status": "passed",
+          "summary": "tests_run=1861 failing=1 baseline_failing=1 regressions=0 flaky=0 missing=0",
+          "tag": "project-configured"
+        }
+      },
+      "source_kinds": [
+        "stream"
+      ],
+      "source_studies": [
+        "evoh-b-stream:main"
+      ],
+      "split": "DEV",
+      "steps": 25,
+      "t0_passed": true,
+      "task_id": "gson-56283e3343",
+      "wall_s": 159.095
+    },
+    {
+      "arm": "main",
+      "arm_dir": "",
+      "artifact_sha256": "1dd8da672f7b0da1",
+      "calibration_label": null,
+      "canonical_key": "gson-56283e3343|grp-b6dcdab3b885|evoh-b-stream:main:block-000:gson-56283e3343-main-dom1|1dd8da672f7b0da1",
+      "cost_usd": 0.010099,
+      "delivered": true,
+      "empty_diff": false,
+      "f2p_fraction": 1.0,
+      "full_pass": true,
+      "group_id": "grp-b6dcdab3b885",
+      "hidden_passed": true,
+      "metadata": {
+        "identity_stamp": {
+          "b3_policy_version": "b3-d9:heuristic-eps",
+          "c10_schema_version": "c10:none",
+          "c11_program_hashes": {},
+          "c9_schema_version": "c9:default",
+          "candidate_tree_id": "tree:f2274d3d46a7ed2c",
+          "fitness_version": "fit-v2:1440a4f722",
+          "infra_epoch": "epoch:657c280600cf6932",
+          "parent_selection_version": "ps:9adb100f881f",
+          "parent_tree_id": "h0",
+          "propensity": 0.25,
+          "randomized_action": "visibility:view+lessons",
+          "store_snapshot_id": "none",
+          "visibility_policy_version": "vis-v1:init"
+        },
+        "label": "dom1",
+        "tree_fingerprint": "f2274d3d46a7ed2c2a3f485d21abcdd3b570515d514a1edeca97eb7768098e57"
+      },
+      "ok": true,
+      "p2p_regressions": 0,
+      "primary_study": "evoh-b-stream:main",
+      "purchases": [],
+      "replicate": 0,
+      "run_id": "gson-56283e3343-main-dom1",
+      "run_ref": "evoh-b-stream:main:block-000:gson-56283e3343-main-dom1",
+      "signals": {
+        "bytecode_jdeps": {
+          "command": "/usr/lib/jvm/java-21-openjdk-amd64/bin/jdeps -s /tmp/evoh-t0-ix_v7nm_/regression/gson/target/classes",
+          "config_hash": "83b8c32ae0517fbf5a45f36365f4b2e11481d5549e97274f9fca6ac32e9be8e0",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "jdeps",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796912182.2920568,
+          "run_id": "gson-56283e3343-main-dom1",
+          "signal_id": "sig:gson-56283e3343-main-dom1:bytecode_jdeps:8f951ed992",
+          "signal_kind": "bytecode_jdeps",
+          "source_fingerprint": "8f951ed992c60558bf84c1ee43f3717bf6d5a8a067118e4aba0187b60d5b6bb1",
+          "status": "passed",
+          "summary": "edges=3 new=0 resolved=0",
+          "tag": "harness-added"
+        },
+        "candidate_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-ix_v7nm_/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true -Dtest=com.google.gson.JsonPrimitiveTest -DskipJavaTimeTest=true test",
+          "config_hash": "914413f1692ca87db82c4665f9c11940202f548a58c80fbfd457760c96811ea5",
+          "coverage": "com.google.gson.JsonPrimitiveTest",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-dom1/t0_logs/t0_candidate_tests.log",
+          "recorded_at": 1796912181.9250336,
+          "run_id": "gson-56283e3343-main-dom1",
+          "signal_id": "sig:gson-56283e3343-main-dom1:candidate_tests:8f951ed992",
+          "signal_kind": "candidate_tests",
+          "source_fingerprint": "8f951ed992c60558bf84c1ee43f3717bf6d5a8a067118e4aba0187b60d5b6bb1",
+          "status": "passed",
+          "summary": "tests_run=32 failing=0",
+          "tag": "harness-added"
+        },
+        "compile_error_prone": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-ix_v7nm_/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "881e41dfcd7d03cedbf9c86105983e9a103622166bb23f79fbf3014e80716eb2",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-javac-errorprone",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-dom1/t0_logs/t0_compile.log",
+          "recorded_at": 1796912158.5756173,
+          "run_id": "gson-56283e3343-main-dom1",
+          "signal_id": "sig:gson-56283e3343-main-dom1:compile_error_prone:8f951ed992",
+          "signal_kind": "compile_error_prone",
+          "source_fingerprint": "8f951ed992c60558bf84c1ee43f3717bf6d5a8a067118e4aba0187b60d5b6bb1",
+          "status": "passed",
+          "summary": "exit=0 error_prone_findings=0",
+          "tag": "project-configured"
+        },
+        "error_prone_differential": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-ix_v7nm_/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "b108dbfeb6db2b5da1055685e5030f82a0f7578eae50118518c8f6ea3e009b34",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "error-prone-differential",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796912181.9250627,
+          "run_id": "gson-56283e3343-main-dom1",
+          "signal_id": "sig:gson-56283e3343-main-dom1:error_prone_differential:8f951ed992",
+          "signal_kind": "error_prone_differential",
+          "source_fingerprint": "8f951ed992c60558bf84c1ee43f3717bf6d5a8a067118e4aba0187b60d5b6bb1",
+          "status": "passed",
+          "summary": "new=0 resolved=0 moved=0 unchanged=0",
+          "tag": "project-configured"
+        },
+        "regression_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-ix_v7nm_/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true test",
+          "config_hash": "44aa343513a43e1894f72658a0e602f2144b2a5ed03b6010bbd1fc0c8c9fd758",
+          "coverage": "gson:full-suite:pristine-tests",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-dom1/t0_logs/t0_regression_tests.log",
+          "recorded_at": 1796912163.6534824,
+          "run_id": "gson-56283e3343-main-dom1",
+          "signal_id": "sig:gson-56283e3343-main-dom1:regression_tests:8f951ed992",
+          "signal_kind": "regression_tests",
+          "source_fingerprint": "8f951ed992c60558bf84c1ee43f3717bf6d5a8a067118e4aba0187b60d5b6bb1",
+          "status": "passed",
+          "summary": "tests_run=1861 failing=1 baseline_failing=1 regressions=0 flaky=0 missing=0",
+          "tag": "project-configured"
+        }
+      },
+      "source_kinds": [
+        "stream"
+      ],
+      "source_studies": [
+        "evoh-b-stream:main"
+      ],
+      "split": "DEV",
+      "steps": 21,
+      "t0_passed": true,
+      "task_id": "gson-56283e3343",
+      "wall_s": 105.384
+    },
+    {
+      "arm": "main",
+      "arm_dir": "",
+      "artifact_sha256": "641e5a7774e6909c",
+      "calibration_label": null,
+      "canonical_key": "gson-56283e3343|grp-b6dcdab3b885|evoh-b-stream:main:block-000:gson-56283e3343-main-agg1|641e5a7774e6909c",
+      "cost_usd": 0.018432,
+      "delivered": true,
+      "empty_diff": false,
+      "f2p_fraction": 1.0,
+      "full_pass": true,
+      "group_id": "grp-b6dcdab3b885",
+      "hidden_passed": true,
+      "metadata": {
+        "identity_stamp": {
+          "b3_policy_version": "b3-d9:heuristic-eps",
+          "c10_schema_version": "c10:none",
+          "c11_program_hashes": {},
+          "c9_schema_version": "c9:default",
+          "candidate_tree_id": "tree:45a9b2ebe0a17f0d",
+          "fitness_version": "fit-v2:1440a4f722",
+          "infra_epoch": "epoch:657c280600cf6932",
+          "parent_selection_version": "ps:9adb100f881f",
+          "parent_tree_id": "h0",
+          "propensity": 0.25,
+          "randomized_action": "visibility:view+lessons",
+          "store_snapshot_id": "none",
+          "visibility_policy_version": "vis-v1:init"
+        },
+        "label": "agg1",
+        "tree_fingerprint": "45a9b2ebe0a17f0dd6635e72330eeaed70df971f9d402522a7a672f82a3af226"
+      },
+      "ok": true,
+      "p2p_regressions": 0,
+      "primary_study": "evoh-b-stream:main",
+      "purchases": [],
+      "replicate": 0,
+      "run_id": "gson-56283e3343-main-agg1",
+      "run_ref": "evoh-b-stream:main:block-000:gson-56283e3343-main-agg1",
+      "signals": {
+        "bytecode_jdeps": {
+          "command": "/usr/lib/jvm/java-21-openjdk-amd64/bin/jdeps -s /tmp/evoh-t0-yq2dtrv7/regression/gson/target/classes",
+          "config_hash": "83b8c32ae0517fbf5a45f36365f4b2e11481d5549e97274f9fca6ac32e9be8e0",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "jdeps",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796913270.1634927,
+          "run_id": "gson-56283e3343-main-agg1",
+          "signal_id": "sig:gson-56283e3343-main-agg1:bytecode_jdeps:61ad952464",
+          "signal_kind": "bytecode_jdeps",
+          "source_fingerprint": "61ad9524642ddc50a0283e7d13e1db7af9597342b6417e05b3cf93234cae4672",
+          "status": "passed",
+          "summary": "edges=3 new=0 resolved=0",
+          "tag": "harness-added"
+        },
+        "candidate_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-yq2dtrv7/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true -Dtest=com.google.gson.JsonPrimitiveTest -DskipJavaTimeTest=true test",
+          "config_hash": "914413f1692ca87db82c4665f9c11940202f548a58c80fbfd457760c96811ea5",
+          "coverage": "com.google.gson.JsonPrimitiveTest",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-agg1/t0_logs/t0_candidate_tests.log",
+          "recorded_at": 1796913269.8444111,
+          "run_id": "gson-56283e3343-main-agg1",
+          "signal_id": "sig:gson-56283e3343-main-agg1:candidate_tests:61ad952464",
+          "signal_kind": "candidate_tests",
+          "source_fingerprint": "61ad9524642ddc50a0283e7d13e1db7af9597342b6417e05b3cf93234cae4672",
+          "status": "passed",
+          "summary": "tests_run=36 failing=0",
+          "tag": "harness-added"
+        },
+        "compile_error_prone": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-yq2dtrv7/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "881e41dfcd7d03cedbf9c86105983e9a103622166bb23f79fbf3014e80716eb2",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-javac-errorprone",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-agg1/t0_logs/t0_compile.log",
+          "recorded_at": 1796913251.9920764,
+          "run_id": "gson-56283e3343-main-agg1",
+          "signal_id": "sig:gson-56283e3343-main-agg1:compile_error_prone:61ad952464",
+          "signal_kind": "compile_error_prone",
+          "source_fingerprint": "61ad9524642ddc50a0283e7d13e1db7af9597342b6417e05b3cf93234cae4672",
+          "status": "passed",
+          "summary": "exit=0 error_prone_findings=0",
+          "tag": "project-configured"
+        },
+        "error_prone_differential": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-yq2dtrv7/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "b108dbfeb6db2b5da1055685e5030f82a0f7578eae50118518c8f6ea3e009b34",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "error-prone-differential",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796913269.8445146,
+          "run_id": "gson-56283e3343-main-agg1",
+          "signal_id": "sig:gson-56283e3343-main-agg1:error_prone_differential:61ad952464",
+          "signal_kind": "error_prone_differential",
+          "source_fingerprint": "61ad9524642ddc50a0283e7d13e1db7af9597342b6417e05b3cf93234cae4672",
+          "status": "passed",
+          "summary": "new=0 resolved=0 moved=0 unchanged=0",
+          "tag": "project-configured"
+        },
+        "regression_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-yq2dtrv7/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true test",
+          "config_hash": "44aa343513a43e1894f72658a0e602f2144b2a5ed03b6010bbd1fc0c8c9fd758",
+          "coverage": "gson:full-suite:pristine-tests",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-agg1/t0_logs/t0_regression_tests.log",
+          "recorded_at": 1796913256.9308486,
+          "run_id": "gson-56283e3343-main-agg1",
+          "signal_id": "sig:gson-56283e3343-main-agg1:regression_tests:61ad952464",
+          "signal_kind": "regression_tests",
+          "source_fingerprint": "61ad9524642ddc50a0283e7d13e1db7af9597342b6417e05b3cf93234cae4672",
+          "status": "passed",
+          "summary": "tests_run=1861 failing=1 baseline_failing=1 regressions=0 flaky=0 missing=0",
+          "tag": "project-configured"
+        }
+      },
+      "source_kinds": [
+        "stream"
+      ],
+      "source_studies": [
+        "evoh-b-stream:main"
+      ],
+      "split": "DEV",
+      "steps": 42,
+      "t0_passed": true,
+      "task_id": "gson-56283e3343",
+      "wall_s": 190.044
+    },
+    {
+      "arm": "main",
+      "arm_dir": "",
+      "artifact_sha256": "dfa80f1b685f6634",
+      "calibration_label": null,
+      "canonical_key": "gson-56283e3343|grp-b6dcdab3b885|evoh-b-stream:main:block-000:gson-56283e3343-main-agg1rep|dfa80f1b685f6634",
+      "cost_usd": 0.014298,
+      "delivered": true,
+      "empty_diff": false,
+      "f2p_fraction": 1.0,
+      "full_pass": true,
+      "group_id": "grp-b6dcdab3b885",
+      "hidden_passed": true,
+      "metadata": {
+        "identity_stamp": {
+          "b3_policy_version": "b3-d9:heuristic-eps",
+          "c10_schema_version": "c10:none",
+          "c11_program_hashes": {},
+          "c9_schema_version": "c9:default",
+          "candidate_tree_id": "tree:45a9b2ebe0a17f0d",
+          "fitness_version": "fit-v2:1440a4f722",
+          "infra_epoch": "epoch:657c280600cf6932",
+          "parent_selection_version": "ps:9adb100f881f",
+          "parent_tree_id": "h0",
+          "propensity": 0.25,
+          "randomized_action": "visibility:view+lessons",
+          "store_snapshot_id": "none",
+          "visibility_policy_version": "vis-v1:init"
+        },
+        "label": "agg1rep",
+        "tree_fingerprint": "45a9b2ebe0a17f0dd6635e72330eeaed70df971f9d402522a7a672f82a3af226"
+      },
+      "ok": true,
+      "p2p_regressions": 0,
+      "primary_study": "evoh-b-stream:main",
+      "purchases": [],
+      "replicate": 0,
+      "run_id": "gson-56283e3343-main-agg1rep",
+      "run_ref": "evoh-b-stream:main:block-000:gson-56283e3343-main-agg1rep",
+      "signals": {
+        "bytecode_jdeps": {
+          "command": "/usr/lib/jvm/java-21-openjdk-amd64/bin/jdeps -s /tmp/evoh-t0-819j0r1_/regression/gson/target/classes",
+          "config_hash": "83b8c32ae0517fbf5a45f36365f4b2e11481d5549e97274f9fca6ac32e9be8e0",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "jdeps",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796913584.0352795,
+          "run_id": "gson-56283e3343-main-agg1rep",
+          "signal_id": "sig:gson-56283e3343-main-agg1rep:bytecode_jdeps:dc98dcd1fa",
+          "signal_kind": "bytecode_jdeps",
+          "source_fingerprint": "dc98dcd1fa8787dd292202aae5fd07d3531d5ef6714c5d8d7e2c7fca99015fc2",
+          "status": "passed",
+          "summary": "edges=3 new=0 resolved=0",
+          "tag": "harness-added"
+        },
+        "candidate_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-819j0r1_/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true -Dtest=com.google.gson.JsonPrimitiveTest -DskipJavaTimeTest=true test",
+          "config_hash": "914413f1692ca87db82c4665f9c11940202f548a58c80fbfd457760c96811ea5",
+          "coverage": "com.google.gson.JsonPrimitiveTest",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-agg1rep/t0_logs/t0_candidate_tests.log",
+          "recorded_at": 1796913583.6161456,
+          "run_id": "gson-56283e3343-main-agg1rep",
+          "signal_id": "sig:gson-56283e3343-main-agg1rep:candidate_tests:dc98dcd1fa",
+          "signal_kind": "candidate_tests",
+          "source_fingerprint": "dc98dcd1fa8787dd292202aae5fd07d3531d5ef6714c5d8d7e2c7fca99015fc2",
+          "status": "passed",
+          "summary": "tests_run=36 failing=0",
+          "tag": "harness-added"
+        },
+        "compile_error_prone": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-819j0r1_/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "881e41dfcd7d03cedbf9c86105983e9a103622166bb23f79fbf3014e80716eb2",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-javac-errorprone",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-agg1rep/t0_logs/t0_compile.log",
+          "recorded_at": 1796913559.7775707,
+          "run_id": "gson-56283e3343-main-agg1rep",
+          "signal_id": "sig:gson-56283e3343-main-agg1rep:compile_error_prone:dc98dcd1fa",
+          "signal_kind": "compile_error_prone",
+          "source_fingerprint": "dc98dcd1fa8787dd292202aae5fd07d3531d5ef6714c5d8d7e2c7fca99015fc2",
+          "status": "passed",
+          "summary": "exit=0 error_prone_findings=0",
+          "tag": "project-configured"
+        },
+        "error_prone_differential": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-819j0r1_/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "b108dbfeb6db2b5da1055685e5030f82a0f7578eae50118518c8f6ea3e009b34",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "error-prone-differential",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796913583.616192,
+          "run_id": "gson-56283e3343-main-agg1rep",
+          "signal_id": "sig:gson-56283e3343-main-agg1rep:error_prone_differential:dc98dcd1fa",
+          "signal_kind": "error_prone_differential",
+          "source_fingerprint": "dc98dcd1fa8787dd292202aae5fd07d3531d5ef6714c5d8d7e2c7fca99015fc2",
+          "status": "passed",
+          "summary": "new=0 resolved=0 moved=0 unchanged=0",
+          "tag": "project-configured"
+        },
+        "regression_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-819j0r1_/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true test",
+          "config_hash": "44aa343513a43e1894f72658a0e602f2144b2a5ed03b6010bbd1fc0c8c9fd758",
+          "coverage": "gson:full-suite:pristine-tests",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-agg1rep/t0_logs/t0_regression_tests.log",
+          "recorded_at": 1796913566.3997061,
+          "run_id": "gson-56283e3343-main-agg1rep",
+          "signal_id": "sig:gson-56283e3343-main-agg1rep:regression_tests:dc98dcd1fa",
+          "signal_kind": "regression_tests",
+          "source_fingerprint": "dc98dcd1fa8787dd292202aae5fd07d3531d5ef6714c5d8d7e2c7fca99015fc2",
+          "status": "passed",
+          "summary": "tests_run=1861 failing=1 baseline_failing=1 regressions=0 flaky=0 missing=0",
+          "tag": "project-configured"
+        }
+      },
+      "source_kinds": [
+        "stream"
+      ],
+      "source_studies": [
+        "evoh-b-stream:main"
+      ],
+      "split": "DEV",
+      "steps": 29,
+      "t0_passed": true,
+      "task_id": "gson-56283e3343",
+      "wall_s": 180.998
+    }
+  ],
+  "spend_capped": false,
+  "split": "DEV",
+  "start_mode": "parent",
+  "stock_cost_usd": 0.017847,
+  "t0_passed": true,
+  "task_id": "gson-56283e3343",
+  "task_time": 1794841990.0,
+  "task_type": "maven",
+  "telemetry": {
+    "ablations": [],
+    "acquisition_cost_usd": 0.115734,
+    "agg_k": 1,
+    "arm": "main",
+    "attempt": 1,
+    "attempts": {
+      "agg1": 1,
+      "agg1rep": 1,
+      "base1": 1,
+      "base2": 1,
+      "dom1": 1,
+      "inv1": 1
+    },
+    "b2_reflection": {
+      "decisions": [
+        {
+          "component": "skills/failure-message-scope/SKILL.md",
+          "decision": "NO_ENTRY",
+          "reasons": [
+            "int:gson-56283e3343:r1:DOM:01: label 'confounded' does not support a lesson"
+          ]
+        },
+        {
+          "component": "skills/symptom-repro/SKILL.md",
+          "decision": "NO_ENTRY",
+          "reasons": [
+            "int:gson-56283e3343:r1:INV:01: label 'confounded' does not support a lesson",
+            "int:gson-56283e3343:r1:AGG:01: no B1 attribution row for this edit"
+          ]
+        },
+        {
+          "component": "skills/value-equality-contract/SKILL.md",
+          "decision": "NO_ENTRY",
+          "reasons": [
+            "int:gson-56283e3343:r1:DOM:02: label 'confounded' does not support a lesson",
+            "int:gson-56283e3343:r1:AGG:02: no B1 attribution row for this edit"
+          ]
+        },
+        {
+          "component": "systemprompt.md",
+          "decision": "NO_ENTRY",
+          "reasons": [
+            "int:gson-56283e3343:r1:INV:02: label 'confounded' does not support a lesson",
+            "int:gson-56283e3343:r1:DOM:03: label 'confounded' does not support a lesson",
+            "int:gson-56283e3343:r1:AGG:03: no B1 attribution row for this edit"
+          ]
+        },
+        {
+          "component": "tool_descriptions/tool_guidance.md",
+          "decision": "NO_ENTRY",
+          "reasons": [
+            "int:gson-56283e3343:r1:INV:03: label 'confounded' does not support a lesson",
+            "int:gson-56283e3343:r1:AGG:04: no B1 attribution row for this edit"
+          ]
+        }
+      ],
+      "no_entry": true,
+      "query": "gson bugfix"
+    },
+    "base_run_cost_usd": 0.010841,
+    "c10": {},
+    "cost_by_role": {
+      "exec_distill": 0.014254,
+      "executor": 0.131962,
+      "fact_splitter": 0.002054,
+      "improver_author": 5.08725,
+      "preservation_test_writer": 0.004549,
+      "probe_writer": 0.111186,
+      "rlm_root": 0.589851,
+      "rlm_sub": 0.009329,
+      "selector": 0.083689,
+      "sidecar_envelope": 0.000726
+    },
+    "errors": [],
+    "executor_settings": {
+      "gson-56283e3343-main-agg1": {
+        "action": "view+lessons",
+        "arm": "hybrid",
+        "c12": true,
+        "capture": false,
+        "distill_model": "github-copilot/gpt-6.1-sol#high",
+        "execScope": "evoh/exec/java",
+        "execSnapshot": "",
+        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/state_view/experience_bank",
+        "exec_readonly": true,
+        "profile": "evoh-views+programs",
+        "program_sub_model": "github-copilot/gpt-6-luna#medium",
+        "rlm_root_model": "github-copilot/gpt-6.1-sol#high",
+        "rlm_sub_model": "github-copilot/gpt-6-luna#medium",
+        "seed_programs": true,
+        "state_placement": "tail"
+      },
+      "gson-56283e3343-main-agg1rep": {
+        "action": "view+lessons",
+        "arm": "hybrid",
+        "c12": true,
+        "capture": false,
+        "distill_model": "github-copilot/gpt-6.1-sol#high",
+        "execScope": "evoh/exec/java",
+        "execSnapshot": "",
+        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/state_view/experience_bank",
+        "exec_readonly": true,
+        "profile": "evoh-views+programs",
+        "program_sub_model": "github-copilot/gpt-6-luna#medium",
+        "rlm_root_model": "github-copilot/gpt-6.1-sol#high",
+        "rlm_sub_model": "github-copilot/gpt-6-luna#medium",
+        "seed_programs": true,
+        "state_placement": "tail"
+      },
+      "gson-56283e3343-main-base1": {
+        "action": "view+lessons",
+        "arm": "hybrid",
+        "c12": true,
+        "capture": false,
+        "distill_model": "github-copilot/gpt-6.1-sol#high",
+        "execScope": "evoh/exec/java",
+        "execSnapshot": "",
+        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/state_view/experience_bank",
+        "exec_readonly": true,
+        "profile": "evoh-views+programs",
+        "program_sub_model": "github-copilot/gpt-6-luna#medium",
+        "rlm_root_model": "github-copilot/gpt-6.1-sol#high",
+        "rlm_sub_model": "github-copilot/gpt-6-luna#medium",
+        "seed_programs": true,
+        "state_placement": "tail"
+      },
+      "gson-56283e3343-main-base2": {
+        "action": "view+lessons",
+        "arm": "hybrid",
+        "c12": true,
+        "capture": false,
+        "distill_model": "github-copilot/gpt-6.1-sol#high",
+        "execScope": "evoh/exec/java",
+        "execSnapshot": "",
+        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/state_view/experience_bank",
+        "exec_readonly": true,
+        "profile": "evoh-views+programs",
+        "program_sub_model": "github-copilot/gpt-6-luna#medium",
+        "rlm_root_model": "github-copilot/gpt-6.1-sol#high",
+        "rlm_sub_model": "github-copilot/gpt-6-luna#medium",
+        "seed_programs": true,
+        "state_placement": "tail"
+      },
+      "gson-56283e3343-main-dom1": {
+        "action": "view+lessons",
+        "arm": "hybrid",
+        "c12": true,
+        "capture": false,
+        "distill_model": "github-copilot/gpt-6.1-sol#high",
+        "execScope": "evoh/exec/java",
+        "execSnapshot": "",
+        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/state_view/experience_bank",
+        "exec_readonly": true,
+        "profile": "evoh-views+programs",
+        "program_sub_model": "github-copilot/gpt-6-luna#medium",
+        "rlm_root_model": "github-copilot/gpt-6.1-sol#high",
+        "rlm_sub_model": "github-copilot/gpt-6-luna#medium",
+        "seed_programs": true,
+        "state_placement": "tail"
+      },
+      "gson-56283e3343-main-inv1": {
+        "action": "view+lessons",
+        "arm": "hybrid",
+        "c12": true,
+        "capture": false,
+        "distill_model": "github-copilot/gpt-6.1-sol#high",
+        "execScope": "evoh/exec/java",
+        "execSnapshot": "",
+        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/state_view/experience_bank",
+        "exec_readonly": true,
+        "profile": "evoh-views+programs",
+        "program_sub_model": "github-copilot/gpt-6-luna#medium",
+        "rlm_root_model": "github-copilot/gpt-6.1-sol#high",
+        "rlm_sub_model": "github-copilot/gpt-6-luna#medium",
+        "seed_programs": true,
+        "state_placement": "tail"
+      },
+      "gson-56283e3343-main-rx1": {
+        "action": "view+lessons",
+        "arm": "hybrid",
+        "c12": true,
+        "capture": false,
+        "distill_model": "github-copilot/gpt-6.1-sol#high",
+        "execScope": "evoh/exec/java",
+        "execSnapshot": "",
+        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/state_view/experience_bank",
+        "exec_readonly": true,
+        "profile": "evoh-views+programs",
+        "program_sub_model": "github-copilot/gpt-6-luna#medium",
+        "rlm_root_model": "github-copilot/gpt-6.1-sol#high",
+        "rlm_sub_model": "github-copilot/gpt-6-luna#medium",
+        "seed_programs": true,
+        "state_placement": "tail"
+      },
+      "gson-56283e3343-main-rx2": {
+        "action": "view+lessons",
+        "arm": "hybrid",
+        "c12": true,
+        "capture": false,
+        "distill_model": "github-copilot/gpt-6.1-sol#high",
+        "execScope": "evoh/exec/java",
+        "execSnapshot": "",
+        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/state_view/experience_bank",
+        "exec_readonly": true,
+        "profile": "evoh-views+programs",
+        "program_sub_model": "github-copilot/gpt-6-luna#medium",
+        "rlm_root_model": "github-copilot/gpt-6.1-sol#high",
+        "rlm_sub_model": "github-copilot/gpt-6-luna#medium",
+        "seed_programs": true,
+        "state_placement": "tail"
+      }
+    },
+    "fitness_decisions": {
+      "r0": {
+        "all_ineligible": false,
+        "decided_label": "base1",
+        "dominance": {
+          "abstained": false,
+          "alternatives": [],
+          "dominance_pairs": [
+            [
+              "base1",
+              "base2"
+            ]
+          ],
+          "eliminated": [
+            "base2"
+          ],
+          "incomplete": [],
+          "kept": [
+            "base1"
+          ],
+          "reason": "strict-superset dominance removed ['base2']",
+          "valid_readings": [
+            "a1r1",
+            "a1r2",
+            "a1r3",
+            "a1r4",
+            "a1r5",
+            "ep1",
+            "ep2",
+            "ep3",
+            "ep4",
+            "ep5",
+            "keep:keep_parseReaderJsonReaderRestoresStrictness",
+            "keep:keep_parseReaderReadsCompleteReaderDocument",
+            "keep:keep_parseStringReadsOrdinaryArrayValues",
+            "keep:keep_parseStringReadsOrdinaryObjectValues"
+          ]
+        },
+        "dominance_removed": [
+          "base2"
+        ],
+        "eligible": [
+          "base1",
+          "base2"
+        ],
+        "epsilon": 0.05,
+        "excluded": {
+          "base2": "probe dominance: ['base1'] pass a strict superset of its readings"
+        },
+        "fallback_label": null,
+        "fitness_version": "fit-v2:1440a4f722",
+        "notes": [
+          "probe dominance: strict-superset dominance removed ['base2']",
+          "a single candidate remains after the gates"
+        ],
+        "ranked": [
+          [
+            "base1",
+            null
+          ]
+        ],
+        "ranking_features": [],
+        "tie_labels": []
+      },
+      "r1": {
+        "all_ineligible": false,
+        "decided_label": null,
+        "dominance": {
+          "abstained": false,
+          "alternatives": [],
+          "dominance_pairs": [
+            [
+              "agg1",
+              "base2"
+            ],
+            [
+              "agg1rep",
+              "base2"
+            ],
+            [
+              "base1",
+              "base2"
+            ]
+          ],
+          "eliminated": [
+            "base2"
+          ],
+          "incomplete": [],
+          "kept": [
+            "agg1",
+            "agg1rep",
+            "base1"
+          ],
+          "reason": "strict-superset dominance removed ['base2']",
+          "valid_readings": [
+            "a1r1",
+            "a1r2",
+            "a1r3",
+            "a1r4",
+            "a1r5",
+            "ep1",
+            "ep2",
+            "ep3",
+            "ep4",
+            "ep5",
+            "keep:keep_parseReaderJsonReaderRestoresStrictness",
+            "keep:keep_parseReaderReadsCompleteReaderDocument",
+            "keep:keep_parseStringReadsOrdinaryArrayValues",
+            "keep:keep_parseStringReadsOrdinaryObjectValues"
+          ]
+        },
+        "dominance_removed": [
+          "base2"
+        ],
+        "eligible": [
+          "agg1",
+          "agg1rep",
+          "base1",
+          "base2"
+        ],
+        "epsilon": 0.05,
+        "excluded": {
+          "base2": "probe dominance: ['agg1', 'agg1rep', 'base1'] pass a strict superset of its readings"
+        },
+        "fallback_label": null,
+        "fitness_version": "fit-v2:1440a4f722",
+        "notes": [
+          "probe dominance: strict-superset dominance removed ['base2']",
+          "fitness uninformative: no admitted feature is present for every remaining candidate; the selector decides"
+        ],
+        "ranked": [
+          [
+            "agg1",
+            null
+          ],
+          [
+            "agg1rep",
+            null
+          ],
+          [
+            "base1",
+            null
+          ]
+        ],
+        "ranking_features": [],
+        "tie_labels": [
+          "agg1",
+          "agg1rep",
+          "base1"
+        ]
+      }
+    },
+    "improver_retrieval": [
+      {
+        "no_match": true,
+        "query": "gson bugfix propose",
+        "selected": [],
+        "stage": "propose",
+        "t": 1
+      },
+      {
+        "no_match": true,
+        "query": "gson bugfix compose",
+        "selected": [],
+        "stage": "compose",
+        "t": 1
+      }
+    ],
+    "ledger_reconciliation": {
+      "by_role": {
+        "executor": 6,
+        "improver_author": 3,
+        "preservation_test_writer": 7,
+        "probe_writer": 1,
+        "rlm_root": 12,
+        "rlm_sub": 7,
+        "selector": 1,
+        "sidecar_envelope": 6
+      },
+      "consistent": true,
+      "launched_rollouts": 6,
+      "ledger_supplied": true,
+      "rollout_labels": 6,
+      "rollouts_without_ledger_event": [],
+      "settled_usd": 5.963445,
+      "stage_labels": 3,
+      "stages_without_improver_events": false,
+      "task_ledger_events": 43
+    },
+    "lid": [
+      {
+        "boundary_tie": false,
+        "claim_note": "LID diagnostic only; never used as evidence of compositional generalization.",
+        "condition_a_passed": null,
+        "condition_a_reward_passed": null,
+        "condition_a_similarity_passed": null,
+        "condition_a_threshold": 0.25,
+        "condition_b_passed": true,
+        "condition_b_threshold": 0.8,
+        "epoch_id": "epoch:657c280600cf6932",
+        "k": 3,
+        "lid_satisfied": null,
+        "max_neighbor_reward_gap": 0.5,
+        "nearest_dev_run_ids": [],
+        "neighbor_reward_gap": null,
+        "neighbor_reward_mean": null,
+        "oracle_checked_calls": 4,
+        "oracle_success_rate": 1.0,
+        "reference_pool_size": 0,
+        "reward_kind": "t0_pass",
+        "reward_neighbor_ids": [],
+        "run_id": "gson-56283e3343-main-base1",
+        "run_reward": 1.0,
+        "secondary_agreement_rate": null,
+        "thresholds_calibrated": false,
+        "trajectory_similarity_mean": 0.0,
+        "unavailable": [
+          "(a) similarity: 0 successful same-epoch neighbour(s), 3 required",
+          "(a) neighbour reward: 0 same-epoch neighbour(s) with a t0_pass reward, 3 required"
+        ]
+      },
+      {
+        "boundary_tie": false,
+        "claim_note": "LID diagnostic only; never used as evidence of compositional generalization.",
+        "condition_a_passed": null,
+        "condition_a_reward_passed": null,
+        "condition_a_similarity_passed": null,
+        "condition_a_threshold": 0.25,
+        "condition_b_passed": true,
+        "condition_b_threshold": 0.8,
+        "epoch_id": "epoch:657c280600cf6932",
+        "k": 3,
+        "lid_satisfied": null,
+        "max_neighbor_reward_gap": 0.5,
+        "nearest_dev_run_ids": [],
+        "neighbor_reward_gap": null,
+        "neighbor_reward_mean": null,
+        "oracle_checked_calls": 4,
+        "oracle_success_rate": 1.0,
+        "reference_pool_size": 0,
+        "reward_kind": "t0_pass",
+        "reward_neighbor_ids": [],
+        "run_id": "gson-56283e3343-main-base2",
+        "run_reward": 1.0,
+        "secondary_agreement_rate": null,
+        "thresholds_calibrated": false,
+        "trajectory_similarity_mean": 0.0,
+        "unavailable": [
+          "(a) similarity: 0 successful same-epoch neighbour(s), 3 required",
+          "(a) neighbour reward: 0 same-epoch neighbour(s) with a t0_pass reward, 3 required"
+        ]
+      },
+      {
+        "boundary_tie": false,
+        "claim_note": "LID diagnostic only; never used as evidence of compositional generalization.",
+        "condition_a_passed": null,
+        "condition_a_reward_passed": null,
+        "condition_a_similarity_passed": null,
+        "condition_a_threshold": 0.25,
+        "condition_b_passed": null,
+        "condition_b_threshold": 0.8,
+        "epoch_id": "epoch:657c280600cf6932",
+        "k": 3,
+        "lid_satisfied": null,
+        "max_neighbor_reward_gap": 0.5,
+        "nearest_dev_run_ids": [],
+        "neighbor_reward_gap": null,
+        "neighbor_reward_mean": null,
+        "oracle_checked_calls": 0,
+        "oracle_success_rate": null,
+        "reference_pool_size": 0,
+        "reward_kind": "t0_pass",
+        "reward_neighbor_ids": [],
+        "run_id": "gson-56283e3343-main-inv1",
+        "run_reward": 1.0,
+        "secondary_agreement_rate": null,
+        "thresholds_calibrated": false,
+        "trajectory_similarity_mean": 0.0,
+        "unavailable": [
+          "(a) similarity: 0 successful same-epoch neighbour(s), 3 required",
+          "(a) neighbour reward: 0 same-epoch neighbour(s) with a t0_pass reward, 3 required",
+          "(b) sub-calls: 0 oracle-checked sub-call(s), 1 required"
+        ]
+      },
+      {
+        "boundary_tie": false,
+        "claim_note": "LID diagnostic only; never used as evidence of compositional generalization.",
+        "condition_a_passed": null,
+        "condition_a_reward_passed": null,
+        "condition_a_similarity_passed": null,
+        "condition_a_threshold": 0.25,
+        "condition_b_passed": null,
+        "condition_b_threshold": 0.8,
+        "epoch_id": "epoch:657c280600cf6932",
+        "k": 3,
+        "lid_satisfied": null,
+        "max_neighbor_reward_gap": 0.5,
+        "nearest_dev_run_ids": [],
+        "neighbor_reward_gap": null,
+        "neighbor_reward_mean": null,
+        "oracle_checked_calls": 0,
+        "oracle_success_rate": null,
+        "reference_pool_size": 0,
+        "reward_kind": "t0_pass",
+        "reward_neighbor_ids": [],
+        "run_id": "gson-56283e3343-main-dom1",
+        "run_reward": 1.0,
+        "secondary_agreement_rate": null,
+        "thresholds_calibrated": false,
+        "trajectory_similarity_mean": 0.0,
+        "unavailable": [
+          "(a) similarity: 0 successful same-epoch neighbour(s), 3 required",
+          "(a) neighbour reward: 0 same-epoch neighbour(s) with a t0_pass reward, 3 required",
+          "(b) sub-calls: 0 oracle-checked sub-call(s), 1 required"
+        ]
+      },
+      {
+        "boundary_tie": false,
+        "claim_note": "LID diagnostic only; never used as evidence of compositional generalization.",
+        "condition_a_passed": null,
+        "condition_a_reward_passed": null,
+        "condition_a_similarity_passed": null,
+        "condition_a_threshold": 0.25,
+        "condition_b_passed": null,
+        "condition_b_threshold": 0.8,
+        "epoch_id": "epoch:657c280600cf6932",
+        "k": 3,
+        "lid_satisfied": null,
+        "max_neighbor_reward_gap": 0.5,
+        "nearest_dev_run_ids": [],
+        "neighbor_reward_gap": null,
+        "neighbor_reward_mean": null,
+        "oracle_checked_calls": 0,
+        "oracle_success_rate": null,
+        "reference_pool_size": 0,
+        "reward_kind": "t0_pass",
+        "reward_neighbor_ids": [],
+        "run_id": "gson-56283e3343-main-agg1",
+        "run_reward": 1.0,
+        "secondary_agreement_rate": null,
+        "thresholds_calibrated": false,
+        "trajectory_similarity_mean": 0.0,
+        "unavailable": [
+          "(a) similarity: 0 successful same-epoch neighbour(s), 3 required",
+          "(a) neighbour reward: 0 same-epoch neighbour(s) with a t0_pass reward, 3 required",
+          "(b) sub-calls: 0 oracle-checked sub-call(s), 1 required"
+        ]
+      },
+      {
+        "boundary_tie": false,
+        "claim_note": "LID diagnostic only; never used as evidence of compositional generalization.",
+        "condition_a_passed": null,
+        "condition_a_reward_passed": null,
+        "condition_a_similarity_passed": null,
+        "condition_a_threshold": 0.25,
+        "condition_b_passed": true,
+        "condition_b_threshold": 0.8,
+        "epoch_id": "epoch:657c280600cf6932",
+        "k": 3,
+        "lid_satisfied": null,
+        "max_neighbor_reward_gap": 0.5,
+        "nearest_dev_run_ids": [],
+        "neighbor_reward_gap": null,
+        "neighbor_reward_mean": null,
+        "oracle_checked_calls": 4,
+        "oracle_success_rate": 1.0,
+        "reference_pool_size": 0,
+        "reward_kind": "t0_pass",
+        "reward_neighbor_ids": [],
+        "run_id": "gson-56283e3343-main-agg1rep",
+        "run_reward": 1.0,
+        "secondary_agreement_rate": null,
+        "thresholds_calibrated": false,
+        "trajectory_similarity_mean": 0.0,
+        "unavailable": [
+          "(a) similarity: 0 successful same-epoch neighbour(s), 3 required",
+          "(a) neighbour reward: 0 same-epoch neighbour(s) with a t0_pass reward, 3 required"
+        ]
+      }
+    ],
+    "lid_md": "# LID telemetry (D-7 diagnostics)\n\nBoth conditions are reported separately; LID needs both. (a) trajectory transfer: mean weighted-Jaccard similarity of the 3 nearest successful same-epoch DEV runs (other tasks) >= 0.25, and the run's reward within 0.5 of its 3 nearest neighbours' mean reward of the same kind. (b) sub-call success: deterministic-oracle pass rate >= 0.8. Second-model judgments are agreement, not correctness. `unavailable` means the inputs of a check are missing (no reward, too few neighbours, no oracle-checked sub-calls); it is not a failure.\n\nThresholds are UNCALIBRATED. LID is never evidence of compositional generalization.\n\n## Runs\n\n| run | epoch | (a) sim | (a) reward gap | (a) | (b) oracle rate (n) | (b) | agreement | LID |\n|---|---|---|---|---|---|---|---|---|\n| `gson-56283e3343-main-base1` | epoch:657c280600cf6932 | 0.000 | n/a | unavailable | 1.00 (4) | True | n/a | unavailable |\n| `gson-56283e3343-main-base2` | epoch:657c280600cf6932 | 0.000 | n/a | unavailable | 1.00 (4) | True | n/a | unavailable |\n| `gson-56283e3343-main-inv1` | epoch:657c280600cf6932 | 0.000 | n/a | unavailable | n/a (0) | unavailable | n/a | unavailable |\n| `gson-56283e3343-main-dom1` | epoch:657c280600cf6932 | 0.000 | n/a | unavailable | n/a (0) | unavailable | n/a | unavailable |\n| `gson-56283e3343-main-agg1` | epoch:657c280600cf6932 | 0.000 | n/a | unavailable | n/a (0) | unavailable | n/a | unavailable |\n| `gson-56283e3343-main-agg1rep` | epoch:657c280600cf6932 | 0.000 | n/a | unavailable | 1.00 (4) | True | n/a | unavailable |\n\n### Unavailable inputs\n\n- `gson-56283e3343-main-base1`: (a) similarity: 0 successful same-epoch neighbour(s), 3 required; (a) neighbour reward: 0 same-epoch neighbour(s) with a t0_pass reward, 3 required\n- `gson-56283e3343-main-base2`: (a) similarity: 0 successful same-epoch neighbour(s), 3 required; (a) neighbour reward: 0 same-epoch neighbour(s) with a t0_pass reward, 3 required\n- `gson-56283e3343-main-inv1`: (a) similarity: 0 successful same-epoch neighbour(s), 3 required; (a) neighbour reward: 0 same-epoch neighbour(s) with a t0_pass reward, 3 required; (b) sub-calls: 0 oracle-checked sub-call(s), 1 required\n- `gson-56283e3343-main-dom1`: (a) similarity: 0 successful same-epoch neighbour(s), 3 required; (a) neighbour reward: 0 same-epoch neighbour(s) with a t0_pass reward, 3 required; (b) sub-calls: 0 oracle-checked sub-call(s), 1 required\n- `gson-56283e3343-main-agg1`: (a) similarity: 0 successful same-epoch neighbour(s), 3 required; (a) neighbour reward: 0 same-epoch neighbour(s) with a t0_pass reward, 3 required; (b) sub-calls: 0 oracle-checked sub-call(s), 1 required\n- `gson-56283e3343-main-agg1rep`: (a) similarity: 0 successful same-epoch neighbour(s), 3 required; (a) neighbour reward: 0 same-epoch neighbour(s) with a t0_pass reward, 3 required\n",
+    "observable_rewards": {
+      "gson-56283e3343-main-agg1": 1.0,
+      "gson-56283e3343-main-agg1rep": 1.0,
+      "gson-56283e3343-main-base1": 1.0,
+      "gson-56283e3343-main-base2": 1.0,
+      "gson-56283e3343-main-dom1": 1.0,
+      "gson-56283e3343-main-inv1": 1.0,
+      "gson-56283e3343-main-rx1": 1.0,
+      "gson-56283e3343-main-rx2": 1.0
+    },
+    "program_reliability": [
+      {
+        "abstained": 0,
+        "calls": 6,
+        "ok": 6,
+        "oracle_checked": 6,
+        "oracle_passed": 6,
+        "oracle_rejected": 0,
+        "program": "locate_entry_points",
+        "program_hash": "2c0d866092795f05"
+      }
+    ],
+    "reasoning_events": {
+      "agg1": 15,
+      "agg1rep": 14,
+      "base1": 17,
+      "base2": 6,
+      "dom1": 15,
+      "inv1": 18
+    },
+    "replicates": [
+      "agg1rep"
+    ],
+    "retrieved_exec_lessons": [],
+    "rewards": {
+      "gson-56283e3343-main-agg1": 1.0,
+      "gson-56283e3343-main-agg1rep": 1.0,
+      "gson-56283e3343-main-base1": 1.0,
+      "gson-56283e3343-main-base2": 0.0,
+      "gson-56283e3343-main-dom1": 1.0,
+      "gson-56283e3343-main-inv1": 0.0,
+      "gson-56283e3343-main-rx1": 1.0,
+      "gson-56283e3343-main-rx2": 1.0
+    },
+    "run_epochs": {
+      "gson-56283e3343-main-agg1": "epoch:657c280600cf6932",
+      "gson-56283e3343-main-agg1rep": "epoch:657c280600cf6932",
+      "gson-56283e3343-main-base1": "epoch:657c280600cf6932",
+      "gson-56283e3343-main-base2": "epoch:657c280600cf6932",
+      "gson-56283e3343-main-dom1": "epoch:657c280600cf6932",
+      "gson-56283e3343-main-inv1": "epoch:657c280600cf6932",
+      "gson-56283e3343-main-rx1": "epoch:657c280600cf6932",
+      "gson-56283e3343-main-rx2": "epoch:657c280600cf6932"
+    },
+    "schedule": "agg",
+    "selected_label": "agg1",
+    "sidecar_cost_unledgered_usd": 0.0,
+    "sidecar_cost_usd": 0.000726,
+    "stock_cost_source": "registry:stock-runs(n=1)",
+    "suite": {
+      "bundle_dir": "/home/paul/scratch/evoh-research/work/evoh-a-pilot/tasks/gson-56283e3343",
+      "cost_usd": 0.115734,
+      "entry_points": [
+        {
+          "class_name": "JsonParser",
+          "delegates_to": null,
+          "file_path": "gson/src/main/java/com/google/gson/JsonParser.java",
+          "is_static": true,
+          "line": 91,
+          "method_name": "parseString",
+          "params": "String json",
+          "relation": "target"
+        },
+        {
+          "class_name": "JsonParser",
+          "delegates_to": "parseString",
+          "file_path": "gson/src/main/java/com/google/gson/JsonParser.java",
+          "is_static": false,
+          "line": 157,
+          "method_name": "parse",
+          "params": "String json",
+          "relation": "delegate"
+        },
+        {
+          "class_name": "JsonParser",
+          "delegates_to": null,
+          "file_path": "gson/src/main/java/com/google/gson/JsonParser.java",
+          "is_static": true,
+          "line": 107,
+          "method_name": "parseReader",
+          "params": "Reader reader",
+          "relation": "sibling"
+        },
+        {
+          "class_name": "JsonParser",
+          "delegates_to": null,
+          "file_path": "gson/src/main/java/com/google/gson/JsonParser.java",
+          "is_static": true,
+          "line": 136,
+          "method_name": "parseReader",
+          "params": "JsonReader reader",
+          "relation": "sibling"
+        },
+        {
+          "class_name": "JsonParser",
+          "delegates_to": null,
+          "file_path": "gson/src/main/java/com/google/gson/JsonParser.java",
+          "is_static": false,
+          "line": 166,
+          "method_name": "parse",
+          "params": "Reader json",
+          "relation": "sibling"
+        },
+        {
+          "class_name": "JsonParser",
+          "delegates_to": null,
+          "file_path": "gson/src/main/java/com/google/gson/JsonParser.java",
+          "is_static": false,
+          "line": 175,
+          "method_name": "parse",
+          "params": "JsonReader json",
+          "relation": "sibling"
+        }
+      ],
+      "named_api": {
+        "classes": [],
+        "files": [
+          "gson/src/main/java/com/google/gson/JsonParser.java"
+        ],
+        "methods": [
+          "parseString"
+        ]
+      },
+      "notes": [],
+      "probe_set": {
+        "attempts": 1,
+        "cost_usd": 0.111186,
+        "error": "",
+        "history": [
+          {
+            "class_fqn": "com.google.gson.EvohProbe1Test",
+            "description": "The unexpected value is another JsonParser.parseString result, comparing two parsed JSON numbers.",
+            "exact": true,
+            "match_score": 1.0,
+            "parent_detail": "value of                                      : value of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\nvalue of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\n\tat com.google.gson.EvohProbe1Test.hiddenTest1(EvohProbe1Test.java:11)",
+            "parent_status": "failed",
+            "reading_id": "a1r1",
+            "rel_path": "gson/src/test/java/com/google/gson/EvohProbe1Test.java",
+            "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport org.junit.Test;\n\npublic class EvohProbe1Test {\n  @Test\n  public void hiddenTest1() {\n    JsonElement unexpected = JsonParser.parseString(\"9007199254740992\");\n    assertThat(JsonParser.parseString(\"9007199254740993\")).isNotEqualTo(unexpected);\n  }\n}\n",
+            "valid": true
+          },
+          {
+            "class_fqn": "com.google.gson.EvohProbe2Test",
+            "description": "The unexpected value is a JsonPrimitive backed by Long.",
+            "exact": true,
+            "match_score": 1.0,
+            "parent_detail": "value of                                      : value of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\nvalue of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\n\tat com.google.gson.EvohProbe2Test.hiddenTest1(EvohProbe2Test.java:11)",
+            "parent_status": "failed",
+            "reading_id": "a1r2",
+            "rel_path": "gson/src/test/java/com/google/gson/EvohProbe2Test.java",
+            "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport org.junit.Test;\n\npublic class EvohProbe2Test {\n  @Test\n  public void hiddenTest1() {\n    JsonPrimitive unexpected = new JsonPrimitive(9007199254740992L);\n    assertThat(JsonParser.parseString(\"9007199254740993\")).isNotEqualTo(unexpected);\n  }\n}\n",
+            "valid": true
+          },
+          {
+            "class_fqn": "com.google.gson.EvohProbe3Test",
+            "description": "The unexpected value is a JsonPrimitive backed by BigInteger.",
+            "exact": true,
+            "match_score": 1.0,
+            "parent_detail": "value of                                      : value of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\nvalue of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\n\tat com.google.gson.EvohProbe3Test.hiddenTest1(EvohProbe3Test.java:12)",
+            "parent_status": "failed",
+            "reading_id": "a1r3",
+            "rel_path": "gson/src/test/java/com/google/gson/EvohProbe3Test.java",
+            "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport java.math.BigInteger;\nimport org.junit.Test;\n\npublic class EvohProbe3Test {\n  @Test\n  public void hiddenTest1() {\n    JsonPrimitive unexpected = new JsonPrimitive(new BigInteger(\"9007199254740992\"));\n    assertThat(JsonParser.parseString(\"9007199254740993\")).isNotEqualTo(unexpected);\n  }\n}\n",
+            "valid": true
+          },
+          {
+            "class_fqn": "com.google.gson.EvohProbe4Test",
+            "description": "The unexpected value is a JsonPrimitive backed by BigDecimal.",
+            "exact": true,
+            "match_score": 1.0,
+            "parent_detail": "value of                                      : value of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\nvalue of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\n\tat com.google.gson.EvohProbe4Test.hiddenTest1(EvohProbe4Test.java:12)",
+            "parent_status": "failed",
+            "reading_id": "a1r4",
+            "rel_path": "gson/src/test/java/com/google/gson/EvohProbe4Test.java",
+            "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport java.math.BigDecimal;\nimport org.junit.Test;\n\npublic class EvohProbe4Test {\n  @Test\n  public void hiddenTest1() {\n    JsonPrimitive unexpected = new JsonPrimitive(new BigDecimal(\"9007199254740992\"));\n    assertThat(JsonParser.parseString(\"9007199254740993\")).isNotEqualTo(unexpected);\n  }\n}\n",
+            "valid": true
+          },
+          {
+            "class_fqn": "com.google.gson.EvohProbe5Test",
+            "description": "The unexpected value is a JsonPrimitive explicitly backed by LazilyParsedNumber.",
+            "exact": true,
+            "match_score": 1.0,
+            "parent_detail": "value of                                      : value of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\nvalue of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\n\tat com.google.gson.EvohProbe5Test.hiddenTest1(EvohProbe5Test.java:12)",
+            "parent_status": "failed",
+            "reading_id": "a1r5",
+            "rel_path": "gson/src/test/java/com/google/gson/EvohProbe5Test.java",
+            "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport com.google.gson.internal.LazilyParsedNumber;\nimport org.junit.Test;\n\npublic class EvohProbe5Test {\n  @Test\n  public void hiddenTest1() {\n    JsonPrimitive unexpected = new JsonPrimitive(new LazilyParsedNumber(\"9007199254740992\"));\n    assertThat(JsonParser.parseString(\"9007199254740993\")).isNotEqualTo(unexpected);\n  }\n}\n",
+            "valid": true
+          }
+        ],
+        "readings": [
+          {
+            "class_fqn": "com.google.gson.EvohProbe1Test",
+            "description": "The unexpected value is another JsonParser.parseString result, comparing two parsed JSON numbers.",
+            "exact": true,
+            "match_score": 1.0,
+            "parent_detail": "value of                                      : value of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\nvalue of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\n\tat com.google.gson.EvohProbe1Test.hiddenTest1(EvohProbe1Test.java:11)",
+            "parent_status": "failed",
+            "reading_id": "a1r1",
+            "rel_path": "gson/src/test/java/com/google/gson/EvohProbe1Test.java",
+            "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport org.junit.Test;\n\npublic class EvohProbe1Test {\n  @Test\n  public void hiddenTest1() {\n    JsonElement unexpected = JsonParser.parseString(\"9007199254740992\");\n    assertThat(JsonParser.parseString(\"9007199254740993\")).isNotEqualTo(unexpected);\n  }\n}\n",
+            "valid": true
+          },
+          {
+            "class_fqn": "com.google.gson.EvohProbe2Test",
+            "description": "The unexpected value is a JsonPrimitive backed by Long.",
+            "exact": true,
+            "match_score": 1.0,
+            "parent_detail": "value of                                      : value of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\nvalue of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\n\tat com.google.gson.EvohProbe2Test.hiddenTest1(EvohProbe2Test.java:11)",
+            "parent_status": "failed",
+            "reading_id": "a1r2",
+            "rel_path": "gson/src/test/java/com/google/gson/EvohProbe2Test.java",
+            "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport org.junit.Test;\n\npublic class EvohProbe2Test {\n  @Test\n  public void hiddenTest1() {\n    JsonPrimitive unexpected = new JsonPrimitive(9007199254740992L);\n    assertThat(JsonParser.parseString(\"9007199254740993\")).isNotEqualTo(unexpected);\n  }\n}\n",
+            "valid": true
+          },
+          {
+            "class_fqn": "com.google.gson.EvohProbe3Test",
+            "description": "The unexpected value is a JsonPrimitive backed by BigInteger.",
+            "exact": true,
+            "match_score": 1.0,
+            "parent_detail": "value of                                      : value of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\nvalue of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\n\tat com.google.gson.EvohProbe3Test.hiddenTest1(EvohProbe3Test.java:12)",
+            "parent_status": "failed",
+            "reading_id": "a1r3",
+            "rel_path": "gson/src/test/java/com/google/gson/EvohProbe3Test.java",
+            "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport java.math.BigInteger;\nimport org.junit.Test;\n\npublic class EvohProbe3Test {\n  @Test\n  public void hiddenTest1() {\n    JsonPrimitive unexpected = new JsonPrimitive(new BigInteger(\"9007199254740992\"));\n    assertThat(JsonParser.parseString(\"9007199254740993\")).isNotEqualTo(unexpected);\n  }\n}\n",
+            "valid": true
+          },
+          {
+            "class_fqn": "com.google.gson.EvohProbe4Test",
+            "description": "The unexpected value is a JsonPrimitive backed by BigDecimal.",
+            "exact": true,
+            "match_score": 1.0,
+            "parent_detail": "value of                                      : value of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\nvalue of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\n\tat com.google.gson.EvohProbe4Test.hiddenTest1(EvohProbe4Test.java:12)",
+            "parent_status": "failed",
+            "reading_id": "a1r4",
+            "rel_path": "gson/src/test/java/com/google/gson/EvohProbe4Test.java",
+            "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport java.math.BigDecimal;\nimport org.junit.Test;\n\npublic class EvohProbe4Test {\n  @Test\n  public void hiddenTest1() {\n    JsonPrimitive unexpected = new JsonPrimitive(new BigDecimal(\"9007199254740992\"));\n    assertThat(JsonParser.parseString(\"9007199254740993\")).isNotEqualTo(unexpected);\n  }\n}\n",
+            "valid": true
+          },
+          {
+            "class_fqn": "com.google.gson.EvohProbe5Test",
+            "description": "The unexpected value is a JsonPrimitive explicitly backed by LazilyParsedNumber.",
+            "exact": true,
+            "match_score": 1.0,
+            "parent_detail": "value of                                      : value of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\nvalue of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\n\tat com.google.gson.EvohProbe5Test.hiddenTest1(EvohProbe5Test.java:12)",
+            "parent_status": "failed",
+            "reading_id": "a1r5",
+            "rel_path": "gson/src/test/java/com/google/gson/EvohProbe5Test.java",
+            "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport com.google.gson.internal.LazilyParsedNumber;\nimport org.junit.Test;\n\npublic class EvohProbe5Test {\n  @Test\n  public void hiddenTest1() {\n    JsonPrimitive unexpected = new JsonPrimitive(new LazilyParsedNumber(\"9007199254740992\"));\n    assertThat(JsonParser.parseString(\"9007199254740993\")).isNotEqualTo(unexpected);\n  }\n}\n",
+            "valid": true
+          }
+        ],
+        "symptom_kind": "test",
+        "task_id": "gson-56283e3343",
+        "version": "evoh.probe.v1"
+      },
+      "start_source_fingerprint": "ccc41e6b6213027db91356d8c3d67b8beced95a9a506a33502c834733261a7f1",
+      "task_id": "gson-56283e3343",
+      "tests": [
+        {
+          "base_detail": "value of                                      : value of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\nvalue of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\n\tat com.google.gson.EvohProbe1Test.hiddenTest1(EvohProbe1Test.java:11)",
+          "base_status": "failed",
+          "class_fqn": "com.google.gson.EvohProbe1Test",
+          "description": "The unexpected value is another JsonParser.parseString result, comparing two parsed JSON numbers.",
+          "entry_point": null,
+          "exact": true,
+          "kind": "reproduction",
+          "method": null,
+          "rel_path": "gson/src/test/java/com/google/gson/EvohProbe1Test.java",
+          "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport org.junit.Test;\n\npublic class EvohProbe1Test {\n  @Test\n  public void hiddenTest1() {\n    JsonElement unexpected = JsonParser.parseString(\"9007199254740992\");\n    assertThat(JsonParser.parseString(\"9007199254740993\")).isNotEqualTo(unexpected);\n  }\n}\n",
+          "test_id": "a1r1",
+          "valid": true
+        },
+        {
+          "base_detail": "value of                                      : value of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\nvalue of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\n\tat com.google.gson.EvohProbe2Test.hiddenTest1(EvohProbe2Test.java:11)",
+          "base_status": "failed",
+          "class_fqn": "com.google.gson.EvohProbe2Test",
+          "description": "The unexpected value is a JsonPrimitive backed by Long.",
+          "entry_point": null,
+          "exact": true,
+          "kind": "reproduction",
+          "method": null,
+          "rel_path": "gson/src/test/java/com/google/gson/EvohProbe2Test.java",
+          "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport org.junit.Test;\n\npublic class EvohProbe2Test {\n  @Test\n  public void hiddenTest1() {\n    JsonPrimitive unexpected = new JsonPrimitive(9007199254740992L);\n    assertThat(JsonParser.parseString(\"9007199254740993\")).isNotEqualTo(unexpected);\n  }\n}\n",
+          "test_id": "a1r2",
+          "valid": true
+        },
+        {
+          "base_detail": "value of                                      : value of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\nvalue of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\n\tat com.google.gson.EvohProbe3Test.hiddenTest1(EvohProbe3Test.java:12)",
+          "base_status": "failed",
+          "class_fqn": "com.google.gson.EvohProbe3Test",
+          "description": "The unexpected value is a JsonPrimitive backed by BigInteger.",
+          "entry_point": null,
+          "exact": true,
+          "kind": "reproduction",
+          "method": null,
+          "rel_path": "gson/src/test/java/com/google/gson/EvohProbe3Test.java",
+          "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport java.math.BigInteger;\nimport org.junit.Test;\n\npublic class EvohProbe3Test {\n  @Test\n  public void hiddenTest1() {\n    JsonPrimitive unexpected = new JsonPrimitive(new BigInteger(\"9007199254740992\"));\n    assertThat(JsonParser.parseString(\"9007199254740993\")).isNotEqualTo(unexpected);\n  }\n}\n",
+          "test_id": "a1r3",
+          "valid": true
+        },
+        {
+          "base_detail": "value of                                      : value of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\nvalue of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\n\tat com.google.gson.EvohProbe4Test.hiddenTest1(EvohProbe4Test.java:12)",
+          "base_status": "failed",
+          "class_fqn": "com.google.gson.EvohProbe4Test",
+          "description": "The unexpected value is a JsonPrimitive backed by BigDecimal.",
+          "entry_point": null,
+          "exact": true,
+          "kind": "reproduction",
+          "method": null,
+          "rel_path": "gson/src/test/java/com/google/gson/EvohProbe4Test.java",
+          "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport java.math.BigDecimal;\nimport org.junit.Test;\n\npublic class EvohProbe4Test {\n  @Test\n  public void hiddenTest1() {\n    JsonPrimitive unexpected = new JsonPrimitive(new BigDecimal(\"9007199254740992\"));\n    assertThat(JsonParser.parseString(\"9007199254740993\")).isNotEqualTo(unexpected);\n  }\n}\n",
+          "test_id": "a1r4",
+          "valid": true
+        },
+        {
+          "base_detail": "value of                                      : value of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\nvalue of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\n\tat com.google.gson.EvohProbe5Test.hiddenTest1(EvohProbe5Test.java:12)",
+          "base_status": "failed",
+          "class_fqn": "com.google.gson.EvohProbe5Test",
+          "description": "The unexpected value is a JsonPrimitive explicitly backed by LazilyParsedNumber.",
+          "entry_point": null,
+          "exact": true,
+          "kind": "reproduction",
+          "method": null,
+          "rel_path": "gson/src/test/java/com/google/gson/EvohProbe5Test.java",
+          "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport com.google.gson.internal.LazilyParsedNumber;\nimport org.junit.Test;\n\npublic class EvohProbe5Test {\n  @Test\n  public void hiddenTest1() {\n    JsonPrimitive unexpected = new JsonPrimitive(new LazilyParsedNumber(\"9007199254740992\"));\n    assertThat(JsonParser.parseString(\"9007199254740993\")).isNotEqualTo(unexpected);\n  }\n}\n",
+          "test_id": "a1r5",
+          "valid": true
+        },
+        {
+          "base_detail": "",
+          "base_status": "passed",
+          "class_fqn": "com.google.gson.EvohKeepTest",
+          "description": "preservation keep_parseReaderJsonReaderRestoresStrictness",
+          "entry_point": null,
+          "exact": false,
+          "kind": "preservation",
+          "method": "keep_parseReaderJsonReaderRestoresStrictness",
+          "rel_path": "gson/src/test/java/com/google/gson/EvohKeepTest.java",
+          "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport com.google.gson.stream.JsonReader;\nimport com.google.gson.stream.JsonToken;\nimport java.io.StringReader;\nimport org.junit.Test;\n\npublic class EvohKeepTest {\n  @Test\n  public void keep_parseStringReadsOrdinaryObjectValues() {\n    JsonObject object =\n        JsonParser.parseString(\n                \"{\\\"name\\\":\\\"Ada\\\",\\\"count\\\":7,\\\"active\\\":true,\\\"nothing\\\":null}\")\n            .getAsJsonObject();\n\n    assertThat(object.get(\"name\").getAsString()).isEqualTo(\"Ada\");\n    assertThat(object.get(\"count\").getAsInt()).isEqualTo(7);\n    assertThat(object.get(\"active\").getAsBoolean()).isTrue();\n    assertThat(object.get(\"nothing\").isJsonNull()).isTrue();\n  }\n\n  @Test\n  public void keep_parseStringReadsOrdinaryArrayValues() {\n    JsonArray array = JsonParser.parseString(\"[\\\"one\\\",2,3.5]\").getAsJsonArray();\n\n    assertThat(array.size()).isEqualTo(3);\n    assertThat(array.get(0).getAsString()).isEqualTo(\"one\");\n    assertThat(array.get(1).getAsInt()).isEqualTo(2);\n    assertThat(array.get(2).getAsDouble()).isEqualTo(3.5);\n  }\n\n  @Test\n  public void keep_parseReaderReadsCompleteReaderDocument() {\n    JsonElement element = JsonParser.parseReader(new StringReader(\"{\\\"value\\\":true}\"));\n\n    assertThat(element.getAsJsonObject().get(\"value\").getAsBoolean()).isTrue();\n  }\n\n  @Test\n  public void keep_parseReaderJsonReaderRestoresStrictness() throws Exception {\n    try (JsonReader reader = new JsonReader(new StringReader(\"42\"))) {\n      reader.setStrictness(Strictness.STRICT);\n\n      JsonElement element = JsonParser.parseReader(reader);\n\n      assertThat(element.getAsInt()).isEqualTo(42);\n      assertThat(reader.getStrictness()).isEqualTo(Strictness.STRICT);\n      assertThat(reader.peek()).isEqualTo(JsonToken.END_DOCUMENT);\n    }\n  }\n}",
+          "test_id": "keep:keep_parseReaderJsonReaderRestoresStrictness",
+          "valid": true
+        },
+        {
+          "base_detail": "",
+          "base_status": "passed",
+          "class_fqn": "com.google.gson.EvohKeepTest",
+          "description": "preservation keep_parseReaderReadsCompleteReaderDocument",
+          "entry_point": null,
+          "exact": false,
+          "kind": "preservation",
+          "method": "keep_parseReaderReadsCompleteReaderDocument",
+          "rel_path": "gson/src/test/java/com/google/gson/EvohKeepTest.java",
+          "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport com.google.gson.stream.JsonReader;\nimport com.google.gson.stream.JsonToken;\nimport java.io.StringReader;\nimport org.junit.Test;\n\npublic class EvohKeepTest {\n  @Test\n  public void keep_parseStringReadsOrdinaryObjectValues() {\n    JsonObject object =\n        JsonParser.parseString(\n                \"{\\\"name\\\":\\\"Ada\\\",\\\"count\\\":7,\\\"active\\\":true,\\\"nothing\\\":null}\")\n            .getAsJsonObject();\n\n    assertThat(object.get(\"name\").getAsString()).isEqualTo(\"Ada\");\n    assertThat(object.get(\"count\").getAsInt()).isEqualTo(7);\n    assertThat(object.get(\"active\").getAsBoolean()).isTrue();\n    assertThat(object.get(\"nothing\").isJsonNull()).isTrue();\n  }\n\n  @Test\n  public void keep_parseStringReadsOrdinaryArrayValues() {\n    JsonArray array = JsonParser.parseString(\"[\\\"one\\\",2,3.5]\").getAsJsonArray();\n\n    assertThat(array.size()).isEqualTo(3);\n    assertThat(array.get(0).getAsString()).isEqualTo(\"one\");\n    assertThat(array.get(1).getAsInt()).isEqualTo(2);\n    assertThat(array.get(2).getAsDouble()).isEqualTo(3.5);\n  }\n\n  @Test\n  public void keep_parseReaderReadsCompleteReaderDocument() {\n    JsonElement element = JsonParser.parseReader(new StringReader(\"{\\\"value\\\":true}\"));\n\n    assertThat(element.getAsJsonObject().get(\"value\").getAsBoolean()).isTrue();\n  }\n\n  @Test\n  public void keep_parseReaderJsonReaderRestoresStrictness() throws Exception {\n    try (JsonReader reader = new JsonReader(new StringReader(\"42\"))) {\n      reader.setStrictness(Strictness.STRICT);\n\n      JsonElement element = JsonParser.parseReader(reader);\n\n      assertThat(element.getAsInt()).isEqualTo(42);\n      assertThat(reader.getStrictness()).isEqualTo(Strictness.STRICT);\n      assertThat(reader.peek()).isEqualTo(JsonToken.END_DOCUMENT);\n    }\n  }\n}",
+          "test_id": "keep:keep_parseReaderReadsCompleteReaderDocument",
+          "valid": true
+        },
+        {
+          "base_detail": "",
+          "base_status": "passed",
+          "class_fqn": "com.google.gson.EvohKeepTest",
+          "description": "preservation keep_parseStringReadsOrdinaryArrayValues",
+          "entry_point": null,
+          "exact": false,
+          "kind": "preservation",
+          "method": "keep_parseStringReadsOrdinaryArrayValues",
+          "rel_path": "gson/src/test/java/com/google/gson/EvohKeepTest.java",
+          "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport com.google.gson.stream.JsonReader;\nimport com.google.gson.stream.JsonToken;\nimport java.io.StringReader;\nimport org.junit.Test;\n\npublic class EvohKeepTest {\n  @Test\n  public void keep_parseStringReadsOrdinaryObjectValues() {\n    JsonObject object =\n        JsonParser.parseString(\n                \"{\\\"name\\\":\\\"Ada\\\",\\\"count\\\":7,\\\"active\\\":true,\\\"nothing\\\":null}\")\n            .getAsJsonObject();\n\n    assertThat(object.get(\"name\").getAsString()).isEqualTo(\"Ada\");\n    assertThat(object.get(\"count\").getAsInt()).isEqualTo(7);\n    assertThat(object.get(\"active\").getAsBoolean()).isTrue();\n    assertThat(object.get(\"nothing\").isJsonNull()).isTrue();\n  }\n\n  @Test\n  public void keep_parseStringReadsOrdinaryArrayValues() {\n    JsonArray array = JsonParser.parseString(\"[\\\"one\\\",2,3.5]\").getAsJsonArray();\n\n    assertThat(array.size()).isEqualTo(3);\n    assertThat(array.get(0).getAsString()).isEqualTo(\"one\");\n    assertThat(array.get(1).getAsInt()).isEqualTo(2);\n    assertThat(array.get(2).getAsDouble()).isEqualTo(3.5);\n  }\n\n  @Test\n  public void keep_parseReaderReadsCompleteReaderDocument() {\n    JsonElement element = JsonParser.parseReader(new StringReader(\"{\\\"value\\\":true}\"));\n\n    assertThat(element.getAsJsonObject().get(\"value\").getAsBoolean()).isTrue();\n  }\n\n  @Test\n  public void keep_parseReaderJsonReaderRestoresStrictness() throws Exception {\n    try (JsonReader reader = new JsonReader(new StringReader(\"42\"))) {\n      reader.setStrictness(Strictness.STRICT);\n\n      JsonElement element = JsonParser.parseReader(reader);\n\n      assertThat(element.getAsInt()).isEqualTo(42);\n      assertThat(reader.getStrictness()).isEqualTo(Strictness.STRICT);\n      assertThat(reader.peek()).isEqualTo(JsonToken.END_DOCUMENT);\n    }\n  }\n}",
+          "test_id": "keep:keep_parseStringReadsOrdinaryArrayValues",
+          "valid": true
+        },
+        {
+          "base_detail": "",
+          "base_status": "passed",
+          "class_fqn": "com.google.gson.EvohKeepTest",
+          "description": "preservation keep_parseStringReadsOrdinaryObjectValues",
+          "entry_point": null,
+          "exact": false,
+          "kind": "preservation",
+          "method": "keep_parseStringReadsOrdinaryObjectValues",
+          "rel_path": "gson/src/test/java/com/google/gson/EvohKeepTest.java",
+          "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport com.google.gson.stream.JsonReader;\nimport com.google.gson.stream.JsonToken;\nimport java.io.StringReader;\nimport org.junit.Test;\n\npublic class EvohKeepTest {\n  @Test\n  public void keep_parseStringReadsOrdinaryObjectValues() {\n    JsonObject object =\n        JsonParser.parseString(\n                \"{\\\"name\\\":\\\"Ada\\\",\\\"count\\\":7,\\\"active\\\":true,\\\"nothing\\\":null}\")\n            .getAsJsonObject();\n\n    assertThat(object.get(\"name\").getAsString()).isEqualTo(\"Ada\");\n    assertThat(object.get(\"count\").getAsInt()).isEqualTo(7);\n    assertThat(object.get(\"active\").getAsBoolean()).isTrue();\n    assertThat(object.get(\"nothing\").isJsonNull()).isTrue();\n  }\n\n  @Test\n  public void keep_parseStringReadsOrdinaryArrayValues() {\n    JsonArray array = JsonParser.parseString(\"[\\\"one\\\",2,3.5]\").getAsJsonArray();\n\n    assertThat(array.size()).isEqualTo(3);\n    assertThat(array.get(0).getAsString()).isEqualTo(\"one\");\n    assertThat(array.get(1).getAsInt()).isEqualTo(2);\n    assertThat(array.get(2).getAsDouble()).isEqualTo(3.5);\n  }\n\n  @Test\n  public void keep_parseReaderReadsCompleteReaderDocument() {\n    JsonElement element = JsonParser.parseReader(new StringReader(\"{\\\"value\\\":true}\"));\n\n    assertThat(element.getAsJsonObject().get(\"value\").getAsBoolean()).isTrue();\n  }\n\n  @Test\n  public void keep_parseReaderJsonReaderRestoresStrictness() throws Exception {\n    try (JsonReader reader = new JsonReader(new StringReader(\"42\"))) {\n      reader.setStrictness(Strictness.STRICT);\n\n      JsonElement element = JsonParser.parseReader(reader);\n\n      assertThat(element.getAsInt()).isEqualTo(42);\n      assertThat(reader.getStrictness()).isEqualTo(Strictness.STRICT);\n      assertThat(reader.peek()).isEqualTo(JsonToken.END_DOCUMENT);\n    }\n  }\n}",
+          "test_id": "keep:keep_parseStringReadsOrdinaryObjectValues",
+          "valid": true
+        },
+        {
+          "base_detail": "value of                                      : value of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\nvalue of                                      : parseString(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\n\tat com.google.gson.EvohEntry1Test.hiddenTest1(EvohEntry1Test.java:13)",
+          "base_status": "failed",
+          "class_fqn": "com.google.gson.EvohEntry1Test",
+          "description": "target entry point static JsonParser.parseString(String json)",
+          "entry_point": {
+            "class_name": "JsonParser",
+            "delegates_to": null,
+            "file_path": "gson/src/main/java/com/google/gson/JsonParser.java",
+            "is_static": true,
+            "line": 91,
+            "method_name": "parseString",
+            "params": "String json",
+            "relation": "target"
+          },
+          "exact": true,
+          "kind": "entry_point",
+          "method": null,
+          "rel_path": "gson/src/test/java/com/google/gson/EvohEntry1Test.java",
+          "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport org.junit.Test;\n\npublic class EvohEntry1Test {\n  @Test\n  public void hiddenTest1() {\n    JsonElement first = JsonParser.parseString(\"9007199254740992\");\n    JsonElement second = JsonParser.parseString(\"9007199254740993\");\n\n    assertThat(second).isNotEqualTo(first);\n  }\n}",
+          "test_id": "ep1",
+          "valid": true
+        },
+        {
+          "base_detail": "value of                                      : value of                                      : parse(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\nvalue of                                      : parse(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\n\tat com.google.gson.EvohEntry2Test.parsesAdjacentLargeIntegersAsDistinctNumbers(EvohEntry2Test.java:15)",
+          "base_status": "failed",
+          "class_fqn": "com.google.gson.EvohEntry2Test",
+          "description": "delegate entry point JsonParser.parse(String json)",
+          "entry_point": {
+            "class_name": "JsonParser",
+            "delegates_to": "parseString",
+            "file_path": "gson/src/main/java/com/google/gson/JsonParser.java",
+            "is_static": false,
+            "line": 157,
+            "method_name": "parse",
+            "params": "String json",
+            "relation": "delegate"
+          },
+          "exact": true,
+          "kind": "entry_point",
+          "method": null,
+          "rel_path": "gson/src/test/java/com/google/gson/EvohEntry2Test.java",
+          "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport org.junit.Test;\n\n@SuppressWarnings({\"deprecation\", \"InlineMeSuggester\"})\npublic class EvohEntry2Test {\n  @Test\n  public void parsesAdjacentLargeIntegersAsDistinctNumbers() {\n    JsonParser parser = new JsonParser();\n    JsonElement first = parser.parse(\"9007199254740992\");\n    JsonElement second = parser.parse(\"9007199254740993\");\n\n    assertThat(second).isNotEqualTo(first);\n  }\n}",
+          "test_id": "ep2",
+          "valid": true
+        },
+        {
+          "base_detail": "value of                                      : value of                                      : parseReader(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\nvalue of                                      : parseReader(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\n\tat com.google.gson.EvohEntry3Test.parseReaderPreservesDistinctLargeIntegerValues(EvohEntry3Test.java:14)",
+          "base_status": "failed",
+          "class_fqn": "com.google.gson.EvohEntry3Test",
+          "description": "sibling entry point static JsonParser.parseReader(Reader reader)",
+          "entry_point": {
+            "class_name": "JsonParser",
+            "delegates_to": null,
+            "file_path": "gson/src/main/java/com/google/gson/JsonParser.java",
+            "is_static": true,
+            "line": 107,
+            "method_name": "parseReader",
+            "params": "Reader reader",
+            "relation": "sibling"
+          },
+          "exact": true,
+          "kind": "entry_point",
+          "method": null,
+          "rel_path": "gson/src/test/java/com/google/gson/EvohEntry3Test.java",
+          "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport java.io.StringReader;\nimport org.junit.Test;\n\npublic class EvohEntry3Test {\n  @Test\n  public void parseReaderPreservesDistinctLargeIntegerValues() {\n    JsonElement first = JsonParser.parseReader(new StringReader(\"9007199254740992\"));\n    JsonElement second = JsonParser.parseReader(new StringReader(\"9007199254740993\"));\n\n    assertThat(second).isNotEqualTo(first);\n  }\n}",
+          "test_id": "ep3",
+          "valid": true
+        },
+        {
+          "base_detail": "value of                                      : value of                                      : parseReader(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\nvalue of                                      : parseReader(...)\nexpected not to be                            : 9007199254740992\nbut was; string representation of actual value: 9007199254740993\n\tat com.google.gson.EvohEntry4Test.parsesDistinctIntegersBeyondExactDoublePrecision(EvohEntry4Test.java:17)",
+          "base_status": "failed",
+          "class_fqn": "com.google.gson.EvohEntry4Test",
+          "description": "sibling entry point static JsonParser.parseReader(JsonReader reader)",
+          "entry_point": {
+            "class_name": "JsonParser",
+            "delegates_to": null,
+            "file_path": "gson/src/main/java/com/google/gson/JsonParser.java",
+            "is_static": true,
+            "line": 136,
+            "method_name": "parseReader",
+            "params": "JsonReader reader",
+            "relation": "sibling"
+          },
+          "exact": true,
+          "kind": "entry_point",
+          "method": null,
+          "rel_path": "gson/src/test/java/com/google/gson/EvohEntry4Test.java",
+          "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport com.google.gson.stream.JsonReader;\nimport java.io.StringReader;\nimport org.junit.Test;\n\npublic class EvohEntry4Test {\n  @Test\n  public void parsesDistinctIntegersBeyondExactDoublePrecision() {\n    JsonElement first =\n        JsonParser.parseReader(new JsonReader(new StringReader(\"9007199254740992\")));\n    JsonElement second =\n        JsonParser.parseReader(new JsonReader(new StringReader(\"9007199254740993\")));\n\n    assertThat(second).isNotEqualTo(first);\n  }\n}",
+          "test_id": "ep4",
+          "valid": true
+        },
+        {
+          "base_detail": "value of                                      : value of                                      : parse(...)\nexpected not to be                            : 9007199254740993\nbut was; string representation of actual value: 9007199254740992\nvalue of                                      : parse(...)\nexpected not to be                            : 9007199254740993\nbut was; string representation of actual value: 9007199254740992\n\tat com.google.gson.EvohEntry5Test.parsesDistinctLargeIntegersFromReader(EvohEntry5Test.java:16)",
+          "base_status": "failed",
+          "class_fqn": "com.google.gson.EvohEntry5Test",
+          "description": "sibling entry point JsonParser.parse(Reader json)",
+          "entry_point": {
+            "class_name": "JsonParser",
+            "delegates_to": null,
+            "file_path": "gson/src/main/java/com/google/gson/JsonParser.java",
+            "is_static": false,
+            "line": 166,
+            "method_name": "parse",
+            "params": "Reader json",
+            "relation": "sibling"
+          },
+          "exact": true,
+          "kind": "entry_point",
+          "method": null,
+          "rel_path": "gson/src/test/java/com/google/gson/EvohEntry5Test.java",
+          "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport java.io.StringReader;\nimport org.junit.Test;\n\n@SuppressWarnings(\"deprecation\")\npublic class EvohEntry5Test {\n  @Test\n  public void parsesDistinctLargeIntegersFromReader() {\n    JsonParser parser = new JsonParser();\n    JsonElement first = parser.parse(new StringReader(\"9007199254740992\"));\n    JsonElement second = parser.parse(new StringReader(\"9007199254740993\"));\n\n    assertThat(first).isNotEqualTo(second);\n  }\n}",
+          "test_id": "ep5",
+          "valid": true
+        },
+        {
+          "base_detail": "expected a test failure, got compile_error: [20,21] [UnnecessarilyFullyQualified] The fully qualified name 'java.io.IOException' is unambiguous to the compiler if imported, prefer using the name 'IOException'.; symbol: ; location:  | [20,21] [UnnecessarilyFullyQualified] The fully qualified name 'java.io.IOException' is unambiguous to the compiler if imported, prefer using the name 'IOException'.; symbol: ; location: ",
+          "base_status": "compile_error",
+          "class_fqn": "com.google.gson.EvohEntry6Test",
+          "description": "sibling entry point JsonParser.parse(JsonReader json)",
+          "entry_point": {
+            "class_name": "JsonParser",
+            "delegates_to": null,
+            "file_path": "gson/src/main/java/com/google/gson/JsonParser.java",
+            "is_static": false,
+            "line": 175,
+            "method_name": "parse",
+            "params": "JsonReader json",
+            "relation": "sibling"
+          },
+          "exact": false,
+          "kind": "entry_point",
+          "method": null,
+          "rel_path": "gson/src/test/java/com/google/gson/EvohEntry6Test.java",
+          "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\n\nimport com.google.gson.stream.JsonReader;\nimport java.io.StringReader;\nimport org.junit.Test;\n\npublic class EvohEntry6Test {\n  @SuppressWarnings(\"deprecation\")\n  @Test\n  public void parseJsonReaderPreservesLargeIntegerPrecision() {\n    JsonParser parser = new JsonParser();\n    JsonElement first;\n    JsonElement second;\n    try (JsonReader firstReader = new JsonReader(new StringReader(\"9007199254740992\"));\n        JsonReader secondReader = new JsonReader(new StringReader(\"9007199254740993\"))) {\n      first = parser.parse(firstReader);\n      second = parser.parse(secondReader);\n    } catch (java.io.IOException e) {\n      throw new AssertionError(e);\n    }\n\n    assertThat(second).isNotEqualTo(first);\n  }\n}",
+          "test_id": "ep6",
+          "valid": false
+        }
+      ],
+      "version": "evoh.cit.v1"
+    },
+    "t0_passed": {
+      "gson-56283e3343-main-agg1": true,
+      "gson-56283e3343-main-agg1rep": true,
+      "gson-56283e3343-main-base1": true,
+      "gson-56283e3343-main-base2": true,
+      "gson-56283e3343-main-dom1": true,
+      "gson-56283e3343-main-inv1": true,
+      "gson-56283e3343-main-rx1": true,
+      "gson-56283e3343-main-rx2": true
+    },
+    "trajectories": {
+      "gson-56283e3343-main-agg1": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-agg1/trajectory.md",
+      "gson-56283e3343-main-agg1rep": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-agg1rep/trajectory.md",
+      "gson-56283e3343-main-base1": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-base1/trajectory.md",
+      "gson-56283e3343-main-base2": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-base2/trajectory.md",
+      "gson-56283e3343-main-dom1": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-dom1/trajectory.md",
+      "gson-56283e3343-main-inv1": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/h2/runs/gson-56283e3343-main-inv1/trajectory.md",
+      "gson-56283e3343-main-rx1": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/reexec/runs/gson-56283e3343-main-rx1/trajectory.md",
+      "gson-56283e3343-main-rx2": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1/reexec/runs/gson-56283e3343-main-rx2/trajectory.md"
+    },
+    "unknown_cost_records": 0,
+    "work_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-r2/blocks/block-000/work/gson-56283e3343/attempt-1"
+  },
+  "visibility_decision": {
+    "action": "view+lessons",
+    "allowed_arms": null,
+    "arm_probabilities": {
+      "lessons": 0.25,
+      "none": 0.25,
+      "view": 0.25,
+      "view+lessons": 0.25
+    },
+    "c9_version": "c9:7f7f0bb75c29",
+    "context": {
+      "band": "unknown",
+      "parent_prior_outcome": 0.5,
+      "parent_stratum": "h0",
+      "retrieval_no_match": true,
+      "retrieval_top_score": 0.0,
+      "task_type": "maven"
+    },
+    "feature_vector": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.5,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    "kind": "visibility",
+    "policy_version": "vis-v1:init",
+    "posterior_means": {
+      "lessons": 0.0,
+      "none": 0.0,
+      "view": 0.0,
+      "view+lessons": 0.0
+    },
+    "propensity": 0.25,
+    "randomized": true,
+    "seed": 4268262212
+  },
+  "visibility_observations": [
+    {
+      "action": "view+lessons",
+      "context": {
+        "band": "unknown",
+        "parent_prior_outcome": 0.5,
+        "parent_stratum": "h0",
+        "retrieval_no_match": true,
+        "retrieval_top_score": 0.0,
+        "task_type": "maven"
+      },
+      "cost_usd": 0.018432,
+      "label": "agg1",
+      "propensity": 0.25,
+      "quality": 1.0,
+      "run_id": "gson-56283e3343-main-agg1",
+      "stock_cost_usd": 0.017847,
+      "t0_passed": true
+    },
+    {
+      "action": "view+lessons",
+      "context": {
+        "band": "unknown",
+        "parent_prior_outcome": 0.5,
+        "parent_stratum": "h0",
+        "retrieval_no_match": true,
+        "retrieval_top_score": 0.0,
+        "task_type": "maven"
+      },
+      "cost_usd": 0.014298,
+      "label": "agg1rep",
+      "propensity": 0.25,
+      "quality": 1.0,
+      "run_id": "gson-56283e3343-main-agg1rep",
+      "stock_cost_usd": 0.017847,
+      "t0_passed": true
+    },
+    {
+      "action": "view+lessons",
+      "context": {
+        "band": "unknown",
+        "parent_prior_outcome": 0.5,
+        "parent_stratum": "h0",
+        "retrieval_no_match": true,
+        "retrieval_top_score": 0.0,
+        "task_type": "maven"
+      },
+      "cost_usd": 0.012372,
+      "label": "base1",
+      "propensity": 0.25,
+      "quality": 1.0,
+      "run_id": "gson-56283e3343-main-base1",
+      "stock_cost_usd": 0.017847,
+      "t0_passed": true
+    },
+    {
+      "action": "view+lessons",
+      "context": {
+        "band": "unknown",
+        "parent_prior_outcome": 0.5,
+        "parent_stratum": "h0",
+        "retrieval_no_match": true,
+        "retrieval_top_score": 0.0,
+        "task_type": "maven"
+      },
+      "cost_usd": 0.00931,
+      "label": "base2",
+      "propensity": 0.25,
+      "quality": 0.0,
+      "run_id": "gson-56283e3343-main-base2",
+      "stock_cost_usd": 0.017847,
+      "t0_passed": true
+    },
+    {
+      "action": "view+lessons",
+      "context": {
+        "band": "unknown",
+        "parent_prior_outcome": 0.5,
+        "parent_stratum": "h0",
+        "retrieval_no_match": true,
+        "retrieval_top_score": 0.0,
+        "task_type": "maven"
+      },
+      "cost_usd": 0.010099,
+      "label": "dom1",
+      "propensity": 0.25,
+      "quality": 1.0,
+      "run_id": "gson-56283e3343-main-dom1",
+      "stock_cost_usd": 0.017847,
+      "t0_passed": true
+    },
+    {
+      "action": "view+lessons",
+      "context": {
+        "band": "unknown",
+        "parent_prior_outcome": 0.5,
+        "parent_stratum": "h0",
+        "retrieval_no_match": true,
+        "retrieval_top_score": 0.0,
+        "task_type": "maven"
+      },
+      "cost_usd": 0.02336,
+      "label": "gson-56283e3343-main-rx1",
+      "propensity": 0.25,
+      "quality": 1.0,
+      "run_id": "gson-56283e3343-main-rx1",
+      "stock_cost_usd": 0.017847,
+      "t0_passed": true
+    },
+    {
+      "action": "view+lessons",
+      "context": {
+        "band": "unknown",
+        "parent_prior_outcome": 0.5,
+        "parent_stratum": "h0",
+        "retrieval_no_match": true,
+        "retrieval_top_score": 0.0,
+        "task_type": "maven"
+      },
+      "cost_usd": 0.031574,
+      "label": "gson-56283e3343-main-rx2",
+      "propensity": 0.25,
+      "quality": 1.0,
+      "run_id": "gson-56283e3343-main-rx2",
+      "stock_cost_usd": 0.017847,
+      "t0_passed": true
+    },
+    {
+      "action": "view+lessons",
+      "context": {
+        "band": "unknown",
+        "parent_prior_outcome": 0.5,
+        "parent_stratum": "h0",
+        "retrieval_no_match": true,
+        "retrieval_top_score": 0.0,
+        "task_type": "maven"
+      },
+      "cost_usd": 0.012517,
+      "label": "inv1",
+      "propensity": 0.25,
+      "quality": 0.0,
+      "run_id": "gson-56283e3343-main-inv1",
+      "stock_cost_usd": 0.017847,
+      "t0_passed": true
+    }
+  ]
+}

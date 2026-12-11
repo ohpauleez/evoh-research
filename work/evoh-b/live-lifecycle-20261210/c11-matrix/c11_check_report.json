@@ -1,0 +1,342 @@
+{
+  "cap_usd": 2.0,
+  "ledger": {
+    "cap": {
+      "max_output_tokens": 20000000,
+      "peak_memory_mb": 0,
+      "requests": 2000,
+      "wall_seconds": 21600.0
+    },
+    "committed": {
+      "max_output_tokens": 9942,
+      "peak_memory_mb": 0,
+      "requests": 69,
+      "wall_seconds": 536.8223
+    },
+    "journal_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/c11-matrix/ledger.jsonl",
+    "observed_copilot_cost_usd": 0.045361,
+    "recovered_reservations": 0,
+    "replayed_reservations": 0,
+    "total_reservations": 8,
+    "unknown_cost_reservations": 0,
+    "unknown_cost_subcalls": 0,
+    "unknown_reservations": 0
+  },
+  "mode": "live",
+  "runs": [
+    {
+      "cost_usd": 0.011987,
+      "envelope": {
+        "forced": {
+          "cap_usd": 0.25,
+          "max_output_tokens": 65536,
+          "requests": 32,
+          "reservation_id": "res-000001",
+          "unknown_allowance_usd": 0.25,
+          "wall_seconds": 1500.0
+        },
+        "settlement": {
+          "by_kind": {
+            "program": {
+              "calls": 4,
+              "known_usd": 0.000183,
+              "unknown_cost_calls": 0
+            }
+          },
+          "calls": 4,
+          "known_usd": 0.000183,
+          "latency_s": 7.3458,
+          "orphaned_calls": 0,
+          "output_tokens": 207,
+          "refused_calls": 0,
+          "reservation_id": "res-000001",
+          "state": "settled",
+          "unknown_cost_calls": 0
+        }
+      },
+      "error": "",
+      "expect": "accepted",
+      "graded_outcome": 0.0,
+      "lid_b_checks": 4,
+      "lid_b_oracle_passed": 4,
+      "observed": true,
+      "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/c11-matrix/runs/gson-56283e3343-c11-accepted",
+      "run_id": "gson-56283e3343-c11-accepted",
+      "scenario": "accepted",
+      "state": {
+        "abstained": 0,
+        "accepted": 1,
+        "calls": 1,
+        "failed": 0,
+        "listed": [
+          "locate_entry_points"
+        ],
+        "listed_sources": [
+          "seed"
+        ],
+        "oracle_checked_sub_calls": 4,
+        "oracle_passed_sub_calls": 4,
+        "oracle_rejected": 0,
+        "program_errors": [],
+        "program_sources": [
+          "seed"
+        ],
+        "refused": 0,
+        "sub_call_models": [
+          "github-copilot/gpt-6-luna#medium"
+        ],
+        "sub_calls": 4,
+        "sub_calls_dispatched": 4
+      },
+      "subcalls": {
+        "by_kind": {
+          "program": {
+            "calls": 4,
+            "known_usd": 0.000183,
+            "unknown_cost_calls": 0
+          }
+        },
+        "calls": 4,
+        "files": [
+          "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/c11-matrix/runs/gson-56283e3343-c11-accepted/evoh/repos/w44b6f5261e-83afe9745674/subcalls.jsonl"
+        ],
+        "known_usd": 0.000183,
+        "latency_s": 7.3458,
+        "orphaned_calls": 0,
+        "output_tokens": 207,
+        "refused_calls": 0,
+        "unknown_cost_calls": 0
+      },
+      "t0_passed": false
+    },
+    {
+      "cost_usd": 0.012423,
+      "envelope": {
+        "forced": {
+          "cap_usd": 0.25,
+          "max_output_tokens": 65536,
+          "requests": 32,
+          "reservation_id": "res-000003",
+          "unknown_allowance_usd": 0.25,
+          "wall_seconds": 1500.0
+        },
+        "settlement": {
+          "by_kind": {},
+          "calls": 0,
+          "known_usd": 0.0,
+          "latency_s": 0.0,
+          "orphaned_calls": 0,
+          "output_tokens": 0,
+          "refused_calls": 0,
+          "reservation_id": "res-000003",
+          "state": "settled",
+          "unknown_cost_calls": 0
+        }
+      },
+      "error": "",
+      "expect": "abstained",
+      "graded_outcome": 1.0,
+      "lid_b_checks": 0,
+      "lid_b_oracle_passed": 0,
+      "observed": true,
+      "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/c11-matrix/runs/gson-56283e3343-c11-abstained",
+      "run_id": "gson-56283e3343-c11-abstained",
+      "scenario": "abstained",
+      "state": {
+        "abstained": 1,
+        "accepted": 0,
+        "calls": 1,
+        "failed": 0,
+        "listed": [
+          "locate_entry_points"
+        ],
+        "listed_sources": [
+          "seed"
+        ],
+        "oracle_checked_sub_calls": 0,
+        "oracle_passed_sub_calls": 0,
+        "oracle_rejected": 0,
+        "program_errors": [],
+        "program_sources": [
+          "seed"
+        ],
+        "refused": 0,
+        "sub_call_models": [
+          "github-copilot/gpt-6-luna#medium"
+        ],
+        "sub_calls": 0,
+        "sub_calls_dispatched": 0
+      },
+      "subcalls": {
+        "by_kind": {},
+        "calls": 0,
+        "files": [],
+        "known_usd": 0.0,
+        "latency_s": 0.0,
+        "orphaned_calls": 0,
+        "output_tokens": 0,
+        "refused_calls": 0,
+        "unknown_cost_calls": 0
+      },
+      "t0_passed": true
+    },
+    {
+      "cost_usd": 0.008454,
+      "envelope": {
+        "forced": {
+          "cap_usd": 0.25,
+          "max_output_tokens": 65536,
+          "requests": 32,
+          "reservation_id": "res-000005",
+          "unknown_allowance_usd": 0.25,
+          "wall_seconds": 1500.0
+        },
+        "settlement": {
+          "by_kind": {},
+          "calls": 0,
+          "known_usd": 0.0,
+          "latency_s": 0.0,
+          "orphaned_calls": 0,
+          "output_tokens": 0,
+          "refused_calls": 0,
+          "reservation_id": "res-000005",
+          "state": "settled",
+          "unknown_cost_calls": 0
+        }
+      },
+      "error": "",
+      "expect": "oracle_rejected",
+      "graded_outcome": 0.0,
+      "lid_b_checks": 0,
+      "lid_b_oracle_passed": 0,
+      "observed": true,
+      "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/c11-matrix/runs/gson-56283e3343-c11-oracle_rejected",
+      "run_id": "gson-56283e3343-c11-oracle_rejected",
+      "scenario": "oracle_rejected",
+      "state": {
+        "abstained": 0,
+        "accepted": 0,
+        "calls": 1,
+        "failed": 0,
+        "listed": [
+          "locate_entry_points"
+        ],
+        "listed_sources": [
+          "delivered"
+        ],
+        "oracle_checked_sub_calls": 0,
+        "oracle_passed_sub_calls": 0,
+        "oracle_rejected": 1,
+        "program_errors": [],
+        "program_sources": [
+          "delivered"
+        ],
+        "refused": 0,
+        "sub_call_models": [
+          "github-copilot/gpt-6-luna#medium"
+        ],
+        "sub_calls": 0,
+        "sub_calls_dispatched": 0
+      },
+      "subcalls": {
+        "by_kind": {},
+        "calls": 0,
+        "files": [],
+        "known_usd": 0.0,
+        "latency_s": 0.0,
+        "orphaned_calls": 0,
+        "output_tokens": 0,
+        "refused_calls": 0,
+        "unknown_cost_calls": 0
+      },
+      "t0_passed": true
+    },
+    {
+      "cost_usd": 0.012261,
+      "envelope": {
+        "forced": {
+          "cap_usd": 0.25,
+          "max_output_tokens": 2048,
+          "requests": 1,
+          "reservation_id": "res-000007",
+          "unknown_allowance_usd": 0.25,
+          "wall_seconds": 60.0
+        },
+        "settlement": {
+          "by_kind": {
+            "program": {
+              "calls": 1,
+              "known_usd": 5.3e-05,
+              "unknown_cost_calls": 0
+            }
+          },
+          "calls": 1,
+          "known_usd": 5.3e-05,
+          "latency_s": 1.9195,
+          "orphaned_calls": 0,
+          "output_tokens": 68,
+          "refused_calls": 3,
+          "reservation_id": "res-000007",
+          "state": "settled",
+          "unknown_cost_calls": 0
+        }
+      },
+      "error": "",
+      "expect": "refused",
+      "graded_outcome": 0.0,
+      "lid_b_checks": 1,
+      "lid_b_oracle_passed": 1,
+      "observed": true,
+      "run_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/c11-matrix/runs/gson-56283e3343-c11-refused",
+      "run_id": "gson-56283e3343-c11-refused",
+      "scenario": "refused",
+      "state": {
+        "abstained": 0,
+        "accepted": 1,
+        "calls": 1,
+        "failed": 0,
+        "listed": [
+          "locate_entry_points"
+        ],
+        "listed_sources": [
+          "seed"
+        ],
+        "oracle_checked_sub_calls": 1,
+        "oracle_passed_sub_calls": 1,
+        "oracle_rejected": 0,
+        "program_errors": [],
+        "program_sources": [
+          "seed"
+        ],
+        "refused": 1,
+        "sub_call_models": [
+          "github-copilot/gpt-6-luna#medium"
+        ],
+        "sub_calls": 4,
+        "sub_calls_dispatched": 1
+      },
+      "subcalls": {
+        "by_kind": {
+          "program": {
+            "calls": 1,
+            "known_usd": 5.3e-05,
+            "unknown_cost_calls": 0
+          }
+        },
+        "calls": 1,
+        "files": [
+          "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/c11-matrix/runs/gson-56283e3343-c11-refused/evoh/repos/wb30fc9995c-e7fecade69aa/subcalls.jsonl"
+        ],
+        "known_usd": 5.3e-05,
+        "latency_s": 1.9195,
+        "orphaned_calls": 0,
+        "output_tokens": 68,
+        "refused_calls": 3,
+        "unknown_cost_calls": 0
+      },
+      "t0_passed": true
+    }
+  ],
+  "spent_usd": 0.045361,
+  "task_id": "gson-56283e3343"
+}

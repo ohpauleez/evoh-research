@@ -1,0 +1,206 @@
+{
+  "arm_name": "evoh-b:main",
+  "block_reports": [
+    {
+      "active_archive_count": 0,
+      "archive_promotion": {
+        "evicted_retired": [],
+        "evicted_to_research": [],
+        "genericity_unverified": [],
+        "promoted": [],
+        "rejected_to_research": [],
+        "retired": []
+      },
+      "b3_version": "b3-d9:heuristic-eps:block-000",
+      "bank_consolidation": {
+        "admitted": [
+          "xcand:30c1f76ad305"
+        ],
+        "block_id": "block-000",
+        "considered": 1,
+        "decisions": {
+          "xcand:30c1f76ad305": {
+            "applied": true,
+            "candidate_id": "xcand:30c1f76ad305",
+            "decision": "admit",
+            "failure_class": "unknown",
+            "lineage_id": "les:cc6de0e06692",
+            "op": "add",
+            "reason": "cluster representative",
+            "reason_store": "No active lessons are in scope, so add this lesson without deduplication.",
+            "revision": "les:cc6de0e06692",
+            "support_tasks": 1,
+            "task_id": "gson-b8bc58254c"
+          }
+        },
+        "folded": {
+          "events": 0,
+          "items_missing": 0,
+          "items_updated": 0
+        },
+        "prune": null,
+        "rejected": [],
+        "replayed_noop": [],
+        "supported": []
+      },
+      "bank_prune": {
+        "active_after": 1,
+        "active_before": 1,
+        "archived_cap": [],
+        "archived_dedup": [],
+        "archived_threshold": [],
+        "block_id": "block-000",
+        "decay_applied": true,
+        "dedup_method": "injected-dedup_fn",
+        "total_pruned": 0,
+        "trimmed": [],
+        "trimmed_length": 0,
+        "value_kind": "heuristic_association"
+      },
+      "bank_snapshot_id": "snap:dc23680f207b82ea",
+      "block_id": "block-000",
+      "block_index": 0,
+      "commit_decisions": {
+        "called": 1,
+        "replayed": 0,
+        "role_gateway_starts": 1
+      },
+      "commit_horizon": 1796936741.8319724,
+      "fitness_version": "fit-v2:9289a38a47",
+      "improver_channels": {
+        "applications": 0,
+        "exposures": 3,
+        "skipped": []
+      },
+      "improver_snapshot_id": "snap:3fcf24da9860a6a0",
+      "labels_settled": 1,
+      "p19": {},
+      "parent_selection_version": "ps:9adb100f881f",
+      "promotions": {
+        "promotion_candidates": 0
+      },
+      "research_champion": null,
+      "research_champion_id": null,
+      "skipped_tasks": [],
+      "state_digest": "c9ced6d869dffd86b5931141a3cf296d3423135567a188a6fd25c19c9342cac5",
+      "tasks_committed": [
+        "gson-b8bc58254c"
+      ],
+      "visibility_version": "vis-v1:block-000:4cdf018d"
+    }
+  ],
+  "blocks": 1,
+  "blocks_planned": 1,
+  "definition_digest": "2e17c9febc96d280cbccaf5242cb4f9a8a197c7036818c51509b2274a0a3f353",
+  "errors": [],
+  "final_state_digest": "c9ced6d869dffd86b5931141a3cf296d3423135567a188a6fd25c19c9342cac5",
+  "identity_stamp_problems": {},
+  "ledger": {
+    "cap": {
+      "max_output_tokens": 40000000,
+      "peak_memory_mb": 0,
+      "requests": 3000,
+      "wall_seconds": 21600.0
+    },
+    "committed": {
+      "max_output_tokens": 138404,
+      "peak_memory_mb": 0,
+      "requests": 427,
+      "wall_seconds": 5062.2422
+    },
+    "journal_path": "../../work/evoh-b/live-lifecycle-20261210/improver-check/stream2/ledger.jsonl",
+    "observed_copilot_cost_usd": 11.556926,
+    "recovered_reservations": 0,
+    "replayed_reservations": 0,
+    "total_reservations": 84,
+    "unknown_cost_reservations": 0,
+    "unknown_cost_subcalls": 0,
+    "unknown_reservations": 0
+  },
+  "p16_detail": "verified explicit propensities on 2 randomized decision(s)",
+  "p16_propensities_passed": true,
+  "partial": false,
+  "plan": {
+    "arm": "main",
+    "base_runs": 2,
+    "block_size": 1,
+    "blocks": [
+      [
+        "gson-b8bc58254c"
+      ]
+    ],
+    "cap_usd": 14.8,
+    "forced_k": 1,
+    "infra_epoch": "epoch:95d4a7eadd782fc8",
+    "infra_identity": {
+      "assessment_protocol_sha256": "ac53d5795b8114cf6f87fa8c78cc95b92aa6231d88f8a28c87e4320e246889cb",
+      "harness_sha256": "c468e552b7c159f6cb2ace8219cc004c10f771b72a3e61a7e35dde04a875a62a",
+      "host": "linux-x86_64",
+      "kernel_sandbox": "rlimit-watchdog:bwrap-e31890386239",
+      "opencode_binary_sha256": "fcd03c183ab007679b84b4d0ade27cc8d71c009db5a1f5f306c87b2380c0bb40",
+      "opencode_version": "opencode v2.4.4",
+      "plugin_sha256": "d828c0c6a357ee33aa9d94384440ef263379c18eb59256a9d0873d6d2838f1c5",
+      "roles": {
+        "consolidator": "github-copilot/gpt-6.1-sol#high",
+        "executor": "github-copilot/gpt-6-luna#medium",
+        "executor_subagent": "github-copilot/gpt-6-luna#xhigh",
+        "fact_splitter": "github-copilot/gpt-6-luna#medium",
+        "improver_author": "github-copilot/claude-opus-5.5#xhigh",
+        "lesson_deduplicator": "github-copilot/gpt-6-luna#medium",
+        "preservation_test_writer": "github-copilot/gpt-6-luna#medium",
+        "probe_writer": "github-copilot/gpt-6.1-sol#high",
+        "program_sub": "github-copilot/gpt-6-luna#medium",
+        "reflector": "github-copilot/gpt-6.1-sol#high",
+        "reviewer": "github-copilot/kimi-k3#max",
+        "rlm_root": "github-copilot/gpt-6.1-sol#high",
+        "rlm_sub": "github-copilot/gpt-6-luna#medium",
+        "selector": "github-copilot/gpt-6.1-sol#high",
+        "signal_worker": "github-copilot/gpt-6-luna#xhigh",
+        "subcall_crosschecker": "github-copilot/gpt-6-luna#medium"
+      },
+      "toolchain": {
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+        "m2_repo": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free",
+        "maven": "Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)",
+        "maven_home": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15"
+      }
+    },
+    "max_k": 1,
+    "mechanisms": {
+      "b1_analyzer": true,
+      "b2_library": true,
+      "b3_allocator": true,
+      "c10_required_checks": true,
+      "c11_programs": true,
+      "c12_call_budget": true,
+      "experience_bank": true,
+      "fitness_v2": true,
+      "parent_inheritance": true,
+      "transfer_panel": false,
+      "visibility_control": true
+    },
+    "mode": "live",
+    "out_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2",
+    "qualification": {
+      "ablations": false,
+      "force_ablations": false,
+      "improver_active_cap": 2,
+      "improver_seed": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/reflect/improver_seed.json",
+      "max_ablation_components": 1,
+      "seed_programs": true
+    },
+    "refine_rounds": 0,
+    "start_mode": "parent",
+    "tasks": [
+      {
+        "group_id": "grp-04b24ecc4a2c",
+        "task_id": "gson-b8bc58254c",
+        "time": 1794795928.0
+      }
+    ]
+  },
+  "randomized_decisions": 4,
+  "spend_capped": false,
+  "spent_usd": 11.551735,
+  "state_version": "v0002"
+}

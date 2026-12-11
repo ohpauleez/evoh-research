@@ -1,0 +1,23 @@
+# Evidence the root rules would drop: run and CLI logs (`*.log`).
+!*.log
+
+# Working copies extracted from the zstd archives (`DATA.md`): the composed and VEK task bundles
+# (`tasks.tar.zst`, committed) and the raw runs of the live studies (`live-qual-20261209.tar.zst`,
+# `live-lifecycle-20261210.tar.zst`: GitHub Release assets, fetched by `scripts/fetch_data.py`). Each study's
+# reports, stream definitions, ledgers, staged task records, decision journals and published state versions
+# stay tracked.
+/tasks/
+/*.tar.zst
+!/tasks.tar.zst
+/live-*/**/blocks/*/work/
+/live-*/**/cit/
+/live-*/**/commit_roles/
+/live-*/*/runs/
+/live-*/reflector-diff-check/state/
+/live-*/reflector-diff-check/ws/
+/live-*/improver-check/reflect/role_gateway/
+/live-*/improver-check/reflect/reflect_view/
+
+# Writer and ledger locks (empty while no process holds them).
+stream.lock
+ledger.jsonl.lock

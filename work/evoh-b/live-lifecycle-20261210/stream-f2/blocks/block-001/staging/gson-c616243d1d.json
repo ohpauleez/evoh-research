@@ -1,0 +1,2882 @@
+{
+  "b3_decision": {
+    "action": "agg_k=1",
+    "agg_k": 1,
+    "features": {},
+    "forced": true,
+    "kind": "b3_width",
+    "propensity": 1.0,
+    "randomized": false
+  },
+  "b3_observations": [],
+  "band": "unknown",
+  "base_run_outcomes": [
+    1.0,
+    1.0
+  ],
+  "channel_events": [
+    {
+      "applied": false,
+      "evidence_pointer": null,
+      "exposed": true,
+      "item_id": "les:4024e4f20125",
+      "outcome_passed": null,
+      "run_id": "gson-c616243d1d-main-base1"
+    },
+    {
+      "applied": false,
+      "evidence_pointer": null,
+      "exposed": true,
+      "item_id": "les:4024e4f20125",
+      "outcome_passed": null,
+      "run_id": "gson-c616243d1d-main-base2"
+    },
+    {
+      "applied": false,
+      "evidence_pointer": null,
+      "exposed": true,
+      "item_id": "les:4024e4f20125",
+      "outcome_passed": null,
+      "run_id": "gson-c616243d1d-main-inv1"
+    },
+    {
+      "applied": false,
+      "evidence_pointer": null,
+      "exposed": true,
+      "item_id": "les:4024e4f20125",
+      "outcome_passed": null,
+      "run_id": "gson-c616243d1d-main-dom1"
+    },
+    {
+      "applied": false,
+      "evidence_pointer": null,
+      "exposed": true,
+      "item_id": "les:4024e4f20125",
+      "outcome_passed": null,
+      "run_id": "gson-c616243d1d-main-agg1"
+    },
+    {
+      "applied": false,
+      "evidence_pointer": null,
+      "exposed": true,
+      "item_id": "les:4024e4f20125",
+      "outcome_passed": null,
+      "run_id": "gson-c616243d1d-main-agg1rep"
+    }
+  ],
+  "component_credits": [
+    {
+      "component": "skills/entry-point-matrix",
+      "detail": {
+        "ablated": [
+          1.0,
+          1.0
+        ],
+        "ablated_outcomes": [
+          1.0,
+          1.0
+        ],
+        "delta_threshold": 0.1,
+        "direction": "negative",
+        "graded_diff": -0.5,
+        "mean_ablated": 1.0,
+        "mean_unablated": 0.5,
+        "min_replicates": 2,
+        "missing_ablated": 0,
+        "missing_unablated": 0,
+        "unablated": [
+          0.5,
+          0.5
+        ],
+        "unablated_outcomes": [
+          0.5,
+          0.5
+        ],
+        "valid_ablated": 2,
+        "valid_unablated": 2
+      },
+      "edit_ids": [
+        "int:gson-c616243d1d:r1:INV:01"
+      ],
+      "graded_diff": -0.5,
+      "label": "intervention-supported"
+    }
+  ],
+  "cost_usd": 7.597979,
+  "decisions": [
+    {
+      "action": "h0",
+      "candidates_considered": [],
+      "is_research_champion": false,
+      "kind": "parent",
+      "parent_selection_version": "ps:9adb100f881f",
+      "probabilities": {
+        "h0": 1.0
+      },
+      "propensity": 1.0,
+      "randomized": false,
+      "seed": 3524724023,
+      "start_mode": "parent",
+      "stratum_requested": "unknown"
+    },
+    {
+      "action": "lessons",
+      "allowed_arms": null,
+      "arm_probabilities": {
+        "lessons": 0.253297,
+        "none": 0.253297,
+        "view": 0.253297,
+        "view+lessons": 0.240109
+      },
+      "c9_version": "c9:7f7f0bb75c29",
+      "context": {
+        "band": "unknown",
+        "parent_prior_outcome": 0.5,
+        "parent_stratum": "h0",
+        "retrieval_no_match": false,
+        "retrieval_top_score": 0.775,
+        "task_type": "maven"
+      },
+      "feature_vector": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.775,
+        0.0,
+        0.5,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "kind": "visibility",
+      "policy_version": "vis-v1:block-000:55e5ae68",
+      "posterior_means": {
+        "lessons": 0.0,
+        "none": 0.0,
+        "view": 0.0,
+        "view+lessons": -0.022072
+      },
+      "propensity": 0.253297,
+      "randomized": true,
+      "seed": 3330885837
+    },
+    {
+      "action": "agg_k=1",
+      "agg_k": 1,
+      "features": {},
+      "forced": true,
+      "kind": "b3_width",
+      "propensity": 1.0,
+      "randomized": false
+    },
+    {
+      "action": "buy:extra_replicate",
+      "buy": true,
+      "enforced": true,
+      "features": {
+        "b1_divergence_count": 0,
+        "base_disagreement_count": 13,
+        "base_t0_all_passed": true,
+        "fitness_spread": 0.0,
+        "lid_satisfied": null,
+        "parent_value": 0.5,
+        "probe_pass_fraction": 0.8444444444444444,
+        "retrieval_top_score": 0.775
+      },
+      "kind": "b3_purchase",
+      "mode": "logged",
+      "policy_version": "b3-d9:heuristic-eps:block-000",
+      "probabilities": {
+        "buy:extra_replicate": 0.925,
+        "skip:extra_replicate": 0.075
+      },
+      "propensity": 0.925,
+      "purchase_kind": "extra_replicate",
+      "randomized": true
+    },
+    {
+      "action": "buy:ablation",
+      "behavior": "forced",
+      "buy": true,
+      "forced": true,
+      "kind": "b3_purchase",
+      "propensity": 1.0,
+      "purchase_kind": "ablation",
+      "randomized": false
+    }
+  ],
+  "derived_candidate": {
+    "derived_from": "src:88a67eadcda82df2",
+    "generic_tree": {
+      "skills/entry-point-matrix/SKILL.md": "---\nname: entry-point-matrix\ndescription: Use before editing main code when a fix changes what a shared helper or public method throws, wraps or returns (exception type or cause, I/O-versus-syntax mapping) and more than one public entry point reaches that code. Measure a before/after outcome table per entry point, choose the fix location that changes only the requested rows, and report every other changed row.\n---\n\n# Entry-point matrix\n\nAn exception type is public API: callers catch it by class. A helper's behavior reaches every public method that calls it, and existing tests rarely cover I/O-failure paths, so the module suite can stay green while a documented `@throws` silently changes. Measure before the edit and after it; do not infer the effect from the diff.\n\n## Steps\n\n1. **Trace.** Find the producer: the frame that does the unwanted conversion, e.g. `catch (X e) { throw new Y(e); }`. Run `grep -rn \"<Helper>.<method>(\" <module>/src/main/java`. For each caller, list the public methods users call, including overloads and siblings of the reported entry point and facades that call `adapter.read(...)` directly. For each one, note its declared `throws`, its javadoc `@throws`, and every catch block between it and the producer. An outer `catch (IOException e)` silently re-maps anything you newly let propagate.\n2. **Choose inputs** that reach the producer at different depths: a failure on the first read, and a failure after a complete first token plus a few more chars (facades peek or read ahead, so the same failing reader lands in different catch blocks). Add one unrelated input that must not change, such as malformed JSON that should give a syntax exception.\n3. **Baseline before editing main code.** Copy the template into the module's test tree, add one row per entry point and input, and run `mvn -o -q -pl <module> test -Dtest=MatrixProbeTest`. Keep the printed table.\n4. **Edit, rerun, compare** the new table with the baseline row by row.\n5. **Decide.** Keep a fix location only if the changed rows are the requested ones (plus overloads that delegate to it). For any other changed row, move the fix closer to the reported entry point and repeat step 4. If a change is truly unavoidable, pin it with a test and name it in the final message as `entry point: before -> after`.\n   - Do not rewrite a facade's catch-all mapping (even one marked TODO) inside a narrow fix: it re-maps the outcome for every adapter and caller.\n   - Syntax-flavoured `IOException` subclasses (`MalformedJsonException`, `EOFException`) stay syntax errors, and an \"empty document -> null/JsonNull\" special case must survive.\n   - A documented `@throws` is the contract. Never add a checked `throws` to a public method.\n   - When unwrapping, rethrow the cause only if it is the checked type the method declares (`cause instanceof IOException`); rethrow everything else unchanged.\n\n## Template\n\nA gson example; adapt the package, adapters and calls. Under an Error Prone `-Werror` build keep `@SuppressWarnings(\"SystemOut\")`, and assign results you do not use (`var unused = in.peek();`).\n\n```java\npackage com.google.gson;\n\nimport java.io.IOException;\nimport java.io.Reader;\nimport org.junit.Test;\n\npublic class MatrixProbeTest {\n  interface Call {\n    Object run() throws Exception;\n  }\n\n  private static String outcome(Call call) {\n    try {\n      return \"returned \" + call.run();\n    } catch (Throwable t) {\n      Throwable c = t.getCause();\n      return t.getClass().getSimpleName() + (c == null ? \"\" : \" <- \" + c.getClass().getSimpleName());\n    }\n  }\n\n  /** Returns {@code prefix} one char per read, then throws. */\n  private static Reader failingAfter(String prefix) {\n    return new Reader() {\n      private int pos;\n\n      @Override\n      public int read(char[] buf, int off, int len) throws IOException {\n        if (len == 0) {\n          return 0;\n        }\n        if (pos < prefix.length()) {\n          buf[off] = prefix.charAt(pos++);\n          return 1;\n        }\n      }\n\n      @Override\n      public void close() {}\n    };\n  }\n\n  @Test\n  @SuppressWarnings(\"SystemOut\")\n  public void matrix() {\n    StringBuilder sb = new StringBuilder(\"\\nMATRIX\\n\");\n    for (String prefix : new String[] {\"\", \"[\\\"a\\\",\"}) {\n          .append('\\n');\n          .append('\\n');\n    }\n        .append('\\n');\n    System.out.println(sb);\n  }\n}\n```\n\n## Measured in this workspace\n",
+      "systemprompt.md": "Outside the requested change, public API, documented `@throws` types and messages, and the existing tests are the contract.\n\n1. Reproduce before editing main code: write the regression test first and run it on the unmodified code. It must fail for the reported reason.\n2. After the edit, verify in widening steps: the reproducing test class, then the test classes of the changed code's callers, then the whole module once (`mvn -o -q -pl <module> test`). Compare that run with the baseline failures, not with zero.\n\nWhen a fix changes what a shared helper or public method throws, wraps or returns, and more than one public entry point reaches that code, load the `entry-point-matrix` skill before editing main code.\n",
+      "tool_descriptions/tool_guidance.md": "## Maven output\n\n- Main and test code compile with Error Prone under `-Werror`. With `-q`, a build that fails on a warning prints only `warnings found and -Werror specified`, without the warning itself. Rerun the same command once without `-q`, piped through `grep -A3 '\\.java:\\['`, to get `file:[line,col] [CheckName] message`, and fix the code it names. Do not add `@SuppressWarnings` to main code just to make the build pass. If the grep prints nothing, read the last 60 lines of the unfiltered output once.\n-\n"
+    },
+    "genericity_problems": [
+      "1 flagged task-fact span(s) could not be applied exactly"
+    ],
+    "genericity_verified": false,
+    "origin_task_id": "gson-c616243d1d",
+    "rejection_reasons": [],
+    "screening": {
+      "clean_of_fix_identifiers": true,
+      "code_identifier_hits": [],
+      "fix_identifiers_checked": 21,
+      "flagged_task_fact_spans": 8,
+      "genericity_problems": [
+        "1 flagged task-fact span(s) could not be applied exactly"
+      ],
+      "genericity_verified": false,
+      "identifier_check_ran": true,
+      "kept_flagged_spans": [],
+      "layers_triggered": [
+        "layer1_tags",
+        "layer3_identifiers"
+      ],
+      "residual_identifiers": [],
+      "splitter_error": null,
+      "splitter_ran": true,
+      "stripped_by_layer": {
+        "layer1_tags": 3,
+        "layer3_identifiers": 12
+      },
+      "stripped_spans": [
+        {
+          "file": "skills/entry-point-matrix/SKILL.md",
+          "layer": "layer1_tags",
+          "text": "In this workspace (gson, module `gson`), measured on the start state. STE = `SocketTimeoutException`; \"deser\" = a `JsonDeserializer<String>` registered for `String` (the `TreeTypeAdapter` path); \"mid\" = the reader delivers `[\"a\",` and then throws.\n\n- `Streams.parse(JsonReader)` maps an empty-document `EOFException` to `JsonNull`; other `EOFException`, `MalformedJsonException` and `NumberFormatException` to `JsonSyntaxException`; any other `IOException` to `JsonIOException`. Its main callers: `TreeTypeAdapter.read` (`internal/bind/TreeTypeAdapter.java:91`, only when a deserializer is registered), `JsonParser.parseReader(JsonReader)` (`JsonParser.java:144`), `JsonStreamParser.next` (`JsonStreamParser.java:89`).\n- `TypeAdapter.fromJson(Reader)` (`TypeAdapter.java:211`) is `read(new JsonReader(in))`, and `fromJson(String)` delegates to it. `fromJsonTree(JsonElement)` declares no checked exception and documents `@throws JsonIOException wrapping IOExceptions thrown by read`.\n- `Gson.fromJson(JsonReader, TypeToken)` (`Gson.java:1087`), where every `Gson.fromJson` Reader/String overload ends, switches a default reader to LENIENT and peeks before calling the adapter. It maps an empty-document `EOFException` to null, and `IllegalStateException` and every `IOException` to `JsonSyntaxException` (`:1127`, marked TODO). A `JsonIOException` thrown by the adapter passes through unchanged.\n- Start-state table:\n  - deser, `getAdapter(String.class).fromJson(reader)` and `.read(new JsonReader(reader))`, both depths: `JsonIOException <- STE`. This is the reported bug.\n  - deser, `gson.fromJson(reader, String.class)`: immediate failure gives `JsonSyntaxException <- STE`; mid gives `JsonIOException <- STE`.\n  - Plain `new Gson()`, `fromJson(reader, String[].class)`, both depths, and a custom `TypeAdapter` whose `read` throws a plain `IOException` called through `gson.fromJson(String)`: `JsonSyntaxException <- STE`.\n  - `JsonParser.parseReader`, both depths: `JsonIOException <- STE`. Malformed `{a:1,,}` through `Gson.fromJson`: `JsonSyntaxException <- MalformedJsonException`. `\"{\"` through the deser adapter: `JsonSyntaxException <- EOFException`; `\"\"`: returns null.\n- Measured fix locations (each passes the module suite):\n  - `TreeTypeAdapter.read` propagating the raw `IOException` (a propagating variant of `Streams.parse`): fixes the reported rows, but deser `gson.fromJson` mid changes `JsonIOException -> JsonSyntaxException`.\n  - Also changing `Gson.fromJson`'s `catch (IOException)` to `JsonIOException`: changes the immediate-failure rows, every plain-Gson row and the custom-adapter row `JsonSyntaxException -> JsonIOException`. Without an extra `MalformedJsonException` catch it also fails `functional.JsonParserTest.testExtraCommasInMaps`.\n  - Unwrapping in `TypeAdapter.fromJson(Reader)` (catch `JsonIOException` whose cause is an `IOException`, rethrow the cause): fixes the reported rows and `fromJson(String)`, with every `Gson.fromJson` and `JsonParser` row unchanged. Residuals: a direct `read(JsonReader)` on the deser adapter still throws `JsonIOException`, and a custom adapter's own `JsonIOException(IOException)` is unwrapped by `fromJson` too."
+        },
+        {
+          "file": "skills/entry-point-matrix/SKILL.md",
+          "hit": "isSameInstanceAs",
+          "layer": "layer3_identifiers",
+          "text": "6. **Clean up and report.** Delete `MatrixProbeTest`. Encode the requested row, plus any deliberately preserved neighbouring row, as asserting tests in the existing test class for that API (`assertThrows` with the exact type, or `isSameInstanceAs` on the original exception). Check that `git status --short` lists no probe file. Claims in the final message about other entry points come from the AFTER table, including paths that still behave the old way."
+        },
+        {
+          "file": "skills/entry-point-matrix/SKILL.md",
+          "hit": "StringReader",
+          "layer": "layer3_identifiers",
+          "text": "import java.io.StringReader;"
+        },
+        {
+          "file": "skills/entry-point-matrix/SKILL.md",
+          "hit": "SocketTimeoutException",
+          "layer": "layer3_identifiers",
+          "text": "import java.net.SocketTimeoutException;"
+        },
+        {
+          "file": "skills/entry-point-matrix/SKILL.md",
+          "hit": "SocketTimeoutException",
+          "layer": "layer3_identifiers",
+          "text": "throw new SocketTimeoutException(\"response timed out\");"
+        },
+        {
+          "file": "skills/entry-point-matrix/SKILL.md",
+          "hit": "JsonDeserializer",
+          "layer": "layer3_identifiers",
+          "text": "JsonDeserializer<String> deserializer = (json, type, context) -> json.getAsString();"
+        },
+        {
+          "file": "skills/entry-point-matrix/SKILL.md",
+          "hit": "registerTypeAdapter",
+          "layer": "layer3_identifiers",
+          "text": "Gson tree = new GsonBuilder().registerTypeAdapter(String.class, deserializer).create();"
+        },
+        {
+          "file": "skills/entry-point-matrix/SKILL.md",
+          "hit": "TypeAdapter",
+          "layer": "layer3_identifiers",
+          "text": "sb.append(\"TypeAdapter.fromJson(Reader) after '\" + prefix + \"': \")"
+        },
+        {
+          "file": "skills/entry-point-matrix/SKILL.md",
+          "hit": "getAdapter",
+          "layer": "layer3_identifiers",
+          "text": ".append(outcome(() -> tree.getAdapter(String.class).fromJson(failingAfter(prefix))))"
+        },
+        {
+          "file": "skills/entry-point-matrix/SKILL.md",
+          "hit": "fromJson",
+          "layer": "layer3_identifiers",
+          "text": "sb.append(\"Gson.fromJson(Reader) after '\" + prefix + \"': \")"
+        },
+        {
+          "file": "skills/entry-point-matrix/SKILL.md",
+          "hit": "fromJson",
+          "layer": "layer3_identifiers",
+          "text": ".append(outcome(() -> tree.fromJson(failingAfter(prefix), String.class)))"
+        },
+        {
+          "file": "skills/entry-point-matrix/SKILL.md",
+          "hit": "fromJson",
+          "layer": "layer3_identifiers",
+          "text": "sb.append(\"unrelated: Gson.fromJson malformed: \")"
+        },
+        {
+          "file": "skills/entry-point-matrix/SKILL.md",
+          "hit": "StringReader",
+          "layer": "layer3_identifiers",
+          "text": ".append(outcome(() -> tree.fromJson(new StringReader(\"{a:1,,}\"), Object.class)))"
+        },
+        {
+          "file": "systemprompt.md",
+          "layer": "layer1_tags",
+          "text": "In this workspace the full `gson` module suite takes about 20-30 s. `functional.EnumWithObfuscatedTest.testEnumClassWithObfuscated` fails on the untouched checkout because it expects ProGuard obfuscation, which `mvn test` does not run. Every other test passes at baseline."
+        },
+        {
+          "file": "tool_descriptions/tool_guidance.md",
+          "layer": "layer1_tags",
+          "text": "In this workspace main code compiles with `--release 8`, so no pattern-matching `instanceof`, `var`, records or switch expressions in main code. Test code compiles with release 11. Checks the runs hit: `IdentifierName` (write acronyms as words: `parseWithIoException`, not `parseWithIOException`), a raw type in a test (`TypeAdapter<Id>`; use `gson.getAdapter(new TypeToken<Id<?>>() {})`), unused imports, and `SystemOut` in tests."
+        }
+      ],
+      "task_facts": 15,
+      "unmatched_splitter_spans": [
+        {
+          "file": "tool_descriptions/tool_guidance.md",
+          "reason": "span text not found exactly",
+          "text": "- <!-- evoh:task-fact --> In this workspace main code compiles with `--release 8`, so no pattern-matching `instanceof`, `var`, records or switch expressions in main code. Test code compiles with release 11. Checks the runs hit: `IdentifierName` (write acronyms as words: `parseWithIoException`, not `parseWithIOException`), a raw type in a test (`TypeAdapter<Id>`; use `gson.getAdapter(new TypeToken<Id<?>>() {})`), unused imports, and `SystemOut` in tests. <!-- /evoh:task-fact -->"
+        }
+      ]
+    },
+    "source_tree": {
+      "LongTermMEMORY.md": "",
+      "guardrails.md": "",
+      "skills/entry-point-matrix/SKILL.md": "---\nname: entry-point-matrix\ndescription: Use before editing main code when a fix changes what a shared helper or public method throws, wraps or returns (exception type or cause, I/O-versus-syntax mapping) and more than one public entry point reaches that code. Measure a before/after outcome table per entry point, choose the fix location that changes only the requested rows, and report every other changed row.\n---\n\n# Entry-point matrix\n\nAn exception type is public API: callers catch it by class. A helper's behavior reaches every public method that calls it, and existing tests rarely cover I/O-failure paths, so the module suite can stay green while a documented `@throws` silently changes. Measure before the edit and after it; do not infer the effect from the diff.\n\n## Steps\n\n1. **Trace.** Find the producer: the frame that does the unwanted conversion, e.g. `catch (X e) { throw new Y(e); }`. Run `grep -rn \"<Helper>.<method>(\" <module>/src/main/java`. For each caller, list the public methods users call, including overloads and siblings of the reported entry point and facades that call `adapter.read(...)` directly. For each one, note its declared `throws`, its javadoc `@throws`, and every catch block between it and the producer. An outer `catch (IOException e)` silently re-maps anything you newly let propagate.\n2. **Choose inputs** that reach the producer at different depths: a failure on the first read, and a failure after a complete first token plus a few more chars (facades peek or read ahead, so the same failing reader lands in different catch blocks). Add one unrelated input that must not change, such as malformed JSON that should give a syntax exception.\n3. **Baseline before editing main code.** Copy the template into the module's test tree, add one row per entry point and input, and run `mvn -o -q -pl <module> test -Dtest=MatrixProbeTest`. Keep the printed table.\n4. **Edit, rerun, compare** the new table with the baseline row by row.\n5. **Decide.** Keep a fix location only if the changed rows are the requested ones (plus overloads that delegate to it). For any other changed row, move the fix closer to the reported entry point and repeat step 4. If a change is truly unavoidable, pin it with a test and name it in the final message as `entry point: before -> after`.\n   - Do not rewrite a facade's catch-all mapping (even one marked TODO) inside a narrow fix: it re-maps the outcome for every adapter and caller.\n   - Syntax-flavoured `IOException` subclasses (`MalformedJsonException`, `EOFException`) stay syntax errors, and an \"empty document -> null/JsonNull\" special case must survive.\n   - A documented `@throws` is the contract. Never add a checked `throws` to a public method.\n   - When unwrapping, rethrow the cause only if it is the checked type the method declares (`cause instanceof IOException`); rethrow everything else unchanged.\n6. **Clean up and report.** Delete `MatrixProbeTest`. Encode the requested row, plus any deliberately preserved neighbouring row, as asserting tests in the existing test class for that API (`assertThrows` with the exact type, or `isSameInstanceAs` on the original exception). Check that `git status --short` lists no probe file. Claims in the final message about other entry points come from the AFTER table, including paths that still behave the old way.\n\n## Template\n\nA gson example; adapt the package, adapters and calls. Under an Error Prone `-Werror` build keep `@SuppressWarnings(\"SystemOut\")`, and assign results you do not use (`var unused = in.peek();`).\n\n```java\npackage com.google.gson;\n\nimport java.io.IOException;\nimport java.io.Reader;\nimport java.io.StringReader;\nimport java.net.SocketTimeoutException;\nimport org.junit.Test;\n\npublic class MatrixProbeTest {\n  interface Call {\n    Object run() throws Exception;\n  }\n\n  private static String outcome(Call call) {\n    try {\n      return \"returned \" + call.run();\n    } catch (Throwable t) {\n      Throwable c = t.getCause();\n      return t.getClass().getSimpleName() + (c == null ? \"\" : \" <- \" + c.getClass().getSimpleName());\n    }\n  }\n\n  /** Returns {@code prefix} one char per read, then throws. */\n  private static Reader failingAfter(String prefix) {\n    return new Reader() {\n      private int pos;\n\n      @Override\n      public int read(char[] buf, int off, int len) throws IOException {\n        if (len == 0) {\n          return 0;\n        }\n        if (pos < prefix.length()) {\n          buf[off] = prefix.charAt(pos++);\n          return 1;\n        }\n        throw new SocketTimeoutException(\"response timed out\");\n      }\n\n      @Override\n      public void close() {}\n    };\n  }\n\n  @Test\n  @SuppressWarnings(\"SystemOut\")\n  public void matrix() {\n    JsonDeserializer<String> deserializer = (json, type, context) -> json.getAsString();\n    Gson tree = new GsonBuilder().registerTypeAdapter(String.class, deserializer).create();\n    StringBuilder sb = new StringBuilder(\"\\nMATRIX\\n\");\n    for (String prefix : new String[] {\"\", \"[\\\"a\\\",\"}) {\n      sb.append(\"TypeAdapter.fromJson(Reader) after '\" + prefix + \"': \")\n          .append(outcome(() -> tree.getAdapter(String.class).fromJson(failingAfter(prefix))))\n          .append('\\n');\n      sb.append(\"Gson.fromJson(Reader) after '\" + prefix + \"': \")\n          .append(outcome(() -> tree.fromJson(failingAfter(prefix), String.class)))\n          .append('\\n');\n    }\n    sb.append(\"unrelated: Gson.fromJson malformed: \")\n        .append(outcome(() -> tree.fromJson(new StringReader(\"{a:1,,}\"), Object.class)))\n        .append('\\n');\n    System.out.println(sb);\n  }\n}\n```\n\n## Measured in this workspace\n\n<!-- evoh:task-fact -->\nIn this workspace (gson, module `gson`), measured on the start state. STE = `SocketTimeoutException`; \"deser\" = a `JsonDeserializer<String>` registered for `String` (the `TreeTypeAdapter` path); \"mid\" = the reader delivers `[\"a\",` and then throws.\n\n- `Streams.parse(JsonReader)` maps an empty-document `EOFException` to `JsonNull`; other `EOFException`, `MalformedJsonException` and `NumberFormatException` to `JsonSyntaxException`; any other `IOException` to `JsonIOException`. Its main callers: `TreeTypeAdapter.read` (`internal/bind/TreeTypeAdapter.java:91`, only when a deserializer is registered), `JsonParser.parseReader(JsonReader)` (`JsonParser.java:144`), `JsonStreamParser.next` (`JsonStreamParser.java:89`).\n- `TypeAdapter.fromJson(Reader)` (`TypeAdapter.java:211`) is `read(new JsonReader(in))`, and `fromJson(String)` delegates to it. `fromJsonTree(JsonElement)` declares no checked exception and documents `@throws JsonIOException wrapping IOExceptions thrown by read`.\n- `Gson.fromJson(JsonReader, TypeToken)` (`Gson.java:1087`), where every `Gson.fromJson` Reader/String overload ends, switches a default reader to LENIENT and peeks before calling the adapter. It maps an empty-document `EOFException` to null, and `IllegalStateException` and every `IOException` to `JsonSyntaxException` (`:1127`, marked TODO). A `JsonIOException` thrown by the adapter passes through unchanged.\n- Start-state table:\n  - deser, `getAdapter(String.class).fromJson(reader)` and `.read(new JsonReader(reader))`, both depths: `JsonIOException <- STE`. This is the reported bug.\n  - deser, `gson.fromJson(reader, String.class)`: immediate failure gives `JsonSyntaxException <- STE`; mid gives `JsonIOException <- STE`.\n  - Plain `new Gson()`, `fromJson(reader, String[].class)`, both depths, and a custom `TypeAdapter` whose `read` throws a plain `IOException` called through `gson.fromJson(String)`: `JsonSyntaxException <- STE`.\n  - `JsonParser.parseReader`, both depths: `JsonIOException <- STE`. Malformed `{a:1,,}` through `Gson.fromJson`: `JsonSyntaxException <- MalformedJsonException`. `\"{\"` through the deser adapter: `JsonSyntaxException <- EOFException`; `\"\"`: returns null.\n- Measured fix locations (each passes the module suite):\n  - `TreeTypeAdapter.read` propagating the raw `IOException` (a propagating variant of `Streams.parse`): fixes the reported rows, but deser `gson.fromJson` mid changes `JsonIOException -> JsonSyntaxException`.\n  - Also changing `Gson.fromJson`'s `catch (IOException)` to `JsonIOException`: changes the immediate-failure rows, every plain-Gson row and the custom-adapter row `JsonSyntaxException -> JsonIOException`. Without an extra `MalformedJsonException` catch it also fails `functional.JsonParserTest.testExtraCommasInMaps`.\n  - Unwrapping in `TypeAdapter.fromJson(Reader)` (catch `JsonIOException` whose cause is an `IOException`, rethrow the cause): fixes the reported rows and `fromJson(String)`, with every `Gson.fromJson` and `JsonParser` row unchanged. Residuals: a direct `read(JsonReader)` on the deser adapter still throws `JsonIOException`, and a custom adapter's own `JsonIOException(IOException)` is unwrapped by `fromJson` too.\n<!-- /evoh:task-fact -->\n",
+      "systemprompt.md": "Outside the requested change, public API, documented `@throws` types and messages, and the existing tests are the contract.\n\n1. Reproduce before editing main code: write the regression test first and run it on the unmodified code. It must fail for the reported reason.\n2. After the edit, verify in widening steps: the reproducing test class, then the test classes of the changed code's callers, then the whole module once (`mvn -o -q -pl <module> test`). Compare that run with the baseline failures, not with zero.\n\nWhen a fix changes what a shared helper or public method throws, wraps or returns, and more than one public entry point reaches that code, load the `entry-point-matrix` skill before editing main code.\n\n<!-- evoh:task-fact --> In this workspace the full `gson` module suite takes about 20-30 s. `functional.EnumWithObfuscatedTest.testEnumClassWithObfuscated` fails on the untouched checkout because it expects ProGuard obfuscation, which `mvn test` does not run. Every other test passes at baseline. <!-- /evoh:task-fact -->\n",
+      "tool_descriptions/tool_guidance.md": "## Maven output\n\n- Main and test code compile with Error Prone under `-Werror`. With `-q`, a build that fails on a warning prints only `warnings found and -Werror specified`, without the warning itself. Rerun the same command once without `-q`, piped through `grep -A3 '\\.java:\\['`, to get `file:[line,col] [CheckName] message`, and fix the code it names. Do not add `@SuppressWarnings` to main code just to make the build pass. If the grep prints nothing, read the last 60 lines of the unfiltered output once.\n- <!-- evoh:task-fact --> In this workspace main code compiles with `--release 8`, so no pattern-matching `instanceof`, `var`, records or switch expressions in main code. Test code compiles with release 11. Checks the runs hit: `IdentifierName` (write acronyms as words: `parseWithIoException`, not `parseWithIOException`), a raw type in a test (`TypeAdapter<Id>`; use `gson.getAdapter(new TypeToken<Id<?>>() {})`), unused imports, and `SystemOut` in tests. <!-- /evoh:task-fact -->\n"
+    },
+    "task_facts": [
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:001",
+        "fact_text": "In this workspace (gson, module `gson`), measured on the start state. STE = `SocketTimeoutException`; \"deser\" = a `JsonDeserializer<String>` registered for `String` (the `TreeTypeAdapter` path); \"mid\" = the reader delivers `[\"a\",` and then throws.\n\n- `Streams.parse(JsonReader)` maps an empty-document `EOFException` to `JsonNull`; other `EOFException`, `MalformedJsonException` and `NumberFormatException` to `JsonSyntaxException`; any other `IOException` to `JsonIOException`. Its main callers: `TreeTypeAdapter.read` (`internal/bind/TreeTypeAdapter.java:91`, only when a deserializer is registered), `JsonParser.parseReader(JsonReader)` (`JsonParser.java:144`), `JsonStreamParser.next` (`JsonStreamParser.java:89`).\n- `TypeAdapter.fromJson(Reader)` (`TypeAdapter.java:211`) is `read(new JsonReader(in))`, and `fromJson(String)` delegates to it. `fromJsonTree(JsonElement)` declares no checked exception and documents `@throws JsonIOException wrapping IOExceptions thrown by read`.\n- `Gson.fromJson(JsonReader, TypeToken)` (`Gson.java:1087`), where every `Gson.fromJson` Reader/String overload ends, switches a default reader to LENIENT and peeks before calling the adapter. It maps an empty-document `EOFException` to null, and `IllegalStateException` and every `IOException` to `JsonSyntaxException` (`:1127`, marked TODO). A `JsonIOException` thrown by the adapter passes through unchanged.\n- Start-state table:\n  - deser, `getAdapter(String.class).fromJson(reader)` and `.read(new JsonReader(reader))`, both depths: `JsonIOException <- STE`. This is the reported bug.\n  - deser, `gson.fromJson(reader, String.class)`: immediate failure gives `JsonSyntaxException <- STE`; mid gives `JsonIOException <- STE`.\n  - Plain `new Gson()`, `fromJson(reader, String[].class)`, both depths, and a custom `TypeAdapter` whose `read` throws a plain `IOException` called through `gson.fromJson(String)`: `JsonSyntaxException <- STE`.\n  - `JsonParser.parseReader`, both depths: `JsonIOException <- STE`. Malformed `{a:1,,}` through `Gson.fromJson`: `JsonSyntaxException <- MalformedJsonException`. `\"{\"` through the deser adapter: `JsonSyntaxException <- EOFException`; `\"\"`: returns null.\n- Measured fix locations (each passes the module suite):\n  - `TreeTypeAdapter.read` propagating the raw `IOException` (a propagating variant of `Streams.parse`): fixes the reported rows, but deser `gson.fromJson` mid changes `JsonIOException -> JsonSyntaxException`.\n  - Also changing `Gson.fromJson`'s `catch (IOException)` to `JsonIOException`: changes the immediate-failure rows, every plain-Gson row and the custom-adapter row `JsonSyntaxException -> JsonIOException`. Without an extra `MalformedJsonException` catch it also fails `functional.JsonParserTest.testExtraCommasInMaps`.\n  - Unwrapping in `TypeAdapter.fromJson(Reader)` (catch `JsonIOException` whose cause is an `IOException`, rethrow the cause): fixes the reported rows and `fromJson(String)`, with every `Gson.fromJson` and `JsonParser` row unchanged. Residuals: a direct `read(JsonReader)` on the deser adapter still throws `JsonIOException`, and a custom adapter's own `JsonIOException(IOException)` is unwrapped by `fromJson` too.",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:002",
+        "fact_text": "6. **Clean up and report.** Delete `MatrixProbeTest`. Encode the requested row, plus any deliberately preserved neighbouring row, as asserting tests in the existing test class for that API (`assertThrows` with the exact type, or `isSameInstanceAs` on the original exception). Check that `git status --short` lists no probe file. Claims in the final message about other entry points come from the AFTER table, including paths that still behave the old way.",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:003",
+        "fact_text": "import java.io.StringReader;",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:004",
+        "fact_text": "import java.net.SocketTimeoutException;",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:005",
+        "fact_text": "throw new SocketTimeoutException(\"response timed out\");",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:006",
+        "fact_text": "JsonDeserializer<String> deserializer = (json, type, context) -> json.getAsString();",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:007",
+        "fact_text": "Gson tree = new GsonBuilder().registerTypeAdapter(String.class, deserializer).create();",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:008",
+        "fact_text": "sb.append(\"TypeAdapter.fromJson(Reader) after '\" + prefix + \"': \")",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:009",
+        "fact_text": ".append(outcome(() -> tree.getAdapter(String.class).fromJson(failingAfter(prefix))))",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:010",
+        "fact_text": "sb.append(\"Gson.fromJson(Reader) after '\" + prefix + \"': \")",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:011",
+        "fact_text": ".append(outcome(() -> tree.fromJson(failingAfter(prefix), String.class)))",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:012",
+        "fact_text": "sb.append(\"unrelated: Gson.fromJson malformed: \")",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:013",
+        "fact_text": ".append(outcome(() -> tree.fromJson(new StringReader(\"{a:1,,}\"), Object.class)))",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:014",
+        "fact_text": "In this workspace the full `gson` module suite takes about 20-30 s. `functional.EnumWithObfuscatedTest.testEnumClassWithObfuscated` fails on the untouched checkout because it expects ProGuard obfuscation, which `mvn test` does not run. Every other test passes at baseline.",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      },
+      {
+        "evidence_pointers": [],
+        "fact_id": "fact:gson-c616243d1d:015",
+        "fact_text": "In this workspace main code compiles with `--release 8`, so no pattern-matching `instanceof`, `var`, records or switch expressions in main code. Test code compiles with release 11. Checks the runs hit: `IdentifierName` (write acronyms as words: `parseWithIoException`, not `parseWithIOException`), a raw type in a test (`TypeAdapter<Id>`; use `gson.getAdapter(new TypeToken<Id<?>>() {})`), unused imports, and `SystemOut` in tests.",
+        "source_fingerprint": "src:88a67eadcda82df2",
+        "task_id": "gson-c616243d1d"
+      }
+    ],
+    "tree_id": "gen:a37d17173ba5bb20",
+    "valid": true,
+    "validation_errors": []
+  },
+  "derived_source_tree": null,
+  "error": "",
+  "event_pointers": [],
+  "exec_pointers": [
+    [
+      "ev:gson-c616243d1d-main-agg1:0024:c749b30160",
+      "event",
+      "T0"
+    ],
+    [
+      "ev:gson-c616243d1d-main-agg1:0071:8180d81fda",
+      "event",
+      "T0"
+    ],
+    [
+      "ev:gson-c616243d1d-main-agg1:0076:10d707cfe2",
+      "event",
+      "T0"
+    ],
+    [
+      "ev:gson-c616243d1d-main-agg1:0084:2abba96fe5",
+      "event",
+      "T0"
+    ],
+    [
+      "hid:gson-c616243d1d-main-agg1",
+      "signal",
+      "D"
+    ]
+  ],
+  "failure_class": "unknown",
+  "fix_identifiers": [
+    "GsonBuilder",
+    "JsonDeserializer",
+    "JsonIOException",
+    "JsonSyntaxException",
+    "SocketTimeoutException",
+    "StringReader",
+    "TypeAdapter",
+    "asList",
+    "custom deserializer",
+    "customGson",
+    "fromJson",
+    "getAdapter",
+    "hasCauseThat",
+    "isInstanceOf",
+    "isSameInstanceAs",
+    "registerTypeAdapter",
+    "response timed out",
+    "testReadPreservesDeserializerException",
+    "testReadPreservesEOFExceptionAsJsonSyntaxException",
+    "testReadPropagatesIOException",
+    "{\\\"value\\\":"
+  ],
+  "group_id": "grp-4df667f19ff4",
+  "hidden_quality": 0.5,
+  "identity_stamp": {
+    "b3_policy_version": "b3-d9:heuristic-eps:block-000",
+    "c10_schema_version": "c10:none",
+    "c11_program_hashes": {},
+    "c9_schema_version": "c9:default",
+    "candidate_tree_id": "tree:88a67eadcda82df2",
+    "fitness_version": "fit-v2:51cd6b6d6e",
+    "infra_epoch": "epoch:657c280600cf6932",
+    "parent_selection_version": "ps:9adb100f881f",
+    "parent_tree_id": "h0",
+    "propensity": 0.253297,
+    "randomized_action": "visibility:lessons",
+    "store_snapshot_id": "snap:cc4d396dfe83f789",
+    "visibility_policy_version": "vis-v1:block-000:55e5ae68"
+  },
+  "improver_channel_events": [],
+  "improver_lesson_candidates": [],
+  "improver_pointers": [],
+  "lesson_candidates": [
+    {
+      "candidate": {
+        "applicability": {},
+        "candidate_id": "xcand:58803e645cc0",
+        "channels": {
+          "application": 0,
+          "exposure": 0,
+          "intervention_evidence": [],
+          "observed_harm": [],
+          "outcome_association": []
+        },
+        "confidence_cap": null,
+        "cue": "An exception-unwrapping fix is placed at a public boundary also used by custom implementations.",
+        "derived_under": [
+          "epoch:657c280600cf6932",
+          "task:gson-c616243d1d"
+        ],
+        "domain": "java",
+        "executor_epoch": "epoch:657c280600cf6932",
+        "forbidden_edit_flags": [],
+        "group_id": "grp-4df667f19ff4",
+        "is_task_fact": false,
+        "judge_only": false,
+        "procedure": "Add a negative-control test where a custom implementation intentionally throws the same wrapper with a checked-exception cause. Compare exception type and identity against the unmodified baseline across sibling overloads. This checks that the fix handles the reported infrastructure failure without also reinterpreting unrelated user-thrown exceptions.",
+        "related_lesson_ids": [],
+        "scope": "evoh/exec/java",
+        "sources": [
+          {
+            "evidence_class": "T0",
+            "kind": "event",
+            "pointer_id": "ev:gson-c616243d1d-main-agg1:0024:c749b30160"
+          },
+          {
+            "evidence_class": "T0",
+            "kind": "event",
+            "pointer_id": "ev:gson-c616243d1d-main-agg1:0071:8180d81fda"
+          },
+          {
+            "evidence_class": "T0",
+            "kind": "event",
+            "pointer_id": "ev:gson-c616243d1d-main-agg1:0076:10d707cfe2"
+          },
+          {
+            "evidence_class": "T0",
+            "kind": "event",
+            "pointer_id": "ev:gson-c616243d1d-main-agg1:0084:2abba96fe5"
+          },
+          {
+            "evidence_class": "D",
+            "kind": "signal",
+            "pointer_id": "hid:gson-c616243d1d-main-agg1"
+          }
+        ],
+        "suggested_op": "add",
+        "task_id": "gson-c616243d1d",
+        "task_type": "repo-fix",
+        "valid_from_commit": null
+      },
+      "cites_failed_check": false,
+      "distill_version": "v2",
+      "failure_class": "unknown",
+      "pointers": [
+        [
+          "ev:gson-c616243d1d-main-agg1:0024:c749b30160",
+          "event",
+          "T0"
+        ],
+        [
+          "ev:gson-c616243d1d-main-agg1:0071:8180d81fda",
+          "event",
+          "T0"
+        ],
+        [
+          "ev:gson-c616243d1d-main-agg1:0076:10d707cfe2",
+          "event",
+          "T0"
+        ],
+        [
+          "ev:gson-c616243d1d-main-agg1:0084:2abba96fe5",
+          "event",
+          "T0"
+        ],
+        [
+          "hid:gson-c616243d1d-main-agg1",
+          "signal",
+          "D"
+        ]
+      ]
+    }
+  ],
+  "library_entry_dir": null,
+  "matched_h0_outcomes": [],
+  "matched_h0_score": null,
+  "measured_failure_class": "unknown",
+  "ok": true,
+  "parent_decision": {
+    "action": "h0",
+    "candidates_considered": [],
+    "is_research_champion": false,
+    "kind": "parent",
+    "parent_selection_version": "ps:9adb100f881f",
+    "probabilities": {
+      "h0": 1.0
+    },
+    "propensity": 1.0,
+    "randomized": false,
+    "seed": 3524724023,
+    "start_mode": "parent",
+    "stratum_requested": "unknown"
+  },
+  "reexecution": {
+    "cost_usd": 0.0,
+    "fitness_summary": {
+      "replicates": 2,
+      "t0_passed": 2
+    },
+    "outcomes": [
+      0.5,
+      0.5
+    ],
+    "run_ids": [
+      "gson-c616243d1d-main-rx1",
+      "gson-c616243d1d-main-rx2"
+    ],
+    "tree_id": "gen:a37d17173ba5bb20"
+  },
+  "reexecution_outcomes": [
+    0.5,
+    0.5
+  ],
+  "registry_entries": [
+    {
+      "arm": "main",
+      "arm_dir": "",
+      "artifact_sha256": "051388bac9c21d0a",
+      "calibration_label": null,
+      "canonical_key": "gson-c616243d1d|grp-4df667f19ff4|evoh-b-stream:main:block-001:gson-c616243d1d-main-base1|051388bac9c21d0a",
+      "cost_usd": 0.010228,
+      "delivered": true,
+      "empty_diff": false,
+      "f2p_fraction": 1.0,
+      "full_pass": true,
+      "group_id": "grp-4df667f19ff4",
+      "hidden_passed": true,
+      "metadata": {
+        "identity_stamp": {
+          "b3_policy_version": "b3-d9:heuristic-eps:block-000",
+          "c10_schema_version": "c10:none",
+          "c11_program_hashes": {},
+          "c9_schema_version": "c9:default",
+          "candidate_tree_id": "tree:4f53cda18c2baa0c",
+          "fitness_version": "fit-v2:51cd6b6d6e",
+          "infra_epoch": "epoch:657c280600cf6932",
+          "parent_selection_version": "ps:9adb100f881f",
+          "parent_tree_id": "h0",
+          "propensity": 0.253297,
+          "randomized_action": "visibility:lessons",
+          "store_snapshot_id": "snap:cc4d396dfe83f789",
+          "visibility_policy_version": "vis-v1:block-000:55e5ae68"
+        },
+        "label": "base1",
+        "tree_fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "ok": true,
+      "p2p_regressions": 0,
+      "primary_study": "evoh-b-stream:main",
+      "purchases": [],
+      "replicate": 0,
+      "run_id": "gson-c616243d1d-main-base1",
+      "run_ref": "evoh-b-stream:main:block-001:gson-c616243d1d-main-base1",
+      "signals": {
+        "bytecode_jdeps": {
+          "command": "/usr/lib/jvm/java-21-openjdk-amd64/bin/jdeps -s /tmp/evoh-t0-78fr9mju/regression/gson/target/classes",
+          "config_hash": "83b8c32ae0517fbf5a45f36365f4b2e11481d5549e97274f9fca6ac32e9be8e0",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "jdeps",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796915184.933185,
+          "run_id": "gson-c616243d1d-main-base1",
+          "signal_id": "sig:gson-c616243d1d-main-base1:bytecode_jdeps:56043a2ca4",
+          "signal_kind": "bytecode_jdeps",
+          "source_fingerprint": "56043a2ca4350752d35b6f749db5a2ed47d6aa9f8e5ab85bcbc59d69e17d7170",
+          "status": "passed",
+          "summary": "edges=3 new=0 resolved=0",
+          "tag": "harness-added"
+        },
+        "candidate_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-78fr9mju/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true -Dtest=com.google.gson.TypeAdapterTest -DskipJavaTimeTest=true test",
+          "config_hash": "914413f1692ca87db82c4665f9c11940202f548a58c80fbfd457760c96811ea5",
+          "coverage": "com.google.gson.TypeAdapterTest",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-base1/t0_logs/t0_candidate_tests.log",
+          "recorded_at": 1796915184.6141057,
+          "run_id": "gson-c616243d1d-main-base1",
+          "signal_id": "sig:gson-c616243d1d-main-base1:candidate_tests:56043a2ca4",
+          "signal_kind": "candidate_tests",
+          "source_fingerprint": "56043a2ca4350752d35b6f749db5a2ed47d6aa9f8e5ab85bcbc59d69e17d7170",
+          "status": "passed",
+          "summary": "tests_run=7 failing=0",
+          "tag": "harness-added"
+        },
+        "compile_error_prone": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-78fr9mju/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "881e41dfcd7d03cedbf9c86105983e9a103622166bb23f79fbf3014e80716eb2",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-javac-errorprone",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-base1/t0_logs/t0_compile.log",
+          "recorded_at": 1796915162.7714376,
+          "run_id": "gson-c616243d1d-main-base1",
+          "signal_id": "sig:gson-c616243d1d-main-base1:compile_error_prone:56043a2ca4",
+          "signal_kind": "compile_error_prone",
+          "source_fingerprint": "56043a2ca4350752d35b6f749db5a2ed47d6aa9f8e5ab85bcbc59d69e17d7170",
+          "status": "passed",
+          "summary": "exit=0 error_prone_findings=0",
+          "tag": "project-configured"
+        },
+        "error_prone_differential": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-78fr9mju/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "b108dbfeb6db2b5da1055685e5030f82a0f7578eae50118518c8f6ea3e009b34",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "error-prone-differential",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796915184.6141577,
+          "run_id": "gson-c616243d1d-main-base1",
+          "signal_id": "sig:gson-c616243d1d-main-base1:error_prone_differential:56043a2ca4",
+          "signal_kind": "error_prone_differential",
+          "source_fingerprint": "56043a2ca4350752d35b6f749db5a2ed47d6aa9f8e5ab85bcbc59d69e17d7170",
+          "status": "passed",
+          "summary": "new=0 resolved=0 moved=0 unchanged=0",
+          "tag": "project-configured"
+        },
+        "regression_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-78fr9mju/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true test",
+          "config_hash": "44aa343513a43e1894f72658a0e602f2144b2a5ed03b6010bbd1fc0c8c9fd758",
+          "coverage": "gson:full-suite:pristine-tests",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-base1/t0_logs/t0_regression_tests.log",
+          "recorded_at": 1796915167.744618,
+          "run_id": "gson-c616243d1d-main-base1",
+          "signal_id": "sig:gson-c616243d1d-main-base1:regression_tests:56043a2ca4",
+          "signal_kind": "regression_tests",
+          "source_fingerprint": "56043a2ca4350752d35b6f749db5a2ed47d6aa9f8e5ab85bcbc59d69e17d7170",
+          "status": "passed",
+          "summary": "tests_run=1857 failing=1 baseline_failing=1 regressions=0 flaky=0 missing=0",
+          "tag": "project-configured"
+        }
+      },
+      "source_kinds": [
+        "stream"
+      ],
+      "source_studies": [
+        "evoh-b-stream:main"
+      ],
+      "split": "DEV",
+      "steps": 28,
+      "t0_passed": true,
+      "task_id": "gson-c616243d1d",
+      "wall_s": 91.731
+    },
+    {
+      "arm": "main",
+      "arm_dir": "",
+      "artifact_sha256": "ae57843647f05c91",
+      "calibration_label": null,
+      "canonical_key": "gson-c616243d1d|grp-4df667f19ff4|evoh-b-stream:main:block-001:gson-c616243d1d-main-base2|ae57843647f05c91",
+      "cost_usd": 0.014992,
+      "delivered": true,
+      "empty_diff": false,
+      "f2p_fraction": 1.0,
+      "full_pass": true,
+      "group_id": "grp-4df667f19ff4",
+      "hidden_passed": true,
+      "metadata": {
+        "identity_stamp": {
+          "b3_policy_version": "b3-d9:heuristic-eps:block-000",
+          "c10_schema_version": "c10:none",
+          "c11_program_hashes": {},
+          "c9_schema_version": "c9:default",
+          "candidate_tree_id": "tree:4f53cda18c2baa0c",
+          "fitness_version": "fit-v2:51cd6b6d6e",
+          "infra_epoch": "epoch:657c280600cf6932",
+          "parent_selection_version": "ps:9adb100f881f",
+          "parent_tree_id": "h0",
+          "propensity": 0.253297,
+          "randomized_action": "visibility:lessons",
+          "store_snapshot_id": "snap:cc4d396dfe83f789",
+          "visibility_policy_version": "vis-v1:block-000:55e5ae68"
+        },
+        "label": "base2",
+        "tree_fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "ok": true,
+      "p2p_regressions": 0,
+      "primary_study": "evoh-b-stream:main",
+      "purchases": [],
+      "replicate": 0,
+      "run_id": "gson-c616243d1d-main-base2",
+      "run_ref": "evoh-b-stream:main:block-001:gson-c616243d1d-main-base2",
+      "signals": {
+        "bytecode_jdeps": {
+          "command": "/usr/lib/jvm/java-21-openjdk-amd64/bin/jdeps -s /tmp/evoh-t0-lxqjb72n/regression/gson/target/classes",
+          "config_hash": "83b8c32ae0517fbf5a45f36365f4b2e11481d5549e97274f9fca6ac32e9be8e0",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "jdeps",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796915363.9792361,
+          "run_id": "gson-c616243d1d-main-base2",
+          "signal_id": "sig:gson-c616243d1d-main-base2:bytecode_jdeps:7c92328a50",
+          "signal_kind": "bytecode_jdeps",
+          "source_fingerprint": "7c92328a505d4b9d943d50dd9069e696dc659654f3387bfb3d6d5a3deca9c157",
+          "status": "passed",
+          "summary": "edges=3 new=0 resolved=0",
+          "tag": "harness-added"
+        },
+        "candidate_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-lxqjb72n/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true -Dtest=com.google.gson.functional.TreeTypeAdaptersTest -DskipJavaTimeTest=true test",
+          "config_hash": "914413f1692ca87db82c4665f9c11940202f548a58c80fbfd457760c96811ea5",
+          "coverage": "com.google.gson.functional.TreeTypeAdaptersTest",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-base2/t0_logs/t0_candidate_tests.log",
+          "recorded_at": 1796915363.5617857,
+          "run_id": "gson-c616243d1d-main-base2",
+          "signal_id": "sig:gson-c616243d1d-main-base2:candidate_tests:7c92328a50",
+          "signal_kind": "candidate_tests",
+          "source_fingerprint": "7c92328a505d4b9d943d50dd9069e696dc659654f3387bfb3d6d5a3deca9c157",
+          "status": "passed",
+          "summary": "tests_run=4 failing=0",
+          "tag": "harness-added"
+        },
+        "compile_error_prone": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-lxqjb72n/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "881e41dfcd7d03cedbf9c86105983e9a103622166bb23f79fbf3014e80716eb2",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-javac-errorprone",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-base2/t0_logs/t0_compile.log",
+          "recorded_at": 1796915341.430004,
+          "run_id": "gson-c616243d1d-main-base2",
+          "signal_id": "sig:gson-c616243d1d-main-base2:compile_error_prone:7c92328a50",
+          "signal_kind": "compile_error_prone",
+          "source_fingerprint": "7c92328a505d4b9d943d50dd9069e696dc659654f3387bfb3d6d5a3deca9c157",
+          "status": "passed",
+          "summary": "exit=0 error_prone_findings=0",
+          "tag": "project-configured"
+        },
+        "error_prone_differential": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-lxqjb72n/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "b108dbfeb6db2b5da1055685e5030f82a0f7578eae50118518c8f6ea3e009b34",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "error-prone-differential",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796915363.561816,
+          "run_id": "gson-c616243d1d-main-base2",
+          "signal_id": "sig:gson-c616243d1d-main-base2:error_prone_differential:7c92328a50",
+          "signal_kind": "error_prone_differential",
+          "source_fingerprint": "7c92328a505d4b9d943d50dd9069e696dc659654f3387bfb3d6d5a3deca9c157",
+          "status": "passed",
+          "summary": "new=0 resolved=0 moved=0 unchanged=0",
+          "tag": "project-configured"
+        },
+        "regression_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-lxqjb72n/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true test",
+          "config_hash": "44aa343513a43e1894f72658a0e602f2144b2a5ed03b6010bbd1fc0c8c9fd758",
+          "coverage": "gson:full-suite:pristine-tests",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-base2/t0_logs/t0_regression_tests.log",
+          "recorded_at": 1796915347.046463,
+          "run_id": "gson-c616243d1d-main-base2",
+          "signal_id": "sig:gson-c616243d1d-main-base2:regression_tests:7c92328a50",
+          "signal_kind": "regression_tests",
+          "source_fingerprint": "7c92328a505d4b9d943d50dd9069e696dc659654f3387bfb3d6d5a3deca9c157",
+          "status": "passed",
+          "summary": "tests_run=1857 failing=1 baseline_failing=1 regressions=0 flaky=0 missing=0",
+          "tag": "project-configured"
+        }
+      },
+      "source_kinds": [
+        "stream"
+      ],
+      "source_studies": [
+        "evoh-b-stream:main"
+      ],
+      "split": "DEV",
+      "steps": 31,
+      "t0_passed": true,
+      "task_id": "gson-c616243d1d",
+      "wall_s": 124.573
+    },
+    {
+      "arm": "main",
+      "arm_dir": "",
+      "artifact_sha256": "2e353c5e6b14b245",
+      "calibration_label": null,
+      "canonical_key": "gson-c616243d1d|grp-4df667f19ff4|evoh-b-stream:main:block-001:gson-c616243d1d-main-inv1|2e353c5e6b14b245",
+      "cost_usd": 0.02302,
+      "delivered": true,
+      "empty_diff": false,
+      "f2p_fraction": 1.0,
+      "full_pass": false,
+      "group_id": "grp-4df667f19ff4",
+      "hidden_passed": true,
+      "metadata": {
+        "identity_stamp": {
+          "b3_policy_version": "b3-d9:heuristic-eps:block-000",
+          "c10_schema_version": "c10:none",
+          "c11_program_hashes": {},
+          "c9_schema_version": "c9:default",
+          "candidate_tree_id": "tree:ac7b0202d2bd89a5",
+          "fitness_version": "fit-v2:51cd6b6d6e",
+          "infra_epoch": "epoch:657c280600cf6932",
+          "parent_selection_version": "ps:9adb100f881f",
+          "parent_tree_id": "h0",
+          "propensity": 0.253297,
+          "randomized_action": "visibility:lessons",
+          "store_snapshot_id": "snap:cc4d396dfe83f789",
+          "visibility_policy_version": "vis-v1:block-000:55e5ae68"
+        },
+        "label": "inv1",
+        "tree_fingerprint": "ac7b0202d2bd89a55d1645c47bebbf29d82431cf6c2656721766131bb837bdcb"
+      },
+      "ok": true,
+      "p2p_regressions": 1,
+      "primary_study": "evoh-b-stream:main",
+      "purchases": [],
+      "replicate": 0,
+      "run_id": "gson-c616243d1d-main-inv1",
+      "run_ref": "evoh-b-stream:main:block-001:gson-c616243d1d-main-inv1",
+      "signals": {
+        "bytecode_jdeps": {
+          "command": "/usr/lib/jvm/java-21-openjdk-amd64/bin/jdeps -s /tmp/evoh-t0-edmec7vq/regression/gson/target/classes",
+          "config_hash": "83b8c32ae0517fbf5a45f36365f4b2e11481d5549e97274f9fca6ac32e9be8e0",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "jdeps",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796916764.4130669,
+          "run_id": "gson-c616243d1d-main-inv1",
+          "signal_id": "sig:gson-c616243d1d-main-inv1:bytecode_jdeps:2f52b1a552",
+          "signal_kind": "bytecode_jdeps",
+          "source_fingerprint": "2f52b1a5528fe35f75607f24b6cb7521b0a740d3e59987a6474cc39792869a98",
+          "status": "passed",
+          "summary": "edges=3 new=0 resolved=0",
+          "tag": "harness-added"
+        },
+        "candidate_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-edmec7vq/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true -Dtest=com.google.gson.TypeAdapterTest -DskipJavaTimeTest=true test",
+          "config_hash": "914413f1692ca87db82c4665f9c11940202f548a58c80fbfd457760c96811ea5",
+          "coverage": "com.google.gson.TypeAdapterTest",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-inv1/t0_logs/t0_candidate_tests.log",
+          "recorded_at": 1796916763.891412,
+          "run_id": "gson-c616243d1d-main-inv1",
+          "signal_id": "sig:gson-c616243d1d-main-inv1:candidate_tests:2f52b1a552",
+          "signal_kind": "candidate_tests",
+          "source_fingerprint": "2f52b1a5528fe35f75607f24b6cb7521b0a740d3e59987a6474cc39792869a98",
+          "status": "passed",
+          "summary": "tests_run=7 failing=0",
+          "tag": "harness-added"
+        },
+        "compile_error_prone": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-edmec7vq/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "881e41dfcd7d03cedbf9c86105983e9a103622166bb23f79fbf3014e80716eb2",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-javac-errorprone",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-inv1/t0_logs/t0_compile.log",
+          "recorded_at": 1796916735.3890767,
+          "run_id": "gson-c616243d1d-main-inv1",
+          "signal_id": "sig:gson-c616243d1d-main-inv1:compile_error_prone:2f52b1a552",
+          "signal_kind": "compile_error_prone",
+          "source_fingerprint": "2f52b1a5528fe35f75607f24b6cb7521b0a740d3e59987a6474cc39792869a98",
+          "status": "passed",
+          "summary": "exit=0 error_prone_findings=0",
+          "tag": "project-configured"
+        },
+        "error_prone_differential": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-edmec7vq/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "b108dbfeb6db2b5da1055685e5030f82a0f7578eae50118518c8f6ea3e009b34",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "error-prone-differential",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796916763.8914616,
+          "run_id": "gson-c616243d1d-main-inv1",
+          "signal_id": "sig:gson-c616243d1d-main-inv1:error_prone_differential:2f52b1a552",
+          "signal_kind": "error_prone_differential",
+          "source_fingerprint": "2f52b1a5528fe35f75607f24b6cb7521b0a740d3e59987a6474cc39792869a98",
+          "status": "passed",
+          "summary": "new=0 resolved=0 moved=0 unchanged=0",
+          "tag": "project-configured"
+        },
+        "regression_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-edmec7vq/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true test",
+          "config_hash": "44aa343513a43e1894f72658a0e602f2144b2a5ed03b6010bbd1fc0c8c9fd758",
+          "coverage": "gson:full-suite:pristine-tests",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-inv1/t0_logs/t0_regression_tests.log",
+          "recorded_at": 1796916742.4089499,
+          "run_id": "gson-c616243d1d-main-inv1",
+          "signal_id": "sig:gson-c616243d1d-main-inv1:regression_tests:2f52b1a552",
+          "signal_kind": "regression_tests",
+          "source_fingerprint": "2f52b1a5528fe35f75607f24b6cb7521b0a740d3e59987a6474cc39792869a98",
+          "status": "passed",
+          "summary": "tests_run=1857 failing=1 baseline_failing=1 regressions=0 flaky=0 missing=0",
+          "tag": "project-configured"
+        }
+      },
+      "source_kinds": [
+        "stream"
+      ],
+      "source_studies": [
+        "evoh-b-stream:main"
+      ],
+      "split": "DEV",
+      "steps": 37,
+      "t0_passed": true,
+      "task_id": "gson-c616243d1d",
+      "wall_s": 234.618
+    },
+    {
+      "arm": "main",
+      "arm_dir": "",
+      "artifact_sha256": "52c506f282317419",
+      "calibration_label": null,
+      "canonical_key": "gson-c616243d1d|grp-4df667f19ff4|evoh-b-stream:main:block-001:gson-c616243d1d-main-dom1|52c506f282317419",
+      "cost_usd": 0.011986,
+      "delivered": true,
+      "empty_diff": false,
+      "f2p_fraction": 1.0,
+      "full_pass": false,
+      "group_id": "grp-4df667f19ff4",
+      "hidden_passed": true,
+      "metadata": {
+        "identity_stamp": {
+          "b3_policy_version": "b3-d9:heuristic-eps:block-000",
+          "c10_schema_version": "c10:none",
+          "c11_program_hashes": {},
+          "c9_schema_version": "c9:default",
+          "candidate_tree_id": "tree:53737a67cfd01349",
+          "fitness_version": "fit-v2:51cd6b6d6e",
+          "infra_epoch": "epoch:657c280600cf6932",
+          "parent_selection_version": "ps:9adb100f881f",
+          "parent_tree_id": "h0",
+          "propensity": 0.253297,
+          "randomized_action": "visibility:lessons",
+          "store_snapshot_id": "snap:cc4d396dfe83f789",
+          "visibility_policy_version": "vis-v1:block-000:55e5ae68"
+        },
+        "label": "dom1",
+        "tree_fingerprint": "53737a67cfd013492a9bb2e0b0171cd3b6f71c376ab97997308dee00ccbbf590"
+      },
+      "ok": true,
+      "p2p_regressions": 1,
+      "primary_study": "evoh-b-stream:main",
+      "purchases": [],
+      "replicate": 0,
+      "run_id": "gson-c616243d1d-main-dom1",
+      "run_ref": "evoh-b-stream:main:block-001:gson-c616243d1d-main-dom1",
+      "signals": {
+        "bytecode_jdeps": {
+          "command": "/usr/lib/jvm/java-21-openjdk-amd64/bin/jdeps -s /tmp/evoh-t0-nebvi009/regression/gson/target/classes",
+          "config_hash": "83b8c32ae0517fbf5a45f36365f4b2e11481d5549e97274f9fca6ac32e9be8e0",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "jdeps",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796916666.4932094,
+          "run_id": "gson-c616243d1d-main-dom1",
+          "signal_id": "sig:gson-c616243d1d-main-dom1:bytecode_jdeps:855564d03e",
+          "signal_kind": "bytecode_jdeps",
+          "source_fingerprint": "855564d03e8a5292f6a7efc64253ff2b0cfbb023ce8c677b1bd4f4f23a79a28a",
+          "status": "passed",
+          "summary": "edges=3 new=0 resolved=0",
+          "tag": "harness-added"
+        },
+        "candidate_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-nebvi009/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true -Dtest=com.google.gson.TypeAdapterTest -DskipJavaTimeTest=true test",
+          "config_hash": "914413f1692ca87db82c4665f9c11940202f548a58c80fbfd457760c96811ea5",
+          "coverage": "com.google.gson.TypeAdapterTest",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-dom1/t0_logs/t0_candidate_tests.log",
+          "recorded_at": 1796916665.9737973,
+          "run_id": "gson-c616243d1d-main-dom1",
+          "signal_id": "sig:gson-c616243d1d-main-dom1:candidate_tests:855564d03e",
+          "signal_kind": "candidate_tests",
+          "source_fingerprint": "855564d03e8a5292f6a7efc64253ff2b0cfbb023ce8c677b1bd4f4f23a79a28a",
+          "status": "passed",
+          "summary": "tests_run=8 failing=0",
+          "tag": "harness-added"
+        },
+        "compile_error_prone": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-nebvi009/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "881e41dfcd7d03cedbf9c86105983e9a103622166bb23f79fbf3014e80716eb2",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-javac-errorprone",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-dom1/t0_logs/t0_compile.log",
+          "recorded_at": 1796916644.7800422,
+          "run_id": "gson-c616243d1d-main-dom1",
+          "signal_id": "sig:gson-c616243d1d-main-dom1:compile_error_prone:855564d03e",
+          "signal_kind": "compile_error_prone",
+          "source_fingerprint": "855564d03e8a5292f6a7efc64253ff2b0cfbb023ce8c677b1bd4f4f23a79a28a",
+          "status": "passed",
+          "summary": "exit=0 error_prone_findings=0",
+          "tag": "project-configured"
+        },
+        "error_prone_differential": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-nebvi009/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "b108dbfeb6db2b5da1055685e5030f82a0f7578eae50118518c8f6ea3e009b34",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "error-prone-differential",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796916665.9738395,
+          "run_id": "gson-c616243d1d-main-dom1",
+          "signal_id": "sig:gson-c616243d1d-main-dom1:error_prone_differential:855564d03e",
+          "signal_kind": "error_prone_differential",
+          "source_fingerprint": "855564d03e8a5292f6a7efc64253ff2b0cfbb023ce8c677b1bd4f4f23a79a28a",
+          "status": "passed",
+          "summary": "new=0 resolved=0 moved=0 unchanged=0",
+          "tag": "project-configured"
+        },
+        "regression_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-nebvi009/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true test",
+          "config_hash": "44aa343513a43e1894f72658a0e602f2144b2a5ed03b6010bbd1fc0c8c9fd758",
+          "coverage": "gson:full-suite:pristine-tests",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-dom1/t0_logs/t0_regression_tests.log",
+          "recorded_at": 1796916649.7081544,
+          "run_id": "gson-c616243d1d-main-dom1",
+          "signal_id": "sig:gson-c616243d1d-main-dom1:regression_tests:855564d03e",
+          "signal_kind": "regression_tests",
+          "source_fingerprint": "855564d03e8a5292f6a7efc64253ff2b0cfbb023ce8c677b1bd4f4f23a79a28a",
+          "status": "passed",
+          "summary": "tests_run=1857 failing=1 baseline_failing=1 regressions=0 flaky=0 missing=0",
+          "tag": "project-configured"
+        }
+      },
+      "source_kinds": [
+        "stream"
+      ],
+      "source_studies": [
+        "evoh-b-stream:main"
+      ],
+      "split": "DEV",
+      "steps": 25,
+      "t0_passed": true,
+      "task_id": "gson-c616243d1d",
+      "wall_s": 144.977
+    },
+    {
+      "arm": "main",
+      "arm_dir": "",
+      "artifact_sha256": "3642362ef34aa137",
+      "calibration_label": null,
+      "canonical_key": "gson-c616243d1d|grp-4df667f19ff4|evoh-b-stream:main:block-001:gson-c616243d1d-main-agg1|3642362ef34aa137",
+      "cost_usd": 0.018094,
+      "delivered": true,
+      "empty_diff": false,
+      "f2p_fraction": 1.0,
+      "full_pass": false,
+      "group_id": "grp-4df667f19ff4",
+      "hidden_passed": true,
+      "metadata": {
+        "identity_stamp": {
+          "b3_policy_version": "b3-d9:heuristic-eps:block-000",
+          "c10_schema_version": "c10:none",
+          "c11_program_hashes": {},
+          "c9_schema_version": "c9:default",
+          "candidate_tree_id": "tree:88a67eadcda82df2",
+          "fitness_version": "fit-v2:51cd6b6d6e",
+          "infra_epoch": "epoch:657c280600cf6932",
+          "parent_selection_version": "ps:9adb100f881f",
+          "parent_tree_id": "h0",
+          "propensity": 0.253297,
+          "randomized_action": "visibility:lessons",
+          "store_snapshot_id": "snap:cc4d396dfe83f789",
+          "visibility_policy_version": "vis-v1:block-000:55e5ae68"
+        },
+        "label": "agg1",
+        "tree_fingerprint": "88a67eadcda82df2e7c1d61ee08721bc51805d8e58f14ffe746819cb716726af"
+      },
+      "ok": true,
+      "p2p_regressions": 1,
+      "primary_study": "evoh-b-stream:main",
+      "purchases": [],
+      "replicate": 0,
+      "run_id": "gson-c616243d1d-main-agg1",
+      "run_ref": "evoh-b-stream:main:block-001:gson-c616243d1d-main-agg1",
+      "signals": {
+        "bytecode_jdeps": {
+          "command": "/usr/lib/jvm/java-21-openjdk-amd64/bin/jdeps -s /tmp/evoh-t0-5t5erjp4/regression/gson/target/classes",
+          "config_hash": "83b8c32ae0517fbf5a45f36365f4b2e11481d5549e97274f9fca6ac32e9be8e0",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "jdeps",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796917898.4391298,
+          "run_id": "gson-c616243d1d-main-agg1",
+          "signal_id": "sig:gson-c616243d1d-main-agg1:bytecode_jdeps:cb1b59528b",
+          "signal_kind": "bytecode_jdeps",
+          "source_fingerprint": "cb1b59528b7e550b0b63372932e02325d56d4e1b207f4d5bc3ea60ffde62feff",
+          "status": "passed",
+          "summary": "edges=3 new=0 resolved=0",
+          "tag": "harness-added"
+        },
+        "candidate_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-5t5erjp4/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true -Dtest=com.google.gson.TypeAdapterTest -DskipJavaTimeTest=true test",
+          "config_hash": "914413f1692ca87db82c4665f9c11940202f548a58c80fbfd457760c96811ea5",
+          "coverage": "com.google.gson.TypeAdapterTest",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-agg1/t0_logs/t0_candidate_tests.log",
+          "recorded_at": 1796917898.0675902,
+          "run_id": "gson-c616243d1d-main-agg1",
+          "signal_id": "sig:gson-c616243d1d-main-agg1:candidate_tests:cb1b59528b",
+          "signal_kind": "candidate_tests",
+          "source_fingerprint": "cb1b59528b7e550b0b63372932e02325d56d4e1b207f4d5bc3ea60ffde62feff",
+          "status": "passed",
+          "summary": "tests_run=10 failing=0",
+          "tag": "harness-added"
+        },
+        "compile_error_prone": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-5t5erjp4/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "881e41dfcd7d03cedbf9c86105983e9a103622166bb23f79fbf3014e80716eb2",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-javac-errorprone",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-agg1/t0_logs/t0_compile.log",
+          "recorded_at": 1796917880.0661066,
+          "run_id": "gson-c616243d1d-main-agg1",
+          "signal_id": "sig:gson-c616243d1d-main-agg1:compile_error_prone:cb1b59528b",
+          "signal_kind": "compile_error_prone",
+          "source_fingerprint": "cb1b59528b7e550b0b63372932e02325d56d4e1b207f4d5bc3ea60ffde62feff",
+          "status": "passed",
+          "summary": "exit=0 error_prone_findings=0",
+          "tag": "project-configured"
+        },
+        "error_prone_differential": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-5t5erjp4/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "b108dbfeb6db2b5da1055685e5030f82a0f7578eae50118518c8f6ea3e009b34",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "error-prone-differential",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796917898.0676663,
+          "run_id": "gson-c616243d1d-main-agg1",
+          "signal_id": "sig:gson-c616243d1d-main-agg1:error_prone_differential:cb1b59528b",
+          "signal_kind": "error_prone_differential",
+          "source_fingerprint": "cb1b59528b7e550b0b63372932e02325d56d4e1b207f4d5bc3ea60ffde62feff",
+          "status": "passed",
+          "summary": "new=0 resolved=0 moved=0 unchanged=0",
+          "tag": "project-configured"
+        },
+        "regression_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-5t5erjp4/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true test",
+          "config_hash": "44aa343513a43e1894f72658a0e602f2144b2a5ed03b6010bbd1fc0c8c9fd758",
+          "coverage": "gson:full-suite:pristine-tests",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-agg1/t0_logs/t0_regression_tests.log",
+          "recorded_at": 1796917885.0042508,
+          "run_id": "gson-c616243d1d-main-agg1",
+          "signal_id": "sig:gson-c616243d1d-main-agg1:regression_tests:cb1b59528b",
+          "signal_kind": "regression_tests",
+          "source_fingerprint": "cb1b59528b7e550b0b63372932e02325d56d4e1b207f4d5bc3ea60ffde62feff",
+          "status": "passed",
+          "summary": "tests_run=1857 failing=1 baseline_failing=1 regressions=0 flaky=0 missing=0",
+          "tag": "project-configured"
+        }
+      },
+      "source_kinds": [
+        "stream"
+      ],
+      "source_studies": [
+        "evoh-b-stream:main"
+      ],
+      "split": "DEV",
+      "steps": 31,
+      "t0_passed": true,
+      "task_id": "gson-c616243d1d",
+      "wall_s": 195.524
+    },
+    {
+      "arm": "main",
+      "arm_dir": "",
+      "artifact_sha256": "865a28a53d203b18",
+      "calibration_label": null,
+      "canonical_key": "gson-c616243d1d|grp-4df667f19ff4|evoh-b-stream:main:block-001:gson-c616243d1d-main-agg1rep|865a28a53d203b18",
+      "cost_usd": 0.017729,
+      "delivered": true,
+      "empty_diff": false,
+      "f2p_fraction": 1.0,
+      "full_pass": true,
+      "group_id": "grp-4df667f19ff4",
+      "hidden_passed": true,
+      "metadata": {
+        "identity_stamp": {
+          "b3_policy_version": "b3-d9:heuristic-eps:block-000",
+          "c10_schema_version": "c10:none",
+          "c11_program_hashes": {},
+          "c9_schema_version": "c9:default",
+          "candidate_tree_id": "tree:88a67eadcda82df2",
+          "fitness_version": "fit-v2:51cd6b6d6e",
+          "infra_epoch": "epoch:657c280600cf6932",
+          "parent_selection_version": "ps:9adb100f881f",
+          "parent_tree_id": "h0",
+          "propensity": 0.253297,
+          "randomized_action": "visibility:lessons",
+          "store_snapshot_id": "snap:cc4d396dfe83f789",
+          "visibility_policy_version": "vis-v1:block-000:55e5ae68"
+        },
+        "label": "agg1rep",
+        "tree_fingerprint": "88a67eadcda82df2e7c1d61ee08721bc51805d8e58f14ffe746819cb716726af"
+      },
+      "ok": true,
+      "p2p_regressions": 0,
+      "primary_study": "evoh-b-stream:main",
+      "purchases": [],
+      "replicate": 0,
+      "run_id": "gson-c616243d1d-main-agg1rep",
+      "run_ref": "evoh-b-stream:main:block-001:gson-c616243d1d-main-agg1rep",
+      "signals": {
+        "bytecode_jdeps": {
+          "command": "/usr/lib/jvm/java-21-openjdk-amd64/bin/jdeps -s /tmp/evoh-t0-jf7u0ysb/regression/gson/target/classes",
+          "config_hash": "83b8c32ae0517fbf5a45f36365f4b2e11481d5549e97274f9fca6ac32e9be8e0",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "jdeps",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796918196.6932726,
+          "run_id": "gson-c616243d1d-main-agg1rep",
+          "signal_id": "sig:gson-c616243d1d-main-agg1rep:bytecode_jdeps:626e123699",
+          "signal_kind": "bytecode_jdeps",
+          "source_fingerprint": "626e123699cd2c80d3c8988fa90b8ba419b0c0d5a4379569e095e37e42b32ac3",
+          "status": "passed",
+          "summary": "edges=3 new=0 resolved=0",
+          "tag": "harness-added"
+        },
+        "candidate_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-jf7u0ysb/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true -Dtest=com.google.gson.TypeAdapterTest -DskipJavaTimeTest=true test",
+          "config_hash": "914413f1692ca87db82c4665f9c11940202f548a58c80fbfd457760c96811ea5",
+          "coverage": "com.google.gson.TypeAdapterTest",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-agg1rep/t0_logs/t0_candidate_tests.log",
+          "recorded_at": 1796918196.3724937,
+          "run_id": "gson-c616243d1d-main-agg1rep",
+          "signal_id": "sig:gson-c616243d1d-main-agg1rep:candidate_tests:626e123699",
+          "signal_kind": "candidate_tests",
+          "source_fingerprint": "626e123699cd2c80d3c8988fa90b8ba419b0c0d5a4379569e095e37e42b32ac3",
+          "status": "passed",
+          "summary": "tests_run=7 failing=0",
+          "tag": "harness-added"
+        },
+        "compile_error_prone": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-jf7u0ysb/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "881e41dfcd7d03cedbf9c86105983e9a103622166bb23f79fbf3014e80716eb2",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-javac-errorprone",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-agg1rep/t0_logs/t0_compile.log",
+          "recorded_at": 1796918178.781902,
+          "run_id": "gson-c616243d1d-main-agg1rep",
+          "signal_id": "sig:gson-c616243d1d-main-agg1rep:compile_error_prone:626e123699",
+          "signal_kind": "compile_error_prone",
+          "source_fingerprint": "626e123699cd2c80d3c8988fa90b8ba419b0c0d5a4379569e095e37e42b32ac3",
+          "status": "passed",
+          "summary": "exit=0 error_prone_findings=0",
+          "tag": "project-configured"
+        },
+        "error_prone_differential": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-jf7u0ysb/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "config_hash": "b108dbfeb6db2b5da1055685e5030f82a0f7578eae50118518c8f6ea3e009b34",
+          "coverage": "gson",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "error-prone-differential",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": null,
+          "recorded_at": 1796918196.3725946,
+          "run_id": "gson-c616243d1d-main-agg1rep",
+          "signal_id": "sig:gson-c616243d1d-main-agg1rep:error_prone_differential:626e123699",
+          "signal_kind": "error_prone_differential",
+          "source_fingerprint": "626e123699cd2c80d3c8988fa90b8ba419b0c0d5a4379569e095e37e42b32ac3",
+          "status": "passed",
+          "summary": "new=0 resolved=0 moved=0 unchanged=0",
+          "tag": "project-configured"
+        },
+        "regression_tests": {
+          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-jf7u0ysb/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true test",
+          "config_hash": "44aa343513a43e1894f72658a0e602f2144b2a5ed03b6010bbd1fc0c8c9fd758",
+          "coverage": "gson:full-suite:pristine-tests",
+          "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
+          "evidence_class": "T0",
+          "findings": [],
+          "producer": "maven-surefire",
+          "producer_version": "evoh.assessment.v2",
+          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-agg1rep/t0_logs/t0_regression_tests.log",
+          "recorded_at": 1796918183.6595058,
+          "run_id": "gson-c616243d1d-main-agg1rep",
+          "signal_id": "sig:gson-c616243d1d-main-agg1rep:regression_tests:626e123699",
+          "signal_kind": "regression_tests",
+          "source_fingerprint": "626e123699cd2c80d3c8988fa90b8ba419b0c0d5a4379569e095e37e42b32ac3",
+          "status": "passed",
+          "summary": "tests_run=1857 failing=1 baseline_failing=1 regressions=0 flaky=0 missing=0",
+          "tag": "project-configured"
+        }
+      },
+      "source_kinds": [
+        "stream"
+      ],
+      "source_studies": [
+        "evoh-b-stream:main"
+      ],
+      "split": "DEV",
+      "steps": 38,
+      "t0_passed": true,
+      "task_id": "gson-c616243d1d",
+      "wall_s": 207.383
+    }
+  ],
+  "spend_capped": false,
+  "split": "DEV",
+  "start_mode": "parent",
+  "stock_cost_usd": 0.019613,
+  "t0_passed": true,
+  "task_id": "gson-c616243d1d",
+  "task_time": 1794837310.0,
+  "task_type": "maven",
+  "telemetry": {
+    "ablations": [
+      {
+        "component": "skills/entry-point-matrix",
+        "detail": {
+          "ablated": [
+            1.0,
+            1.0
+          ],
+          "ablated_outcomes": [
+            1.0,
+            1.0
+          ],
+          "delta_threshold": 0.1,
+          "direction": "negative",
+          "graded_diff": -0.5,
+          "mean_ablated": 1.0,
+          "mean_unablated": 0.5,
+          "min_replicates": 2,
+          "missing_ablated": 0,
+          "missing_unablated": 0,
+          "unablated": [
+            0.5,
+            0.5
+          ],
+          "unablated_outcomes": [
+            0.5,
+            0.5
+          ],
+          "valid_ablated": 2,
+          "valid_unablated": 2
+        },
+        "edit_ids": [
+          "int:gson-c616243d1d:r1:INV:01"
+        ],
+        "graded_diff": -0.5,
+        "label": "intervention-supported"
+      }
+    ],
+    "acquisition_cost_usd": 0.2147,
+    "agg_k": 1,
+    "arm": "main",
+    "attempt": 1,
+    "attempts": {
+      "agg1": 1,
+      "agg1rep": 1,
+      "base1": 1,
+      "base2": 1,
+      "dom1": 1,
+      "inv1": 1
+    },
+    "b2_reflection": {
+      "decisions": [
+        {
+          "component": "skills/entry-point-matrix/SKILL.md",
+          "decision": "NO_ENTRY",
+          "reasons": [
+            "int:gson-c616243d1d:r1:INV:01: negative direction (intervention-supported/negative)",
+            "int:gson-c616243d1d:r1:AGG:01: no B1 attribution row for this edit"
+          ]
+        },
+        {
+          "component": "skills/exception-contract-change/SKILL.md",
+          "decision": "NO_ENTRY",
+          "reasons": [
+            "int:gson-c616243d1d:r1:DOM:01: label 'confounded' does not support a lesson"
+          ]
+        },
+        {
+          "component": "systemprompt.md",
+          "decision": "NO_ENTRY",
+          "reasons": [
+            "int:gson-c616243d1d:r1:INV:02: label 'confounded' does not support a lesson",
+            "int:gson-c616243d1d:r1:DOM:02: label 'confounded' does not support a lesson",
+            "int:gson-c616243d1d:r1:AGG:02: no B1 attribution row for this edit"
+          ]
+        },
+        {
+          "component": "tool_descriptions/tool_guidance.md",
+          "decision": "NO_ENTRY",
+          "reasons": [
+            "int:gson-c616243d1d:r1:INV:03: label 'confounded' does not support a lesson",
+            "int:gson-c616243d1d:r1:AGG:03: no B1 attribution row for this edit"
+          ]
+        }
+      ],
+      "no_entry": true,
+      "query": "gson bugfix"
+    },
+    "base_run_cost_usd": 0.01261,
+    "c10": {},
+    "cost_by_role": {
+      "exec_distill": 0.023128,
+      "executor": 0.175197,
+      "fact_splitter": 0.002299,
+      "improver_author": 6.463963,
+      "preservation_test_writer": 0.005746,
+      "probe_writer": 0.208954,
+      "rlm_root": 0.609854,
+      "rlm_sub": 0.011378,
+      "selector": 0.09746,
+      "sidecar_envelope": 0.0
+    },
+    "errors": [],
+    "executor_settings": {
+      "gson-c616243d1d-main-abl-u2": {
+        "action": "lessons",
+        "c12": true,
+        "capture": false,
+        "distill_model": "github-copilot/gpt-6.1-sol#high",
+        "execScope": "evoh/exec/java",
+        "execSnapshot": "snap:cc4d396dfe83f789",
+        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/state_view/experience_bank",
+        "exec_readonly": true,
+        "profile": "evoh-memory+programs",
+        "program_sub_model": "github-copilot/gpt-6-luna#medium",
+        "rlm_root_model": "github-copilot/gpt-6.1-sol#high",
+        "rlm_sub_model": "github-copilot/gpt-6-luna#medium",
+        "seed_programs": true,
+        "state_placement": "tail"
+      },
+      "gson-c616243d1d-main-abl1-1": {
+        "action": "lessons",
+        "c12": true,
+        "capture": false,
+        "distill_model": "github-copilot/gpt-6.1-sol#high",
+        "execScope": "evoh/exec/java",
+        "execSnapshot": "snap:cc4d396dfe83f789",
+        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/state_view/experience_bank",
+        "exec_readonly": true,
+        "profile": "evoh-memory+programs",
+        "program_sub_model": "github-copilot/gpt-6-luna#medium",
+        "rlm_root_model": "github-copilot/gpt-6.1-sol#high",
+        "rlm_sub_model": "github-copilot/gpt-6-luna#medium",
+        "seed_programs": true,
+        "state_placement": "tail"
+      },
+      "gson-c616243d1d-main-abl1-2": {
+        "action": "lessons",
+        "c12": true,
+        "capture": false,
+        "distill_model": "github-copilot/gpt-6.1-sol#high",
+        "execScope": "evoh/exec/java",
+        "execSnapshot": "snap:cc4d396dfe83f789",
+        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/state_view/experience_bank",
+        "exec_readonly": true,
+        "profile": "evoh-memory+programs",
+        "program_sub_model": "github-copilot/gpt-6-luna#medium",
+        "rlm_root_model": "github-copilot/gpt-6.1-sol#high",
+        "rlm_sub_model": "github-copilot/gpt-6-luna#medium",
+        "seed_programs": true,
+        "state_placement": "tail"
+      },
+      "gson-c616243d1d-main-agg1": {
+        "action": "lessons",
+        "c12": true,
+        "capture": false,
+        "distill_model": "github-copilot/gpt-6.1-sol#high",
+        "execScope": "evoh/exec/java",
+        "execSnapshot": "snap:cc4d396dfe83f789",
+        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/state_view/experience_bank",
+        "exec_readonly": true,
+        "profile": "evoh-memory+programs",
+        "program_sub_model": "github-copilot/gpt-6-luna#medium",
+        "rlm_root_model": "github-copilot/gpt-6.1-sol#high",
+        "rlm_sub_model": "github-copilot/gpt-6-luna#medium",
+        "seed_programs": true,
+        "state_placement": "tail"
+      },
+      "gson-c616243d1d-main-agg1rep": {
+        "action": "lessons",
+        "c12": true,
+        "capture": false,
+        "distill_model": "github-copilot/gpt-6.1-sol#high",
+        "execScope": "evoh/exec/java",
+        "execSnapshot": "snap:cc4d396dfe83f789",
+        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/state_view/experience_bank",
+        "exec_readonly": true,
+        "profile": "evoh-memory+programs",
+        "program_sub_model": "github-copilot/gpt-6-luna#medium",
+        "rlm_root_model": "github-copilot/gpt-6.1-sol#high",
+        "rlm_sub_model": "github-copilot/gpt-6-luna#medium",
+        "seed_programs": true,
+        "state_placement": "tail"
+      },
+      "gson-c616243d1d-main-base1": {
+        "action": "lessons",
+        "c12": true,
+        "capture": false,
+        "distill_model": "github-copilot/gpt-6.1-sol#high",
+        "execScope": "evoh/exec/java",
+        "execSnapshot": "snap:cc4d396dfe83f789",
+        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/state_view/experience_bank",
+        "exec_readonly": true,
+        "profile": "evoh-memory+programs",
+        "program_sub_model": "github-copilot/gpt-6-luna#medium",
+        "rlm_root_model": "github-copilot/gpt-6.1-sol#high",
+        "rlm_sub_model": "github-copilot/gpt-6-luna#medium",
+        "seed_programs": true,
+        "state_placement": "tail"
+      },
+      "gson-c616243d1d-main-base2": {
+        "action": "lessons",
+        "c12": true,
+        "capture": false,
+        "distill_model": "github-copilot/gpt-6.1-sol#high",
+        "execScope": "evoh/exec/java",
+        "execSnapshot": "snap:cc4d396dfe83f789",
+        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/state_view/experience_bank",
+        "exec_readonly": true,
+        "profile": "evoh-memory+programs",
+        "program_sub_model": "github-copilot/gpt-6-luna#medium",
+        "rlm_root_model": "github-copilot/gpt-6.1-sol#high",
+        "rlm_sub_model": "github-copilot/gpt-6-luna#medium",
+        "seed_programs": true,
+        "state_placement": "tail"
+      },
+      "gson-c616243d1d-main-dom1": {
+        "action": "lessons",
+        "c12": true,
+        "capture": false,
+        "distill_model": "github-copilot/gpt-6.1-sol#high",
+        "execScope": "evoh/exec/java",
+        "execSnapshot": "snap:cc4d396dfe83f789",
+        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/state_view/experience_bank",
+        "exec_readonly": true,
+        "profile": "evoh-memory+programs",
+        "program_sub_model": "github-copilot/gpt-6-luna#medium",
+        "rlm_root_model": "github-copilot/gpt-6.1-sol#high",
+        "rlm_sub_model": "github-copilot/gpt-6-luna#medium",
+        "seed_programs": true,
+        "state_placement": "tail"
+      },
+      "gson-c616243d1d-main-inv1": {
+        "action": "lessons",
+        "c12": true,
+        "capture": false,
+        "distill_model": "github-copilot/gpt-6.1-sol#high",
+        "execScope": "evoh/exec/java",
+        "execSnapshot": "snap:cc4d396dfe83f789",
+        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/state_view/experience_bank",
+        "exec_readonly": true,
+        "profile": "evoh-memory+programs",
+        "program_sub_model": "github-copilot/gpt-6-luna#medium",
+        "rlm_root_model": "github-copilot/gpt-6.1-sol#high",
+        "rlm_sub_model": "github-copilot/gpt-6-luna#medium",
+        "seed_programs": true,
+        "state_placement": "tail"
+      },
+      "gson-c616243d1d-main-rx1": {
+        "action": "lessons",
+        "c12": true,
+        "capture": false,
+        "distill_model": "github-copilot/gpt-6.1-sol#high",
+        "execScope": "evoh/exec/java",
+        "execSnapshot": "snap:cc4d396dfe83f789",
+        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/state_view/experience_bank",
+        "exec_readonly": true,
+        "profile": "evoh-memory+programs",
+        "program_sub_model": "github-copilot/gpt-6-luna#medium",
+        "rlm_root_model": "github-copilot/gpt-6.1-sol#high",
+        "rlm_sub_model": "github-copilot/gpt-6-luna#medium",
+        "seed_programs": true,
+        "state_placement": "tail"
+      },
+      "gson-c616243d1d-main-rx2": {
+        "action": "lessons",
+        "c12": true,
+        "capture": false,
+        "distill_model": "github-copilot/gpt-6.1-sol#high",
+        "execScope": "evoh/exec/java",
+        "execSnapshot": "snap:cc4d396dfe83f789",
+        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/state_view/experience_bank",
+        "exec_readonly": true,
+        "profile": "evoh-memory+programs",
+        "program_sub_model": "github-copilot/gpt-6-luna#medium",
+        "rlm_root_model": "github-copilot/gpt-6.1-sol#high",
+        "rlm_sub_model": "github-copilot/gpt-6-luna#medium",
+        "seed_programs": true,
+        "state_placement": "tail"
+      }
+    },
+    "fitness_decisions": {
+      "r0": {
+        "all_ineligible": false,
+        "decided_label": null,
+        "dominance": {
+          "abstained": true,
+          "alternatives": [],
+          "dominance_pairs": [],
+          "eliminated": [],
+          "incomplete": [],
+          "kept": [
+            "base1",
+            "base2"
+          ],
+          "reason": "abstained: no candidate passes a strict superset of another's readings",
+          "valid_readings": [
+            "a2r1",
+            "a2r2",
+            "ep1",
+            "ep2",
+            "ep3",
+            "keep:keep_fromJsonReadsAnOrdinaryReaderValue",
+            "keep:keep_fromJsonReadsAnOrdinaryStringValue",
+            "keep:keep_fromJsonTreeReadsAnOrdinaryValue",
+            "keep:keep_nullSafeAdapterHandlesNullAndOrdinaryValues"
+          ]
+        },
+        "dominance_removed": [],
+        "eligible": [
+          "base1",
+          "base2"
+        ],
+        "epsilon": 0.05,
+        "excluded": {},
+        "fallback_label": null,
+        "fitness_version": "fit-v2:51cd6b6d6e",
+        "notes": [
+          "probe dominance: abstained: no candidate passes a strict superset of another's readings",
+          "fitness uninformative: no admitted feature is present for every remaining candidate; the selector decides"
+        ],
+        "ranked": [
+          [
+            "base1",
+            null
+          ],
+          [
+            "base2",
+            null
+          ]
+        ],
+        "ranking_features": [],
+        "tie_labels": [
+          "base1",
+          "base2"
+        ]
+      },
+      "r1": {
+        "all_ineligible": false,
+        "decided_label": "agg1",
+        "dominance": {
+          "abstained": false,
+          "alternatives": [],
+          "dominance_pairs": [
+            [
+              "agg1",
+              "agg1rep"
+            ],
+            [
+              "agg1",
+              "base1"
+            ],
+            [
+              "agg1",
+              "base2"
+            ]
+          ],
+          "eliminated": [
+            "agg1rep",
+            "base1",
+            "base2"
+          ],
+          "incomplete": [],
+          "kept": [
+            "agg1"
+          ],
+          "reason": "strict-superset dominance removed ['agg1rep', 'base1', 'base2']",
+          "valid_readings": [
+            "a2r1",
+            "a2r2",
+            "ep1",
+            "ep2",
+            "ep3",
+            "keep:keep_fromJsonReadsAnOrdinaryReaderValue",
+            "keep:keep_fromJsonReadsAnOrdinaryStringValue",
+            "keep:keep_fromJsonTreeReadsAnOrdinaryValue",
+            "keep:keep_nullSafeAdapterHandlesNullAndOrdinaryValues"
+          ]
+        },
+        "dominance_removed": [
+          "agg1rep",
+          "base1",
+          "base2"
+        ],
+        "eligible": [
+          "agg1",
+          "agg1rep",
+          "base1",
+          "base2"
+        ],
+        "epsilon": 0.05,
+        "excluded": {
+          "agg1rep": "probe dominance: ['agg1'] pass a strict superset of its readings",
+          "base1": "probe dominance: ['agg1'] pass a strict superset of its readings",
+          "base2": "probe dominance: ['agg1'] pass a strict superset of its readings"
+        },
+        "fallback_label": null,
+        "fitness_version": "fit-v2:51cd6b6d6e",
+        "notes": [
+          "probe dominance: strict-superset dominance removed ['agg1rep', 'base1', 'base2']",
+          "a single candidate remains after the gates"
+        ],
+        "ranked": [
+          [
+            "agg1",
+            null
+          ]
+        ],
+        "ranking_features": [],
+        "tie_labels": []
+      }
+    },
+    "improver_retrieval": [
+      {
+        "no_match": true,
+        "query": "gson bugfix propose",
+        "selected": [],
+        "stage": "propose",
+        "t": 1
+      },
+      {
+        "no_match": true,
+        "query": "gson bugfix compose",
+        "selected": [],
+        "stage": "compose",
+        "t": 1
+      }
+    ],
+    "ledger_reconciliation": {
+      "by_role": {
+        "executor": 6,
+        "improver_author": 3,
+        "preservation_test_writer": 4,
+        "probe_writer": 2,
+        "rlm_root": 12,
+        "rlm_sub": 8,
+        "selector": 1,
+        "sidecar_envelope": 6
+      },
+      "consistent": true,
+      "launched_rollouts": 6,
+      "ledger_supplied": true,
+      "rollout_labels": 6,
+      "rollouts_without_ledger_event": [],
+      "settled_usd": 7.493403,
+      "stage_labels": 3,
+      "stages_without_improver_events": false,
+      "task_ledger_events": 42
+    },
+    "lid": [
+      {
+        "boundary_tie": false,
+        "claim_note": "LID diagnostic only; never used as evidence of compositional generalization.",
+        "condition_a_passed": true,
+        "condition_a_reward_passed": true,
+        "condition_a_similarity_passed": true,
+        "condition_a_threshold": 0.25,
+        "condition_b_passed": null,
+        "condition_b_threshold": 0.8,
+        "epoch_id": "epoch:657c280600cf6932",
+        "k": 3,
+        "lid_satisfied": null,
+        "max_neighbor_reward_gap": 0.5,
+        "nearest_dev_run_ids": [
+          "gson-56283e3343-main-dom1",
+          "gson-56283e3343-main-inv1",
+          "gson-56283e3343-main-agg1"
+        ],
+        "neighbor_reward_gap": 0.3333,
+        "neighbor_reward_mean": 0.6667,
+        "oracle_checked_calls": 0,
+        "oracle_success_rate": null,
+        "reference_pool_size": 9,
+        "reward_kind": "t0_pass",
+        "reward_neighbor_ids": [
+          "gson-56283e3343-main-base1",
+          "gson-56283e3343-main-base2",
+          "gson-56283e3343-main-abl1-1"
+        ],
+        "run_id": "gson-c616243d1d-main-base1",
+        "run_reward": 1.0,
+        "secondary_agreement_rate": null,
+        "thresholds_calibrated": false,
+        "trajectory_similarity_mean": 0.4971,
+        "unavailable": [
+          "(b) sub-calls: 0 oracle-checked sub-call(s), 1 required"
+        ]
+      },
+      {
+        "boundary_tie": false,
+        "claim_note": "LID diagnostic only; never used as evidence of compositional generalization.",
+        "condition_a_passed": true,
+        "condition_a_reward_passed": true,
+        "condition_a_similarity_passed": true,
+        "condition_a_threshold": 0.25,
+        "condition_b_passed": null,
+        "condition_b_threshold": 0.8,
+        "epoch_id": "epoch:657c280600cf6932",
+        "k": 3,
+        "lid_satisfied": null,
+        "max_neighbor_reward_gap": 0.5,
+        "nearest_dev_run_ids": [
+          "gson-56283e3343-main-inv1",
+          "gson-56283e3343-main-dom1",
+          "gson-56283e3343-main-agg1"
+        ],
+        "neighbor_reward_gap": 0.0,
+        "neighbor_reward_mean": 1.0,
+        "oracle_checked_calls": 0,
+        "oracle_success_rate": null,
+        "reference_pool_size": 9,
+        "reward_kind": "t0_pass",
+        "reward_neighbor_ids": [
+          "gson-56283e3343-main-base2",
+          "gson-56283e3343-main-base1",
+          "gson-56283e3343-main-inv1"
+        ],
+        "run_id": "gson-c616243d1d-main-base2",
+        "run_reward": 1.0,
+        "secondary_agreement_rate": null,
+        "thresholds_calibrated": false,
+        "trajectory_similarity_mean": 0.5177,
+        "unavailable": [
+          "(b) sub-calls: 0 oracle-checked sub-call(s), 1 required"
+        ]
+      },
+      {
+        "boundary_tie": false,
+        "claim_note": "LID diagnostic only; never used as evidence of compositional generalization.",
+        "condition_a_passed": true,
+        "condition_a_reward_passed": true,
+        "condition_a_similarity_passed": true,
+        "condition_a_threshold": 0.25,
+        "condition_b_passed": null,
+        "condition_b_threshold": 0.8,
+        "epoch_id": "epoch:657c280600cf6932",
+        "k": 3,
+        "lid_satisfied": null,
+        "max_neighbor_reward_gap": 0.5,
+        "nearest_dev_run_ids": [
+          "gson-56283e3343-main-inv1",
+          "gson-56283e3343-main-dom1",
+          "gson-56283e3343-main-agg1"
+        ],
+        "neighbor_reward_gap": 0.0,
+        "neighbor_reward_mean": 1.0,
+        "oracle_checked_calls": 0,
+        "oracle_success_rate": null,
+        "reference_pool_size": 9,
+        "reward_kind": "t0_pass",
+        "reward_neighbor_ids": [
+          "gson-56283e3343-main-inv1",
+          "gson-56283e3343-main-agg1rep",
+          "gson-56283e3343-main-base2"
+        ],
+        "run_id": "gson-c616243d1d-main-inv1",
+        "run_reward": 1.0,
+        "secondary_agreement_rate": null,
+        "thresholds_calibrated": false,
+        "trajectory_similarity_mean": 0.5124,
+        "unavailable": [
+          "(b) sub-calls: 0 oracle-checked sub-call(s), 1 required"
+        ]
+      },
+      {
+        "boundary_tie": false,
+        "claim_note": "LID diagnostic only; never used as evidence of compositional generalization.",
+        "condition_a_passed": true,
+        "condition_a_reward_passed": true,
+        "condition_a_similarity_passed": true,
+        "condition_a_threshold": 0.25,
+        "condition_b_passed": null,
+        "condition_b_threshold": 0.8,
+        "epoch_id": "epoch:657c280600cf6932",
+        "k": 3,
+        "lid_satisfied": null,
+        "max_neighbor_reward_gap": 0.5,
+        "nearest_dev_run_ids": [
+          "gson-56283e3343-main-inv1",
+          "gson-56283e3343-main-dom1",
+          "gson-56283e3343-main-abl1-2"
+        ],
+        "neighbor_reward_gap": 0.0,
+        "neighbor_reward_mean": 1.0,
+        "oracle_checked_calls": 0,
+        "oracle_success_rate": null,
+        "reference_pool_size": 9,
+        "reward_kind": "t0_pass",
+        "reward_neighbor_ids": [
+          "gson-56283e3343-main-inv1",
+          "gson-56283e3343-main-dom1",
+          "gson-56283e3343-main-abl1-2"
+        ],
+        "run_id": "gson-c616243d1d-main-dom1",
+        "run_reward": 1.0,
+        "secondary_agreement_rate": null,
+        "thresholds_calibrated": false,
+        "trajectory_similarity_mean": 0.5579,
+        "unavailable": [
+          "(b) sub-calls: 0 oracle-checked sub-call(s), 1 required"
+        ]
+      },
+      {
+        "boundary_tie": false,
+        "claim_note": "LID diagnostic only; never used as evidence of compositional generalization.",
+        "condition_a_passed": true,
+        "condition_a_reward_passed": true,
+        "condition_a_similarity_passed": true,
+        "condition_a_threshold": 0.25,
+        "condition_b_passed": null,
+        "condition_b_threshold": 0.8,
+        "epoch_id": "epoch:657c280600cf6932",
+        "k": 3,
+        "lid_satisfied": null,
+        "max_neighbor_reward_gap": 0.5,
+        "nearest_dev_run_ids": [
+          "gson-56283e3343-main-inv1",
+          "gson-56283e3343-main-dom1",
+          "gson-56283e3343-main-agg1"
+        ],
+        "neighbor_reward_gap": 0.0,
+        "neighbor_reward_mean": 1.0,
+        "oracle_checked_calls": 0,
+        "oracle_success_rate": null,
+        "reference_pool_size": 9,
+        "reward_kind": "t0_pass",
+        "reward_neighbor_ids": [
+          "gson-56283e3343-main-inv1",
+          "gson-56283e3343-main-dom1",
+          "gson-56283e3343-main-base2"
+        ],
+        "run_id": "gson-c616243d1d-main-agg1",
+        "run_reward": 1.0,
+        "secondary_agreement_rate": null,
+        "thresholds_calibrated": false,
+        "trajectory_similarity_mean": 0.5586,
+        "unavailable": [
+          "(b) sub-calls: 0 oracle-checked sub-call(s), 1 required"
+        ]
+      },
+      {
+        "boundary_tie": false,
+        "claim_note": "LID diagnostic only; never used as evidence of compositional generalization.",
+        "condition_a_passed": true,
+        "condition_a_reward_passed": true,
+        "condition_a_similarity_passed": true,
+        "condition_a_threshold": 0.25,
+        "condition_b_passed": null,
+        "condition_b_threshold": 0.8,
+        "epoch_id": "epoch:657c280600cf6932",
+        "k": 3,
+        "lid_satisfied": null,
+        "max_neighbor_reward_gap": 0.5,
+        "nearest_dev_run_ids": [
+          "gson-56283e3343-main-inv1",
+          "gson-56283e3343-main-dom1",
+          "gson-56283e3343-main-agg1"
+        ],
+        "neighbor_reward_gap": 0.0,
+        "neighbor_reward_mean": 1.0,
+        "oracle_checked_calls": 0,
+        "oracle_success_rate": null,
+        "reference_pool_size": 9,
+        "reward_kind": "t0_pass",
+        "reward_neighbor_ids": [
+          "gson-56283e3343-main-inv1",
+          "gson-56283e3343-main-agg1rep",
+          "gson-56283e3343-main-dom1"
+        ],
+        "run_id": "gson-c616243d1d-main-agg1rep",
+        "run_reward": 1.0,
+        "secondary_agreement_rate": null,
+        "thresholds_calibrated": false,
+        "trajectory_similarity_mean": 0.5544,
+        "unavailable": [
+          "(b) sub-calls: 0 oracle-checked sub-call(s), 1 required"
+        ]
+      }
+    ],
+    "lid_md": "# LID telemetry (D-7 diagnostics)\n\nBoth conditions are reported separately; LID needs both. (a) trajectory transfer: mean weighted-Jaccard similarity of the 3 nearest successful same-epoch DEV runs (other tasks) >= 0.25, and the run's reward within 0.5 of its 3 nearest neighbours' mean reward of the same kind. (b) sub-call success: deterministic-oracle pass rate >= 0.8. Second-model judgments are agreement, not correctness. `unavailable` means the inputs of a check are missing (no reward, too few neighbours, no oracle-checked sub-calls); it is not a failure.\n\nThresholds are UNCALIBRATED. LID is never evidence of compositional generalization.\n\n## Runs\n\n| run | epoch | (a) sim | (a) reward gap | (a) | (b) oracle rate (n) | (b) | agreement | LID |\n|---|---|---|---|---|---|---|---|---|\n| `gson-c616243d1d-main-base1` | epoch:657c280600cf6932 | 0.497 | +0.33 | True | n/a (0) | unavailable | n/a | unavailable |\n| `gson-c616243d1d-main-base2` | epoch:657c280600cf6932 | 0.518 | +0.00 | True | n/a (0) | unavailable | n/a | unavailable |\n| `gson-c616243d1d-main-inv1` | epoch:657c280600cf6932 | 0.512 | +0.00 | True | n/a (0) | unavailable | n/a | unavailable |\n| `gson-c616243d1d-main-dom1` | epoch:657c280600cf6932 | 0.558 | +0.00 | True | n/a (0) | unavailable | n/a | unavailable |\n| `gson-c616243d1d-main-agg1` | epoch:657c280600cf6932 | 0.559 | +0.00 | True | n/a (0) | unavailable | n/a | unavailable |\n| `gson-c616243d1d-main-agg1rep` | epoch:657c280600cf6932 | 0.554 | +0.00 | True | n/a (0) | unavailable | n/a | unavailable |\n\n### Unavailable inputs\n\n- `gson-c616243d1d-main-base1`: (b) sub-calls: 0 oracle-checked sub-call(s), 1 required\n- `gson-c616243d1d-main-base2`: (b) sub-calls: 0 oracle-checked sub-call(s), 1 required\n- `gson-c616243d1d-main-inv1`: (b) sub-calls: 0 oracle-checked sub-call(s), 1 required\n- `gson-c616243d1d-main-dom1`: (b) sub-calls: 0 oracle-checked sub-call(s), 1 required\n- `gson-c616243d1d-main-agg1`: (b) sub-calls: 0 oracle-checked sub-call(s), 1 required\n- `gson-c616243d1d-main-agg1rep`: (b) sub-calls: 0 oracle-checked sub-call(s), 1 required\n",
+    "observable_rewards": {
+      "gson-c616243d1d-main-abl-u2": 1.0,
+      "gson-c616243d1d-main-abl1-1": 1.0,
+      "gson-c616243d1d-main-abl1-2": 1.0,
+      "gson-c616243d1d-main-agg1": 1.0,
+      "gson-c616243d1d-main-agg1rep": 1.0,
+      "gson-c616243d1d-main-base1": 1.0,
+      "gson-c616243d1d-main-base2": 1.0,
+      "gson-c616243d1d-main-dom1": 1.0,
+      "gson-c616243d1d-main-inv1": 1.0,
+      "gson-c616243d1d-main-rx1": 1.0,
+      "gson-c616243d1d-main-rx2": 1.0
+    },
+    "program_reliability": [],
+    "reasoning_events": {
+      "agg1": 20,
+      "agg1rep": 18,
+      "base1": 9,
+      "base2": 12,
+      "dom1": 8,
+      "inv1": 14
+    },
+    "replicates": [
+      "agg1rep"
+    ],
+    "retrieved_exec_lessons": [
+      "les:4024e4f20125"
+    ],
+    "rewards": {
+      "gson-c616243d1d-main-abl-u2": 0.5,
+      "gson-c616243d1d-main-abl1-1": 1.0,
+      "gson-c616243d1d-main-abl1-2": 1.0,
+      "gson-c616243d1d-main-agg1": 0.5,
+      "gson-c616243d1d-main-agg1rep": 1.0,
+      "gson-c616243d1d-main-base1": 1.0,
+      "gson-c616243d1d-main-base2": 1.0,
+      "gson-c616243d1d-main-dom1": 0.5,
+      "gson-c616243d1d-main-inv1": 0.5,
+      "gson-c616243d1d-main-rx1": 0.5,
+      "gson-c616243d1d-main-rx2": 0.5
+    },
+    "run_epochs": {
+      "gson-c616243d1d-main-abl-u2": "epoch:657c280600cf6932",
+      "gson-c616243d1d-main-abl1-1": "epoch:657c280600cf6932",
+      "gson-c616243d1d-main-abl1-2": "epoch:657c280600cf6932",
+      "gson-c616243d1d-main-agg1": "epoch:657c280600cf6932",
+      "gson-c616243d1d-main-agg1rep": "epoch:657c280600cf6932",
+      "gson-c616243d1d-main-base1": "epoch:657c280600cf6932",
+      "gson-c616243d1d-main-base2": "epoch:657c280600cf6932",
+      "gson-c616243d1d-main-dom1": "epoch:657c280600cf6932",
+      "gson-c616243d1d-main-inv1": "epoch:657c280600cf6932",
+      "gson-c616243d1d-main-rx1": "epoch:657c280600cf6932",
+      "gson-c616243d1d-main-rx2": "epoch:657c280600cf6932"
+    },
+    "schedule": "agg",
+    "selected_label": "agg1",
+    "sidecar_cost_unledgered_usd": 0.0,
+    "sidecar_cost_usd": 0.0,
+    "stock_cost_source": "registry:stock-runs(n=3)",
+    "suite": {
+      "bundle_dir": "/home/paul/scratch/evoh-research/work/evoh-a-pilot/tasks/gson-c616243d1d",
+      "cost_usd": 0.2147,
+      "entry_points": [
+        {
+          "class_name": "TypeAdapter",
+          "delegates_to": null,
+          "file_path": "gson/src/main/java/com/google/gson/TypeAdapter.java",
+          "is_static": false,
+          "line": 211,
+          "method_name": "fromJson",
+          "params": "Reader in",
+          "relation": "overload"
+        },
+        {
+          "class_name": "TypeAdapter",
+          "delegates_to": null,
+          "file_path": "gson/src/main/java/com/google/gson/TypeAdapter.java",
+          "is_static": false,
+          "line": 230,
+          "method_name": "fromJson",
+          "params": "String json",
+          "relation": "overload"
+        },
+        {
+          "class_name": "TypeAdapter",
+          "delegates_to": null,
+          "file_path": "gson/src/main/java/com/google/gson/TypeAdapter.java",
+          "is_static": false,
+          "line": 242,
+          "method_name": "fromJsonTree",
+          "params": "JsonElement jsonTree",
+          "relation": "sibling"
+        }
+      ],
+      "named_api": {
+        "classes": [
+          "TypeAdapter"
+        ],
+        "files": [
+          "gson/src/main/java/com/google/gson/TypeAdapter.java"
+        ],
+        "methods": [
+          "fromJson"
+        ]
+      },
+      "notes": [],
+      "probe_set": {
+        "attempts": 2,
+        "cost_usd": 0.208954,
+        "error": "",
+        "history": [
+          {
+            "class_fqn": "com.google.gson.EvohProbe1Test",
+            "description": "TypeAdapter.fromJson(Reader) uses a registered JsonDeserializer and the reader throws SocketTimeoutException(\"response timed out\") during Streams.parse's initial peek.",
+            "exact": false,
+            "match_score": 0.0,
+            "parent_detail": "[52,17] [AssertThrowsMultipleStatements] The lambda passed to assertThrows should contain exactly one statement; symbol: ; location: ",
+            "parent_status": "compile_error",
+            "reading_id": "a1r1",
+            "rel_path": "gson/src/test/java/com/google/gson/EvohProbe1Test.java",
+            "source": "/*\n * Copyright (C) 2026 Google Inc.\n *\n * Licensed under the Apache License, Version 2.0 (the \"License\");\n * you may not use this file except in compliance with the License.\n * You may obtain a copy of the License at\n *\n * http://www.apache.org/licenses/LICENSE-2.0\n *\n * Unless required by applicable law or agreed to in writing, software\n * distributed under the License is distributed on an \"AS IS\" BASIS,\n * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n * See the License for the specific language governing permissions and\n * limitations under the License.\n */\n\npackage com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\nimport static org.junit.Assert.assertThrows;\n\nimport java.io.IOException;\nimport java.io.Reader;\nimport java.net.SocketTimeoutException;\nimport org.junit.Test;\n\npublic class EvohProbe1Test {\n  @Test\n  public void hiddenTest1() throws IOException {\n    JsonDeserializer<String> deserializer = (json, type, context) -> json.getAsString();\n    Gson gson = new GsonBuilder().registerTypeAdapter(String.class, deserializer).create();\n    TypeAdapter<String> adapter = gson.getAdapter(String.class);\n\n    try (Reader reader =\n        new Reader() {\n          @Override\n          public int read(char[] buffer, int offset, int length) throws IOException {\n            if (length == 0) {\n              return 0;\n            }\n            throw new SocketTimeoutException(\"response timed out\");\n          }\n\n          @Override\n          public void close() {}\n        }) {\n      IOException exception =\n          assertThrows(\n              IOException.class,\n              () -> {\n                String result = adapter.fromJson(reader);\n                assertThat(result).isNotNull();\n              });\n      assertThat(exception).isNotNull();\n    }\n  }\n}\n",
+            "valid": false
+          },
+          {
+            "class_fqn": "com.google.gson.EvohProbe2Test",
+            "description": "TypeAdapter.fromJson(Reader) uses a registered JsonDeserializer and the reader supplies an opening string quote before throwing SocketTimeoutException(\"response timed out\") while Streams.parse reads the value.",
+            "exact": false,
+            "match_score": 0.0,
+            "parent_detail": "[59,17] [AssertThrowsMultipleStatements] The lambda passed to assertThrows should contain exactly one statement; symbol: ; location: ",
+            "parent_status": "compile_error",
+            "reading_id": "a1r2",
+            "rel_path": "gson/src/test/java/com/google/gson/EvohProbe2Test.java",
+            "source": "/*\n * Copyright (C) 2026 Google Inc.\n *\n * Licensed under the Apache License, Version 2.0 (the \"License\");\n * you may not use this file except in compliance with the License.\n * You may obtain a copy of the License at\n *\n * http://www.apache.org/licenses/LICENSE-2.0\n *\n * Unless required by applicable law or agreed to in writing, software\n * distributed under the License is distributed on an \"AS IS\" BASIS,\n * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n * See the License for the specific language governing permissions and\n * limitations under the License.\n */\n\npackage com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\nimport static org.junit.Assert.assertThrows;\n\nimport java.io.IOException;\nimport java.io.Reader;\nimport java.net.SocketTimeoutException;\nimport org.junit.Test;\n\npublic class EvohProbe2Test {\n  @Test\n  public void hiddenTest1() throws IOException {\n    JsonDeserializer<String> deserializer = (json, type, context) -> json.getAsString();\n    Gson gson = new GsonBuilder().registerTypeAdapter(String.class, deserializer).create();\n    TypeAdapter<String> adapter = gson.getAdapter(String.class);\n\n    try (Reader reader =\n        new Reader() {\n          private boolean sentOpeningQuote;\n\n          @Override\n          public int read(char[] buffer, int offset, int length) throws IOException {\n            if (length == 0) {\n              return 0;\n            }\n            if (!sentOpeningQuote) {\n              buffer[offset] = '\"';\n              sentOpeningQuote = true;\n              return 1;\n            }\n            throw new SocketTimeoutException(\"response timed out\");\n          }\n\n          @Override\n          public void close() {}\n        }) {\n      IOException exception =\n          assertThrows(\n              IOException.class,\n              () -> {\n                String result = adapter.fromJson(reader);\n                assertThat(result).isNotNull();\n              });\n      assertThat(exception).isNotNull();\n    }\n  }\n}\n",
+            "valid": false
+          },
+          {
+            "class_fqn": "com.google.gson.EvohProbe1Test",
+            "description": "TypeAdapter.fromJson(Reader) uses a registered JsonDeserializer and the reader throws SocketTimeoutException(\"response timed out\") during Streams.parse's initial peek.",
+            "exact": true,
+            "match_score": 1.0,
+            "parent_detail": "java.lang.AssertionError: unexpected exception type thrown; expected:<java.io.IOException> but was:<com.google.gson.JsonIOException>\njava.lang.AssertionError: unexpected exception type thrown; expected:<java.io.IOException> but was:<com.google.gson.JsonIOException>\n\tat org.junit.Assert.assertThrows(Assert.java:1020)\n\tat org.junit.Assert.assertThrows(Assert.java:981)\n\tat com.google.gson.EvohProbe1Test.fromJsonPropagatesTimeoutDuringInitialPeek(EvohProbe1Test.java:36)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\nCaused by: com.google.gson.JsonIOException: java.net.SocketTimeoutException: response timed out\n\tat com.google.gson.internal.Streams.parse(Streams.java:62)\n\tat com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:91)\n\tat com.google.gson.TypeAdapter.fromJson(TypeAdapter.java:213)\n\tat com.google.gson.EvohProbe1Test.readAndCheckResult(EvohProbe1Test.java:43)\n\tat com.google.gson.EvohProbe1Test.lambda$fromJsonPropagatesTimeoutDuringInitialPeek$1(EvohProbe1Test.java:36)\n\tat org.junit.Assert.assertThrows(Assert.java:1001)\n\t... 3 more\nCaused by: java.net.SocketTimeoutException: response timed out\n\tat com.google.gson.EvohProbe1Test$TimeoutReader.read(EvohProbe1Test.java:53)\n\tat com.google.gson.stream.JsonReader.fillBuffer(JsonReader.java:1617)\n\tat com.google.gson.stream.JsonReader.nextNonWhitespace(JsonReader.java:1654)\n\tat com.google.gson.stream.JsonReader.doPeek(JsonReader.java:703)\n\tat com.google.gson.stream.JsonReader.peek(JsonReader.java",
+            "parent_status": "failed",
+            "reading_id": "a2r1",
+            "rel_path": "gson/src/test/java/com/google/gson/EvohProbe1Test.java",
+            "source": "/*\n * Copyright (C) 2026 Google Inc.\n *\n * Licensed under the Apache License, Version 2.0 (the \"License\");\n * you may not use this file except in compliance with the License.\n * You may obtain a copy of the License at\n *\n * http://www.apache.org/licenses/LICENSE-2.0\n *\n * Unless required by applicable law or agreed to in writing, software\n * distributed under the License is distributed on an \"AS IS\" BASIS,\n * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n * See the License for the specific language governing permissions and\n * limitations under the License.\n */\n\npackage com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\nimport static org.junit.Assert.assertThrows;\n\nimport java.io.IOException;\nimport java.io.Reader;\nimport java.net.SocketTimeoutException;\nimport org.junit.Test;\n\npublic class EvohProbe1Test {\n  @Test\n  public void fromJsonPropagatesTimeoutDuringInitialPeek() throws IOException {\n    JsonDeserializer<String> deserializer = (json, type, context) -> json.getAsString();\n    Gson gson = new GsonBuilder().registerTypeAdapter(String.class, deserializer).create();\n    TypeAdapter<String> adapter = gson.getAdapter(String.class);\n\n    try (Reader reader = new TimeoutReader()) {\n      IOException exception =\n          assertThrows(IOException.class, () -> readAndCheckResult(adapter, reader));\n      assertThat(exception).isNotNull();\n    }\n  }\n\n  private static void readAndCheckResult(TypeAdapter<String> adapter, Reader reader)\n      throws IOException {\n    String result = adapter.fromJson(reader);\n    assertThat(result).isNotNull();\n  }\n\n  private static final class TimeoutReader extends Reader {\n    @Override\n    public int read(char[] buffer, int offset, int length) throws IOException {\n      if (length == 0) {\n        return 0;\n      }\n      throw new SocketTimeoutException(\"response timed out\");\n    }\n\n    @Override\n    public void close() {\n      // No resources to release.\n    }\n  }\n}\n",
+            "valid": true
+          },
+          {
+            "class_fqn": "com.google.gson.EvohProbe2Test",
+            "description": "TypeAdapter.fromJson(Reader) uses a registered JsonDeserializer and the reader supplies an opening string quote before throwing SocketTimeoutException(\"response timed out\") while Streams.parse reads the value.",
+            "exact": true,
+            "match_score": 1.0,
+            "parent_detail": "java.lang.AssertionError: unexpected exception type thrown; expected:<java.io.IOException> but was:<com.google.gson.JsonIOException>\njava.lang.AssertionError: unexpected exception type thrown; expected:<java.io.IOException> but was:<com.google.gson.JsonIOException>\n\tat org.junit.Assert.assertThrows(Assert.java:1020)\n\tat org.junit.Assert.assertThrows(Assert.java:981)\n\tat com.google.gson.EvohProbe2Test.fromJsonPropagatesTimeoutWhileReadingString(EvohProbe2Test.java:36)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\nCaused by: com.google.gson.JsonIOException: java.net.SocketTimeoutException: response timed out\n\tat com.google.gson.internal.Streams.parse(Streams.java:62)\n\tat com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:91)\n\tat com.google.gson.TypeAdapter.fromJson(TypeAdapter.java:213)\n\tat com.google.gson.EvohProbe2Test.readAndCheckResult(EvohProbe2Test.java:43)\n\tat com.google.gson.EvohProbe2Test.lambda$fromJsonPropagatesTimeoutWhileReadingString$1(EvohProbe2Test.java:36)\n\tat org.junit.Assert.assertThrows(Assert.java:1001)\n\t... 3 more\nCaused by: java.net.SocketTimeoutException: response timed out\n\tat com.google.gson.EvohProbe2Test$TimeoutReader.read(EvohProbe2Test.java:60)\n\tat com.google.gson.stream.JsonReader.fillBuffer(JsonReader.java:1617)\n\tat com.google.gson.stream.JsonReader.nextQuotedValue(JsonReader.java:1259)\n\tat com.google.gson.stream.JsonReader.nextString(JsonReader.java:1010)\n\tat com.google.gson.internal.bind.JsonElementTypeAdap",
+            "parent_status": "failed",
+            "reading_id": "a2r2",
+            "rel_path": "gson/src/test/java/com/google/gson/EvohProbe2Test.java",
+            "source": "/*\n * Copyright (C) 2026 Google Inc.\n *\n * Licensed under the Apache License, Version 2.0 (the \"License\");\n * you may not use this file except in compliance with the License.\n * You may obtain a copy of the License at\n *\n * http://www.apache.org/licenses/LICENSE-2.0\n *\n * Unless required by applicable law or agreed to in writing, software\n * distributed under the License is distributed on an \"AS IS\" BASIS,\n * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n * See the License for the specific language governing permissions and\n * limitations under the License.\n */\n\npackage com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\nimport static org.junit.Assert.assertThrows;\n\nimport java.io.IOException;\nimport java.io.Reader;\nimport java.net.SocketTimeoutException;\nimport org.junit.Test;\n\npublic class EvohProbe2Test {\n  @Test\n  public void fromJsonPropagatesTimeoutWhileReadingString() throws IOException {\n    JsonDeserializer<String> deserializer = (json, type, context) -> json.getAsString();\n    Gson gson = new GsonBuilder().registerTypeAdapter(String.class, deserializer).create();\n    TypeAdapter<String> adapter = gson.getAdapter(String.class);\n\n    try (Reader reader = new TimeoutReader()) {\n      IOException exception =\n          assertThrows(IOException.class, () -> readAndCheckResult(adapter, reader));\n      assertThat(exception).isNotNull();\n    }\n  }\n\n  private static void readAndCheckResult(TypeAdapter<String> adapter, Reader reader)\n      throws IOException {\n    String result = adapter.fromJson(reader);\n    assertThat(result).isNotNull();\n  }\n\n  private static final class TimeoutReader extends Reader {\n    private boolean openingQuoteReturned;\n\n    @Override\n    public int read(char[] buffer, int offset, int length) throws IOException {\n      if (length == 0) {\n        return 0;\n      }\n      if (!openingQuoteReturned) {\n        buffer[offset] = '\"';\n        openingQuoteReturned = true;\n        return 1;\n      }\n      throw new SocketTimeoutException(\"response timed out\");\n    }\n\n    @Override\n    public void close() {\n      // No resources to release.\n    }\n  }\n}\n",
+            "valid": true
+          }
+        ],
+        "readings": [
+          {
+            "class_fqn": "com.google.gson.EvohProbe1Test",
+            "description": "TypeAdapter.fromJson(Reader) uses a registered JsonDeserializer and the reader throws SocketTimeoutException(\"response timed out\") during Streams.parse's initial peek.",
+            "exact": true,
+            "match_score": 1.0,
+            "parent_detail": "java.lang.AssertionError: unexpected exception type thrown; expected:<java.io.IOException> but was:<com.google.gson.JsonIOException>\njava.lang.AssertionError: unexpected exception type thrown; expected:<java.io.IOException> but was:<com.google.gson.JsonIOException>\n\tat org.junit.Assert.assertThrows(Assert.java:1020)\n\tat org.junit.Assert.assertThrows(Assert.java:981)\n\tat com.google.gson.EvohProbe1Test.fromJsonPropagatesTimeoutDuringInitialPeek(EvohProbe1Test.java:36)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\nCaused by: com.google.gson.JsonIOException: java.net.SocketTimeoutException: response timed out\n\tat com.google.gson.internal.Streams.parse(Streams.java:62)\n\tat com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:91)\n\tat com.google.gson.TypeAdapter.fromJson(TypeAdapter.java:213)\n\tat com.google.gson.EvohProbe1Test.readAndCheckResult(EvohProbe1Test.java:43)\n\tat com.google.gson.EvohProbe1Test.lambda$fromJsonPropagatesTimeoutDuringInitialPeek$1(EvohProbe1Test.java:36)\n\tat org.junit.Assert.assertThrows(Assert.java:1001)\n\t... 3 more\nCaused by: java.net.SocketTimeoutException: response timed out\n\tat com.google.gson.EvohProbe1Test$TimeoutReader.read(EvohProbe1Test.java:53)\n\tat com.google.gson.stream.JsonReader.fillBuffer(JsonReader.java:1617)\n\tat com.google.gson.stream.JsonReader.nextNonWhitespace(JsonReader.java:1654)\n\tat com.google.gson.stream.JsonReader.doPeek(JsonReader.java:703)\n\tat com.google.gson.stream.JsonReader.peek(JsonReader.java",
+            "parent_status": "failed",
+            "reading_id": "a2r1",
+            "rel_path": "gson/src/test/java/com/google/gson/EvohProbe1Test.java",
+            "source": "/*\n * Copyright (C) 2026 Google Inc.\n *\n * Licensed under the Apache License, Version 2.0 (the \"License\");\n * you may not use this file except in compliance with the License.\n * You may obtain a copy of the License at\n *\n * http://www.apache.org/licenses/LICENSE-2.0\n *\n * Unless required by applicable law or agreed to in writing, software\n * distributed under the License is distributed on an \"AS IS\" BASIS,\n * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n * See the License for the specific language governing permissions and\n * limitations under the License.\n */\n\npackage com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\nimport static org.junit.Assert.assertThrows;\n\nimport java.io.IOException;\nimport java.io.Reader;\nimport java.net.SocketTimeoutException;\nimport org.junit.Test;\n\npublic class EvohProbe1Test {\n  @Test\n  public void fromJsonPropagatesTimeoutDuringInitialPeek() throws IOException {\n    JsonDeserializer<String> deserializer = (json, type, context) -> json.getAsString();\n    Gson gson = new GsonBuilder().registerTypeAdapter(String.class, deserializer).create();\n    TypeAdapter<String> adapter = gson.getAdapter(String.class);\n\n    try (Reader reader = new TimeoutReader()) {\n      IOException exception =\n          assertThrows(IOException.class, () -> readAndCheckResult(adapter, reader));\n      assertThat(exception).isNotNull();\n    }\n  }\n\n  private static void readAndCheckResult(TypeAdapter<String> adapter, Reader reader)\n      throws IOException {\n    String result = adapter.fromJson(reader);\n    assertThat(result).isNotNull();\n  }\n\n  private static final class TimeoutReader extends Reader {\n    @Override\n    public int read(char[] buffer, int offset, int length) throws IOException {\n      if (length == 0) {\n        return 0;\n      }\n      throw new SocketTimeoutException(\"response timed out\");\n    }\n\n    @Override\n    public void close() {\n      // No resources to release.\n    }\n  }\n}\n",
+            "valid": true
+          },
+          {
+            "class_fqn": "com.google.gson.EvohProbe2Test",
+            "description": "TypeAdapter.fromJson(Reader) uses a registered JsonDeserializer and the reader supplies an opening string quote before throwing SocketTimeoutException(\"response timed out\") while Streams.parse reads the value.",
+            "exact": true,
+            "match_score": 1.0,
+            "parent_detail": "java.lang.AssertionError: unexpected exception type thrown; expected:<java.io.IOException> but was:<com.google.gson.JsonIOException>\njava.lang.AssertionError: unexpected exception type thrown; expected:<java.io.IOException> but was:<com.google.gson.JsonIOException>\n\tat org.junit.Assert.assertThrows(Assert.java:1020)\n\tat org.junit.Assert.assertThrows(Assert.java:981)\n\tat com.google.gson.EvohProbe2Test.fromJsonPropagatesTimeoutWhileReadingString(EvohProbe2Test.java:36)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\nCaused by: com.google.gson.JsonIOException: java.net.SocketTimeoutException: response timed out\n\tat com.google.gson.internal.Streams.parse(Streams.java:62)\n\tat com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:91)\n\tat com.google.gson.TypeAdapter.fromJson(TypeAdapter.java:213)\n\tat com.google.gson.EvohProbe2Test.readAndCheckResult(EvohProbe2Test.java:43)\n\tat com.google.gson.EvohProbe2Test.lambda$fromJsonPropagatesTimeoutWhileReadingString$1(EvohProbe2Test.java:36)\n\tat org.junit.Assert.assertThrows(Assert.java:1001)\n\t... 3 more\nCaused by: java.net.SocketTimeoutException: response timed out\n\tat com.google.gson.EvohProbe2Test$TimeoutReader.read(EvohProbe2Test.java:60)\n\tat com.google.gson.stream.JsonReader.fillBuffer(JsonReader.java:1617)\n\tat com.google.gson.stream.JsonReader.nextQuotedValue(JsonReader.java:1259)\n\tat com.google.gson.stream.JsonReader.nextString(JsonReader.java:1010)\n\tat com.google.gson.internal.bind.JsonElementTypeAdap",
+            "parent_status": "failed",
+            "reading_id": "a2r2",
+            "rel_path": "gson/src/test/java/com/google/gson/EvohProbe2Test.java",
+            "source": "/*\n * Copyright (C) 2026 Google Inc.\n *\n * Licensed under the Apache License, Version 2.0 (the \"License\");\n * you may not use this file except in compliance with the License.\n * You may obtain a copy of the License at\n *\n * http://www.apache.org/licenses/LICENSE-2.0\n *\n * Unless required by applicable law or agreed to in writing, software\n * distributed under the License is distributed on an \"AS IS\" BASIS,\n * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n * See the License for the specific language governing permissions and\n * limitations under the License.\n */\n\npackage com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\nimport static org.junit.Assert.assertThrows;\n\nimport java.io.IOException;\nimport java.io.Reader;\nimport java.net.SocketTimeoutException;\nimport org.junit.Test;\n\npublic class EvohProbe2Test {\n  @Test\n  public void fromJsonPropagatesTimeoutWhileReadingString() throws IOException {\n    JsonDeserializer<String> deserializer = (json, type, context) -> json.getAsString();\n    Gson gson = new GsonBuilder().registerTypeAdapter(String.class, deserializer).create();\n    TypeAdapter<String> adapter = gson.getAdapter(String.class);\n\n    try (Reader reader = new TimeoutReader()) {\n      IOException exception =\n          assertThrows(IOException.class, () -> readAndCheckResult(adapter, reader));\n      assertThat(exception).isNotNull();\n    }\n  }\n\n  private static void readAndCheckResult(TypeAdapter<String> adapter, Reader reader)\n      throws IOException {\n    String result = adapter.fromJson(reader);\n    assertThat(result).isNotNull();\n  }\n\n  private static final class TimeoutReader extends Reader {\n    private boolean openingQuoteReturned;\n\n    @Override\n    public int read(char[] buffer, int offset, int length) throws IOException {\n      if (length == 0) {\n        return 0;\n      }\n      if (!openingQuoteReturned) {\n        buffer[offset] = '\"';\n        openingQuoteReturned = true;\n        return 1;\n      }\n      throw new SocketTimeoutException(\"response timed out\");\n    }\n\n    @Override\n    public void close() {\n      // No resources to release.\n    }\n  }\n}\n",
+            "valid": true
+          }
+        ],
+        "symptom_kind": "test",
+        "task_id": "gson-c616243d1d",
+        "version": "evoh.probe.v1"
+      },
+      "start_source_fingerprint": "5368aa670bc695c70c9a20414f06b9b7af825a73c80b358498a44ac8246c4d28",
+      "task_id": "gson-c616243d1d",
+      "tests": [
+        {
+          "base_detail": "java.lang.AssertionError: unexpected exception type thrown; expected:<java.io.IOException> but was:<com.google.gson.JsonIOException>\njava.lang.AssertionError: unexpected exception type thrown; expected:<java.io.IOException> but was:<com.google.gson.JsonIOException>\n\tat org.junit.Assert.assertThrows(Assert.java:1020)\n\tat org.junit.Assert.assertThrows(Assert.java:981)\n\tat com.google.gson.EvohProbe1Test.fromJsonPropagatesTimeoutDuringInitialPeek(EvohProbe1Test.java:36)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\nCaused by: com.google.gson.JsonIOException: java.net.SocketTimeout",
+          "base_status": "failed",
+          "class_fqn": "com.google.gson.EvohProbe1Test",
+          "description": "TypeAdapter.fromJson(Reader) uses a registered JsonDeserializer and the reader throws SocketTimeoutException(\"response timed out\") during Streams.parse's initial peek.",
+          "entry_point": null,
+          "exact": true,
+          "kind": "reproduction",
+          "method": null,
+          "rel_path": "gson/src/test/java/com/google/gson/EvohProbe1Test.java",
+          "source": "/*\n * Copyright (C) 2026 Google Inc.\n *\n * Licensed under the Apache License, Version 2.0 (the \"License\");\n * you may not use this file except in compliance with the License.\n * You may obtain a copy of the License at\n *\n * http://www.apache.org/licenses/LICENSE-2.0\n *\n * Unless required by applicable law or agreed to in writing, software\n * distributed under the License is distributed on an \"AS IS\" BASIS,\n * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n * See the License for the specific language governing permissions and\n * limitations under the License.\n */\n\npackage com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\nimport static org.junit.Assert.assertThrows;\n\nimport java.io.IOException;\nimport java.io.Reader;\nimport java.net.SocketTimeoutException;\nimport org.junit.Test;\n\npublic class EvohProbe1Test {\n  @Test\n  public void fromJsonPropagatesTimeoutDuringInitialPeek() throws IOException {\n    JsonDeserializer<String> deserializer = (json, type, context) -> json.getAsString();\n    Gson gson = new GsonBuilder().registerTypeAdapter(String.class, deserializer).create();\n    TypeAdapter<String> adapter = gson.getAdapter(String.class);\n\n    try (Reader reader = new TimeoutReader()) {\n      IOException exception =\n          assertThrows(IOException.class, () -> readAndCheckResult(adapter, reader));\n      assertThat(exception).isNotNull();\n    }\n  }\n\n  private static void readAndCheckResult(TypeAdapter<String> adapter, Reader reader)\n      throws IOException {\n    String result = adapter.fromJson(reader);\n    assertThat(result).isNotNull();\n  }\n\n  private static final class TimeoutReader extends Reader {\n    @Override\n    public int read(char[] buffer, int offset, int length) throws IOException {\n      if (length == 0) {\n        return 0;\n      }\n      throw new SocketTimeoutException(\"response timed out\");\n    }\n\n    @Override\n    public void close() {\n      // No resources to release.\n    }\n  }\n}\n",
+          "test_id": "a2r1",
+          "valid": true
+        },
+        {
+          "base_detail": "java.lang.AssertionError: unexpected exception type thrown; expected:<java.io.IOException> but was:<com.google.gson.JsonIOException>\njava.lang.AssertionError: unexpected exception type thrown; expected:<java.io.IOException> but was:<com.google.gson.JsonIOException>\n\tat org.junit.Assert.assertThrows(Assert.java:1020)\n\tat org.junit.Assert.assertThrows(Assert.java:981)\n\tat com.google.gson.EvohProbe2Test.fromJsonPropagatesTimeoutWhileReadingString(EvohProbe2Test.java:36)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\nCaused by: com.google.gson.JsonIOException: java.net.SocketTimeou",
+          "base_status": "failed",
+          "class_fqn": "com.google.gson.EvohProbe2Test",
+          "description": "TypeAdapter.fromJson(Reader) uses a registered JsonDeserializer and the reader supplies an opening string quote before throwing SocketTimeoutException(\"response timed out\") while Streams.parse reads the value.",
+          "entry_point": null,
+          "exact": true,
+          "kind": "reproduction",
+          "method": null,
+          "rel_path": "gson/src/test/java/com/google/gson/EvohProbe2Test.java",
+          "source": "/*\n * Copyright (C) 2026 Google Inc.\n *\n * Licensed under the Apache License, Version 2.0 (the \"License\");\n * you may not use this file except in compliance with the License.\n * You may obtain a copy of the License at\n *\n * http://www.apache.org/licenses/LICENSE-2.0\n *\n * Unless required by applicable law or agreed to in writing, software\n * distributed under the License is distributed on an \"AS IS\" BASIS,\n * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n * See the License for the specific language governing permissions and\n * limitations under the License.\n */\n\npackage com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\nimport static org.junit.Assert.assertThrows;\n\nimport java.io.IOException;\nimport java.io.Reader;\nimport java.net.SocketTimeoutException;\nimport org.junit.Test;\n\npublic class EvohProbe2Test {\n  @Test\n  public void fromJsonPropagatesTimeoutWhileReadingString() throws IOException {\n    JsonDeserializer<String> deserializer = (json, type, context) -> json.getAsString();\n    Gson gson = new GsonBuilder().registerTypeAdapter(String.class, deserializer).create();\n    TypeAdapter<String> adapter = gson.getAdapter(String.class);\n\n    try (Reader reader = new TimeoutReader()) {\n      IOException exception =\n          assertThrows(IOException.class, () -> readAndCheckResult(adapter, reader));\n      assertThat(exception).isNotNull();\n    }\n  }\n\n  private static void readAndCheckResult(TypeAdapter<String> adapter, Reader reader)\n      throws IOException {\n    String result = adapter.fromJson(reader);\n    assertThat(result).isNotNull();\n  }\n\n  private static final class TimeoutReader extends Reader {\n    private boolean openingQuoteReturned;\n\n    @Override\n    public int read(char[] buffer, int offset, int length) throws IOException {\n      if (length == 0) {\n        return 0;\n      }\n      if (!openingQuoteReturned) {\n        buffer[offset] = '\"';\n        openingQuoteReturned = true;\n        return 1;\n      }\n      throw new SocketTimeoutException(\"response timed out\");\n    }\n\n    @Override\n    public void close() {\n      // No resources to release.\n    }\n  }\n}\n",
+          "test_id": "a2r2",
+          "valid": true
+        },
+        {
+          "base_detail": "",
+          "base_status": "passed",
+          "class_fqn": "com.google.gson.EvohKeepTest",
+          "description": "preservation keep_fromJsonReadsAnOrdinaryReaderValue",
+          "entry_point": null,
+          "exact": false,
+          "kind": "preservation",
+          "method": "keep_fromJsonReadsAnOrdinaryReaderValue",
+          "rel_path": "gson/src/test/java/com/google/gson/EvohKeepTest.java",
+          "source": "package com.google.gson;\n\nimport static org.junit.Assert.assertEquals;\nimport static org.junit.Assert.assertNull;\n\nimport com.google.gson.stream.JsonReader;\nimport com.google.gson.stream.JsonWriter;\nimport java.io.IOException;\nimport java.io.StringReader;\nimport org.junit.Test;\n\npublic final class EvohKeepTest {\n  private static final TypeAdapter<Integer> INTEGER_ADAPTER =\n      new TypeAdapter<Integer>() {\n        @Override\n        public void write(JsonWriter out, Integer value) throws IOException {\n          out.value(value);\n        }\n\n        @Override\n        public Integer read(JsonReader in) throws IOException {\n          return in.nextInt();\n        }\n      };\n\n  @Test\n  public void keep_fromJsonReadsAnOrdinaryStringValue() throws IOException {\n    assertEquals(Integer.valueOf(17), INTEGER_ADAPTER.fromJson(\"17\"));\n  }\n\n  @Test\n  public void keep_fromJsonReadsAnOrdinaryReaderValue() throws IOException {\n    assertEquals(Integer.valueOf(23), INTEGER_ADAPTER.fromJson(new StringReader(\"23\")));\n  }\n\n  @Test\n  public void keep_fromJsonTreeReadsAnOrdinaryValue() {\n    assertEquals(Integer.valueOf(31), INTEGER_ADAPTER.fromJsonTree(new JsonPrimitive(31)));\n  }\n\n  @Test\n  public void keep_nullSafeAdapterHandlesNullAndOrdinaryValues() throws IOException {\n    TypeAdapter<Integer> nullSafeAdapter = INTEGER_ADAPTER.nullSafe();\n\n    assertNull(nullSafeAdapter.fromJson(\"null\"));\n    assertEquals(\"null\", nullSafeAdapter.toJson(null));\n    assertEquals(Integer.valueOf(7), nullSafeAdapter.fromJson(\"7\"));\n  }\n}",
+          "test_id": "keep:keep_fromJsonReadsAnOrdinaryReaderValue",
+          "valid": true
+        },
+        {
+          "base_detail": "",
+          "base_status": "passed",
+          "class_fqn": "com.google.gson.EvohKeepTest",
+          "description": "preservation keep_fromJsonReadsAnOrdinaryStringValue",
+          "entry_point": null,
+          "exact": false,
+          "kind": "preservation",
+          "method": "keep_fromJsonReadsAnOrdinaryStringValue",
+          "rel_path": "gson/src/test/java/com/google/gson/EvohKeepTest.java",
+          "source": "package com.google.gson;\n\nimport static org.junit.Assert.assertEquals;\nimport static org.junit.Assert.assertNull;\n\nimport com.google.gson.stream.JsonReader;\nimport com.google.gson.stream.JsonWriter;\nimport java.io.IOException;\nimport java.io.StringReader;\nimport org.junit.Test;\n\npublic final class EvohKeepTest {\n  private static final TypeAdapter<Integer> INTEGER_ADAPTER =\n      new TypeAdapter<Integer>() {\n        @Override\n        public void write(JsonWriter out, Integer value) throws IOException {\n          out.value(value);\n        }\n\n        @Override\n        public Integer read(JsonReader in) throws IOException {\n          return in.nextInt();\n        }\n      };\n\n  @Test\n  public void keep_fromJsonReadsAnOrdinaryStringValue() throws IOException {\n    assertEquals(Integer.valueOf(17), INTEGER_ADAPTER.fromJson(\"17\"));\n  }\n\n  @Test\n  public void keep_fromJsonReadsAnOrdinaryReaderValue() throws IOException {\n    assertEquals(Integer.valueOf(23), INTEGER_ADAPTER.fromJson(new StringReader(\"23\")));\n  }\n\n  @Test\n  public void keep_fromJsonTreeReadsAnOrdinaryValue() {\n    assertEquals(Integer.valueOf(31), INTEGER_ADAPTER.fromJsonTree(new JsonPrimitive(31)));\n  }\n\n  @Test\n  public void keep_nullSafeAdapterHandlesNullAndOrdinaryValues() throws IOException {\n    TypeAdapter<Integer> nullSafeAdapter = INTEGER_ADAPTER.nullSafe();\n\n    assertNull(nullSafeAdapter.fromJson(\"null\"));\n    assertEquals(\"null\", nullSafeAdapter.toJson(null));\n    assertEquals(Integer.valueOf(7), nullSafeAdapter.fromJson(\"7\"));\n  }\n}",
+          "test_id": "keep:keep_fromJsonReadsAnOrdinaryStringValue",
+          "valid": true
+        },
+        {
+          "base_detail": "",
+          "base_status": "passed",
+          "class_fqn": "com.google.gson.EvohKeepTest",
+          "description": "preservation keep_fromJsonTreeReadsAnOrdinaryValue",
+          "entry_point": null,
+          "exact": false,
+          "kind": "preservation",
+          "method": "keep_fromJsonTreeReadsAnOrdinaryValue",
+          "rel_path": "gson/src/test/java/com/google/gson/EvohKeepTest.java",
+          "source": "package com.google.gson;\n\nimport static org.junit.Assert.assertEquals;\nimport static org.junit.Assert.assertNull;\n\nimport com.google.gson.stream.JsonReader;\nimport com.google.gson.stream.JsonWriter;\nimport java.io.IOException;\nimport java.io.StringReader;\nimport org.junit.Test;\n\npublic final class EvohKeepTest {\n  private static final TypeAdapter<Integer> INTEGER_ADAPTER =\n      new TypeAdapter<Integer>() {\n        @Override\n        public void write(JsonWriter out, Integer value) throws IOException {\n          out.value(value);\n        }\n\n        @Override\n        public Integer read(JsonReader in) throws IOException {\n          return in.nextInt();\n        }\n      };\n\n  @Test\n  public void keep_fromJsonReadsAnOrdinaryStringValue() throws IOException {\n    assertEquals(Integer.valueOf(17), INTEGER_ADAPTER.fromJson(\"17\"));\n  }\n\n  @Test\n  public void keep_fromJsonReadsAnOrdinaryReaderValue() throws IOException {\n    assertEquals(Integer.valueOf(23), INTEGER_ADAPTER.fromJson(new StringReader(\"23\")));\n  }\n\n  @Test\n  public void keep_fromJsonTreeReadsAnOrdinaryValue() {\n    assertEquals(Integer.valueOf(31), INTEGER_ADAPTER.fromJsonTree(new JsonPrimitive(31)));\n  }\n\n  @Test\n  public void keep_nullSafeAdapterHandlesNullAndOrdinaryValues() throws IOException {\n    TypeAdapter<Integer> nullSafeAdapter = INTEGER_ADAPTER.nullSafe();\n\n    assertNull(nullSafeAdapter.fromJson(\"null\"));\n    assertEquals(\"null\", nullSafeAdapter.toJson(null));\n    assertEquals(Integer.valueOf(7), nullSafeAdapter.fromJson(\"7\"));\n  }\n}",
+          "test_id": "keep:keep_fromJsonTreeReadsAnOrdinaryValue",
+          "valid": true
+        },
+        {
+          "base_detail": "",
+          "base_status": "passed",
+          "class_fqn": "com.google.gson.EvohKeepTest",
+          "description": "preservation keep_nullSafeAdapterHandlesNullAndOrdinaryValues",
+          "entry_point": null,
+          "exact": false,
+          "kind": "preservation",
+          "method": "keep_nullSafeAdapterHandlesNullAndOrdinaryValues",
+          "rel_path": "gson/src/test/java/com/google/gson/EvohKeepTest.java",
+          "source": "package com.google.gson;\n\nimport static org.junit.Assert.assertEquals;\nimport static org.junit.Assert.assertNull;\n\nimport com.google.gson.stream.JsonReader;\nimport com.google.gson.stream.JsonWriter;\nimport java.io.IOException;\nimport java.io.StringReader;\nimport org.junit.Test;\n\npublic final class EvohKeepTest {\n  private static final TypeAdapter<Integer> INTEGER_ADAPTER =\n      new TypeAdapter<Integer>() {\n        @Override\n        public void write(JsonWriter out, Integer value) throws IOException {\n          out.value(value);\n        }\n\n        @Override\n        public Integer read(JsonReader in) throws IOException {\n          return in.nextInt();\n        }\n      };\n\n  @Test\n  public void keep_fromJsonReadsAnOrdinaryStringValue() throws IOException {\n    assertEquals(Integer.valueOf(17), INTEGER_ADAPTER.fromJson(\"17\"));\n  }\n\n  @Test\n  public void keep_fromJsonReadsAnOrdinaryReaderValue() throws IOException {\n    assertEquals(Integer.valueOf(23), INTEGER_ADAPTER.fromJson(new StringReader(\"23\")));\n  }\n\n  @Test\n  public void keep_fromJsonTreeReadsAnOrdinaryValue() {\n    assertEquals(Integer.valueOf(31), INTEGER_ADAPTER.fromJsonTree(new JsonPrimitive(31)));\n  }\n\n  @Test\n  public void keep_nullSafeAdapterHandlesNullAndOrdinaryValues() throws IOException {\n    TypeAdapter<Integer> nullSafeAdapter = INTEGER_ADAPTER.nullSafe();\n\n    assertNull(nullSafeAdapter.fromJson(\"null\"));\n    assertEquals(\"null\", nullSafeAdapter.toJson(null));\n    assertEquals(Integer.valueOf(7), nullSafeAdapter.fromJson(\"7\"));\n  }\n}",
+          "test_id": "keep:keep_nullSafeAdapterHandlesNullAndOrdinaryValues",
+          "valid": true
+        },
+        {
+          "base_detail": "java.lang.AssertionError: unexpected exception type thrown; expected:<java.io.IOException> but was:<com.google.gson.JsonIOException>\njava.lang.AssertionError: unexpected exception type thrown; expected:<java.io.IOException> but was:<com.google.gson.JsonIOException>\n\tat org.junit.Assert.assertThrows(Assert.java:1020)\n\tat org.junit.Assert.assertThrows(Assert.java:981)\n\tat com.google.gson.EvohEntry1Test.fromJsonPropagatesTimeoutAsIOException(EvohEntry1Test.java:35)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\nCaused by: com.google.gson.JsonIOException: java.net.SocketTimeoutExce",
+          "base_status": "failed",
+          "class_fqn": "com.google.gson.EvohEntry1Test",
+          "description": "overload entry point TypeAdapter.fromJson(Reader in)",
+          "entry_point": {
+            "class_name": "TypeAdapter",
+            "delegates_to": null,
+            "file_path": "gson/src/main/java/com/google/gson/TypeAdapter.java",
+            "is_static": false,
+            "line": 211,
+            "method_name": "fromJson",
+            "params": "Reader in",
+            "relation": "overload"
+          },
+          "exact": true,
+          "kind": "entry_point",
+          "method": null,
+          "rel_path": "gson/src/test/java/com/google/gson/EvohEntry1Test.java",
+          "source": "/*\n * Copyright (C) 2026 Google Inc.\n *\n * Licensed under the Apache License, Version 2.0 (the \"License\");\n * you may not use this file except in compliance with the License.\n * You may obtain a copy of the License at\n *\n * http://www.apache.org/licenses/LICENSE-2.0\n *\n * Unless required by applicable law or agreed to in writing, software\n * distributed under the License is distributed on an \"AS IS\" BASIS,\n * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n * See the License for the specific language governing permissions and\n * limitations under the License.\n */\npackage com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\nimport static org.junit.Assert.assertThrows;\n\nimport java.io.IOException;\nimport java.io.Reader;\nimport java.net.SocketTimeoutException;\nimport org.junit.Test;\n\npublic class EvohEntry1Test {\n  @Test\n  public void fromJsonPropagatesTimeoutAsIOException() throws IOException {\n    JsonDeserializer<String> deserializer = (json, type, context) -> json.getAsString();\n    Gson gson = new GsonBuilder().registerTypeAdapter(String.class, deserializer).create();\n    TypeAdapter<String> adapter = gson.getAdapter(String.class);\n\n    try (Reader reader = new TimeoutReader()) {\n      IOException exception =\n          assertThrows(IOException.class, () -> readAndCheckResult(adapter, reader));\n      assertThat(exception).isNotNull();\n    }\n  }\n\n  private static void readAndCheckResult(TypeAdapter<String> adapter, Reader reader)\n      throws IOException {\n    String result = adapter.fromJson(reader);\n    assertThat(result).isNotNull();\n  }\n\n  private static final class TimeoutReader extends Reader {\n    @Override\n    public int read(char[] buffer, int offset, int length) throws IOException {\n      if (length == 0) {\n        return 0;\n      }\n      throw new SocketTimeoutException(\"response timed out\");\n    }\n\n    @Override\n    public void close() {\n      // No resources to release.\n    }\n  }\n}",
+          "test_id": "ep1",
+          "valid": true
+        },
+        {
+          "base_detail": "java.lang.AssertionError: unexpected exception type thrown; expected:<java.io.IOException> but was:<com.google.gson.JsonIOException>\njava.lang.AssertionError: unexpected exception type thrown; expected:<java.io.IOException> but was:<com.google.gson.JsonIOException>\n\tat org.junit.Assert.assertThrows(Assert.java:1020)\n\tat org.junit.Assert.assertThrows(Assert.java:981)\n\tat com.google.gson.EvohEntry2Test.fromJsonStringPropagatesWrappedTimeoutAsIOException(EvohEntry2Test.java:28)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\nCaused by: com.google.gson.JsonIOException: java.net.Sock",
+          "base_status": "failed",
+          "class_fqn": "com.google.gson.EvohEntry2Test",
+          "description": "overload entry point TypeAdapter.fromJson(String json)",
+          "entry_point": {
+            "class_name": "TypeAdapter",
+            "delegates_to": null,
+            "file_path": "gson/src/main/java/com/google/gson/TypeAdapter.java",
+            "is_static": false,
+            "line": 230,
+            "method_name": "fromJson",
+            "params": "String json",
+            "relation": "overload"
+          },
+          "exact": true,
+          "kind": "entry_point",
+          "method": null,
+          "rel_path": "gson/src/test/java/com/google/gson/EvohEntry2Test.java",
+          "source": "package com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\nimport static org.junit.Assert.assertThrows;\n\nimport com.google.gson.stream.JsonReader;\nimport com.google.gson.stream.JsonWriter;\nimport java.io.IOException;\nimport java.net.SocketTimeoutException;\nimport org.junit.Test;\n\npublic class EvohEntry2Test {\n  @Test\n  public void fromJsonStringPropagatesWrappedTimeoutAsIOException() {\n    TypeAdapter<String> adapter =\n        new TypeAdapter<String>() {\n          @Override\n          public String read(JsonReader in) {\n            throw new JsonIOException(new SocketTimeoutException(\"response timed out\"));\n          }\n\n          @Override\n          public void write(JsonWriter out, String value) throws IOException {\n            out.value(value);\n          }\n        };\n\n    IOException exception = assertThrows(IOException.class, () -> adapter.fromJson(\"null\"));\n    assertThat(exception).isInstanceOf(SocketTimeoutException.class);\n  }\n}",
+          "test_id": "ep2",
+          "valid": true
+        },
+        {
+          "base_detail": "java.lang.AssertionError: unexpected exception type thrown; expected:<java.io.IOException> but was:<com.google.gson.JsonIOException>\njava.lang.AssertionError: unexpected exception type thrown; expected:<java.io.IOException> but was:<com.google.gson.JsonIOException>\n\tat org.junit.Assert.assertThrows(Assert.java:1020)\n\tat org.junit.Assert.assertThrows(Assert.java:981)\n\tat com.google.gson.EvohEntry3Test.fromJsonTreePropagatesReadIOException(EvohEntry3Test.java:42)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\nCaused by: com.google.gson.JsonIOException: java.net.SocketTimeoutExcep",
+          "base_status": "failed",
+          "class_fqn": "com.google.gson.EvohEntry3Test",
+          "description": "sibling entry point TypeAdapter.fromJsonTree(JsonElement jsonTree)",
+          "entry_point": {
+            "class_name": "TypeAdapter",
+            "delegates_to": null,
+            "file_path": "gson/src/main/java/com/google/gson/TypeAdapter.java",
+            "is_static": false,
+            "line": 242,
+            "method_name": "fromJsonTree",
+            "params": "JsonElement jsonTree",
+            "relation": "sibling"
+          },
+          "exact": true,
+          "kind": "entry_point",
+          "method": null,
+          "rel_path": "gson/src/test/java/com/google/gson/EvohEntry3Test.java",
+          "source": "/*\n * Copyright (C) 2026 Google Inc.\n *\n * Licensed under the Apache License, Version 2.0 (the \"License\");\n * you may not use this file except in compliance with the License.\n * You may obtain a copy of the License at\n *\n * http://www.apache.org/licenses/LICENSE-2.0\n *\n * Unless required by applicable law or agreed to in writing, software\n * distributed under the License is distributed on an \"AS IS\" BASIS,\n * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n * See the License for the specific language governing permissions and\n * limitations under the License.\n */\npackage com.google.gson;\n\nimport static com.google.common.truth.Truth.assertThat;\nimport static org.junit.Assert.assertThrows;\n\nimport com.google.gson.stream.JsonReader;\nimport com.google.gson.stream.JsonWriter;\nimport java.io.IOException;\nimport java.net.SocketTimeoutException;\nimport org.junit.Test;\n\npublic class EvohEntry3Test {\n  @Test\n  public void fromJsonTreePropagatesReadIOException() {\n    TypeAdapter<String> adapter =\n        new TypeAdapter<String>() {\n          @Override\n          public void write(JsonWriter out, String value) {}\n\n          @Override\n          public String read(JsonReader in) throws IOException {\n            throw new SocketTimeoutException(\"response timed out\");\n          }\n        };\n\n    IOException exception =\n        assertThrows(IOException.class, () -> adapter.fromJsonTree(JsonNull.INSTANCE));\n    assertThat(exception).isInstanceOf(SocketTimeoutException.class);\n  }\n}",
+          "test_id": "ep3",
+          "valid": true
+        }
+      ],
+      "version": "evoh.cit.v1"
+    },
+    "t0_passed": {
+      "gson-c616243d1d-main-abl-u2": true,
+      "gson-c616243d1d-main-abl1-1": true,
+      "gson-c616243d1d-main-abl1-2": true,
+      "gson-c616243d1d-main-agg1": true,
+      "gson-c616243d1d-main-agg1rep": true,
+      "gson-c616243d1d-main-base1": true,
+      "gson-c616243d1d-main-base2": true,
+      "gson-c616243d1d-main-dom1": true,
+      "gson-c616243d1d-main-inv1": true,
+      "gson-c616243d1d-main-rx1": true,
+      "gson-c616243d1d-main-rx2": true
+    },
+    "trajectories": {
+      "gson-c616243d1d-main-abl-u2": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/ablation/runs/gson-c616243d1d-main-abl-u2/trajectory.md",
+      "gson-c616243d1d-main-abl1-1": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/ablation/runs/gson-c616243d1d-main-abl1-1/trajectory.md",
+      "gson-c616243d1d-main-abl1-2": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/ablation/runs/gson-c616243d1d-main-abl1-2/trajectory.md",
+      "gson-c616243d1d-main-agg1": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-agg1/trajectory.md",
+      "gson-c616243d1d-main-agg1rep": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-agg1rep/trajectory.md",
+      "gson-c616243d1d-main-base1": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-base1/trajectory.md",
+      "gson-c616243d1d-main-base2": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-base2/trajectory.md",
+      "gson-c616243d1d-main-dom1": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-dom1/trajectory.md",
+      "gson-c616243d1d-main-inv1": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/h2/runs/gson-c616243d1d-main-inv1/trajectory.md",
+      "gson-c616243d1d-main-rx1": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/reexec/runs/gson-c616243d1d-main-rx1/trajectory.md",
+      "gson-c616243d1d-main-rx2": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1/reexec/runs/gson-c616243d1d-main-rx2/trajectory.md"
+    },
+    "unknown_cost_records": 0,
+    "work_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/stream-f2/blocks/block-001/work/gson-c616243d1d/attempt-1"
+  },
+  "visibility_decision": {
+    "action": "lessons",
+    "allowed_arms": null,
+    "arm_probabilities": {
+      "lessons": 0.253297,
+      "none": 0.253297,
+      "view": 0.253297,
+      "view+lessons": 0.240109
+    },
+    "c9_version": "c9:7f7f0bb75c29",
+    "context": {
+      "band": "unknown",
+      "parent_prior_outcome": 0.5,
+      "parent_stratum": "h0",
+      "retrieval_no_match": false,
+      "retrieval_top_score": 0.775,
+      "task_type": "maven"
+    },
+    "feature_vector": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.775,
+      0.0,
+      0.5,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    "kind": "visibility",
+    "policy_version": "vis-v1:block-000:55e5ae68",
+    "posterior_means": {
+      "lessons": 0.0,
+      "none": 0.0,
+      "view": 0.0,
+      "view+lessons": -0.022072
+    },
+    "propensity": 0.253297,
+    "randomized": true,
+    "seed": 3330885837
+  },
+  "visibility_observations": [
+    {
+      "action": "lessons",
+      "context": {
+        "band": "unknown",
+        "parent_prior_outcome": 0.5,
+        "parent_stratum": "h0",
+        "retrieval_no_match": false,
+        "retrieval_top_score": 0.775,
+        "task_type": "maven"
+      },
+      "cost_usd": 0.018094,
+      "label": "agg1",
+      "propensity": 0.253297,
+      "quality": 0.5,
+      "run_id": "gson-c616243d1d-main-agg1",
+      "stock_cost_usd": 0.019613,
+      "t0_passed": true
+    },
+    {
+      "action": "lessons",
+      "context": {
+        "band": "unknown",
+        "parent_prior_outcome": 0.5,
+        "parent_stratum": "h0",
+        "retrieval_no_match": false,
+        "retrieval_top_score": 0.775,
+        "task_type": "maven"
+      },
+      "cost_usd": 0.017729,
+      "label": "agg1rep",
+      "propensity": 0.253297,
+      "quality": 1.0,
+      "run_id": "gson-c616243d1d-main-agg1rep",
+      "stock_cost_usd": 0.019613,
+      "t0_passed": true
+    },
+    {
+      "action": "lessons",
+      "context": {
+        "band": "unknown",
+        "parent_prior_outcome": 0.5,
+        "parent_stratum": "h0",
+        "retrieval_no_match": false,
+        "retrieval_top_score": 0.775,
+        "task_type": "maven"
+      },
+      "cost_usd": 0.010228,
+      "label": "base1",
+      "propensity": 0.253297,
+      "quality": 1.0,
+      "run_id": "gson-c616243d1d-main-base1",
+      "stock_cost_usd": 0.019613,
+      "t0_passed": true
+    },
+    {
+      "action": "lessons",
+      "context": {
+        "band": "unknown",
+        "parent_prior_outcome": 0.5,
+        "parent_stratum": "h0",
+        "retrieval_no_match": false,
+        "retrieval_top_score": 0.775,
+        "task_type": "maven"
+      },
+      "cost_usd": 0.014992,
+      "label": "base2",
+      "propensity": 0.253297,
+      "quality": 1.0,
+      "run_id": "gson-c616243d1d-main-base2",
+      "stock_cost_usd": 0.019613,
+      "t0_passed": true
+    },
+    {
+      "action": "lessons",
+      "context": {
+        "band": "unknown",
+        "parent_prior_outcome": 0.5,
+        "parent_stratum": "h0",
+        "retrieval_no_match": false,
+        "retrieval_top_score": 0.775,
+        "task_type": "maven"
+      },
+      "cost_usd": 0.011986,
+      "label": "dom1",
+      "propensity": 0.253297,
+      "quality": 0.5,
+      "run_id": "gson-c616243d1d-main-dom1",
+      "stock_cost_usd": 0.019613,
+      "t0_passed": true
+    },
+    {
+      "action": "lessons",
+      "context": {
+        "band": "unknown",
+        "parent_prior_outcome": 0.5,
+        "parent_stratum": "h0",
+        "retrieval_no_match": false,
+        "retrieval_top_score": 0.775,
+        "task_type": "maven"
+      },
+      "cost_usd": 0.012195,
+      "label": "gson-c616243d1d-main-abl-u2",
+      "propensity": 0.253297,
+      "quality": 0.5,
+      "run_id": "gson-c616243d1d-main-abl-u2",
+      "stock_cost_usd": 0.019613,
+      "t0_passed": true
+    },
+    {
+      "action": "lessons",
+      "context": {
+        "band": "unknown",
+        "parent_prior_outcome": 0.5,
+        "parent_stratum": "h0",
+        "retrieval_no_match": false,
+        "retrieval_top_score": 0.775,
+        "task_type": "maven"
+      },
+      "cost_usd": 0.017617,
+      "label": "gson-c616243d1d-main-abl1-1",
+      "propensity": 0.253297,
+      "quality": 1.0,
+      "run_id": "gson-c616243d1d-main-abl1-1",
+      "stock_cost_usd": 0.019613,
+      "t0_passed": true
+    },
+    {
+      "action": "lessons",
+      "context": {
+        "band": "unknown",
+        "parent_prior_outcome": 0.5,
+        "parent_stratum": "h0",
+        "retrieval_no_match": false,
+        "retrieval_top_score": 0.775,
+        "task_type": "maven"
+      },
+      "cost_usd": 0.016556,
+      "label": "gson-c616243d1d-main-abl1-2",
+      "propensity": 0.253297,
+      "quality": 1.0,
+      "run_id": "gson-c616243d1d-main-abl1-2",
+      "stock_cost_usd": 0.019613,
+      "t0_passed": true
+    },
+    {
+      "action": "lessons",
+      "context": {
+        "band": "unknown",
+        "parent_prior_outcome": 0.5,
+        "parent_stratum": "h0",
+        "retrieval_no_match": false,
+        "retrieval_top_score": 0.775,
+        "task_type": "maven"
+      },
+      "cost_usd": 0.020029,
+      "label": "gson-c616243d1d-main-rx1",
+      "propensity": 0.253297,
+      "quality": 0.5,
+      "run_id": "gson-c616243d1d-main-rx1",
+      "stock_cost_usd": 0.019613,
+      "t0_passed": true
+    },
+    {
+      "action": "lessons",
+      "context": {
+        "band": "unknown",
+        "parent_prior_outcome": 0.5,
+        "parent_stratum": "h0",
+        "retrieval_no_match": false,
+        "retrieval_top_score": 0.775,
+        "task_type": "maven"
+      },
+      "cost_usd": 0.012751,
+      "label": "gson-c616243d1d-main-rx2",
+      "propensity": 0.253297,
+      "quality": 0.5,
+      "run_id": "gson-c616243d1d-main-rx2",
+      "stock_cost_usd": 0.019613,
+      "t0_passed": true
+    },
+    {
+      "action": "lessons",
+      "context": {
+        "band": "unknown",
+        "parent_prior_outcome": 0.5,
+        "parent_stratum": "h0",
+        "retrieval_no_match": false,
+        "retrieval_top_score": 0.775,
+        "task_type": "maven"
+      },
+      "cost_usd": 0.02302,
+      "label": "inv1",
+      "propensity": 0.253297,
+      "quality": 0.5,
+      "run_id": "gson-c616243d1d-main-inv1",
+      "stock_cost_usd": 0.019613,
+      "t0_passed": true
+    }
+  ]
+}

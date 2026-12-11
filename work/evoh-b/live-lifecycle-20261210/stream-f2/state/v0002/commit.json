@@ -1,0 +1,105 @@
+{
+  "bank_snapshot_id": "snap:5cf03ae6d4d2f67b",
+  "block_id": "block-001",
+  "blocks_committed": 2,
+  "commit_horizon": 1796914862.2902877,
+  "from_version": 1,
+  "improver_snapshot_id": "snap:9fee27015935e9dd",
+  "kind": "block",
+  "skipped": [],
+  "summary": {
+    "active_archive_count": 0,
+    "archive_promotion": {
+      "evicted_retired": [],
+      "evicted_to_research": [],
+      "genericity_unverified": [
+        "gen:a37d17173ba5bb20"
+      ],
+      "promoted": [],
+      "rejected_to_research": [
+        "gen:a37d17173ba5bb20"
+      ],
+      "retired": []
+    },
+    "b3_version": "b3-d9:learned-softmax:block-001",
+    "bank_consolidation": {
+      "admitted": [
+        "xcand:58803e645cc0"
+      ],
+      "block_id": "block-001",
+      "considered": 1,
+      "decisions": {
+        "xcand:58803e645cc0": {
+          "applied": true,
+          "candidate_id": "xcand:58803e645cc0",
+          "decision": "admit",
+          "failure_class": "unknown",
+          "lineage_id": "les:ec629938b088",
+          "op": "add",
+          "reason": "cluster representative",
+          "reason_store": "This tests exception-handling compatibility at a shared public boundary, which is distinct from the existing lesson about diagnosing Java build warnings under -Werror.",
+          "revision": "les:ec629938b088",
+          "support_tasks": 1,
+          "task_id": "gson-c616243d1d"
+        }
+      },
+      "folded": {
+        "events": 6,
+        "items_missing": 0,
+        "items_updated": 1
+      },
+      "prune": null,
+      "rejected": [],
+      "replayed_noop": [],
+      "supported": []
+    },
+    "bank_prune": {
+      "active_after": 2,
+      "active_before": 2,
+      "archived_cap": [],
+      "archived_dedup": [],
+      "archived_threshold": [],
+      "block_id": "block-001",
+      "decay_applied": true,
+      "dedup_method": "injected-dedup_fn",
+      "total_pruned": 0,
+      "trimmed": [],
+      "trimmed_length": 0,
+      "value_kind": "heuristic_association"
+    },
+    "bank_snapshot_id": "snap:5cf03ae6d4d2f67b",
+    "block_id": "block-001",
+    "block_index": 1,
+    "commit_decisions": {
+      "called": 2,
+      "replayed": 0,
+      "role_gateway_starts": 1
+    },
+    "commit_horizon": 1796914862.2902877,
+    "fitness_version": "fit-v2:c3748c4900",
+    "improver_snapshot_id": "snap:9fee27015935e9dd",
+    "labels_settled": 1,
+    "p19": {
+      "gson-c616243d1d": {
+        "detail": "lineage src:88a67ead -> gen:a37d1717 verified",
+        "passed": true
+      }
+    },
+    "parent_selection_version": "ps:9adb100f881f",
+    "promotions": {
+      "promotion_candidates": 0
+    },
+    "research_champion": null,
+    "research_champion_id": null,
+    "skipped_tasks": [],
+    "state_digest": "84c434981c545b17c51d8478866d4e8cd9a7e8df5a84f008702d9af9402ff631",
+    "tasks_committed": [
+      "gson-c616243d1d"
+    ],
+    "visibility_version": "vis-v1:block-001:7eec612c"
+  },
+  "tasks": [
+    "gson-c616243d1d"
+  ],
+  "version": 2
+}

@@ -1,0 +1,69 @@
+# EvoH Prototype B — Model roles, defaults, mechanism switches, and operational limits
+# Resolution order: built-in defaults < user < repository < experiment protocol < daily session override.
+# Inside controlled experiments, session overrides are rejected and this map is frozen into ExecutionIdentity.
+
+[models]
+executor                = "github-copilot/gpt-6-luna#xhigh"
+executor_subagent       = "github-copilot/gpt-6-luna#xhigh"
+signal_worker           = "github-copilot/gpt-6-luna#xhigh"
+improver_author         = "github-copilot/claude-opus-5.5#xhigh"
+rlm_root                = "github-copilot/gpt-6.1-sol#high"
+rlm_sub                 = "github-copilot/gpt-6-luna#medium"
+selector                = "github-copilot/gpt-6.1-sol#high"
+reflector               = "github-copilot/gpt-6.1-sol#high"
+consolidator            = "github-copilot/gpt-6.1-sol#high"
+probe_writer            = "github-copilot/gpt-6.1-sol#high"
+reviewer                = "github-copilot/kimi-k3#max"
+# New evoh-b roles default to Luna (all configurable here)
+fact_splitter           = "github-copilot/gpt-6-luna#medium"
+lesson_deduplicator     = "github-copilot/gpt-6-luna#medium"
+subcall_crosschecker    = "github-copilot/gpt-6-luna#medium"
+preservation_test_writer = "github-copilot/gpt-6-luna#medium"
+program_sub             = "github-copilot/gpt-6-luna#medium"
+judge_panel             = [
+  "github-copilot/kimi-k3#max",
+  "github-copilot/claude-opus-5.5#xhigh",
+  "github-copilot/gpt-6.1-sol#high",
+]
+
+[models.controlled]
+executor = "calibrated"  # Resolved by Stage 1 calibration and frozen in protocol
+
+[runtime]
+opencode_version = "v2.4.4"
+compaction_background = false
+deny_external_directory = true
+suppress_titles = true
+default_wall_timeout_s = 900
+default_step_cap = 128
+
+[budget.defaults]
+max_requests = 200
+max_output_tokens = 2000000
+max_wall_seconds = 7200.0
+max_peak_memory_mb = 8192
+
+# `evoh stream` ledger caps in observable units, per DEV task of the stream (cap = value x tasks).
+[budget.stream]
+requests_per_task = 3000
+output_tokens_per_task = 40000000
+wall_seconds_per_task = 21600.0
+
+[mechanisms]
+fitness_v2 = true
+b1_analyzer = true
+b2_library = true
+experience_bank = true
+visibility_control = true
+c10_required_checks = true
+c11_programs = true
+c12_call_budget = true
+parent_inheritance = true
+b3_allocator = true
+transfer_panel = false
+
+[allocation]
+default_agg_k = 1
+lambda_cost = 0.05
+visibility_lambda_cost = 0.05
+exploration_epsilon = 0.15

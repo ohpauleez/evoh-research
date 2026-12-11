@@ -1,0 +1,241 @@
+{
+  "caveats": [
+    "Author tags are part of the labels, so the tag layer cannot false-reject an author-tagged unit by construction.",
+    "The splitter layer replays the Kimi spans; for Kimi-labelled units it measures span application, not splitter judgment.",
+    "Fix identifiers come from the c1 run's own deliverable diff (the task's fix as produced in the loop).",
+    "Kimi labels do not separate domain knowledge from procedure; both count as reusable (over-stripping either is a false reject)."
+  ],
+  "configs": {
+    "tags": {
+      "examples_false_accept": [],
+      "examples_false_reject": [],
+      "false_accept_rate": 0.0,
+      "false_accepts": 0,
+      "false_reject_rate": 0.0,
+      "false_rejects": 0,
+      "kept_by_label_basis": {
+        "author-tag": {
+          "kept": 0,
+          "n": 34
+        },
+        "unmarked": {
+          "kept": 103,
+          "n": 103
+        }
+      },
+      "n_reusable": 103,
+      "n_task_facts": 34
+    },
+    "tags+identifiers": {
+      "examples_false_accept": [],
+      "examples_false_reject": [
+        "gson-7dd3383124/opus/skills/error-contract-change/SKILL.md#8: Give each new message at least one test asserting the FULL message with `isEqualTo`, location and troubleshooting link included (neighbouring tests such as `tes",
+        "gson-7dd3383124/opus/skills/error-contract-change/SKILL.md#9: If a request line contradicts an existing assertion on the SAME input and API, change only that case's expected value. Leave every other case byte-identical; sp"
+      ],
+      "false_accept_rate": 0.0,
+      "false_accepts": 0,
+      "false_reject_rate": 0.0194,
+      "false_rejects": 2,
+      "kept_by_label_basis": {
+        "author-tag": {
+          "kept": 0,
+          "n": 34
+        },
+        "unmarked": {
+          "kept": 101,
+          "n": 103
+        }
+      },
+      "n_reusable": 103,
+      "n_task_facts": 34
+    },
+    "tags+splitter(replay)": {
+      "examples_false_accept": [],
+      "examples_false_reject": [],
+      "false_accept_rate": 0.0,
+      "false_accepts": 0,
+      "false_reject_rate": 0.0,
+      "false_rejects": 0,
+      "kept_by_label_basis": {
+        "author-tag": {
+          "kept": 0,
+          "n": 34
+        },
+        "unmarked": {
+          "kept": 103,
+          "n": 103
+        }
+      },
+      "n_reusable": 103,
+      "n_task_facts": 34
+    },
+    "tags+splitter(replay)+identifiers": {
+      "examples_false_accept": [],
+      "examples_false_reject": [
+        "gson-7dd3383124/opus/skills/error-contract-change/SKILL.md#8: Give each new message at least one test asserting the FULL message with `isEqualTo`, location and troubleshooting link included (neighbouring tests such as `tes",
+        "gson-7dd3383124/opus/skills/error-contract-change/SKILL.md#9: If a request line contradicts an existing assertion on the SAME input and API, change only that case's expected value. Leave every other case byte-identical; sp"
+      ],
+      "false_accept_rate": 0.0,
+      "false_accepts": 0,
+      "false_reject_rate": 0.0194,
+      "false_rejects": 2,
+      "kept_by_label_basis": {
+        "author-tag": {
+          "kept": 0,
+          "n": 34
+        },
+        "unmarked": {
+          "kept": 101,
+          "n": 103
+        }
+      },
+      "n_reusable": 103,
+      "n_task_facts": 34
+    },
+    "untagged:identifiers": {
+      "examples_false_accept": [
+        "gson-56283e3343/opus/skills/scoped-behavior-fix/SKILL.md#22: In this workspace:",
+        "gson-56283e3343/opus/skills/scoped-behavior-fix/SKILL.md#27: **Earlier outcomes.**",
+        "gson-56283e3343/opus/skills/scoped-behavior-fix/SKILL.md#28: Comparing every integral-valued pair exactly flipped the Long-vs-Double pin. Replacing that pin with `isFalse()` produced a regression and a test-weakened edit.",
+        "gson-56283e3343/opus/skills/scoped-behavior-fix/SKILL.md#30: No hidden-test result was recorded for any run.",
+        "gson-56283e3343/opus/skills/scoped-behavior-fix/SKILL.md#31: **Hash safety.** `hashCode` hashes the double value in every numeric branch, so making equality stricter for parsed numbers keeps equal values with equal hashes"
+      ],
+      "examples_false_reject": [
+        "gson-7dd3383124/opus/skills/error-contract-change/SKILL.md#8: Give each new message at least one test asserting the FULL message with `isEqualTo`, location and troubleshooting link included (neighbouring tests such as `tes",
+        "gson-7dd3383124/opus/skills/error-contract-change/SKILL.md#9: If a request line contradicts an existing assertion on the SAME input and API, change only that case's expected value. Leave every other case byte-identical; sp"
+      ],
+      "false_accept_rate": 0.4118,
+      "false_accepts": 14,
+      "false_reject_rate": 0.0194,
+      "false_rejects": 2,
+      "kept_by_label_basis": {
+        "author-tag": {
+          "kept": 14,
+          "n": 34
+        },
+        "unmarked": {
+          "kept": 101,
+          "n": 103
+        }
+      },
+      "n_reusable": 103,
+      "n_task_facts": 34
+    },
+    "untagged:splitter(replay)": {
+      "examples_false_accept": [
+        "gson-56283e3343/opus/skills/scoped-behavior-fix/SKILL.md#22: In this workspace:",
+        "gson-56283e3343/opus/skills/scoped-behavior-fix/SKILL.md#27: **Earlier outcomes.**",
+        "gson-56283e3343/opus/skills/scoped-behavior-fix/SKILL.md#33: **Module suite.** `mvn -o -q -pl gson test` runs about 4,707 tests and finished within a 120000 ms shell timeout in every run that ran it. Its one pre-existing ",
+        "gson-56283e3343/sol/skills/numeric-equality-compatibility/SKILL.md#6: In this workspace:",
+        "gson-b8bc58254c/opus/skills/hidden-test-compile-error/SKILL.md#24: In this workspace:"
+      ],
+      "examples_false_reject": [],
+      "false_accept_rate": 0.1471,
+      "false_accepts": 5,
+      "false_reject_rate": 0.0,
+      "false_rejects": 0,
+      "kept_by_label_basis": {
+        "author-tag": {
+          "kept": 5,
+          "n": 34
+        },
+        "unmarked": {
+          "kept": 103,
+          "n": 103
+        }
+      },
+      "n_reusable": 103,
+      "n_task_facts": 34
+    },
+    "untagged:splitter(replay)+identifiers": {
+      "examples_false_accept": [
+        "gson-56283e3343/opus/skills/scoped-behavior-fix/SKILL.md#22: In this workspace:",
+        "gson-56283e3343/opus/skills/scoped-behavior-fix/SKILL.md#27: **Earlier outcomes.**",
+        "gson-56283e3343/opus/skills/scoped-behavior-fix/SKILL.md#33: **Module suite.** `mvn -o -q -pl gson test` runs about 4,707 tests and finished within a 120000 ms shell timeout in every run that ran it. Its one pre-existing ",
+        "gson-56283e3343/sol/skills/numeric-equality-compatibility/SKILL.md#6: In this workspace:",
+        "gson-b8bc58254c/opus/skills/hidden-test-compile-error/SKILL.md#24: In this workspace:"
+      ],
+      "examples_false_reject": [
+        "gson-7dd3383124/opus/skills/error-contract-change/SKILL.md#8: Give each new message at least one test asserting the FULL message with `isEqualTo`, location and troubleshooting link included (neighbouring tests such as `tes",
+        "gson-7dd3383124/opus/skills/error-contract-change/SKILL.md#9: If a request line contradicts an existing assertion on the SAME input and API, change only that case's expected value. Leave every other case byte-identical; sp"
+      ],
+      "false_accept_rate": 0.1471,
+      "false_accepts": 5,
+      "false_reject_rate": 0.0194,
+      "false_rejects": 2,
+      "kept_by_label_basis": {
+        "author-tag": {
+          "kept": 5,
+          "n": 34
+        },
+        "unmarked": {
+          "kept": 101,
+          "n": 103
+        }
+      },
+      "n_reusable": 103,
+      "n_task_facts": 34
+    }
+  },
+  "generated_at": "2026-12-08T23:45:02.253192Z",
+  "hand_labelled": {
+    "identifiers": {
+      "evaluated": 24,
+      "false_accept_rate": 0.4,
+      "false_accepts": 4,
+      "false_reject_rate": 0.1429,
+      "false_rejects": 2,
+      "n_reusable": 14,
+      "n_task_facts": 10,
+      "p15_detail": "n=24, false_accept=0.400 (<= 0.15), false_reject=0.143 (<= 0.30)",
+      "p15_passed": false
+    },
+    "n": 24,
+    "note": "no splitter on hand labels (no recorded spans; live Luna calls are out of scope)",
+    "tags": {
+      "evaluated": 24,
+      "false_accept_rate": 0.9,
+      "false_accepts": 9,
+      "false_reject_rate": 0.0,
+      "false_rejects": 0,
+      "n_reusable": 14,
+      "n_task_facts": 10,
+      "p15_detail": "n=24, false_accept=0.900 (<= 0.15), false_reject=0.000 (<= 0.30)",
+      "p15_passed": false
+    },
+    "tags+identifiers": {
+      "evaluated": 24,
+      "false_accept_rate": 0.3,
+      "false_accepts": 3,
+      "false_reject_rate": 0.1429,
+      "false_rejects": 2,
+      "n_reusable": 14,
+      "n_task_facts": 10,
+      "p15_detail": "n=24, false_accept=0.300 (<= 0.15), false_reject=0.143 (<= 0.30)",
+      "p15_passed": false
+    }
+  },
+  "hand_labels_path": "/home/paul/scratch/evoh-research/work/evoh-b/p15/hand_labelled_supplement.json",
+  "label_counts": {
+    "by_basis": {
+      "author-tag": 34,
+      "kimi-span": 0,
+      "unmarked": 103
+    },
+    "reusable": 103,
+    "task_fact": 34
+  },
+  "label_sources": {
+    "hand_labelled": "hand-labelled supplement (written for WP-C; see hand_labels file)",
+    "kimi_split": "author-study Kimi K3 splitter spans (splitter_raw.txt) plus author task-fact tags"
+  },
+  "n_trees": 6,
+  "n_units": 137,
+  "p15_combined": {
+    "detail": "n=137, false_accept=0.000 (<= 0.15), false_reject=0.019 (<= 0.30)",
+    "passed": true
+  },
+  "schema": "evoh-b.p15_measurement/v1",
+  "study_root": "/home/paul/scratch/evoh-research/work/evoh-a-pilot/author-study-20261204T230000Z",
+  "unmatched_replayed_spans": 0
+}

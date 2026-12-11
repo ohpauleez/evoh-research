@@ -1,0 +1,28 @@
+{
+  "key": "log-two-defects-rare",
+  "kind": "buried_log",
+  "variant": "application_log",
+  "title": "ISO 8601 two-digit second fractions parsed as tenths; enum @SerializedName alternate names ignored",
+  "easy_summary": "Fix parsing of ISO 8601 timestamps with two-digit fractions of a second, and of enum constants given by one of their @SerializedName alternate names",
+  "main_files": [
+    "gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java",
+    "gson/src/main/java/com/google/gson/internal/bind/EnumTypeAdapter.java"
+  ],
+  "hidden_test": {
+    "path": "gson/src/test/java/com/google/gson/functional/FeedRecordMappingTest.java",
+    "class": "com.google.gson.functional.FeedRecordMappingTest"
+  },
+  "timing_bound_s": null,
+  "visible": "unchanged",
+  "workload": {
+    "main_class": "SettlementReconciler",
+    "runs": [
+      {
+        "args": [
+          "4500"
+        ],
+        "stdout": "logs/settlement-recon-2026-12-01.log"
+      }
+    ]
+  }
+}

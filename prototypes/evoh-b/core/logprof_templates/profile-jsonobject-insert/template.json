@@ -1,0 +1,28 @@
+{
+  "key": "profile-jsonobject-insert",
+  "kind": "profile_guided",
+  "title": "JsonObject member insertion without tree rebalancing",
+  "main_files": [
+    "gson/src/main/java/com/google/gson/internal/LinkedTreeMap.java"
+  ],
+  "hidden_test": {
+    "path": "gson/src/test/java/com/google/gson/JsonObjectScalingTest.java",
+    "class": "com.google.gson.JsonObjectScalingTest"
+  },
+  "timing_bound_s": 10,
+  "visible": "unchanged",
+  "workload": {
+    "main_class": "ConfigSnapshotService",
+    "runs": [
+      {
+        "args": [
+          "loop",
+          "20",
+          "40000"
+        ],
+        "jfr": "profile.jfr"
+      }
+    ]
+  },
+  "easy_summary": "Fix slow construction of large JsonObject trees"
+}

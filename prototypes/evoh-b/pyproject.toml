@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "evoh-b"
+version = "0.3.0"
+description = "EvoH Prototype B: Archive-based evolutionary harness with managed experience, C11 LM programs, Fitness v2, B1 v2, learned visibility control, and faithful Harness2 agg/seq port"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3.0",
+  "hypothesis>=6.115.0",
+]
+
+[project.scripts]
+evoh = "core.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["core"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

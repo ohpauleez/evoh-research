@@ -1,0 +1,16 @@
+{
+ "model": "github-copilot/gpt-6.1-sol#high",
+ "diff_chars": 4315,
+ "results": {
+  "full_diff": {
+   "prompt_chars": 6432,
+   "text": "{\n  \"cue\": \"A hidden-test compilation error suggests adding a member, but its required visibility is unknown.\",\n  \"procedure\": \"Before choosing visibility, inspect tests for reflection-based API audits and subclass coverage requirements, including treatment of static members. Use repository evidence and diagnostic locations to infer the caller's likely package; choose the narrowest accessible visibility consistent with existing contracts and test-only conventions. Compile a probe matching the inferred call shape, then run relevant original tests unchanged and compare against a start-state baseline. Fix newly introduced regressions in the implementation rather than weakening assertions or adding audit exemptions; report any unresolved accessibility conflict.\",\n  \"suggested_op\": \"add\"\n}",
+   "cost_usd": 0.007516
+  },
+  "recorded_500_char_cut": {
+   "prompt_chars": 2617,
+   "text": "{\"no_entry\":true,\"reason\":\"The diff omits the added instructions. Component-level ablation supports the edit's effect but does not identify a reusable procedural change.\"}",
+   "cost_usd": 0.003716
+  }
+ }
+}

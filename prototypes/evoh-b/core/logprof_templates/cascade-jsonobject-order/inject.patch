@@ -1,0 +1,17 @@
+diff --git a/gson/src/main/java/com/google/gson/internal/LinkedTreeMap.java b/gson/src/main/java/com/google/gson/internal/LinkedTreeMap.java
+index dfb0385..eb0575a 100644
+--- a/gson/src/main/java/com/google/gson/internal/LinkedTreeMap.java
++++ b/gson/src/main/java/com/google/gson/internal/LinkedTreeMap.java
+@@ -186,7 +186,11 @@ public final class LinkedTreeMap<K, V> extends AbstractMap<K, V> implements Seri
+       created = new Node<>(allowNullValues, nearest, key, header, header.prev);
+       root = created;
+     } else {
+-      created = new Node<>(allowNullValues, nearest, key, header, header.prev);
++      // Link a new left child just before its parent so that iteration stays close to tree order
++      created =
++          (comparison < 0)
++              ? new Node<>(allowNullValues, nearest, key, nearest, nearest.prev)
++              : new Node<>(allowNullValues, nearest, key, header, header.prev);
+       if (comparison < 0) { // nearest.key is higher
+         nearest.left = created;
+       } else { // comparison > 0, nearest.key is lower

@@ -1,0 +1,40 @@
+{
+  "key": "slow-string-escapes",
+  "kind": "slowdown",
+  "title": "Quadratic string building in JsonReader for escaped strings",
+  "main_files": [
+    "gson/src/main/java/com/google/gson/stream/JsonReader.java"
+  ],
+  "hidden_test": {
+    "path": "gson/src/test/java/com/google/gson/stream/JsonReaderLongStringTest.java",
+    "class": "com.google.gson.stream.JsonReaderLongStringTest"
+  },
+  "timing_bound_s": 10,
+  "visible": "unchanged",
+  "workload": {
+    "main_class": "EscapedStringBenchmark",
+    "runs": [
+      {
+        "args": [
+          "table",
+          "4000",
+          "10000",
+          "20000",
+          "40000",
+          "80000",
+          "160000"
+        ],
+        "stdout": "perf/timing.txt"
+      },
+      {
+        "args": [
+          "loop",
+          "15",
+          "50000"
+        ],
+        "jfr": "perf/string-read.jfr"
+      }
+    ]
+  },
+  "easy_summary": "Fix slow reading of long JSON strings that contain many escape sequences"
+}
