@@ -5,10 +5,12 @@ Re-run at the end of every implementation phase. Two parts, kept apart on purpos
 - **Development metrics (DEV only).** Runs on tasks whose manifest split is DEV. HOLDOUT and VAULT runs
   (and runs on tasks the manifest excludes or does not list) are counted in `excluded_from_dev` and
   contribute nothing else.
-- **Source-report reproduction.** `reproduce_t1_calibration` recomputes the numbers of
-  `work/evoh-p-track/p3/calibration/README.md` on that report's own corpus (172 eligible rows, which
-  include runs on tasks later assigned HOLDOUT or excluded by the screen, labelled before the manifest
-  froze). It is a regression check of the registry against a published report, not a development metric.
+- **Source-report reproduction.** `reproduce_t1_calibration` recomputes the numbers of the T1 calibration
+  report on that report's own corpus (the calibration rows of the registry roots, which include runs on tasks
+  later assigned HOLDOUT or excluded by the screen, labelled before the manifest froze). It is a regression
+  check of the registry against a published report, not a development metric.
+- **Study counts.** Runs per source tag of the registry (a root's name for its archive studies,
+  `<root>/<group>` for progress studies, `p3-calibration` for calibration rows).
 
 Signal polarity (`SIGNAL_POLARITY`): for every T1 signal a `failed` status is the defect flag and
 predicts a hidden failure, except the Gson differential fuzzer, whose polarity is reversed: a behaviour
@@ -104,7 +106,7 @@ def reproduce_t1_calibration(registry: RunRegistry) -> dict[str, Any]:
     aucs_source, n = signal_aucs(labels, polarity=False)
     aucs_failure, _ = signal_aucs(labels, polarity=True)
     return {
-        "corpus": "work/evoh-p-track/p3/calibration (rows.jsonl merged with rows_rerun.jsonl)",
+        "corpus": "calibration rows of the registry roots (rows.jsonl merged with rows_rerun.jsonl)",
         "raw_rows": len(raw),
         "empty_diff_rows": sum(1 for e in raw if e.empty_diff),
         "eligible_rows": len(corpus),
@@ -120,13 +122,21 @@ def reproduce_t1_calibration(registry: RunRegistry) -> dict[str, Any]:
     }
 
 
+def study_tag_counts(entries: Sequence[RegistryEntry]) -> dict[str, int]:
+    """Runs per source tag: every `source_studies` value that is not a run's own study name."""
+    names = {e.primary_study for e in entries}
+    tags = sorted({s for e in entries for s in e.source_studies[1:] if s not in names})
+    return {t: sum(1 for e in entries if t in e.source_studies) for t in tags}
+
+
 def compute_scoreboard(
     registry: RunRegistry | None = None,
     *,
     phase: str = "phase-0",
     notes: tuple[str, ...] = (),
 ) -> ScoreboardSnapshot:
-    """Fixed development metrics on the deduplicated registry: DEV runs only (see module doc)."""
+    """Fixed development metrics on the deduplicated registry: DEV runs only (see module doc). Without a registry,
+    the configured one (`[paths].registry_roots` and `[paths].manifests`)."""
     reg = registry if registry is not None else build_default_registry()
     summary = reg.summary()
     entries = reg.entries()
@@ -149,13 +159,7 @@ def compute_scoreboard(
     ]
     dev_aucs, _ = signal_aucs(dev_cal, polarity=True)
 
-    study_counts = {
-        "evoh-a-pilot": len(reg.filter(study="evoh-a-pilot")),
-        "p-track-calibration": len(reg.filter(study="p-track-calibration")),
-        "p-track-phase4": len(reg.filter(study="p-track-phase4")),
-        "p4b-pilot": len(reg.filter(study="p4b-pilot")),
-        "p3-calibration": len(reg.filter(study="p3-calibration")),
-    }
+    study_counts = study_tag_counts(entries)
     return ScoreboardSnapshot(
         phase=phase,
         registry_summary=summary,

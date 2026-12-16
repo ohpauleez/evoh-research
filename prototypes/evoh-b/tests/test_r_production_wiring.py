@@ -19,8 +19,8 @@ import core.experience_bank as EB
 from core.block_stream import BlockFrozenStreamRunner
 from core.cli import main as evoh_cli_main
 from core.config import resolve_config
-from core.evoh_b_cli import DEFAULT_TASKS_DIR
 
+DEFAULT_TASKS_DIR = Path(__file__).resolve().parents[3] / "work" / "evoh-a-pilot" / "tasks"  # a research task root
 TASK = "gson-e83ef91dc7"
 needs_tasks = pytest.mark.skipif(not (DEFAULT_TASKS_DIR / TASK).is_dir(), reason="recorded Gson task bundles missing")
 
@@ -137,19 +137,23 @@ def test_off_switches_change_what_the_executor_receives(tmp_path: Path) -> None:
 
 
 def test_taskspec_stream_tasks_are_refused_explicitly(tmp_path: Path) -> None:
-    """VEK/frontier TaskSpec stream tasks are deferred: the CLI and the runner refuse them, never skip them."""
+    """A directory that is no known task bundle (no task_meta.json or task.json) is refused by the CLI and the runner,
+    never skipped silently or mislabelled (TaskSpec kinds themselves run: tests/test_taskspec_stream_20261214.py)."""
     from core.block_stream import BlockTaskInput
     from core.evo_runner import EvoRunnerConfig, EvoRunnerDeps, EvoTaskRunner, UnsupportedTaskType
     from core.evoh_b_cli import load_stream_tasks
     from core.ledger import BudgetLedger, ObservableUnits
     from core.records import SplitKind
 
+    from tests.support.synthetic_manifest import write_synthetic_manifest
+
     tasks_dir = tmp_path / "tasks"
     (tasks_dir / "vek-t01").mkdir(parents=True)
     (tasks_dir / "vek-t01" / "task.toml").write_text("kind = 'taskspec'\n")
-    with pytest.raises(SystemExit, match="not a Maven task bundle"):
-        load_stream_tasks(tasks_dir, only=["vek-t01"])
-    assert load_stream_tasks(tasks_dir) == []
+    manifest = write_synthetic_manifest(tmp_path / "manifest.json", ["vek-t01"])
+    with pytest.raises(SystemExit, match="not a task bundle"):
+        load_stream_tasks(tasks_dir, only=["vek-t01"], manifest=manifest)
+    assert load_stream_tasks(tasks_dir, manifest=manifest) == []
     runner = EvoTaskRunner(EvoRunnerConfig(arm="main", roles=resolve_config().roles),
                            EvoRunnerDeps(ledger=BudgetLedger(ObservableUnits(requests=10, max_output_tokens=10, wall_seconds=10)),
                                          workspace_root=tmp_path / "ws"))

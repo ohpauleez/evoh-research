@@ -28,7 +28,7 @@ import re
 import shutil
 import time
 from pathlib import Path
-from typing import Mapping, Sequence
+from typing import Any, Mapping, Sequence
 
 from . import h2_context as C
 from . import harness_tree as HT
@@ -249,13 +249,15 @@ def run_selection(
     extra_evidence: Mapping[str, Mapping[str, str]] | None = None,
     restrict_to: Sequence[str] | None = None,
     fitness_md: Mapping[str, str] | None = None,
+    profile: Any = None,
 ) -> Selection:
     """Pick one output. Failures fall back to a delivered base and never raise.
 
     `extra_evidence` (EvoH, adapted mode) maps a candidate label to additional rendered evidence
     files placed beside its `checks.md`, e.g. `probe.md` from symptom-reproduction probes.
     `restrict_to` (Fitness v2) limits what the selector sees to these labels (e.g. the fitness
-    `tie_labels`); `fitness_md` places a neutral `fitness.md` beside each candidate's `checks.md`.
+    `tie_labels`); `fitness_md` places a neutral `fitness.md` beside each candidate's `checks.md`. `profile` is the
+    task's language/repository profile (its prompt slots; default java-maven).
     When every candidate fails the T0 gate, the exact incumbent with the best T0 result is delivered
     without a selector session.
     """
@@ -350,7 +352,7 @@ def run_selection(
     a_evid = f"context/candidates/<id>/        rendered evidence per candidate: {shown}\n" if asset_names else ""
     mission = "\n\n".join(
         [
-            P.select_job(len(pool), pool_kind=pool_kind, assets_note=a_line),
+            P.select_job(len(pool), pool_kind=pool_kind, assets_note=a_line, profile=profile),
             "# YOUR EVIDENCE\n\nIt is on disk. Read it -- do not answer from this message alone.\n\n"
             "context/task.md                 the instructions\n"
             "context/source/                 task source materials, when supplied\n"
@@ -420,6 +422,7 @@ def reflect_adoption(
     outcomes_md: Mapping[str, str] | None = None,
     fitness_md: Mapping[str, str] | None = None,
     outcomes_split: SplitKind | str | None = None,
+    profile: Any = None,
 ) -> dict:
     """Learn from harness edits, decisions, trajectories and deliverables after adoption.
 
@@ -488,7 +491,7 @@ def reflect_adoption(
         )
     mission = "\n\n".join(
         [
-            P.experience_job(mode=mode, has_lessons=adapted and lessons_md is not None),
+            P.experience_job(mode=mode, has_lessons=adapted and lessons_md is not None, profile=profile),
             "# WHAT HAPPENED\n\n"
             f"Harness {sel.chosen_label} was adopted. The selection reasoning was:\n\n{sel.why}\n\n"
             "context/adoption.json maps any anonymous IDs in that reasoning to rollout labels. "

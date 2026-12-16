@@ -168,7 +168,7 @@ def mine_git_candidates(
     repo_path: Path | str,
     repository_name: str,
     *,
-    since: str | None = "2024-01-01",
+    since: str | None = None,
     max_commits: int = 50,
     min_diff_lines: int = 3,
     max_diff_lines: int = 400,
@@ -255,7 +255,7 @@ def mine_git_candidates(
 
 
 def test_file_to_class_name(rel_path: str) -> str:
-    """Convert `gson/src/test/java/com/google/gson/FooTest.java` -> `com.google.gson.FooTest`."""
+    """Convert `mod/src/test/java/com/example/FooTest.java` -> `com.example.FooTest`."""
     marker = "src/test/java/"
     idx = rel_path.find(marker)
     sub = rel_path[idx + len(marker) :] if idx != -1 else rel_path
@@ -263,7 +263,7 @@ def test_file_to_class_name(rel_path: str) -> str:
 
 
 def maven_module_for_files(paths: Sequence[str]) -> str | None:
-    """Detect Maven submodule prefix (e.g., `gson`) when files live under `<mod>/src/...`."""
+    """Detect the Maven submodule prefix (`<mod>`) when files live under `<mod>/src/...`."""
     mods: set[str] = set()
     for p in paths:
         if "/src/" in p:
@@ -449,13 +449,37 @@ def redact_symptom(
     return "\n".join(out_lines)
 
 
-def render_environment_section(maven_module: str | None) -> str:
-    """`## Environment` block shared by both brief presentations (no task identifiers)."""
+GENERIC_RUNTIME = "A Java JDK and Apache Maven"
+
+
+def describe_toolchain(toolchain: Any) -> str:
+    """The brief's runtime line for a `tasks.JavaToolchain`, from the versions its binaries report
+    (`Java 21 (JDK 21) and Apache Maven 3.9`); `GENERIC_RUNTIME` when a version cannot be read."""
+
+    def run(cmd: list[str]) -> str:
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60,
+                                  env={"PATH": "/usr/bin:/bin", "JAVA_HOME": str(toolchain.java_home)})
+            return proc.stdout + proc.stderr
+        except (OSError, subprocess.SubprocessError):
+            return ""
+
+    java = re.search(r"javac (\d+)", run([str(Path(toolchain.java_home) / "bin" / "javac"), "-version"]))
+    mvn = re.search(r"Apache Maven (\d+)\.(\d+)", run([str(toolchain.mvn_bin), "-v"]))
+    if not java or not mvn:
+        return GENERIC_RUNTIME
+    return f"Java {java.group(1)} (JDK {java.group(1)}) and Apache Maven {mvn.group(1)}.{mvn.group(2)}"
+
+
+def render_environment_section(maven_module: str | None, *, runtime: str | None = None) -> str:
+    """`## Environment` block shared by both brief presentations (no task identifiers).
+
+    `runtime` names the JDK and Maven the executor gets (`describe_toolchain`); `GENERIC_RUNTIME` if not given."""
     pl = f" -pl {maven_module}" if maven_module else ""
     scope = f" in module `{maven_module}`" if maven_module else ""
     return (
         "## Environment\n"
-        "- Java 21 (JDK 21) and Apache Maven 3.9 (`mvn` is on PATH).\n"
+        f"- {runtime or GENERIC_RUNTIME} (`mvn` is on PATH).\n"
         "- Maven runs offline (`-o`); all build and test dependencies are pre-cached. There is no network access.\n"
         f"- Run one test class{scope}: `mvn -o -q{pl} test -Dtest=SomeTest`\n"
         f"- Compile main and test sources: `mvn -o -q{pl} test-compile`\n"
@@ -477,6 +501,7 @@ def build_task_brief(
     maven_module: str | None = None,
     hidden_test_methods: Sequence[str] = (),
     workspace_root: str | None = None,
+    runtime: str | None = None,
 ) -> str:
     """Build localized (`easy`) or symptom-only (`hard`) task brief (§7.3.3).
 
@@ -488,7 +513,7 @@ def build_task_brief(
         raise ValueError(f"Unsupported presentation: {presentation!r}")
     module = maven_module or maven_module_for_files(list(commit.main_files) + list(commit.test_files))
     secrets = (commit.commit_sha, commit.parent_sha, commit.task_id)
-    env_section = render_environment_section(module)
+    env_section = render_environment_section(module, runtime=runtime)
     if presentation == "easy":
         redacted_subject = _redact_secret_tokens(re.sub(r"#[0-9]+", "#<redacted>", commit.subject), secrets)
         files_block = "\n".join(f"- `{p}`" for p in commit.main_files)

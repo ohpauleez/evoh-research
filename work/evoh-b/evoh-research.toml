@@ -1,0 +1,30 @@
+# evoh research configuration for this repository: the recorded task supply, split manifests, the answer-free
+# toolchain and the initial fitness version fitted on the recorded studies. Pass it explicitly:
+#   evoh stream --config work/evoh-b/evoh-research.toml ...
+# Relative paths are relative to this file. Nothing in the harness code refers to these locations.
+
+[paths]
+task_roots = [
+  "../evoh-a-pilot/tasks",      # the 7 Gson pilot DEV groups (Maven bundles)
+  "../evoh-p-track/tasks",      # P-track fault, logprof and raf bundles (DEV, HOLDOUT, VAULT: routed by the manifests)
+  "tasks/composed",             # the composed Gson tasks
+  "tasks/vek",                  # VEK TaskSpec tasks
+]
+manifests = [
+  "../evoh-p-track/assignment/manifest.json",
+  "../evoh-p-track/assignment/addendum-2026-12-07-logprof.json",
+  "assignment/addendum-2026-12-08-evoh-b.json",
+]
+initial_fitness_version = "fitness/fitness_version.json"
+registry_roots = ["../evoh-a-pilot", "../evoh-p-track"]
+probe_evals = [
+  "../evoh-a-pilot/author-study-20261204T230000Z/probe_eval/probe_eval.json",
+  "../evoh-a-pilot/author-study-20261204T230000Z/probe_eval_v2/probe_eval.json",
+  "../evoh-a-pilot/author-study-lean-20261205T112951Z/probe_eval/probe_eval.json",
+]
+heldout_exposure = "assignment/heldout-exposure.json"
+
+[toolchain]
+java_home = "/usr/lib/jvm/java-21-openjdk-amd64"
+mvn = "../../.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn"
+m2_repo = "../../.opencode/tooling/domain-selection/revision2/m2-answer-free"

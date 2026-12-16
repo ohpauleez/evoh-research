@@ -485,6 +485,10 @@ def _run_stage(
     )
 
 
+# A rollout error with this prefix is infrastructure (graded outcome unknown), not a candidate failure.
+INFRA_ERROR_PREFIX = "infra_error: "
+
+
 def _roll(
     substrate: OpencodeV2Substrate,
     *,
@@ -516,6 +520,9 @@ def _roll(
     except SpendCapReached:
         raise
     except Exception as exc:
+        # Infrastructure (a declared task setup that failed on the start state, `infra_error = True`) is recorded as
+        # such: the run is unknown, never the candidate's 0 (evo_runner.graded_outcome).
+        infra = INFRA_ERROR_PREFIX if getattr(exc, "infra_error", False) else ""
         rv = RunView(
             label=label,
             run_id=run_id,
@@ -523,7 +530,7 @@ def _roll(
             ok=False,
             delivered=False,
             harness_fingerprint=HT.tree_fingerprint(tree),
-            error=f"{type(exc).__name__}: {exc}"[:600],
+            error=f"{infra}{type(exc).__name__}: {exc}"[:600],
         )
     if hooks.on_rollout is not None:
         try:
@@ -627,11 +634,21 @@ H2_FAITHFUL_DEVIATION_MANIFEST: Mapping[str, Any] = {
     "host": "OpenCode v2.4.4 (upstream used v1.14)",
     "plugins_c8": "Excluded (editor-written plugins are not on the surface; C10 is offered only outside the faithful arm)",
     "inv_ignored_invariant_lever": "points at a `scripts/` check the always-on text requires (upstream: an enforcing plugin hook)",
-    "prompt_profile": "WorkBuddy `code` slots + Java/Maven lens (`JAVA_REPO_PROMPTS`)",
+    "prompt_profile": "WorkBuddy `code` slots + Java/Maven lens (`JAVA_REPO_PROMPTS`)",  # the java-maven profile
     "executor_adapter_limits": dict(JOBBENCH_ADAPTER_LIMITS),
     "trajectory_event_ids": "ev:<run_id>:<seq>:<hash> (added; upstream renders none)",
     "trivial_selection": "only when exactly one final delivers (upstream: k == 1 finals)",
 }
+
+
+def prompt_profile_label(profile: Any) -> str:
+    """The deviation manifest's `prompt_profile` for the language/repository profile the editors' prompts used."""
+    from .lang_profiles import DEFAULT_PROFILE
+
+    name = getattr(profile, "name", profile) or DEFAULT_PROFILE
+    if name == DEFAULT_PROFILE:
+        return str(H2_FAITHFUL_DEVIATION_MANIFEST["prompt_profile"])
+    return f"WorkBuddy `code` slots + the `{name}` profile's lens (`prompts_v2.bench_prompts({name!r})`)"
 
 
 def _arm_surface(substrate: Any, surface: HT.SurfaceSpec | None) -> HT.SurfaceSpec:
@@ -757,6 +774,7 @@ def run_code_faithful_parallel(
     allow_subagents: bool = True,
     run_prefix: str = "",
     editor_shell: bool | None = None,
+    profile: Any = None,
 ) -> RecursionOutcome:
     """Faithful port of Harness2 `run_parallel` (`agg` mode, `harness2/core/recursion.py:354-460`).
 
@@ -773,6 +791,7 @@ def run_code_faithful_parallel(
         raise ValueError(f"{H2_FAITHFUL_ARM_NAME} agg enforces k >= 1, got {k}")
     bt = dict(base_tree or {})
     manifest = assert_code_faithful_config(base_tree=bt, role_models=role_models, mechanisms=mechanisms, hooks=hooks)
+    manifest["prompt_profile"] = prompt_profile_label(profile)
     hooks = hooks or RecursionHooks()
     work_dir = Path(work_dir)
     runs_root = work_dir / "runs"
@@ -811,7 +830,7 @@ def run_code_faithful_parallel(
             dict(
                 label=f"{dim.lower()}{i}",
                 dim=dim,
-                job=P.propose_job(dim, mode=P.MODE_CODE_FAITHFUL, k=k, index=i, round_t=None),
+                job=P.propose_job(dim, mode=P.MODE_CODE_FAITHFUL, k=k, index=i, round_t=None, profile=profile),
                 fallback=bt,
                 proposer=proposer,
                 ctx_root=work_dir / "context",
@@ -847,7 +866,7 @@ def run_code_faithful_parallel(
             dict(
                 label=f"agg{i}",
                 dim="AGG",
-                job=P.aggregate_job(mode=P.MODE_CODE_FAITHFUL, k=k, index=i),
+                job=P.aggregate_job(mode=P.MODE_CODE_FAITHFUL, k=k, index=i, profile=profile),
                 fallback=bt,
                 proposer=proposer,
                 ctx_root=work_dir / "context",
@@ -894,7 +913,7 @@ def run_code_faithful_parallel(
             proposer=proposer,
             work_dir=work_dir,
             pool_kind="finals",
-            t0_evidence=False,
+            t0_evidence=False, profile=profile
         )
         if sel.error:
             outcome.errors.append(f"selection {sel.tag}: {sel.error}")
@@ -913,7 +932,7 @@ def run_code_faithful_parallel(
                 source_dir=source_dir,
                 proposer=proposer,
                 work_dir=work_dir,
-                decisions={s.label: s.notes or s.error for s in outcome.stages},
+                decisions={s.label: s.notes or s.error for s in outcome.stages}, profile=profile
             )
             outcome.experience = exp
             if L.has_experience(exp):
@@ -962,6 +981,7 @@ def run_adapted_parallel(
     max_refine_rounds: int = 0,
     logged: bool = True,
     surface: HT.SurfaceSpec | None = None,
+    profile: Any = None,
 ) -> RecursionOutcome:
     """Main-arm adapted recursion: one parallel `agg` population step, then B3-gated `seq` refinement.
 
@@ -1024,7 +1044,7 @@ def run_adapted_parallel(
         lib_dir = library.context_dir() if library is not None else None
         incumbents = {rv.label: rv for rv in base_list}
 
-        sel0 = _select(outcome, hooks, "r0", incumbents, task_brief, source_dir, proposer, work_dir, "finals")
+        sel0 = _select(outcome, hooks, "r0", incumbents, task_brief, source_dir, proposer, work_dir, "finals", profile=profile)
         _checkpoint(outcome, 0, "retry", sel0, ())
 
         pre_analysis = _analyze(outcome, hooks, "pre_r1", 0, list(base_list))
@@ -1057,7 +1077,7 @@ def run_adapted_parallel(
             dict(
                 label=f"{dim.lower()}{i}",
                 dim=dim,
-                job=P.propose_job(dim, mode=P.MODE_ADAPTED, k=k, index=i, round_t=None, has_lessons=lessons_md is not None),
+                job=P.propose_job(dim, mode=P.MODE_ADAPTED, k=k, index=i, round_t=None, has_lessons=lessons_md is not None, profile=profile),
                 fallback=base_tree,
                 round_index=1,
                 build_kwargs=dict(common),
@@ -1090,7 +1110,7 @@ def run_adapted_parallel(
             dict(
                 label=f"agg{i}",
                 dim="AGG",
-                job=P.aggregate_job(mode=P.MODE_ADAPTED, k=k, index=i, base_runs=base_runs, has_lessons=comp_lessons is not None),
+                job=P.aggregate_job(mode=P.MODE_ADAPTED, k=k, index=i, base_runs=base_runs, has_lessons=comp_lessons is not None, profile=profile),
                 fallback=base_tree,
                 round_index=1,
                 build_kwargs={
@@ -1129,7 +1149,7 @@ def run_adapted_parallel(
                 outcome.replicate_labels.append(lbl)
                 outcome.trees[lbl] = dict(outcome.trees[lbl[: -len("rep")]])
                 checkpoint_pool[lbl] = rv
-        sel1 = _select(outcome, hooks, "r1", checkpoint_pool, task_brief, source_dir, proposer, work_dir, "mixed")
+        sel1 = _select(outcome, hooks, "r1", checkpoint_pool, task_brief, source_dir, proposer, work_dir, "mixed", profile=profile)
         _checkpoint(outcome, 1, f"agg={k}", sel1, tuple(purchased_signals))
 
         # Sequential refinement on top of the selected harness, gated by B3 before each round.
@@ -1163,7 +1183,7 @@ def run_adapted_parallel(
                     # `inv1..invk` / `dom1..domk`, which `inv{t}` would overwrite for k >= t.
                     label=f"r{t}{dim.lower()}",
                     dim=dim,
-                    job=P.propose_job(dim, mode=P.MODE_ADAPTED, round_t=t, has_lessons=r_lessons is not None),
+                    job=P.propose_job(dim, mode=P.MODE_ADAPTED, round_t=t, has_lessons=r_lessons is not None, profile=profile),
                     fallback=current,
                     round_index=t,
                     build_kwargs={**r_common, "pool": list(history), "decisions": {s.label: s.notes or s.error for s in outcome.stages}},
@@ -1195,7 +1215,7 @@ def run_adapted_parallel(
             comp = _run_stage(
                 label=ck,
                 dim="COMPOSE",
-                job=P.compose_job(mode=P.MODE_ADAPTED, t=t, base_runs=base_runs, has_lessons=c_lessons is not None),
+                job=P.compose_job(mode=P.MODE_ADAPTED, t=t, base_runs=base_runs, has_lessons=c_lessons is not None, profile=profile),
                 fallback=current,
                 round_index=t,
                 build_kwargs={
@@ -1215,7 +1235,7 @@ def run_adapted_parallel(
             checkpoint_pool[ck] = outcome.rollouts[ck]
             outcome.rounds = t
             _manifest(outcome, execution_identity, t, [st.label for st in r_stages] + [ck], tuple(purchased_signals))
-            sel_t = _select(outcome, hooks, f"r{t}", checkpoint_pool, task_brief, source_dir, proposer, work_dir, "mixed")
+            sel_t = _select(outcome, hooks, f"r{t}", checkpoint_pool, task_brief, source_dir, proposer, work_dir, "mixed", profile=profile)
             _checkpoint(outcome, t, f"r={t}", sel_t, tuple(purchased_signals))
             history = round_pool + [(ck, comp.tree, outcome.rollouts[ck])]
             current = comp.tree
@@ -1248,7 +1268,7 @@ def run_adapted_parallel(
             proposer=proposer,
             work_dir=work_dir,
             library=library,
-            render=render,
+            render=render, profile=profile
         )
         outcome.reconcile_ledger(ledger)
         _write_summary(work_dir, outcome, ledger=ledger, store=store)
@@ -1309,6 +1329,7 @@ def _reflect_and_store(
     work_dir: Path,
     library: L.Library | None,
     render: Callable[[ContrastReport], str],
+    profile: Any = None,
 ) -> None:
     """Adapted reflection after the selection is committed; DEV outcomes/fitness via the hook."""
     _guard(hooks, "reflector", "experience")
@@ -1335,7 +1356,7 @@ def _reflect_and_store(
         lessons_md=_lessons(outcome, hooks, "reflect", outcome.rounds),
         outcomes_md=evidence.get("outcomes_md"),
         fitness_md=evidence.get("fitness_md"),
-        outcomes_split=evidence.get("outcomes_split"),
+        outcomes_split=evidence.get("outcomes_split"), profile=profile
     )
     outcome.experience = exp
     if library is not None and L.has_experience(exp):
@@ -1375,6 +1396,7 @@ def run_code_faithful_sequential(
     allow_subagents: bool = True,
     run_prefix: str = "",
     editor_shell: bool | None = None,
+    profile: Any = None,
 ) -> RecursionOutcome:
     """H2-code-faithful sequential recursion: b = R = k, finals-only label-free selection, 4k/3k.
 
@@ -1385,6 +1407,7 @@ def run_code_faithful_sequential(
     if k < 1:
         raise ValueError(f"H2-code-faithful enforces k >= 1, got {k}")
     manifest = assert_code_faithful_config(base_tree=base_tree, role_models=role_models, mechanisms=mechanisms, hooks=hooks)
+    manifest["prompt_profile"] = prompt_profile_label(profile)
     hooks = hooks or RecursionHooks()
     work_dir = Path(work_dir)
     runs_root = work_dir / "runs"
@@ -1426,7 +1449,7 @@ def run_code_faithful_sequential(
                 dict(
                     label=f"{dim.lower()}{t}",
                     dim=dim,
-                    job=P.propose_job(dim, mode=P.MODE_CODE_FAITHFUL, k=k, index=t, round_t=(t if k > 1 else None)),
+                    job=P.propose_job(dim, mode=P.MODE_CODE_FAITHFUL, k=k, index=t, round_t=(t if k > 1 else None), profile=profile),
                     fallback=current,
                     proposer=proposer,
                     ctx_root=work_dir / "context",
@@ -1458,7 +1481,7 @@ def run_code_faithful_sequential(
             comp = _run_stage(
                 label=ck,
                 dim="COMPOSE",
-                job=P.compose_job(mode=P.MODE_CODE_FAITHFUL, t=t, k=k),
+                job=P.compose_job(mode=P.MODE_CODE_FAITHFUL, t=t, k=k, profile=profile),
                 fallback=current,
                 proposer=proposer,
                 ctx_root=work_dir / "context",
@@ -1502,7 +1525,7 @@ def run_code_faithful_sequential(
             proposer=proposer,
             work_dir=work_dir,
             pool_kind="finals",
-            t0_evidence=False,
+            t0_evidence=False, profile=profile
         )
         if sel.error:
             outcome.errors.append(f"selection {sel.tag}: {sel.error}")
@@ -1521,7 +1544,7 @@ def run_code_faithful_sequential(
                 source_dir=source_dir,
                 proposer=proposer,
                 work_dir=work_dir,
-                decisions={s.label: s.notes or s.error for s in outcome.stages},
+                decisions={s.label: s.notes or s.error for s in outcome.stages}, profile=profile
             )
             outcome.experience = exp
             if L.has_experience(exp):
@@ -1572,6 +1595,7 @@ def run_adapted_nested_sequential(
     allow_subagents: bool = True,
     run_prefix: str = "",
     surface: HT.SurfaceSpec | None = None,
+    profile: Any = None,
 ) -> RecursionOutcome:
     """H2-adapted nested sequential recursion (b, R_max decoupled; T0-gated; incumbent-eligible).
 
@@ -1620,7 +1644,7 @@ def run_adapted_nested_sequential(
         incumbents = {rv.label: rv for rv in base_list}
 
         # Stopping point 0 (`retry`): the selector over the base runs alone.
-        sel0 = _select(outcome, hooks, "r0", incumbents, task_brief, source_dir, proposer, work_dir, "finals")
+        sel0 = _select(outcome, hooks, "r0", incumbents, task_brief, source_dir, proposer, work_dir, "finals", profile=profile)
         _checkpoint(outcome, 0, "retry", sel0, ())
 
         current = dict(base_tree)
@@ -1657,7 +1681,7 @@ def run_adapted_nested_sequential(
                     label=f"{dim.lower()}{t}",
                     dim=dim,
                     job=P.propose_job(
-                        dim, mode=P.MODE_ADAPTED, round_t=(t if t > 1 else None), has_lessons=lessons_md is not None
+                        dim, mode=P.MODE_ADAPTED, round_t=(t if t > 1 else None), has_lessons=lessons_md is not None, profile=profile
                     ),
                     fallback=current,
                     proposer=proposer,
@@ -1713,7 +1737,7 @@ def run_adapted_nested_sequential(
             comp = _run_stage(
                 label=ck,
                 dim="COMPOSE",
-                job=P.compose_job(mode=P.MODE_ADAPTED, t=t, base_runs=base_runs, has_lessons=comp_lessons is not None),
+                job=P.compose_job(mode=P.MODE_ADAPTED, t=t, base_runs=base_runs, has_lessons=comp_lessons is not None, profile=profile),
                 fallback=current,
                 proposer=proposer,
                 ctx_root=work_dir / "context",
@@ -1754,7 +1778,7 @@ def run_adapted_nested_sequential(
             _manifest(outcome, execution_identity, t, [st.label for st in stages] + [ck], tuple(purchased_signals))
 
             sel_t = _select(
-                outcome, hooks, f"r{t}", checkpoint_pool, task_brief, source_dir, proposer, work_dir, "mixed"
+                outcome, hooks, f"r{t}", checkpoint_pool, task_brief, source_dir, proposer, work_dir, "mixed", profile=profile
             )
             _checkpoint(outcome, t, f"r={t}", sel_t, tuple(purchased_signals))
             history = round_pool + [(ck, comp.tree, outcome.rollouts[ck])]
@@ -1786,7 +1810,7 @@ def run_adapted_nested_sequential(
             proposer=proposer,
             work_dir=work_dir,
             library=library,
-            render=render,
+            render=render, profile=profile
         )
         outcome.reconcile_ledger(ledger)
         _write_summary(work_dir, outcome, ledger=ledger, store=store)
@@ -1875,6 +1899,7 @@ def _select(
     proposer: ImproverProposer,
     work_dir: Path,
     pool_kind: str,
+    profile: Any = None,
 ) -> S.Selection:
     """Adapted selection: Fitness v2 (when hooked) narrows or decides, the Sol selector breaks ties.
 
@@ -1924,7 +1949,7 @@ def _select(
         pool_kind=pool_kind,
         t0_evidence=True,
         restrict_to=restrict_to,
-        fitness_md=fitness_md,
+        fitness_md=fitness_md, profile=profile
     )
     if fsel is not None and fsel.chosen_label is not None and sel.ok and sel.chosen_label == fsel.chosen_label:
         how = "all candidates failed a mandatory gate (incumbent fallback)" if fsel.all_ineligible else "fitness decided"

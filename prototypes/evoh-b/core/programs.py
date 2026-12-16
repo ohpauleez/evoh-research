@@ -37,9 +37,15 @@ executor: an abstention, or an answer the kernel oracle verified. An answer the 
 abstention with an `unverified: oracle rejected` diagnostic listing the rejected pointers.
 
 **Oracles.** Correctness is checked by the kernel, independently of the program's code
-(`KERNEL_ORACLES`). `java_entry_point` re-parses the Java source and requires every returned entry
-to sit in the requested class's file, on a real declaration of the named method, with the claimed
-relation (target/overload/delegate/sibling) recomputed by the kernel.
+(`KERNEL_ORACLES`). `file_line` establishes pointer existence only, not answer correctness.
+`java_entry_point` re-parses Java sources and checks that every entry is a direct member of the named
+type (a nested type is its own named type; anonymous-class members belong to no named type), that a
+`public_entry` is public or protected (or an implicitly public interface member), and that the relation
+is the one it recomputes. It reports completeness against its own bounded declaration index as the
+separate `complete` claim, which does not withhold a correct partial answer. `oracle_claims` separates
+`pointers_valid`, `relations_valid`, `complete` and `answer_verified` (relations valid and complete).
+Completeness is relative to this syntactic index, not a proof of Java dispatch, reflection or behavioral
+correctness.
 
 LID (D-7) lives in `lid_telemetry`; `measure_lid_status` and `render_lid_telemetry_md` here are thin
 wrappers kept for existing callers.
@@ -573,9 +579,13 @@ def collect_java_sources(
     main: list[Path] = []
     other: list[Path] = []
     tests: list[Path] = []
+    omitted_safety = 0
     for p in sorted(root.rglob("*.java")):
         rel_parts = p.relative_to(root).parts
         if any(part in _SKIP_PARTS for part in rel_parts) or not p.is_file():
+            continue
+        if p.is_symlink() or not p.resolve().is_relative_to(root):
+            omitted_safety += 1
             continue
         rel = "/".join(rel_parts)
         if "/src/test/" in f"/{rel}" or "/test/" in f"/{rel}":
@@ -589,10 +599,12 @@ def collect_java_sources(
     total = 0
     omitted_budget: list[str] = []
     truncated: list[str] = []
+    unreadable = 0
     for p in ordered:
         try:
             data = p.read_bytes()
         except OSError:
+            unreadable += 1
             continue
         if len(data) > max_file_bytes:
             truncated.append(p.relative_to(root).as_posix())
@@ -606,6 +618,7 @@ def collect_java_sources(
         "files": len(files), "bytes": total, "main_files": sum(1 for p in main if p.relative_to(root).as_posix() in files),
         "main_files_total": len(main), "omitted_for_budget": len(omitted_budget), "omitted_examples": omitted_budget[:5],
         "truncated_files": truncated[:5], "tests_included": include_tests,
+        "unreadable_files": unreadable, "omitted_for_safety": omitted_safety,
     }
     return files, report
 
@@ -719,12 +732,32 @@ class JavaMethodDecl:
     start_line: int  # first line of modifiers/annotations of the signature
     modifiers: tuple[str, ...]
     body: str  # masked body text ("" for abstract/interface declarations)
+    owner: str = ""
+    implicit_public: bool = False
+
+
+def _mask_annotation_args(masked: str) -> str:
+    """Blank the argument list of every annotation (`@SuppressWarnings({"a", "b"})`), keeping offsets and newlines,
+    so braces inside annotation arguments are not taken for declaration or body boundaries."""
+    out = list(masked)
+    for m in re.finditer(r"@[\w.$]+\s*\(", masked):
+        close = _match_close(masked, m.end() - 1, "(", ")")
+        for k in range(m.end(), close if close >= 0 else len(masked)):
+            if out[k] != "\n":
+                out[k] = " "
+    return "".join(out)
 
 
 def java_method_declarations(text: str) -> list[JavaMethodDecl]:
     """Kernel-side Java method declaration finder (multi-line signatures, comments/strings masked)."""
-    masked = _mask_java(text)
+    masked = _mask_annotation_args(_mask_java(text))
     decls: list[JavaMethodDecl] = []
+    owners = []
+    for type_match in re.finditer(r"\b(class|interface|enum|record)\s+([\w$]+)[^;{}]*\{", masked):
+        opening = type_match.end() - 1
+        closing = _match_close(masked, opening, "{", "}")
+        if closing >= 0:
+            owners.append((opening, closing, type_match.group(2), type_match.group(1)))
     for m in re.finditer(r"\b([A-Za-z_$][\w$]*)\s*\(", masked):
         name = m.group(1)
         if name in _JAVA_KEYWORDS:
@@ -766,7 +799,12 @@ def java_method_declarations(text: str) -> list[JavaMethodDecl]:
                 body = masked[b_open:b_close + 1] if b_close > 0 else masked[b_open:]
         lead = len(prefix) - len(prefix.lstrip())
         start_off = seg_start + lead
-        decls.append(JavaMethodDecl(name, masked.count("\n", 0, m.start()) + 1, masked.count("\n", 0, start_off) + 1, mods, body))
+        owner = next((o for o in reversed(owners) if o[0] < m.start() < o[1]), None)
+        direct_member = bool(owner and masked.count("{", 0, m.start()) - masked.count("}", 0, m.start()) ==
+                             masked.count("{", 0, owner[0]) - masked.count("}", 0, owner[0]) + 1)
+        decls.append(JavaMethodDecl(name, masked.count("\n", 0, m.start()) + 1, masked.count("\n", 0, start_off) + 1, mods, body,
+                                    owner[2] if owner and direct_member else "",
+                                    bool(owner and direct_member and owner[3] == "interface" and "private" not in mods)))
     return decls
 
 
@@ -779,9 +817,14 @@ def _declares_type(text: str, simple: str) -> bool:
 
 
 def kernel_relation(decl: JavaMethodDecl, method_name: str, same_name_count: int) -> str:
-    """The relation the kernel computes for a declaration with respect to `method_name`."""
+    """The relation the kernel computes for a declaration with respect to `method_name`.
+
+    Without a method, a public or protected declaration (or an implicitly public interface member) is a
+    `public_entry`; private and package-private ones are unrelated.
+    """
     if not method_name:
-        return "public_entry"
+        visible = "public" in decl.modifiers or "protected" in decl.modifiers or decl.implicit_public
+        return "public_entry" if visible else "unrelated"
     if decl.name == method_name:
         return "overload" if same_name_count > 1 else "target"
     if re.search(r"\b" + re.escape(method_name) + r"\s*\(", decl.body):
@@ -798,26 +841,75 @@ class OracleReport:
     invalid: tuple[str, ...]
     details: tuple[Mapping[str, Any], ...]
     subcall_checks: tuple[SubCallOracleCheck, ...] = ()
+    pointers_valid: bool = False
+    relations_valid: bool | None = None
+    complete: bool | None = None
+    answer_verified: bool = False
+
+    def __post_init__(self) -> None:
+        """Pointer summaries are ordered sets; details retain every individual claim/check."""
+        object.__setattr__(self, "verified", tuple(dict.fromkeys(self.verified)))
+        object.__setattr__(self, "invalid", tuple(dict.fromkeys(self.invalid)))
 
     @property
     def passed(self) -> bool:
+        """Every claimed entry verified. Completeness is the separate `complete` claim; it never withholds a
+        correct partial answer (a bounded program may shorten its output)."""
         return not self.invalid and bool(self.verified)
+
+    def claims(self) -> dict[str, Any]:
+        """Explicitly separate pointer existence from semantic correctness and completeness."""
+        return {k: getattr(self, k) for k in ("pointers_valid", "relations_valid", "complete", "answer_verified")}
 
 
 def oracle_file_line(workspace_root: Path, args: Mapping[str, Any], output: Mapping[str, Any], program_hash: str) -> OracleReport:
-    raw = [str(p) for p in (output.get("pointers") or ()) if isinstance(p, str)]
+    raw = _output_pointers(output)
     ok, bad = verify_path_line_pointers(raw, workspace_root)
-    return OracleReport("file_line", tuple(ok), tuple(bad), tuple({"pointer": p, "ok": p in ok} for p in raw))
+    return OracleReport("file_line", tuple(ok), tuple(bad), tuple({"pointer": p, "ok": p in ok} for p in raw),
+                        pointers_valid=bool(ok) and not bad)
+
+
+def _output_pointers(output: Mapping[str, Any]) -> list[str]:
+    raw = output.get("pointers") or ()
+    if not isinstance(raw, (list, tuple)):
+        return ["<malformed pointers array>"]
+    return [str(p) for p in raw]
+
+
+def _entry_point_index(root: Path, class_name: str, method: str) -> tuple[set[tuple[str, str, int, str]], bool]:
+    """Independent bounded declaration index; incompletely indexed sources cannot certify completeness."""
+    files, report = collect_java_sources(root)
+    simple = _simple_class(class_name)
+    expected: set[tuple[str, str, int, str]] = set()
+    for rel, text in files.items():
+        if "." in class_name:
+            package = re.search(r"\bpackage\s+([\w.]+)\s*;", _mask_java(text))
+            if not package or not class_name.startswith(package.group(1) + "."):
+                continue
+            # `pkg.Type`, or `pkg.Outer.Inner` for a nested type: every part after the package is a type here.
+            if not all(_declares_type(text, part) for part in class_name[len(package.group(1)) + 1:].split(".")):
+                continue
+        decls = [d for d in java_method_declarations(text) if d.owner == simple]
+        same = sum(d.name == method for d in decls)
+        for decl in decls:
+            relation = kernel_relation(decl, method, same)
+            if relation != "unrelated":
+                expected.add((rel, decl.name, decl.name_line, relation))
+    indexed = bool(simple) and not any(report[k] for k in ("omitted_for_budget", "truncated_files", "unreadable_files", "omitted_for_safety"))
+    return expected, indexed
 
 
 def oracle_java_entry_point(workspace_root: Path, args: Mapping[str, Any], output: Mapping[str, Any],
                             program_hash: str) -> OracleReport:
-    """Every entry must be a real method declaration in the requested class, with the right relation.
+    """Every entry must be a real method declaration of the requested type, with the right relation.
 
     - The file must resolve inside the workspace and be `<Class>.java` (or declare the class).
-    - The pointer line must fall on the signature of a declaration of `entry["method"]` (kernel parser).
-    - `target`/`overload` entries must name the requested method; `delegate` entries must call it.
-      The claimed relation must equal the relation the kernel recomputes.
+    - The pointer line must fall on the signature of a declaration of `entry["method"]` that is a direct
+      member of the named type (kernel parser); members of nested or anonymous classes are refused.
+    - `target`/`overload` entries must name the requested method; `delegate` entries must call it;
+      `public_entry` entries must be public or protected. The claimed relation must equal the relation
+      the kernel recomputes.
+    - `complete` (reported, not required): the answer equals the kernel's index of the named type.
     - An optional `lm_relation` (a sub-call's classification) is checked against the kernel relation
       and recorded as a sub-call oracle check (D-7 condition b).
     """
@@ -829,12 +921,21 @@ def oracle_java_entry_point(workspace_root: Path, args: Mapping[str, Any], outpu
     details: list[dict[str, Any]] = []
     checks: list[SubCallOracleCheck] = []
     cache: dict[str, tuple[str, list[JavaMethodDecl]] | None] = {}
-    for idx, entry in enumerate(output.get("entry_points") or ()):
+    expected, indexed = _entry_point_index(root, str(args.get("class_name") or ""), method)
+    found: set[tuple[str, str, int, str]] = set()
+    entry_pointers: list[str] = []
+    entries = output.get("entry_points") or ()
+    if not isinstance(entries, (list, tuple)):
+        invalid.append("malformed entry_points array")
+        entries = ()
+    for idx, entry in enumerate(entries):
         if not isinstance(entry, Mapping):
             invalid.append(f"entry[{idx}]")
+            entry_pointers.append("")
             details.append({"entry": idx, "ok": False, "reason": "not an object"})
             continue
         ptr = str(entry.get("pointer") or f"{entry.get('file')}:{entry.get('line')}")
+        entry_pointers.append(ptr)
         reason = ""
         m = re.match(r"^([^:]+):(\d+)$", ptr)
         if not m:
@@ -858,17 +959,25 @@ def oracle_java_entry_point(workspace_root: Path, args: Mapping[str, Any], outpu
                     reason = f"not in class {simple}"
                 else:
                     name = str(entry.get("method") or "")
-                    hit = next((d for d in decls if d.name == name and d.start_line <= line <= d.name_line), None)
+                    hit = next((d for d in decls if d.name == name and d.owner == simple and d.start_line <= line <= d.name_line), None)
                     if hit is None:
-                        reason = f"no declaration of {name or '?'}() at line {line}"
+                        other = next((d for d in decls if d.name == name and d.start_line <= line <= d.name_line), None)
+                        reason = (f"{name}() at line {line} is a member of {other.owner or 'an anonymous class'}, not {simple}"
+                                  if other is not None else f"no declaration of {name or '?'}() at line {line}")
                     else:
-                        same = sum(1 for d in decls if d.name == method) if method else 0
+                        same = sum(1 for d in decls if d.name == method and d.owner == simple) if method else 0
                         rel_k = kernel_relation(hit, method, same)
                         claimed = str(entry.get("relation") or "")
                         if method and claimed in ("target", "overload") and name != method:
                             reason = f"relation {claimed} but method {name} != {method}"
-                        elif claimed != rel_k:
+                        elif claimed != rel_k or rel_k == "unrelated":
                             reason = f"relation {claimed!r} != kernel {rel_k!r}"
+                        if not reason:
+                            key = (rel, name, hit.name_line, rel_k)
+                            if key not in expected:
+                                reason = "declaration is outside the requested class index"
+                            else:
+                                found.add(key)
                         lm_rel = entry.get("lm_relation")
                         # "error": the sub-call returned no answer (e.g. refused by the budget): nothing to check.
                         if isinstance(lm_rel, str) and lm_rel and lm_rel.strip().lower() != "error":
@@ -879,7 +988,17 @@ def oracle_java_entry_point(workspace_root: Path, args: Mapping[str, Any], outpu
         ok = not reason
         (verified if ok else invalid).append(ptr)
         details.append({"entry": idx, "pointer": ptr, "ok": ok, **({"reason": reason} if reason else {})})
-    return OracleReport("java_entry_point", tuple(verified), tuple(invalid), tuple(details), tuple(checks))
+    complete = indexed and found == expected and bool(expected) and not output.get("truncated", False)
+    for rel, name, line, relation in sorted(expected - found)[:40]:
+        details.append({"pointer": f"{rel}:{line}", "method": name, "relation": relation, "ok": False,
+                        "reason": "missing declaration from answer"})
+    raw_pointers = _output_pointers(output)
+    good_pointers, bad_pointers = verify_path_line_pointers([*raw_pointers, *entry_pointers], root)
+    invalid.extend(bad_pointers)
+    valid = not invalid and bool(verified)
+    return OracleReport("java_entry_point", tuple(verified), tuple(invalid), tuple(details), tuple(checks),
+                        pointers_valid=bool(good_pointers) and not bad_pointers, relations_valid=valid, complete=complete,
+                        answer_verified=valid and complete)
 
 
 OracleFn = Callable[[Path, Mapping[str, Any], Mapping[str, Any], str], OracleReport]
@@ -919,6 +1038,12 @@ class ProgramResult:
     # Accepted semantic output (what may reach the executor): ran (`ok`) AND either abstained without
     # oracle-rejected claims or returned an answer the kernel oracle verified. `ok` alone is execution.
     accepted: bool = False
+    oracle_claims: Mapping[str, Any] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        """Keep output/telemetry pointer lists unique without discarding oracle diagnostics."""
+        for name in ("pointers", "verified_pointers", "invalid_pointers"):
+            object.__setattr__(self, name, tuple(dict.fromkeys(getattr(self, name))))
 
     @property
     def oracle_rejected(self) -> bool:
@@ -938,7 +1063,7 @@ class ProgramResult:
         kernel's reasons are listed (bounded), under `unverified: oracle rejected`.
         """
         if self.accepted and isinstance(self.output, Mapping):
-            return dict(self.output)
+            return dict(self.output) | {"oracle_claims": dict(self.oracle_claims)}
         if self.accepted:
             return {"result": self.output}
         if not self.ok:
@@ -949,6 +1074,7 @@ class ProgramResult:
             "abstained": True,
             "unverified": "oracle rejected",
             "oracle": self.oracle_kind,
+            "oracle_claims": dict(self.oracle_claims),
             "rejected_pointers": list(self.invalid_pointers)[:20],
             "rejected": reasons,
             "note": "The program's answer failed the kernel correctness check and is withheld; "
@@ -1108,6 +1234,7 @@ class ProgramRuntime:
             oracle_verified=oracle_ok,
             oracle_kind=report.oracle,
             oracle_details=report.details,
+            oracle_claims=report.claims(),
             subcall_checks=tuple(asdict(c) for c in report.subcall_checks),
             limits=lim.to_dict(),
             limit_violations=tuple(violations),

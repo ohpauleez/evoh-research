@@ -471,7 +471,9 @@ def _art(tid: str, t: float, **kw: Any) -> StagedTaskArtifacts:
 
 
 def test_coupling_8_promotion_candidates_reach_the_improver_library_as_association(tmp_path: Path) -> None:
-    stream = BlockFrozenStreamRunner(out_dir=tmp_path / "s", block_size=2, clock=lambda: 1_000.0)
+    # A single-repository stream: promotions land in its per-repository scope, where improver retrieval reads (a
+    # mixed-repository stream routes them by the supporting tasks' repositories).
+    stream = BlockFrozenStreamRunner(out_dir=tmp_path / "s", block_size=2, clock=lambda: 1_000.0, repository="repo-a")
     cand = {"cue": "a serializer fix that passes the edited class but not its JsonTreeWriter twin",
             "procedure": "diff JsonTreeWriter against JsonWriter for every overload touched by the fix",
             "pointers": [["ev:r1:1", "event", "T0"]], "task_id": "t1", "failure_class": "partial"}
@@ -498,7 +500,7 @@ def test_coupling_8_promotion_candidates_reach_the_improver_library_as_associati
     assert promoted and not promoted[0]["unresolved"] and {"run:t2-r", "run:t3-r"} <= set(promoted[0]["registered_pointers"])
     lessons = [les for les in stream.improver_store.list_lessons(active_only=True, include_archived=False)
                if "JsonTreeWriter" in les.cue]
-    assert lessons and str(lessons[0].envelope.scope).startswith(stream.improver_scope)
+    assert lessons and str(lessons[0].envelope.scope) == f"{stream.improver_scope}/repo-a" and lessons[0].domain == "repo-a"
 
 
 def test_coupling_9_visibility_learns_only_from_logged_propensities_and_is_idempotent(tmp_path: Path) -> None:

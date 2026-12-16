@@ -6,10 +6,14 @@ changing it. Use it when a bug report, failing test or refactor names a class (a
 behaviour may also be reachable through overloads, delegating methods or siblings in the same class: the
 partial-fix failure class, where one overload is fixed and its siblings stay broken. Initiation: before editing a
 public or protected API method, and again before finishing, to check that every related entry point was handled.
+Applicability guard: Java sources in a Maven layout (`src/main/java`, optionally under a module directory) only. In
+any other workspace (no Java main sources indexed) the program abstains with that reason; use the fallback instead.
 
 ## Input Schema
 - `class_name` (string, required): simple (`JsonWriter`) or fully qualified (`com.google.gson.stream.JsonWriter`) class name.
-- `method_name` (string, optional): method name (`value`). Without it, the class's public and protected methods are listed.
+- `method_name` (string, optional): method name (`value`). Without it, the named type's own public and protected methods
+  (and the implicitly public methods of an interface) are listed. Only direct members of the named type count: a nested
+  type is its own named type (`Outer$Inner`), and methods of anonymous classes belong to no named type.
 - `classify_with_lm` (bool, optional): when true, a sub-model classifies each non-target candidate (bounded by the limits below).
 - Sufficient context: the class's own source file. The kernel passes every `src/main` Java source of the
   workspace in `context["files"]` (bounded by bytes, main sources first); the class is found by exact file name
@@ -28,10 +32,15 @@ A JSON object of at most 4,000 characters (the kernel drops entries from the end
 - oracle: java_entry_point
 The kernel re-parses each pointed-to file with its own Java declaration parser (independent of this program's
 code). An entry is verified only if its file is `<Class>.java` for the requested class (or declares it), the
-pointer line falls on the signature of a declaration of the entry's method, `target`/`overload` entries name the
-requested method, and the claimed relation equals the relation the kernel recomputes. Any unverified entry makes
-the whole result unverified. A sub-model's `lm_relation` is compared with the kernel relation and recorded as a
-sub-call oracle check (LID condition b); `error` (no answer) is not a check, `unparsed` counts as a failed one.
+pointer line falls on the signature of a declaration of the entry's method that is a direct member of the named type
+(members of nested types and anonymous classes are refused), `target`/`overload` entries name the requested method,
+a `public_entry` is public or protected (or an implicitly public interface method; private and package-private
+methods are refused), and the claimed relation equals the relation the kernel recomputes. Any unverified entry makes
+the whole result unverified. Completeness is a separate claim: the kernel compares the answer with its own index of
+the named type's declarations and reports `complete` (false when the output bound dropped entries). An incomplete
+answer whose entries all verify is still returned, with `complete: false`. A sub-model's `lm_relation` is compared
+with the kernel relation and recorded as a sub-call oracle check (LID condition b); `error` (no answer) is not a
+check, `unparsed` counts as a failed one.
 
 ## Abstention and Fallback
 Abstains (`abstained: true`, empty `entry_points`, a `reason`) when `class_name` is missing, when no main source
@@ -53,6 +62,9 @@ DELEGATE (the candidate's body calls the target), SIBLING (a related name with a
 UNRELATED. Base the answer only on the code shown; do not explain.
 
 ## Tests
+The cases below are fixtures for the contract checks, not production defaults: a `known_local` case runs only when a
+workspace is supplied for its task reference (here the recorded Gson pilot task `gson-56283e3343`), and its file
+expectations (`gson/src/...`) are that fixture's paths. Other repositories bring their own fixtures.
 - known_local gson-56283e3343: args={"class_name": "JsonWriter", "method_name": "value"} expect={"file": "gson/src/main/java/com/google/gson/stream/JsonWriter.java", "relations": ["overload"], "min_entries": 7}
 - known_local gson-56283e3343: args={"class_name": "TypeAdapters"} expect={"file": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java", "relations": ["public_entry"], "min_entries": 3}
 - known_local gson-56283e3343: args={"class_name": "NoSuchClassAnywhere", "method_name": "value"} expect={"abstained": true}

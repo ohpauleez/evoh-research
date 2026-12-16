@@ -721,6 +721,7 @@ class KnowledgeStore:
             item
             for item in lessons
             if item.envelope.status == RecordStatus.ADMITTED
+            and (not scope.startswith("daily/") or item.applicability_dict().get("daily_status") == "active")
             and (domain is None or item.domain == domain)
             and (task_type is None or item.task_type == task_type)
         ]
@@ -926,6 +927,12 @@ class KnowledgeStore:
 
         if env.status == RecordStatus.ADMITTED:
             has_grounded = bool(classes & {EvidenceClass.T0, EvidenceClass.D, EvidenceClass.H})
+            # Daily A1 explicitly admits operator/model notes. They remain labelled T1 notes,
+            # never relabelled as T0 checks or settled H outcomes. Stream admission is unchanged.
+            daily_note = (env.scope.startswith("daily/") and lesson.applicability_dict().get("daily_status") == "active"
+                          and lesson.applicability_dict().get("grounding") == "note"
+                          and any(p.kind == "note" and p.evidence_class == EvidenceClass.T1 for p in env.sources))
+            has_grounded = has_grounded or daily_note
             if not has_grounded:
                 if not (lesson.judge_only and lesson.confidence_cap is not None):
                     raise StoreIntegrityError(

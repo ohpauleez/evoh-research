@@ -1,0 +1,18 @@
+{
+ "schema": "evoh.heldout_exposure/v1",
+ "description": "Held-out tasks exposed outside an evaluation. Flagged groups are refused as VAULT by ExposureLedger(flagged_groups=load_heldout_exposure_flags(<this file>)).",
+ "events": [
+  {
+   "date": "2026-12-14",
+   "group_id": "grp-27875839ecfc",
+   "task_id": "gson-fault-003d22c90f",
+   "split": "VAULT",
+   "manifest": "work/evoh-p-track/assignment/manifest.json",
+   "who": "an explore subagent of the coding agent, mapping task bundles before it knew the task's split",
+   "what": ["task_meta.json", "brief_hard.md", "the first 20 lines of hidden/reference_fix.patch"],
+   "propagated": "no: the subagent's report repeats none of the content, and no harness artifact was derived from it",
+   "flag": "excluded_from_vault_use",
+   "operator_decision": "record and flag; the extracted held-out bundles stay in place (2026-12-14)"
+  }
+ ]
+}

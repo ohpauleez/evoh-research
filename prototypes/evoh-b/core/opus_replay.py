@@ -1,15 +1,18 @@
-"""Paired stage replay: an alternative Opus variant as the improver author on recorded stream stages.
+"""Paired stage replay: an alternative improver-author variant on recorded stream stages (`evoh live-check opus-replay`).
 
-Operator decision "Step 8, stage replay" (2026-12-11). `evoh live-check opus-replay` measures an alternative
-improver-author variant (default `claude-opus-5.5#high`) against the recorded `#xhigh` author, stage by stage:
+Operator decision "Step 8, stage replay" (2026-12-11). The command measures an alternative improver-author variant
+against the recorded author, stage by stage. What is replayed comes from a spec file (`--spec`, schema
+`evoh-b.opus_replay_spec/v1`, `core/study_spec.py`) kept with the study: `study_root` (the recorded streams),
+`tasks_dirs` (the task bundles), `stages` (`TASK:LABEL[@STREAM[/BLOCK]]`), the alternative `variant` and any
+study-specific `limits` lines for the report.
 
-1. Inputs come from ONE recorded stream task attempt per stage (default: `inv1`, `dom1` and `agg1` of
-   `gson-56283e3343` and `gson-b8bc58254c`, each from the most recent stream holding complete inputs): the
-   recorded mission, the editor context `h2/context/<label>/` with its `source/` rebuilt from the task bundle
-   and checked against the archive's `SOURCE_REMOVED.json`, the tree the stream rolled (`staging/<label>-<fp>`),
-   the parent tree from the block snapshot, the recorded session's figures (audit meta, stream ledger, captured
-   request settings) and the task's executor settings and experience-bank view. `agg1` keeps its recorded
-   inputs (the `#xhigh` `inv1`/`dom1` candidates), so every stage is paired on identical inputs.
+1. Inputs come from ONE recorded stream task attempt per stage (the pinned stream/block, else the most recent
+   stream holding complete inputs): the recorded mission, the editor context `h2/context/<label>/` with its
+   `source/` rebuilt from the task bundle and checked against the archive's `SOURCE_REMOVED.json`, the tree the
+   stream rolled (`staging/<label>-<fp>`), the parent tree from the block snapshot, the recorded session's figures
+   (audit meta, stream ledger, captured request settings) and the task's executor settings and experience-bank view.
+   An aggregation stage keeps its recorded inputs (the recorded candidates), so every stage is paired on identical
+   inputs.
 2. One editor session of the alternative variant on exactly that mission and context through the production
    path: `GatewayProposer` with the editor shell and `harvest="context/harness"`, the `recursion_v2._run_stage`
    retry of an invalid tree, and the fallback to the parent tree.
@@ -48,15 +51,10 @@ from .artifacts import XZ
 from .config import DEFAULT_MECHANISMS, ModelRef
 from .improver_adapter import ProposerError
 from .ledger import BudgetLedger, ObservableUnits, SpendCapReached
+from .study_spec import SpecError, add_config_args, add_spec_arg, config_from_args, load_spec, public_view, require, resolve_path
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_STUDY_ROOT = REPO_ROOT / "work" / "evoh-b" / "live-lifecycle-20261210"
-DEFAULT_OUT_DIR = REPO_ROOT / "work" / "evoh-b" / "opus-replay-20261211"
+SPEC_SCHEMA = "evoh-b.opus_replay_spec/v1"
 DEFAULT_MOCK_OUT_DIR = Path("/tmp/opencode/opus-replay-mock")
-DEFAULT_VARIANT = "github-copilot/claude-opus-5.5#high"
-STAGE_LABELS = ("inv1", "dom1", "agg1")
-DEFAULT_TASKS = ("gson-56283e3343", "gson-b8bc58254c")
-DEFAULT_STAGES = tuple(f"{t}:{s}" for t in DEFAULT_TASKS for s in STAGE_LABELS)
 SCHEMA = "evoh-b.opus_replay/v1"
 TREES = ("reference", "alternative")
 TREE_TAGS = {"reference": "ref", "alternative": "alt"}
@@ -77,12 +75,35 @@ LIMITS = (
     "the effective n is the number of trees (one per variant per stage), not the number of rolls.",
     "The reference session is the recorded one (another day, the stream's provider state); the alternative "
     "session is new. Session-to-session variance at a fixed variant is not measured.",
-    "agg1 composes the recorded #xhigh inv1/dom1 candidates for both variants: it compares composition on "
+    "agg1 composes the recorded inv1/dom1 candidates (the reference author's) for both variants: it compares composition on "
     "identical inputs, not a full alternative-variant pipeline.",
     "Both trees are rolled fresh under one launcher; the stream's own rolls of the reference tree are reported "
     "separately (`recorded_stream_rolls`) and are not part of the pair.",
-    "Two DEV Gson tasks only; nothing here generalizes beyond them.",
 )
+
+
+@dataclass(frozen=True)
+class ReplaySpec:
+    """A study's stage replay inputs (see the module docs)."""
+
+    study_root: Path
+    tasks_dirs: tuple[Path, ...]
+    stages: tuple[str, ...]
+    variant: str
+    limits: tuple[str, ...] = ()
+    source: str = ""
+    raw: Mapping[str, Any] = field(default_factory=dict)
+
+    @classmethod
+    def load(cls, path: Path | str) -> "ReplaySpec":
+        spec = load_spec(path, SPEC_SCHEMA)
+        stages = tuple(str(s) for s in require(spec, "stages"))
+        for s in stages:
+            StageSpec.parse(s)
+        dirs = tuple(resolve_path(spec, "tasks_dirs", str(d)) for d in require(spec, "tasks_dirs"))
+        return cls(study_root=resolve_path(spec, "study_root"), tasks_dirs=dirs, stages=stages,
+                   variant=str(require(spec, "variant")), limits=tuple(str(x) for x in spec.get("limits") or ()),
+                   source=str(spec["_spec_path"]), raw=public_view(spec))
 
 
 # ── stage selection and recorded sources ─────────────────────────────────────────────────────────
@@ -111,9 +132,9 @@ class StageSpec:
         return f"{self.task_id}:{self.label}"
 
 
-def select_stages(stages: Sequence[str] | None, only: Sequence[str] | None) -> list[StageSpec]:
-    """`--stage` specs (default: `DEFAULT_STAGES`), filtered to `--only-stage` labels; duplicates refused."""
-    specs = [StageSpec.parse(s) for s in (stages or DEFAULT_STAGES)]
+def select_stages(stages: Sequence[str], only: Sequence[str] | None) -> list[StageSpec]:
+    """The stage specs (the spec file's, or `--stage`), filtered to `--only-stage` labels; duplicates refused."""
+    specs = [StageSpec.parse(s) for s in stages]
     if only:
         specs = [s for s in specs if s.label in set(only)]
     ids = [s.stage_id for s in specs]
@@ -505,8 +526,19 @@ class TaskSetup:
         return f"{self.task.task_id}-{self.run_prefix}{label}"
 
 
-def load_task_setup(src: StageSource, tasks_dir: Path) -> TaskSetup:
-    """Load and verify a recorded task's bundle (DEV, unchanged content digest) and the stream's executor setup."""
+def _task_bundle_dir(task_id: str, tasks_dirs: Sequence[Path]) -> Path:
+    """The first of `tasks_dirs` holding `task_id`'s bundle (`<dir>/<task>/task_meta.json`)."""
+    for d in tasks_dirs:
+        if (Path(d) / task_id / "task_meta.json").is_file():
+            return Path(d)
+    raise SystemExit(f"{task_id}: no task bundle under {[str(d) for d in tasks_dirs]}")
+
+
+def load_task_setup(src: StageSource, tasks_dirs: Sequence[Path] | Path, *,
+                    manifests: tuple[Path | None, Sequence[Path]] = (None, ())) -> TaskSetup:
+    """Load and verify a recorded task's bundle (DEV, unchanged content digest) and the stream's executor setup.
+
+    `manifests` is the frozen manifest and its addenda that route the task (DEV only)."""
     from .block_stream import BlockSnapshot, task_content_digest
     from .evoh_b_cli import load_stream_tasks
     from .tasks import PreparedJavaTask
@@ -516,7 +548,10 @@ def load_task_setup(src: StageSource, tasks_dir: Path) -> TaskSetup:
                      if t.get("task_id") == src.task_id), None)
     if task_def is None:
         raise SystemExit(f"{src.task_key}: the task is not defined in {src.stream_dir / 'stream.json'}")
-    rows = load_stream_tasks(Path(tasks_dir), only=[src.task_id])
+    tasks_dir = _task_bundle_dir(src.task_id, [tasks_dirs] if isinstance(tasks_dirs, (str, Path)) else list(tasks_dirs))
+    manifest, addenda = manifests
+    route = {"manifest": manifest, "addenda": list(addenda)} if manifest is not None else {}
+    rows = load_stream_tasks(Path(tasks_dir), only=[src.task_id], **route)
     if [t.task_id for t in rows] != [src.task_id]:
         raise SystemExit(f"{src.task_id} is not a DEV Maven task bundle in {tasks_dir}")
     bundle = Path(rows[0].payload["bundle"])
@@ -1133,6 +1168,7 @@ def run_stages(
     replicates: int,
     header: Mapping[str, Any],
     status_fn: Callable[[], Mapping[str, Any]] = dict,
+    limits: Sequence[str] = LIMITS,
 ) -> dict[str, Any]:
     """Run the stages in order, each complete (session, then its rolls) before the next one starts.
 
@@ -1143,7 +1179,7 @@ def run_stages(
     """
     out_dir = Path(out_dir)
     report: dict[str, Any] = {"schema": SCHEMA, **dict(header), "started_at": time.time(), "partial": False,
-                              "stop_reason": None, "limits": list(LIMITS), "stages": []}
+                              "stop_reason": None, "limits": list(limits), "stages": []}
 
     def flush() -> None:
         report["summary"] = {**build_summary(report["stages"]), "stages_planned": len(plans)}
@@ -1218,19 +1254,22 @@ def stage_admission(guard: Any, *, cap_usd: float, margin_usd: float) -> Callabl
     return admit
 
 
-def plan_stages(args: argparse.Namespace, out_dir: Path) -> list[StagePlan]:
+def plan_stages(args: argparse.Namespace, out_dir: Path, *, spec: ReplaySpec | None = None, cfg: Any = None) -> list[StagePlan]:
     """Resolve, restore and verify every selected stage (no model call, no spend)."""
-    from .evoh_b_cli import DEFAULT_TASKS_DIR
+    from .p_assign import configured_manifests
 
-    study_root = Path(args.study_root or DEFAULT_STUDY_ROOT)
-    tasks_dir = Path(args.tasks_dir or DEFAULT_TASKS_DIR)
-    specs = select_stages(args.stage, args.only_stage)
+    spec = spec or ReplaySpec.load(args.spec)
+    cfg = cfg or config_from_args(args)
+    study_root = Path(args.study_root) if args.study_root else spec.study_root
+    tasks_dirs = [Path(d) for d in args.tasks_dir] if args.tasks_dir else list(spec.tasks_dirs)
+    specs = select_stages(args.stage or spec.stages, args.only_stage)
     sources = [resolve_stage_source(study_root, s) for s in specs]
+    manifests = configured_manifests(cfg)
     setups: dict[str, TaskSetup] = {}
     plans = []
     for src in sources:
         if src.task_key not in setups:
-            setups[src.task_key] = load_task_setup(src, tasks_dir)
+            setups[src.task_key] = load_task_setup(src, tasks_dirs, manifests=manifests)
         plans.append(load_stage_plan(src, stage_dir_for(out_dir, src.task_id, src.label), setup=setups[src.task_key],
                                      replicates=args.replicates))
     return plans
@@ -1253,27 +1292,31 @@ def _plan_view(plans: Sequence[StagePlan], replicates: int) -> dict[str, Any]:
 
 
 def run_opus_replay(args: argparse.Namespace) -> dict[str, Any]:
-    from .config import resolve_config
     from .pilot import SpendGuard
 
+    spec = ReplaySpec.load(args.spec)
+    cfg = config_from_args(args)
     mock = bool(args.mock)
-    out = Path(args.out_dir or (DEFAULT_MOCK_OUT_DIR if mock else DEFAULT_OUT_DIR)).resolve()
-    cfg = resolve_config()
-    alt = parse_variant(args.variant, cfg.roles["improver_author"])
+    if not args.out_dir and not mock and not args.dry_run:
+        raise SystemExit("--out-dir is required (only --mock and --dry-run run without it)")
+    out = Path(args.out_dir).resolve() if args.out_dir else (DEFAULT_MOCK_OUT_DIR if mock else None)
+    alt = parse_variant(args.variant or spec.variant, cfg.roles["improver_author"])
     executor = cfg.roles["executor"]
-    if args.executor_variant:
-        executor = ModelRef(provider_id=executor.provider_id, model_id=executor.model_id, variant=args.executor_variant)
+    exec_variant = args.executor_variant if args.executor_variant is not None else str(cfg.section("stream").get("executor_variant") or "")
+    if exec_variant:
+        executor = ModelRef(provider_id=executor.provider_id, model_id=executor.model_id, variant=exec_variant)
     if args.replicates < 1:
         raise SystemExit("--replicates must be at least 1")
     if args.dry_run:
         scratch = "/tmp/opencode" if Path("/tmp/opencode").is_dir() else None
         with tempfile.TemporaryDirectory(prefix="opus-replay-plan-", dir=scratch) as tmp:
-            plans = plan_stages(args, Path(tmp))
-            return {"status": "planned", "mode": "mock" if mock else "live", "out_dir": str(out), "alternative": alt.canonical,
-                    "executor": executor.canonical, "cap_usd": args.cap_usd, "margin_usd": args.margin_usd,
-                    **_plan_view(plans, args.replicates)}
+            plans = plan_stages(args, Path(tmp), spec=spec, cfg=cfg)
+            return {"status": "planned", "mode": "mock" if mock else "live", "out_dir": str(out) if out else None,
+                    "spec": spec.source, "alternative": alt.canonical, "executor": executor.canonical,
+                    "cap_usd": args.cap_usd, "margin_usd": args.margin_usd, **_plan_view(plans, args.replicates)}
+    assert out is not None
     out.mkdir(parents=True, exist_ok=True)
-    plans = plan_stages(args, out)
+    plans = plan_stages(args, out, spec=spec, cfg=cfg)
     ref_models = sorted({p.reference_model for p in plans})
     journal = out / "ledger.jsonl"
     ledger = BudgetLedger.load(journal, LEDGER_CAP) if journal.is_file() else BudgetLedger(LEDGER_CAP, journal_path=journal)
@@ -1298,7 +1341,8 @@ def run_opus_replay(args: argparse.Namespace) -> dict[str, Any]:
         editor_model = ModelRef(provider_id=PROVIDER_ID, model_id=MODEL_ID, variant=variant)
         roles = {k: exec_model for k in roles}
     header = {
-        "mode": "mock" if mock else "live", "out_dir": str(out), "cap_usd": args.cap_usd, "margin_usd": args.margin_usd,
+        "mode": "mock" if mock else "live", "out_dir": str(out), "spec": spec.source, "cap_usd": args.cap_usd,
+        "margin_usd": args.margin_usd,
         "replicates": args.replicates, "executor": exec_model.canonical, "roll_estimate_usd": ROLL_ESTIMATE_USD,
         "variants": {"reference": ref_models[0] if len(ref_models) == 1 else ref_models, "alternative": alt.canonical,
                      "alternative_as_run": editor_model.canonical},
@@ -1320,6 +1364,7 @@ def run_opus_replay(args: argparse.Namespace) -> dict[str, Any]:
             session_fn=gateway_session_fn(ledger=ledger, guard=guard, model=editor_model, providers=providers, mock=mock,
                                           attempts=args.stage_attempts),
             roll_fn=roll_fn, status_fn=lambda: {"spent_usd": guard.spent(), "ledger": ledger.summary()},
+            limits=(*LIMITS, *spec.limits),
         )
     finally:
         if mock_provider is not None:
@@ -1348,21 +1393,24 @@ def add_opus_replay_parser(subparsers: Any) -> argparse.ArgumentParser:
     """Register `opus-replay` on the `evoh live-check` subparsers."""
     p = subparsers.add_parser(
         "opus-replay",
-        help="Step 8 stage replay: an alternative Opus variant as improver author on recorded stream stages, both "
-             "trees rolled with the executor (LIVE spend unless --mock)")
+        help="Step 8 stage replay: an alternative improver-author variant on recorded stream stages named by a spec "
+             "file, both trees rolled with the executor (LIVE spend unless --mock)")
+    add_spec_arg(p, f"{SPEC_SCHEMA}: study root, task bundle dirs, stages, alternative variant")
     p.add_argument("--out-dir", default=None,
-                   help=f"output directory (default: {DEFAULT_OUT_DIR}; with --mock: {DEFAULT_MOCK_OUT_DIR})")
-    p.add_argument("--study-root", default=None, help=f"recorded study (default: {DEFAULT_STUDY_ROOT})")
-    p.add_argument("--tasks-dir", default=None, help="task bundles (default: the stream's DEFAULT_TASKS_DIR)")
+                   help=f"output directory (required, except with --dry-run; with --mock the default is {DEFAULT_MOCK_OUT_DIR})")
+    p.add_argument("--study-root", default=None, help="override the spec's recorded study root")
+    p.add_argument("--tasks-dir", action="append", default=None, help="override the spec's task bundle dirs (repeatable)")
     p.add_argument("--stage", action="append", metavar="TASK:LABEL[@STREAM[/BLOCK]]",
-                   help=f"stage to replay (repeatable; default: {' '.join(DEFAULT_STAGES)})")
+                   help="stage to replay (repeatable; default: the spec's stages)")
     p.add_argument("--only-stage", action="append", metavar="LABEL", help="keep only these stage labels (e.g. inv1)")
-    p.add_argument("--variant", default=DEFAULT_VARIANT,
-                   help="alternative improver author: a model reference or a bare variant of the configured one")
+    p.add_argument("--variant", default=None,
+                   help="alternative improver author: a model reference or a bare variant of the configured one "
+                        "(default: the spec's)")
     p.add_argument("--replicates", type=int, default=2, help="rolls per tree (default 2)")
     p.add_argument("--cap-usd", type=float, default=15.0)
     p.add_argument("--margin-usd", type=float, default=1.5)
-    p.add_argument("--executor-variant", default="medium")
+    p.add_argument("--executor-variant", default=None,
+                   help="executor variant (default: the configuration's [stream].executor_variant; '' keeps the role's)")
     p.add_argument("--step-cap", type=int, default=None, help="executor step cap (default: the recorded stream's)")
     p.add_argument("--rollout-timeout", type=int, default=None, help="executor wall cap in s (default: the recorded stream's)")
     p.add_argument("--roll-workers", type=int, default=2, help="concurrent rolls (default 2, as the stream)")
@@ -1370,5 +1418,6 @@ def add_opus_replay_parser(subparsers: Any) -> argparse.ArgumentParser:
                    help=f"editor attempts per stage, the retry after an invalid tree included (default {R.STAGE_ATTEMPTS}, as the stream)")
     p.add_argument("--dry-run", action="store_true", help="resolve and verify the recorded inputs, print the plan; no model call")
     p.add_argument("--mock", action="store_true", help="zero spend: the local mock model behind real OpenCode, Maven and Bubblewrap")
+    add_config_args(p)
     p.set_defaults(func=cmd_opus_replay)
     return p

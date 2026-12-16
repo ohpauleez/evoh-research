@@ -502,7 +502,7 @@ def test_dedup_by_meaning_is_injectable_with_luna_factory_and_labelled_fallback(
     sem = _bank(tmp_path / "sem", dedup_fn=make_luna_dedup_fn(client=client, model=LUNA))
     _seed(sem)
     out_sem = sem.prune_block(record_time=20.0)
-    assert len(out_sem["archived_dedup"]) == 1 and out_sem["dedup_method"].startswith("luna:")
+    assert len(out_sem["archived_dedup"]) == 1 and out_sem["dedup_method"].startswith("lesson_deduplicator:")
     assert client.calls and all(c["role"] == "lesson_deduplicator" and c["options"]["evohNoTools"] for c in client.calls)
 
 
@@ -541,13 +541,19 @@ def test_promotion_into_improver_library_enforces_loop_guard(tmp_path: Path) -> 
     assert {p.lineage_id for p in promos} == {bank.lineage_id(g), bank.lineage_id(s)}
     assert all(p.evidence_label == "association" for p in promos)
     imp = KnowledgeStore(tmp_path / "improver")
-    out = bank.promote_to_improver_library(promos, improver_store=imp, improver_scope="evoh/improve/java", record_time=50.0)
+    scope = "evoh/improve/java/repo-a"  # the per-repository scope improver retrieval reads
+    out = bank.promote_to_improver_library(promos, improver_store=imp, improver_scope=scope, record_time=50.0)
     assert [r["lineage_id"] for r in out["promoted"]] == [bank.lineage_id(g)]
     assert [r["lineage_id"] for r in out["refused"]] == [bank.lineage_id(s)] and "loop_guard" in out["refused"][0]["reason"]
-    lessons = imp.list_lessons(scope="evoh/improve/java")
+    lessons = imp.list_lessons(scope=scope)
     assert len(lessons) == 1 and {p.kind for p in lessons[0].envelope.sources} == {"exec_experience", "run"}
-    again = bank.promote_to_improver_library(promos, improver_store=imp, improver_scope="evoh/improve/java", record_time=60.0)
-    assert again["consolidation"]["noop_replayed"] == 1 and len(imp.list_lessons(scope="evoh/improve/java")) == 1
+    assert lessons[0].domain == "repo-a"  # the repository, as reflection and retrieval use it
+    again = bank.promote_to_improver_library(promos, improver_store=imp, improver_scope=scope, record_time=60.0)
+    assert again["consolidation"]["noop_replayed"] == 1 and len(imp.list_lessons(scope=scope)) == 1
+    # The bare scope is never retrieved: without the supporting tasks' repositories nothing is filed there.
+    bare = bank.promote_to_improver_library(promos, improver_store=imp, improver_scope="evoh/improve/java", record_time=70.0)
+    assert not bare["promoted"] and all("repository unknown" in r["reason"] for r in bare["refused"])
+    assert imp.list_lessons(scope="evoh/improve/java") == []
 
 
 # ── B2 improver library (B-3) ────────────────────────────────────────────────────────────────

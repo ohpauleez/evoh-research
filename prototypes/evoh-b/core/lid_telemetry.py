@@ -821,9 +821,6 @@ def assess_lid_status(
 # Validation on recorded Phase 4 runs (read-only)
 # --------------------------------------------------------------------------------------------------
 
-DEFAULT_STUDIES_DIR = Path(__file__).resolve().parents[3] / "work" / "evoh-p-track" / "studies"
-DEFAULT_LID_OUT = Path(__file__).resolve().parents[3] / "work" / "evoh-b" / "lid"
-PHASE4_EPOCH = "p-track-phase4:luna-medium"
 
 
 def auc(scores: Sequence[float], labels: Sequence[bool]) -> float | None:
@@ -864,8 +861,8 @@ def _task_bootstrap_auc(rows: Sequence[Mapping[str, Any]], key: str, *, iters: i
     return [round(vals[int(0.025 * (len(vals) - 1))], 4), round(vals[int(0.975 * (len(vals) - 1))], 4)]
 
 
-def load_recorded_runs(studies_dir: Path = DEFAULT_STUDIES_DIR, studies: Sequence[str] = ("rqa1", "experience")) -> list[dict[str, Any]]:
-    """Recorded runs (read-only) with outcome, time and tool trajectory text."""
+def load_recorded_runs(studies_dir: Path, studies: Sequence[str]) -> list[dict[str, Any]]:
+    """Recorded runs (read-only) of `<studies_dir>/<study>/progress.jsonl` with outcome, time and tool trajectory text."""
     from .p_studies import study_rows  # local import: p_studies pulls in the stream runner
 
     runs: list[dict[str, Any]] = []
@@ -892,23 +889,27 @@ def load_recorded_runs(studies_dir: Path = DEFAULT_STUDIES_DIR, studies: Sequenc
 
 
 def validate_lid_on_recorded(
-    out_dir: Path | None = DEFAULT_LID_OUT,
+    out_dir: Path | None,
     *,
-    studies_dir: Path = DEFAULT_STUDIES_DIR,
-    studies: Sequence[str] = ("rqa1", "experience"),
+    studies_dir: Path | None = None,
+    studies: Sequence[str] = (),
+    epoch_id: str,
     k: int = LID_K_NEIGHBORS,
     runs: Sequence[Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Does 3-NN trajectory similarity predict success on recorded Phase 4 runs? (read-only inputs)
+    """Does 3-NN trajectory similarity predict success on recorded runs of one epoch? (read-only inputs)
 
-    Each run is compared with all other recorded runs of OTHER tasks in the same epoch (Phase 4
-    shares one executor and infrastructure epoch). Predictors: mean similarity of the k nearest
-    successful runs (condition (a) similarity), the k nearest runs' mean reward (harness-cg neighbour
-    reward), and their difference to the k nearest failed runs. Condition (b) needs C11 program
-    sub-calls, which Phase 4 never made, so it is reported as not measurable.
+    The runs are `studies` under `studies_dir` (or `runs`), all of one executor and infrastructure epoch,
+    labelled `epoch_id`. Each run is compared with all other recorded runs of OTHER tasks in that epoch.
+    Predictors: mean similarity of the k nearest successful runs (condition (a) similarity), the k nearest runs'
+    mean reward (harness-cg neighbour reward), and their difference to the k nearest failed runs. Condition (b)
+    needs oracle-checked C11 program sub-calls, which this offline validation does not read: it is reported as
+    not measured.
     """
-    data = list(runs) if runs is not None else load_recorded_runs(studies_dir, studies)
-    refs = [ReferenceRun(r["run_id"], PHASE4_EPOCH, r["task_id"], r["text"], float(r["reward"]), bool(r["success"]), REWARD_KIND_HIDDEN)
+    if runs is None and (studies_dir is None or not studies):
+        raise ValueError("validate_lid_on_recorded needs `runs`, or `studies_dir` and `studies`")
+    data = list(runs) if runs is not None else load_recorded_runs(Path(studies_dir), studies)  # type: ignore[arg-type]
+    refs = [ReferenceRun(r["run_id"], epoch_id, r["task_id"], r["text"], float(r["reward"]), bool(r["success"]), REWARD_KIND_HIDDEN)
             for r in data]
     idx = WeightedNeighborIndex()
     for ref in refs:
@@ -917,7 +918,7 @@ def validate_lid_on_recorded(
     measurements: list[LIDMeasurement] = []
     for r in data:
         # Offline analysis of settled recorded runs: the run's reward and its neighbours' are both hidden outcomes.
-        m = compute_lid_for_run(run_id=r["run_id"], epoch_id=PHASE4_EPOCH, trajectory_text=r["text"], run_reward=float(r["reward"]),
+        m = compute_lid_for_run(run_id=r["run_id"], epoch_id=epoch_id, trajectory_text=r["text"], run_reward=float(r["reward"]),
                                 reference_runs=refs, task_id=r["task_id"], k=k, index=(idx, refs), reward_kind=REWARD_KIND_HIDDEN)
         sims = idx.similarities(Counter(simlib_tokenize(r["text"])))
         fail_pool = [i for i, ref in enumerate(refs) if ref.task_id != r["task_id"] and ref.run_id != r["run_id"] and not ref.success]
@@ -938,10 +939,10 @@ def validate_lid_on_recorded(
     summary = {
         "n_runs": len(rows), "n_tasks": len({x["task_id"] for x in rows}), "k": k,
         "success_rate": round(sum(labels) / len(labels), 4) if labels else None,
-        "epoch": PHASE4_EPOCH, "studies": list(studies),
+        "epoch": epoch_id, "studies": list(studies),
         "condition_a_similarity_pass_rate": round(len(sim_pass) / len(rows), 4) if rows else None,
         "success_rate_when_similarity_passes": round(sum(x["success"] for x in sim_pass) / len(sim_pass), 4) if sim_pass else None,
-        "condition_b": "not measurable: Phase 4 runs made no C11 program sub-calls",
+        "condition_b": "not measured: this offline validation reads no oracle-checked C11 program sub-calls",
         "thresholds": {"k": k, "min_traj_similarity": LID_MIN_TRAJECTORY_SIMILARITY,
                        "max_neighbor_reward_gap": LID_MAX_NEIGHBOR_REWARD_GAP, "min_oracle_success": LID_MIN_ORACLE_SUCCESS,
                        "calibrated": False},
@@ -962,12 +963,13 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     ap = argparse.ArgumentParser(prog="python -m core.lid_telemetry")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    v = sub.add_parser("validate", help="AUC of 3-NN trajectory similarity for success on recorded Phase 4 runs")
-    v.add_argument("--studies-dir", type=Path, default=DEFAULT_STUDIES_DIR)
-    v.add_argument("--study", action="append", default=None)
-    v.add_argument("--out", type=Path, default=DEFAULT_LID_OUT)
+    v = sub.add_parser("validate", help="AUC of 3-NN trajectory similarity for success on recorded runs of one epoch")
+    v.add_argument("--studies-dir", type=Path, required=True, help="directory of recorded studies (<study>/progress.jsonl)")
+    v.add_argument("--study", action="append", required=True, help="study under --studies-dir (repeatable)")
+    v.add_argument("--epoch", required=True, help="label of the runs' shared executor and infrastructure epoch")
+    v.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
-    res = validate_lid_on_recorded(a.out, studies_dir=a.studies_dir, studies=a.study or ("rqa1", "experience"))
+    res = validate_lid_on_recorded(a.out, studies_dir=a.studies_dir, studies=a.study, epoch_id=a.epoch)
     print(json.dumps({"summary": res["summary"], "predictors": res["predictors"]}, indent=1))
     return 0
 

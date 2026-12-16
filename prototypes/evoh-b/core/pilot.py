@@ -43,7 +43,7 @@ from .b3_allocator import (
     make_recursion_allocator_hook,
 )
 from .calibration import CalibrationRun, select_controlled_executor
-from .config import ModelRef, resolve_config
+from .config import ModelRef, load_config
 from .gateway import DEFAULT_OPENCODE_BIN, DEFAULT_PLUGIN_DIR, OpenCodeGatewayService, opencode_version
 from .improver_adapter import GatewayProposer
 from .launcher import JavaOpencodeLauncher
@@ -781,7 +781,7 @@ def run_pilot(cfg: PilotConfig) -> dict[str, Any]:
     if cfg.dry_run:
         cfg.plugin_mode = "replay"
         cfg.seed_copilot = False
-    resolved = resolve_config(repo_path=cfg.repo_config)
+    resolved = load_config(Path(cfg.repo_config) if cfg.repo_config else None)
     roles = dict(resolved.roles)
     if cfg.dry_run:
         roles = {k: DRY_RUN_MODEL for k in roles}

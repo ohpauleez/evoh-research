@@ -2,7 +2,7 @@
 
 Every spike runs a real private `opencode serve` against `MockProvider` (a local OpenAI-compatible
 endpoint that records every request independently of the plugin) and checks one capability with a
-recorded control. Results go to `work/evoh-p-track/qualification/`.
+recorded control. Results go to `--out`; live checks use the configured roles (`--config`).
 
 | Item | Needed for | Check |
 |---|---|---|
@@ -99,6 +99,26 @@ def prefix_stable(bodies: Sequence[Sequence[Mapping[str, Any]]]) -> bool:
     return True
 
 
+def feature_health_failures(health: Mapping[str, Any], *, views: bool = True) -> list[str]:
+    """Why a run's plugin health (`featureStatus` result or its `health`) disqualifies it.
+
+    A views arm must fail qualification rather than silently run without views (H8): any render that
+    did not happen or failed, any feature call refused for the sidecar protocol, and (with `views`) a
+    handshake that never succeeded. A missing counter counts as a failure (an older plugin cannot show it).
+    """
+    h = health.get("health") if isinstance(health.get("health"), Mapping) else health
+    out: list[str] = []
+    for key in ("renderFailures", "protocolRefusals"):
+        value = h.get(key)
+        if value != 0:
+            out.append(f"{key}={value!r}")
+    if views and h.get("protocolState") != "ok":
+        out.append(f"protocolState={h.get('protocolState')!r}")
+    if h.get("dailyProtocolError"):
+        out.append(f"dailyProtocolError={str(h.get('dailyProtocolError'))[:200]!r}")
+    return out
+
+
 def q_tools_and_context(base: Path) -> dict[str, Any]:
     root = _fresh(base, "tools")
     ws = _workspace(root)
@@ -126,9 +146,11 @@ def q_tools_and_context(base: Path) -> dict[str, Any]:
         "commit_result_reached_model": any("check: active" in str(m.get("content")) for m in tool_msgs),
         "track_result_reached_model": any("## Belief" in str(m.get("content")) for m in tool_msgs),
         "no_render_failures": health["health"]["renderFailures"] == 0,
+        "no_protocol_refusals": not feature_health_failures(health, views=True),
     }
     return {"item": "tools+context", "pass": all(checks.values()), "checks": checks,
-            "render_latency_ms_p50": health["health"]["renderLatencyMsP50"]}
+            "render_latency_ms_p50": health["health"]["renderLatencyMsP50"],
+            "health_failures": feature_health_failures(health, views=True)}
 
 
 def q_per_session_profiles(base: Path) -> dict[str, Any]:
@@ -335,7 +357,18 @@ def _captured_request_bodies(state_root: Path) -> list[str]:
     return bodies
 
 
-def q_live_copilot(base: Path, *, executor: str = "github-copilot/gpt-6-luna#medium") -> dict[str, Any]:
+def _configured_model(role: str, *, stream_variant: bool = False) -> str:
+    """A role's model from the configuration (`config.load_config()`); with `stream_variant`, the executor variant
+    streams use (`[stream].executor_variant`)."""
+    from .config import load_config
+
+    cfg = load_config()
+    ref = cfg.role(role)
+    v = str(cfg.section("stream").get("executor_variant") or "") if stream_variant else ""
+    return ModelRef(ref.provider_id, ref.model_id, v).canonical if v else ref.canonical
+
+
+def q_live_copilot(base: Path, *, executor: str | None = None) -> dict[str, Any]:
     """LIVE (small provider spend): the same mechanisms against the real GitHub Copilot provider.
 
     Checks what the mock cannot: the provider's request shape still carries the context-hook blocks
@@ -349,6 +382,7 @@ def q_live_copilot(base: Path, *, executor: str = "github-copilot/gpt-6-luna#med
     lines = [f"[INFO] step {i} ok" for i in range(3000)]
     lines.insert(2217, "[ERROR] java.lang.IllegalStateException: cache index 17 out of range in Indexer.rebuild(Indexer.java:88)")
     (logs / "build.log").write_text("\n".join(lines) + "\n")
+    executor = executor or _configured_model("executor", stream_variant=True)
     model = ModelRef.parse(executor)
     out: dict[str, Any] = {"item": "live copilot", "executor": executor}
 
@@ -424,9 +458,11 @@ def q_codemode_sources(base: Path) -> dict[str, Any]:
     return {"item": "codemode sources", "pass": all(checks.values()), "checks": checks}
 
 
-def q_live_codemode(base: Path, *, executor: str = "github-copilot/gpt-6-luna#medium",
-                    sub_model: str = "github-copilot/gpt-6-luna#medium") -> dict[str, Any]:
-    """LIVE (small spend): a real model runs a Code Mode script that calls `llm()` with an explicit variant."""
+def q_live_codemode(base: Path, *, executor: str | None = None, sub_model: str | None = None) -> dict[str, Any]:
+    """LIVE (small spend): a real model runs a Code Mode script that calls `llm()` with an explicit variant
+    (defaults: the configured executor at the streams' variant, and the `rlm_sub` role)."""
+    executor = executor or _configured_model("executor", stream_variant=True)
+    sub_model = sub_model or _configured_model("rlm_sub")
     root = _fresh(base, "live_codemode")
     ws = _workspace(root)
     model = ModelRef.parse(executor)
@@ -483,8 +519,8 @@ def main(argv: list[str] | None = None) -> int:
     import argparse
 
     ap = argparse.ArgumentParser(prog="python -m core.qualify_p", description="Phase 0 qualification spikes (zero spend)")
-    ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[3] / "work" / "evoh-p-track" / "qualification")
-    ap.add_argument("--work", type=Path, default=Path("/tmp/opencode/evoh-qual"))
+    ap.add_argument("--out", type=Path, required=True, help="results directory")
+    ap.add_argument("--work", type=Path, required=True, help="scratch directory (outside the repository)")
     ap.add_argument("--only", action="append", default=None, choices=sorted(SPIKES))
     ap.add_argument("--live", choices=["copilot", "codemode"], default=None,
                     help="LIVE (provider spend, about $0.02): run one live check instead of the spikes")

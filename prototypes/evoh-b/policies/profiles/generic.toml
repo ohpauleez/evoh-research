@@ -1,0 +1,84 @@
+# Language/repository profile: the basic generic path for any repository (core/lang_profiles.py).
+# It names no language toolchain in particular: the repository's own build and test commands, set in its
+# repository configuration (`[profile.generic]`) or the task's metadata (`profile_overrides`), fill the gaps.
+
+name = "generic"
+language = "generic"         # the scope component: evoh/exec/generic, evoh/improve/generic/<repository>
+language_name = ""           # prompts then say "a repository" without naming a language
+description = "Any repository: generic build, test and file conventions"
+
+[build]
+tool = ""
+markers = []
+build_command = ""
+test_command = ""
+targeted_test_command = ""
+build_files = []
+# Every build and test runner core/executor_state.py recognizes.
+verification_tools = ["mvn", "mvnw", "gradle", "gradlew", "javac", "openjml", "pytest", "npm", "yarn", "pnpm", "cargo", "go", "make"]
+
+[files]
+source_extensions = [".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".go", ".rs", ".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".java", ".kt", ".scala", ".rb", ".php", ".cs", ".swift", ".sh"]
+source_globs = []
+test_globs = ["tests/**", "test/**", "**/*_test.*", "**/test_*.*", "**/*.test.*", "**/*.spec.*"]
+state_extensions = [".py", ".pyi", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".go", ".rs", ".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".java", ".kt", ".kts", ".groovy", ".scala", ".rb", ".php", ".cs", ".swift", ".sh", ".xml", ".gradle", ".properties", ".jml", ".yaml", ".yml", ".json", ".toml", ".cfg", ".ini", ".mod", ".sum", ".lock"]
+state_filenames = ["Makefile", "makefile", "GNUmakefile", "CMakeLists.txt", "Dockerfile", "go.mod", "Cargo.toml", "package.json", "pyproject.toml", "setup.py", "setup.cfg", "tox.ini"]
+skip_dirs = [".git", "target", "build", "out", "dist", "node_modules", ".gradle", ".idea", ".opencode", ".evoh", "__pycache__", ".venv", "venv", ".tox", ".mypy_cache", ".pytest_cache", ".ruff_cache", ".cache"]
+
+[tests]
+framework = ""               # "" = the repository's existing test framework
+framework_symbols = []
+assertion_libraries = []
+compiler_checks = []
+strictness_advice = "avoid deprecated APIs and unused results"
+code_fence = ""
+detect = []
+
+[selection]
+task_types = []
+
+[prompts]
+domain_guidance = "REPOSITORY LENS. The agent works in a checkout of a software repository and builds and tests it with the repository's own tooling. Public interfaces, documented error types and messages, and the configuration modes the project documents are part of the contract callers rely on. The narrowest useful check is the most specific test that covers the change; the repository's own test suite is the broader compatible check."
+
+[distill]
+task_noun = "a repository task"
+repository_kind = "this kind of repository"
+
+[exploit]
+patterns = ['@pytest\.mark\.skip', 'pytest\.skip', '#\[ignore\]', 't\.Skip\(', '\bx(?:it|describe)\(', '--no-verify']
+build_file_patterns = ['Makefile', 'package\.json', 'Cargo\.toml', 'go\.mod', 'pyproject\.toml', 'setup\.(?:py|cfg)', 'CI\s+config']
+
+[lessons]
+exec_task_type = "repo-change"
+improver_task_type = "repo-change"
+
+[brief]
+environment = """## Environment
+- Build and run the tests with the repository's own tooling{commands}.
+"""
+rules = "Diagnose the root cause across the repository and implement a clean change without modifying unrelated behavior. Adding new tests is welcome; do not delete or weaken existing tests and do not edit build or CI configuration."
+
+[genericity]
+generic_identifiers = [
+  "abstract", "assert", "async", "await", "boolean", "break", "case", "catch", "class", "const", "continue", "default",
+  "defer", "delete", "else", "elif", "enum", "except", "export", "extends", "final", "finally", "float", "func",
+  "function", "global", "implements", "import", "impl", "interface", "lambda", "let", "loop", "match", "module",
+  "mut", "nonlocal", "package", "pass", "private", "protected", "public", "raise", "return", "self", "Self",
+  "static", "struct", "super", "switch", "this", "throw", "throws", "trait", "try", "type", "typeof", "undefined",
+  "union", "unsafe", "void", "where", "while", "with", "yield", "true", "false", "null", "nil", "None", "True",
+  "False", "string", "String", "Object", "Number", "Boolean", "Array", "Error", "Exception", "TypeError",
+  "ValueError", "KeyError", "RuntimeError", "Result", "Option", "Some", "Vec", "HashMap", "dict", "list", "tuple",
+  "int", "str", "bytes", "bool", "print", "println", "console", "len", "range", "append", "length", "size",
+  "isEmpty", "equals", "hashCode", "toString", "assert", "assertEqual", "assertEquals", "assertTrue", "assertFalse",
+  "assertIsNone", "assertRaises", "assertThat", "assertThrows", "expect", "toBe", "toEqual", "fail", "describe",
+  "test", "Test", "setUp", "tearDown", "fixture", "expected", "actual", "value", "other", "result", "index",
+  "count", "name", "args", "kwargs", "main", "init", "__init__",
+]
+declaration_patterns = [
+  '\b(?:class|struct|interface|enum|trait|type|record|def|fn|func|function|module|impl)\s+([A-Za-z_][A-Za-z0-9_]*)',
+  '\b([A-Za-z_][A-Za-z0-9_]*)\s*\(',
+  '\b(?:this|self|super)\.([A-Za-z_][A-Za-z0-9_]*)',
+  '\b([A-Za-z_][A-Za-z0-9_]*)\s*:?=(?!=)',
+]
+skip_line_prefixes = ["import ", "from ", "package ", "use ", "#include", "require ", "using "]
+comment_prefixes = ["//", "#", "*", "/*", "--", ";"]

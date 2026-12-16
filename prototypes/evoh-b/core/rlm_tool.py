@@ -9,7 +9,10 @@ Every model call goes back through the plugin (OpenCode role sessions) and is co
 when the per-session dollar budget runs out, or (`budget_exhausted`) when the sidecar refuses a call
 before dispatch because the run's sub-call envelope is used up. The sub-call ledger reserves the
 provider output limit of each sub-call and settles the usage the reply reports. Sources are confined to the session root and OpenCode's
-saved tool output, and sensitive paths are refused, so the tool never widens the executor's reach.
+saved tool output; symlinked paths are refused and the shared path denylist (`redaction.sensitive_path_reason`) runs on the named
+and the resolved path, so the tool never widens the executor's reach. OpenCode's saved tool output is shared by all of the user's
+sessions and repositories; it is read only when named exactly, and callers may restrict it to the current session's files.
+A model call is admitted only while the remaining budget covers the unknown-cost allowance it may be charged.
 
 Safety (evoh-b A8/A11/B-8): the REPL runs only inside Bubblewrap (no network, clean environment,
 CPU and process limits); without `bwrap` the call fails closed with status `sandbox_unavailable`
@@ -20,19 +23,20 @@ in `turns_log` (bounded reply and output text, whether code ran), which the side
 from __future__ import annotations
 
 from collections import Counter
-import fnmatch
 import glob as pyglob
 import json
+import math
 import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
 import time
-from typing import Any, Callable, Mapping, Sequence
+import threading
+from typing import Any, Callable, Collection, Mapping, Sequence
 
 from .config import ModelRef
-from .ledger import ObservableUnits, ReportedUsageLedger, SubcallRefusedError
+from .ledger import UNKNOWN_COST_ALLOWANCE_USD, ObservableUnits, ReportedUsageLedger, SubcallRefusedError
 from .rlm_runtime import GatewaySubCallBridge, HarnessCGRuntime, RLMRuntimeError, bwrap_available
 
 MAX_FILES = 40
@@ -42,12 +46,9 @@ MAX_ROOT_TURNS = 6
 MAX_SUB_CALLS = 16
 MAX_ANSWER_CHARS = 4_000
 MAX_TURN_LOG_CHARS = 4_000
-MIN_CALL_RESERVE_USD = 0.02
-DEFAULT_ROOT_MODEL = "github-copilot/gpt-6.1-sol#high"
-DEFAULT_SUB_MODEL = "github-copilot/gpt-6-luna#medium"
-
-_DENY_PATTERNS = (".env", ".env.*", "*.pem", "*.key", "id_rsa*", "id_ed25519*", "*.p12", "*.pfx", "*.jks",
-                  "*.keystore", ".npmrc", ".pypirc", ".netrc", ".git-credentials", "credentials*")
+# A dispatched call whose cost is unknown (or that fails) is charged the shared allowance, so
+# admission reserves that much: providers that report no cost can never overshoot a cap.
+MIN_CALL_RESERVE_USD = UNKNOWN_COST_ALLOWANCE_USD
 
 PluginCall = Callable[[str, Mapping[str, Any], float], Mapping[str, Any]]
 
@@ -82,21 +83,40 @@ def _opencode_output_roots() -> list[Path]:
 
 
 def _denied(path: Path) -> bool:
-    name = path.name
-    if ".git" in path.parts:
+    from .redaction import sensitive_path_reason
+
+    return any(p.casefold() == ".git" for p in path.parts) or sensitive_path_reason(str(path)) is not None
+
+
+def _symlinked(path: Path, root: Path) -> bool:
+    """`path`, or an ancestor between it and `root`, is a symlink (lexical walk, nothing resolved)."""
+    try:
+        rel = path.relative_to(root)
+    except ValueError:
         return True
-    return any(fnmatch.fnmatch(name, pat) for pat in _DENY_PATTERNS)
-
-
-def _within(path: Path, roots: Sequence[Path]) -> bool:
-    rp = path.resolve()
-    for r in roots:
-        try:
-            rp.relative_to(r.resolve())
+    current = root
+    for part in rel.parts:
+        current = current / part
+        if current.is_symlink():
             return True
-        except ValueError:
-            continue
     return False
+
+
+def _refusal(path: Path, roots: Sequence[Path]) -> str | None:
+    """Why a matched source may not be read: symlinks, the denylist on the lexical and the resolved
+    path (relative to its root), or a location outside every allowed root."""
+    lexical_root = next((r for r in roots if path.is_relative_to(r)), None)
+    if lexical_root is None:
+        return "outside the session root and saved tool output"
+    if _symlinked(path, lexical_root):
+        return "symlink refused"
+    resolved = path.resolve()
+    resolved_root = next((r.resolve() for r in roots if resolved.is_relative_to(r.resolve())), None)
+    if resolved_root is None:
+        return "outside the session root and saved tool output"
+    if _denied(path.relative_to(lexical_root)) or _denied(resolved.relative_to(resolved_root)):
+        return "sensitive path refused"
+    return None
 
 
 def _jfr_text(path: Path) -> str:
@@ -134,10 +154,18 @@ def _jfr_text(path: Path) -> str:
     return "\n".join(out)
 
 
-def load_sources(sources: Sequence[str], root: Path) -> tuple[dict[str, str], list[str]]:
-    """Resolve, confine and load named sources. Returns ({display path: text}, omissions)."""
+def load_sources(sources: Sequence[str], root: Path, *, saved_outputs: Collection[str] | None = None) -> tuple[dict[str, str], list[str]]:
+    """Resolve, confine and load named sources. Returns ({display path: text}, omissions).
+
+    Sources must lie inside the session root or OpenCode's saved tool output. A symlinked path (or
+    ancestor) is refused, and the denylist runs on both the named and the resolved path. Saved tool
+    output is shared by every OpenCode session and repository of the user: it is read only when named
+    exactly (no glob), and, when `saved_outputs` is given, only for those (current-session) files.
+    """
     root = Path(root).resolve()
-    allowed = [root, *_opencode_output_roots()]
+    output_roots = list(dict.fromkeys(p for r in _opencode_output_roots() for p in (r, r.resolve())))
+    allowed = [root, *output_roots]
+    allowed_saved = {str(Path(p).resolve()) for p in saved_outputs} if saved_outputs is not None else None
     files: dict[str, str] = {}
     omitted: list[str] = []
     total = 0
@@ -147,21 +175,28 @@ def load_sources(sources: Sequence[str], root: Path) -> tuple[dict[str, str], li
             continue
         base = Path(pattern).expanduser()
         pattern_abs = str(base if base.is_absolute() else root / base)
+        is_glob = pyglob.has_magic(pattern_abs)
         matches = sorted(pyglob.glob(pattern_abs, recursive=True)) or []
         if not matches:
             omitted.append(f"{pattern}: no match")
         for m in matches:
-            p = Path(m)
+            p = Path(os.path.normpath(m))
             if len(files) >= MAX_FILES:
                 omitted.append(f"{pattern}: file limit {MAX_FILES}")
                 break
+            if p.is_symlink():
+                omitted.append(f"{m}: symlink refused")
+                continue
             if not p.is_file():
                 continue
-            if not _within(p, allowed):
-                omitted.append(f"{m}: outside the session root and saved tool output")
-                continue
-            if _denied(p):
-                omitted.append(f"{m}: sensitive path refused")
+            refusal = _refusal(p, allowed)
+            if refusal is None and any(p.is_relative_to(r) for r in output_roots):
+                if is_glob:
+                    refusal = "saved tool output must be named exactly (it is shared across sessions)"
+                elif allowed_saved is not None and str(p.resolve()) not in allowed_saved:
+                    refusal = "saved tool output of another session"
+            if refusal:
+                omitted.append(f"{m}: {refusal}")
                 continue
             try:
                 text = _jfr_text(p) if p.suffix == ".jfr" else p.read_text(encoding="utf-8", errors="replace")
@@ -210,18 +245,45 @@ class _Budget:
     def __init__(self, usd: float) -> None:
         self.limit = usd
         self.spent = 0.0
+        self.unknown_calls = 0
+        self._lock = threading.RLock()
 
     def can_call(self) -> bool:
-        return self.limit - self.spent >= MIN_CALL_RESERVE_USD
+        return self.limit - self.spent + 1e-9 >= MIN_CALL_RESERVE_USD
 
     def charge(self, cost: Any) -> None:
-        try:
-            self.spent += max(0.0, float(cost or 0.0))
-        except (TypeError, ValueError):
-            pass
+        with self._lock:
+            known = isinstance(cost, (int, float)) and not isinstance(cost, bool) and math.isfinite(cost) and cost >= 0
+            self.spent += float(cost) if known else UNKNOWN_COST_ALLOWANCE_USD
+            self.unknown_calls += int(not known)
+
+    def call(self, plugin_call: PluginCall, params: Mapping[str, Any], timeout: float) -> Mapping[str, Any]:
+        """The simple session cap's serialized admission/dispatch/charge transition."""
+        with self._lock:
+            if not self.can_call():
+                raise SubcallRefusedError("rlm_query session or daily allowance exhausted")
+            try:
+                result = plugin_call("generate", params, timeout)
+            except SubcallRefusedError:
+                raise  # refused before dispatch: no spend
+            except BaseException:
+                self.charge(None)
+                raise
+            self.charge(result.get("cost"))
+            return result
 
 
 # Provider output limits (including reasoning tokens) and timeouts for `evoh_rlm_query` model calls.
+def default_rlm_models(cfg: Any = None) -> tuple[str, str]:
+    """(root, sub) models: the `rlm_root` and `rlm_sub` roles of `cfg`, else of the configuration `load_config`
+    resolves now (the sidecar also honours the repository's `.evoh/config.toml` `[models]`)."""
+    if cfg is None:
+        from .config import load_config
+
+        cfg = load_config()
+    return cfg.role("rlm_root").canonical, cfg.role("rlm_sub").canonical
+
+
 RLM_ROOT_MAX_OUTPUT_TOKENS = 16_000
 RLM_SUB_MAX_OUTPUT_TOKENS = 4_000
 RLM_ROOT_TIMEOUT_S = 180.0
@@ -236,11 +298,12 @@ def run_rlm_query(
     plugin_call: PluginCall,
     budget_usd: float,
     session_id: str,
-    root_model: str = DEFAULT_ROOT_MODEL,
-    sub_model: str = DEFAULT_SUB_MODEL,
+    root_model: str | None = None,
+    sub_model: str | None = None,
     max_turns: int = MAX_ROOT_TURNS,
     max_sub_calls: int = MAX_SUB_CALLS,
     use_bwrap: bool | None = None,
+    saved_outputs: Collection[str] | None = None,
 ) -> dict[str, Any]:
     """Answer `question` over `sources`. Never raises for model or runtime failures: returns status.
 
@@ -248,6 +311,9 @@ def run_rlm_query(
     call fails closed (`sandbox_unavailable`, no model call) when Bubblewrap is missing.
     """
     del use_bwrap  # the sandbox is not optional
+    if root_model is None or sub_model is None:
+        root_default, sub_default = default_rlm_models()
+        root_model, sub_model = root_model or root_default, sub_model or sub_default
     t0 = time.monotonic()
     question = question.strip()[:2000]
     if not question:
@@ -255,7 +321,7 @@ def run_rlm_query(
     if not bwrap_available():
         return {"ok": False, "status": "sandbox_unavailable", "cost_usd": 0.0, "root_turns": 0, "sub_calls": 0, "turns_log": [],
                 "answer": "rlm_query is unavailable: its sandbox (Bubblewrap) is not installed, and it never runs unsandboxed."}
-    files, omitted = load_sources(sources, root)
+    files, omitted = load_sources(sources, root, saved_outputs=saved_outputs)
     if not files:
         return {"ok": False, "status": "no_sources", "answer": "No readable sources: " + "; ".join(omitted[:5]),
                 "omitted": omitted, "cost_usd": 0.0, "turns_log": []}
@@ -264,10 +330,9 @@ def run_rlm_query(
     def sub_handler(prompt: str, role: str, model: ModelRef) -> str:
         if not budget.can_call():
             raise RuntimeError("rlm_query session budget exhausted")
-        res = plugin_call("generate", {"role": "rlm_sub", "model": sub_model, "system": ["Answer from the given slice only. Be concise."],
+        res = budget.call(plugin_call, {"role": "rlm_sub", "model": sub_model, "system": ["Answer from the given slice only. Be concise."],
                                        "messages": [{"role": "user", "text": prompt[:40_000]}], "sessionID": session_id,
                                        "maxOutputTokens": RLM_SUB_MAX_OUTPUT_TOKENS}, RLM_SUB_TIMEOUT_S)
-        budget.charge(res.get("cost"))
         tok = res.get("tokens") if isinstance(res.get("tokens"), Mapping) else {}
         ledger.report_usage(output_tokens=tok.get("output"), reasoning_tokens=tok.get("reasoning"), input_tokens=tok.get("input"),
                             cost_usd=res.get("cost"))
@@ -298,10 +363,9 @@ def run_rlm_query(
                     break
                 if turn == max_turns:
                     messages[-1]["text"] += "\n\nThis is your last turn: set answer['content'] and answer['ready'] now."
-                res = plugin_call("generate", {"role": "rlm_root", "model": root_model, "system": [ROOT_CONTRACT],
+                res = budget.call(plugin_call, {"role": "rlm_root", "model": root_model, "system": [ROOT_CONTRACT],
                                                "messages": messages, "sessionID": session_id,
                                                "maxOutputTokens": RLM_ROOT_MAX_OUTPUT_TOKENS}, RLM_ROOT_TIMEOUT_S)
-                budget.charge(res.get("cost"))
                 reply = str(res.get("text") or "")
                 turns = turn
                 m = _REPL_RE.search(reply)
@@ -353,6 +417,7 @@ def run_rlm_query(
         "root_turns": turns,
         "sub_calls": bridge.call_count,
         "cost_usd": round(budget.spent, 6),
+        "cost_unknown_calls": budget.unknown_calls,
         "sources_read": sorted(files),
         "omitted": omitted,
         "wall_seconds": round(time.monotonic() - t0, 2),

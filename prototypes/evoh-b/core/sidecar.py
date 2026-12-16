@@ -10,7 +10,22 @@ JSON lines over stdio:
 
 Model calls go back through the plugin to a role session's `session.generate`, so OpenCode stays the
 single gateway and every call is costed. Fast methods are answered on the reader thread; slow ones
-(capture, distillation, rlm_query) run on a small worker pool. Calls for one session are serialized.
+(capture, distillation, rlm_query) run on a small worker pool. Calls for one session are serialized;
+a fast call whose session is busy (for example during its rlm_query) waits on a separate pool, so the
+reader thread never blocks and keeps delivering model-call replies.
+
+Protocol (version 3, negotiated both ways): the plugin's first line to every new sidecar process is
+`hello {"protocol": 3, "plugin": ...}`. The reply carries the sidecar's `protocol` and whether it
+accepted the plugin (`pluginAccepted`, `pluginError`). Over stdio, `session.observe` and
+`session.capture` are refused (`protocol_mismatch`) until a plugin declared protocol 3, so an older
+plugin cannot write events without stable ids. Either side refuses a mismatch with a clear message.
+
+Daily persistence (A2): each change appends one redacted delta to the session's journal
+(`core/session_journal.py`); a background worker folds it into `sessions/<id>.json` after
+`FLUSH_DELAY_S`, and at capture, unload and shutdown. `RepoData.load_session` reads snapshot + journal,
+so a sidecar restart (or a crash) loses nothing that was acknowledged. Controlled runs write the full
+snapshot synchronously on every change, as before. The workspace fingerprint is computed at most once
+per request.
 
 Failure behaviour (§3.3): the plugin treats any error or timeout as "feature unavailable" for that
 call and records the omission; capture fails closed on redaction.
@@ -84,8 +99,12 @@ H2 (budget broker):
   `orphaned`, failed, cost unknown, charged at its output limit. `collect_subcall_costs` (optionally
   per `envelope_id`) also returns `output_tokens`, `latency_s`, `orphaned_calls` and `refused_calls`.
 - **Models from the stream** (forced settings, `provider/model#variant`): `program_sub_model`,
-  `rlm_root_model`, `rlm_sub_model`, `distill_model`. Without them the sidecar falls back to
-  `resolve_config().role("program_sub")`, the `rlm_tool` defaults and its `distill_model` argument.
+  `rlm_root_model`, `rlm_sub_model`, `distill_model`. Without them the sidecar uses its `distill_model`
+  argument, else the daily-lane models (`profiles.daily_model`): the repository's `.evoh/config.toml`
+  `[models]`, else the resolved role map (`distill` from the reflector role, the others from their roles).
+- **Language profile.** The session's repository profile (`lang_profiles.detect_profile`: `java-maven` for a
+  Maven checkout, else `generic` unless configured) sets the default executor-experience scope
+  (`evoh/exec/<language>`) and the files and build tools Belief tracks.
 - **C11 acceptance.** Program output reaches the executor only when accepted (an abstention, or an
   oracle-verified answer); an oracle-rejected answer is returned as an abstention with an
   `unverified: oracle rejected` diagnostic. Program records carry `accepted`, `executed_ok` and
@@ -94,12 +113,13 @@ H2 (budget broker):
 from __future__ import annotations
 
 from concurrent.futures import Future, ThreadPoolExecutor
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 import hashlib
 import json
 import math
 import os
 from pathlib import Path
+import re
 import sys
 import threading
 import time
@@ -107,24 +127,37 @@ import traceback
 from typing import Any, Callable, IO, Mapping
 import uuid
 
+from . import session_journal
 from .bpe_se import DeclarativePolicies, StatePlacement, VisibilityArm
 from .call_budget import BudgetBlock, enforce_block_budget, load_c12_policy
-from .config import ModelRef
-from .daily import RepoData, capture_session, distill_pending, load_or_create_secret, memory_block, render_card, SECRET_PATH
-from .executor_state import ExecutorSession, ExperienceItem, VerbError
+from .config import ConfigError, ModelRef
+from .daily import RepoData, _event_time, _read_jsonl, _write_private, capture_session, distill_pending, load_or_create_secret, memory_block, render_card, SECRET_PATH
+from .executor_state import ExecutorSession, ExperienceItem, VerbError, profile_source_state
 from .experience_bank import ManagedExperienceBank
+from .lang_profiles import LangProfile, ProfileError, detect_profile, exec_scope as profile_exec_scope
 from .ledger import UNKNOWN_COST_ALLOWANCE_USD, SubcallRefusedError
 from .memory_backend import ExplicitStoreBackend, MemoryItem
-from .profiles import CONFIG_REL, PROGRAM_TOOL, Profile, RepoConfig, SessionSettings, load_repo_config, parse_profile_spec
+from .profiles import (
+    CONFIG_REL,
+    PROGRAM_TOOL,
+    Profile,
+    RepoConfig,
+    SessionSettings,
+    daily_model,
+    load_repo_config,
+    parse_profile_spec,
+)
 from .programs import PROGRAM_SUB_MIN_OUTPUT_TOKENS  # noqa: F401  (re-exported; defined with the program limits)
 from .records import SplitKind
 
-PROTOCOL_VERSION = 1
-SIDECAR_VERSION = "evoh-b-sidecar-0.6"
+PROTOCOL_VERSION = 3
+SIDECAR_VERSION = "evoh-b-sidecar-0.7"
+# Methods whose records changed meaning with protocol 3 (stable event ids); refused over stdio until negotiated.
+NEGOTIATED_METHODS = frozenset({"session.observe", "session.capture"})
 SUBCALL_SCHEMA = "evoh.subcall/v1"
 SUBCALLS_FILE = "subcalls.jsonl"
 MAX_LINE_BYTES = 8 * 1024 * 1024
-SLOW_METHODS = frozenset({"session.capture", "daily.distill", "rlm.query", "program.run"})
+SLOW_METHODS = frozenset({"session.capture", "daily.distill", "rlm.query", "program.run", "daily.workflow"})
 MEMORY_HEADER = "Prior experience in this repository (retrieved, may be outdated; verify before relying on it):"
 EXPERIENCE_HEADER = "Experience from earlier tasks (retrieved, may be outdated; verify before relying on it):"
 PROGRAMS_HEADER = ("C11 programs: call `evoh_program` with {\"name\": ..., \"args\": {...}}; each returns verified "
@@ -135,12 +168,86 @@ DISTILL_TIMEOUT_S = 180.0
 # Dollars an envelope holds for each in-flight call (the call's cost is unknown until it returns).
 ENVELOPE_CALL_RESERVE_USD = 0.02
 MODEL_SETTING_KEYS = ("program_sub_model", "rlm_root_model", "rlm_sub_model", "distill_model")
+# Daily session journal: fold into the snapshot this long after the first unfolded change, or sooner when large.
+FLUSH_DELAY_S = 2.0
+FLUSH_JOURNAL_BYTES = 512 * 1024
+# A render or activity republishes an unchanged active heartbeat at most this often (scheduler TTL: 120 s).
+HEARTBEAT_DEBOUNCE_S = 15.0
+CAPABILITY_TTL_S = 30.0
+# Top-level session fields that only accumulate: a saved entry is never dropped by a later save.
+ACCUMULATING_FIELDS = ("notes", "exposures", "injected_ids", "omissions", "c12_omissions", "saved_outputs")
+_JOURNAL_CONTAINERS = frozenset({(), ("executor_state",), ("executor_state", "telemetry")})
+_NOT_NEGOTIATED = ("this EvoH plugin did not negotiate sidecar protocol {v}; update the plugin (plugin/) and the "
+                   "Python core together")
+# OpenCode's truncation marker for a tool result: "[... cut (19 KB); full output saved to <path>]".
+_SAVED_OUTPUT_MARKER = re.compile(r"full output saved to ([^\n\]]+)\]")
+MAX_SAVED_OUTPUTS = 500
 
 
 class RpcError(Exception):
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
         self.code = code
+
+
+def saved_output_paths(params: Mapping[str, Any]) -> list[str]:
+    """OpenCode saved-output files one observed tool call produced (its own truncated output).
+
+    From the plugin's `savedOutputs` and the truncation markers in `output`; only absolute paths inside
+    OpenCode's saved-output directories count. These, and only these, are what `evoh_rlm_query` (and Code
+    Mode `sources.load`) may read from the store OpenCode shares across sessions and repositories.
+    """
+    from .rlm_tool import _opencode_output_roots
+
+    roots = [r.resolve() for r in _opencode_output_roots()]
+    named = [p for p in params.get("savedOutputs") or () if isinstance(p, str)]
+    out: list[str] = []
+    for text in [*named, *_SAVED_OUTPUT_MARKER.findall(str(params.get("output") or ""))]:
+        path = Path(text.strip())
+        if not path.is_absolute() or str(path) in out:
+            continue
+        try:
+            resolved = path.resolve()
+        except (OSError, RuntimeError):
+            continue
+        if any(resolved.is_relative_to(r) for r in roots):
+            out.append(str(path))
+    return out[:16]
+
+
+def _as_list(value: Any) -> list[Any]:
+    """A saved list field; anything else (e.g. a field the redactor dropped) reads as empty."""
+    return list(value) if isinstance(value, list) else []
+
+
+def _call_times(params: Mapping[str, Any]) -> tuple[float | None, float | None]:
+    """A tool call's `startedAt`/`endedAt` (ms or s epoch) as epoch seconds; an implausible or
+    inverted pair is dropped, so test reports are never attributed to a window the call did not have."""
+    def seconds(value: Any) -> float | None:
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
+            return None
+        return _event_time(value)
+
+    start, end = seconds(params.get("startedAt")), seconds(params.get("endedAt"))
+    if start is not None and end is not None and end < start:
+        return None, None
+    return start, end if start is not None else None
+
+
+def _union_list(prior: Any, current: Any) -> Any:
+    """`current`, plus any saved entries it lacks (saved order first); non-lists: `current`."""
+    if not isinstance(current, list) or not isinstance(prior, list) or not prior:
+        return current
+    if current[:len(prior)] == prior:
+        return current
+    key = lambda v: json.dumps(v, sort_keys=True, default=str)  # noqa: E731
+    have = {key(v) for v in current}
+    missing = [v for v in prior if key(v) not in have]
+    return [*missing, *current] if missing else current
+
+
+def _normalized(value: Any) -> Any:
+    return json.loads(json.dumps(value, default=str))
 
 
 @dataclass(frozen=True)
@@ -298,13 +405,14 @@ class SidecarApp:
         data_root: Path | None = None,
         forced: Mapping[str, Any] | None = None,
         exec_store: Path | None = None,
-        exec_scope: str = "evoh/exec/java",
+        exec_scope: str | None = None,
         exec_snapshot: str | None = None,
         policies_path: Path | None = None,
         secret_path: Path = SECRET_PATH,
         plugin_call: PluginCall | None = None,
-        distill_model: str = "github-copilot/gpt-6.1-sol#high",
+        distill_model: str | None = None,
         clock: Callable[[], float] = time.time,
+        lang_profile: LangProfile | None = None,
     ) -> None:
         self.directory = Path(directory).resolve()
         self.config: RepoConfig = load_repo_config(self.directory)
@@ -322,8 +430,18 @@ class SidecarApp:
         self.envelope: SubcallEnvelope | None = (
             SubcallEnvelope.from_setting(self.forced["subcall_envelope"]) if self.forced.get("subcall_envelope") is not None else None)
         self._envelope_lock = threading.Lock()
-        self.exec_readonly = bool(self.forced.get("exec_readonly", False))
+        # Interactive use must never append channels to a stream's authoritative bank.
+        self.exec_readonly = not self.forced or bool(self.forced.get("exec_readonly", False))
         self.c12_enabled = bool(self.forced.get("c12", True))
+        self.profile_error: str | None = None
+        if lang_profile is None:
+            try:
+                lang_profile = detect_profile(self._session_root())
+            except (ConfigError, ProfileError) as exc:  # recorded in `status`; the repository's marker files still decide
+                self.profile_error = f"{type(exc).__name__}: {str(exc)[:200]}"
+                lang_profile = detect_profile(self._session_root(), profile_cfg={})
+        self.lang_profile = lang_profile
+        exec_scope = exec_scope or profile_exec_scope(self.lang_profile, workspace=None if self.forced else self._session_root())
         self.exec_scope = exec_scope
         self.exec_snapshot = exec_snapshot
         self.has_exec_store = exec_store is not None
@@ -337,21 +455,57 @@ class SidecarApp:
             except (OSError, ValueError) as exc:
                 self.exec_store_error = f"{type(exc).__name__}: {str(exc)[:200]}"
         self.policies = DeclarativePolicies.load_toml(policies_path) if policies_path else DeclarativePolicies()
+        self._policies_path = policies_path
         self._load_delivered(policies_path)
+        from .daily_runtime import delivered_stamp
+        self._delivered_stamp = delivered_stamp(self.directory, notification_path=self.data.root / "reload.json")
         self.secret_path = Path(secret_path)
         self._raw_plugin_call = plugin_call
         self.plugin_call: PluginCall | None = self._recording_plugin_call if plugin_call is not None else None
-        self.distill_model = str(self.forced.get("distill_model") or distill_model)
+        self._distill_model = str(self.forced.get("distill_model") or distill_model or "") or None
         self.clock = clock
         self.sessions: dict[str, ExecutorSession] = {}
         self.meta: dict[str, dict[str, Any]] = {}
         self._locks: dict[str, threading.Lock] = {}
         self._guard = threading.Lock()
         self._subcall_lock = threading.Lock()
+        self._rlm_lock = threading.Lock()
+        self._distill_queue_lock = threading.Lock()
+        self._distill_worker: threading.Thread | None = None
+        self._distill_report: dict[str, Any] | None = None
+        # Persistence: the last saved record per session (normalized, unredacted) and its journal position.
+        self._records: dict[str, dict[str, Any]] = {}
+        self._journal_seq: dict[str, int] = {}
+        self._journal_bytes: dict[str, int] = {}
+        self._dirty: dict[str, float] = {}
+        self._flush_cv = threading.Condition()
+        self._flush_thread: threading.Thread | None = None
+        self._flush_errors: dict[str, str] = {}
+        self._closed = False
+        self._events: dict[str, dict[str, dict[str, Any]]] = {}  # observed-event index (the log stays authoritative)
+        self._request = threading.local()  # per-request fingerprint memo
+        self._heartbeat_at: dict[str, float] = {}
+        self._reload_lock = threading.RLock()
+        self.harness_generation = 0
+        self._view_cache: dict[str, tuple[Any, float, Any]] = {}
+        self._subcall_cache: tuple[Any, list[dict[str, Any]]] | None = None
+        # Set by StdioServer: a plugin must declare PROTOCOL_VERSION before it may write events.
+        self.require_plugin_protocol = False
+        self.plugin_protocol: int | None = None
         if self.envelope is not None:
             self.envelope.absorb(read_subcalls(self.data.root / SUBCALLS_FILE, include_refused=True))
 
     # ---- models (resolved by the stream when forced) ---------------------------------------------
+
+    @property
+    def distill_model(self) -> str:
+        """The forced or given distillation model, else the daily `distill` model (resolved when first needed)."""
+        if self._distill_model is None:
+            self._distill_model = daily_model("distill", repo_config=self.config).canonical
+        return self._distill_model
+
+    def _session_root(self) -> Path:
+        return self.config.repo_root if not self.forced else self.directory
 
     def model_setting(self, key: str, fallback: Callable[[], ModelRef | str]) -> ModelRef:
         """The forced model for `key` (`program_sub_model`, `rlm_root_model`, ...), else `fallback()`."""
@@ -440,7 +594,7 @@ class SidecarApp:
                                  error=f"{type(exc).__name__}: {str(exc)[:200]}")
             raise
         cost = res.get("cost") if isinstance(res, Mapping) else None
-        known = isinstance(cost, (int, float)) and not isinstance(cost, bool) and math.isfinite(float(cost))
+        known = isinstance(cost, (int, float)) and not isinstance(cost, bool) and math.isfinite(float(cost)) and cost >= 0
         tokens = res.get("tokens") if isinstance(res, Mapping) else None
         self._finish_subcall(row, limit, ok=True, cost=float(cost) if known else None,
                              tokens=tokens if isinstance(tokens, Mapping) else None, t0=t0, error=None)
@@ -464,7 +618,9 @@ class SidecarApp:
             path = self.data.root / SUBCALLS_FILE
             fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
             with os.fdopen(fd, "a", encoding="utf-8") as fh:
-                fh.write(json.dumps(dict(row), sort_keys=True, default=str) + "\n")
+                from .daily_safety import redact_record
+
+                fh.write(json.dumps(redact_record(dict(row)), sort_keys=True, default=str) + "\n")
                 fh.flush()
                 os.fsync(fh.fileno())
 
@@ -476,10 +632,17 @@ class SidecarApp:
             return self.envelope.to_dict()
 
     def subcall_tally(self, session_id: str) -> dict[str, Any]:
-        """This session's sub-call costs from the journal (survives sidecar restarts)."""
+        """This session's sub-call costs from the journal (survives sidecar restarts; re-read only when it changed)."""
+        path = self.data.root / SUBCALLS_FILE
         with self._subcall_lock:
-            return summarize_subcalls(r for r in read_subcalls(self.data.root / SUBCALLS_FILE, include_refused=True)
-                                      if r.get("session_id") == session_id)
+            try:
+                st = path.stat()
+                stamp: Any = (st.st_size, st.st_mtime_ns, st.st_ino)
+            except OSError:
+                stamp = None
+            if self._subcall_cache is None or self._subcall_cache[0] != stamp:
+                self._subcall_cache = (stamp, read_subcalls(path, include_refused=True) if stamp is not None else [])
+            return summarize_subcalls(r for r in self._subcall_cache[1] if r.get("session_id") == session_id)
 
     def _config_mtime(self) -> tuple[int, int, int, int] | None:
         try:
@@ -495,31 +658,65 @@ class SidecarApp:
             self.config = load_repo_config(self.directory)
             self._config_stamp = stamp
 
-    def handle(self, method: str, params: Mapping[str, Any]) -> Any:
-        with self._guard:
-            self._refresh_config()
-        fn = {
-            "hello": self.hello,
-            "session.open": self.session_open,
-            "session.set": self.session_set,
-            "session.observe": self.session_observe,
-            "session.render": self.session_render,
-            "session.verb": self.session_verb,
-            "session.activity": self.session_activity,
-            "session.capture": self.session_capture,
-            "session.status": self.session_status,
-            "daily.distill": self.daily_distill,
-            "rlm.query": self.rlm_query,
-            "program.run": self.program_run,
-            "sources.load": self.sources_load,
-        }.get(method)
-        if fn is None:
-            raise RpcError("unknown_method", f"unknown method {method!r}")
+    def handle(self, method: str, params: Mapping[str, Any], *, session_locked: bool = False) -> Any:
+        """Run one request. `session_locked`: the caller already holds this request's session lock."""
         sid = params.get("sessionID")
-        if isinstance(sid, str) and sid:
-            with self.lock_for(sid):
-                return fn(params)
-        return fn(params)
+        lock = self.lock_for(sid) if isinstance(sid, str) and sid else None
+        if lock is not None and not session_locked:
+            lock.acquire()
+        # One fingerprint per request: nothing in a request changes the workspace, except operator
+        # workflows (which may write the harness files).
+        self._request.memo = {} if method != "daily.workflow" else None
+        try:
+            with self._guard:
+                self._refresh_config()
+            if not self.forced and method not in ("harness.reload",):
+                self._maybe_reload()
+            fn = {
+                "hello": self.hello,
+                "session.open": self.session_open,
+                "session.set": self.session_set,
+                "session.observe": self.session_observe,
+                "session.render": self.session_render,
+                "session.verb": self.session_verb,
+                "session.activity": self.session_activity,
+                "session.capture": self.session_capture,
+                "session.status": self.session_status,
+                "daily.distill": self.daily_distill,
+                "rlm.query": self.rlm_query,
+                "program.run": self.program_run,
+                "sources.load": self.sources_load,
+                "harness.reload": self.harness_reload,
+                "daily.workflow": self.daily_workflow,
+            }.get(method)
+            if fn is None:
+                raise RpcError("unknown_method", f"unknown method {method!r}")
+            if self.require_plugin_protocol and method in NEGOTIATED_METHODS and self.plugin_protocol != PROTOCOL_VERSION:
+                raise RpcError("protocol_mismatch", _NOT_NEGOTIATED.format(v=PROTOCOL_VERSION))
+            if lock is not None:
+                self._apply_reload(str(sid))
+            return fn(params)
+        finally:
+            self._request.memo = None
+            if lock is not None:
+                lock.release()
+
+    def _state_fn(self, since_ns: int) -> Callable[[Path], str]:
+        """The session's workspace fingerprint, memoized for the current request."""
+        def state(root: Path) -> str:
+            memo = getattr(self._request, "memo", None)
+            if memo is None:
+                return profile_source_state(root, self.lang_profile, hash_since_ns=since_ns)
+            key = (str(root), since_ns)
+            if key not in memo:
+                memo[key] = profile_source_state(root, self.lang_profile, hash_since_ns=since_ns)
+            return memo[key]
+        return state
+
+    def _overrides(self, session_id: str) -> Mapping[str, Any]:
+        m = self.meta.get(session_id)
+        saved = m.get("overrides") if m is not None else self._load_record(session_id)[0].get("overrides")
+        return saved if isinstance(saved, Mapping) else {}
 
     def _settings(self, session_id: str) -> SessionSettings:
         if self.forced:
@@ -531,8 +728,8 @@ class SidecarApp:
                 forced=True,
                 programs=bool(self.forced.get("programs", False)) or "programs" in flags,
             )
-        saved = self.data.load_session(session_id).get("overrides") or {}
-        profile, flags = self.config.profile, frozenset()
+        saved = self._overrides(session_id)
+        profile, flags = self.config.profile, frozenset({"programs"}) if self.config.programs else frozenset()
         if isinstance(saved.get("profile"), str):
             try:
                 profile, flags = parse_profile_spec(saved["profile"])
@@ -549,12 +746,17 @@ class SidecarApp:
             self.session_open({"sessionID": sid})
         return self.sessions[sid]
 
-    def _persist(self, sid: str) -> None:
-        if self.forced and not self.forced.get("persist", True):
-            return
+    def _load_record(self, sid: str) -> tuple[dict[str, Any], int]:
+        """The saved record (snapshot + journal) and its journal position; nothing when persistence is off."""
+        if not self._telemetry_on():
+            return {}, 0
+        return session_journal.load(self.data.session_path(sid))
+
+    def _build_record(self, sid: str) -> dict[str, Any]:
         sess = self.sessions.get(sid)
         m = self.meta.get(sid, {})
-        prior = self.data.load_session(sid)
+        prior = self._records.get(sid) or {}
+        blocks = m.get("session_blocks")
         record = {
             **prior,
             "session_id": sid,
@@ -570,7 +772,15 @@ class SidecarApp:
             "programs_listed": m.get("programs_listed", prior.get("programs_listed", [])),
             "program_errors": list(self.program_errors),
             "applications": m.get("applications", prior.get("applications", [])),
+            "first_user_query": m.get("first_user_query", prior.get("first_user_query")),
+            "fingerprint_since_ns": m.get("fingerprint_since_ns", prior.get("fingerprint_since_ns")),
+            "start_commit": m.get("start_commit", prior.get("start_commit")),
+            "session_blocks": [asdict(b) for b in blocks] if blocks is not None else None,
+            "delivered_cache_stamp": hashlib.sha256(json.dumps(self._delivered_stamp).encode()).hexdigest(),
+            "executor_state": sess.to_state() if sess else prior.get("executor_state"),
+            "latest_observed_event": m.get("latest_observed_event", prior.get("latest_observed_event")),
             "codemode_source_calls": m.get("codemode_source_calls", prior.get("codemode_source_calls", 0)),
+            "saved_outputs": m.get("saved_outputs", prior.get("saved_outputs", [])),
             "summary": sess.summary() if sess else prior.get("summary"),
             "notes": list(sess.notes) if sess else prior.get("notes", []),
             "exposures": list(sess.exposures) if sess else prior.get("exposures", []),
@@ -578,15 +788,197 @@ class SidecarApp:
             "c12_enabled": self.c12_enabled,
             "subcall_costs": self.subcall_tally(sid),
             "subcall_envelope": self.envelope_status(),
+            **({} if self.forced else {"harness": self._harness_provenance(),
+                                      "capabilities": self._capabilities(sess.settings if sess else None)}),
         }
+        for key in ("overrides", "restore_error"):
+            if m.get(key) is not None:
+                record[key] = m[key]
+        record = _normalized(record)
+        # P2-M1: only accumulating evidence is merged with the saved record; Belief state and the
+        # replaceable views (settings, harness, capabilities, ...) are saved whole, so they can shrink.
+        for key in ACCUMULATING_FIELDS:
+            record[key] = _union_list(prior.get(key), record[key])
+        if not self.forced:
+            history = list(prior.get("harness_history") or [])
+            current = record.get("harness") or {}
+            if not history or history[-1].get("harness") != current:
+                history.append(_normalized({"at": self.clock(), "harness": current}))
+            record["harness_history"] = history[-200:]
+        return record
+
+    def _persist(self, sid: str) -> None:
+        """Save the session: a redacted journal delta (daily) or the whole redacted record (controlled runs)."""
+        if not self._telemetry_on():
+            return
+        record = self._build_record(sid)
         self.data.ensure()
-        self.data.save_session(sid, record)
+        if self.forced:  # the stream reads sessions/<id>.json after the run: keep it complete at every step
+            self.data.save_session(sid, record)
+            self._records[sid] = record
+            return
+        ops = session_journal.delta(self._records.get(sid) or {}, record, containers=_JOURNAL_CONTAINERS)
+        if not ops:
+            return
+        path = self.data.session_path(sid)
+        seq = self._journal_seq.get(sid, 0) + 1
+        clean, dropped = self._redact_ops(ops)
+        if clean is None:
+            # A delta could not be redacted even field by field: save the whole record through the choke point.
+            from .daily_safety import redact_record
+            full = redact_record(record)
+            session_journal.write_full(path, full, seq)
+            self._journal_bytes[sid] = 0
+            if full.get("redaction_drop"):
+                record["redaction_drop"] = True
+                record["redaction_dropped_fields"] = int(full.get("redaction_dropped_fields") or 1)
+        else:
+            if dropped:
+                # P3's field-level fallback dropped fields of this delta: the saved record says so.
+                total = int(record.get("redaction_dropped_fields") or 0) + dropped
+                record["redaction_drop"], record["redaction_dropped_fields"] = True, total
+                clean += [["set", ["redaction_drop"], True], ["set", ["redaction_dropped_fields"], total]]
+            self._journal_bytes[sid] = self._journal_bytes.get(sid, 0) + session_journal.append(path, seq, clean, at=self.clock())
+            self._schedule_flush(sid)
+        self._journal_seq[sid] = seq
+        self._records[sid] = record
+
+    @staticmethod
+    def _redact_ops(ops: list[list[Any]]) -> tuple[list[list[Any]] | None, int]:
+        """Redact each delta once, nested under its own keys so field context matches the whole record.
+
+        Returns the clean ops and the number of fields the redactor dropped; None when a delta's own
+        keys did not survive (the whole value was dropped).
+        """
+        from .daily_safety import redact_record
+
+        out: list[list[Any]] = []
+        dropped = 0
+        for kind, path, value in ops:
+            if not path and not isinstance(value, Mapping):
+                return None, dropped
+            wrapped: Any = value
+            for key in reversed(path):
+                wrapped = {key: wrapped}
+            clean: Any = redact_record(wrapped)
+            if clean.get("redaction_drop") and not (isinstance(value, Mapping) and value.get("redaction_drop")):
+                dropped += int(clean.get("redaction_dropped_fields") or 1)
+            for key in path:
+                if not isinstance(clean, Mapping) or key not in clean:
+                    return None, dropped
+                clean = clean[key]
+            out.append([kind, list(path), clean])
+        return out, dropped
+
+    def _schedule_flush(self, sid: str) -> None:
+        with self._flush_cv:
+            self._dirty.setdefault(sid, time.monotonic())
+            if self._flush_thread is None or not self._flush_thread.is_alive():
+                self._flush_thread = threading.Thread(target=self._flush_loop, name="evoh-session-flush", daemon=True)
+                self._flush_thread.start()
+            if self._journal_bytes.get(sid, 0) > FLUSH_JOURNAL_BYTES:
+                self._flush_cv.notify_all()
+
+    def _flush_loop(self) -> None:
+        while True:
+            with self._flush_cv:
+                while True:
+                    if self._closed:
+                        return
+                    now = time.monotonic()
+                    due = [s for s, t0 in self._dirty.items()
+                           if now - t0 >= FLUSH_DELAY_S or self._journal_bytes.get(s, 0) > FLUSH_JOURNAL_BYTES]
+                    if due:
+                        break
+                    if not self._dirty:
+                        # Idle: exit; the next change starts a new worker.
+                        if not self._flush_cv.wait(30.0) and not self._dirty:
+                            self._flush_thread = None
+                            return
+                        continue
+                    self._flush_cv.wait(max(0.05, min(self._dirty.values()) + FLUSH_DELAY_S - now))
+                for s in due:
+                    self._dirty.pop(s, None)
+            for s in due:
+                self._compact(s)
+
+    def _compact(self, sid: str) -> None:
+        try:
+            session_journal.compact(self.data.session_path(sid))
+            self._journal_bytes[sid] = 0
+            self._flush_errors.pop(sid, None)
+        except Exception as exc:  # the journal keeps every change; reported in status
+            self._flush_errors[sid] = f"{type(exc).__name__}: {str(exc)[:200]}"
+
+    def flush(self, sid: str | None = None) -> None:
+        """Fold pending journal deltas into the snapshot now (capture, unload, status, shutdown)."""
+        if self.forced:
+            return
+        with self._flush_cv:
+            sids = [sid] if sid is not None else list(self._dirty)
+            for s in sids:
+                self._dirty.pop(s, None)
+        for s in sids:
+            if s in self._journal_seq:
+                self._compact(s)
+
+    def close(self) -> None:
+        """Shutdown: fold every journal, stop the flush and heartbeat threads."""
+        self.flush()
+        with self._flush_cv:
+            self._closed = True
+            self._flush_cv.notify_all()
+        stop = getattr(self, "_foreground_stop", None)
+        if stop is not None:
+            stop.set()
+
+    def _quarantine(self, sid: str, prior: Mapping[str, Any], exc: BaseException, now: float) -> dict[str, Any]:
+        """Keep an unrestorable saved record aside (it is already redacted) so the session can start again."""
+        path = self.data.root / "quarantine" / f"{self.data.session_path(sid).stem}-{int(now)}-{uuid.uuid4().hex[:8]}.json"
+        _write_private(path, json.dumps(prior, sort_keys=True, default=str).encode())
+        # The message can quote saved content; only the exception type is reported.
+        return {"error": type(exc).__name__, "quarantine": str(path), "at": now,
+                "rehydrated": ["notes", "exposures"]}
+
+    def _foreground(self, sid: str, params: Mapping[str, Any]) -> None:
+        """Publish a foreground heartbeat; an unchanged active one at most every HEARTBEAT_DEBOUNCE_S."""
+        if self.forced:
+            return
+        from .daily_runtime import foreground_activity
+
+        active = params.get("active") is True
+        now = time.monotonic()
+        if (active and (self.meta.get(sid) or {}).get("foreground_active") is True
+                and now - self._heartbeat_at.get(sid, -math.inf) < HEARTBEAT_DEBOUNCE_S):
+            return
+        try:
+            foreground_activity(self, {**params, "sessionID": sid})
+        except (OSError, ValueError, RuntimeError):
+            return  # optional scheduling never fails foreground work
+        self._heartbeat_at[sid] = now if active else -math.inf
 
     # ---- methods ---------------------------------------------------------------------------
 
     def hello(self, params: Mapping[str, Any]) -> dict[str, Any]:
+        """Two-way negotiation: the plugin declares its protocol; both sides refuse a mismatch clearly."""
+        declared = params.get("protocol")
+        declared = declared if isinstance(declared, int) and not isinstance(declared, bool) else None
+        accepted = declared == PROTOCOL_VERSION
+        if accepted:
+            self.plugin_protocol = declared
+        plugin_error = None if accepted else (
+            _NOT_NEGOTIATED.format(v=PROTOCOL_VERSION) if declared is None else
+            f"EvoH plugin protocol {declared} does not match sidecar protocol {PROTOCOL_VERSION}; update the plugin "
+            "(plugin/) and the Python core together")
         return {
             "protocol": PROTOCOL_VERSION,
+            "daily_protocol": PROTOCOL_VERSION,
+            "pluginProtocol": declared,
+            "pluginAccepted": accepted,
+            "pluginError": plugin_error,
+            "harnessGeneration": self.harness_generation,
+            "dailyCapabilities": ["outcome_events", "durable_state", "revision_distill", "queued_distill",
+                                  "journaled_state", "harness_generation"],
             "sidecar": SIDECAR_VERSION,
             "repoKey": self.data.key,
             "repoRoot": str(self.config.repo_root),
@@ -598,6 +990,8 @@ class SidecarApp:
             "c9": self.c9_provenance,
             "subcallEnvelope": self.envelope_status(),
             "models": {k: str(self.forced[k]) for k in MODEL_SETTING_KEYS if self.forced.get(k) is not None},
+            "langProfile": {"name": self.lang_profile.name, "language": self.lang_profile.language,
+                            "execScope": self.exec_scope, "error": self.profile_error},
             "exec": {
                 "store": self.has_exec_store,
                 "readonly": self.exec_readonly,
@@ -607,40 +1001,101 @@ class SidecarApp:
             },
         }
 
+    def _new_session(self, sid: str, settings: SessionSettings, opened: float, since_ns: int) -> ExecutorSession:
+        recall = self._make_recall(as_of_time=opened) if (settings.features.views or settings.features.memory) else None
+        return ExecutorSession(
+            session_id=sid, root=self._session_root(), settings=settings, policies=self.policies, recall_fn=recall,
+            profile=self.lang_profile, clock=self.clock, state_fn=self._state_fn(since_ns),
+        )
+
     def session_open(self, params: Mapping[str, Any]) -> dict[str, Any]:
         sid = str(params.get("sessionID") or "")
         if not sid:
             raise RpcError("bad_request", "sessionID required")
         if sid not in self.sessions:
-            settings = self._settings(sid)
-            recall = self._make_recall() if (settings.features.views or settings.features.memory) else None
-            self.sessions[sid] = ExecutorSession(
-                session_id=sid, root=self.config.repo_root if not self.forced else self.directory,
-                settings=settings, policies=self.policies, recall_fn=recall,
-            )
             now = self.clock()
-            prior = {} if self.forced else self.data.load_session(sid)
+            prior, seq = self._load_record(sid)
+            prior = _normalized(prior)
+            self._records[sid] = prior
+            self._journal_seq[sid] = seq
+            overrides = prior.get("overrides") if isinstance(prior.get("overrides"), Mapping) else None
+            self.meta[sid] = {"overrides": overrides}
+            settings = self._settings(sid)
+            # A saved record may lack fields its redaction dropped (`redaction_drop`); read each defensively.
+            opened_raw = prior.get("opened_at")
+            opened = float(opened_raw) if isinstance(opened_raw, (int, float)) and not isinstance(opened_raw, bool) and opened_raw > 0 else now
+            since_raw = prior.get("fingerprint_since_ns")
+            since_ns = since_raw if isinstance(since_raw, int) and not isinstance(since_raw, bool) and since_raw > 0 else int(opened * 1e9) - 2_000_000_000
+            sess = self._new_session(sid, settings, opened, since_ns)
+            restore_error = None
+            saved_state = prior.get("executor_state")
+            if isinstance(saved_state, Mapping):
+                try:
+                    sess.restore_state(saved_state)
+                except (ValueError, KeyError, TypeError, AttributeError) as exc:
+                    # P2-M1: never leave the session without EvoH. Keep the record aside, start from a fresh
+                    # state with the accumulated notes and exposures, and report it in status.
+                    restore_error = self._quarantine(sid, prior, exc, now)
+                    sess = self._new_session(sid, settings, opened, since_ns)
+                    for name in ("notes", "exposures"):
+                        rows = _as_list(prior.get(name)) or _as_list(saved_state.get(name))
+                        setattr(sess, name, [dict(r) for r in rows if isinstance(r, Mapping)])
+            else:  # pre-state-schema records still retain notes and exposure evidence
+                sess.notes = [dict(r) for r in _as_list(prior.get("notes")) if isinstance(r, Mapping)]
+                sess.exposures = [dict(r) for r in _as_list(prior.get("exposures")) if isinstance(r, Mapping)]
+            self.sessions[sid] = sess
+            events = {str(e["event_id"]): e for e in self.data.observed_events(sid)} if self._telemetry_on() else {}
+            self._events[sid] = events
+            latest = prior.get("latest_observed_event")
+            if isinstance(latest, Mapping) and latest.get("event_id") and str(latest["event_id"]) not in events:
+                # The session record is the event outbox: a crash between its write and the event-log
+                # append is repaired before any observation can be acknowledged.
+                self.data.append_observed_event(sid, latest)
+                events[str(latest["event_id"])] = dict(latest)
+            cached_blocks = prior.get("session_blocks")
+            current_cache_stamp = hashlib.sha256(json.dumps(self._delivered_stamp).encode()).hexdigest()
+            if not self.forced and prior.get("delivered_cache_stamp") != current_cache_stamp:
+                cached_blocks = None
+            try:
+                blocks = [BudgetBlock(**{**b, "items": tuple(b.get("items") or ())}) for b in cached_blocks] if isinstance(cached_blocks, list) else None
+            except (TypeError, AttributeError):
+                blocks = None  # rebuilt at the next render
+            rlm_calls = prior.get("rlm_calls")
             self.meta[sid] = {
-                "opened_at": prior.get("opened_at", now),
+                **{k: prior[k] for k in ("programs_listed", "codemode_source_calls") if k in prior},
+                "overrides": overrides,
+                "restore_error": restore_error or prior.get("restore_error"),
+                "harness_generation": self.harness_generation,
+                "opened_at": opened,
+                "fingerprint_since_ns": since_ns,
+                "start_commit": prior.get("start_commit") or params.get("headCommit"),
                 "last_activity_at": now,
-                "injected_ids": [],
-                "omissions": [],
-                "c12_omissions": [],
-                "rlm_calls": prior.get("rlm_calls", 0),
-                "rlm_turns": list(prior.get("rlm_turns") or []),
-                "program_calls": list(prior.get("program_calls") or []),
-                "applications": list(prior.get("applications") or []),
-                "session_blocks": None,
-                "parent": params.get("parentID"),
+                "first_user_query": prior.get("first_user_query") if isinstance(prior.get("first_user_query"), str) else "",
+                "latest_observed_event": latest,
+                "injected_ids": _as_list(prior.get("injected_ids")),
+                "omissions": _as_list(prior.get("omissions")),
+                "c12_omissions": _as_list(prior.get("c12_omissions")),
+                "rlm_calls": rlm_calls if isinstance(rlm_calls, int) and not isinstance(rlm_calls, bool) else 0,
+                "rlm_turns": _as_list(prior.get("rlm_turns")),
+                "program_calls": _as_list(prior.get("program_calls")),
+                "applications": _as_list(prior.get("applications")),
+                "saved_outputs": [p for p in _as_list(prior.get("saved_outputs")) if isinstance(p, str)],
+                "session_blocks": blocks,
+                "parent": params.get("parentID", prior.get("parent")),
             }
-        return self.sessions[sid].settings.to_dict() | {"repoKey": self.data.key}
+            self._persist(sid)  # reopening is foreground activity, before any quiet job can start
+            if not self.forced and (settings.features.any_model_visible() or settings.features.capture):
+                self._foreground(sid, {"active": True})
+            self.start_background_distill()
+        return self._settings_view(self.sessions[sid].settings) | {"repoKey": self.data.key,
+                                                                    "harnessGeneration": self.harness_generation}
 
     def session_set(self, params: Mapping[str, Any]) -> dict[str, Any]:
         sess = self._session(params)
         sid = sess.session_id
         if sess.settings.forced:
             raise RpcError("forced", "this session's settings are fixed by a controlled run")
-        overrides = dict(self.data.load_session(sid).get("overrides") or {})
+        overrides = dict(self._overrides(sid))
         if "profile" in params:
             try:
                 prof, flags = parse_profile_spec(str(params["profile"]))
@@ -649,26 +1104,148 @@ class SidecarApp:
             overrides["profile"] = prof.value + ("+programs" if "programs" in flags else "")
         if "capture" in params:
             overrides["capture"] = bool(params["capture"])
-        record = self.data.load_session(sid) | {"overrides": overrides}
-        self.data.ensure()
-        self.data.save_session(sid, record)
+        self.meta[sid]["overrides"] = overrides
         sess.settings = self._settings(sid)
         if (sess.settings.features.views or sess.settings.features.memory) and sess._recall_fn is None:
-            sess._recall_fn = self._make_recall()
+            sess._recall_fn = self._make_recall(as_of_time=float(self.meta[sid]["opened_at"]))
+        self._invalidate_blocks(sid)
         self._persist(sid)
-        return sess.settings.to_dict()
+        return self._settings_view(sess.settings) | {"harnessGeneration": self.harness_generation}
+
+    def _daily_tools(self, settings: SessionSettings) -> list[str]:
+        tools = list(settings.tools())
+        if not self.forced and settings.features.any_model_visible():
+            tools.append("evoh_dispatch_draft")
+        return tools
+
+    def _settings_view(self, settings: SessionSettings) -> dict[str, Any]:
+        return settings.to_dict() | {"tools": self._daily_tools(settings)}
+
+    def _cached_view(self, name: str, key: Any, compute: Callable[[], Any], *, fresh: bool = False) -> Any:
+        """Harness/capability views for persistence: recomputed when the delivered tree or config changes,
+        and at least every CAPABILITY_TTL_S (component files can change without a reload)."""
+        now = time.monotonic()
+        hit = self._view_cache.get(name)
+        if not fresh and hit is not None and hit[0] == key and now - hit[1] < CAPABILITY_TTL_S:
+            return hit[2]
+        value = compute()
+        self._view_cache[name] = (key, now, value)
+        return value
+
+    def _harness_provenance(self, *, fresh: bool = False) -> dict[str, Any]:
+        from .daily_capabilities import harness_provenance
+        return self._cached_view("harness", self._delivered_stamp, lambda: harness_provenance(self.directory), fresh=fresh)
+
+    def _invalidate_blocks(self, sid: str) -> None:
+        self.meta[sid]["session_blocks"] = None  # saved by the caller's _persist
+
+    def _capabilities(self, settings: SessionSettings | None = None, *, fresh: bool = False) -> dict[str, Any]:
+        from .daily_capabilities import capability_matrix
+        key = (self._delivered_stamp, self._config_stamp, json.dumps(settings.to_dict(), sort_keys=True, default=str) if settings else None)
+        return self._cached_view(f"capabilities:{key[2]}", key, lambda: capability_matrix(
+            self.directory, config=self.config, settings=settings,
+            exec_store=self.exec_bank.backend.root if self.exec_bank is not None else None), fresh=fresh)
+
+    def harness_reload(self, params: Mapping[str, Any]) -> dict[str, Any]:
+        """Reload interactive policy/program inventory; controlled runs remain pinned.
+
+        P2-M4: no session state is touched here (a worker may be using it). Each open session applies
+        the new generation under its own lock at its next request (`_apply_reload`).
+        """
+        if self.forced:
+            raise RpcError("forced", "controlled runs pin delivered policies and programs")
+        from .daily_runtime import delivered_stamp
+        with self._reload_lock:
+            with self._guard:
+                self._refresh_config()
+            self.policies = DeclarativePolicies.load_toml(self._policies_path) if self._policies_path else DeclarativePolicies()
+            self._load_delivered(self._policies_path)
+            self._delivered_stamp = delivered_stamp(self.directory, notification_path=self.data.root / "reload.json")
+            self._view_cache.clear()
+            self.harness_generation += 1
+        return {"reloaded": True, "harnessGeneration": self.harness_generation,
+                "harness": self._harness_provenance(fresh=True), "capabilities": self._capabilities(fresh=True)}
+
+    def _maybe_reload(self) -> None:
+        """Reload once when the delivered tree or the reload notification changed (any thread may notice)."""
+        from .daily_runtime import delivered_stamp
+        if delivered_stamp(self.directory, notification_path=self.data.root / "reload.json") == self._delivered_stamp:
+            return
+        with self._reload_lock:
+            if delivered_stamp(self.directory, notification_path=self.data.root / "reload.json") == self._delivered_stamp:
+                return
+            self.harness_reload({})
+
+    def _apply_reload(self, sid: str) -> None:
+        """Bring one open session to the current harness generation; the caller holds its lock."""
+        m, sess = self.meta.get(sid), self.sessions.get(sid)
+        if m is None or sess is None or m.get("harness_generation") == self.harness_generation:
+            return
+        m["harness_generation"] = self.harness_generation
+        sess.policies = self.policies
+        sess.settings = self._settings(sid)
+        if (sess.settings.features.views or sess.settings.features.memory) and sess._recall_fn is None:
+            sess._recall_fn = self._make_recall(as_of_time=float(m["opened_at"]))
+        self._invalidate_blocks(sid)
+        self._persist(sid)
+
+    def daily_workflow(self, params: Mapping[str, Any]) -> dict[str, Any]:
+        from .daily_workflows import workflow
+        try:
+            return workflow(self, params)
+        except (ValueError, PermissionError, KeyError) as exc:
+            raise RpcError("workflow_refused", str(exc)) from None
 
     def session_observe(self, params: Mapping[str, Any]) -> dict[str, Any]:
         sess = self._session(params)
+        sid = sess.session_id
+        event_id = str(params.get("eventID") or f"ev:{sid}:{uuid.uuid4().hex}")
+        index = self._events.setdefault(sid, {})
+        previous = index.get(event_id) if self._telemetry_on() else None
+        latest = self.meta[sid].get("latest_observed_event")
+        if previous is None and isinstance(latest, Mapping) and latest.get("event_id") == event_id:
+            self.data.append_observed_event(sid, latest)
+            index[event_id] = dict(latest)
+            previous = latest
+        if previous is not None:
+            return {"beliefIds": [c["id"] for c in previous.get("verification") or ()],
+                    "verification": previous.get("verification") or [], "event": previous,
+                    "harnessGeneration": self.harness_generation}
+        started_at, ended_at = _call_times(params)
         ids = sess.observe_tool(
             tool=str(params.get("tool") or ""),
             status=str(params.get("status") or ""),
             tool_input=params.get("input") if isinstance(params.get("input"), Mapping) else {},
             output=str(params.get("output") or ""),
             metadata=params.get("metadata") if isinstance(params.get("metadata"), Mapping) else None,
+            started_at=started_at, ended_at=ended_at,
         )
-        self.meta[sess.session_id]["last_activity_at"] = self.clock()
-        return {"beliefIds": ids}
+        checks = [{"id": eid, **asdict(sess.belief_history[eid].observation),
+                   "status": sess.belief_history[eid].observation.status.value} for eid in ids]
+        statuses = {c["status"] for c in checks}
+        status = "failed" if "failed" in statuses else "passed" if statuses == {"passed"} else "inconclusive"
+        event = {"event_id": event_id, "tool": str(params.get("tool") or ""),
+                 "status": str(params.get("status") or ""),
+                 "input": {str(k): v[:2000] if isinstance(v, str) else v for k, v in (params.get("input") if isinstance(params.get("input"), Mapping) else {}).items()
+                           if k in ("command", "path", "filePath", "file_path", "workdir", "patchText")},
+                 "output_tail": str(params.get("output") or "")[-2000:], "verification": checks,
+                 "verification_status": status, "verification_summary": "; ".join(c["summary"] for c in checks),
+                 "at": params.get("at", self.clock())}
+        self.meta[sid]["last_activity_at"] = self.clock()
+        saved = saved_output_paths(params)
+        if saved:
+            # This session's own saved (truncated) tool output: the only saved output its rlm_query may read.
+            event["saved_outputs"] = saved
+            known = self.meta[sid].setdefault("saved_outputs", [])
+            for p in saved:
+                if p not in known and len(known) < MAX_SAVED_OUTPUTS:
+                    known.append(p)
+        if self._telemetry_on():
+            self.meta[sid]["latest_observed_event"] = event
+            self._persist(sid)
+            self.data.append_observed_event(sid, event)
+            index[event_id] = event
+        return {"beliefIds": ids, "verification": checks, "event": event, "harnessGeneration": self.harness_generation}
 
     def _exec_retrieve(self, query: str, *, top_k: int, as_of_time: float) -> list[MemoryItem]:
         """Executor-experience lessons: the bank's two-phase retrieval (BM25 shortlist, value rerank)
@@ -678,28 +1255,32 @@ class SidecarApp:
         return self.exec_bank.retrieve_two_phase(query, as_of_time=as_of_time, snapshot_id=self.exec_snapshot,
                                                  shortlist_k=max(12, int(top_k)), top_k=int(top_k))
 
-    def _make_recall(self) -> Callable[[str, int], list[ExperienceItem]] | None:
+    def _make_recall(self, *, as_of_time: float | None = None) -> Callable[[str, int], list[ExperienceItem]] | None:
         """`recall` searches the session's memory source as of session start: the experience store in
         controlled runs (managed two-phase retrieval, same as the injected block), else (daily use
         only) this repository's own lessons. Controlled runs without an experience store never read
         daily scopes."""
-        as_of = self.clock()
-        if self.has_exec_store:
+        as_of = self.clock() if as_of_time is None else as_of_time
+        if self.has_exec_store and self.forced:
             def _recall(query: str, top_k: int) -> list[ExperienceItem]:
                 try:
                     items = self._exec_retrieve(query, top_k=top_k, as_of_time=as_of)
                 except RuntimeError as exc:
                     raise VerbError(str(exc)) from None
-                return [ExperienceItem(i.item_id, i.cue, i.procedure, i.score) for i in items]
+                return [ExperienceItem(i.item_id, i.cue, i.procedure, i.score, scope=i.scope) for i in items]
 
             return _recall
         if self.forced:
             return None
-        backend, scope = self.data.backend, self.data.scope
-
         def _daily_recall(query: str, top_k: int) -> list[ExperienceItem]:
-            items = backend.retrieve_as_of(query, scopes=[scope], as_of_time=as_of, top_k=top_k)
-            return [ExperienceItem(i.item_id, i.cue, i.procedure, i.score) for i in items]
+            from .repo_memory import retrieve_daily_memory
+            repository, personal = retrieve_daily_memory(self.data, query, as_of_time=as_of, top_k=top_k,
+                                                         include_personal=True,
+                                                         other_branch=getattr(self.config, "memory_other_branch", "caveat"))
+            stream = self._exec_retrieve(query, top_k=top_k, as_of_time=as_of) if self.has_exec_store else []
+            # Personal retrieval is explicitly lower priority and bounded separately.
+            items = [*repository, *stream, *personal][:top_k]
+            return [ExperienceItem(i.item_id, i.cue, i.procedure, i.score, scope=i.scope) for i in items]
 
         return _daily_recall
 
@@ -722,6 +1303,9 @@ class SidecarApp:
     def _session_blocks(self, sess: ExecutorSession, first_user: str) -> list[BudgetBlock]:
         """Session-constant blocks (lessons, program listing), prepared once; exposures logged for what is shown."""
         m = self.meta[sess.session_id]
+        if first_user and not m.get("first_user_query"):
+            m["first_user_query"] = first_user[:4000]
+        first_user = str(m.get("first_user_query") or first_user)
         if m.get("session_blocks") is not None:
             return m["session_blocks"]
         features = sess.settings.features
@@ -735,10 +1319,13 @@ class SidecarApp:
         lesson_items: dict[str, list[Any]] = {}
         if wants_memory or wants_experience:
             lesson_items = self._prepare_memory(sess, first_user, memory=wants_memory, experience=wants_experience)
-            for key, header in (("evoh.memory", MEMORY_HEADER), ("evoh.experience", EXPERIENCE_HEADER)):
+            for key, header in (("evoh.memory", MEMORY_HEADER), ("evoh.experience", EXPERIENCE_HEADER),
+                                ("evoh.personal", "Personal cross-repository memory (operator promoted; verify locally):")):
                 its = lesson_items.get(key) or []
                 if its:
-                    blocks.append(BudgetBlock(key, "lessons", StatePlacement.SYSTEM.value, header=header,
+                    from .repo_memory import memory_block_note  # P6-L4: one dependency caveat per block
+                    note = memory_block_note(its)
+                    blocks.append(BudgetBlock(key, "lessons", StatePlacement.SYSTEM.value, header=header + ("\n" + note if note else ""),
                                               items=tuple(f"- [{i.item_id}] {i.cue}: {i.procedure}" for i in its)))
         listing = self._program_listing_block(sess)
         if listing is not None:
@@ -749,19 +1336,25 @@ class SidecarApp:
         for key, its in lesson_items.items():
             kept_lines = set(kept.get(key, ()))
             shown.extend(i for i in its if f"- [{i.item_id}] {i.cue}: {i.procedure}" in kept_lines)
-        if lesson_items:
+        if lesson_items or not (wants_memory or wants_experience):
+            # A profile without memory shows no lessons: a dropped memory block must not survive in state views.
             sess.experience_block = tuple(ExperienceItem(i.item_id, i.cue, i.procedure, i.score) for i in shown)
-            m["injected_ids"] = [i.item_id for i in shown]
+        if lesson_items:
+            already_injected = set(m.get("injected_ids") or ())
+            m["injected_ids"] = list(dict.fromkeys([*(m.get("injected_ids") or []), *[i.item_id for i in shown]]))
             for i in shown:
+                if i.item_id in already_injected:
+                    continue
                 if self.has_exec_store and i.scope == self.exec_scope:
                     # Read-only mode: the session record (`injected_ids`) is the only exposure record.
                     if self.exec_backend is not None:
                         self.exec_backend.record_event(i.item_id, "exposure", pointer=f"session:{sess.session_id}",
                                                        record_time=self.clock())
                 else:
-                    self.data.backend.record_event(i.item_id, "exposure", pointer=f"session:{sess.session_id}", record_time=self.clock())
-            self._persist(sess.session_id)
+                    from .repo_memory import record_daily_memory_event
+                    record_daily_memory_event(self.data, i, "exposure", pointer=f"session:{sess.session_id}", record_time=self.clock())
         m["session_blocks"] = blocks
+        self._persist(sess.session_id)
         return blocks
 
     def _budget(self, blocks: list[BudgetBlock], *, history_chars: int = 0) -> Any:
@@ -774,12 +1367,19 @@ class SidecarApp:
         sess = self._session(params)
         sid = sess.session_id
         m = self.meta[sid]
+        self._foreground(sid, {"active": True})
         turn = int(params.get("turn") or 1)
         first_user = str(params.get("firstUserText") or "")
         budget_blocks = list(self._session_blocks(sess, first_user))
         placement = self.state_placement().value
         for key, text in sess.render(turn=turn):
             budget_blocks.append(BudgetBlock(key, "state", placement, text))
+        # P2-L4: the C10 advisory belongs to an applied harness; otherwise the matrix reports C10 inactive.
+        if not self.forced and sess.settings.features.views and self._harness_provenance().get("applied"):
+            from .daily_capabilities import render_c10_advisory
+            advisory = render_c10_advisory(self.directory, sess)
+            if advisory:
+                budget_blocks.append(BudgetBlock("evoh.c10", "state", placement, advisory))
         comp = params.get("composition") if isinstance(params.get("composition"), Mapping) else {}
         history = sum(int(v) for k, v in comp.items() if k in ("userChars", "assistantChars", "toolResultChars")
                       and isinstance(v, (int, float)) and not isinstance(v, bool))
@@ -813,10 +1413,10 @@ class SidecarApp:
                 row["c12"] = "c12 disabled"
             self.data.ensure()
             self.data.append_telemetry(sid, row)
-            if omissions or newly_disabled:
-                self._persist(sid)
         m["last_activity_at"] = self.clock()
-        return {"blocks": blocks, "tools": list(sess.settings.tools()), "profile": sess.settings.profile.value, "c12": c12}
+        self._persist(sid)
+        return {"blocks": blocks, "tools": self._daily_tools(sess.settings), "profile": sess.settings.profile.value, "c12": c12,
+                "harnessGeneration": self.harness_generation}
 
     def _prepare_memory(self, sess: ExecutorSession, query: str, *, memory: bool, experience: bool) -> dict[str, list[Any]]:
         """Retrieve the session's memory and experience items once (as of session start).
@@ -832,7 +1432,13 @@ class SidecarApp:
         try:
             # Executor experience goes to the Experience block when that block is shown, never to both.
             if memory:
-                _text, mem_items = memory_block(self.data, query, as_of_time=as_of)
+                _text, mem_items = memory_block(self.data, query, as_of_time=as_of, include_personal=not self.forced,
+                                               other_branch=getattr(self.config, "memory_other_branch", "caveat")
+                                               if not self.forced else "suppress")
+                personal = [i for i in mem_items if i.scope == "daily/personal"]
+                mem_items = [i for i in mem_items if i.scope != "daily/personal"]
+                if personal:
+                    out["evoh.personal"] = personal
                 if self.has_exec_store and not experience:
                     # Controlled runs read the arm's frozen block snapshot (P11) through the bank's two-phase
                     # retrieval; its order is kept, daily lessons (empty in controlled runs) fill the rest.
@@ -853,9 +1459,19 @@ class SidecarApp:
     def session_verb(self, params: Mapping[str, Any]) -> dict[str, Any]:
         sess = self._session(params)
         name = str(params.get("name") or "")
-        if name not in sess.settings.tools():
+        if name not in self._daily_tools(sess.settings):
             raise RpcError("not_enabled", f"{name} is not enabled for this session")
         args = params.get("args") if isinstance(params.get("args"), Mapping) else {}
+        if name == "evoh_dispatch_draft":
+            from .dispatch import draft_dispatch
+            checks = args.get("checks")
+            if checks is None:
+                checks = list(dict.fromkeys(entry.observation.command for entry in sess.belief_history.values()
+                                            if entry.observation.command))[-20:]
+            result = draft_dispatch(self.data, sess.session_id, args.get("brief", ""), checks=checks,
+                                    acceptance=args.get("acceptance"), environment=args.get("environment"),
+                                    budget_usd=args.get("budget_usd", 1.0))
+            return {"output": json.dumps(result, indent=1), "draft": result}
         try:
             out = sess.verb(name, args)
         except VerbError as exc:
@@ -864,68 +1480,303 @@ class SidecarApp:
         if name == "evoh_recall" and sess.exposures:
             # Exposure events, as for the memory block; folded into the store only at consolidation (P7).
             # Read-only mode: the session record (`exposures`, via "recall") is the only exposure record.
-            backend = self.exec_backend if self.has_exec_store else self.data.backend
-            if backend is not None:
-                for item_id in sess.exposures[-1].get("ids") or ():
-                    backend.record_event(str(item_id), "exposure", pointer=f"session:{sess.session_id}:recall", record_time=self.clock())
-        if name in ("evoh_note", "evoh_recall"):
-            self._persist(sess.session_id)
+            exposure = sess.exposures[-1]
+            sources = exposure.get("sources") or [{"item_id": item_id, "scope": ""} for item_id in exposure.get("ids") or []]
+            for source in sources:
+                item_id = source["item_id"]
+                if self.forced:
+                    if self.exec_backend is not None:
+                        self.exec_backend.record_event(str(item_id), "exposure", pointer=f"session:{sess.session_id}:recall", record_time=self.clock())
+                else:
+                    if source.get("scope") == self.exec_scope:
+                        continue  # this exposure belongs to the read-only configured stream bank
+                    from .repo_memory import record_daily_memory_event
+                    try:
+                        item = MemoryItem(str(item_id), source["scope"], "", "", 0, self.clock()) if source.get("scope") else str(item_id)
+                        record_daily_memory_event(self.data, item, "exposure",
+                                                  pointer=f"session:{sess.session_id}:recall", record_time=self.clock())
+                    except ValueError:
+                        # A configured stream bank is read-only; its exposure remains in the session.
+                        if not self.has_exec_store:
+                            raise
+        self._persist(sess.session_id)
         return {"output": out}
 
     def session_activity(self, params: Mapping[str, Any]) -> dict[str, Any]:
         sess = self._session(params)
         self.meta[sess.session_id]["last_activity_at"] = self.clock()
+        self._foreground(sess.session_id, params)
         self._persist(sess.session_id)
-        return {"captureEnabled": sess.settings.features.capture, "idleMinutes": self.config.idle_minutes}
+        return {"captureEnabled": sess.settings.features.capture, "idleMinutes": self.config.idle_minutes,
+                "harnessGeneration": self.harness_generation}
 
     def session_capture(self, params: Mapping[str, Any]) -> dict[str, Any]:
         sess = self._session(params)
         sid = sess.session_id
         if not sess.settings.features.capture:
             return {"stored": False, "reason": "capture disabled for this session"}
+        reason = str(params.get("reason") or "idle")
+        if reason == "unload":
+            self._foreground(sid, {"active": False})
+        # The plugin's list is only a cache. Sidecar-observed events are authoritative and survive
+        # plugin eviction or either process restarting; merge by stable tool-call event id.
+        events = {str(e.get("event_id")): dict(e) for e in params.get("toolEvents") or () if isinstance(e, Mapping) and e.get("event_id")}
+        events.update({str(e["event_id"]): e for e in self.data.observed_events(sid)})
         payload = {
+            "session_id": sid,
             "session": params.get("session") if isinstance(params.get("session"), Mapping) else {},
             "messages": list(params.get("messages") or []),
-            "tool_events": list(params.get("toolEvents") or []),
+            "tool_events": sorted(events.values(), key=lambda e: _event_time(e.get("at"))),
             "state_summary": sess.summary(),
             "notes": list(sess.notes),
             "head_commit": params.get("headCommit"),
+            **({} if self.forced else {"harness": self._harness_provenance(fresh=True),
+                                      "capabilities": self._capabilities(sess.settings, fresh=True),
+                                      "start_commit": self.meta[sid].get("start_commit"),
+                                      "harness_history": (self._records.get(sid) or {}).get("harness_history", [])}),
         }
-        res = capture_session(self.data, sid, payload, reason=str(params.get("reason") or "idle"),
+        res = capture_session(self.data, sid, payload, reason=reason,
                               secret=load_or_create_secret(self.secret_path), now=self.clock())
-        self._persist(sid)
+        if res.stored:
+            self._persist(sid)
+        self.flush(sid)
         out = res.to_dict()
         if res.stored and res.split == SplitKind.DEV.value and self.plugin_call is not None and self.config.distill_cap_usd_per_day > 0:
-            out["distill"] = self.daily_distill({})
+            # An operator capture (`/evoh-capture now`) asks for distillation now; unload only queues.
+            if reason in ("idle", "unload", "operator"):
+                out["distill"] = self.queue_distill(sid, int(res.revision or 1), start=reason != "unload")
         return out
+
+    def _read_distill_queue(self) -> dict[str, Any]:
+        """The queued distill intents; a corrupt file reads as empty (it is rewritten by the next queue)."""
+        path = self.data.root / "distill_queue.json"
+        try:
+            jobs = json.loads(path.read_text()) if path.is_file() else {}
+        except (OSError, ValueError):
+            self._distill_queue_error = "distill_queue.json was unreadable; rebuilt from new intents"
+            return {}
+        return jobs if isinstance(jobs, dict) else {}
+
+    def _distill_capped(self) -> bool:
+        allowance = float(getattr(self.config, "distill_unknown_allowance_usd", .05))
+        return self.data.spend_on_day("distill") + allowance > self.config.distill_cap_usd_per_day + 1e-9
+
+    def _settle_distill_queue(self, *, capped_before: int | None = None) -> list[dict[str, Any]]:
+        """P2-L1: remove completed and retry-exhausted intents, and, once today's cap is spent, intents queued
+        before `capped_before` (wall-clock ns; a pass already had its chance at them), so `session.open` does not rescan
+        every capture for work that cannot run. A revision with the same content as the session's last distilled
+        one needs no model call: it is marked done (as `distill_pending` does), never dropped. Returns what was dropped."""
+        from . import daily as daily_module
+
+        max_attempts = int(getattr(daily_module, "DISTILL_MAX_ATTEMPTS", 2))
+        done_rows = _read_jsonl(self.data.root / "distilled.jsonl")
+        completed = {(r.get("session_id"), r.get("revision")) for r in done_rows}
+        attempts: dict[tuple[Any, Any], int] = {}
+        for r in _read_jsonl(self.data.root / "distill_attempts.jsonl"):
+            if r.get("phase") == "dispatch":
+                key = (r.get("session_id"), r.get("revision"))
+                attempts[key] = attempts.get(key, 0) + 1
+        capped = capped_before is not None and self._distill_capped()
+        dropped: list[dict[str, Any]] = []
+        with self._distill_queue_lock:
+            jobs = self._read_distill_queue()
+            keep: dict[str, Any] = {}
+            for sid, job in jobs.items():
+                key = (sid, job.get("revision") if isinstance(job, Mapping) else None)
+                if not isinstance(job, Mapping) or key in completed:
+                    continue
+                exhausted = attempts.get(key, 0) >= max_attempts
+                if not exhausted and not (capped and int(job.get("queued_ns") or 0) <= int(capped_before or 0)):
+                    keep[sid] = job
+                elif self._mark_unchanged_done(sid, job.get("revision"), done_rows):
+                    continue
+                else:
+                    dropped.append({**job, "reason": "retries_exhausted" if exhausted else "daily_cap"})
+            if keep != jobs:
+                _write_private(self.data.root / "distill_queue.json", json.dumps(keep, sort_keys=True).encode())
+        return dropped
+
+    def _mark_unchanged_done(self, sid: str, revision: Any, done_rows: list[dict[str, Any]]) -> bool:
+        """Record a queued revision as done when its content equals the session's last distilled revision."""
+        from .daily import _append_jsonl, content_hash
+
+        if isinstance(revision, bool) or not isinstance(revision, int):
+            return False
+        split = self.data.split_of(sid)  # route by split before opening any capture
+        if not split or split.get("split") != SplitKind.DEV.value:
+            return False
+        last = next((r for r in reversed(done_rows) if r.get("session_id") == sid), None)
+        path = next((p for p in self.data.capture_revisions(sid) if p.name == f"rev-{revision}.json.xz"), None)
+        if last is None or path is None:
+            return False
+        try:
+            digest = content_hash(self.data.read_capture(path).get("payload") or {})
+        except Exception:  # an unreadable capture is left to the next pass
+            return False
+        if last.get("content_hash") != digest:
+            return False
+        _append_jsonl(self.data.root / "distilled.jsonl", {
+            "session_id": sid, "revision": revision, "content_hash": digest, "at": self.clock(), "status": "done",
+            "same_content_as_revision": last.get("revision"), "lessons": last.get("lessons", 0)})
+        return True
+
+    def queue_distill(self, session_id: str, revision: int, *, start: bool = True) -> dict[str, Any]:
+        """Durable fallback queue. Unload only queues: its gateway is about to disappear.
+
+        Scheduler integration may consume this intent or invoke `daily_distill` directly. Without a
+        scheduler the next live sidecar drains it on `session.open`; capture never waits for a model.
+        """
+        with self._distill_queue_lock:
+            jobs = self._read_distill_queue()
+            jobs[session_id] = {"session_id": session_id, "revision": revision, "queued_at": self.clock(),
+                                "queued_ns": time.time_ns()}
+            _write_private(self.data.root / "distill_queue.json", json.dumps(jobs, sort_keys=True).encode())
+        if start:
+            self.start_background_distill()
+        return {"queued": True, "session_id": session_id, "revision": revision}
+
+    def start_background_distill(self) -> None:
+        """Start at most one background drain; no session lock is held while a provider runs."""
+        if self.plugin_call is None or self.config.distill_cap_usd_per_day <= 0:
+            return
+        if self._schedule_distill():
+            return  # enabled scheduling never falls back to spending around its budget
+        with self._distill_queue_lock:
+            if not self._read_distill_queue():
+                return
+            if self._distill_worker is not None and self._distill_worker.is_alive():
+                return  # the running drain picks up new intents
+        dropped = self._settle_distill_queue(capped_before=time.time_ns())
+        if dropped:
+            self._distill_report = {"queued": False, "dropped": dropped}
+        with self._distill_queue_lock:
+            if not self._read_distill_queue():
+                return
+            if self._distill_worker is not None and self._distill_worker.is_alive():
+                return
+            self._distill_worker = threading.Thread(target=self._drain_distill_queue, name="evoh-daily-distill", daemon=True)
+            self._distill_worker.start()
+
+    def _schedule_distill(self) -> bool:
+        if self.forced:  # controlled runs never read the user's scheduler configuration
+            return False
+        from .config import load_config
+        from .scheduler import Scheduler, SchedulerError
+        try:
+            settings = load_config(cwd=self.directory).section("scheduler")
+        except Exception as exc:  # unknown scheduling state: queue only, never spend around it
+            self._distill_report = {"queued": False, "reason": f"scheduler configuration: {type(exc).__name__}"}
+            return True
+        if not settings.get("enabled", False):
+            return False
+        with self._distill_queue_lock:
+            if not self._read_distill_queue():
+                return True
+        dropped = self._settle_distill_queue(capped_before=time.time_ns())
+        with self._distill_queue_lock:
+            jobs = self._read_distill_queue()
+        pending = sorted((sid, j["revision"]) for sid, j in jobs.items() if isinstance(j, Mapping) and "revision" in j)
+        if not pending:
+            self._distill_report = {"queued": False, "dropped": dropped} if dropped else self._distill_report
+            return True
+        # The job cap comes from configuration only (never today's spend), so one pending set always
+        # names one job; distill_pending still enforces the repository's daily cap when it runs.
+        cap = min(self.config.distill_cap_usd_per_day, float((settings.get("daily_budgets") or {}).get("distill", 0)), .25)
+        try:
+            if cap < .05:
+                self._distill_report = {"queued": False, "reason": "scheduler or repository daily distill cap"}
+                return True
+            job = Scheduler(root=self.data.root.parent.parent / "scheduler", settings=settings).enqueue(
+                "distill", {"repo": str(self.directory), "data_root": str(self.data.root.parent.parent)}, cap_usd=cap,
+                idempotency_key="distill:" + self.data.key + ":" + hashlib.sha256(json.dumps(pending).encode()).hexdigest()[:20])
+            self._distill_report = {"scheduler_job": job, "queued": True, **({"dropped": dropped} if dropped else {})}
+        except (SchedulerError, ValueError, OSError) as exc:
+            self._distill_report = {"queued": False, "reason": type(exc).__name__}
+        return True
+
+    def _drain_distill_queue(self) -> None:
+        try:
+            # A capture can advance a revision while the prior model call is running. Drain that
+            # new intent too, but never spin on capped, busy, or exhausted work.
+            for _ in range(3):
+                started = time.time_ns()
+                report = self.daily_distill({})
+                dropped = self._settle_distill_queue(capped_before=started)
+                self._distill_report = {**report, **({"dropped": dropped} if dropped else {})}
+                with self._distill_queue_lock:
+                    remaining = self._read_distill_queue()
+                if not remaining or not (report.get("distilled") or report.get("skipped_unchanged")):
+                    break
+        except Exception as exc:
+            self._distill_report = {"errors": 1, "error": type(exc).__name__}
+
+    def distill_queue_status(self) -> dict[str, Any]:
+        with self._distill_queue_lock:
+            jobs = self._read_distill_queue()
+        return {"jobs": list(jobs.values()), "running": bool(self._distill_worker and self._distill_worker.is_alive()),
+                "last_report": self._distill_report, "error": getattr(self, "_distill_queue_error", None)}
 
     def daily_distill(self, params: Mapping[str, Any]) -> dict[str, Any]:
         if self.plugin_call is None:
             raise RpcError("unavailable", "no model gateway for distillation")
 
-        def model_fn(system: str, user: str) -> tuple[str, float]:
+        def model_fn(system: str, user: str) -> tuple[str, float | None]:
             res = self.plugin_call("generate", {"role": "distill", "model": self.distill_model, "system": [system],
                                                 "messages": [{"role": "user", "text": user}],
                                                 "maxOutputTokens": DISTILL_MAX_OUTPUT_TOKENS}, DISTILL_TIMEOUT_S)
-            return str(res.get("text") or ""), float(res.get("cost") or 0.0)
+            cost = res.get("cost")
+            return str(res.get("text") or ""), float(cost) if isinstance(cost, (int, float)) and not isinstance(cost, bool) else None
 
-        return distill_pending(self.data, model_fn, cap_usd_per_day=self.config.distill_cap_usd_per_day, now=self.clock())
+        return distill_pending(self.data, model_fn, cap_usd_per_day=self.config.distill_cap_usd_per_day, now=self.clock(),
+                               quiet_seconds=self.config.idle_minutes * 60,
+                               unknown_allowance_usd=float(getattr(self.config, "distill_unknown_allowance_usd", .05)))
 
     def session_status(self, params: Mapping[str, Any]) -> dict[str, Any]:
+        """Status never fails because an optional part (scheduler queue, card, matrix) is unreadable (P2-L2):
+        that part reports `{"status": "error", "error": ...}` instead."""
         sid = str(params.get("sessionID") or "")
+
+        def part(compute: Callable[[], Any]) -> Any:
+            try:
+                return compute()
+            except Exception as exc:
+                return {"status": "error", "error": f"{type(exc).__name__}: {str(exc)[:200]}"}
+
         if sid in self.sessions:
             self._persist(sid)
-        card = render_card(self.config.repo_root, sid, data_root=self.data.root.parent.parent) if sid else ""
-        settings = self.sessions[sid].settings.to_dict() if sid in self.sessions else None
-        out = {"repoKey": self.data.key, "settings": settings, "card": card, "configWarnings": list(self.config.warnings)}
+            self.flush(sid)
+        card = part(lambda: render_card(self.config.repo_root, sid, data_root=self.data.root.parent.parent)) if sid else ""
+        settings = self._settings_view(self.sessions[sid].settings) if sid in self.sessions else None
+        out = {"repoKey": self.data.key, "settings": settings, "card": card if isinstance(card, str) else "",
+               "configWarnings": list(self.config.warnings), "distillQueue": part(self.distill_queue_status),
+               "protocol": {"sidecar": PROTOCOL_VERSION, "plugin": self.plugin_protocol, "version": SIDECAR_VERSION},
+               "harnessGeneration": self.harness_generation}
+        if not isinstance(card, str):
+            out["cardError"] = card
+        if sid in self.meta:
+            out["restore"] = self.meta[sid].get("restore_error")
+            out["persistence"] = {"journal_seq": self._journal_seq.get(sid, 0), "flush_error": self._flush_errors.get(sid),
+                                  "mode": "snapshot" if self.forced else "journal"}
+            def redaction_view() -> dict[str, Any]:
+                # P3's field-level redaction fallback: whether, and how many, fields of the saved record were dropped.
+                saved = self._load_record(sid)[0]
+                dropped = bool(saved.get("redaction_drop"))
+                return {"dropped": dropped, "dropped_fields": int(saved.get("redaction_dropped_fields") or 1) if dropped else 0}
+
+            out["redaction"] = part(redaction_view)
+            out["savedOutputs"] = len(self.meta[sid].get("saved_outputs") or ())
+        if not self.forced:
+            from .daily_workflows import _scheduler_status
+            out.update(capabilities=part(lambda: self._capabilities(self.sessions[sid].settings if sid in self.sessions else None, fresh=True)),
+                       harness=part(lambda: self._harness_provenance(fresh=True)), scheduler=part(lambda: _scheduler_status(self)))
         if not sid:
             # No session on screen yet: report what a new session will start with.
             s = self._settings("")
             splits = self.data.root / "splits.jsonl"
             out["defaults"] = {
                 "profile": s.profile.value, "capture": s.features.capture, "arm": s.arm.value, "forced": s.forced,
-                "captured_sessions": sum(1 for line in splits.read_text(encoding="utf-8").splitlines() if line.strip())
-                if splits.is_file() else 0,
+                "captured_sessions": part(lambda: sum(1 for line in splits.read_text(encoding="utf-8").splitlines() if line.strip())
+                                          if splits.is_file() else 0),
             }
         return out
 
@@ -933,7 +1784,13 @@ class SidecarApp:
         return not (self.forced and not self.forced.get("persist", True))
 
     def rlm_query(self, params: Mapping[str, Any]) -> dict[str, Any]:
-        from .rlm_tool import DEFAULT_ROOT_MODEL, DEFAULT_SUB_MODEL, render_rlm_result, run_rlm_query
+        # Queries in different sessions share the daily cap. Serialize the simple check/run/charge
+        # transition in this process (cross-process reservations are explicitly out of scope).
+        with self._rlm_lock:
+            return self._rlm_query(params)
+
+    def _rlm_query(self, params: Mapping[str, Any]) -> dict[str, Any]:
+        from .rlm_tool import MIN_CALL_RESERVE_USD, render_rlm_result, run_rlm_query
 
         sess = self._session(params)
         sid = sess.session_id
@@ -943,22 +1800,30 @@ class SidecarApp:
             raise RpcError("unavailable", "no model gateway for rlm_query")
         cap = float(self.forced.get("rlm_cap_usd", self.config.rlm_session_cap_usd))
         spent = self.data.spend_for_session(sid)
+        daily_remaining = math.inf if self.forced else max(0.0, float(getattr(self.config, "rlm_cap_usd_per_day", 2.0))
+            - self.data.spend_on_day("rlm") - self.data.spend_on_day("program"))
+        remaining = max(0.0, min(cap - spent, daily_remaining))
+        if remaining < MIN_CALL_RESERVE_USD:
+            result = {"ok": False, "status": "budget_exhausted", "answer": "rlm_query session or daily cap reached.", "cost_usd": 0.0}
+            return result | {"output": render_rlm_result(result)}
         unknown_before = int(self.subcall_tally(sid)["unknown_cost_calls"])
         result = run_rlm_query(
             question=str(params.get("question") or ""),
             sources=[str(s) for s in params.get("sources") or []],
             root=sess.root,
             plugin_call=self.plugin_call,
-            budget_usd=max(0.0, cap - spent),
+            budget_usd=remaining,
             session_id=sid,
-            root_model=self.model_setting("rlm_root_model", lambda: DEFAULT_ROOT_MODEL).canonical,
-            sub_model=self.model_setting("rlm_sub_model", lambda: DEFAULT_SUB_MODEL).canonical,
+            root_model=self.model_setting("rlm_root_model", lambda: daily_model("rlm_root", repo_config=self.config)).canonical,
+            sub_model=self.model_setting("rlm_sub_model", lambda: daily_model("rlm_sub", repo_config=self.config)).canonical,
+            # Saved tool output is shared by all OpenCode sessions: only this session's own files.
+            saved_outputs=list(self.meta[sid].get("saved_outputs") or ()),
         )
-        # Known dollars only; the sub-calls whose cost is unknown are counted (and journaled) separately.
+        # run_rlm_query charges every unknown/failed dispatched call at its allowance.
         result = {**result, "cost_unknown_calls": int(self.subcall_tally(sid)["unknown_cost_calls"]) - unknown_before}
         self.data.ensure()
         self.data.record_spend("rlm", result.get("cost_usd", 0.0), session_id=sid,
-                               cost_unknown_calls=result["cost_unknown_calls"])
+                               cost_unknown_calls=result["cost_unknown_calls"], unknown_cost_charged=True)
         m = self.meta[sid]
         m["rlm_calls"] = int(m.get("rlm_calls", 0)) + 1
         # B-8: every root turn of every rlm_query call is logged (bounded text), never just a count.
@@ -972,6 +1837,10 @@ class SidecarApp:
         return result | {"output": render_rlm_result(result)}
 
     def program_run(self, params: Mapping[str, Any]) -> dict[str, Any]:
+        with self._rlm_lock:
+            return self._program_run(params)
+
+    def _program_run(self, params: Mapping[str, Any]) -> dict[str, Any]:
         """Execute a delivered C11 program (`evoh_program(name, args)`) on the sandboxed worker (D-6).
 
         Refused unless this session's tools include `evoh_program`. The program comes from the
@@ -980,11 +1849,10 @@ class SidecarApp:
         the PROVIDER limit `program_provider_output_limit`, wall seconds) and settles each sub-call with
         the usage its reply reported; the session's dollar cap and the run's sub-call envelope bound
         sub-call spend. The sub-call model is the forced `program_sub_model` (the stream's role map),
-        else `resolve_config().role("program_sub")`. Output reaches the executor only when accepted
+        else the daily `program_sub` model (`profiles.daily_model`). Output reaches the executor only when accepted
         (abstention or oracle-verified); records spend, content hash, result digest and an
         observed-application event.
         """
-        from .config import resolve_config
         from .ledger import ObservableUnits, ReportedUsageLedger
         from .programs import CHARS_PER_TOKEN, ProgramRuntime, program_provider_output_limit
         from .rlm_runtime import GatewaySubCallBridge
@@ -1001,11 +1869,15 @@ class SidecarApp:
         prog_args = params.get("args") if isinstance(params.get("args"), Mapping) else {}
         lim = spec.limits
         provider_limit = program_provider_output_limit(lim)
-        model = self.model_setting("program_sub_model", lambda: resolve_config().role("program_sub"))
+        model = self.model_setting("program_sub_model", lambda: daily_model("program_sub", repo_config=self.config))
         cap_usd = float(self.forced.get("program_cap_usd", 0.25))
         spent_before = self.data.spend_for_session(sid)
+        if not self.forced:
+            remaining = max(0.0, self.config.rlm_cap_usd_per_day - self.data.spend_on_day("rlm") - self.data.spend_on_day("program"))
+            cap_usd = min(cap_usd, spent_before + remaining)
         spend = {"usd": 0.0, "calls": 0, "tokens": 0, "unknown": 0, "refused": 0}
         lock = threading.Lock()
+        dispatch_lock = threading.Lock()
         system_prompt = spec.contract.sub_call_contract.strip() if spec.contract else ""
         # Requests and output tokens are the program's declared caps (output tokens at the provider
         # limit the request carries); each reservation holds at most the program's wall limit (the
@@ -1013,11 +1885,14 @@ class SidecarApp:
         ledger = ReportedUsageLedger(ObservableUnits(requests=lim.max_sub_calls, max_output_tokens=max(1, lim.max_sub_calls * provider_limit),
                                                      wall_seconds=float(lim.timeout_s) * max(1, lim.max_sub_calls)))
 
-        def _sub_handler(prompt: str, role: str, m: Any) -> str:
+        def _program_sub_handler(prompt: str, role: str, m: Any) -> str:
             if self.plugin_call is None:
                 raise RuntimeError("no model gateway for program sub-calls")
             with lock:
-                if spent_before + spend["usd"] >= cap_usd:
+                # This lane uses the declared small pre-call estimate, not the stream's full
+                # reservation machinery. An unknown charge is still settled at the allowance.
+                reserve = ENVELOPE_CALL_RESERVE_USD
+                if spent_before + spend["usd"] + reserve > cap_usd + 1e-9:
                     raise RuntimeError(f"program sub-call refused: session program cap ${cap_usd:.2f} reached")
             # The provider limit reaches the provider request (the plugin maps it to `maxTokens`).
             try:
@@ -1036,15 +1911,17 @@ class SidecarApp:
                 with lock:
                     spend["calls"] += 1
                     spend["unknown"] += 1  # a failed or timed-out call may still have been billed
+                    spend["usd"] += UNKNOWN_COST_ALLOWANCE_USD
                 raise
             cost = res.get("cost")
-            known = isinstance(cost, (int, float)) and not isinstance(cost, bool) and math.isfinite(float(cost))
+            known = isinstance(cost, (int, float)) and not isinstance(cost, bool) and math.isfinite(float(cost)) and cost >= 0
             tok = res.get("tokens") if isinstance(res.get("tokens"), Mapping) else {}
             with lock:
                 if known:
                     spend["usd"] += max(0.0, float(cost))
                 else:
                     spend["unknown"] += 1
+                    spend["usd"] += UNKNOWN_COST_ALLOWANCE_USD
                 spend["calls"] += 1
                 if isinstance(tok.get("output"), (int, float)):
                     spend["tokens"] += int(tok["output"])
@@ -1052,6 +1929,10 @@ class SidecarApp:
             ledger.report_usage(output_tokens=tok.get("output"), reasoning_tokens=tok.get("reasoning"),
                                 input_tokens=tok.get("input"), cost_usd=float(cost) if known else None)
             return str(res.get("text") or "")[: lim.max_tokens_per_call * CHARS_PER_TOKEN]
+
+        def _sub_handler(prompt: str, role: str, m: Any) -> str:
+            with dispatch_lock:
+                return _program_sub_handler(prompt, role, m)
 
         bridge = GatewaySubCallBridge(
             ledger=ledger,
@@ -1070,13 +1951,14 @@ class SidecarApp:
                                        bridge=bridge, rollout_id=f"prog-{hashlib.sha256(sid.encode()).hexdigest()[:8]}-{call_no}")
         self.data.ensure()
         self.data.record_spend("program", spend["usd"], session_id=sid, program=spec.name, program_hash=spec.content_hash,
-                               cost_unknown_calls=spend["unknown"])
+                               cost_unknown_calls=spend["unknown"], unknown_cost_charged=True)
         committed = ledger.committed()
         record = {
             "at": self.clock(), "call": call_no, "program": spec.name, "program_hash": spec.content_hash, "source": spec.source,
             # `ok` is the accepted outcome (an oracle rejection is a failed call); `executed_ok` is execution.
             "ok": res.accepted, "accepted": res.accepted, "executed_ok": res.ok, "oracle_rejected": res.oracle_rejected,
             "abstained": res.abstained, "oracle_verified": res.oracle_verified, "oracle_kind": res.oracle_kind,
+            "oracle_claims": dict(res.oracle_claims),
             "result_digest": res.result_digest(), "sub_calls": res.sub_calls_used, "cost_usd": round(spend["usd"], 6),
             "cost_unknown_calls": spend["unknown"], "refused_sub_calls": spend["refused"], "sub_call_model": model.canonical,
             "ledger": {"requests": committed.requests, "max_output_tokens": committed.max_output_tokens,
@@ -1109,15 +1991,16 @@ class SidecarApp:
     def sources_load(self, params: Mapping[str, Any]) -> dict[str, Any]:
         """Workspace files for a Code Mode script (RQ-A2 `codemode` arm): rlm_query's loader, read-only.
 
-        Same confinement and limits as `evoh_rlm_query` (session root and saved tool output, sensitive
-        paths refused, JFR converted to text), so both tool arms see the same evidence.
+        Same confinement and limits as `evoh_rlm_query` (session root and this session's own saved tool
+        output, sensitive paths refused, JFR converted to text), so both tool arms see the same evidence.
         """
         from .rlm_tool import load_sources
 
         if not self.forced.get("codemode_sources"):
             raise RpcError("not_enabled", "Code Mode sources are enabled only in controlled codemode runs")
         sess = self._session(params)
-        files, omitted = load_sources([str(s) for s in params.get("sources") or []], sess.root)
+        files, omitted = load_sources([str(s) for s in params.get("sources") or []], sess.root,
+                                      saved_outputs=list(self.meta[sess.session_id].get("saved_outputs") or ()))
         m = self.meta[sess.session_id]
         m["codemode_source_calls"] = int(m.get("codemode_source_calls", 0)) + 1
         self._persist(sess.session_id)
@@ -1318,7 +2201,13 @@ class StdioServer:
         self._plock = threading.Lock()
         self._seq = 0
         self._pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="evoh-sidecar")
+        # Fast requests whose session is busy wait here, never on the reader thread (which must keep
+        # reading model-call replies for the request that holds the session).
+        self._waiters = ThreadPoolExecutor(max_workers=4, thread_name_prefix="evoh-sidecar-wait")
+        self._queued: dict[str, int] = {}
+        self._qlock = threading.Lock()
         self.app = app_factory(self.plugin_call)
+        self.app.require_plugin_protocol = True
 
     def _write(self, obj: Mapping[str, Any]) -> None:
         line = json.dumps(obj, default=str)
@@ -1339,9 +2228,9 @@ class StdioServer:
             with self._plock:
                 self._pending.pop(cid, None)
 
-    def _respond(self, rid: Any, method: str, params: Mapping[str, Any]) -> None:
+    def _respond(self, rid: Any, method: str, params: Mapping[str, Any], *, session_locked: bool = False) -> None:
         try:
-            result = self.app.handle(method, params)
+            result = self.app.handle(method, params, session_locked=session_locked)
             self._write({"id": rid, "ok": True, "result": result})
         except RpcError as exc:
             self._write({"id": rid, "ok": False, "error": {"code": exc.code, "message": str(exc)}})
@@ -1349,7 +2238,48 @@ class StdioServer:
             sys.stderr.write(traceback.format_exc())
             self._write({"id": rid, "ok": False, "error": {"code": "internal", "message": f"{type(exc).__name__}: {str(exc)[:300]}"}})
 
+    def _wait_and_respond(self, sid: str, rid: Any, method: str, params: Mapping[str, Any]) -> None:
+        try:
+            self._respond(rid, method, params)
+        finally:
+            with self._qlock:
+                self._queued[sid] -= 1
+                if not self._queued[sid]:
+                    del self._queued[sid]
+
+    def _dispatch_fast(self, rid: Any, method: str, params: Mapping[str, Any]) -> None:
+        sid = params.get("sessionID")
+        if not isinstance(sid, str) or not sid:
+            self._respond(rid, method, params)
+            return
+        lock = self.app.lock_for(sid)
+        with self._qlock:
+            # Keep arrival order for one session: once one request waits, later ones queue behind it.
+            if not self._queued.get(sid) and lock.acquire(blocking=False):
+                inline = True
+            else:
+                inline = False
+                self._queued[sid] = self._queued.get(sid, 0) + 1
+        if inline:
+            self._respond(rid, method, params, session_locked=True)
+        else:
+            self._waiters.submit(self._wait_and_respond, sid, rid, method, params)
+
     def serve(self) -> None:
+        try:
+            self._serve()
+        finally:
+            self._pool.shutdown(wait=False, cancel_futures=True)
+            self._waiters.shutdown(wait=False, cancel_futures=True)
+            close = getattr(self.app, "close", None)
+            if close is not None:
+                close()  # fold the session journals before the process exits
+            else:
+                stop = getattr(self.app, "_foreground_stop", None)
+                if stop is not None:
+                    stop.set()
+
+    def _serve(self) -> None:
         for raw in self._stdin:
             if len(raw) > MAX_LINE_BYTES:
                 continue
@@ -1373,11 +2303,10 @@ class StdioServer:
             if method == "shutdown":
                 break
             params = msg.get("params") if isinstance(msg.get("params"), dict) else {}
-            if method in SLOW_METHODS:
+            if method in SLOW_METHODS or (method == "session.verb" and params.get("name") == "evoh_dispatch_draft"):
                 self._pool.submit(self._respond, msg.get("id"), method, params)
             else:
-                self._respond(msg.get("id"), method, params)
-        self._pool.shutdown(wait=False, cancel_futures=True)
+                self._dispatch_fast(msg.get("id"), method, params)
 
 
 def main_sidecar(argv: list[str] | None = None) -> int:
@@ -1391,7 +2320,7 @@ def main_sidecar(argv: list[str] | None = None) -> int:
                          "state_placement, codemode_sources, programs, seed_programs, program_cap_usd, exec_readonly, c12, "
                          "subcall_envelope, program_sub_model, rlm_root_model, rlm_sub_model, distill_model")
     ap.add_argument("--exec-store", default=None)
-    ap.add_argument("--exec-scope", default="evoh/exec/java")
+    ap.add_argument("--exec-scope", default=None, help="Default: evoh/exec/<language> of the directory's profile")
     ap.add_argument("--exec-snapshot", default=None)
     ap.add_argument("--policies", default=None)
     ap.add_argument("--secret-path", default=None, help="Assignment secret (default ~/.config/evoh/assignment.secret)")

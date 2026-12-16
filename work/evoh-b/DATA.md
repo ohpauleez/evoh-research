@@ -40,6 +40,19 @@ The B1 measurements' gateway state (`gw/`) is archive-only too, and so are the O
 `staging/`), its editor contexts and sessions (`stages/*/context/`, `stages/*/editor_audit/`) and its rebuilt stage
 inputs (`tasks/`).
 
+**Study specs and research configuration** (tracked): each measurement's `spec.json` (`b1-l3-20261211/`,
+`opus-replay-20261211/`, `live-lifecycle-20261210/c11-spec.json`, `assignment/composed-pairs.json`) holds the
+study-specific content its harness reads; [`evoh-research.toml`](evoh-research.toml) lists the task roots, split
+manifests, toolchain, recorded fitness version, registry roots and probe evaluations that research streams use
+(`evoh stream --config work/evoh-b/evoh-research.toml`).
+
+**Held-out exposure record.** [`assignment/heldout-exposure.json`](assignment/heldout-exposure.json) lists held-out
+tasks exposed outside an evaluation. On 2026-12-14 an exploration agent opened VAULT task `gson-fault-003d22c90f`
+(group `grp-27875839ecfc`) before checking its split and read its brief, metadata and the first 20 lines of its
+reference fix; nothing derived from it entered the harness. The group is flagged: `ExposureLedger(flagged_groups=
+load_heldout_exposure_flags(...))` refuses it as VAULT. The extracted held-out bundles stay in place (operator
+decision); every harness path routes by manifest before reading a bundle.
+
 The tests that read recorded live data skip when the study archives are not extracted
 (`tests/test_live_findings.py`, `tests/test_c11_improver_lifecycle.py`).
 

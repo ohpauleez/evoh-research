@@ -97,6 +97,29 @@ def test_v3_draft_is_valid_toml_with_v2_intact(tmp_path: Path) -> None:
     assert d["protocol_version"] == "evoh.assessment.v3-draft" and d["t1"]["status"] == "draft"
     assert d["regression_tests"] == v2["regression_tests"] and d["build"] == v2["build"]
     assert d["t1"]["sig"]["mandatory"] is True and d["t1"]["sig"]["dispatch"] == "always"
+    assert "registration" not in d["t1"]["sig"]  # a generic worker is always registered
+
+
+def test_v3_draft_marks_library_specific_workers_and_reproduces_the_recorded_draft(tmp_path: Path) -> None:
+    from core.t1_base import BuildCache
+    from core.t1_calibration import LIBRARY_WORKERS, SPIKE_DISPATCH, default_workers
+
+    assert "gson_diff_fuzz" in LIBRARY_WORKERS
+    plain = default_workers(BuildCache(tmp_path, None), include_optional=True)  # type: ignore[arg-type]
+    assert "gson_diff_fuzz" not in plain  # registered only on request
+    asked = default_workers(BuildCache(tmp_path, None), include_optional=True, extra=["gson_diff_fuzz"])  # type: ignore[arg-type]
+    assert asked["gson_diff_fuzz"].dispatch.value == "always"
+    table_file = Path(__file__).resolve().parents[3] / "work" / "evoh-p-track" / "p3" / "calibration" / "calibration_table.json"
+    if not table_file.is_file():
+        pytest.skip("recorded calibration table missing")
+    dispatch = {n: w.dispatch.value for n, w in asked.items()} | SPIKE_DISPATCH | {"test_writer": "purchasable", "reviewer": "purchasable"}
+    dest = write_assessment_v3_draft(json.loads(table_file.read_text()), tmp_path / "v3.toml", v2_path=V2, dispatch=dispatch,
+                                     table_path="work/evoh-p-track/p3/calibration/calibration_table.json")
+    # policies/assessment_v3_draft.toml is exactly this draft: the recorded calibration with `--with-worker gson_diff_fuzz`.
+    assert dest.read_text() == (V2.parent / "assessment_v3_draft.toml").read_text()
+    t1 = tomllib.loads(dest.read_text())["t1"]
+    assert t1["gson_diff_fuzz"]["registration"] == "with-worker"
+    assert all("registration" not in v for k, v in t1.items() if isinstance(v, dict) and k != "gson_diff_fuzz")
 
 
 def test_writer_validity_counts() -> None:

@@ -18,6 +18,15 @@ Enforces:
   posterior use valid replicates only, so too few valid replicates keep an entry non-promotable.
 - Statuses: `candidate`, `active`, `research` (stepping stones, restorable within caps), `retired`
   (invalid, evicted twice, or invalidated by an epoch change).
+- Decision L (2026-12-14): every `research` entry carries a class (`RESEARCH_CLASSES`: `defect`,
+  `screen_unverified`, `below_threshold`, `evicted`; inferred from `status_reason` for older states),
+  the genericity screen version its verdict comes from (`GENERICITY_SCREEN_VERSION`, bumped on screen
+  changes) and the infrastructure epoch it was judged under. Entries of `[archive] rescreen_classes`
+  judged under another screen version are re-screened at commit step 2 (`rescreen_eligible`,
+  `rescreen_entry`; at most `rescreen_max_per_commit`, oldest first; the block stream journals the
+  screen's model calls): a pass returns the entry to `candidate` (reason `rescreened:<old>→<new>`) and
+  the normal promotion rules apply; a fail keeps it in `research`. Nothing is ever deleted. A re-screened
+  entry from another epoch is `unvalidated_for_epoch` and needs fresh re-executions before promotion.
 - D-2 Genericity & 3-layer screening: keeps reusable domain knowledge and reusable procedure;
   strips task-instance facts into `TaskFact` records (never inherited): (1) explicit tags, (2) a
   Luna splitter that labels spans (unmatched spans are REPORTED), (3) an identifier/constant check
@@ -49,6 +58,7 @@ from typing import Any, Callable, Mapping, Sequence
 from . import harness_tree as HT
 from .call_budget import validate_c12_policy
 from .h2_context import assert_tree_has_no_grader_verdicts
+from .lang_profiles import DEFAULT_PROFILE, GenericityScreen, LangProfile, load_profile, profile_for_paths
 from .programs import validate_program_source
 from .records import TaskFact, canonical_json, sha256_text, utc_now_iso
 from .verifiers import verify_p8_promotion_integrity, verify_p15_hygiene_screening, verify_p19_lineage_integrity
@@ -65,6 +75,36 @@ DEFAULT_QUALIFY_TASKS = 2
 STRATUM_SHRINKAGE_K = 4.0
 WILSON_Z = 1.28  # one-sided 80% Wilson bound used for standing, eviction and champions
 MAX_EVICTIONS_BEFORE_RETIRE = 2
+
+# Version of the genericity screen (`_screen_tree` + `genericity_verdict` + the profiles' genericity data). BUMP IT
+# whenever any of them changes what a screen strips or how it is judged: research entries judged under an older
+# version are re-screened automatically (decision L; `[archive] rescreen_classes`). History:
+#   gscreen/v1 (2026-12-14): the first versioned screen (tag-marker echoes, tolerant span matching, frontmatter and
+#                            trigger-line redaction, the strict verdict). Entries screened earlier are `unversioned`.
+GENERICITY_SCREEN_VERSION = "gscreen/v1"
+UNVERSIONED_SCREEN = "gscreen/unversioned"
+# Why an entry waits in `research` (decision L): a defect of the screen itself (the splitter or the identifier check
+# did not run, a flagged span could not be applied), a screen that ran and left task facts, too little or too weak
+# own evidence, or a cap eviction. Only `[archive] rescreen_classes` (default defect, screen_unverified) are
+# re-screened automatically; below_threshold and evicted never are.
+RESEARCH_CLASSES = ("defect", "screen_unverified", "below_threshold", "evicted")
+_SCREEN_DEFECT_MARKERS = ("did not run", "could not be applied", "no verified screening record", "inputs unavailable")
+
+
+def classify_genericity_problems(problems: Sequence[str]) -> str:
+    """`defect` when any problem is a failure of the screen itself, else `screen_unverified`."""
+    return "defect" if any(m in str(p) for p in problems for m in _SCREEN_DEFECT_MARKERS) or not problems else "screen_unverified"
+
+
+def infer_research_class(status_reason: str, genericity_problems: Sequence[str] = ()) -> str:
+    """The research class of an entry recorded before classes existed, from its free-text `status_reason`."""
+    reason = str(status_reason or "")
+    if reason.startswith("evicted"):
+        return "evicted"
+    if reason.startswith("genericity unverified") or reason.startswith("rescreen"):
+        problems = list(genericity_problems) or [reason.split(":", 1)[-1]]
+        return classify_genericity_problems(problems)
+    return "below_threshold"
 
 _TASK_FACT_MARKER_RE = re.compile(r"<!--\s*/?evoh:task-fact(?:\s+ptr=[^\s>]+)?\s*-->", re.I)
 
@@ -96,31 +136,12 @@ _REF_PATH_RE = re.compile(r"`((?:skills|scripts|sub_agents|programs)/[A-Za-z0-9_
 _TEXT_SUFFIXES = (".md", ".txt", ".rst")
 _CODE_SUFFIXES = (".py", ".json", ".java", ".sh", ".js", ".ts", ".toml", ".yaml", ".yml")
 
-# Identifiers too generic to count as task-instance facts (JDK / test-framework / Java keywords).
-_GENERIC_IDENTIFIERS = frozenset(
-    """
-    abstract assert boolean break byte case catch char class const continue default double else enum
-    extends final finally float goto implements import instanceof interface long native package
-    private protected public return short static strictfp super switch synchronized this throw throws
-    transient void volatile while true false null var record yield sealed permits
-    String Object Integer Long Double Float Short Byte Boolean Character Number Math System Class
-    BigDecimal BigInteger List Map Set HashMap ArrayList LinkedList Collection Collections Arrays
-    Iterator Iterable Optional Stream Objects StringBuilder StringBuffer CharSequence Comparable
-    Exception RuntimeException IllegalArgumentException IllegalStateException NullPointerException
-    NumberFormatException UnsupportedOperationException IOException AssertionError Throwable Error
-    Override Deprecated SuppressWarnings FunctionalInterface Test Before After BeforeEach AfterEach
-    equals hashCode toString compareTo getClass valueOf parse length size isEmpty append charAt
-    assertThat assertEquals assertTrue assertFalse assertNull assertNotNull assertThrows fail
-    isEqualTo isNotEqualTo isTrue isFalse isNull isNotNull isEmpty hasSize contains containsExactly
-    expected actual value other result index count name type main args self None True False
-    """.split()
-)
-_JAVA_DECL_NAME_RES = (
-    re.compile(r"\b(?:class|interface|enum|record)\s+([A-Za-z_][A-Za-z0-9_]*)"),
-    re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*\("),  # method/constructor names (calls and declarations)
-    re.compile(r"\b(?:this|super)\.([A-Za-z_][A-Za-z0-9_]*)"),  # fields
-    re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*=(?!=)"),  # assigned names (fields/locals)
-)
+# The D-2 identifier screen is per language/repository profile (`[genericity]` in policies/profiles/*.toml):
+# names too generic to mark a task instance and the patterns that find names. `java-maven` is the default (these
+# two names are its screen); a diff without Java sources falls back to the `generic` profile's screen.
+_DEFAULT_SCREEN = load_profile(DEFAULT_PROFILE).genericity
+_GENERIC_IDENTIFIERS = _DEFAULT_SCREEN.generic_identifiers
+_JAVA_DECL_NAME_RES = _DEFAULT_SCREEN.declaration_res
 _STRING_CONST_RE = re.compile(r'"((?:[^"\\]|\\.){%d,200})"' % MIN_IDENTIFIER_LEN)
 _CAMEL_RE = re.compile(r"\b[A-Za-z][a-z0-9]+(?:[A-Z][a-z0-9]+)+\b|\b[A-Z][a-z0-9]+[A-Z][A-Za-z0-9]*\b")
 
@@ -153,12 +174,30 @@ def normalize_split_category(cat: Any) -> str:
     return "unknown"
 
 
-def fix_identifiers_from_patch(patch_text: str, *, min_len: int = MIN_IDENTIFIER_LEN) -> tuple[str, ...]:
+_DIFF_PATH_RE = re.compile(r"^(?:\+\+\+|---) (?:[ab]/)?(\S+)|^diff --git a/(\S+) b/(\S+)", re.M)
+
+
+def patch_screen(patch_text: str, profile: LangProfile | str | None = None) -> GenericityScreen:
+    """The identifier screen for a diff: `profile`'s when given; else the profile of the diff's sources (java-maven
+    when it changes a Java file, `generic` when it changes only other files); java-maven for a diff naming no file."""
+    if profile is not None:
+        return (profile if isinstance(profile, LangProfile) else load_profile(profile)).genericity
+    paths = {p for m in _DIFF_PATH_RE.finditer(patch_text or "") for p in m.groups() if p and p != "/dev/null"}
+    found = profile_for_paths(sorted(paths))
+    return found.genericity if found is not None else _DEFAULT_SCREEN
+
+
+def fix_identifiers_from_patch(patch_text: str, *, min_len: int = MIN_IDENTIFIER_LEN,
+                               profile: LangProfile | str | None = None) -> tuple[str, ...]:
     """Class/method/field names and string constants from a fix diff's CHANGED lines (+/-).
 
-    Context lines are ignored. Generic JDK/test-framework names and Java keywords are excluded;
-    camel-case tokens on changed lines are kept as distinctive identifiers. Length >= `min_len`.
+    Context lines are ignored. The profile's generic names (for Java: JDK/test-framework names and Java keywords)
+    are excluded; camel-case tokens on changed lines are kept as distinctive identifiers. Length >= `min_len`.
+    The screen is `patch_screen(patch_text, profile)`.
     """
+    screen = patch_screen(patch_text, profile)
+    generic, decl_res = screen.generic_identifiers, screen.declaration_res
+    skip_prefixes, comment_prefixes = screen.skip_line_prefixes, screen.comment_prefixes
     idents: set[str] = set()
     for raw in (patch_text or "").splitlines():
         if raw.startswith(("+++", "---", "@@", "diff ", "index ")):
@@ -167,24 +206,24 @@ def fix_identifiers_from_patch(patch_text: str, *, min_len: int = MIN_IDENTIFIER
             continue
         line = raw[1:]
         stripped = line.strip()
-        if not stripped or stripped.startswith(("import ", "package ")):
+        if not stripped or (skip_prefixes and stripped.startswith(skip_prefixes)):
             continue
         for m in _STRING_CONST_RE.finditer(line):
             const = m.group(1)
             if len(const.strip()) >= min_len:
                 idents.add(const)
         code = _STRING_CONST_RE.sub('""', line)
-        if stripped.startswith(("//", "*", "/*")):
+        if comment_prefixes and stripped.startswith(comment_prefixes):
             names = set(_CAMEL_RE.findall(code))
         else:
             names = set()
-            for rx in _JAVA_DECL_NAME_RES:
+            for rx in decl_res:
                 names.update(rx.findall(code))
             names.update(_CAMEL_RE.findall(code))
         for n in names:
             # Lower-case single words (`parsed`, `value`) are too generic to mark a task instance.
             distinctive = any(c.isupper() for c in n) or "_" in n or any(c.isdigit() for c in n)
-            if len(n) >= min_len and distinctive and n not in _GENERIC_IDENTIFIERS and not n.isdigit():
+            if len(n) >= min_len and distinctive and n not in generic and not n.isdigit():
                 idents.add(n)
     return tuple(sorted(idents))
 
@@ -259,6 +298,7 @@ class ScreeningOutcome:
             "kept_flagged_spans": [dict(s) for s in self.kept_flagged_spans],
             "identifier_check_ran": self.identifier_check_ran,
             "fix_identifiers_checked": self.fix_identifiers_checked,
+            "screen_version": GENERICITY_SCREEN_VERSION,
         }
         verified, problems = genericity_verdict(rep)
         rep["genericity_verified"] = verified
@@ -648,9 +688,9 @@ def make_luna_fact_splitter(
     With a `GatewayClient`, calls `generate_exact`; without one, a costed role session per call
     (`role_model.role_model_fn`).
     """
-    from .config import resolve_config
+    from .config import load_config
 
-    ref = model or resolve_config().role("fact_splitter")
+    ref = model or load_config().role("fact_splitter")
     if client is None:
         from .role_model import role_model_fn
 
@@ -1091,10 +1131,29 @@ class ArchiveEntry:
     genericity_verified: bool = False
     genericity_problems: list[str] = field(default_factory=list)
     genericity_review: dict[str, Any] = field(default_factory=dict)
+    # Decision L: why a `research` entry waits (`RESEARCH_CLASSES`; `research_class_inferred` for states recorded
+    # before classes, classified from `status_reason` on load), the genericity screen version its verdict comes from,
+    # the infrastructure epoch the research decision was made under, every re-screen decision, and the epoch whose
+    # fresh re-executions a re-screened entry from an older epoch needs before promotion (`unvalidated_for_epoch`).
+    research_class: str = ""
+    research_class_inferred: bool = False
+    research_since: str = ""
+    screen_version: str = ""
+    judged_epoch: str = ""
+    rescreens: list[dict[str, Any]] = field(default_factory=list)
+    revalidate_epoch: str = ""
 
     def __post_init__(self) -> None:
         if not self.derived_from:
             self.derived_from = self.source_tree_id
+
+    @property
+    def unvalidated_for_epoch(self) -> bool:
+        return bool(self.revalidate_epoch)
+
+    def fresh_reexecution_scores(self, epoch: str) -> list[float]:
+        """Valid re-execution outcomes recorded under `epoch`."""
+        return [float(x) for r in self.reexecutions if r.get("epoch") == epoch for x in r.get("outcomes", ()) if x is not None]
 
     @property
     def stratum(self) -> str:
@@ -1170,13 +1229,21 @@ class ArchiveEntry:
             "genericity_verified": self.genericity_verified,
             "genericity_problems": list(self.genericity_problems),
             "genericity_review": dict(self.genericity_review),
+            "research_class": self.research_class,
+            "research_class_inferred": self.research_class_inferred,
+            "research_since": self.research_since,
+            "screen_version": self.screen_version,
+            "judged_epoch": self.judged_epoch,
+            "rescreens": [dict(r) for r in self.rescreens],
+            "revalidate_epoch": self.revalidate_epoch,
+            "unvalidated_for_epoch": self.unvalidated_for_epoch,
             "created_at": self.created_at,
             "promoted_block": self.promoted_block,
         }
 
     @classmethod
     def from_dict(cls, d: Mapping[str, Any]) -> "ArchiveEntry":
-        return cls(
+        ent = cls(
             tree_id=str(d["tree_id"]),
             source_tree_id=str(d["source_tree_id"]),
             origin_task_id=str(d["origin_task_id"]),
@@ -1213,7 +1280,24 @@ class ArchiveEntry:
             genericity_verified=d.get("genericity_verified") is True,
             genericity_problems=[str(p) for p in (d.get("genericity_problems") or ())],
             genericity_review=dict(d.get("genericity_review") or {}),
+            research_class=str(d.get("research_class") or ""),
+            research_class_inferred=bool(d.get("research_class_inferred", False)),
+            research_since=str(d.get("research_since") or ""),
+            screen_version=str(d.get("screen_version") or ""),
+            judged_epoch=str(d.get("judged_epoch") or ""),
+            rescreens=[dict(x) for x in (d.get("rescreens") or ())],
+            revalidate_epoch=str(d.get("revalidate_epoch") or ""),
         )
+        if not ent.screen_version:
+            # The version of the screen behind the entry's verdict: its creating derivation's screening record.
+            first = (ent.derivations[0].get("screening") or {}) if ent.derivations else {}
+            ent.screen_version = str(first.get("screen_version") or UNVERSIONED_SCREEN)
+        if ent.status == "research" and ent.research_class not in RESEARCH_CLASSES:
+            # Recorded before research classes: classified from the free-text reason, flagged as inferred.
+            ent.research_class = infer_research_class(ent.status_reason, ent.genericity_problems)
+            ent.research_class_inferred = True
+            ent.judged_epoch = ent.judged_epoch or ent.epoch
+        return ent
 
 
 @dataclass(frozen=True)
@@ -1278,8 +1362,13 @@ def validate_gate_evaluation(rec: Mapping[str, Any]) -> list[str]:
         elif isinstance(ni.get("delta"), (int, float)) and isinstance(ni.get("margin"), (int, float)):
             if float(ni["delta"]) < -abs(float(ni["margin"])):
                 errs.append("replay_non_inferiority: delta below -margin contradicts non_inferior=true")
+    computed_v3 = isinstance(rec.get("computed_gate"), Mapping) and rec["computed_gate"].get("schema") == "evoh.daily_gate/v3"
     pc = rec.get("planted_controls")
-    if not isinstance(pc, Mapping):
+    # The v3 gate has no blocking control: its pool qualification is reported, never required
+    # (operator decision 2026-12-16); promote-daily verified the record and its receipt.
+    if computed_v3 and pc is None:
+        pass
+    elif not isinstance(pc, Mapping):
         errs.append("planted_controls must be an object")
     else:
         total, passed = pc.get("total"), pc.get("passed")
@@ -1291,6 +1380,14 @@ def validate_gate_evaluation(rec: Mapping[str, Any]) -> list[str]:
             errs.append(f"planted_controls: {passed}/{total} passed (all must pass)")
     if not str(rec.get("operator_approval_id") or "").strip():
         errs.append("operator_approval_id is required")
+    if "computed_gate" in rec:
+        # Written by `evoh archive promote-daily` after it verified a core/gate.py record and its receipt.
+        cg = rec["computed_gate"]
+        if (not isinstance(cg, Mapping) or cg.get("schema") not in ("evoh.daily_gate/v2", "evoh.daily_gate/v3")
+                or not re.fullmatch(r"[0-9a-f]{64}", str(cg.get("record_sha256") or ""))):
+            errs.append("computed_gate must name a core/gate.py record digest")
+        if rec.get("evidence_level") != "non_inferior":
+            errs.append("computed_gate evidence_level must be non_inferior for daily promotion")
     return errs
 
 
@@ -1468,6 +1565,7 @@ class HarnessArchive:
             band=band,
             genericity_verified=g_ok,
             genericity_problems=list(g_problems),
+            screen_version=str(candidate.screening.get("screen_version") or UNVERSIONED_SCREEN),
         )
         self.entries[derived_id] = entry
         self.save()
@@ -1516,6 +1614,7 @@ class HarnessArchive:
         cost_usd: float = 0.0,
         run_ids: Sequence[str] = (),
         reexecution_id: str | None = None,
+        epoch: str | None = None,
     ) -> ArchiveEntry:
         """D-1 step 5: the derived tree's OWN re-execution evidence (never the source tree's fitness).
 
@@ -1524,7 +1623,8 @@ class HarnessArchive:
         neither as a pass nor as a fail; `reexecution_runs`, `reexecution_passes`,
         `reexecution_score`, standing and the posterior use valid replicates only, and promotion
         needs `min_reexec_runs` valid replicates. Idempotent per re-execution id (default: digest of
-        run ids and outcomes), so a replayed commit adds nothing (P20).
+        run ids and outcomes), so a replayed commit adds nothing (P20). `epoch` records the infrastructure
+        epoch the replicates ran under (fresh evidence for an entry `unvalidated_for_epoch`).
         """
         entry = self.entries[tree_id]
         outs = [_reexecution_outcome(o) for o in replicate_outcomes]
@@ -1541,6 +1641,7 @@ class HarnessArchive:
                 "fitness_summary": dict(fitness_summary or {}),
                 "cost_usd": round(float(cost_usd), 6),
                 "run_ids": list(run_ids),
+                **({"epoch": str(epoch)} if epoch else {}),
                 "at": utc_now_iso(),
             }
         )
@@ -1636,6 +1737,12 @@ class HarnessArchive:
 
     # ── D-1 promotion & capacity ────────────────────────────────────────────────────────────
 
+    def _mark_research(self, entry: ArchiveEntry, research_class: str, *, since: str, epoch: str | None = None) -> None:
+        entry.research_class = research_class
+        entry.research_class_inferred = False
+        entry.research_since = since
+        entry.judged_epoch = str(epoch or entry.epoch or "")
+
     def _evict(self, victim: ArchiveEntry, reason: str) -> None:
         victim.eviction_count += 1
         if victim.eviction_count >= MAX_EVICTIONS_BEFORE_RETIRE:
@@ -1644,6 +1751,7 @@ class HarnessArchive:
         else:
             victim.status = "research"
             victim.status_reason = f"evicted: {reason}"
+            self._mark_research(victim, "evicted", since=f"evicted: {reason}")
 
     def _enforce_caps(self) -> list[str]:
         evicted: list[str] = []
@@ -1683,6 +1791,14 @@ class HarnessArchive:
             return False, p19.detail
         if entry.reexecution_score is None or entry.reexecution_score < min_score:
             return False, f"own re-execution score {entry.reexecution_score} < {min_score}"
+        if entry.revalidate_epoch:
+            # Re-screened after an infrastructure epoch change: earlier replicates do not count (decision L).
+            fresh = entry.fresh_reexecution_scores(entry.revalidate_epoch)
+            if len(fresh) < min_runs:
+                return False, (f"unvalidated_for_epoch {entry.revalidate_epoch}: {len(fresh)} fresh valid re-execution "
+                               f"replicate(s) under this epoch, {min_runs} required")
+            if sum(fresh) / len(fresh) < min_score:
+                return False, f"unvalidated_for_epoch {entry.revalidate_epoch}: fresh re-execution score {sum(fresh) / len(fresh):.4f} < {min_score}"
         return True, "validated and re-executed"
 
     def promote_block_candidates(
@@ -1691,12 +1807,16 @@ class HarnessArchive:
         *,
         min_reexec_runs: int | None = None,
         min_reexec_score: float | None = None,
+        epoch: str | None = None,
     ) -> dict[str, list[str]]:
         """D-1 step 6 at block end: promote ONLY validated, re-executed candidates above their own
         score threshold whose genericity screen is strict-verified (`genericity_verdict`); others go
         to `research` (valid; an unverified screen gets the reason `"genericity unverified: ..."` and
-        waits for an explicit operator review, see `restore_from_research`) or `retired` (invalid).
-        Caps evict by the re-execution-aware standing. Idempotent per block id."""
+        waits for an explicit operator review, see `restore_from_research`, or an automatic re-screen
+        after a screen version change) or `retired` (invalid). Research entries get their class
+        (`below_threshold`, or `defect`/`screen_unverified` from the genericity problems) and the epoch
+        they were judged under (`epoch`, default the entry's). Caps evict by the re-execution-aware
+        standing. Idempotent per block id."""
         if block_id in self.promoted_blocks:
             return dict(self.promoted_blocks[block_id])
         min_runs = self.min_reexec_runs if min_reexec_runs is None else int(min_reexec_runs)
@@ -1709,15 +1829,21 @@ class HarnessArchive:
             if entry.status != "candidate":
                 continue
             ok, why = self._promotable(entry, min_runs, min_score)
+            evidence_ok = ok
             if why != "invalid" and not entry.genericity_verified:
                 g_why = "genericity unverified: " + "; ".join(entry.genericity_problems or ["no verified screening record"])
                 why = g_why if ok else f"{why}; {g_why}"
                 ok = False
                 unverified.append(tid)
+            if entry.status_reason.startswith("rescreened:") and why != "invalid":
+                why = f"{why} (after {entry.status_reason})"
             if ok:
                 entry.status = "active"
                 entry.status_reason = why
                 entry.promoted_block = block_id
+                entry.research_class = ""
+                if entry.revalidate_epoch:
+                    entry.epoch, entry.revalidate_epoch = entry.revalidate_epoch, ""
                 promoted.append(tid)
             elif why == "invalid":
                 entry.status = "retired"
@@ -1726,6 +1852,8 @@ class HarnessArchive:
             else:
                 entry.status = "research"
                 entry.status_reason = why
+                self._mark_research(entry, "below_threshold" if not evidence_ok else classify_genericity_problems(entry.genericity_problems),
+                                    since=block_id, epoch=epoch)
                 rejected.append(tid)
         evicted = self._enforce_caps()
         self.refresh_research_champion()
@@ -1790,12 +1918,89 @@ class HarnessArchive:
                 self._evict(victim, f"displaced by restore of {tree_id}")
         entry.status = "active"
         entry.status_reason = "restored from research"
+        entry.research_class = ""
         if not entry.genericity_verified and review:
             entry.genericity_review = {"review_id": review, "at": utc_now_iso(), "problems": list(entry.genericity_problems)}
             entry.status_reason = f"restored from research after operator genericity review {review}"
         self.refresh_research_champion()
         self.save()
         return entry
+
+    # ── decision L: re-screening `research` entries ─────────────────────────────────────────
+
+    def rescreen_eligible(self, *, classes: Sequence[str] = ("defect", "screen_unverified"),
+                          screen_version: str = GENERICITY_SCREEN_VERSION) -> list[ArchiveEntry]:
+        """Research entries an automatic re-screen may take, oldest first: class in `classes` (never `below_threshold`
+        or `evicted`) and judged under another screen version."""
+        allowed = set(classes) - {"below_threshold", "evicted"}
+        elig = [e for e in self.entries.values()
+                if e.status == "research" and e.research_class in allowed and (e.screen_version or UNVERSIONED_SCREEN) != screen_version]
+        return sorted(elig, key=lambda e: (e.created_at, e.tree_id))
+
+    def rescreen_entry(
+        self,
+        tree_id: str,
+        *,
+        fix_identifiers: Sequence[str] | None,
+        splitter_fn: SplitterFn | None,
+        at: str,
+        epoch: str = "",
+        inputs_error: str | None = None,
+        screen_version: str = GENERICITY_SCREEN_VERSION,
+    ) -> dict[str, Any]:
+        """Re-screen one `research` entry with the current genericity screen and record the decision (never deletes).
+
+        The screen runs on the entry's OWN tree (the tree its re-execution evidence belongs to) with the fix
+        identifiers of its origin task. It passes when the strict verdict holds AND the screen leaves the tree as it
+        is (nothing stripped or redacted); then the entry goes back to `candidate` with the reason
+        `rescreened:<old>→<new>` and the normal promotion rules apply. An entry from another infrastructure epoch
+        (`epoch` differs from its own) is flagged `unvalidated_for_epoch`: promotion then needs fresh re-executions
+        under `epoch`. A failing re-screen keeps the entry in `research` with the reason, class and screen version
+        updated. `inputs_error` (e.g. the origin task's bundle is not available) fails it without running the screen.
+        """
+        entry = self.entries[tree_id]
+        if entry.status != "research":
+            raise ValueError(f"entry {tree_id} has status {entry.status!r}, expected 'research'")
+        old = entry.screen_version or UNVERSIONED_SCREEN
+        decision: dict[str, Any] = {
+            "tree_id": tree_id, "at": at, "from_version": old, "to_version": screen_version, "epoch": epoch,
+            "class_before": entry.research_class, "class_inferred_before": entry.research_class_inferred,
+            "reason_before": entry.status_reason,
+        }
+        if inputs_error is not None or fix_identifiers is None:
+            problems = [f"re-screen inputs unavailable: {inputs_error or 'no fix identifiers'}"]
+            decision.update(passed=False, problems=problems, splitter_ran=False, stripped=[])
+        else:
+            screened = _screen_tree(entry.tree, task_id=entry.origin_task_id, source_fingerprint=entry.source_tree_id,
+                                    fix_identifiers=fix_identifiers, fix_constants=(), reusable_domain_allowlist=(),
+                                    splitter_fn=splitter_fn)
+            rep = screened.report()
+            verified, problems = genericity_verdict(rep)
+            same = {k: _norm_ws(v) for k, v in screened.generic_tree.items()} == {k: _norm_ws(v) for k, v in entry.tree.items()}
+            if verified and (screened.stripped_spans or not same):
+                problems = [f"the current screen changes the tree ({len(screened.stripped_spans)} span(s) stripped or redacted); "
+                            "the changed tree has no re-execution evidence"]
+            decision.update(passed=verified and not screened.stripped_spans and same, problems=list(problems),
+                            splitter_ran=screened.splitter_ran, fix_identifiers_checked=screened.fix_identifiers_checked,
+                            stripped=[{k: str(v)[:160] for k, v in s.items()} for s in screened.stripped_spans][:10])
+        entry.screen_version = screen_version
+        if decision["passed"]:
+            entry.status = "candidate"
+            entry.status_reason = f"rescreened:{old}→{screen_version}"
+            entry.genericity_verified, entry.genericity_problems = True, []
+            entry.research_class, entry.research_class_inferred = "", False
+            if epoch and entry.epoch and entry.epoch != epoch:
+                entry.revalidate_epoch = epoch
+                decision["unvalidated_for_epoch"] = epoch
+        else:
+            entry.genericity_verified, entry.genericity_problems = False, list(decision["problems"])
+            entry.status_reason = f"rescreen {old}→{screen_version} failed: " + "; ".join(decision["problems"])
+            self._mark_research(entry, classify_genericity_problems(decision["problems"]), since=entry.research_since or at, epoch=epoch)
+        decision["class_after"] = entry.research_class
+        decision["status_after"] = entry.status
+        entry.rescreens.append(dict(decision))
+        self.save()
+        return decision
 
     def invalidate_epoch(self, epoch: str, *, reason: str = "infrastructure epoch changed") -> list[str]:
         """Retire every non-retired entry re-executed under `epoch` (an infrastructure change)."""

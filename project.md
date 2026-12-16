@@ -239,6 +239,44 @@ Identify critical properties before choosing formal tools. Keep claims connected
 
 # Pending Work
 
+**2026-12-16 harness gate redesign:** compared the daily harness gate with EvoHarness-RL, Harness2 and harness-cg,
+none of which has a promotion gate, and simulated the 12-16 gate, which proved miscalibrated. Per the
+[gate plan](improve-gate-plan.md), the gate now:
+- decides under Luna `#medium` with an exact permutation test on mean change, 3 trials and looks at 12/20/30 tasks;
+- accumulates its evidence, which stays immutable once final;
+- adds a daily-model insight that is shown as data only, and a Luna-to-daily-model transfer report.
+
+Expected cost is about $6–8 per candidate. Stream-internal gates are unchanged and documented (design Appendix H).
+
+**2026-12-16 daily-work remediation:** a read-only review of the daily-work tranche found:
+- 1 Critical defect: scheduled jobs could import a repository's own `core` package;
+- 5 unintended stream-lane changes: C10 quiet passes, the C11 oracle, and harness files in deliverable diffs;
+- 14 High findings;
+- about 45 Medium and Low findings.
+
+All are fixed per the [remediation spec](improve-daily-fixes.md) and its six operator decisions:
+- report-based quiet test passes;
+- the C11 oracle follows the program;
+- graded harness-gate evidence;
+- repository config can only lower spend and tighten limits;
+- shell deny rules and terminal-only confirmation;
+- a new repository-identity scheme.
+
+Recorded C10 decisions again replay identically to `f2d3efb`. Results and remaining limits are in the
+[handoff](prototypes/evoh-b/HANDOFF.md) §1f/§7, the [daily contract](prototypes/evoh-b/DAILY_CONTRACT.md) and design
+Appendix G. This is still not a production-readiness or retained-learning result.
+
+**2026-12-16 daily-work tranche:** implemented the [daily improvement plan](improve-daily-plan.md) in
+`prototypes/evoh-b`, preserving the existing general-harness work. Daily capture/distillation/resume, privacy,
+spend estimates, honest check state, interactive capabilities and removal contracts are hardened. Added
+operator-confirmed dispatch, a durable foreground-aware scheduler, git-identity/personal memory, declared task
+environments and report/metric deliverables, and bounded recommendations with computed gates and rollback.
+Recommendations/imports do not modify stream state; stream-internal learning remains automatic. Qualification
+uses mock providers, real OpenCode/Git/Bubblewrap and fault controls at zero provider spend. Exact results and
+remaining limitations are in the [handoff](prototypes/evoh-b/HANDOFF.md) §1e/§7 and
+[daily contract](prototypes/evoh-b/DAILY_CONTRACT.md). Representative daily usefulness and real container-service
+qualification remain separate; this is not a production-readiness or retained-learning result.
+
 **2026-12-11 implementation-review update:** the [EvoH-B review remediation](work/evoh-b/review-remediation-20261211.md)
 addresses the six Steps 1–6 findings and the main-arm selection audit recommendations. It adds
 content-bound intervention evidence, continued-stream operation identities and spend-cap preservation.

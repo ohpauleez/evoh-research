@@ -10,21 +10,31 @@ Provides:
 - `run_episode`: extended unattended CLI runner (configurable `--agent`, process-group wall
   timeout, permission/form monitor, direct-file `stdout.jsonl` capture, and `BudgetLedger`
   reservations).
+- Process lifetime (decision K): every `opencode serve` and `opencode run` process starts in its own
+  session from one long-lived spawner thread with PR_SET_PDEATHSIG (it dies with the harness process,
+  even on SIGKILL), and is registered: `request_shutdown()` refuses new ones and
+  `terminate_live_processes()` stops the running ones (SIGTERM/SIGHUP handling of `evoh stream`).
+  Missing provider credentials raise `ProviderAuthError` at once (a stream stops; restarts cannot help).
 """
 from __future__ import annotations
 
 import base64
+from concurrent.futures import Future
+import ctypes
 from dataclasses import dataclass, field
 import hashlib
 import json
 import os
 from pathlib import Path
+import queue
 import re
 import shutil
 import signal
 import socket
 import sqlite3
 import subprocess
+import sys
+import threading
 import time
 from typing import Any, Callable, Mapping, Sequence
 from urllib.error import HTTPError, URLError
@@ -47,23 +57,179 @@ DEFAULT_OPENCODE_BIN = Path(
 ).resolve()
 
 
-def seed_copilot_credentials(state_root: Path, *, host_db_path: Path | None = None) -> dict[str, Any]:
-    """Copy only the `github-copilot` credential row into an initialized isolated XDG DB (never host sessions/settings)."""
+DEFAULT_SEED_PROVIDERS: tuple[str, ...] = ("github-copilot",)
+
+
+# ── process lifetime (decision K): gateway and episode processes die with the harness process ───────────────
+
+PR_SET_PDEATHSIG = 1  # <linux/prctl.h>
+
+
+class ProviderAuthError(RuntimeError):
+    """The provider credentials a gateway needs are missing or not authorized (a stream stops; no restart helps)."""
+
+
+class GatewayShutdown(RuntimeError):
+    """The process is shutting down (SIGTERM/SIGHUP): no new gateway or episode process is started."""
+
+
+_SHUTDOWN = threading.Event()
+_LIVE_LOCK = threading.Lock()
+_LIVE: dict[int, subprocess.Popen[Any]] = {}
+
+
+def _die_with_parent_preexec(sig: int = signal.SIGKILL) -> Callable[[], None] | None:
+    """A `preexec_fn` that sets PR_SET_PDEATHSIG (Linux): the child gets `sig` when its parent goes away.
+
+    The kernel ties the signal to the THREAD that forked the child, so every gateway and episode process is started
+    from one long-lived spawner thread (`_spawn`), which ends only with the process. A parent that is already gone
+    when the child runs this (the race before prctl) makes the child exit at once.
+    """
+    if not sys.platform.startswith("linux"):
+        return None
+    try:
+        prctl = ctypes.CDLL(None, use_errno=True).prctl
+    except (OSError, AttributeError):
+        return None
+    parent = os.getpid()
+
+    def preexec() -> None:
+        prctl(PR_SET_PDEATHSIG, int(sig), 0, 0, 0)
+        if os.getppid() != parent:
+            os._exit(1)
+
+    return preexec
+
+
+class _Spawner:
+    """One daemon thread that starts every gateway and episode subprocess (see `_die_with_parent_preexec`)."""
+
+    def __init__(self) -> None:
+        self._queue: queue.Queue[tuple[Future[Any], tuple[Any, ...], dict[str, Any]]] = queue.Queue()
+        self._thread: threading.Thread | None = None
+        self._lock = threading.Lock()
+
+    def popen(self, *args: Any, **kw: Any) -> subprocess.Popen[Any]:
+        with self._lock:
+            if self._thread is None or not self._thread.is_alive():
+                self._thread = threading.Thread(target=self._loop, name="evoh-process-spawner", daemon=True)
+                self._thread.start()
+        fut: Future[Any] = Future()
+        self._queue.put((fut, args, kw))
+        return fut.result()
+
+    def _loop(self) -> None:
+        while True:
+            fut, args, kw = self._queue.get()
+            if not fut.set_running_or_notify_cancel():
+                continue
+            try:
+                fut.set_result(subprocess.Popen(*args, **kw))
+            except BaseException as exc:  # noqa: BLE001 - handed to the caller
+                fut.set_exception(exc)
+
+
+_SPAWNER = _Spawner()
+
+
+def _spawn(cmd: Sequence[str], **kw: Any) -> subprocess.Popen[Any]:
+    """Start a process in its own session that dies with this process (PR_SET_PDEATHSIG) and is registered, so a
+    shutdown (`terminate_live_processes`) reaches it. Refused once a shutdown was requested."""
+    if _SHUTDOWN.is_set():
+        raise GatewayShutdown(f"shutting down: not starting {Path(str(cmd[0])).name}")
+    preexec = _die_with_parent_preexec()
+    proc = _SPAWNER.popen(list(cmd), start_new_session=True, **({"preexec_fn": preexec} if preexec else {}), **kw)
+    with _LIVE_LOCK:
+        _LIVE[proc.pid] = proc
+    return proc
+
+
+def _forget(proc: subprocess.Popen[Any] | None) -> None:
+    if proc is not None:
+        with _LIVE_LOCK:
+            _LIVE.pop(proc.pid, None)
+
+
+def request_shutdown() -> None:
+    """No new gateway or episode process starts after this (SIGTERM/SIGHUP handling)."""
+    _SHUTDOWN.set()
+
+
+def shutdown_requested() -> bool:
+    return _SHUTDOWN.is_set()
+
+
+def reset_shutdown() -> None:
+    """Allow processes to start again (a command that handled a stop request and returned, e.g. in tests)."""
+    _SHUTDOWN.clear()
+
+
+def live_process_pids() -> list[int]:
+    with _LIVE_LOCK:
+        return sorted(pid for pid, p in _LIVE.items() if p.poll() is None)
+
+
+def terminate_live_processes(grace_s: float = 5.0) -> list[int]:
+    """SIGTERM every registered gateway/episode process group, SIGKILL what is left after `grace_s`; returns the pids."""
+    with _LIVE_LOCK:
+        procs = [p for p in _LIVE.values() if p.poll() is None]
+    for p in procs:
+        try:
+            os.killpg(p.pid, signal.SIGTERM)
+        except (ProcessLookupError, PermissionError):
+            pass
+    deadline = time.monotonic() + max(0.0, grace_s)
+    for p in procs:
+        try:
+            p.wait(timeout=max(0.0, deadline - time.monotonic()))
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(p.pid, signal.SIGKILL)
+                p.wait(timeout=3)
+            except (ProcessLookupError, PermissionError, subprocess.TimeoutExpired):
+                pass
+    return sorted(p.pid for p in procs)
+
+
+def configured_seed_providers(cfg: ResolvedConfig | None = None) -> tuple[str, ...]:
+    """The provider credentials an isolated gateway seeds: `[runtime] seed_providers` of the resolved configuration
+    (`load_config`), default `["github-copilot"]`."""
+    if cfg is None:
+        from .config import load_config
+
+        cfg = load_config()
+    raw = (cfg.runtime or {}).get("seed_providers", list(DEFAULT_SEED_PROVIDERS))
+    if isinstance(raw, str) or not isinstance(raw, (list, tuple)) or not all(isinstance(x, str) and x.strip() for x in raw):
+        raise ValueError(f"[runtime] seed_providers must be a list of provider ids, got {raw!r}")
+    return tuple(dict.fromkeys(x.strip() for x in raw))
+
+
+def seed_provider_credentials(state_root: Path, *, providers: Sequence[str] | None = None,
+                              host_db_path: Path | None = None) -> dict[str, Any]:
+    """Copy only the credential rows of `providers` (default: `configured_seed_providers()`) into an initialized
+    isolated XDG DB (never host sessions/settings). Every provider must have a row."""
+    wanted = tuple(providers) if providers is not None else configured_seed_providers()
+    if not wanted:
+        return {"integration": "", "integrations": [], "rows": 0, "dst_db": None}
+    label = ", ".join(wanted)
     src_db = host_db_path or (Path.home() / ".local" / "share" / "opencode" / "opencode.db")
     if not src_db.is_file():
-        raise RuntimeError(f"Host OpenCode DB not found at {src_db}; cannot seed Copilot credentials")
+        raise ProviderAuthError(f"Host OpenCode DB not found at {src_db}; cannot seed {label} credentials")
     dst_db = Path(state_root) / "data" / "opencode" / "opencode.db"
     if not dst_db.is_file():
         raise RuntimeError(f"Isolated OpenCode DB not initialized at {dst_db}; start server once first")
 
     host = sqlite3.connect(f"file:{src_db}?mode=ro", uri=True)
     try:
-        rows = host.execute("SELECT * FROM credential WHERE integration_id='github-copilot'").fetchall()
+        marks = ",".join("?" for _ in wanted)
+        rows = host.execute(f"SELECT * FROM credential WHERE integration_id IN ({marks})", wanted).fetchall()
         columns = [r[1] for r in host.execute("PRAGMA table_info(credential)")]
     finally:
         host.close()
-    if not rows:
-        raise RuntimeError("No authorized github-copilot credential row found in host OpenCode DB")
+    found = {row[columns.index("integration_id")] for row in rows} if "integration_id" in columns else set()
+    missing = [p for p in wanted if p not in found]
+    if not rows or missing:
+        raise ProviderAuthError(f"No authorized {', '.join(missing or wanted)} credential row found in host OpenCode DB")
 
     target = sqlite3.connect(str(dst_db))
     try:
@@ -80,7 +246,15 @@ def seed_copilot_credentials(state_root: Path, *, host_db_path: Path | None = No
     finally:
         target.close()
     os.chmod(dst_db, 0o600)
-    return {"integration": "github-copilot", "rows": len(rows), "dst_db": str(dst_db)}
+    return {"integration": label, "integrations": list(wanted), "rows": len(rows), "dst_db": str(dst_db)}
+
+
+def seed_copilot_credentials(state_root: Path, *, host_db_path: Path | None = None,
+                             providers: Sequence[str] | None = None) -> dict[str, Any]:
+    """Seed the configured provider credentials (`[runtime] seed_providers`; by default only `github-copilot`).
+
+    The historical name; the gateway service calls it on start (`seed_copilot=True`)."""
+    return seed_provider_credentials(state_root, providers=providers, host_db_path=host_db_path)
 
 
 def episode_reported_cost(stdout_jsonl: Path) -> float:
@@ -174,6 +348,140 @@ def _file_sha256(path: Path) -> str:
 # `shell`, `read`, `subagent`, `question`, `webfetch`, `websearch`, `external_directory`.
 # Every profile below therefore lists broad denies first and narrow allows after them.
 
+# V2's whole-value `*` includes `/`; `.evoh/*` therefore covers all descendants,
+# unlike a filesystem glob. `**` is unnecessary. See the V2 permissions guide.
+DAILY_PROTECTED_PERMISSIONS: tuple[dict[str, str], ...] = (
+    {"action": "edit", "resource": ".evoh", "effect": "deny"},
+    {"action": "edit", "resource": ".evoh/*", "effect": "deny"},
+    {"action": "edit", "resource": "*/.evoh", "effect": "deny"},
+    {"action": "edit", "resource": "*/.evoh/*", "effect": "deny"},
+)
+
+# Daily installs (`evoh daily install`) add more, so the interactive agent cannot remove its own
+# denies or load code: every OpenCode config file (direct `opencode.json(c)` in any directory, and
+# `.opencode/` config, plugins, agents, tools and package manifest), the user's global OpenCode and
+# EvoH config (caps) and EvoH's data root. `*/x` also matches absolute and external paths. The rest
+# of `.opencode/` (skills, commands) and the home `~/.opencode/plan/` used by the plan agent stay editable.
+DAILY_RULESET = "evoh.daily_rules/v2"
+_OPENCODE_CODE_FILES = ("opencode.json", "opencode.jsonc", "plugins/*", "plugin/*", "agents/*", "agent/*", "tools/*",
+                        "tool/*", "package.json")
+DAILY_CONFIG_EDIT_RESOURCES: tuple[str, ...] = (
+    *(f".opencode/{name}" for name in _OPENCODE_CODE_FILES), *(f"*/.opencode/{name}" for name in _OPENCODE_CODE_FILES),
+    "opencode.json", "opencode.jsonc", "*/opencode.json", "*/opencode.jsonc",
+)
+# EvoH CLI verbs that grant authority (launch, spend, select, configure). Read-only verbs (status,
+# card, list, show) stay available. Shell resources are the scanner's raw command text, so each
+# pattern allows extra spaces and quotes between words (`*evoh *daily*start*`); the
+# `*core.cli*` form covers `python -m core.cli ...`. Text patterns are best effort, not a boundary.
+DAILY_AUTHORITY_VERBS: tuple[tuple[str, ...], ...] = (
+    ("daily", "start"), ("daily", "stop"), ("daily", "caps"), ("daily", "install"), ("daily", "uninstall"),
+    ("daily", "reset"), ("daily", "distill"), ("daily", "profile"), ("daily", "capture"),
+    ("daily", "memory", "reconcile"), ("daily", "memory", "rollback"),
+    ("dispatch", "confirm"), ("dispatch", "run"), ("dispatch", "archive"), ("dispatch", "prune"),
+    ("dispatch", "acknowledge"), ("dispatch", "requeue"), ("dispatch", "validate"), ("dispatch", "edit"),
+    ("dispatch", "discard"),
+    ("scheduler",),
+    ("recommend", "select"), ("recommend", "rollback"), ("recommend", "retract"), ("recommend", "personal"),
+    ("gate", "evaluate"), ("archive", "promote"),
+)
+DAILY_SHELL_EXTRA_RESOURCES: tuple[str, ...] = ("*core.scheduler*", "*opencode *api*")
+# Verbs that also occur inside read-only commands (`dispatch run` / `dispatch runs`, `edit` in
+# `--repo ~/credit-app`) match only as a whole word.
+_WHOLE_WORD_VERBS = frozenset({"run", "edit"})
+
+
+def daily_shell_denies() -> list[dict[str, str]]:
+    rules = []
+    for words in DAILY_AUTHORITY_VERBS:
+        tail = "*".join(words)
+        for entry in ("*evoh *", "*core.cli*"):
+            if words[-1] in _WHOLE_WORD_VERBS:
+                rules += [{"action": "shell", "resource": f"{entry}{tail}", "effect": "deny"},
+                          {"action": "shell", "resource": f"{entry}{tail} *", "effect": "deny"}]
+            else:
+                rules.append({"action": "shell", "resource": f"{entry}{tail}*", "effect": "deny"})
+    rules += [{"action": "shell", "resource": resource, "effect": "deny"} for resource in DAILY_SHELL_EXTRA_RESOURCES]
+    return rules
+
+
+def daily_install_permissions(repo_root: Path | None = None, *, data_root: Path | None = None,
+                              config_home: Path | None = None) -> list[dict[str, str]]:
+    """The ordered deny rules `evoh daily install` appends (also printed for manual `.jsonc` installs)."""
+    resources = [r["resource"] for r in DAILY_PROTECTED_PERMISSIONS] + list(DAILY_CONFIG_EDIT_RESOURCES)
+    if repo_root is not None:
+        root = Path(repo_root).resolve().as_posix()
+        resources += [f"{root}/.evoh", f"{root}/.evoh/*", f"{root}/.opencode/opencode.json", f"{root}/.opencode/opencode.jsonc",
+                      f"{root}/.opencode/plugins/*", f"{root}/opencode.json", f"{root}/opencode.jsonc"]
+    if config_home is not None:
+        home = Path(config_home).expanduser().resolve().as_posix()
+        resources += [f"{home}/opencode/*", f"{home}/evoh/*"]
+    if data_root is not None:
+        data = Path(data_root).expanduser().resolve().as_posix()
+        resources += [data, f"{data}/*"]
+    rules = [{"action": "edit", "resource": r, "effect": "deny"} for r in dict.fromkeys(resources)]
+    return rules + daily_shell_denies()
+
+
+def daily_policies(rules: Sequence[Mapping[str, str]]) -> list[dict[str, str]]:
+    """The same denies as V2 `tool.use` policies: they apply after agent rules (including agents from
+    other config files) and saved approvals, and only ever tighten."""
+    return [{"action": "tool.use", "resource": f"{r['action']}:{r['resource']}", "effect": "deny"} for r in rules]
+
+
+def protect_daily_config(config: Mapping[str, Any], *, repo_root: Path | None = None, install: bool = False,
+                         data_root: Path | None = None, config_home: Path | None = None) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Append interactive edit-denies, including after configured agent rules.
+
+    Returns a copy plus an ownership-only list of additions for uninstall (`rule` additions to a
+    `permissions` array; with `install`, also `policy` additions to the top-level `policies`).
+    Without `install` (controlled runs) only the `.evoh` denies are added, as before. With it, the
+    full daily rule set (`daily_install_permissions`) is added as permissions and as policies.
+    Shell denies are raw-text patterns: they stop direct EvoH authority commands, not a determined
+    host shell, which the prototype accepts as a residual risk.
+    """
+    import copy
+
+    out = copy.deepcopy(dict(config))
+    if install:
+        protected = daily_install_permissions(repo_root, data_root=data_root, config_home=config_home)
+    else:
+        protected = [dict(rule) for rule in DAILY_PROTECTED_PERMISSIONS]
+        if repo_root is not None:
+            absolute = (Path(repo_root).resolve() / ".evoh").as_posix()
+            protected.extend({"action": "edit", "resource": resource, "effect": "deny"}
+                             for resource in (absolute, absolute + "/*"))
+    additions: list[dict[str, Any]] = []
+    scopes: list[tuple[list[str], dict[str, Any]]] = [([], out)]
+    agents = out.get("agents", {})
+    if not isinstance(agents, dict):
+        raise ValueError("OpenCode agents must be an object")
+    for name, agent in agents.items():
+        if isinstance(agent, dict):
+            scopes.append((["agents", name], agent))
+    for location, scope in scopes:
+        existed = "permissions" in scope
+        rules = scope.setdefault("permissions", [])
+        if not isinstance(rules, list):
+            raise ValueError("OpenCode V2 permissions must be an ordered array")
+        # Preserve existing rules, even if equivalent. Appending last is what
+        # makes these denies effective after broad agent edit allows.
+        if rules[-len(protected):] == protected:
+            continue
+        for rule in protected:
+            rules.append(dict(rule))
+            additions.append({"location": location, "rule": dict(rule), "permissions_existed": existed})
+    if install:
+        existed = "policies" in out
+        policies = out.setdefault("policies", [])
+        if not isinstance(policies, list):
+            raise ValueError("OpenCode policies must be an ordered array")
+        statements = daily_policies(protected)
+        if policies[-len(statements):] != statements:
+            for statement in statements:
+                policies.append(dict(statement))
+                additions.append({"location": [], "policy": dict(statement), "policies_existed": existed})
+    return out, additions
+
 # Executor: full shell and edit inside the workspace, but build descriptors, injected harness
 # files and secrets are protected. Tests stay editable (adding regression tests is legitimate);
 # weakening existing tests is detected after the run by the assessment protocol.
@@ -185,6 +493,19 @@ EXECUTOR_PROTECTED_PERMISSIONS: tuple[dict[str, str], ...] = (
     {"action": "edit", "resource": "AGENTS.md", "effect": "deny"},
     {"action": "edit", "resource": ".opencode/*", "effect": "deny"},
 )
+
+
+
+def executor_protected_permissions(build_files: Sequence[str]) -> tuple[dict[str, str], ...]:
+    """`EXECUTOR_PROTECTED_PERMISSIONS` for a task whose profile declares `build_files` (a trailing `/` names a
+    directory): each is protected at the root and in subdirectories, plus the injected harness files."""
+    rules: list[dict[str, str]] = []
+    for f in build_files:
+        res = f"{f.rstrip('/')}/*" if f.endswith("/") else f
+        rules += [{"action": "edit", "resource": res, "effect": "deny"}, {"action": "edit", "resource": f"*/{res}", "effect": "deny"}]
+    rules += [{"action": "edit", "resource": "AGENTS.md", "effect": "deny"}, {"action": "edit", "resource": ".opencode/*", "effect": "deny"}]
+    return tuple(rules)
+
 
 # Improver authoring/composition: may edit only the harness tree under review and the answer file.
 IMPROVER_AUTHOR_PERMISSIONS: tuple[dict[str, str], ...] = (
@@ -274,6 +595,8 @@ def build_opencode_v2_config(
         ]
     if custom_providers:
         cfg["providers"] = dict(custom_providers)
+    if plugin_options and plugin_options.get("features"):
+        cfg, _ = protect_daily_config(cfg)
     return cfg
 
 
@@ -892,21 +1215,26 @@ class OpenCodeGatewayService:
         # Appended, so a revived server keeps the earlier log; only this launch's part is parsed.
         log_offset = self.log_path.stat().st_size if self.log_path.is_file() else 0
         self._log_file = self.log_path.open("a", encoding="utf-8")
-        self._proc = subprocess.Popen(
-            [
-                str(self.opencode_bin),
-                "serve",
-                "--hostname",
-                "127.0.0.1",
-                "--port",
-                str(self.port),
-            ],
-            cwd=str(self.workspace_dir),
-            env=self._service_env(),
-            stdout=self._log_file,
-            stderr=subprocess.STDOUT,
-            start_new_session=True,
-        )
+        try:
+            # Own session (killed as a group by `stop`), dies with this process, registered for shutdown (decision K).
+            self._proc = _spawn(
+                [
+                    str(self.opencode_bin),
+                    "serve",
+                    "--hostname",
+                    "127.0.0.1",
+                    "--port",
+                    str(self.port),
+                ],
+                cwd=str(self.workspace_dir),
+                env=self._service_env(),
+                stdout=self._log_file,
+                stderr=subprocess.STDOUT,
+            )
+        except BaseException:
+            self._log_file.close()
+            self._log_file = None
+            raise
 
         deadline = time.monotonic() + readiness_timeout_s
         last_err: Exception | None = None
@@ -934,6 +1262,9 @@ class OpenCodeGatewayService:
                     self._seeded = True
                 client._revive = lambda c=client: self._revive_into(c)
                 return client
+            except ProviderAuthError:
+                self.stop()  # missing credentials do not appear by waiting
+                raise
             except Exception as exc:
                 last_err = exc
                 time.sleep(0.2)
@@ -984,6 +1315,7 @@ class OpenCodeGatewayService:
                     self._proc.wait(timeout=4)
                 except ProcessLookupError:
                     pass
+        _forget(self._proc)
         self._proc = None
         if self._log_file is not None:
             self._log_file.close()
@@ -1289,14 +1621,13 @@ def run_episode(
 
     try:
         with stdout_path.open("w", encoding="utf-8") as out_f, stderr_path.open("w", encoding="utf-8") as err_f:
-            proc = subprocess.Popen(
+            proc = _spawn(
                 cmd,
                 cwd=str(run_cwd),
                 env=env,
                 stdin=subprocess.DEVNULL,
                 stdout=out_f,
                 stderr=err_f,
-                start_new_session=True,
             )
             while proc.poll() is None:
                 now = time.monotonic()
@@ -1320,6 +1651,7 @@ def run_episode(
                 proc.wait(timeout=3)
             except ProcessLookupError:
                 pass
+        _forget(proc)
 
     wall = round(time.monotonic() - start, 3)
     projection: ProjectedTrace | None = None

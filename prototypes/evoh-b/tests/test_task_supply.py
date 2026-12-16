@@ -44,6 +44,7 @@ from core.task_screen import screen_task
 from core.tasks import PreparedJavaTask
 
 GSON_REPO = Path(__file__).resolve().parents[3] / "references" / "projects" / "gson"
+LOGPROF_TEMPLATES = Path(__file__).resolve().parents[1] / "supply_data" / "gson" / "logprof_templates"  # Gson supply data
 
 
 # ── synthetic repositories ────────────────────────────────────────────────────
@@ -357,7 +358,10 @@ def test_write_bundle_is_a_loadable_screenable_task(tmp_path: Path) -> None:
 # ── log/profiling templates ───────────────────────────────────────────────────
 
 def test_logprof_templates_are_complete_and_briefs_do_not_leak() -> None:
-    templates = lp.load_templates()
+    templates = lp.load_templates(LOGPROF_TEMPLATES, repository="gson", module="gson")
+    assert all(t.task_id == f"gson-logprof-{t.key}" for t in templates)
+    with pytest.raises(ValueError, match="outside Maven module"):
+        lp.load_templates(LOGPROF_TEMPLATES, repository="gson", module="other")
     assert 8 <= len(templates) <= 12
     kinds = {t.kind for t in templates}
     assert kinds == {"slowdown", "profile_guided", "buried_log"}
@@ -371,7 +375,8 @@ def test_logprof_templates_are_complete_and_briefs_do_not_leak() -> None:
         assert t.hidden_test_path.endswith(t.hidden_test_class.replace(".", "/") + ".java")
         if t.timing_bound_s:
             assert f"timeout = {int(t.timing_bound_s * 1000):_}" in src
-        easy, hard = lp.render_briefs(t)
+        easy, hard = lp.render_briefs(t, "gson")
+        assert "Repository: `gson`" in hard and "Repository: `gson`" in easy
         simple = t.hidden_test_class.rsplit(".", 1)[1]
         for brief in (easy, hard):
             assert simple not in brief and "## Environment" in brief and "HiddenTest" not in brief
@@ -388,11 +393,34 @@ def test_logprof_templates_are_complete_and_briefs_do_not_leak() -> None:
     assert len(ids) == len(templates)
 
 
+def test_moved_logprof_templates_reproduce_the_recorded_bundles() -> None:
+    """The templates live in `supply_data/gson/` (Gson supply data, outside `core/`); the recorded DEV bundles they
+    produced keep their template hash and both briefs byte for byte. Routing is checked before a bundle is read."""
+    from core.p_assign import resolve_task_splits
+
+    root = Path(__file__).resolve().parents[3] / "work" / "evoh-p-track" / "tasks"
+    assert not (Path(lp.__file__).resolve().parent / "logprof_templates").exists()
+    templates = lp.load_templates(LOGPROF_TEMPLATES, repository="gson", module="gson", include_disabled=True)
+    present = [t for t in templates if (root / t.task_id).is_dir()]
+    if not present:
+        pytest.skip("recorded P-track task bundles not extracted")
+    splits = resolve_task_splits([t.task_id for t in present], learning_arm=False, strict_unknown=False)
+    dev = [t for t in present if splits[t.task_id].split == SplitKind.DEV]
+    assert len(dev) >= 8
+    runtime = "Java 21 (JDK 21) and Apache Maven 3.9"  # `mining.describe_toolchain` of the pinned toolchain
+    for t in dev:
+        meta = json.loads((root / t.task_id / "task_meta.json").read_text(encoding="utf-8"))
+        assert meta["validation_summary"]["template_sha256"] == t.content_hash, t.key
+        easy, hard = lp.render_briefs(t, "gson", runtime=runtime)
+        assert (root / t.task_id / "brief_hard.md").read_text(encoding="utf-8") == hard, t.key
+        assert (root / t.task_id / "brief_easy.md").read_text(encoding="utf-8") == easy, t.key
+
+
 @pytest.mark.skipif(not (GSON_REPO / ".git").exists(), reason="pinned gson repo missing")
 def test_logprof_injections_apply_to_pinned_head_and_touch_only_main_files(tmp_path: Path) -> None:
     head = tmp_path / "head"
     export_tree(GSON_REPO, sc.resolve_sha(GSON_REPO), head)
-    for t in lp.load_templates():
+    for t in lp.load_templates(LOGPROF_TEMPLATES, repository="gson", module="gson"):
         patch = t.read("inject.patch")
         ok, err = git_apply(head, patch, check_only=True)
         assert ok, (t.key, err)
@@ -485,13 +513,14 @@ def _bug_reply(target: fi.TargetMethod, old: str = "    for (int i = 0; i < valu
 
 
 def test_fault_targets_prompt_and_reply_parsing(fi_tree: Path) -> None:
-    targets = fi.select_target_methods(fi_tree, limit=10, min_lines=3)
+    targets = fi.select_target_methods(fi_tree, module="gson", limit=10, min_lines=3)
     assert [t.method for t in sorted(targets, key=lambda t: t.start_line)] == ["clamp", "sum"]  # annotations package excluded
-    assert targets == fi.select_target_methods(fi_tree, limit=10, min_lines=3)
+    assert targets == fi.select_target_methods(fi_tree, module="gson", limit=10, min_lines=3)
     sum_t = next(t for t in targets if t.method == "sum")
     assert (sum_t.start_line, sum_t.end_line, sum_t.class_name) == (14, 20, "com.google.gson.Calc")
-    system, user = fi.build_fault_prompt(sum_t, FI_SOURCE)
-    assert system == [fi.FAULT_SYSTEM] and "lines 14-20" in user and "   15      int total = 0;" in user
+    system, user = fi.build_fault_prompt(sum_t, FI_SOURCE, library_name="Calc")
+    assert system == [fi.fault_system("Calc")] and "lines 14-20" in user and "   15      int total = 0;" in user
+    assert "on the Calc Java library" in system[0]
 
     parsed = fi.parse_fault_reply(_bug_reply(sum_t), sum_t)
     assert parsed.ok and parsed.description == "skips the first element"
@@ -507,9 +536,9 @@ def test_fault_targets_prompt_and_reply_parsing(fi_tree: Path) -> None:
 
 
 def test_fault_generators_spend_cap_and_family_rule(tmp_path: Path) -> None:
-    fi.check_cross_family(ModelRef.parse(fi.DEFAULT_FAULT_MODEL), ModelRef.parse(fi.DEFAULT_EXECUTOR_MODEL))
+    fi.check_cross_family(ModelRef.parse(fi.default_fault_model()), ModelRef.parse(fi.default_executor_model()))
     with pytest.raises(ValueError, match="shares family"):
-        fi.check_cross_family(ModelRef.parse("github-copilot/gpt-6.1-sol#high"), ModelRef.parse(fi.DEFAULT_EXECUTOR_MODEL))
+        fi.check_cross_family(ModelRef.parse("github-copilot/gpt-6.1-sol#high"), ModelRef.parse(fi.default_executor_model()))
     target = fi.TargetMethod("f.java", "p.F", "m", "m()", 1, 9)
 
     class FakeClient:
@@ -535,47 +564,50 @@ def test_fault_generators_spend_cap_and_family_rule(tmp_path: Path) -> None:
     dry = fi.DryRunFaultGenerator(tmp_path / "prompts")
     assert dry.generate(target, ["s"], "u").text == ""
     prompt = json.loads((tmp_path / "prompts" / "001.json").read_text())
-    assert prompt["role"] == fi.FAULT_ROLE and prompt["model"] == fi.DEFAULT_FAULT_MODEL
+    assert prompt["role"] == fi.FAULT_ROLE and prompt["model"] == fi.default_fault_model()  # the configured reviewer role
     scripted = fi.ScriptedFaultGenerator(lambda t, u: "x")
     assert scripted.generate(target, [], "u").replayed and scripted.calls == [target.target_id]
 
 
 def test_fault_test_removal_levels(fi_tree: Path) -> None:
-    plan, why = fi.plan_test_removal(fi_tree, ["com.google.gson.CalcTest#testSum"])
+    plan, why = fi.plan_test_removal(fi_tree, ["com.google.gson.CalcTest#testSum"], module="gson")
     assert plan is not None and plan.classes["com.google.gson.CalcTest"]["level"] == "method"
     tree = sc.clone_tree(fi_tree, fi_tree.parent / "t1")
     fi.apply_test_removal(tree, plan)
     src = (tree / FI_TEST).read_text()
     assert "testSum" not in src and count_test_methods(src) == 2
     all_three = [f"com.google.gson.CalcTest#{m}" for m in ("testClamp", "testSum", "testOther")]
-    plan, _ = fi.plan_test_removal(fi_tree, all_three)
+    plan, _ = fi.plan_test_removal(fi_tree, all_three, module="gson")
     assert plan.classes["com.google.gson.CalcTest"] == {"file": FI_TEST, "level": "class", "methods": sorted(m.split("#")[1] for m in all_three), "reason": "no_test_left"}
-    plan, _ = fi.plan_test_removal(fi_tree, ["com.google.gson.CalcTest$Inner#testX"])
+    plan, _ = fi.plan_test_removal(fi_tree, ["com.google.gson.CalcTest$Inner#testX"], module="gson")
     assert plan.classes["com.google.gson.CalcTest"]["level"] == "class"
-    plan, why = fi.plan_test_removal(fi_tree, ["com.google.gson.Missing#t"])
+    plan, why = fi.plan_test_removal(fi_tree, ["com.google.gson.Missing#t"], module="gson")
     assert plan is None and "not found" in why
 
 
 def test_fault_run_scripted_and_dry_run_without_evaluation(fi_tree: Path, tmp_path: Path) -> None:
     repo = tmp_path / "frepo"
     sc.clone_tree(fi_tree, repo)  # a git repo whose HEAD holds the synthetic tree
-    sum_t = next(t for t in fi.select_target_methods(fi_tree, limit=10, min_lines=3) if t.method == "sum")
+    sum_t = next(t for t in fi.select_target_methods(fi_tree, module="gson", limit=10, min_lines=3) if t.method == "sum")
     scripted = fi.ScriptedFaultGenerator(lambda t, u: _bug_reply(t) if t.method == "sum" else "")
-    res = fi.run_fault_injection(scripted, repo, out_root=tmp_path / "out", supply_dir=tmp_path / "sup", targets=[sum_t], evaluate=False)
+    src = dict(repository="calc", module="gson", library_name="Calc")
+    res = fi.run_fault_injection(scripted, repo, out_root=tmp_path / "out", supply_dir=tmp_path / "sup", targets=[sum_t], evaluate=False,
+                                 **src)
     assert res["generated"] == 1 and res["generator_family"] == "moonshot" and res["executor_family"] == "openai"
     assert res["spent_usd"] == 0.0 and scripted.calls == [sum_t.target_id]
     dry = fi.DryRunFaultGenerator(tmp_path / "prompts")
-    res = fi.run_fault_injection(dry, repo, out_root=tmp_path / "out", supply_dir=tmp_path / "sup", limit=5, evaluate=False)
+    res = fi.run_fault_injection(dry, repo, out_root=tmp_path / "out", supply_dir=tmp_path / "sup", limit=5, evaluate=False, **src)
     assert res["no_reply"] == res["targets"] == 2 and len(list((tmp_path / "prompts").glob("*.json"))) == 2
+    assert all("on the Calc Java library" in json.loads(p.read_text())["system"][0] for p in (tmp_path / "prompts").glob("*.json"))
 
     class Capped:
-        model = ModelRef.parse(fi.DEFAULT_FAULT_MODEL)
+        model = ModelRef.parse(fi.default_fault_model())
         spent_usd = 1.0
 
         def generate(self, *a):  # noqa: ANN002
             raise SpendCapReached("cap")
 
-    res = fi.run_fault_injection(Capped(), repo, out_root=tmp_path / "out", supply_dir=tmp_path / "sup", limit=5, evaluate=False)
+    res = fi.run_fault_injection(Capped(), repo, out_root=tmp_path / "out", supply_dir=tmp_path / "sup", limit=5, evaluate=False, **src)
     assert res["stopped"] == "cap" and res["generated"] == 0
 
 
@@ -674,7 +706,7 @@ def test_real_gson_scripted_fault_injection_end_to_end(tmp_path: Path) -> None:
     gen = fi.ScriptedFaultGenerator(lambda t, _u: reply)
     res = fi.run_fault_injection(
         gen, GSON_REPO, out_root=tmp_path / "out", supply_dir=tmp_path / "sup", targets=[target], toolchain=tc,
-        flake_reruns=1, max_parallel=1,
+        flake_reruns=1, max_parallel=1, repository="gson", module="gson", library_name="Gson",
     )
     assert res["validated"] == 1, (res, (tmp_path / "sup" / "fault_candidates.jsonl").read_text()[-1500:])
     bundle = next(p for p in (tmp_path / "out").iterdir() if p.name.startswith("gson-fault-"))

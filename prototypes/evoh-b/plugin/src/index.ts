@@ -395,6 +395,15 @@ const evohGatewayPlugin = Plugin.define({
         const sessionID = typeof input["sessionID"] === "string" ? input["sessionID"] : "";
         return { result: await features.capture(sessionID, "operator") };
       },
+      dailyWorkflow: async (rawInput, rpcCtx) => {
+        if (features === undefined) {
+          return rpcCtx.error("features_disabled", "evoh features are not enabled", { reason: "features_disabled" });
+        }
+        const input = isRecord(rawInput) ? rawInput : {};
+        const args = isRecord(input["args"]) ? input["args"] : {};
+        return { result: await features.operatorAction(String(input["action"] ?? ""), args,
+          typeof input["sessionID"] === "string" ? input["sessionID"] : undefined) };
+      },
     });
 
     const generateReg = await ctx.session.hook("generate", (event) => {

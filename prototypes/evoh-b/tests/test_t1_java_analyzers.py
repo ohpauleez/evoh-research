@@ -48,9 +48,14 @@ from core.records import EvidenceClass, SignalStatus
 from core.signals import diff_findings, workspace_source_fingerprint
 from core.t1_base import BuiltWorkspace, Dispatch, T1Context, changed_line_map
 from core.t1_java_eval import workspace_diff
-from core.tasks import DEFAULT_JAVA_HOME, DEFAULT_M2_REPO, JavaToolchain
+from core.tasks import JavaToolchain, discover_java_toolchain
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+try:  # the research toolchain (`[toolchain]` of work/evoh-b/evoh-research.toml, see tests/conftest.py)
+    _TC = discover_java_toolchain()
+    DEFAULT_JAVA_HOME, DEFAULT_M2_REPO = _TC.java_home, _TC.m2_repo
+except RuntimeError:
+    DEFAULT_JAVA_HOME, DEFAULT_M2_REPO = Path("/nonexistent-jdk"), Path("/nonexistent-m2")
 GSON_REPO = REPO_ROOT / "references" / "projects" / "gson"
 JAVAC = DEFAULT_JAVA_HOME / "bin" / "javac"
 EP_JAR = DEFAULT_M2_REPO / "com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar"

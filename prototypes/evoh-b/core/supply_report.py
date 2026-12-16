@@ -1,4 +1,4 @@
-"""Task-supply report (`work/evoh-p-track/supply/report.md` + `report.json`).
+"""Task-supply report (`<supply dir>/report.md` + `report.json`).
 
 Reads the registry, the per-source candidate logs written by `raf_tasks`, `logprof_tasks` and
 `fault_inject`, the run summaries, and the semantic screen (`task_screen.screen_registry`, run
@@ -14,7 +14,7 @@ from pathlib import Path
 import time
 from typing import Any, Mapping, Sequence
 
-from .supply_common import DEFAULT_OUT_ROOT, DEFAULT_SUPPLY_DIR, registry_rows
+from .supply_common import registry_rows
 from .task_screen import screen_registry
 from .tasks import _read_jsonl
 
@@ -34,7 +34,7 @@ def _load_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
 
-def build_supply_report(out_root: Path = DEFAULT_OUT_ROOT, supply_dir: Path = DEFAULT_SUPPLY_DIR, *, run_screen: bool = True) -> dict[str, Any]:
+def build_supply_report(out_root: Path, supply_dir: Path, *, run_screen: bool = True) -> dict[str, Any]:
     out_root, supply_dir = Path(out_root), Path(supply_dir)
     registry = _latest(registry_rows(out_root))
     screen = {r.task_id: r.to_dict() for r in screen_registry(out_root)} if run_screen and registry else {}
@@ -236,7 +236,7 @@ def render_supply_report_md(rep: Mapping[str, Any]) -> str:
     return "\n".join(parts)
 
 
-def write_supply_report(out_root: Path = DEFAULT_OUT_ROOT, supply_dir: Path = DEFAULT_SUPPLY_DIR, *, notes: str = "") -> tuple[Path, Path]:
+def write_supply_report(out_root: Path, supply_dir: Path, *, notes: str = "") -> tuple[Path, Path]:
     rep = build_supply_report(out_root, supply_dir)
     supply_dir = Path(supply_dir)
     supply_dir.mkdir(parents=True, exist_ok=True)
@@ -248,8 +248,8 @@ def write_supply_report(out_root: Path = DEFAULT_OUT_ROOT, supply_dir: Path = DE
 
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Write the task-supply report")
-    ap.add_argument("--out", type=Path, default=DEFAULT_OUT_ROOT)
-    ap.add_argument("--supply-dir", type=Path, default=DEFAULT_SUPPLY_DIR)
+    ap.add_argument("--out", type=Path, required=True, help="task bundle root")
+    ap.add_argument("--supply-dir", type=Path, required=True)
     ap.add_argument("--notes", type=Path, default=None, help="markdown appended to report.md")
     args = ap.parse_args(argv)
     notes = args.notes.read_text(encoding="utf-8") if args.notes else ""

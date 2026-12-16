@@ -3,9 +3,10 @@
 `core/h2_prompts.py` is the upstream Harness2 prompt module, vendored verbatim. This module only
 supplies:
 
-- `JAVA_REPO_PROMPTS`: the benchmark slot values for Java repository maintenance. They follow
-  Harness2's own `code` profile for repository work (`benchmarks/workbuddy.py`) with a Java/Maven
-  lens added as `domain_guidance`.
+- `bench_prompts(profile)`: the benchmark slot values for repository maintenance. They follow
+  Harness2's own `code` profile for repository work (`benchmarks/workbuddy.py`); the language/repository
+  profile (`core/lang_profiles.py`, `[prompts]`) supplies the work description and the `domain_guidance`
+  lens. `JAVA_REPO_PROMPTS` is the `java-maven` profile's set, the default of every job builder.
 - The two prompt configurations:
   - `H2-code-faithful`: exactly the upstream jobs (`propose`, `aggregate`/`compose_round`,
     `select`, `experience`) for the sequential mode at budget k.
@@ -15,14 +16,17 @@ supplies:
 """
 from __future__ import annotations
 
+from dataclasses import replace
 import re
 
 from . import h2_prompts as H2
 from .harness_tree import OPENCODE_V2_SURFACE
+from .lang_profiles import DEFAULT_PROFILE, LangProfile, load_profile
 
 BenchPrompts = H2.BenchPrompts
 
-JAVA_REPO_PROMPTS = BenchPrompts(
+# The generic repository-work slots; a profile's `[prompts]` table replaces any of them.
+REPO_PROMPTS = BenchPrompts(
     work=(
         "Software maintenance in a real repository from a concise user request. The work "
         "product is a focused repository change, not an explanatory document. Surrounding "
@@ -61,15 +65,20 @@ JAVA_REPO_PROMPTS = BenchPrompts(
         "appropriate tests when the request warrants them, avoids broad rewrites, and contains "
         "no generated or unfinished debris."
     ),
-    domain_guidance=(
-        "JAVA LIBRARY LENS. The agent works in a checkout of a Java library built with Maven on "
-        "JDK 21, offline: dependencies are pre-cached and nothing new can be downloaded. Public "
-        "API and binary compatibility, documented exception types and messages, and the "
-        "library's strict versus lenient parsing modes are part of the contract callers rely on. "
-        "The narrowest useful check is one test class run for one module; the module's own test "
-        "suite is the broader compatible check."
-    ),
 )
+
+
+def bench_prompts(profile: LangProfile | str | None = None) -> BenchPrompts:
+    """The editor-mission slots for a language/repository profile (default `java-maven`)."""
+    prof = profile if isinstance(profile, LangProfile) else load_profile(profile or DEFAULT_PROFILE)
+    return replace(REPO_PROMPTS, **dict(prof.prompts))
+
+
+def _bp(bp: BenchPrompts | None, profile: LangProfile | str | None) -> BenchPrompts:
+    return bp if bp is not None else bench_prompts(profile)
+
+
+JAVA_REPO_PROMPTS = bench_prompts(DEFAULT_PROFILE)
 
 SURFACE = OPENCODE_V2_SURFACE
 
@@ -165,8 +174,9 @@ Beyond C1–C7, the main evoh-b surface exposes these additional declarative/exe
   `positional_first_turn_anchor` (one line, ≤300 chars, rendered verbatim), `recall_top_k` (integer 1–10).
   Kernel visibility features and the placement of per-turn state (after the conversation history) stay fixed.
 - `policies/c10_work.json` (C10): **bounded revision** before delivery (NOT plugin enforcement).
-  Specify trusted kernel-defined required checks (`compile`, `module_tests`, `targeted_test`,
-  `openjml_esc`). On `finish_requested`, unmet checks trigger at most 1–2 bounded continuations,
+  Specify trusted kernel-defined required checks (`compile`, `module_tests`, `targeted_test` and
+  `openjml_esc` for Maven/JVM tasks; `command`, the task's own public checks, for other tasks; a kind must suit the
+  task). On `finish_requested`, unmet checks trigger at most 1–2 bounded continuations,
   else the run ends with `invalid_delivery`. Point the INV "ignored invariant" lever at C10.
 - `programs/<name>/program.py` + `programs/<name>/PROGRAM.md` (C11): deterministic LM programs
   invoked by the executor via `evoh_program(name, args)`. Must satisfy the D-6 contract (applicability,
@@ -196,8 +206,9 @@ def propose_job(
     k: int = 1,
     index: int = 1,
     round_t: int | None = None,
-    bp: BenchPrompts = JAVA_REPO_PROMPTS,
+    bp: BenchPrompts | None = None,
     has_lessons: bool = False,
+    profile: LangProfile | str | None = None,
 ) -> str:
     """INV/DOM proposer job.
 
@@ -205,6 +216,7 @@ def propose_job(
     exactly as upstream `run_sequential` calls it. Adapted: the budget-free form (k=1) with the
     round stated only as "round t", plus EvoH blocks.
     """
+    bp = _bp(bp, profile)
     if mode == MODE_CODE_FAITHFUL:
         return H2.propose(bp, dim, SURFACE, k=k, index=index, round_t=round_t)
     job = H2.propose(bp, dim, SURFACE, k=1, index=1, round_t=round_t)
@@ -245,8 +257,9 @@ def compose_job(
     t: int,
     k: int = 1,
     base_runs: int = 2,
-    bp: BenchPrompts = JAVA_REPO_PROMPTS,
+    bp: BenchPrompts | None = None,
     has_lessons: bool = False,
+    profile: LangProfile | str | None = None,
 ) -> str:
     """Composition job for checkpoint c_t.
 
@@ -256,6 +269,7 @@ def compose_job(
     delivered or built on in a further round"), and the accurate `base_runs` count so the prompt
     never reveals whether this is the last round (P12) or contradicts the base rollout count.
     """
+    bp = _bp(bp, profile)
     if mode == MODE_CODE_FAITHFUL:
         return H2.aggregate(bp, SURFACE, k=1, index=1) if k == 1 else H2.compose_round(bp, SURFACE, t=t, k=k)
     sentinel_k = 10_000
@@ -280,10 +294,12 @@ def aggregate_job(
     k: int,
     index: int,
     base_runs: int | None = None,
-    bp: BenchPrompts = JAVA_REPO_PROMPTS,
+    bp: BenchPrompts | None = None,
     has_lessons: bool = False,
+    profile: LangProfile | str | None = None,
 ) -> str:
     """Parallel `agg` composer job (upstream `H2.aggregate`)."""
+    bp = _bp(bp, profile)
     if mode == MODE_CODE_FAITHFUL:
         return H2.aggregate(bp, SURFACE, k=k, index=index)
     job = H2.aggregate(bp, SURFACE, k=k, index=index)
@@ -295,14 +311,16 @@ def aggregate_job(
     return job
 
 
-def select_job(n: int, *, pool_kind: str, assets_note: str = "", bp: BenchPrompts = JAVA_REPO_PROMPTS) -> str:
+def select_job(n: int, *, pool_kind: str, assets_note: str = "", bp: BenchPrompts | None = None,
+               profile: LangProfile | str | None = None) -> str:
     """Blind selection job (upstream `select`); `pool_kind="mixed"` when unmodified runs compete."""
-    return H2.select(bp, n, pool_kind=pool_kind, assets_note=assets_note)
+    return H2.select(_bp(bp, profile), n, pool_kind=pool_kind, assets_note=assets_note)
 
 
-def experience_job(*, mode: str, bp: BenchPrompts = JAVA_REPO_PROMPTS, has_lessons: bool = False) -> str:
+def experience_job(*, mode: str, bp: BenchPrompts | None = None, has_lessons: bool = False,
+                   profile: LangProfile | str | None = None) -> str:
     """Reflection job (upstream `experience`); adapted mode adds the EvoH evidence pointers."""
-    job = H2.experience(bp)
+    job = H2.experience(_bp(bp, profile))
     if mode == MODE_CODE_FAITHFUL:
         return job
     extra = [EVOH_ADAPTED_EVIDENCE]

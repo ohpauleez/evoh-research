@@ -1,0 +1,125 @@
+# Language/repository profile: Java repositories built with Maven (core/lang_profiles.py).
+# Everything here is generic Java/Maven knowledge. Settings for one repository or task belong in its
+# repository configuration (`[profile.java-maven]` in an evoh.toml layer) or in the task's metadata
+# (`profile_overrides`), never here.
+
+name = "java-maven"
+language = "java"            # the scope component: evoh/exec/java, evoh/improve/java/<repository>
+language_name = "Java"       # the language as prompts name it
+description = "Java repositories built with Maven"
+
+[build]
+tool = "maven"
+markers = ["pom.xml"]        # files at the repository root that select this profile
+build_command = "mvn -o -q{module_flag} test-compile"
+test_command = "mvn -o -q{module_flag} test"
+targeted_test_command = "mvn -o -q{module_flag} test -Dtest={test}"
+build_files = ["pom.xml", ".mvn/"]
+# Shell programs whose runs create Belief entries (core/executor_state.py).
+verification_tools = ["mvn", "mvnw", "gradle", "gradlew", "javac", "openjml"]
+
+[files]
+source_extensions = [".java"]
+source_globs = ["src/main/java/**/*.java", "*/src/main/java/**/*.java"]
+test_globs = ["src/test/java/**/*.java", "*/src/test/java/**/*.java"]
+# Files whose changes make a Belief entry stale (core/executor_state.py `source_state`).
+state_extensions = [".java", ".kt", ".kts", ".groovy", ".scala", ".xml", ".gradle", ".properties", ".jml", ".yaml", ".yml", ".json", ".toml"]
+state_filenames = []
+skip_dirs = [".git", "target", "build", "out", "node_modules", ".gradle", ".idea", ".opencode", ".evoh", "__pycache__", ".venv"]
+
+[tests]
+framework = "JUnit 4"
+framework_symbols = ["org.junit.Test", "org.junit.Assert"]
+assertion_libraries = []
+compiler_checks = []         # e.g. ["Error Prone", "-Werror"]; detected from the build files below
+strictness_advice = "avoid deprecated APIs, raw types, discarded return values and logic inside assertThrows lambdas (compute arguments first), or add @SuppressWarnings"
+code_fence = "java"
+
+# Repository detection (public build files only; the module's file is read too). `set` replaces fields,
+# `add` appends to list fields. Rules apply in order.
+[[tests.detect]]
+file = "pom.xml"
+pattern = '<artifactId>\s*junit-jupiter'
+set = { framework = "JUnit 5", framework_symbols = ["org.junit.jupiter.api.Test", "org.junit.jupiter.api.Assertions"] }
+
+[[tests.detect]]
+file = "pom.xml"
+pattern = '<groupId>\s*com\.google\.truth\s*</groupId>'
+add = { assertion_libraries = ["com.google.common.truth.Truth"] }
+
+[[tests.detect]]
+file = "pom.xml"
+pattern = '<artifactId>\s*assertj-core'
+add = { assertion_libraries = ["org.assertj.core.api.Assertions"] }
+
+[[tests.detect]]
+file = "pom.xml"
+pattern = '-Xplugin:ErrorProne|<artifactId>\s*error_prone_core'
+add = { compiler_checks = ["Error Prone"] }
+
+[[tests.detect]]
+file = "pom.xml"
+pattern = '<failOnWarning>\s*true|-Werror'
+add = { compiler_checks = ["-Werror"] }
+
+[selection]
+# Task types (task metadata `task_type`) this profile serves when the metadata names no profile.
+task_types = ["maven", "composed_maven", "composed", "logprof", "raf", "fault"]
+
+[prompts]
+# Editor-mission slots (core/prompts_v2.py `bench_prompts`). Unset slots keep the generic repository text.
+domain_guidance = "JAVA PROJECT LENS. The agent works in a checkout of a Java project built with Maven, offline: dependencies are pre-cached and nothing new can be downloaded. Public API and binary compatibility, documented exception types and messages, and the configuration modes the project documents are part of the contract callers rely on. The narrowest useful check is one test class run for one module; the module's own test suite is the broader compatible check."
+
+[distill]
+# Executor-lesson distillation wording (core/exec_distill.py).
+task_noun = "a Java repository task"
+repository_kind = "this kind of repository"
+
+[exploit]
+# Profile-specific ways to skip or weaken checks; the generic patterns live in core/exec_distill.py.
+patterns = ['-DskipTests', 'maven\.test\.skip', '@Ignore', '@Disabled']
+build_file_patterns = ['pom\.xml', 'pom', '\.mvn']
+
+[lessons]
+exec_task_type = "repo-fix"      # executor-experience lessons (distillation, the bank)
+improver_task_type = "bugfix"    # improver-library lessons (reflection, promotion, retrieval)
+
+[brief]
+# The task brief's fixed environment section and rules, as the executor sees them (standing instructions).
+environment = """## Environment
+- Java (JDK) and Apache Maven (`mvn` is on PATH).
+- Maven runs offline (`-o`); all build and test dependencies are pre-cached. There is no network access.
+- Run one test class{module_scope}: `mvn -o -q{module_flag} test -Dtest=SomeTest`
+- Compile main and test sources: `mvn -o -q{module_flag} test-compile`
+"""
+rules = "Diagnose the root cause across the repository and implement a clean fix without modifying unrelated behavior. Adding new tests is welcome; do not delete or weaken existing tests and do not edit build files (`pom.xml`, `.mvn/`)."
+
+[genericity]
+# D-2 screen of fix diffs (core/archive.py): names too generic to mark a task instance, and how to find names.
+generic_identifiers = [
+  "abstract", "assert", "boolean", "break", "byte", "case", "catch", "char", "class", "const", "continue", "default",
+  "double", "else", "enum", "extends", "final", "finally", "float", "goto", "implements", "import", "instanceof",
+  "interface", "long", "native", "package", "private", "protected", "public", "return", "short", "static",
+  "strictfp", "super", "switch", "synchronized", "this", "throw", "throws", "transient", "void", "volatile", "while",
+  "true", "false", "null", "var", "record", "yield", "sealed", "permits",
+  "String", "Object", "Integer", "Long", "Double", "Float", "Short", "Byte", "Boolean", "Character", "Number", "Math",
+  "System", "Class", "BigDecimal", "BigInteger", "List", "Map", "Set", "HashMap", "ArrayList", "LinkedList",
+  "Collection", "Collections", "Arrays", "Iterator", "Iterable", "Optional", "Stream", "Objects", "StringBuilder",
+  "StringBuffer", "CharSequence", "Comparable", "Exception", "RuntimeException", "IllegalArgumentException",
+  "IllegalStateException", "NullPointerException", "NumberFormatException", "UnsupportedOperationException",
+  "IOException", "AssertionError", "Throwable", "Error", "Override", "Deprecated", "SuppressWarnings",
+  "FunctionalInterface", "Test", "Before", "After", "BeforeEach", "AfterEach",
+  "equals", "hashCode", "toString", "compareTo", "getClass", "valueOf", "parse", "length", "size", "isEmpty",
+  "append", "charAt", "assertThat", "assertEquals", "assertTrue", "assertFalse", "assertNull", "assertNotNull",
+  "assertThrows", "fail", "isEqualTo", "isNotEqualTo", "isTrue", "isFalse", "isNull", "isNotNull", "hasSize",
+  "contains", "containsExactly", "expected", "actual", "value", "other", "result", "index", "count", "name", "type",
+  "main", "args", "self", "None", "True", "False",
+]
+declaration_patterns = [
+  '\b(?:class|interface|enum|record)\s+([A-Za-z_][A-Za-z0-9_]*)',
+  '\b([A-Za-z_][A-Za-z0-9_]*)\s*\(',
+  '\b(?:this|super)\.([A-Za-z_][A-Za-z0-9_]*)',
+  '\b([A-Za-z_][A-Za-z0-9_]*)\s*=(?!=)',
+]
+skip_line_prefixes = ["import ", "package "]
+comment_prefixes = ["//", "*", "/*"]

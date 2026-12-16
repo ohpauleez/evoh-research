@@ -6,8 +6,8 @@
   `splits.jsonl` recorded it at capture time (before any learner can read the capture).
 - **Reset:** `evoh daily reset` leaves no repository data (only the install backup when installed)
   and leaves other repositories untouched.
-- **Redaction:** the planted-secret corpus report (`work/evoh-p-track/p1/redaction_report.json`,
-  written by `tests/test_redaction.py`): 0 unredacted secrets over >= 50 types; false-positive rate.
+- **Redaction:** the planted-secret corpus report (`--redaction-report`, written by `tests/test_redaction.py`):
+  0 unredacted secrets over >= 50 types; false-positive rate.
 - **P6 and latency:** the qualification spikes, re-run (`qualify_p.q_p6_equality`, `q_latency`).
 
 The one-week daily-use goal is the operator's; it is not something a test can stand in for.
@@ -23,9 +23,6 @@ from typing import Any, Mapping, Sequence
 from .daily import RepoData, capture_split, load_or_create_secret, reset
 from .mock_provider import MockProvider, ScriptedResponder, Step
 from .qualify_p import _episode, _fresh, _service, _workspace, q_latency, q_p6_equality, MODEL
-
-REPO_ROOT = Path(__file__).resolve().parents[3]
-REDACTION_REPORT = REPO_ROOT / "work" / "evoh-p-track" / "p1" / "redaction_report.json"
 
 
 def _wait_captures(data: RepoData, sessions: Sequence[str], timeout_s: float) -> None:
@@ -121,7 +118,7 @@ def g_reset(capture_result: Mapping[str, Any]) -> dict[str, Any]:
     return {"item": "reset", "pass": all(checks.values()), "checks": checks, "files_before": len(before), "left": left}
 
 
-def g_redaction(report: Path = REDACTION_REPORT) -> dict[str, Any]:
+def g_redaction(report: Path) -> dict[str, Any]:
     if not report.is_file():
         return {"item": "redaction corpus", "pass": False, "checks": {"report_present": False}}
     d = json.loads(report.read_text(encoding="utf-8"))
@@ -138,14 +135,14 @@ def g_redaction(report: Path = REDACTION_REPORT) -> dict[str, Any]:
             "false_positives": {k: fp.get(k) for k in ("files", "mb", "redactions", "redactions_per_mb", "file_fp_rate")}}
 
 
-def run_gates(out: Path, *, work: Path) -> dict[str, Any]:
+def run_gates(out: Path, *, work: Path, redaction_report: Path) -> dict[str, Any]:
     work.mkdir(parents=True, exist_ok=True)
     results: dict[str, Any] = {}
     t0 = time.monotonic()
     cap = g_capture_and_splits(work)
     results["capture_and_splits"] = {k: v for k, v in cap.items() if not k.startswith("_")}
     results["reset"] = g_reset(cap)
-    results["redaction"] = g_redaction()
+    results["redaction"] = g_redaction(redaction_report)
     results["p6_equality"] = q_p6_equality(work)
     results["latency"] = q_latency(work)
     results["daily_use_week"] = {"item": "one week of daily use", "pass": None, "note": "operator-run; not testable here"}
@@ -158,10 +155,11 @@ def run_gates(out: Path, *, work: Path) -> dict[str, Any]:
 
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m core.p1_gates")
-    ap.add_argument("--out", type=Path, default=REPO_ROOT / "work" / "evoh-p-track" / "p1" / "p1_gates.json")
-    ap.add_argument("--work", type=Path, default=Path("/tmp/opencode/p1-gates"))
+    ap.add_argument("--out", type=Path, required=True, help="the gates report (JSON)")
+    ap.add_argument("--work", type=Path, required=True, help="scratch directory (outside the repository)")
+    ap.add_argument("--redaction-report", type=Path, required=True, help="the planted-secret corpus report")
     a = ap.parse_args(argv)
-    res = run_gates(a.out, work=a.work)
+    res = run_gates(a.out, work=a.work, redaction_report=a.redaction_report)
     print(json.dumps({k: v.get("pass") if isinstance(v, dict) else v for k, v in res.items()}, indent=1))
     return 0 if res["summary"]["automated_gates_pass"] else 1
 

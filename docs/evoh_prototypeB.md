@@ -309,12 +309,25 @@ policies and LM programs, and drops C8 plugins.
   a continuation that re-runs a task the source chain committed records the new outcomes as new evidence, and
   `v0000` (`source_task_ids`), the commit summary and `stream_report.json` (`repeated_source_tasks`) report the
   repeat (operator decision, second review of 2026-12-11).
+- **Stopping and liveness (2026-12-14, decision K).** On SIGTERM or SIGHUP a stream starts no new block, task, gateway
+  or commit, terminates its gateways and closes its ledger; the running block stays uncommitted and completes on
+  resume. Gateway processes die with their parent (`PR_SET_PDEATHSIG`). The stream writes `heartbeat.json` every 30 s
+  (stale after 180 s), and `stream.lock` records the owning process, so a refused second writer is told who holds it.
 - Durability beyond published state is best-effort in this prototype (operator decision): staged evidence and raw
   trajectories are written atomically but not flushed individually.
 
-**Consequence.** Inheritance runs from one block to the next, never within a block. With about 60 DEV tasks in blocks of
-5, the archive updates about 12 times per stream. That coarse granularity is accepted for v1. Task-boundary artifact
-admission with block-boundary refits is a possible v2.
+**Consequence.** Inheritance runs from one block to the next, never within a block.
+- **Block cadence (revised 2026-12-14).** A stream starts with 3 warm-up blocks of one wave each (`parallel` tasks),
+  then uses blocks of 2 × `parallel` (`[stream] warmup_blocks`, `warmup_block_size`, `block_size`). At parallel 2, a
+  60-task stream commits about 17 times, against 12 with blocks of 5.
+- **Rationale.**
+  - Measured commit cost is negligible: commit-time model calls cost $0.003–0.015 per block on every recorded stream,
+    and a commit finishes within seconds, against about an hour per task.
+  - Two full waves leave no idle slot; a block of 5 at width 2 idles a sixth of its slot time.
+  - The denser start follows continual-harness's early cadence.
+  - Siblings within a block see one snapshot, as in EvoHarness-RL's batch-frozen bank.
+- **Appends and resumes.** Appended tasks form regular-size blocks; a resume keeps the stored membership.
+- Task-boundary artifact admission with block-boundary refits remains a possible v2.
 
 ### 2.2 Identity stamp
 
@@ -637,7 +650,25 @@ arm: positional anchors, and which verbs are available.
   - retrieval top score and whether retrieval found nothing;
   - the parent tree's stratum;
   - prior visibility outcomes for that parent.
-- Arms are chosen by softmax over posterior-mean scores, mixed with an exploration floor ε. **Propensities are the
+- **Default-arm mode (decision I, 2026-12-14; the default).**
+  - **Mixture.** The default arm (`none`) gets probability 1 − ε, and the other arms share ε in the ratio `view` 2 :
+    `lessons` 2 : `view+lessons` 1. This is ShinkaEvolve's ε-greedy-around-a-winner, with the smallest share for the
+    arm the offline estimate rates worst. Offline estimate against `none`: `view` −0.02 [−0.047, 0.009], `lessons`
+    −0.05 [−0.075, −0.024], `view+lessons` −0.17 [−0.213, −0.130].
+  - **ε schedule** by block: 0.20 for blocks 1–3, annealed (EvoHarness-RL's ½(1 + cos) form) to 0.10 by block 6,
+    then held; never below 0.05. A tree's C9 file that sets `epsilon` explicitly overrides the schedule, and the
+    decision records the source.
+  - **Logged on every decision:** the full probability vector, ε and its source, the mode, the default arm, the block
+    index and the policy version.
+  - **Switching the default** happens only at a block-end refit. Per-arm means are importance-weighted (Hajek,
+    1/propensity) with delta-method standard errors. Another arm replaces the default when its difference has a
+    one-sided 95% lower bound above 0, with at least 6 settled rows per arm. Every evaluation is recorded in the
+    commit summary.
+  - **Why keep every arm.** `view+lessons` stays in the action set: EvoHarness-RL shows always-on state helping
+    untrained executors, and the offline data used a different state placement.
+  - **Settings:** `[visibility]` in the configuration.
+- **Softmax mode** (`mode = "softmax"`, the earlier behaviour, unchanged): arms are chosen by softmax over
+  posterior-mean scores, mixed with an exploration floor ε. **Propensities are the
   explicit mixture probabilities**, not posterior densities.
 
 **Reward.** R = Q − λ·C_norm, with:
@@ -709,7 +740,7 @@ This is a narrower substitute for Harness2's enforcement plugins, and is listed 
 | **Parallel "agg" mode** | Port `run_parallel` from `harness2/core/recursion.py:354-460`: 2k independent INV/DOM candidates from shared evidence, then k independent composers, then k finals, plus the diversity metric. The vendored prompts already handle `k` and `index`. **k=1 by default during qualification.** At k=1, agg and seq are identical, so agg is qualified by the required k=2 smoke run. k=2 becomes the research default only if its incremental quality–cost value is measured. |
 | **Cross-task library** | One library per (stream, arm, domain), trimmed to tasks in earlier blocks, and kept across the stream. The faithful arm gets the whole-library copy; the main arm gets an archive view plus lessons (Tier D). |
 | **H2-code-faithful-on-OpenCode-V2 contract** | <ol><li>H0 start on every task.</li><li>Whole-library delivery to the same upstream consumers: proposers and composers only.</li><li>Label-free selection and reflection, on the author model.</li><li>Code-faithful finals-only pool.</li><li>Faithful schedule and 4k/3k accounting, for both agg and seq.</li><li>No B1, B2, visibility-control, fitness, C10 or C12 adaptations enabled; checked by a configuration assertion.</li><li>A deviation manifest (next row).</li></ol> |
-| **Deviation manifest** | <ul><li>Host: OpenCode V2.4.4, not V1.14.</li><li>Editor sandbox: Bubblewrap.</li><li>No C8 plugins (C10 offered only outside the faithful arm).</li><li>Java prompt profile: WorkBuddy `code` slots plus a Java lens.</li><li>Executor adapter limits reproduced from **one named adapter**, Harness2's JobBench OpenCode adapter: unset step cap (`jobbench.py:799-812`), 2400 s (`jobbench.py:499`), up to 2 attempts on non-delivery (`jb_opencode_runner.py:300-313`).</li><li>Whether reasoning appears in captured trajectories.</li><li>Trajectory event IDs.</li></ul> |
+| **Deviation manifest** | <ul><li>Host: OpenCode V2.4.4, not V1.14.</li><li>Editor sandbox: Bubblewrap.</li><li>No C8 plugins (C10 offered only outside the faithful arm).</li><li>Java prompt profile: WorkBuddy `code` slots plus a Java lens.</li><li>Executor adapter limits reproduced from **one named adapter**, Harness2's JobBench OpenCode adapter: unset step cap (`jobbench.py:799-812`), 2400 s (`jobbench.py:499`), up to 2 attempts on non-delivery (`jb_opencode_runner.py:300-313`).</li><li>Whether reasoning appears in captured trajectories.</li><li>Trajectory event IDs.</li><li>Library cadence: Harness2 updates the library after every task (its tasks within a domain run one after another, `harness2/core/schedule.py`); the faithful arm sees the library as of the previous block (block-frozen snapshots, §2.1), so tasks of the same block do not see each other's entries (added 2026-12-14).</li></ul> |
 | **Main-arm selector** | The main arm keeps the existing Sol selector and reflector, recorded as a fidelity deviation |
 | **Start selection** | `--start parent\|research-champion\|h0\|h2-faithful` for controlled runs. `evoh daily start --harness …` is an explicit opt-in experimental lane: no automatic loading or promotion; it follows the rules in rev2 §18.5. |
 | **Editor sandbox shell** | Built-in shell is denied. A plugin tool `evoh_shell` runs each command through Bubblewrap and enforces its own checks (§2.5): <ul><li>context directory read-write;</li><li>JDK 21, the answer-free Maven repository, OpenJML and Python read-only;</li><li>no network, no HOME, no credentials, clean environment;</li><li>cgroup limits.</li></ul> |
@@ -742,6 +773,20 @@ New module `core/archive.py`.
      evidence), a candidate becomes active only if the fact splitter actually ran, no fix identifier remains, and no
      span the splitter flagged as a task fact was kept. Otherwise it goes to `research` with the reason, pending an
      explicit operator review.
+   - **Research classes and automatic re-screen (decision L, 2026-12-14).** Each `research` entry records:
+     - its class: `defect`, `screen_unverified`, `below_threshold` or `evicted`. Older states are classified from
+       their reason on load and flagged as inferred.
+     - the genericity screen version (`gscreen/v1`) and infrastructure epoch it was judged under.
+
+     When the screen version changes, commit step 2 re-screens up to 3 `defect` or `screen_unverified` entries, oldest
+     first (`[archive]`). Their fact-splitter calls go through the block's decision journal.
+     - A pass returns the entry to `candidate` (`rescreened:<old>→<new>`), and the normal promotion rules apply.
+     - A failure keeps it in `research` with the reason updated.
+     - A passed entry from another epoch is flagged `unvalidated_for_epoch` and needs 2 fresh re-executions.
+     - `below_threshold` and `evicted` entries are judgments, never re-screened automatically; no entry is deleted.
+
+     This follows harness-cg's invalid-attempt reruns and Harness2's rule that infrastructure failures never count as
+     rejections. The operator path is `evoh archive rescreen --root STREAM [--dry-run]`.
 
 **Statuses**
 - `candidate`;
@@ -917,6 +962,27 @@ LID is never used as evidence of compositional generalization.
   - OpenJML/VEK (`qualify.py check-candidate`, ESC and behavioural evaluators).
 
   Bundles are built for VEK T01/T02 and the three frontier families.
+- **Command tasks (2026-12-14).** A user-authored bundle (`task.json`, schema `evoh.task/v1`) defines a task in any
+  language:
+  - a brief and a start state (`workspace/`);
+  - public checks the executor may run, each with a timeout and a mandatory flag;
+  - an acceptance command over hidden files it never sees, scored by exit code, a JUnit XML fraction or a regex
+    fraction (an infrastructure failure scores nothing, never 0).
+
+  `evoh task new` builds one from a repository ref, adds it to a user manifest as DEV, and `evoh task validate` checks
+  it on the start state.
+- **Launcher seam (2026-12-14).** A task adapter supplies workspace export, baseline, T0 (the public checks; the
+  mandatory ones gate), hidden evaluation and the graded outcome. Maven bundles keep their original path. For
+  non-Maven tasks:
+  - the candidate-independent tests and probes, and the Java change model, are recorded as not applicable; B1 uses a
+    diff-level change model;
+  - the editor's `run-tests` runs the task's public checks;
+  - C10 gains a `command` check kind;
+  - D-2's fix-identifier layer runs on the selected diff when there is no reference fix.
+- **Language profiles (2026-12-14).** `policies/profiles/{java-maven,generic}.toml` supply the language-specific
+  prompt slots, test-writer hints, build and test commands, file types, exploit patterns, genericity screen rules and
+  memory scopes (`evoh/exec/<language>`, `evoh/improve/<language>/<repository>`). Nothing in a production prompt
+  names a repository.
 - **Compositional tasks.** The multi-fault composer joins two validated single faults in different methods. Each
   composed task is validated for:
   - the combined faulty start;
@@ -1070,7 +1136,8 @@ Run as individual off-arms with the full system as reference. The design is fixe
 **Remaining** (decide before the later tranche)
 
 1. Size and membership of the development transfer panel (D-3).
-2. Block size for the later persistent-archive streams. Five tasks gives about 12 updates per 60-task stream.
+2. ~~Block size for the later persistent-archive streams.~~ Decided 2026-12-14: 3 warm-up blocks of one wave, then
+   2 × `parallel` (§2.1).
 3. ~~Whether to measure Opus `#high` against `#xhigh` as an authoring-cost lever.~~ Measured (Step 8, 2026-12-11);
    `#high` is the default improver author since (operator decision).
 
@@ -1107,7 +1174,8 @@ Run as individual off-arms with the full system as reference. The design is fixe
 | Operator actions on a stream | Restoring a `research` entry after a genericity review and promoting a daily champion publish their own immutable state version; published versions are never modified |
 
 **Deferred in revision 2.1** (each refused explicitly rather than skipped):
-- TaskSpec (VEK, frontier) tasks in `evoh stream`: the stream runs Maven bundles only.
+- ~~TaskSpec (VEK, frontier) tasks in `evoh stream`: the stream runs Maven bundles only.~~ Done 2026-12-14
+  (Appendix E): command, VEK and frontier tasks run in streams.
 - B3 purchases of PIT and candidate-conditioned tests: only executable purchases (extra replicates, ablations)
   may be decided.
 - Sandboxing the executor's own OpenCode shell (accepted residual risk, §2.5).
@@ -1160,3 +1228,208 @@ a repeated task's evidence under namespaced, epoch-tagged keys and report the re
 selected report and components; stripping redacts frontmatter mentions; the component cap tests the largest changes
 first and logs the rest; the leave-one-out reference is two fresh replicates; untestable contrasts no longer block
 add-one; contrasts record `auxiliary_paths`.
+
+## Appendix E. A general harness and decisions I, K and L (2026-12-14)
+
+Operator request: refresh the handoff; make the prototype a general harness for day-to-day work, with nothing
+hardcoded for tasks, experiments or studies; implement TaskSpec stream tasks; follow the recommendations for decisions
+I, K and L and the block size, based on the evaluation data and the reference projects. Operator choices:
+- Java/Maven fully supported, any other language through the generic path;
+- one layered configuration resolver for every command;
+- study-specific content in spec files kept with each study;
+- a held-out exposure recorded and flagged.
+
+| Item | Change |
+|---|---|
+| Configuration | `load_config` for every command: built-ins < package `evoh.toml` < user < repository `.evoh/evoh.toml` < `--config`; `--isolated-config`; new `[stream]`, `[paths]`, `[toolchain]`, `[profile]`, `[visibility]`, `[archive]` sections; all `[allocation]` values applied; stream identity v4 (`settings`, `settings_digest`; origins as metadata); `evoh config show`, `evoh config from-stream` |
+| Task supply (decision G) | The 52 P-track groups were Maven bundles all along (record corrected). Repeatable `--tasks-dir`/`--manifest`; routing by manifest before any bundle file is read; skipped tasks reported with reasons; `logprof` kind; user manifests (`evoh task manifest init|add`); research roots in `work/evoh-b/evoh-research.toml` (69 DEV tasks over 59 groups) |
+| TaskSpec stream tasks | Command tasks (Tier E), VEK and frontier tasks through a launcher seam; `evoh task new|validate`; a Java toolchain only when a task needs one |
+| No hardcoding | No production default names a task, repository, study or recorded data set; profiles for language wording; promoted lessons filed under their repository (they were unreachable under `java`); measurement harnesses read spec files (`work/evoh-b/<study>/spec.json`); supply tools take the repository as a flag; the harness-cg RLM worker vendored (MIT) |
+| Decision I | B-5 default-arm mode (`none`, ε 0.20 → 0.10 by block 6, weights 2:2:1, Hajek switch rule) |
+| Decision K | Workspaces, Maven repository and temporary files on disk (XDG defaults); `evoh stream --detach` with supervisor, heartbeat, markers and exit codes; `evoh runs status|stop|list`; SIGTERM handling; gateways die with the stream |
+| Decision L | D-1 research classes and automatic, journaled re-screen; `evoh archive rescreen` |
+| Block size | §2.1: 3 warm-up blocks of one wave, then 2 × `parallel` |
+| Held-out exposure | A VAULT task's brief, metadata and part of its reference fix were read by an exploration agent; recorded in `work/evoh-b/assignment/heldout-exposure.json`, and `ExposureLedger(flagged_groups=…)` refuses the group as VAULT |
+| Faithful arm | Deviation manifest: the library is block-frozen, while Harness2 updates it after every task |
+
+## Appendix F. Experimental daily-work tranche (2026-12-16)
+
+> Parts of this appendix are superseded by Appendix G: the harness gate is graded, not pass/fail with planted
+> controls; repository identity follows the normalized remote; and the 12-16 stream-lane changes to C10 and C11 were
+> reverted.
+
+Implementation scope: [`improve-daily-plan.md`](../improve-daily-plan.md), Parts A and B plus bounded promotion
+recommendations. The [daily-lane contract](../prototypes/evoh-b/DAILY_CONTRACT.md) records the critical properties,
+state transitions and accepted limits. This tranche is qualified with mock providers, not paid usefulness trials.
+
+### Daily-lane contract
+
+- Captures retain ordered check outcomes, notes and state. Distillation is revision-aware and waits for quiet or
+  unload. Grounded DEV lessons can enter daily memory automatically; unsupported lessons remain pending. A recovery
+  claim needs the failing check and the later passing check. Stream screening also applies to daily candidates.
+- Session persistence includes Belief/history/freshness, subgoals, notes, exposures, first query and omissions.
+  Restart does not reset exposure evidence used by a controlled run.
+- Unknown/failed/timed-out calls are charged an allowance. Distillation is serialized and asynchronous; daily RLM
+  work has both session and day caps. Cross-repository atomic budget reservations remain out of scope.
+- Content-bearing daily records and exports pass through redaction. Source loading and capture share the sensitive
+  path policy. OpenCode's own role-session storage is a separate persistence surface.
+- Interactive C9 is partial, C10 is advisory, C11 is opt-in and C12 applies to rendered blocks. `daily start` and
+  `/evoh-status` expose a per-component capability matrix; capture records include the applied tree identity.
+- State says what a check establishes: undeclared subgoal evidence is only evidence-linked; narrowed or unknown
+  test scope cannot close a full-suite failure. C11 reports pointer, relation, completeness and answer claims
+  separately; abstention is not reliable successful answering.
+- Install/apply records owned additions and hashes. Stop/uninstall retain edited blocks/files and unrelated user
+  configuration. Excludes work in git worktrees and pre-existing lines are not owned retroactively.
+
+### Daily ↔ evolution boundary
+
+The model drafts an autonomous task; the operator reviews its checks, acceptance, environment and budget before
+validation/dispatch. A per-user durable queue schedules distillation, confirmed runs, recommendation evaluations
+and explicitly configured background streams. Foreground activity delays new heavy jobs. Every run keeps its own
+spend guard, and delivered patches are offered for human application, never applied automatically.
+
+Repository memory uses git identity and branch ancestry; personal cross-repository memory is separate and requires
+an operator choice. Stream lessons are read-only imports. Harness recommendations need computed DEV gate evidence
+and planted controls; no task pool means **no gate evidence**, not a weaker pass. Selection and rollback create
+daily records and never modify the source stream. Automatic block-end archive admission, research-champion choice,
+consolidation and learner refits inside streams are unchanged.
+
+Command tasks may declare Bubblewrap host mounts or a digest-pinned container with private services and explicit
+setup/network policy. Task preparation can explicitly include dirty/untracked work and submodules. Build-edit rules
+are enforced where applicable. Diff, report and either deliverables, plus median-of-trials metric scoring, extend
+the task model beyond patch-only bug fixes.
+
+**Authority:** code assistance only; humans operate staging/production. The executor shell still runs on the host
+as an accepted prototype risk. The target for autonomous work is execution inside the declared task environment,
+without host credentials, so executor-visible checks and grading use the same environment. This is future work,
+not an isolation claim for the current host shell.
+
+## Appendix G. Remediation of the daily-work tranche (2026-12-16)
+
+A read-only review of the Appendix F implementation confirmed its structure but found:
+- **1 Critical** defect: scheduled jobs could import a repository's own `core` package;
+- **5 stream-lane changes** that Appendix F did not intend;
+- **14 High** findings;
+- about 45 Medium and Low findings.
+
+The findings, operator decisions and fixes are in [`improve-daily-fixes.md`](../improve-daily-fixes.md). The
+[daily-lane contract](../prototypes/evoh-b/DAILY_CONTRACT.md) was rewritten to match.
+
+### Operator decisions
+
+| Topic | Decision |
+|---|---|
+| Quiet Maven and Gradle passes | Counted from fresh XML test reports written during the command (N > 0). Without reports, exit 0 passes only for fully understood, unnarrowed commands. Prescribed commands keep `-q`. |
+| C11 entry-point oracle | Follows the program: public and protected direct members. Completeness is a separate claim and does not withhold the answer. |
+| Harness gate | Graded evidence (`none`, `insufficient`, `non_inferior`, `inferior`): ≥ 6 informative DEV tasks, 2 trials per arm, an exact one-sided paired sign test, margin ≤ 0.1 and a sensitivity control. `insufficient` selects only with an explicit acknowledgement. |
+| Spend authority | A repository can only lower caps and budgets, and only tighten recommendation limits. Raises come from user-level config, written by a terminal-only CLI. |
+| Interactive shell | Shell deny rules for EvoH commands that grant authority; terminal-only CLI confirmation; run-time re-verification of confirmed drafts. |
+| Repository identity | Replaced: the normalized remote, else the git directory. Nothing live depended on the 12-16 scheme. |
+
+### Stream lane
+
+Recorded C10 decisions replay identically to HEAD `f2d3efb`: 319 of 319 traces and 3 recorded C10 runs. The 12-16
+changes to C10 and C11 are reverted. The remaining deliberate differences:
+- **Shell parsing:** a mid-word `#` is not a comment, and the word "timeout" in output is not a timeout.
+- **Untrusted or narrower scope:** environment overrides outside an allowlist, `.mvn` config changes and runners
+  outside the workspace remove trust, and narrowing flags narrow the scope.
+- **Fresh reports:** when fresh reports exist, they decide the test count.
+- **C11:** the seed program lists direct members only. Abstentions are excluded from reliability.
+- **Deliverables:** diffs exclude `.evoh/` and `.opencode/` and list the exclusions. A repository `scripts/` change
+  counts. A colliding harness script moves to `.evoh/scripts/`.
+- **Infrastructure errors:** setup failures in command tasks are graded unknown, not 0.
+- **Launch:** every EvoH Python child starts with `-P`.
+
+Stream-internal learning and promotion are unchanged. Only the operator command `archive promote-daily` changed: it
+now requires a computed `non_inferior` gate record.
+
+### Daily-lane changes
+
+- **Learning.** Lessons match by cue only within their session; another session's grounded lesson becomes a
+  cross-session update that keeps the owner's provenance. A pending candidate never updates an active lesson. An
+  untruncated evidence ledger keeps grounding across long revisions. Lessons a revision does not mention are kept, and
+  operator-selected lessons are never retired automatically. Distillation is locked per repository across processes.
+- **Runtime.**
+  - Persistence moved to a per-session journal.
+  - Sidecar calls on a 10,000-file repository fell from 0.4–1.3 s to tens of milliseconds.
+  - A failed handshake degrades for 60 s, then retries, and qualification counts refusals.
+  - The protocol is version 3, negotiated both ways.
+- **Safety.**
+  - Redaction is field by field and keeps structural evidence.
+  - The RLM loader refuses symlinks.
+  - Deny rules cover EvoH and OpenCode configuration and EvoH commands that grant authority.
+  - `AGENTS.md` ownership is released instead of trapping stop and uninstall.
+- **Workflows.**
+  - Dispatch snapshots are built from git, and warnings must be acknowledged.
+  - The scheduler runs the oldest eligible job under a restart supervisor, and treats recently idle sessions as
+    foreground.
+  - Memory retrieval uses a constant number of git calls.
+  - Task setup runs once on the pristine start state, and grading inputs beside hidden files are reset.
+
+### Accepted limits added
+
+- **Shell deny rules** match command text only.
+- **Setup network isolation** needs `slirp4netns` with `/dev/net/tun`. Without it, setup shares the host network with
+  a recorded warning.
+- **Strict gates:** with pass/fail scores, most gates end `insufficient`. A gate runs tasks × trials × 3 replays.
+
+> The daily gate described here was redesigned the same day; see Appendix H.
+
+## Appendix H. Harness gates compared with the reference projects (2026-12-16)
+
+Analysis and decisions: [`improve-gate-plan.md`](../improve-gate-plan.md).
+
+### The reference projects have no promotion gate
+
+| Project | What decides "better" | Statistical treatment |
+|---|---|---|
+| EvoHarness-RL | Every GRPO update is applied. Experience-bank edits pass structural checks only and are never re-run. The final checkpoint is chosen by an unstated criterion, while training is monitored on the reported test split | One run per result; 3 seeds for its own system only |
+| Harness2 | Within one task, an LLM composer and blind selector judge single rollouts. Nothing is carried across tasks: every task starts from H0 by design | Means over 3 shuffled streams with SDs; no tests |
+| harness-cg | Researcher judgement. Mostly the final checkpoint; analysis checkpoints chosen on the test split | Single seed; one naive confidence interval |
+
+**What this means for evoh-b:**
+- **No stricter standard exists to copy.**
+- **Reported harness effects are small,** a few points, so a daily gate cannot affordably prove improvement.
+- **Transfer across executor models varies.** In Harness2, a harness refined for one model gave other models +0.3 to
+  +17.3 points, with weaker executors gaining more.
+
+So the daily gate is designed to protect against harm, label evidence honestly, and report evidence for the
+operator's daily model.
+
+### The daily gate (replacing the Appendix G design)
+
+- **Statistic:** an exact one-sided sign-flip permutation test on per-task mean differences against margin 0.05.
+- **Size:** 3 trials per arm, looks at 12, 20 and 30 tasks with O'Brien–Fleming-type alpha spending.
+- **Accumulation:** evidence accumulates; final records are immutable.
+- **Levels:** `none`, `insufficient`, `non_inferior`, `inferior`, with `inferior` decidable at any look.
+- **Control:** a computed MDE and a cached pool qualification replace the per-gate sensitivity-control arm.
+- **Decision model:** Luna `#medium`.
+- **Insight:** for each presented candidate, 20 tasks × 1 trial under the operator's daily model and profile,
+  typically Sol 6.1 `#high`, are shown as data, never as a gate.
+- **Transfer calibration:** the insights, plus an insight on a random 1 in 5 of unpresented candidates, accumulate into
+  a report of how well Luna predicts the daily model.
+
+In simulation on a mixed pool:
+- the gate passes an equal / +0.1 / +0.2 candidate 24% / 78% / 97% of the time;
+- it calls −0.3 harm 89% of the time;
+- it passes a −0.15 candidate 0.2% of the time.
+
+The expected cost is about $6–8 per candidate ($4–5 with cached baselines): $1.4–2.1 for the Luna gate and $8–12 for
+an insight.
+
+### Stream-internal gates (unchanged)
+
+These gates belong to the research method. Changing them would break comparability with recorded streams, and
+`concept.md` treats retaining a candidate in the research archive and promoting it to active use as separate decisions
+to be studied. Their error rates are recorded here as candidates for a separate experiment.
+
+| Gate | Rule | Operating characteristic |
+|---|---|---|
+| Archive admission (candidate → active) | ≥ 2 valid re-execution replicates on the origin DEV task, mean ≥ 0.5, plus lineage and a verified genericity screen | Admits a tree solving 30% of tasks with probability 1 − 0.7² = 0.51 |
+| Eviction and caps | Lowest one-sided 80% Wilson lower bound on stratum-adjusted outcomes, shrinkage K = 4; 3 per stratum, 24 in total | Lenient bound (z = 1.28) by design |
+| Research champion | Highest application lower bound among active entries with ≥ 2 applications | Can be chosen on 2 applications |
+| Leave-one-out / add-one contrasts | ≥ 2 replicates per side, complete separation, \|difference\| ≥ 0.10 | False "intervention-supported" rate under no effect: 0.125 for one component, 0.342 across four |
+| Fitness v2 | Mandatory gates, then probe dominance, then ranking when the lead exceeds 0.05, then the Sol selector | No advisory feature admitted yet, so the selector decides among gated candidates |
+
+A later experiment could vary the admission replicates or threshold and the contrast replicates. It should measure
+retained learning on HOLDOUT tasks, not on the DEV tasks the gates already consult.

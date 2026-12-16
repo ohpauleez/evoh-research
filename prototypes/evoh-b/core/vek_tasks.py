@@ -1,8 +1,8 @@
 """Verified Event Kernel (VEK) T01/T02 task bundles with a public/hidden split (evoh-b Tier E, Phase 1).
 
-Source: `work/verified-event-kernel-stateful-calibration/` (read only; see its `task-design.md`).
+Source: a recorded VEK calibration directory (read only; see its `task-design.md`), given explicitly.
 
-Bundle layout (`work/evoh-b/tasks/vek/`):
+Bundle layout (`<out_root>/`, a task root a stream can use):
 
 - `evaluator/`: the PRIVATE evaluator closure, exactly the input set `support/provenance.py::input_paths`
   hashes for `qualify.py check-candidate`: the proven reference `src/StateKernel.java`, the frozen
@@ -36,8 +36,6 @@ from typing import Any, Mapping, Sequence
 
 from .records import EvidenceClass, SplitKind
 from .task_spec import (
-    EVOH_B_TASKS_ROOT,
-    VEK_ROOT,
     HiddenAssessmentSpec,
     PublicAssessmentSpec,
     TaskSpec,
@@ -45,7 +43,6 @@ from .task_spec import (
     vek_proof_ok,
 )
 
-DEFAULT_VEK_BUNDLE_ROOT = EVOH_B_TASKS_ROOT / "vek"
 VEK_GROUP_ID = "add-vek-statekernel"
 T01_TASK_ID = "vek-t01-statekernel"
 T01_STUB_METHODS = ("free", "scheduleAt", "cancel", "minimum", "dispatch")
@@ -69,7 +66,7 @@ def _support_dir(vek_root: Path) -> Path:
     return root / "support" if (root / "support" / "provenance.py").is_file() else root.parent / "support"
 
 
-def vek_input_closure(vek_root: Path = VEK_ROOT) -> dict[str, Path]:
+def vek_input_closure(vek_root: Path) -> dict[str, Path]:
     """The guard's input set, computed by the recorded `support/provenance.py::input_paths`."""
     prov = load_source_module(_support_dir(vek_root) / "provenance.py", "vek_provenance")
     return dict(prov["input_paths"](Path(vek_root)))
@@ -236,7 +233,7 @@ def _write(path: Path, content: str | bytes) -> None:
         path.write_text(content, encoding="utf-8")
 
 
-def build_vek_bundles(out_root: Path = DEFAULT_VEK_BUNDLE_ROOT, *, vek_root: Path = VEK_ROOT) -> dict[str, Any]:
+def build_vek_bundles(out_root: Path, *, vek_root: Path) -> dict[str, Any]:
     """Build the evaluator closure and the T01/T02 bundles under `out_root` (reads `vek_root` only).
 
     Each start state is checked with the recorded `task_guard.check_surface` against the reference,
@@ -316,48 +313,53 @@ def build_vek_bundles(out_root: Path = DEFAULT_VEK_BUNDLE_ROOT, *, vek_root: Pat
     return summary
 
 
-def load_vek_task_specs(root: Path = DEFAULT_VEK_BUNDLE_ROOT) -> list[TaskSpec]:
+def load_vek_task_specs(root: Path) -> list[TaskSpec]:
     """`TaskSpec`s for every bundle under `root` (public = `<task>/public`, hidden = `evaluator/`)."""
-    root = Path(root)
-    evaluator = (root / "evaluator").resolve()
+    specs: list[TaskSpec] = []
+    for meta_path in sorted(Path(root).glob("*/task.json")):
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        if meta.get("schema") != BUNDLE_SCHEMA:
+            continue
+        specs.append(load_vek_bundle(meta_path.parent, meta=meta))
+    return specs
+
+
+def load_vek_bundle(bundle_dir: Path, *, meta: Mapping[str, Any] | None = None) -> TaskSpec:
+    """One VEK bundle (`<bundle>/task.json` of schema `evoh-b.vek_bundle/v1`; its evaluator at `evaluator_dir`)."""
+    bdir = Path(bundle_dir)
+    meta = dict(meta) if meta is not None else json.loads((bdir / "task.json").read_text(encoding="utf-8"))
+    if meta.get("schema") != BUNDLE_SCHEMA:
+        raise ValueError(f"{bdir} is not a VEK bundle ({BUNDLE_SCHEMA})")
+    evaluator = (bdir / str(meta.get("evaluator_dir") or "../evaluator")).resolve()
     private = tuple(
         p
         for p in sorted(evaluator.rglob("*"))
         if p.is_file() and (p.relative_to(evaluator).parts[0] == "test" or p.relative_to(evaluator).as_posix() == "src/StateKernel.java")
     )
-    specs: list[TaskSpec] = []
-    for meta_path in sorted(root.glob("*/task.json")):
-        meta = json.loads(meta_path.read_text(encoding="utf-8"))
-        if meta.get("schema") != BUNDLE_SCHEMA:
-            continue
-        bdir = meta_path.parent
-        pub = bdir / meta["public_dir"]
-        specs.append(
-            TaskSpec(
-                task_id=meta["task_id"],
-                group_id=meta["group_id"],
-                repository="verified-event-kernel",
-                task_type="vek_openjml",
-                split=SplitKind(meta["split"]),
-                band=meta.get("band", "hard"),
-                public=PublicAssessmentSpec(
-                    brief_text=(pub / "TASK.md").read_text(encoding="utf-8"),
-                    workspace_dir=pub,
-                    public_check_cmd=("/bin/bash", "check.sh"),
-                    editable_paths=tuple(meta["editable"]),
-                    applicable_features=("openjml_esc", "openjml_feasibility", "edit_guard", "private_behaviour_suite"),
-                ),
-                hidden=HiddenAssessmentSpec(
-                    evaluator_dir=evaluator,
-                    policy_path=evaluator / "task-policy.json",
-                    evidence_class=EvidenceClass.D,
-                    private_files=private,
-                    extra={"bundle_dir": str(bdir), "reference_sha256": meta["reference_sha256"]},
-                ),
-                metadata={"vek_kind": meta["kind"], "fault": meta.get("fault"), "forced_dev": True},
-            )
-        )
-    return specs
+    pub = bdir / meta["public_dir"]
+    return TaskSpec(
+        task_id=meta["task_id"],
+        group_id=meta["group_id"],
+        repository="verified-event-kernel",
+        task_type="vek_openjml",
+        split=SplitKind(meta["split"]),
+        band=meta.get("band", "hard"),
+        public=PublicAssessmentSpec(
+            brief_text=(pub / "TASK.md").read_text(encoding="utf-8"),
+            workspace_dir=pub,
+            public_check_cmd=("/bin/bash", "check.sh"),
+            editable_paths=tuple(meta["editable"]),
+            applicable_features=("openjml_esc", "openjml_feasibility", "edit_guard", "private_behaviour_suite"),
+        ),
+        hidden=HiddenAssessmentSpec(
+            evaluator_dir=evaluator,
+            policy_path=evaluator / "task-policy.json",
+            evidence_class=EvidenceClass.D,
+            private_files=private,
+            extra={"bundle_dir": str(bdir), "reference_sha256": meta["reference_sha256"]},
+        ),
+        metadata={"vek_kind": meta["kind"], "fault": meta.get("fault"), "forced_dev": True},
+    )
 
 
 def reference_candidate(spec: TaskSpec, dest: Path) -> Path:

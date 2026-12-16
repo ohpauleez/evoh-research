@@ -93,7 +93,7 @@ def test_feature_extraction_matches_real_calibration_rows_and_polarity() -> None
     import re
 
     raw = [json.loads(ln) for ln in (CALIB / "rows.jsonl").read_text().splitlines() if ln.strip()]
-    merged = load_calibration_rows()
+    merged = load_calibration_rows(CALIB / "rows.jsonl", CALIB / "rows_rerun.jsonl")
     assert len(merged) == len(raw)
     rerun = [json.loads(ln) for ln in (CALIB / "rows_rerun.jsonl").read_text().splitlines() if ln.strip()]
     by_key = {r["key"]: r for r in merged}
@@ -140,7 +140,7 @@ def test_feature_extraction_matches_real_calibration_rows_and_polarity() -> None
 @needs_calibration
 def test_registry_features_equal_calibration_row_features_and_missing_is_never_zero() -> None:
     reg = build_default_registry()
-    rows = {r["key"]: r for r in load_calibration_rows()}
+    rows = {r["key"]: r for r in load_calibration_rows(CALIB / "rows.jsonl", CALIB / "rows_rerun.jsonl")}
     checked = 0
     for e in reg.filter(split="DEV", has_signals=True):
         key = e.metadata.get("calibration_key", e.canonical_key)
@@ -182,8 +182,10 @@ def test_empty_gate_set_and_missing_t0_are_never_eligible() -> None:
 
 
 def test_build_fitness_report_gates_by_task_kind() -> None:
-    specs = {s.task_id: s for s in build_frontier_task_specs()}
-    vek_specs = [s for s in build_vek_task_specs() if s.task_type == "vek_openjml"]
+    from tests.support.research_paths import CON1_V2_GRADER_DIR, FRONTIER_ROOT, VEK_BUNDLES
+
+    specs = {s.task_id: s for s in build_frontier_task_specs(FRONTIER_ROOT, con1_grader_dir=CON1_V2_GRADER_DIR)}
+    vek_specs = [s for s in build_vek_task_specs(VEK_BUNDLES) if s.task_type == "vek_openjml"]
     if not ({"frontier-jml1", "frontier-con1"} <= set(specs) and vek_specs):
         pytest.skip("frontier / VEK bundles missing")
     specs["vek"] = vek_specs[0]
@@ -568,7 +570,8 @@ def test_fitness_version_persists_and_round_trips(tmp_path: Path) -> None:
 
 
 def test_task_time_index_orders_real_tasks_by_commit_time() -> None:
-    t = task_time_index(["gson-raf-af21798436", "gson-b8bc58254c", "gson-2bc8b5ea5b", "gson-unknown-x"])
+    t = task_time_index(["gson-raf-af21798436", "gson-b8bc58254c", "gson-2bc8b5ea5b", "gson-unknown-x"],
+                        task_roots=[PILOT / "tasks", REPO_ROOT / "work" / "evoh-p-track" / "tasks"])
     assert t["gson-raf-af21798436"]["time"] < t["gson-b8bc58254c"]["time"] < t["gson-2bc8b5ea5b"]["time"]
     assert t["gson-b8bc58254c"]["source"] == "bundle_commit_timestamp" and t["gson-unknown-x"]["source"] == "unknown"
     order = order_groups_by_time({"grp-000": {"gson-2bc8b5ea5b"}, "grp-fff": {"gson-raf-af21798436"}, "grp-777": {"gson-unknown-x"}}, t)
@@ -581,11 +584,11 @@ def test_task_time_index_orders_real_tasks_by_commit_time() -> None:
 @needs_pilot
 def test_real_pool_metrics_false_exclusions_regret_and_recorded_fixtures() -> None:
     dev = [e for e in build_default_registry().filter(split="DEV") if e.signals]
-    pools = build_selection_pools(dev)
+    pools = build_selection_pools(dev, pilot_dir=PILOT)
     decisions = {p.pool_id: p for p in pools if p.source == "recorded_decision"}
     assert len(decisions) >= 20
     empty = FitnessVersion("gates-only", ("DEV",), None, {}, {})
-    res = evaluate_fitness_on_pools(dev, empty, pools=pools)
+    res = evaluate_fitness_on_pools(dev, empty, pools=pools, probe_results=load_recorded_probe_results([P_V1, P_V2, P_LEAN]))
     rows = {r["pool_id"]: r for r in res["rows"]}
     # False gate exclusions counted independently from the pool members.
     expected = sum(1 for p in pools for m in p.members if m.entry.t0_passed is False and m.entry.hidden_passed is True)
@@ -607,7 +610,9 @@ def test_real_pool_metrics_false_exclusions_regret_and_recorded_fixtures() -> No
 @needs_calibration
 def test_fitness_report_cli_writes_real_metrics(tmp_path: Path) -> None:
     out = tmp_path / "fitness"
-    assert fitness_main(["report", "--out", str(out), "--block-id", "test-block"]) == 0
+    # Registry roots, task roots and manifests from the research configuration; the recorded probe evaluations explicitly.
+    probes = [x for p in (P_V1, P_V2, P_LEAN) for x in ("--probe-eval", str(p))]
+    assert fitness_main(["report", "--out", str(out), "--block-id", "test-block", *probes]) == 0
     report = json.loads((out / "fitness_report.json").read_text())
     m = report["metrics"]
     fv = FitnessVersion.load(out / "fitness_version.json")

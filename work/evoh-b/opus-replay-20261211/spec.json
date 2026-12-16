@@ -1,0 +1,24 @@
+{
+  "schema": "evoh-b.opus_replay_spec/v1",
+  "description": "Step 8 stage replay (2026-12-11): Opus #high as improver author against the recorded #xhigh author on six recorded stream editor stages: inv1, dom1 and agg1 of gson-56283e3343 (stream-f4, block 0) and of gson-b8bc58254c (stream-f2, block 2), each the most recent stream attempt with complete inputs.",
+  "study_root": "../live-lifecycle-20261210",
+  "tasks_dirs": [
+    "../../evoh-a-pilot/tasks"
+  ],
+  "stages": [
+    "gson-56283e3343:inv1@stream-f4/block-000",
+    "gson-56283e3343:dom1@stream-f4/block-000",
+    "gson-56283e3343:agg1@stream-f4/block-000",
+    "gson-b8bc58254c:inv1@stream-f2/block-002",
+    "gson-b8bc58254c:dom1@stream-f2/block-002",
+    "gson-b8bc58254c:agg1@stream-f2/block-002"
+  ],
+  "variant": "github-copilot/claude-opus-5.5#high",
+  "limits": [
+    "Two DEV Gson tasks only; nothing here generalizes beyond them."
+  ],
+  "recorded_run": {
+    "out_dir": ".",
+    "flags": "--cap-usd 15 --margin-usd 1.5 --variant github-copilot/claude-opus-5.5#high --replicates 2"
+  }
+}

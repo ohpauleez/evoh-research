@@ -72,9 +72,21 @@ def _close(s, i, op, cl):
     return -1
 
 
+def _code(text):
+    """Comments, literals and annotation arguments blanked (offsets and newlines kept)."""
+    code = list(_strip_comments_and_strings(text))
+    joined = "".join(code)
+    for m in re.finditer(r"@[\w.$]+\s*\(", joined):
+        end = _close(joined, m.end() - 1, "(", ")")
+        for k in range(m.end(), end if end >= 0 else len(joined)):
+            if code[k] != "\n":
+                code[k] = " "
+    return "".join(code)
+
+
 def _declarations(text):
     """Method declarations as dicts {name, line, start_line, modifiers, params, body}; signatures may span lines."""
-    code = _strip_comments_and_strings(text)
+    code = _code(text)
     found = []
     for m in re.finditer(r"([A-Za-z_$][\w$]*)\s*\(", code):
         name = m.group(1)
@@ -117,11 +129,32 @@ def _declarations(text):
             "line": code.count("\n", 0, m.start()) + 1,
             "start_line": code.count("\n", 0, cut + 1 + lead) + 1,
             "depth": code.count("{", 0, m.start()) - code.count("}", 0, m.start()),
+            "pos": m.start(),
             "modifiers": " ".join(mods),
             "params": " ".join(text[m.end():p_close].split()),
             "body": body,
         })
     return found
+
+
+def _type_body(text, type_name):
+    """(open, close, kind, depth) of the body of the type declared as `type_name` in `text`, else None."""
+    code = _code(text)
+    m = re.search(r"\b(class|interface|enum|record)\s+" + re.escape(type_name) + r"\b[^;{}]*\{", code)
+    if not m:
+        return None
+    opening = m.end() - 1
+    closing = _close(code, opening, "{", "}")
+    return opening, closing if closing >= 0 else len(code), m.group(1), code.count("{", 0, opening) - code.count("}", 0, opening)
+
+
+def _direct_members(text, type_name):
+    """Declarations that are direct members of the named type (nested and anonymous classes excluded)."""
+    body = _type_body(text, type_name)
+    if body is None:
+        return [], ""
+    opening, closing, kind, depth = body
+    return [d for d in _declarations(text) if opening < d["pos"] < closing and d["depth"] == depth + 1], kind
 
 
 def _class_files(files, class_name):
@@ -164,20 +197,26 @@ def run(args, context, llm_query):
     if not class_name:
         return {"abstained": True, "reason": "class_name is required (method_name is optional)",
                 "fallback": "grep -rn '<method>(' over src/main", "entry_points": [], "pointers": []}
+    if not any(str(rel).endswith(".java") for rel in files):
+        return {"abstained": True, "reason": "no Java main sources are indexed: this program applies to Java/Maven only",
+                "fallback": "search the sources directly", "entry_points": [], "pointers": []}
     targets = _class_files(files, class_name)
     if not targets:
         return {"abstained": True, "reason": f"no main source file {class_name.split('.')[-1]}.java in the indexed sources",
                 "fallback": f"find . -name '{class_name.split('.')[-1]}.java'", "entry_points": [], "pointers": []}
 
     entries = []
+    type_name = class_name.split(".")[-1].split("$")[-1]  # `Outer$Inner` names the nested type Inner in Outer.java
     for rel in targets:
-        decls = _declarations(files[rel])
+        decls, kind = _direct_members(files[rel], type_name)
         same = sum(1 for d in decls if d["name"] == method) if method else 0
         for d in decls:
             relation = _relation(d, method, same)
             if relation == "unrelated":
                 continue
-            if relation == "public_entry" and not re.search(r"\b(public|protected)\b", d["modifiers"]):
+            visible = re.search(r"\b(public|protected)\b", d["modifiers"]) or (
+                kind == "interface" and not re.search(r"\bprivate\b", d["modifiers"]))
+            if relation == "public_entry" and not visible:
                 continue
             entries.append({
                 "file": rel, "line": d["line"], "class_name": class_name.split(".")[-1], "method": d["name"],
@@ -192,7 +231,7 @@ def run(args, context, llm_query):
         return {"abstained": True, "reason": f"no public or protected methods in {', '.join(targets)}",
                 "fallback": "read the class directly", "entry_points": [], "pointers": []}
 
-    # Direct members of the class before methods of nested and anonymous classes.
+    # Only direct members of the named type are listed (nested types are named on their own: `Outer$Inner`).
     order = {"target": 0, "overload": 0, "delegate": 1, "sibling": 2, "public_entry": 3}
     entries.sort(key=lambda e: (order.get(e["relation"], 9), e["_depth"] > 1, e["file"], e["line"]))
     entries = entries[:MAX_ENTRIES]

@@ -305,11 +305,11 @@ def live_writers(
     """Real writers through the existing gateway role-call patterns (no call is made here):
     the probe writer as in `probe_eval` (record-mode `GatewayProposer`, role `probe_writer`), and the
     preservation/entry-point writer as an exact-input `role_model_fn` session with `evohNoTools`."""
-    from .config import resolve_config
+    from .config import load_config
     from .improver_adapter import GatewayProposer
     from .role_model import role_model_fn
 
-    roles = dict(resolve_config(repo_path=repo_config).roles)
+    roles = dict(load_config(Path(repo_config) if repo_config else None).roles)
     proposer = GatewayProposer(service=None, client=None, role_models=roles, ledger=ledger, audit_dir=Path(audit_dir) / "probe_writer",
                                plugin_mode="record", seed_copilot=True, before_call=before_call, label_prefix="cit.")
     writer = roles["preservation_test_writer"]
@@ -394,7 +394,8 @@ def build_candidate_test_suite(
             cls = f"EvohEntry{i}Test"
             code, cost = write_entry_point_reproduction(writers.entry_point_fn, brief=text, entry_point=ep,
                                                         api_source=api_sources.get(ep["file_path"], ""), package=pkg,
-                                                        class_name=cls, example_probe=example)
+                                                        class_name=cls, example_probe=example, task_workspace=root,
+                                                        maven_module=module)
             suite.cost_usd += cost
             desc = (f"{ep['relation']} entry point {'static ' if ep.get('is_static') else ''}"
                     f"{ep['class_name']}.{ep['method_name']}({ep['params']})")

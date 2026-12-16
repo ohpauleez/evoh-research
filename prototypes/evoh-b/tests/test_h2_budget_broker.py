@@ -508,11 +508,11 @@ def test_oracle_rejected_program_output_never_reaches_the_executor(tmp_path: Pat
     assert rec["applications"][0]["ok"] is False
 
     # A verified answer is still shown as program output.
-    ok_py = MISSING_PY.replace("Missing.java", "src/main/java/demo/JsonWriter.java").replace("'line': 1", "'line': 3") \
-        .replace(":1'", ":3'").replace("'class_name': 'Missing'", "'class_name': 'JsonWriter'").replace("'target'", "'overload'")
-    good = ProgramRuntime().execute(ProgramSpec.from_texts("locate_entry_points", ok_py, SEED_MD),
+    # Supply every overload, delegate and sibling, not a single valid-but-incomplete pointer.
+    good = ProgramRuntime().execute(ProgramSpec.from_texts("locate_entry_points", SEED_PY, SEED_MD),
                                     args={"class_name": "JsonWriter", "method_name": "value"}, workspace_root=ws, bridge=bridge)
-    assert good.accepted and good.oracle_verified is True and good.executor_view() == good.output
+    assert good.accepted and good.oracle_verified is True and good.oracle_claims["complete"] is True
+    assert good.executor_view() == {**good.output, "oracle_claims": dict(good.oracle_claims)}
 
 
 # --------------------------------------------------------------------------------------------------

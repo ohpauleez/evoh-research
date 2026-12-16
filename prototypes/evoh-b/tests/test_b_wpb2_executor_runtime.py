@@ -240,6 +240,7 @@ def test_locate_entry_points_resolves_real_gson_classes_with_verified_pointers(g
     rt = ProgramRuntime()
     jw = rt.execute(spec, args={"class_name": "JsonWriter", "method_name": "value"}, workspace_root=gson_ws, bridge=_bridge())
     assert jw.ok and not jw.abstained and jw.oracle_verified is True and not jw.invalid_pointers
+    assert jw.oracle_claims == {"pointers_valid": True, "relations_valid": True, "complete": True, "answer_verified": True}
     entries = jw.output["entry_points"]
     assert {e["file"] for e in entries} == {JW}
     lines = (gson_ws / JW).read_text().splitlines()
@@ -247,7 +248,12 @@ def test_locate_entry_points_resolves_real_gson_classes_with_verified_pointers(g
     assert len(overloads) == 7 and all("JsonWriter value(" in lines[e["line"] - 1] for e in overloads)
 
     ta = rt.execute(spec, args={"class_name": "TypeAdapters"}, workspace_root=gson_ws, bridge=_bridge())
-    assert ta.ok and ta.oracle_verified is True and {e["file"] for e in ta.output["entry_points"]} == {TA}
+    # The seed lists only TypeAdapters' own public and protected methods: the read/write methods of its anonymous
+    # and nested TypeAdapter classes belong to those classes (S2). Every entry verifies, and the set is complete.
+    assert ta.ok and ta.oracle_verified is True and ta.accepted and not ta.invalid_pointers
+    assert {e["file"] for e in ta.output["entry_points"]} == {TA}
+    assert {e["relation"] for e in ta.output["entry_points"]} == {"public_entry"}
+    assert ta.oracle_claims == {"pointers_valid": True, "relations_valid": True, "complete": True, "answer_verified": True}
     assert not any("JdkOptional" in p for p in ta.verified_pointers)
     fq = rt.execute(spec, args={"class_name": "com.google.gson.stream.JsonWriter", "method_name": "name"}, workspace_root=gson_ws,
                     bridge=_bridge())
@@ -267,16 +273,19 @@ def test_locate_entry_points_resolves_real_gson_classes_with_verified_pointers(g
 
     # Contract tests on the known local task and an unseen composition (both mapped to this workspace).
     rows = run_program_contract_tests(spec, {"gson-56283e3343": gson_ws, "compositional-two-fault": gson_ws}, bridge=_bridge())
+    assert len(rows) >= 3 and rows[1]["kind"] == "known_local" and rows[1]["entries"] == len(ta.output["entry_points"])
     assert rows and all(r["status"] == "pass" for r in rows), rows
     assert {r["kind"] for r in rows} == {"known_local", "unseen_composition"}
 
 
 @needs_bwrap
 def test_oracle_rejects_wrong_class_wrong_method_and_wrong_relation(gson_ws: Path) -> None:
-    # The pre-fix program: classes matched as PATH SUBSTRINGS, so TypeAdapters also hit JdkOptionalTypeAdapters.
+    # The pre-fix program: classes matched as PATH SUBSTRINGS, so TypeAdapters also hit JdkOptionalTypeAdapters
+    # (and every declaration of a matched file was listed).
     seed = load_program_from_dir(SEED_PROGRAMS_DIR / "locate_entry_points")
-    substring_py = seed.program_py.replace("elif base == simple + \".java\":", "elif simple in rel:")
-    assert substring_py != seed.program_py
+    substring_py = seed.program_py.replace("elif base == simple + \".java\":", "elif simple in rel:").replace(
+        "decls, kind = _direct_members(files[rel], type_name)", "decls, kind = _declarations(files[rel]), \"class\"")
+    assert substring_py.count("elif simple in rel:") == 1 and "_direct_members(files[rel]" not in substring_py
     buggy = ProgramSpec.from_texts("locate_entry_points", substring_py, seed.program_md)
     res = ProgramRuntime().execute(buggy, args={"class_name": "TypeAdapters"}, workspace_root=gson_ws, bridge=_bridge())
     assert res.ok and res.oracle_verified is False
@@ -287,7 +296,9 @@ def test_oracle_rejects_wrong_class_wrong_method_and_wrong_relation(gson_ws: Pat
 
     def check(entry: dict) -> tuple[bool, str]:
         rep = oracle_java_entry_point(gson_ws, args, {"entry_points": [entry]}, "h")
-        return rep.passed, (rep.details[0].get("reason") or "")
+        # One entry of seven overloads: valid or not, the set is incomplete; completeness does not gate `passed`.
+        assert rep.complete is False and rep.passed == bool(rep.relations_valid)
+        return bool(rep.relations_valid), (rep.details[0].get("reason") or "")
 
     good = {"file": JW, "line": 527, "method": "value", "relation": "overload", "pointer": f"{JW}:527"}
     assert check(good) == (True, "")
@@ -570,7 +581,7 @@ def test_c12_caps_hold_in_render_with_logged_omissions_and_exposure_only_for_sho
     long_proc = "Run the module tests for the maven module after every edit and read the failing report; " * 4
     _exec_store(store, [("json writer escaping rules", long_proc), ("maven module tests", "Run mvn -o -q -pl gson test.")])
     app = SidecarApp(directory=ws, data_root=tmp_path / "d", secret_path=tmp_path / "s", exec_store=store,
-                     forced={"profile": "evoh-memory+programs", "persist": True})
+                     exec_scope="evoh/exec/java", forced={"profile": "evoh-memory+programs", "persist": True})
     assert app.c12.max_lessons_chars == 250 and app.c12.max_programs_chars == 5000 and app.c12_provenance["source"] == "delivered"
     assert app.c12_provenance["errors"] == [] and app.c12_provenance["rejected"] is False
     assert app.c12.max_programs_chars <= 6000  # within kernel bounds
@@ -644,6 +655,10 @@ def test_block_budget_never_exceeds_caps_and_accounts_for_every_char() -> None:
 OPENJML = "/opt/evoh-test/openjml/openjml"
 ESC_OK = ("Proving methods in A\nValid:        2\nInvalid:      0\nInfeasible:   0\nTimeout:      0\nError:        0\nSkipped:      0\n")
 MVN_OK = "[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0\n[INFO] BUILD SUCCESS\n"
+# Recorded output of passing quiet runs (`mvn -o -q -pl gson test -Dtest=...`, exit 0; 384 calls under work/evoh-b,
+# e.g. live-check-20261211/.../gson-56283e3343-main-rx2/episode/stdout.jsonl): `-q` prints no test summary.
+MVN_QUIET_OK = ("OpenJDK 64-Bit Server VM warning: Ignoring option --illegal-access=deny; support was removed in 17.0\n"
+                "java.time fields are accessible: true\n")
 
 
 def _tool(cmd: str, output: str = "", exit_code: int = 0, *, status: str = "completed", tool: str = "bash", call: str | None = None,
@@ -683,10 +698,10 @@ def test_lookalikes_never_create_passed_belief(tmp_path: Path) -> None:
         assert not any(o.kind == "tests" and o.status == SignalStatus.PASSED for o in obs), cmd
     wrapper = classify_shell_verification("./mvnw -q test", "", exit_code=0, root=root)
     assert wrapper and not any(o.trusted for o in wrapper)  # workspace script: Belief only, never C10 evidence
-    real = classify_shell_verification("mvn -o -q -pl gson test -Dtest='JsonWriterTest'", "", exit_code=0, root=root)
+    real = classify_shell_verification("mvn -o -q -pl gson test -Dtest='JsonWriterTest'", MVN_QUIET_OK, exit_code=0, root=root)
     assert {(o.kind, o.scope, o.module, o.test_selector, o.trusted) for o in real} == {
         ("compile", "targeted", "gson", "JsonWriterTest", True), ("tests", "targeted", "gson", "JsonWriterTest", True)}
-    workdir = classify_shell_verification("mvn -o -q test", "", exit_code=0, root=root, workdir=str(root / "gson"))
+    workdir = classify_shell_verification("mvn -o -q test", MVN_QUIET_OK, exit_code=0, root=root, workdir=str(root / "gson"))
     assert workdir[-1].scope == "module" and workdir[-1].module == "gson" and workdir[-1].trusted
 
 
@@ -712,11 +727,11 @@ def test_evaluate_finish_from_trace_accept_continue_invalid_and_pending(tmp_path
     pol = C10Policy((RequiredCheck("compile"), RequiredCheck("module_tests")), max_continuations=1)
     common = dict(task_kind="maven", recorded_root=root, module="gson")
 
-    accept = evaluate_finish_from_trace([_edit(f"{root}/gson/A.java"), _tool("mvn -o -q -pl gson test", workdir=root)], pol, **common)
+    accept = evaluate_finish_from_trace([_edit(f"{root}/gson/A.java"), _tool("mvn -o -q -pl gson test", MVN_QUIET_OK, workdir=root)], pol, **common)
     assert accept.decision == "accept" and accept.unmet_checks == ()
     assert {s["kind"]: s["status"] for s in accept.check_states} == {"compile": "passed", "module_tests": "passed"}
 
-    stale_events = [_tool("mvn -o -q -pl gson test", workdir=root), _edit(f"{root}/gson/A.java")]
+    stale_events = [_tool("mvn -o -q -pl gson test", MVN_QUIET_OK, workdir=root), _edit(f"{root}/gson/A.java")]
     cont = evaluate_finish_from_trace(stale_events, pol, **common)
     assert cont.decision == "continue" and "module_tests:stale" in cont.unmet_checks
     assert "bounded revision 1 of 1" in cont.continuation_prompt and "mvn -o -q -pl gson test" in cont.continuation_prompt
@@ -724,17 +739,17 @@ def test_evaluate_finish_from_trace_accept_continue_invalid_and_pending(tmp_path
     invalid = evaluate_finish_from_trace(stale_events, pol, prior_continuations=1, **common)
     assert invalid.decision == "invalid_delivery" and invalid.incomplete_flag and invalid.deliverable_still_scored
 
-    targeted = evaluate_finish_from_trace([_tool("mvn -o -q -pl gson test -Dtest=JsonWriterTest", workdir=root)], pol, **common)
+    targeted = evaluate_finish_from_trace([_tool("mvn -o -q -pl gson test -Dtest=JsonWriterTest", MVN_QUIET_OK, workdir=root)], pol, **common)
     assert targeted.decision == "continue" and "module_tests:not_run" in targeted.unmet_checks
     lookalike = evaluate_finish_from_trace([_tool("cat surefire.log", MVN_OK, workdir=root)], pol, **common)
     assert lookalike.decision == "continue" and "compile:not_run" in lookalike.unmet_checks
-    elsewhere = evaluate_finish_from_trace([_tool("mvn -o -q -pl gson test", workdir="/tmp/other-copy")], pol, **common)
+    elsewhere = evaluate_finish_from_trace([_tool("mvn -o -q -pl gson test", MVN_QUIET_OK, workdir="/tmp/other-copy")], pol, **common)
     assert elsewhere.decision == "continue"
-    writes = evaluate_finish_from_trace([_tool("mvn -o -q -pl gson test", workdir=root), _tool("sed -i s/a/b/ gson/A.java", workdir=root)],
+    writes = evaluate_finish_from_trace([_tool("mvn -o -q -pl gson test", MVN_QUIET_OK, workdir=root), _tool("sed -i s/a/b/ gson/A.java", workdir=root)],
                                         pol, **common)
     assert writes.decision == "continue" and "module_tests:stale" in writes.unmet_checks
 
-    ok_events = [_tool("mvn -o -q -pl gson test", workdir=root)]
+    ok_events = [_tool("mvn -o -q -pl gson test", MVN_QUIET_OK, workdir=root)]
     pending = evaluate_finish_from_trace([*ok_events, _tool("mvn -o -q -pl gson test", status="running", workdir=root)], pol, **common)
     assert pending.decision == "continue" and pending.pending_tools == 1 and "pending_tools:1" in pending.unmet_checks
     sub = {"type": "tool_use", "part": {"tool": "task", "callID": "t1", "state": {"status": "running", "input": {"prompt": "x"}}}}
@@ -742,7 +757,7 @@ def test_evaluate_finish_from_trace_accept_continue_invalid_and_pending(tmp_path
     assert bg.decision == "continue" and bg.active_subagents == 1
     # The same call seen running and then completed counts once, as completed.
     done = [_tool("mvn -o -q -pl gson test", status="running", call="same", workdir=root),
-            _tool("mvn -o -q -pl gson test", call="same", workdir=root)]
+            _tool("mvn -o -q -pl gson test", MVN_QUIET_OK, call="same", workdir=root)]
     assert evaluate_finish_from_trace(done, pol, **common).decision == "accept"
 
     # openjml_esc: `echo openjml` never satisfies it; the configured binary with a clean summary does.
@@ -818,7 +833,8 @@ def test_arm_to_executor_settings_through_the_real_sidecar(tmp_path: Path) -> No
             s = arm_to_executor_settings(action, programs=programs)
             assert s["forced"]["state_placement"] == "tail" and s["requires_exec_store"] == (action in ("lessons", "view+lessons"))
             app = SidecarApp(directory=ws, data_root=tmp_path / f"d-{action}-{programs}", secret_path=tmp_path / "s",
-                             forced={**s["forced"], "persist": False}, exec_store=store if s["requires_exec_store"] else None)
+                             forced={**s["forced"], "persist": False}, exec_store=store if s["requires_exec_store"] else None,
+                                 exec_scope="evoh/exec/java")  # the store's scope (the stream always passes it)
             tools, keys = expect[action]
             assert tuple(app.handle("session.open", {"sessionID": "x"})["tools"]) == (*tools, *((PROGRAM_TOOL,) if programs else ()))
             r = app.handle("session.render", {"sessionID": "x", "turn": 1, "firstUserText": "maven tests failing"})
@@ -960,7 +976,7 @@ def test_lid_weighted_jaccard_index_matches_simlib_and_both_conditions() -> None
 
 @pytest.mark.skipif(SLOW or not STUDIES.is_dir(), reason="slow: reads recorded Phase 4 traces")
 def test_lid_validation_on_recorded_phase4_runs(tmp_path: Path) -> None:
-    res = validate_lid_on_recorded(tmp_path / "lid", studies=("rqa1",))
+    res = validate_lid_on_recorded(tmp_path / "lid", studies_dir=STUDIES, studies=("rqa1",), epoch_id="p-track-phase4:luna-medium")
     s = res["summary"]
     assert s["n_runs"] >= 80 and s["n_tasks"] >= 15 and s["thresholds"]["calibrated"] is False
     for p in res["predictors"].values():

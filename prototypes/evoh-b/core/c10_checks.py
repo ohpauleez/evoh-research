@@ -22,6 +22,9 @@ Rules:
   (`echo openjml`, `cat build.log`, `./mvnw`, `-Dmaven.test.failure.ignore=true`, ...) never satisfy
   a check. Scope comes from Belief: `module_tests` needs a module (`-pl <module>`) or full-suite run,
   `targeted_test` a run selecting that test class (or a module/full run).
+- **Command tasks** (`task_kind="command"`, any language): the one kind is `command`, the task's own public
+  checks (`target`: one check's name; empty: every mandatory one). The commands come from the task bundle, never
+  from the policy; the kernel runs them itself on a sandboxed copy of the final workspace at `finish_requested`.
 - **Applicability**: a check kind must apply to the task kind (`TASK_KIND_CHECKS`); e.g.
   `openjml_esc` on a Gson Maven task is rejected at validation and ignored (reported) at finish.
 - At most `MAX_REQUIRED_CHECKS` requirements, no commands or scripts, continuations in 0..2.
@@ -59,7 +62,7 @@ from .executor_state import (
 from .profiles import Profile, SessionSettings
 from .records import SignalStatus
 
-TRUSTED_CHECK_KINDS = frozenset({"compile", "module_tests", "targeted_test", "openjml_esc"})
+TRUSTED_CHECK_KINDS = frozenset({"compile", "module_tests", "targeted_test", "openjml_esc", "command"})
 MAX_REQUIRED_CHECKS = 4
 MAX_CONTINUATIONS_ALLOWED = 2
 _MAVEN_CHECKS = frozenset({"compile", "module_tests", "targeted_test"})
@@ -70,9 +73,13 @@ TASK_KIND_CHECKS: Mapping[str, frozenset[str]] = {
     "vek_openjml": _MAVEN_CHECKS | {"openjml_esc"},
     "frontier_jml": frozenset({"openjml_esc"}),  # JML1: script task whose public check is OpenJML ESC
     "frontier_script": frozenset(),  # JVM1, CON1: run.sh graders are not kernel-trusted checks
+    "command": frozenset({"command"}),  # generic tasks: the task's public checks, run by the kernel
 }
 DELIVERED_C10_REL = Path(".evoh") / "policies" / "c10_work.json"
 _TARGET_RE = re.compile(r"^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$")
+_CHECK_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")
+# `command` checks: `(target) -> (status, detail)`, the kernel running the task's public check(s) on the final workspace.
+CommandRunner = Callable[[str], tuple[SignalStatus, Mapping[str, Any]]]
 # Tools that cannot change the workspace (everything else, unless replayed exactly, makes Belief stale).
 READ_ONLY_TOOLS = frozenset({
     "read", "view", "grep", "glob", "list", "ls", "webfetch", "websearch", "todoread", "todowrite", "skill", "question",
@@ -83,12 +90,17 @@ SUBAGENT_TOOLS = frozenset({"task", "agent", "subagent"})
 
 @dataclass(frozen=True)
 class RequiredCheck:
-    kind: str  # "compile" | "module_tests" | "targeted_test" | "openjml_esc"
-    target: str = ""  # test class for `targeted_test`
+    kind: str  # "compile" | "module_tests" | "targeted_test" | "openjml_esc" | "command"
+    target: str = ""  # test class for `targeted_test`; public check name for `command` ("" = every mandatory one)
 
 
-def trusted_command(check: RequiredCheck, *, module: str | None = None) -> str:
-    """The fixed command the kernel recognizes for a check kind (shown in continuation prompts)."""
+def trusted_command(check: RequiredCheck, *, module: str | None = None, commands: Mapping[str, str] | None = None) -> str:
+    """The fixed command the kernel recognizes for a check kind (shown in continuation prompts); for `command`, the
+    task's public check command(s) from `commands` (name -> command)."""
+    if check.kind == "command":
+        cmds = dict(commands or {})
+        picked = [cmds[check.target]] if check.target in cmds else list(cmds.values()) if not check.target else []
+        return " && ".join(picked) if picked else "(the task's public checks)"
     pl = f" -pl {module}" if module else ""
     if check.kind == "compile":
         return f"mvn -o -q{pl} test-compile"
@@ -161,6 +173,8 @@ def validate_c10_policy(doc: Mapping[str, Any], *, task_kind: str | None = None)
             errors.append(f"C10 required_checks[{idx}] `targeted_test` requires a non-empty `target` class name")
         elif kind == "targeted_test" and not _TARGET_RE.match(target):
             errors.append(f"C10 required_checks[{idx}] target {target!r} is not a Java class name")
+        elif kind == "command" and target and not _CHECK_NAME_RE.match(target):
+            errors.append(f"C10 required_checks[{idx}] target {target!r} is not a public check name")
     mc = doc.get("max_continuations", 1)
     if not isinstance(mc, int) or isinstance(mc, bool) or mc < 0 or mc > MAX_CONTINUATIONS_ALLOWED:
         errors.append(f"C10 `max_continuations` must be an int in 0..{MAX_CONTINUATIONS_ALLOWED}, got {mc!r}")
@@ -199,7 +213,7 @@ class C10Outcome:
 
 
 def render_continuation_prompt(unmet: Sequence[str], policy: C10Policy, *, attempt: int, module: str | None = None,
-                               known_failures: Sequence[str] = ()) -> str:
+                               known_failures: Sequence[str] = (), commands: Mapping[str, str] | None = None) -> str:
     """The bounded-revision message (format documented in the module docstring)."""
     why = {"not_run": "not run yet", "stale": "stale: the workspace changed after the last run",
            "failed": "failing", "inconclusive": "inconclusive (no trustworthy result)"}
@@ -215,7 +229,7 @@ def render_continuation_prompt(unmet: Sequence[str], policy: C10Policy, *, attem
                  "Wait for running tools and background subagents to finish first. If a check cannot pass, say so plainly: "
                  "the deliverable is still scored but flagged incomplete.")
     for c in policy.required_checks:
-        lines.append(f"  {trusted_command(c, module=module)}")
+        lines.append(f"  {trusted_command(c, module=module, commands=commands)}")
     if known_failures and any(u.split(":")[0] in ("module_tests", "targeted_test") or u.startswith("targeted_test(") for u in unmet):
         shown = ", ".join(known_failures[:8]) + (" …" if len(known_failures) > 8 else "")
         lines.append(f"Tests that already fail on the start state do not count against these checks: {shown}.")
@@ -243,8 +257,11 @@ class C10LifecycleController:
     """
 
     def __init__(self, policy: C10Policy, *, task_kind: str | None = None, module: str | None = None,
-                 baseline_failing: Sequence[str] | None = None) -> None:
+                 baseline_failing: Sequence[str] | None = None, command_runner: CommandRunner | None = None,
+                 command_checks: Mapping[str, str] | None = None) -> None:
         self.policy = policy
+        self.command_runner = command_runner
+        self.command_checks = dict(command_checks or {})
         self.task_kind = task_kind
         self.module = module
         self.baseline_failing = frozenset(k for k in map(_test_key, baseline_failing or ()) if k)
@@ -270,6 +287,17 @@ class C10LifecycleController:
             st, ent = session.trusted_status("tests", min_scope="targeted", module=self.module, target=check.target, state=state_fp)
         elif check.kind == "openjml_esc":
             st, ent = session.trusted_status("openjml", state=state_fp)
+        elif check.kind == "command":
+            # Kernel-run, on the final workspace: current by construction.
+            if self.command_runner is None:
+                st, detail = SignalStatus.INCONCLUSIVE, {"error": "no public checks to run for this task"}
+            else:
+                st, detail = self.command_runner(check.target)
+            row = {"kind": check.kind, "target": check.target, "status": st.value, "entry": None, "scope": "kernel-run",
+                   "command": trusted_command(check, commands=self.command_checks)[:200], "detail": dict(detail)}
+            if st == SignalStatus.PASSED:
+                return None, row
+            return f"command({check.target}):{st.value}" if check.target else f"command:{st.value}", row
         else:
             return f"unknown:{check.kind}", {"kind": check.kind, "status": "unknown"}
         row = {"kind": check.kind, "target": check.target, "status": st.value,
@@ -330,7 +358,8 @@ class C10LifecycleController:
             out = C10Outcome(decision="continue", continuations_used=self.continuations_used, unmet_checks=tuple(unmet),
                              continuation_prompt=render_continuation_prompt(
                                  unmet, self.policy, attempt=self.continuations_used, module=self.module,
-                                 known_failures=sorted(f"{c}.{m}" for c, m in self.baseline_failing)), **common)
+                                 known_failures=sorted(f"{c}.{m}" for c, m in self.baseline_failing),
+                                 commands=self.command_checks), **common)
         else:
             out = C10Outcome(decision="invalid_delivery", continuations_used=self.continuations_used, unmet_checks=tuple(unmet),
                              incomplete_flag=True, **common)
@@ -362,10 +391,22 @@ class C10Decision:
         return asdict(self)
 
 
+def _call_times(raw: Any) -> tuple[float | None, float | None]:
+    """(start, end) epoch seconds from an OpenCode tool state's `time` ({start, end} in ms)."""
+    if not isinstance(raw, Mapping):
+        return None, None
+    vals = []
+    for key in ("start", "end"):
+        v = raw.get(key)
+        vals.append(float(v) / 1000.0 if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 else None)
+    return vals[0], vals[1]
+
+
 def normalize_tool_events(trace_events: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """Tool-call records `{tool, status, input, output, metadata, call_id}` from OpenCode `stdout.jsonl`
-    rows (`{"type": "tool_use", "part": ...}`) or from records already in that shape. Later rows for
-    the same call id replace earlier ones (a tool seen `running` and then `completed` counts once)."""
+    """Tool-call records `{tool, status, input, output, metadata, call_id, started_at, ended_at}` from OpenCode
+    `stdout.jsonl` rows (`{"type": "tool_use", "part": ...}`) or from records already in that shape. Later rows
+    for the same call id replace earlier ones (a tool seen `running` and then `completed` counts once). The
+    call's start and end (epoch seconds) come from the tool state's `time`; None when not recorded."""
     out: dict[str, dict[str, Any]] = {}
     order: list[str] = []
     for i, e in enumerate(trace_events):
@@ -374,17 +415,20 @@ def normalize_tool_events(trace_events: Sequence[Mapping[str, Any]]) -> list[dic
         if e.get("type") == "tool_use" or (isinstance(e.get("part"), Mapping) and e["part"].get("type") == "tool"):
             p = e.get("part") or {}
             st = p.get("state") or {}
+            started, ended = _call_times(st.get("time"))
             rec = {"tool": str(p.get("tool") or ""), "status": str(st.get("status") or ""), "input": st.get("input") or {},
                    "output": str(st.get("output") or ""), "metadata": st.get("metadata") or {},
-                   "call_id": str(p.get("callID") or p.get("id") or f"#{i}")}
+                   "call_id": str(p.get("callID") or p.get("id") or f"#{i}"), "started_at": started, "ended_at": ended}
         elif "part" in e:
             continue  # step_start / text / reasoning / step_finish rows are not tool calls
         elif "tool" in e:
+            started, ended = _call_times(e.get("time"))
             rec = {"tool": str(e.get("tool") or ""), "status": str(e.get("status") or "completed"),
                    "input": e.get("input") if isinstance(e.get("input"), Mapping) else {},
                    "output": str(e.get("output") or e.get("output_preview") or ""),
                    "metadata": e.get("metadata") if isinstance(e.get("metadata"), Mapping) else {},
-                   "call_id": str(e.get("call_id") or e.get("callID") or e.get("event_id") or f"#{i}")}
+                   "call_id": str(e.get("call_id") or e.get("callID") or e.get("event_id") or f"#{i}"),
+                   "started_at": started, "ended_at": ended}
         else:
             continue
         if rec["call_id"] not in out:
@@ -405,6 +449,8 @@ def evaluate_finish_from_trace(
     module: str | None = None,
     openjml_bins: Sequence[str] | None = None,
     baseline_failing: Sequence[str] | None = None,
+    command_runner: CommandRunner | None = None,
+    command_checks: Mapping[str, str] | None = None,
 ) -> C10Decision:
     """Kernel-side C10 finish decision from the executor's tool events (B-6).
 
@@ -421,7 +467,10 @@ def evaluate_finish_from_trace(
     as inside the workspace). Tools not `completed`/`error` are pending; `task` (subagent) calls not
     completed are active background subagents; both block acceptance. `prior_continuations` is how
     many continuation prompts the runner already sent for this run; when they are used up, unmet
-    checks give `invalid_delivery`.
+    checks give `invalid_delivery`. `command` checks (command tasks) are run by `command_runner` on the final
+    workspace instead of being read from Belief. Each shell call's recorded start and end times are passed on,
+    so a quiet Maven test run in an existing workspace counts the JUnit reports it wrote (S1); without them, or
+    when the workspace is gone, a clean exit 0 counts only when every argument was understood.
     """
     from .belief_check import _SHELL_WRITES, Step, apply_step  # read-only reuse of the replay helpers
 
@@ -475,7 +524,8 @@ def evaluate_finish_from_trace(
         elif name in SHELL_TOOLS:
             shell_calls += 1
             cmd = str((r["input"] or {}).get("command") or "")
-            sess.observe_tool(tool=tool, status="completed", tool_input=r["input"], output=r["output"], metadata=r["metadata"])
+            sess.observe_tool(tool=tool, status="completed", tool_input=r["input"], output=r["output"], metadata=r["metadata"],
+                              started_at=r.get("started_at"), ended_at=r.get("ended_at"))
             if _SHELL_WRITES.search(cmd):
                 opaque[0] += 1  # written after (or while) checking: earlier results in this command are stale too
                 unreproduced.append(f"{i}:shell-write")
@@ -484,7 +534,8 @@ def evaluate_finish_from_trace(
         else:  # Code Mode `execute`, subagents and unknown tools may change files
             opaque[0] += 1
             unreproduced.append(f"{i}:{name}")
-    ctrl = C10LifecycleController(policy, task_kind=task_kind, module=module, baseline_failing=baseline_failing)
+    ctrl = C10LifecycleController(policy, task_kind=task_kind, module=module, baseline_failing=baseline_failing,
+                                  command_runner=command_runner, command_checks=command_checks)
     ctrl.continuations_used = max(0, int(prior_continuations))
     out = ctrl.on_finish_requested(sess, pending_tools=pending, active_subagents=subagents)
     return C10Decision(

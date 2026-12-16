@@ -5,7 +5,8 @@ Implements Harness2's `Substrate` protocol (`surface`, `materialise`, `execute`,
 - Delivers C1–C4 by appending to workspace `AGENTS.md` (empty H0 leaves workspace untouched for P6).
 - Delivers C5 subagents to `.opencode/agents/<name>.md`.
 - Delivers C6 skills to `.opencode/skills/<id>/SKILL.md` (plus bundled scripts).
-- Delivers C7 scripts to `scripts/<name>.py`.
+- Delivers C7 scripts to `scripts/<name>.py` (to `.evoh/scripts/` when one would collide with a repository path,
+  in controlled runs; the always-on text then names the delivered paths).
 - Populates executor cost (`cost_usd`), tokens, and wall time on `RunView` (fixing Harness2's
   `RunView.cost_usd` omission).
 - Renders trajectories via `core/projection.py` with stable event IDs.
@@ -78,6 +79,8 @@ class RunView:
     executor_settings: Mapping[str, Any] = field(default_factory=dict)  # forced sidecar settings (visibility arm, programs)
     c10: Mapping[str, Any] = field(default_factory=dict)  # C10 bounded-revision lifecycle record
     reasoning_events: int = 0
+    # Workspace changes left out of the deliverable (`.evoh/**`, `.opencode/**`, a delivered AGENTS.md or script).
+    excluded_changes: tuple[str, ...] = ()
 
 
 ExecutorLauncher = Callable[[str, Install, str, Path, int], RunView]
@@ -107,11 +110,12 @@ def _script_doc(body: str) -> str:
     return m.group(1).strip()[:120] if m else "helper script"
 
 
-def compose_agent_body(tree: HT.Tree) -> str:
+def compose_agent_body(tree: HT.Tree, *, scripts_dir: str = "scripts") -> str:
     """c1 prose + c2 guardrails + c4 tool guidance + c3 memory + a c7 script note.
 
     Port of Harness2 `benchmarks/jobbench.py::compose_agent_body` (workspace_agents_md install
-    mode), reading from the in-memory tree instead of a staged directory.
+    mode), reading from the in-memory tree instead of a staged directory. `scripts_dir` is where the
+    tree's `scripts/` are delivered (`scripts`, or `.evoh/scripts` when they would collide).
     """
     parts: list[str] = []
     sp = _strip_comments(tree.get("systemprompt.md", ""))
@@ -130,10 +134,10 @@ def compose_agent_body(tree: HT.Tree) -> str:
         rel for rel in tree if rel.startswith("scripts/") and rel.endswith(".py") and not Path(rel).name.startswith("_")
     )
     if scripts:
-        listing = "\n".join(f"- `python scripts/{Path(s).name}` — {_script_doc(tree[s])}" for s in scripts)
+        listing = "\n".join(f"- `python {scripts_dir}/{Path(s).name}` — {_script_doc(tree[s])}" for s in scripts)
         parts.append(
             "# Helper scripts (run via the shell tool)\n\nDeterministic helpers are available "
-            "in `./scripts`. Prefer them over hand-rolling the same logic:\n\n" + listing
+            f"in `./{scripts_dir}`. Prefer them over hand-rolling the same logic:\n\n" + listing
         )
     body = "\n\n".join(p for p in parts if p.strip())
     return (body + "\n") if body.strip() else ""
@@ -147,7 +151,38 @@ def _ensure_mode_subagent(text: str) -> str:
     return "---\nmode: subagent\ndescription: delegated subagent\n---\n\n" + text
 
 
-def apply_install_to_workspace(install: Install, workspace: Path) -> dict[str, list[str]]:
+# Where the tree's `scripts/` go when one would collide with a repository path (P4-L6): the kernel-owned delivery
+# directory, which the executor may read and run but not edit, and which is never part of a deliverable.
+RELOCATED_SCRIPTS_DIR = f"{EVOH_DELIVERY_DIR}/scripts"
+
+
+def _unsafe_destination(workspace: Path, dest: Path) -> bool:
+    return dest.exists() or dest.is_symlink() or any(
+        p.is_symlink() or (p.exists() and not p.is_dir()) for p in dest.parents if p != workspace and workspace in p.parents)
+
+
+def script_collisions(install: Install, workspace: Path, *, scripts_dir: str = "scripts") -> list[str]:
+    """The tree's `scripts/` entries that would overwrite or write through an existing workspace path."""
+    workspace = Path(workspace)
+    out: list[str] = []
+    for rel in sorted(install.tree):
+        if not rel.startswith("scripts/"):
+            continue
+        parts = Path(rel).parts
+        if Path(rel).is_absolute() or ".." in parts:
+            raise ValueError(f"unsafe harness script path: {rel}")
+        if _unsafe_destination(workspace, workspace / scripts_dir / Path(*parts[1:])):
+            out.append(rel)
+    return out
+
+
+def _relocate_references(text: str, scripts: Sequence[str], scripts_dir: str) -> str:
+    for rel in scripts:
+        text = re.sub(r"(?<![\w./-])" + re.escape(rel) + r"(?![\w/-])", scripts_dir + rel[len("scripts"):], text)
+    return text
+
+
+def apply_install_to_workspace(install: Install, workspace: Path, *, scripts_dir: str = "scripts") -> dict[str, list[str]]:
     """Deliver a harness tree from `install` into a fresh task `workspace` reversibly (§9.1, P6).
 
     Mirrors Harness2's `workspace_agents_md` install mode on OpenCode V2 paths: the composed
@@ -157,9 +192,18 @@ def apply_install_to_workspace(install: Install, workspace: Path) -> dict[str, l
     `.evoh/programs/<name>/` and C9/C10/C12 policies to `.evoh/policies/` (read by the sidecar and
     the kernel, never by the model as instructions).
     If the composed body is empty (stock H0), `AGENTS.md` is NOT created or modified (P6).
+    `scripts_dir` delivers the tree's `scripts/` elsewhere (`RELOCATED_SCRIPTS_DIR`); references to them in
+    the always-on body, skills and subagents are rewritten to the delivered paths.
     """
     workspace = Path(workspace)
     workspace.mkdir(parents=True, exist_ok=True)
+    # Preflight before writing *anything*. Refuse links in parents too: a script must
+    # never overwrite repository content or write outside this fresh workspace.
+    collisions = script_collisions(install, workspace, scripts_dir=scripts_dir)
+    if collisions:
+        raise ValueError(f"harness script collision: {collisions[0]}; repository file was preserved")
+    scripts = sorted(rel for rel in install.tree if rel.startswith("scripts/"))
+    relocate = (lambda text: _relocate_references(text, scripts, scripts_dir)) if scripts_dir != "scripts" else (lambda text: text)
     written: dict[str, list[str]] = {
         "agents_md": [],
         "subagents": [],
@@ -169,7 +213,7 @@ def apply_install_to_workspace(install: Install, workspace: Path) -> dict[str, l
         "policies": [],
     }
 
-    ao_text = compose_agent_body(install.tree).strip()
+    ao_text = relocate(compose_agent_body(install.tree, scripts_dir=scripts_dir).strip())
     if ao_text:
         agents_md = workspace / "AGENTS.md"
         existing = agents_md.read_text(encoding="utf-8") if agents_md.is_file() else ""
@@ -188,15 +232,15 @@ def apply_install_to_workspace(install: Install, workspace: Path) -> dict[str, l
             name = Path(rel).parent.name
             dest = workspace / ".opencode" / "agents" / f"{name}.md"
             dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_text(_ensure_mode_subagent(content), encoding="utf-8")
+            dest.write_text(_ensure_mode_subagent(relocate(content)), encoding="utf-8")
             written["subagents"].append(dest.relative_to(workspace).as_posix())
         elif rel.startswith("skills/"):
             dest = workspace / ".opencode" / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_text(content, encoding="utf-8")
+            dest.write_text(relocate(content) if rel.endswith(".md") else content, encoding="utf-8")
             written["skills"].append(dest.relative_to(workspace).as_posix())
         elif rel.startswith("scripts/"):
-            dest = workspace / rel
+            dest = workspace / scripts_dir / Path(*Path(rel).parts[1:])
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(content, encoding="utf-8")
             written["scripts"].append(dest.relative_to(workspace).as_posix())
@@ -233,12 +277,7 @@ def strip_install_from_workspace(workspace: Path, written: Mapping[str, Sequence
             p = workspace / rel
             if p.is_file() or p.is_symlink():
                 p.unlink()
-    # The delivery directory is kernel-owned: remove it entirely (incl. anything the executor wrote
-    # into it, e.g. sidecar scratch) so it never reaches the candidate diff.
-    delivery = workspace / EVOH_DELIVERY_DIR
-    if written.get("programs") or written.get("policies"):
-        shutil.rmtree(delivery, ignore_errors=True)
-    for key in ("subagents", "skills"):
+    for key in ("subagents", "skills", "programs", "policies", "scripts"):
         for rel in written.get(key, ()):
             parent = (workspace / rel).parent
             while parent != workspace and parent.is_dir() and not any(parent.iterdir()):

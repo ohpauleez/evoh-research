@@ -199,9 +199,11 @@ def _commit(**overrides: object) -> MinedCommit:
 
 def test_briefs_have_no_task_id_or_sha_and_include_environment() -> None:
     c = _commit()
-    hard = build_task_brief(c, presentation="hard", failing_test_output=COMPILE_EXCERPT)
-    easy = build_task_brief(c, presentation="easy", failing_test_output=COMPILE_EXCERPT)
+    runtime = "Java 21 (JDK 21) and Apache Maven 3.9"  # `mining.describe_toolchain` of the pinned toolchain
+    hard = build_task_brief(c, presentation="hard", failing_test_output=COMPILE_EXCERPT, runtime=runtime)
+    easy = build_task_brief(c, presentation="easy", failing_test_output=COMPILE_EXCERPT, runtime=runtime)
     assert hard.startswith("# Task (symptom-only)\n") and easy.startswith("# Task (localized)\n")
+    assert "Java 21" not in build_task_brief(c, presentation="easy")  # no fixed toolchain without one given
     for brief in (hard, easy):
         assert "## Environment" in brief and "Java 21" in brief
         assert "`mvn -o -q -pl gson test -Dtest=SomeTest`" in brief

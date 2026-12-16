@@ -1,16 +1,18 @@
 """Author study: which improver-author model should drive H2-adapted harness editing? (§12.5, §16.2)
 
 Per screened task, two author arms run the same H2-adapted round (b=2, `R_max`=1) from the SAME
-stock base runs and the SAME pre-propose B1 analysis; only `improver_author` differs (Opus 5.5 xhigh
-vs Sol 6.1 high). Selector, reflector, B1 models and the executor are fixed. After the arms:
+stock base runs and the SAME pre-propose B1 analysis; only `improver_author` differs (by default the configured
+`improver_author` against the configured `selector` model, `DEFAULT_AUTHOR_ROLES`; `--author` overrides). Selector,
+reflector, B1 models and the executor are fixed. After the arms:
 
 - replicates: extra rollouts of each arm's composed harness `c1` (executor variance);
 - same-facts retry (§16.2): one distillation session by the arm's author that may write ONLY task
   facts into an otherwise stock harness, plus rollouts (hindsight without procedure);
 - ablations of each `c1`: facts-only and procedure-only, split by a neutral third-family model
-  (Kimi K3) that marks task-specific spans, applied deterministically;
-- blind cross-arm selection over {base1, base2, opus c1, sol c1} by the standard selector;
-- blind pairwise judging of the two `c1` harnesses by Kimi K3, in both presentation orders;
+  (the judge, `default_judge`: the first judge-panel model no author shares a family with) that marks
+  task-specific spans, applied deterministically;
+- blind cross-arm selection over {base1, base2, each arm's c1} by the standard selector;
+- blind pairwise judging of the two `c1` harnesses by the judge, in both presentation orders;
 - automatic metrics: cost/time/process per author, harness shape, overlap with stock trajectories
   ("restatement"), cross-author similarity, task-fact share, executor uptake, and test-granular
   hidden outcomes per arm and condition.
@@ -35,7 +37,7 @@ from . import h2_selection as S
 from . import harness_tree as HT
 from . import prompts_v2 as P
 from . import recursion_v2 as R
-from .config import ModelRef, resolve_config
+from .config import ModelRef, ResolvedConfig, load_config
 from .gateway import OpenCodeGatewayService, opencode_version, DEFAULT_OPENCODE_BIN
 from .improver_adapter import GatewayProposer
 from .launcher import JavaOpencodeLauncher
@@ -62,14 +64,39 @@ from .records import SplitKind
 from .substrate_v2 import OpencodeV2Substrate, RunView
 from .tasks import PreparedJavaTask
 
-DEFAULT_AUTHORS: dict[str, str] = {
-    "opus": "github-copilot/claude-opus-5.5#high",
-    "sol": "github-copilot/gpt-6.1-sol#high",
-}
-DEFAULT_JUDGE = "github-copilot/kimi-k3#max"
+# The author arms by default: the configured improver author against the configured selector model as the
+# alternative author (both resolved from the configuration's role map; `--author NAME=REF` overrides).
+DEFAULT_AUTHOR_ROLES: tuple[str, ...] = ("improver_author", "selector")
 
-# Rough per-session upper estimates, used only to count in-flight work against the cap.
-_INFLIGHT_USD = (("opus", 3.2), ("sol", 1.0), ("kimi", 0.5), ("luna", 0.06))
+# Rough per-session upper estimates by ledger role, used only to count in-flight work against the cap.
+_INFLIGHT_USD_BY_ROLE = {"improver_author": 3.2, "reviewer": 0.5, "executor": 0.06, "executor_subagent": 0.06,
+                         "rlm_sub": 0.06, "program_sub": 0.06}
+_INFLIGHT_USD_DEFAULT = 1.0
+
+
+def arm_name(ref: ModelRef) -> str:
+    """A short arm name for an author model: the last model-id token without digits (`claude-opus-5.5` -> `opus`)."""
+    words = [t for t in re.split(r"[-_.]", ref.model_id) if t and not any(ch.isdigit() for ch in t)]
+    return (words[-1] if words else ref.model_id).lower()
+
+
+def default_authors(cfg: ResolvedConfig) -> dict[str, str]:
+    """`arm -> model reference` from `DEFAULT_AUTHOR_ROLES` of the resolved configuration."""
+    out: dict[str, str] = {}
+    for role in DEFAULT_AUTHOR_ROLES:
+        ref = cfg.role(role)
+        name = arm_name(ref)
+        if name in out:
+            name = f"{name}-{role}"
+        out[name] = ref.canonical
+    return out
+
+
+def default_judge(cfg: ResolvedConfig, authors: Mapping[str, str]) -> str:
+    """The first judge-panel model whose family no author shares (else the panel's first model)."""
+    families = {ModelRef.parse(r).family for r in authors.values()}
+    panel = list(cfg.judge_panel)
+    return next((m.canonical for m in panel if m.family not in families), panel[0].canonical)
 
 
 # ── Spend guard aware of concurrent in-flight sessions ────────────────────────────────────────
@@ -100,8 +127,7 @@ class StudyGuard:
         for r in self.ledger.records():
             if r["state"] not in ("reserved", "dispatched") or r["replayed"]:
                 continue
-            model = str(r.get("model") or "")
-            total += next((usd for key, usd in _INFLIGHT_USD if key in model), 0.5)
+            total += _INFLIGHT_USD_BY_ROLE.get(str(r.get("role") or ""), _INFLIGHT_USD_DEFAULT)
         return round(total, 4)
 
     def __call__(self, kind: str, label: str) -> None:
@@ -123,8 +149,8 @@ class StudyConfig:
     study_root: Path
     task_bundles: Sequence[Path]
     n_tasks: int = 3
-    authors: Mapping[str, str] = field(default_factory=lambda: dict(DEFAULT_AUTHORS))
-    judge_model: str = DEFAULT_JUDGE
+    authors: Mapping[str, str] | None = None  # arm -> model reference; None: `default_authors` of the configuration
+    judge_model: str | None = None  # None: `default_judge` of the configuration
     calibration_variants: Sequence[str] = ("medium", "xhigh")
     base_runs: int = 2
     max_rounds: int = 1
@@ -137,6 +163,7 @@ class StudyConfig:
     presentation: str = "hard"
     workers: int = 4
     repo_config: Path | None = None
+    isolated_config: bool | None = None
     dry_run: bool = False
     only_tasks: Sequence[str] = ()
     executor_variant: str | None = None  # skip variant choice (still calibrates the tasks)
@@ -164,8 +191,12 @@ class Study:
         self.cfg = cfg
         cfg.study_root = Path(cfg.study_root).resolve()
         cfg.study_root.mkdir(parents=True, exist_ok=True)
-        resolved = resolve_config(repo_path=cfg.repo_config)
+        resolved = load_config(cfg.repo_config, isolated=cfg.isolated_config)
         roles = dict(resolved.roles)
+        if cfg.authors is None:
+            cfg.authors = default_authors(resolved)
+        if cfg.judge_model is None:
+            cfg.judge_model = default_judge(resolved, cfg.authors)
         roles["reviewer"] = ModelRef.parse(cfg.judge_model)
         self.author_refs = {arm: ModelRef.parse(ref) for arm, ref in cfg.authors.items()}
         if cfg.dry_run:
@@ -612,7 +643,8 @@ class Study:
                 session_jobs.append(
                     lambda arm=arm, a=a, c1=c1: split_task_facts(
                         c1, client=shared_client, model=self.roles["reviewer"], ledger_task=f"{tid}:{arm}",
-                        guard=self.guard, out_dir=a["root"] / "split", dry_run=self.cfg.dry_run,
+                        guard=self.guard, out_dir=a["root"] / "split", repository=ctx.task.repository,
+                        dry_run=self.cfg.dry_run,
                     )
                 )
             session_keys.append((arm, "samefacts"))
@@ -920,6 +952,7 @@ def split_task_facts(
     ledger_task: str,
     guard: StudyGuard,
     out_dir: Path,
+    repository: str,
     dry_run: bool = False,
 ) -> dict[str, Any]:
     """Facts-only and procedure-only variants of `tree` from task-fact tags plus marked spans."""
@@ -934,7 +967,7 @@ def split_task_facts(
             role="reviewer",
             model=model,
             system=[SPLIT_SYSTEM],
-            messages=[{"role": "user", "text": SPLIT_PROMPT.format(repo="gson", files=files)}],
+            messages=[{"role": "user", "text": SPLIT_PROMPT.format(repo=repository, files=files)}],
             options={"evohNoTools": True},
             task_id=ledger_task,
             purpose=f"split:{ledger_task}",
@@ -1326,7 +1359,7 @@ def _json_object(text: str) -> dict[str, Any] | None:
 
 def render_study_markdown(rep: Mapping[str, Any]) -> str:
     lines = [
-        "# EvoH Prototype A — author study (Opus vs Sol as improver author)",
+        f"# EvoH Prototype B — author study ({' vs '.join(rep.get('authors') or {})} as improver author)",
         "",
         f"- started {rep.get('started_at')}, finished {rep.get('finished_at')}; OpenCode {rep.get('opencode_version')}",
         f"- spent ${rep.get('spent_usd')} of cap ${rep.get('config', {}).get('cap_usd')}",
@@ -1374,7 +1407,7 @@ def render_study_markdown(rep: Mapping[str, Any]) -> str:
             lines += ["", f"Cross-author c1 similarity: `{json.dumps(t['cross_author_similarity'])}`"]
         j = (t.get("judge") or {}).get("summary")
         if j:
-            lines += ["", f"Judge (Kimi K3, both orders): `{json.dumps(j)}`"]
+            lines += ["", f"Judge (`{rep.get('config', {}).get('judge_model')}`, both orders): `{json.dumps(j)}`"]
             for v in (t.get("judge") or {}).get("verdicts", []):
                 lines.append(f"- order {v.get('order')}: preferred `{v.get('preference')}` — {str(v.get('rationale', ''))[:400]}")
         lines.append("")

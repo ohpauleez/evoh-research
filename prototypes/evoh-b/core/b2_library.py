@@ -33,6 +33,7 @@ from .config import ModelRef
 from .gateway import GatewayClient
 from . import harness_tree as HT
 from .improver_adapter import ImproverProposer
+from .lang_profiles import improve_scope_repository
 from .records import (
     NEGATIVE_ASSOCIATION_PREFIX,
     BitemporalEnvelope,
@@ -534,9 +535,13 @@ def retrieve_improver_lessons(
     """B-3 retrieval API: feature-built query, value-ranked (heuristic association) selection.
 
     Returns the retrieval result and, per selected lesson, a value report that labels the ranking
-    value as heuristic association and lists intervention-supported evidence separately.
+    value as heuristic association and lists intervention-supported evidence separately. A per-repository
+    scope (`evoh/improve/<language>/<repository>`) implies `domain=<repository>` when no domain is given:
+    reflection and promotion file that repository's lessons under exactly that domain
+    (`lang_profiles.library_domain`).
     """
     policy = ranking_policy or ValueRankingPolicy()
+    domain = domain or improve_scope_repository(scope) or ""
     query = build_b2_feature_query(features, domain=domain, task_type=task_type)
     res = retrieve_for_arm(
         store,
@@ -1599,7 +1604,7 @@ def run_fixed_bank_evaluation(
 
 
 def extract_added_identifiers_from_diff(diff_text: str) -> tuple[str, ...]:
-    """Extract newly added Java identifiers (>= 4 chars, the D-2 threshold) from a fix diff for §8.8 audit."""
+    """Extract newly added identifiers (>= 4 chars, the D-2 threshold) from a fix diff for §8.8 audit."""
     added_ids: set[str] = set()
     removed_ids: set[str] = set()
     tok_re = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]{3,}\b")

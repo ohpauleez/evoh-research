@@ -50,17 +50,24 @@ def _version_of(cmd: list[str]) -> str:
         return "unavailable"
 
 
-@lru_cache(maxsize=4)
-def _toolchain_identity() -> tuple[tuple[str, str], ...]:
-    from .tasks import discover_java_toolchain
-
-    tc = discover_java_toolchain()
+@lru_cache(maxsize=16)
+def _toolchain_identity_of(java_home: str, mvn_bin: str, m2_repo: str) -> tuple[tuple[str, str], ...]:
     return (
-        ("java", _version_of([str(Path(tc.java_home) / "bin" / "java"), "-version"])),
-        ("maven", _version_of([str(tc.mvn_bin), "-v"])),
-        ("maven_home", str(Path(tc.mvn_bin).resolve().parent.parent)),
-        ("m2_repo", str(Path(tc.m2_repo).resolve())),
+        ("java", _version_of([str(Path(java_home) / "bin" / "java"), "-version"])),
+        ("maven", _version_of([mvn_bin, "-v"])),
+        ("maven_home", str(Path(mvn_bin).resolve().parent.parent)),
+        ("m2_repo", str(Path(m2_repo).resolve())),
     )
+
+
+def toolchain_identity(toolchain: Any | None = None) -> dict[str, str]:
+    """JDK and Maven versions plus the Maven home and repository tail of `toolchain` (default: discovered from the
+    resolved configuration, `tasks.discover_java_toolchain()`)."""
+    if toolchain is None:
+        from .tasks import discover_java_toolchain
+
+        toolchain = discover_java_toolchain()
+    return dict(_toolchain_identity_of(str(toolchain.java_home), str(toolchain.mvn_bin), str(toolchain.m2_repo)))
 
 
 def sandbox_mode_label() -> str:
@@ -75,9 +82,16 @@ def sandbox_mode_label() -> str:
     return f"{sandbox_mode()}:bwrap-{file_sha256(Path(bwrap))[:12]}"
 
 
+NO_TOOLCHAIN_IDENTITY: dict[str, str] = {"java": "not-required", "maven": "not-required"}
+
+
 def infra_identity(*, roles: Mapping[str, Any], assessment_protocol: Path | None = None,
-                   opencode_bin: Path | None = None, plugin_dir: Path | None = None) -> dict[str, Any]:
-    """The components of the infrastructure epoch (stable across runs on the same setup)."""
+                   opencode_bin: Path | None = None, plugin_dir: Path | None = None,
+                   toolchain: Any | None = None, java_required: bool = True) -> dict[str, Any]:
+    """The components of the infrastructure epoch (stable across runs on the same setup).
+
+    A stream none of whose tasks builds with the JDK or Maven (`java_required=False`) records the toolchain as not
+    required when none is configured or installed."""
     from .gateway import DEFAULT_OPENCODE_BIN, DEFAULT_PLUGIN_DIR, opencode_version
     from .signals import DEFAULT_ASSESSMENT_TOML
 
@@ -91,7 +105,8 @@ def infra_identity(*, roles: Mapping[str, Any], assessment_protocol: Path | None
         # Selection, learning, grading and prompt code: a change makes runs incomparable.
         "harness_sha256": harness_sha256(),
         "roles": {k: (v.canonical if hasattr(v, "canonical") else str(v)) for k, v in sorted(roles.items())},
-        "toolchain": dict(_toolchain_identity()),
+        "toolchain": (toolchain_identity(toolchain) if toolchain is not None or java_required
+                      else dict(NO_TOOLCHAIN_IDENTITY)),
         "assessment_protocol_sha256": file_sha256(str(proto)) if proto.is_file() else "missing",
         "kernel_sandbox": sandbox_mode_label(),
     }

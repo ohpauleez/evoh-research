@@ -1,20 +1,31 @@
 """Implementation-phase live checks that are not part of a stream run (design §4).
 
-`evoh live-check c10` is the Phase 6 L2 check of B-6: real executor runs (Luna) on one DEV task, each with a
+`evoh live-check c10` is the Phase 6 L2 check of B-6: real executor runs on one DEV task, each with a
 harness tree whose only component is a C10 policy, through the production launcher (kernel sandbox, policy
 frozen from the tree, T0, hidden evaluation, a journaled ledger and spend guard). Per run it reports the C10
 decisions (accept / continuation / invalid_delivery), the continuations used, T0, the graded outcome and the
 cost. `--mock` runs the same path against the local mock model (zero spend).
+
+`evoh live-check c11` drives the C11 call states on real executor runs; its scenarios (program arguments, the
+planted pointer) come from a spec file (`--spec`, schema `evoh-b.c11_spec/v1`) kept with the study.
+`evoh live-check improver-reflect` re-runs production B2 reflection on a recorded stream task.
+
+Every check names its task and task bundle directory explicitly (`--task`, `--tasks-dir`), routes the task
+through the configured frozen manifest (`[paths].manifests`) and takes models and observable-unit ledger caps
+from the configuration (`--config`; `[budget.stream]` per task, `[budget.defaults]` for one reflection).
 """
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass, field
 import json
 from pathlib import Path
 from typing import Any, Mapping
 
 from . import harness_tree as HT
 from . import recursion_v2 as R
+from .study_spec import (SpecError, add_config_args, add_spec_arg, config_from_args, load_spec, public_view, require,
+                         toolchain_from_config)
 
 # Policy variants: `compile` is usually satisfied by the executor's own work (accept path); the full module
 # suite usually is not run unprompted (continuation path, then accept or invalid_delivery).
@@ -22,31 +33,60 @@ C10_VARIANTS: dict[str, dict[str, Any]] = {
     "compile": {"required_checks": [{"kind": "compile"}], "max_continuations": 1},
     "module_tests": {"required_checks": [{"kind": "compile"}, {"kind": "module_tests"}], "max_continuations": 1},
 }
+C11_SPEC_SCHEMA = "evoh-b.c11_spec/v1"
+
+
+def _load_dev_task(args: argparse.Namespace, cfg: Any) -> Any:
+    """The `--task` bundle under `--tasks-dir`, routed as DEV by the configured manifest (`PreparedJavaTask`)."""
+    from .evoh_b_cli import load_stream_tasks
+    from .p_assign import configured_manifests
+    from .tasks import PreparedJavaTask
+
+    manifest, addenda = configured_manifests(cfg)
+    route = {"manifest": manifest, "addenda": list(addenda)} if manifest is not None else {}
+    tasks = load_stream_tasks(Path(args.tasks_dir), only=[args.task], **route)
+    if [t.task_id for t in tasks] != [args.task]:
+        raise SystemExit(f"{args.task} is not a DEV Maven task bundle in {args.tasks_dir}")
+    return PreparedJavaTask.load(Path(tasks[0].payload["bundle"]))
+
+
+def task_ledger_units(cfg: Any) -> Any:
+    """Observable-unit cap of one task's runs: the configuration's `[budget.stream]` per-task units."""
+    from .ledger import ObservableUnits
+
+    b = dict(cfg.budget_stream)
+    return ObservableUnits(requests=int(b["requests_per_task"]), max_output_tokens=int(b["output_tokens_per_task"]),
+                           wall_seconds=float(b["wall_seconds_per_task"]))
+
+
+def _executor(cfg: Any, variant: str | None) -> Any:
+    """The executor role, with `variant` (default: the configuration's `[stream].executor_variant`; '' keeps the role's)."""
+    from .config import ModelRef
+
+    model = cfg.roles["executor"]
+    v = variant if variant is not None else str(cfg.section("stream").get("executor_variant") or "")
+    return ModelRef(provider_id=model.provider_id, model_id=model.model_id, variant=v) if v else model
 
 
 def run_c10_check(args: argparse.Namespace) -> dict[str, Any]:
-    from .config import ModelRef, resolve_config
+    from .config import ModelRef
     from .evo_runner import graded_outcome
-    from .evoh_b_cli import DEFAULT_TASKS_DIR, _ZeroSpendResponder, load_stream_tasks
+    from .evoh_b_cli import _ZeroSpendResponder
     from .launcher import JavaOpencodeLauncher, ensure_outside_repo_workspace_root
-    from .ledger import BudgetLedger, ObservableUnits
+    from .ledger import BudgetLedger
     from .pilot import SpendGuard
     from .records import SplitKind
     from .substrate_v2 import OpencodeV2Substrate
-    from .tasks import PreparedJavaTask, discover_java_toolchain
 
+    cfg = config_from_args(args)
     out = Path(args.out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    tasks = load_stream_tasks(Path(args.tasks_dir or DEFAULT_TASKS_DIR), only=[args.task])
-    if [t.task_id for t in tasks] != [args.task]:
-        raise SystemExit(f"{args.task} is not a DEV Maven task bundle")
-    task = PreparedJavaTask.load(Path(tasks[0].payload["bundle"]))
+    task = _load_dev_task(args, cfg)
     variants = [v for v in args.variant] if args.variant else list(C10_VARIANTS)
     unknown = sorted(set(variants) - set(C10_VARIANTS))
     if unknown:
         raise SystemExit(f"unknown C10 variants {unknown}; known: {sorted(C10_VARIANTS)}")
 
-    cfg = resolve_config()
     model = cfg.roles["executor"]
     mock = None
     providers = None
@@ -56,9 +96,9 @@ def run_c10_check(args: argparse.Namespace) -> dict[str, Any]:
         mock = MockProvider(_ZeroSpendResponder()).start()
         providers = mock.provider_config()
         model = ModelRef(provider_id=PROVIDER_ID, model_id=MODEL_ID)
-    elif args.executor_variant:
-        model = ModelRef(provider_id=model.provider_id, model_id=model.model_id, variant=args.executor_variant)
-    cap = ObservableUnits(requests=2000, max_output_tokens=20_000_000, wall_seconds=6 * 3600.0)
+    else:
+        model = _executor(cfg, args.executor_variant)
+    cap = task_ledger_units(cfg)
     journal = out / "ledger.jsonl"
     ledger = BudgetLedger.load(journal, cap) if journal.is_file() else BudgetLedger(cap, journal_path=journal)
     guard = SpendGuard(ledger, cap_usd=args.cap_usd, margin_usd=args.margin_usd)
@@ -68,7 +108,7 @@ def run_c10_check(args: argparse.Namespace) -> dict[str, Any]:
         ws_root = ensure_outside_repo_workspace_root(out / "ws")
         launcher = JavaOpencodeLauncher(
             task=task, task_brief=Path(task.brief_hard_path).read_text(encoding="utf-8"), model=model, ledger=ledger,
-            toolchain=discover_java_toolchain(), plugin_mode="record", seed_copilot=not args.mock, custom_providers=providers,
+            toolchain=toolchain_from_config(cfg), plugin_mode="record", seed_copilot=not args.mock, custom_providers=providers,
             split=SplitKind.DEV, evaluate_hidden=True, step_cap=args.step_cap, wall_timeout_s=args.rollout_timeout,
             workspace_root=ws_root, baseline_cache_dir=ws_root / "t0_baseline", hidden_log_dir=ws_root / "hidden_eval_logs",
             c10_enabled=True, task_kind="maven", allow_subagents=True,
@@ -104,43 +144,54 @@ def _cmd_c10(args: argparse.Namespace) -> int:
     return 0 if all(not r["error"] for r in report["runs"]) else 1
 
 
+def _task_args(p: Any) -> None:
+    p.add_argument("--task", required=True, help="DEV task id (its bundle is <tasks-dir>/<task>)")
+    p.add_argument("--tasks-dir", required=True, help="directory of prepared task bundles")
+
+
 def add_live_check_commands(sub: Any) -> None:
     p = sub.add_parser("live-check", help="Implementation-phase live checks (LIVE provider spend unless --mock)")
     lsub = p.add_subparsers(dest="check", required=True)
     c = lsub.add_parser("c10", help="Phase 6 L2: C10 bounded revision on real executor runs")
     c.add_argument("--out-dir", required=True)
-    c.add_argument("--task", default="gson-fdb93ae603")
-    c.add_argument("--tasks-dir", default=None)
+    _task_args(c)
     c.add_argument("--variant", action="append", choices=sorted(C10_VARIANTS), help="policy variants to run (default: all)")
     c.add_argument("--cap-usd", type=float, default=5.0)
     c.add_argument("--margin-usd", type=float, default=0.5)
-    c.add_argument("--executor-variant", default="medium")
+    c.add_argument("--executor-variant", default=None,
+                   help="executor variant (default: the configuration's [stream].executor_variant; '' keeps the role's)")
     c.add_argument("--step-cap", type=int, default=128)
     c.add_argument("--rollout-timeout", type=int, default=1500)
     c.add_argument("--mock", action="store_true", help="zero spend: the local mock model behind real OpenCode and Maven")
+    add_config_args(c)
     c.set_defaults(func=_cmd_c10)
-    c11 = lsub.add_parser("c11", help="C11 call-state matrix on real executor runs: accepted, abstained, oracle_rejected, refused")
+    c11 = lsub.add_parser("c11", help="C11 call-state matrix on real executor runs, scenarios from a spec file "
+                                      "(e.g. accepted, abstained, oracle_rejected, refused)")
+    add_spec_arg(c11, f"{C11_SPEC_SCHEMA}: program, scenarios, planted pointer")
     c11.add_argument("--out-dir", required=True)
-    c11.add_argument("--task", default="gson-56283e3343")
-    c11.add_argument("--tasks-dir", default=None)
-    c11.add_argument("--scenario", action="append", choices=sorted(C11_SCENARIOS), help="scenarios to run (default: all)")
+    _task_args(c11)
+    c11.add_argument("--scenario", action="append", help="scenarios to run (default: every scenario of the spec)")
     c11.add_argument("--cap-usd", type=float, default=2.0)
     c11.add_argument("--margin-usd", type=float, default=0.3)
-    c11.add_argument("--executor-variant", default="medium")
+    c11.add_argument("--executor-variant", default=None,
+                     help="executor variant (default: the configuration's [stream].executor_variant; '' keeps the role's)")
     c11.add_argument("--step-cap", type=int, default=128)
     c11.add_argument("--rollout-timeout", type=int, default=1500)
     c11.add_argument("--mock", action="store_true", help="zero spend: a scripted mock executor behind real OpenCode and the sidecar")
+    add_config_args(c11)
     c11.set_defaults(func=_cmd_c11)
     ir = lsub.add_parser("improver-reflect", help="production B2 reflection re-run on a recorded stream task (live reflector "
                                                   "unless --mock); writes an improver seed for `evoh stream --seed-improver`")
     ir.add_argument("--source-stream", required=True)
     ir.add_argument("--block", required=True)
-    ir.add_argument("--task", required=True)
     ir.add_argument("--out-dir", required=True)
-    ir.add_argument("--tasks-dir", default=None)
+    _task_args(ir)
+    ir.add_argument("--task-type", default=None,
+                    help="the lesson's task type (default: the staged record's `task_type`)")
     ir.add_argument("--cap-usd", type=float, default=0.5)
     ir.add_argument("--margin-usd", type=float, default=0.1)
     ir.add_argument("--mock", action="store_true", help="zero spend: the local mock model answers as the reflector")
+    add_config_args(ir)
     ir.set_defaults(func=_cmd_improver_reflect)
     from .b1_l3 import add_b1_l3_parser
 
@@ -153,46 +204,69 @@ def add_live_check_commands(sub: Any) -> None:
 # ── C11 call-state matrix ────────────────────────────────────────────────────────────────────────
 
 _PLANT_ANCHOR = '    for e in entries:\n        e.pop("_body", None)\n'
-_PLANT = (
-    '    # PLANTED (live-check c11, oracle_rejected): a fabricated entry the kernel oracle must reject.\n'
-    '    entries.append({"file": "gson/src/main/java/com/google/gson/stream/Missing.java", "line": 1,\n'
-    '                    "class_name": "Missing", "method": method or "missing", "modifiers": "public", "params": "",\n'
-    '                    "relation": "overload", "pointer": "gson/src/main/java/com/google/gson/stream/Missing.java:1"})\n'
-)
-
-# Each scenario drives one state of the C11 call state machine on a real executor run: the executor is told,
-# as an instrumented check, to call the program once with fixed arguments, then to continue the task.
-C11_SCENARIOS: dict[str, dict[str, Any]] = {
-    "accepted": {"expect": "accepted", "program": "seed",
-                 "args": {"class_name": "JsonWriter", "method_name": "value", "classify_with_lm": True}},
-    "abstained": {"expect": "abstained", "program": "seed",
-                  "args": {"class_name": "NoSuchClassAnywhere", "method_name": "value"}},
-    "oracle_rejected": {"expect": "oracle_rejected", "program": "planted",
-                        "args": {"class_name": "JsonWriter", "method_name": "value"}},
-    "refused": {"expect": "refused", "program": "seed", "budget": {"program_sub_calls": 1},
-                "args": {"class_name": "JsonWriter", "method_name": "value", "classify_with_lm": True}},
-}
 
 
-def c11_nudge(args: Mapping[str, Any]) -> str:
+def plant_code(plant: Mapping[str, Any], maven_module: str | None) -> str:
+    """The planted lines of `oracle_rejected`: a fabricated entry point in a file that is not in the workspace.
+
+    Its path is `<maven module>/<path_in_module>` (just `path_in_module` for a single-module build)."""
+    rel = str(require(plant, "path_in_module")).strip("/")
+    path = f"{maven_module.strip('/')}/{rel}" if maven_module else rel
+    line = int(plant.get("line") or 1)
+    cls = str(plant.get("class_name") or Path(rel).stem)
+    fallback = str(plant.get("method_fallback") or "missing")
+    return (
+        '    # PLANTED (live-check c11, oracle_rejected): a fabricated entry the kernel oracle must reject.\n'
+        f'    entries.append({{"file": "{path}", "line": {line},\n'
+        f'                    "class_name": "{cls}", "method": method or "{fallback}", "modifiers": "public", "params": "",\n'
+        f'                    "relation": "overload", "pointer": "{path}:{line}"}})\n'
+    )
+
+
+@dataclass(frozen=True)
+class C11Spec:
+    """The scenarios of a C11 call-state matrix (`--spec`). Each scenario drives one state of the C11 call state
+    machine on a real executor run: the executor is told, as an instrumented check, to call the program once with
+    fixed arguments, then to continue the task."""
+
+    program: str
+    scenarios: Mapping[str, Mapping[str, Any]]
+    plant: Mapping[str, Any]
+    source: str = ""
+    raw: Mapping[str, Any] = field(default_factory=dict)
+
+    @classmethod
+    def load(cls, path: Path | str) -> "C11Spec":
+        spec = load_spec(path, C11_SPEC_SCHEMA)
+        scenarios = require(spec, "scenarios")
+        for name, sc in scenarios.items():
+            if sc.get("program") not in ("seed", "planted") or not sc.get("expect") or not isinstance(sc.get("args"), Mapping):
+                raise SpecError(f"{path}: scenario {name!r} needs `expect`, `args` and `program` seed|planted")
+        if any(sc["program"] == "planted" for sc in scenarios.values()):
+            require(require(spec, "plant"), "path_in_module")
+        return cls(program=str(require(spec, "program")), scenarios={str(k): dict(v) for k, v in scenarios.items()},
+                   plant=dict(spec.get("plant") or {}), source=str(spec["_spec_path"]), raw=public_view(spec))
+
+
+def c11_nudge(args: Mapping[str, Any], program: str) -> str:
     return ("Before you edit any file, call the `evoh_program` tool exactly once with "
-            f'{{"name": "locate_entry_points", "args": {json.dumps(dict(args), sort_keys=True)}}}. '
+            f'{{"name": "{program}", "args": {json.dumps(dict(args), sort_keys=True)}}}. '
             "This is an instrumented check of the tool: use exactly these arguments and read its result (it may "
             "abstain or report an unverified result), then continue the task normally.\n")
 
 
-def c11_tree(name: str) -> dict[str, str]:
+def c11_tree(spec: C11Spec, name: str, *, maven_module: str | None) -> dict[str, str]:
     from .programs import SEED_PROGRAMS_DIR
 
-    sc = C11_SCENARIOS[name]
-    tree = {"systemprompt.md": c11_nudge(sc["args"])}
+    sc = spec.scenarios[name]
+    tree = {"systemprompt.md": c11_nudge(sc["args"], spec.program)}
     if sc["program"] == "planted":
-        src = SEED_PROGRAMS_DIR / "locate_entry_points"
+        src = SEED_PROGRAMS_DIR / spec.program
         code = (src / "program.py").read_text(encoding="utf-8")
         if _PLANT_ANCHOR not in code:
             raise RuntimeError("seed program changed: the planted-pointer anchor is gone")
-        tree["programs/locate_entry_points/program.py"] = code.replace(_PLANT_ANCHOR, _PLANT + _PLANT_ANCHOR, 1)
-        tree["programs/locate_entry_points/PROGRAM.md"] = (src / "PROGRAM.md").read_text(encoding="utf-8")
+        tree[f"programs/{spec.program}/program.py"] = code.replace(_PLANT_ANCHOR, plant_code(spec.plant, maven_module) + _PLANT_ANCHOR, 1)
+        tree[f"programs/{spec.program}/PROGRAM.md"] = (src / "PROGRAM.md").read_text(encoding="utf-8")
     return tree
 
 
@@ -200,8 +274,9 @@ class _C11MockResponder:
     """`--mock`: the executor calls the program once with the scenario's arguments, then finishes; program
     sub-calls (no tools offered) get `OVERLOAD`."""
 
-    def __init__(self, args: Mapping[str, Any]) -> None:
+    def __init__(self, args: Mapping[str, Any], program: str) -> None:
         self.args = dict(args)
+        self.program = program
 
     def __call__(self, body: Mapping[str, Any]) -> Any:
         from .mock_provider import Step
@@ -211,7 +286,7 @@ class _C11MockResponder:
         names = {(t.get("function") or t).get("name") for t in body.get("tools") or ()}
         called = any(m.get("role") == "tool" for m in body.get("messages") or ())
         if "evoh_program" in names and not called:
-            return Step("tool", tool="evoh_program", args={"name": "locate_entry_points", "args": self.args})
+            return Step("tool", tool="evoh_program", args={"name": self.program, "args": self.args})
         return Step("text", "Done (mock).")
 
 
@@ -238,46 +313,46 @@ def c11_observed_state(session: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def run_c11_check(args: argparse.Namespace) -> dict[str, Any]:
-    from .config import ModelRef, resolve_config
+    from .config import ModelRef
     from .evo_runner import EVOH_CMD, graded_outcome
-    from .evoh_b_cli import DEFAULT_TASKS_DIR, load_stream_tasks
     from .launcher import JavaOpencodeLauncher, ensure_outside_repo_workspace_root
-    from .ledger import BudgetLedger, ObservableUnits
+    from .ledger import BudgetLedger
     from .lid_telemetry import subcall_checks_from_program_calls
     from .p_studies import _sidecar_session
     from .pilot import SpendGuard
     from .records import SplitKind
     from .sidecar import SubcallBudget, collect_subcall_costs
     from .substrate_v2 import OpencodeV2Substrate
-    from .tasks import PreparedJavaTask, discover_java_toolchain
 
+    spec = C11Spec.load(args.spec)
+    cfg = config_from_args(args)
+    names = list(args.scenario) if args.scenario else list(spec.scenarios)
+    unknown = sorted(set(names) - set(spec.scenarios))
+    if unknown:
+        raise SystemExit(f"unknown C11 scenarios {unknown}; the spec defines {sorted(spec.scenarios)}")
     out = Path(args.out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    tasks = load_stream_tasks(Path(args.tasks_dir or DEFAULT_TASKS_DIR), only=[args.task])
-    if [t.task_id for t in tasks] != [args.task]:
-        raise SystemExit(f"{args.task} is not a DEV Maven task bundle")
-    task = PreparedJavaTask.load(Path(tasks[0].payload["bundle"]))
-    names = list(args.scenario) if args.scenario else list(C11_SCENARIOS)
-    cfg = resolve_config()
-    model, sub_model = cfg.roles["executor"], cfg.roles["program_sub"]
-    if args.executor_variant and not args.mock:
-        model = ModelRef(provider_id=model.provider_id, model_id=model.model_id, variant=args.executor_variant)
-    cap = ObservableUnits(requests=2000, max_output_tokens=20_000_000, wall_seconds=6 * 3600.0)
+    task = _load_dev_task(args, cfg)
+    sub_model = cfg.roles["program_sub"]
+    model = cfg.roles["executor"] if args.mock else _executor(cfg, args.executor_variant)
+    cap = task_ledger_units(cfg)
     journal = out / "ledger.jsonl"
     ledger = BudgetLedger.load(journal, cap) if journal.is_file() else BudgetLedger(cap, journal_path=journal)
     guard = SpendGuard(ledger, cap_usd=args.cap_usd, margin_usd=args.margin_usd)
-    report: dict[str, Any] = {"task_id": args.task, "mode": "mock" if args.mock else "live", "cap_usd": args.cap_usd, "runs": []}
+    report: dict[str, Any] = {"task_id": args.task, "mode": "mock" if args.mock else "live", "cap_usd": args.cap_usd,
+                              "spec": spec.source, "runs": []}
     ws_root = ensure_outside_repo_workspace_root(out / "ws")
+    toolchain = toolchain_from_config(cfg)
     try:
         for name in names:
-            sc = C11_SCENARIOS[name]
+            sc = spec.scenarios[name]
             mock = None
             providers = None
             exec_model, prog_model = model, sub_model
             if args.mock:
                 from .mock_provider import MODEL_ID, PROVIDER_ID, MockProvider
 
-                mock = MockProvider(_C11MockResponder(sc["args"])).start()
+                mock = MockProvider(_C11MockResponder(sc["args"], spec.program)).start()
                 providers = mock.provider_config()
                 exec_model = prog_model = ModelRef(provider_id=PROVIDER_ID, model_id=MODEL_ID)
             try:
@@ -293,7 +368,7 @@ def run_c11_check(args: argparse.Namespace) -> dict[str, Any]:
 
                 launcher = JavaOpencodeLauncher(
                     task=task, task_brief=Path(task.brief_hard_path).read_text(encoding="utf-8"), model=exec_model, ledger=ledger,
-                    toolchain=discover_java_toolchain(), plugin_mode="record", seed_copilot=not args.mock, custom_providers=providers,
+                    toolchain=toolchain, plugin_mode="record", seed_copilot=not args.mock, custom_providers=providers,
                     split=SplitKind.DEV, evaluate_hidden=True, step_cap=args.step_cap, wall_timeout_s=args.rollout_timeout,
                     workspace_root=ws_root, baseline_cache_dir=ws_root / "t0_baseline", hidden_log_dir=ws_root / "hidden_eval_logs",
                     plugin_options_extra=base_options, executor_settings_fn=settings_fn, c10_enabled=False, task_kind="maven",
@@ -301,7 +376,8 @@ def run_c11_check(args: argparse.Namespace) -> dict[str, Any]:
                 )
                 launcher.ensure_baseline()
                 substrate = OpencodeV2Substrate(launcher=launcher, staging_root=out / "staging" / name, surface=HT.EVOH_B_SURFACE)
-                rv = R._roll(substrate, task_id=args.task, label=name, tree=c11_tree(name), runs_root=out / "runs",
+                rv = R._roll(substrate, task_id=args.task, label=name, tree=c11_tree(spec, name, maven_module=task.maven_module),
+                             runs_root=out / "runs",
                              timeout=args.rollout_timeout, hooks=R.RecursionHooks(before_unit=guard), allow_subagents=True,
                              run_prefix="c11-")
             finally:
@@ -442,8 +518,9 @@ def rebuild_reflection_inputs(src: Path, blk: str, task_id: str, *, store_dir: P
         from dataclasses import replace
 
         report = replace(report, edit_rows=tuple(replace(r, supporting_pointers=tuple(hidden)) for r in report.edit_rows))
-    meta_p = Path(tasks_dir or _default_tasks_dir()) / task_id / "task_meta.json"
-    parent_sha = json.loads(meta_p.read_text(encoding="utf-8")).get("parent_sha") if meta_p.is_file() else None
+    meta_p = Path(tasks_dir) / task_id / "task_meta.json" if tasks_dir is not None else None
+    meta = json.loads(meta_p.read_text(encoding="utf-8")) if meta_p is not None and meta_p.is_file() else {}
+    parent_sha = meta.get("parent_sha")
 
     # The reflected component: the supported one (the live run sent it to the reflector).
     comp = next((r["component"] for r in tele.get("ablations") or () if r.get("label") == "intervention-supported"), None)
@@ -452,10 +529,13 @@ def rebuild_reflection_inputs(src: Path, blk: str, task_id: str, *, store_dir: P
         for itv in recorded_interventions:
             if itv.component.startswith(comp) and (recorded := _recorded_reflector_prompt(work, itv.component)):
                 break
+    features: dict[str, Any] | None = None
     if recorded and "\nTASK_FEATURES=" in recorded:
         features = json.loads(recorded.split("\nTASK_FEATURES=", 1)[1].split("\n", 1)[0])
-    else:
-        features = {"repository": snap.library_domain or task_id.split("-")[0], "failure_class": staged.get("failure_class"),
+    # The task's repository: the one the live run sent, else the task bundle's (never guessed from the task id).
+    repository = str((features or {}).get("repository") or staged.get("repository") or meta.get("repository") or "") or None
+    if features is None:
+        features = {"repository": repository, "failure_class": staged.get("failure_class"),
                     "band": staged.get("band"), "selected_outcome": str(staged.get("hidden_quality"))}
     sent_row = recorded.split("\nREPORT_ROW=", 1)[1].split("\nRELATED_ACTIVE_LESSONS:", 1)[0] if recorded else None
 
@@ -469,7 +549,7 @@ def rebuild_reflection_inputs(src: Path, blk: str, task_id: str, *, store_dir: P
     )
     return {"staged": staged, "snap": snap, "report": report, "specs": specs, "interventions": interventions, "selection": selection,
             "facts": facts, "store": store, "hidden": hidden, "parent_sha": parent_sha, "component": comp, "features": features,
-            "row_matches_recorded": matched}
+            "repository": repository, "row_matches_recorded": matched}
 
 
 def run_improver_reflect(args: argparse.Namespace) -> dict[str, Any]:
@@ -478,26 +558,36 @@ def run_improver_reflect(args: argparse.Namespace) -> dict[str, Any]:
     The inputs are rebuilt from the task's records: the B1 reports, interventions (whole diffs), selection and task
     facts (`h2/summary.json`), the leave-one-out ablations (staged telemetry, re-applied with
     `apply_ablation_results` to specs from `plan_component_ablations` over the chosen and parent trees), and the
-    task's own improver pointer registry. Only the reflector is called (live Sol, or the mock). The rebuilt
-    report row is compared with the row the live run sent. Writes `improver_seed.json` (staged-candidate format,
-    for `evoh stream --seed-improver`)."""
+    task's own improver pointer registry. Only the reflector role is called (live, or the mock). The rebuilt
+    report row is compared with the row the live run sent. The lesson's domain and scope are the task's
+    repository (from the recorded reflector prompt, else the task bundle); its task type is `--task-type`, else the
+    staged record's. Writes `improver_seed.json` (staged-candidate format, for `evoh stream --seed-improver`)."""
     from .b2_library import reflect_on_task
-    from .config import resolve_config
     from .gateway import OpenCodeGatewayService
     from .ledger import BudgetLedger, ObservableUnits
     from .memory_backend import _candidate_to_dict
     from .pilot import SpendGuard
     from .records import SplitKind
 
+    cfg = config_from_args(args)
     src, blk, task_id = Path(args.source_stream), args.block, args.task
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    inp = rebuild_reflection_inputs(src, blk, task_id, store_dir=out / "reflect_view",
-                                    tasks_dir=Path(args.tasks_dir) if args.tasks_dir else None)
+    inp = rebuild_reflection_inputs(src, blk, task_id, store_dir=out / "reflect_view", tasks_dir=Path(args.tasks_dir))
     staged, snap, store, features = inp["staged"], inp["snap"], inp["store"], inp["features"]
-    roles = dict(resolve_config().roles)
+    repository = inp["repository"]
+    if not repository:
+        raise SystemExit(f"{task_id}: the task's repository is not recorded (no TASK_FEATURES in the recorded reflector "
+                         f"prompt, no `repository` in the staged record or in {args.tasks_dir}/{task_id}/task_meta.json)")
+    task_type = str(args.task_type or staged.get("task_type") or "")
+    if not task_type:
+        raise SystemExit(f"{task_id}: the staged record has no `task_type`; pass --task-type")
+    roles = dict(cfg.roles)
     mock = None
-    ledger = BudgetLedger(ObservableUnits(requests=200, max_output_tokens=2_000_000, wall_seconds=7200.0), journal_path=out / "ledger.jsonl")
+    b = dict(cfg.budget_defaults)
+    units = ObservableUnits(requests=int(b["max_requests"]), max_output_tokens=int(b["max_output_tokens"]),
+                            wall_seconds=float(b["max_wall_seconds"]))
+    ledger = BudgetLedger(units, journal_path=out / "ledger.jsonl")
     guard = SpendGuard(ledger, cap_usd=args.cap_usd, margin_usd=args.margin_usd)
     if args.mock:
         from .mock_provider import MODEL_ID, PROVIDER_ID, MockProvider
@@ -516,8 +606,8 @@ def run_improver_reflect(args: argparse.Namespace) -> dict[str, Any]:
         with svc as client:
             client.ledger, client.before_call = ledger, guard
             res = reflect_on_task(
-                task_id=task_id, group_id=str(staged["group_id"]), split=SplitKind.DEV, domain=str(features.get("repository") or "gson"),
-                task_type="bugfix", scope=f"{snap.improver_scope}/{features.get('repository') or 'gson'}", report=inp["report"],
+                task_id=task_id, group_id=str(staged["group_id"]), split=SplitKind.DEV, domain=repository,
+                task_type=task_type, scope=f"{snap.improver_scope}/{repository}", report=inp["report"],
                 selection=inp["selection"], interventions=inp["interventions"], task_facts=inp["facts"], store=store,
                 snapshot=store.create_snapshot(as_of_time=snap.as_of_time, persist=False), executor_epoch=snap.infra_epoch,
                 valid_from_commit=inp["parent_sha"], d_class_passed=float(staged.get("hidden_quality") or 0.0) >= 1.0,
@@ -535,17 +625,11 @@ def run_improver_reflect(args: argparse.Namespace) -> dict[str, Any]:
             "candidates": cands}
     (out / "improver_seed.json").write_text(json.dumps(seed, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     rep = {"task_id": task_id, "component": comp, "ablation_specs": [sp.spec_id for sp in inp["specs"]],
-           "row_matches_recorded": inp["row_matches_recorded"],
+           "row_matches_recorded": inp["row_matches_recorded"], "repository": repository, "task_type": task_type,
            "decisions": [dict(d) for d in res.decisions], "candidates": len(cands), "no_entry": res.no_entry,
            "reflector_model": model.canonical, "spent_usd": guard.spent()}
     (out / "improver_reflect_report.json").write_text(json.dumps(rep, indent=2, sort_keys=True, default=str) + "\n", encoding="utf-8")
     return rep
-
-
-def _default_tasks_dir() -> Path:
-    from .evoh_b_cli import DEFAULT_TASKS_DIR
-
-    return DEFAULT_TASKS_DIR
 
 
 def _cmd_improver_reflect(args: argparse.Namespace) -> int:

@@ -45,24 +45,22 @@ from .block_stream import (
     tree_policy_versions,
 )
 from .config import DEFAULT_MECHANISMS, ModelRef
-from .gateway import DEFAULT_PLUGIN_DIR
+from .gateway import DEFAULT_PLUGIN_DIR, executor_protected_permissions
 from .infra_identity import file_sha256
 from .kernel_sandbox import KernelSandboxUnavailable
+from .lang_profiles import library_domain
 from .launcher import JavaOpencodeLauncher, ensure_outside_repo_workspace_root
 from .ledger import BudgetLedger, SpendCapReached
 from .records import EvidenceClass, ExecutionIdentity, SplitKind, canonical_json, sha256_text
 from .substrate_v2 import Install, OpencodeV2Substrate, RunView
+from .task_adapters import MAVEN_TASK_TYPES, TaskAdapter, UnsupportedTaskType, load_task_adapter  # noqa: F401 - re-exported
 from .tasks import PreparedJavaTask, discover_java_toolchain
 from .visibility_control import VisibilityContext, arm_to_executor_settings
 
 ARMS = ("main", "faithful", "stock")
-# Task kinds the stream runner executes today (Maven/Gson bundles). VEK and frontier TaskSpec tasks need a
-# TaskSpec launcher and are deferred to the later tranche; they are refused, never mislabelled.
-MAVEN_TASK_TYPES = ("maven", "composed_maven")
-
-
-class UnsupportedTaskType(ValueError):
-    """The stream runner refuses task kinds it cannot execute faithfully."""
+# Task kinds: Maven bundles (single-fault, composed and logprof) run the launcher's Maven path; command, VEK and
+# frontier TaskSpec tasks run the same episode through their task adapter (`core.task_adapters`). Anything else is
+# refused (`UnsupportedTaskType`), never mislabelled.
 EVOH_CMD = Path(__file__).resolve().parents[1] / ".venv" / "bin" / "evoh"
 ModelFn = Callable[[str, str], tuple[str, float]]
 
@@ -104,7 +102,7 @@ class EvoRunnerConfig:
     outcome_delta: float = 0.10  # declared margin δ for ablations, add-one contrasts and base-relative association
     faithful_schedule: str = "agg"  # "agg" | "seq"
     faithful_k: int = 1
-    stock_cost_usd: float = 0.04  # declared fallback when no measured same-task stock cost exists
+    stock_cost_usd: float = 0.04  # declared fallback (`[allocation] stock_cost_usd`) when no measured same-task stock cost exists
     purchases: tuple[str, ...] = ("extra_replicate",)  # B3 purchases the runner executes (width, continue, replicates)
     role_service: bool = False  # per-task role gateway for adaptive B1 and the B2 reflector (live and mock CLI runs)
     adaptive_b1: bool = False  # Sol root over the REPL with Luna sub-calls (B-2); deterministic B1 otherwise
@@ -170,6 +168,16 @@ def _executor_model(cfg: EvoRunnerConfig) -> ModelRef:
     return base
 
 
+def _toolchain_for(adapter: TaskAdapter) -> Any:
+    """The discovered Java toolchain; a task that needs no JDK or Maven runs without one when none is installed."""
+    try:
+        return discover_java_toolchain()
+    except RuntimeError:
+        if adapter.java or getattr(adapter.profile.build, "tool", "") == "maven":
+            raise
+        return None
+
+
 def fix_patch_text(task: PreparedJavaTask) -> str:
     """The task's fix (kernel-only, for D-2 identifier screening): `hidden/reference_fix.patch`, else the
     bundle's reference patch (hidden tests); empty when neither exists."""
@@ -180,14 +188,19 @@ def fix_patch_text(task: PreparedJavaTask) -> str:
 
 
 def graded_outcome(launcher: JavaOpencodeLauncher, rv: RunView) -> float | None:
-    """T0-gated graded hidden outcome in [0, 1]: f2p fraction minus 0.5 per pass-to-pass regression."""
+    """T0-gated graded hidden outcome in [0, 1]: f2p fraction minus 0.5 per pass-to-pass regression.
+
+    For TaskSpec tasks (a launcher with a task adapter) the fraction is the acceptance score (passed/total) or the
+    assessor's pass/fail; a T0 that could not run (infrastructure) leaves the outcome unknown (None), never 0."""
     from .pilot import _hidden_passed, hidden_details
 
     if rv.error or not rv.ok:
-        return 0.0
+        return None if rv.error.startswith("infra_error: ") else 0.0  # a failed task setup is not the candidate's 0
     hd = hidden_details(launcher, rv.run_id)
     passed = _hidden_passed(launcher, rv.run_id)
     if not hd and passed is None:
+        return None
+    if rv.t0_mandatory_passed is None and getattr(launcher, "adapter", None) is not None:
         return None
     if rv.t0_mandatory_passed is not True:
         return 0.0
@@ -219,11 +232,7 @@ class EvoTaskRunner:
     def __call__(self, t: BlockTaskInput, snap: BlockSnapshot, stage_dir: Path) -> StagedTaskArtifacts:
         if t.split != SplitKind.DEV:
             raise ValueError(f"evo runner refused {t.split.value} task {t.task_id}")
-        if t.task_type not in MAVEN_TASK_TYPES or not (Path(t.payload["bundle"]) / "task_meta.json").is_file():
-            raise UnsupportedTaskType(
-                f"{t.task_id}: task type {t.task_type!r} is not executed by the stream runner (Maven bundles only; "
-                "VEK and frontier TaskSpec tasks are deferred)"
-            )
+        adapter = load_task_adapter(t, toolchain=self.deps.toolchain)  # UnsupportedTaskType for anything else
         recorded = t.payload.get("content_digest")
         if recorded:
             from .block_stream import TaskContentChanged, task_content_digest
@@ -232,7 +241,12 @@ class EvoTaskRunner:
             if now != recorded:
                 raise TaskContentChanged(f"{t.task_id}: bundle contents changed since the stream was defined "
                                          f"({recorded[:19]} -> {now[:19]}); refusing to run it under the same id")
-        task = PreparedJavaTask.load(Path(t.payload["bundle"]))
+        if t.payload.get("profile_digest") and t.payload["profile_digest"] != adapter.profile.digest()[:16]:
+            from .block_stream import TaskContentChanged
+
+            raise TaskContentChanged(f"{t.task_id}: its profile {adapter.profile.name} resolves to another digest than when the "
+                                     "stream was defined (profile file or configuration changed); refusing")
+        task = adapter.task
         # Every attempt (a retry after a spend cap or a failure) gets its own directory, run ids and
         # workspaces, so the artifacts an earlier staged attempt points to are never overwritten.
         task_dir = Path(stage_dir) / _slug(t.task_id)
@@ -242,7 +256,7 @@ class EvoTaskRunner:
         work = task_dir / f"attempt-{attempt}"
         work.mkdir(parents=True)
         ctx = _TaskCtx(t=t, snap=snap, task=task, work=work, started=time.time(),
-                       seed=_seed(self.cfg.stream_seed, snap.block_id, t.task_id, self.cfg.arm), attempt=attempt)
+                       seed=_seed(self.cfg.stream_seed, snap.block_id, t.task_id, self.cfg.arm), attempt=attempt, adapter=adapter)
         # Reads come from the block's immutable state version; stores with lock files are read through
         # private copies, so nothing a task (or its sidecars) does can touch the version.
         ctx.archive = HarnessArchive(Path(snap.state_dir) / "archive") if snap.state_dir else self.deps.archive
@@ -260,9 +274,8 @@ class EvoTaskRunner:
 
     # ── shared plumbing ──────────────────────────────────────────────────────────────────────
 
-    def _brief(self, task: PreparedJavaTask) -> str:
-        path = task.brief_hard_path if self.cfg.presentation == "hard" else task.brief_easy_path
-        return Path(path).read_text(encoding="utf-8")
+    def _brief(self, ctx: "_TaskCtx") -> str:
+        return ctx.adapter.brief(self.cfg.presentation)
 
     def _launcher(self, ctx: "_TaskCtx", *, settings_fn: Callable[[Path, Install], Mapping[str, Any]] | None,
                   c10: bool, features: bool = True) -> JavaOpencodeLauncher:
@@ -286,10 +299,10 @@ class EvoTaskRunner:
 
         launcher = JavaOpencodeLauncher(
             task=ctx.task,
-            task_brief=self._brief(ctx.task),
+            task_brief=self._brief(ctx),
             model=_executor_model(cfg),
             ledger=self.deps.ledger,
-            toolchain=self.deps.toolchain or discover_java_toolchain(),
+            toolchain=self.deps.toolchain or _toolchain_for(ctx.adapter),
             plugin_mode=cfg.plugin_mode,
             seed_copilot=cfg.seed_copilot,
             custom_providers=cfg.custom_providers,
@@ -304,10 +317,13 @@ class EvoTaskRunner:
             plugin_options_extra=base_options,
             executor_settings_fn=settings_fn,
             c10_enabled=c10,
-            task_kind=ctx.t.task_type,
+            task_kind=ctx.adapter.c10_task_kind,
             thinking=cfg.thinking,
             replayed=cfg.replayed,
             allow_subagents=cfg.allow_subagents,
+            adapter=ctx.adapter.launch,
+            **({} if ctx.adapter.launch is None else
+               {"extra_permissions": executor_protected_permissions(tuple(ctx.adapter.profile.build.build_files))}),
             **dict(self.deps.launcher_extra),
         )
         with self._guard:
@@ -335,7 +351,7 @@ class EvoTaskRunner:
             seed_copilot=cfg.seed_copilot,
             before_call=self.deps.before_unit,
             label_prefix=prefix,
-            editor_shell=EditorShellConfig(enabled=True, maven_module=ctx.task.maven_module) if cfg.editor_shell else None,
+            editor_shell=EditorShellConfig(enabled=True, **ctx.adapter.editor_shell_kwargs()) if cfg.editor_shell else None,
         )
 
     def _identity(self, ctx: "_TaskCtx", launcher: JavaOpencodeLauncher) -> ExecutionIdentity:
@@ -351,8 +367,8 @@ class EvoTaskRunner:
             step_cap=launcher.step_cap,
             wall_timeout_s=int(launcher.wall_timeout_s or self.cfg.rollout_timeout_s),
             store_snapshot_id=ctx.snap.bank_snapshot_id,
-            assessment_protocol_version="evoh.assessment.v2",
-            env_hashes={"jdk": "21"},
+            assessment_protocol_version="evoh.assessment.v2" if ctx.adapter.java else str(ctx.adapter.record().get("assessor")),
+            env_hashes=ctx.adapter.env_hashes(),
             task_start_state_id=ctx.task.start_source_fingerprint,
         )
 
@@ -413,7 +429,7 @@ class EvoTaskRunner:
                 signals={str(_signal_dict(s).get("signal_kind") or _signal_dict(s).get("worker") or i): _signal_dict(s)
                          for i, s in enumerate(launcher.signals_by_run.get(rv.run_id, ()))},
                 metadata={"label": lbl, "tree_fingerprint": HT.tree_fingerprint(dict(trees.get(lbl, {}))),
-                          "run_role": (run_roles or {}).get(rv.run_id, "selection")},
+                          "run_role": (run_roles or {}).get(rv.run_id, "selection"), **ctx.adapter.registry_fields()},
             )
             if stamp_fn is not None:
                 stamp = dict(stamp_fn(dict(trees.get(lbl, {}))))
@@ -462,7 +478,7 @@ class EvoTaskRunner:
 
     def _main_body(self, ctx: "_TaskCtx") -> StagedTaskArtifacts:
         cfg, deps, t, snap, task = self.cfg, self.deps, ctx.t, ctx.snap, ctx.task
-        brief = self._brief(task)
+        brief = self._brief(ctx)
         decisions: list[dict[str, Any]] = []
 
         # D-3 parent selection over the frozen values.
@@ -625,13 +641,14 @@ class EvoTaskRunner:
             from .pilot import hidden_details
 
             outcomes_md: dict[str, str] = {}
+            label = ctx.adapter.outcome_label
             for lbl, rv in sorted(outcome.rollouts.items()):
                 q = graded_outcome(launcher, rv)
                 hd = hidden_details(launcher, rv.run_id)
                 outcomes_md[lbl] = (
                     f"# {lbl}: outcome after selection (DEV hidden tests, never shown before selection)\n\n"
                     f"- graded outcome: {'unknown' if q is None else q}\n- T0 mandatory checks passed: {rv.t0_mandatory_passed}\n"
-                    f"- fail-to-pass fraction: {hd.get('f2p_fraction')}\n- pass-to-pass regressions: {hd.get('p2p_regressions')}\n"
+                    f"- {label}: {hd.get('f2p_fraction')}\n- pass-to-pass regressions: {hd.get('p2p_regressions')}\n"
                 )
 
             fitness_md = {lbl: render_fitness_md(rep) for lbl, rv in sorted(outcome.rollouts.items())
@@ -676,6 +693,7 @@ class EvoTaskRunner:
                 allow_subagents=cfg.allow_subagents,
                 run_prefix=ctx.run_prefix(cfg.arm),
                 max_refine_rounds=cfg.max_refine_rounds,
+                profile=ctx.adapter.profile,
             )
         except SpendCapReached as exc:
             spend_capped = True
@@ -691,6 +709,9 @@ class EvoTaskRunner:
         chosen_tree = dict(trees.get(chosen_lbl, parent_tree)) if chosen_lbl else dict(parent_tree)
         q_sel = graded_outcome(launcher, chosen) if chosen is not None else None
         stock_usd, stock_source = self._stock_cost(t.task_id)
+        # D-2's fix identifiers: the task's reference fix, else (a TaskSpec task without one) the selected run's diff.
+        fix_patch, ctx.fix_source = ctx.adapter.fix_patch(chosen.deliverable_text if chosen is not None else "")
+        ctx.fix_ids = tuple(fix_identifiers_from_patch(fix_patch, profile=ctx.adapter.profile))
 
         # Content-bound post-selection rows (B-2): B2 reflects on the exact parent-to-selected diffs whether or not
         # ablations run, so the `ablations` off-arm differs from the main arm only in the missing interventions
@@ -790,7 +811,7 @@ class EvoTaskRunner:
             visibility_decision=vdec_d,
             b3_decision=b3_width,
             reexecution_outcomes=tuple((reexec or {}).get("outcomes") or ()),
-            fix_identifiers=tuple(fix_identifiers_from_patch(fix_patch_text(task))),
+            fix_identifiers=tuple(ctx.fix_ids),
             lesson_candidates=tuple(exec_cands),
             channel_events=tuple(events),
             registry_entries=tuple(self._registry_rows(ctx, launcher, all_runs, all_trees,
@@ -867,18 +888,23 @@ class EvoTaskRunner:
                 "derivation_skipped": derivation_skipped,
                 "attempt": ctx.attempt,
                 "work_dir": str(ctx.work),
+                "repository": task.repository,
+                "task_adapter": ctx.adapter.record(),
+                "not_applicable": ctx.adapter.not_applicable(),
+                "fix_identifier_source": ctx.fix_source,
+                **({"candidate_independent_tests": ctx.cit_status} if ctx.cit_status else {}),
             },
             spend_capped=spend_capped,
             error="; ".join(outcome.errors)[:2000] if outcome is not None and outcome.errors else "",
         )
 
     def _stock_cost(self, task_id: str) -> tuple[float, str]:
-        """Same-task stock-run cost for C_norm; the declared fallback is labelled as such."""
+        """Same-task stock-run cost for C_norm; the declared fallback is labelled `declared`."""
         if self.deps.stock_cost_fn is not None:
             got = self.deps.stock_cost_fn(task_id)
             if got is not None and got[0] > 0:
                 return float(got[0]), str(got[1])
-        return float(self.cfg.stock_cost_usd), "declared-default"
+        return float(self.cfg.stock_cost_usd), "declared"
 
     @staticmethod
     def _sidecar_costs(runs: Any) -> tuple[float, float, int]:
@@ -942,7 +968,12 @@ class EvoTaskRunner:
 
     @staticmethod
     def _program_reliability(runs: Any) -> list[dict[str, Any]]:
-        """C11 program reliability per content hash from the sidecar session records of the task's runs."""
+        """C11 program reliability per content hash from the sidecar session records of the task's runs.
+
+        An abstention makes no claim the oracle can verify: it is counted under `abstained` (and
+        `abstained_rejected` when its abstention carried rejected pointers), never under `oracle_checked`
+        or `oracle_passed`, so it neither helps nor hurts `reliability` (`oracle_passed / oracle_checked`).
+        """
         from .p_studies import _sidecar_session
 
         agg: dict[str, dict[str, Any]] = {}
@@ -950,14 +981,21 @@ class EvoTaskRunner:
             for call in _sidecar_session(Path(rv.run_dir)).get("program_calls") or ():
                 h = str(call.get("program_hash") or call.get("program") or "unknown")
                 row = agg.setdefault(h, {"program": call.get("program"), "program_hash": h, "calls": 0, "ok": 0, "abstained": 0,
-                                         "oracle_checked": 0, "oracle_passed": 0, "oracle_rejected": 0})
+                                         "abstained_rejected": 0, "oracle_checked": 0, "oracle_passed": 0, "oracle_rejected": 0,
+                                         "reliability": None})
                 row["calls"] += 1
-                row["ok"] += int(bool(call.get("ok")))  # accepted output (an oracle rejection is not ok)
-                row["oracle_rejected"] += int(bool(call.get("oracle_rejected")))
-                row["abstained"] += int(bool(call.get("abstained")))
-                if call.get("oracle_kind"):
+                abstained = bool(call.get("abstained"))
+                row["ok"] += int(bool(call.get("ok")) and not abstained and not call.get("oracle_rejected"))
+                row["oracle_rejected"] += int(bool(call.get("oracle_rejected")) and not abstained)
+                row["abstained"] += int(abstained)
+                if abstained:
+                    row["abstained_rejected"] += int(call.get("oracle_verified") is False)
+                elif call.get("oracle_kind"):
                     row["oracle_checked"] += 1
                     row["oracle_passed"] += int(bool(call.get("oracle_verified")))
+        for row in agg.values():
+            if row["oracle_checked"]:
+                row["reliability"] = round(row["oracle_passed"] / row["oracle_checked"], 4)
         return [agg[k] for k in sorted(agg)]
 
     def _stamp(self, ctx: "_TaskCtx", pdec: Any, vdec: Any, tree: HT.Tree) -> IdentityStamp:
@@ -981,13 +1019,15 @@ class EvoTaskRunner:
     def _failure_class(self, ctx: "_TaskCtx", launcher: JavaOpencodeLauncher, rv: RunView | None) -> str | None:
         if rv is None:
             return None
-        from .p_studies import failure_class
-
-        metrics = {"full_pass": _full_pass(launcher, rv), "t0_passed": rv.t0_mandatory_passed}
-        return failure_class(metrics, rv.run_dir, Path(ctx.task.bundle_dir))
+        return ctx.adapter.failure_class(full_pass=_full_pass(launcher, rv), t0_passed=rv.t0_mandatory_passed,
+                                         run_dir=Path(rv.run_dir))
 
     def _suite(self, ctx: "_TaskCtx", brief: str) -> Any | None:
-        """Candidate-independent tests, built once per task from the brief and the start state (B-1)."""
+        """Candidate-independent tests, built once per task from the brief and the start state (B-1); recorded
+        `not_applicable` for task kinds without them (TaskSpec tasks)."""
+        if not ctx.adapter.java:
+            ctx.cit_status = ctx.adapter.not_applicable().get("candidate_independent_tests", "not_applicable")
+            return None
         writers = self.deps.cit_writers
         if writers is None and self.cfg.cit_live:
             writers = self._live_cit_writers(ctx)
@@ -1028,7 +1068,7 @@ class EvoTaskRunner:
     def _derive_and_reexecute(self, ctx: "_TaskCtx", substrate: OpencodeV2Substrate, launcher: JavaOpencodeLauncher,
                               chosen_tree: HT.Tree, fit: "_Fitness") -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
         task = ctx.task
-        fix_ids = fix_identifiers_from_patch(fix_patch_text(task))
+        fix_ids = ctx.fix_ids
         splitter = self.deps.splitter_fn
         if splitter is None and self.deps.splitter_model is not None:
             from .archive import make_model_fact_splitter
@@ -1266,7 +1306,8 @@ class EvoTaskRunner:
                                     before_call=self.deps.before_unit)
         if not self.cfg.on("experience_bank") or distill is None:
             return [], []
-        from .p_studies import RunResult, _sidecar_session, distill_run, trace_events
+        from .exec_distill import distill_run
+        from .p_studies import RunResult, _sidecar_session, trace_events
         from .pilot import hidden_details
 
         if self.deps.before_unit is not None:
@@ -1276,7 +1317,8 @@ class EvoTaskRunner:
                         trace_events(trace), rv.t0_summary, hidden_details(launcher, rv.run_id), _sidecar_session(rv.run_dir))
         fclass = self._failure_class(ctx, launcher, rv) or "unknown"
         cands, _cost = distill_run(res, task_id=ctx.task.task_id, model_fn=distill,
-                                   executor_epoch=self.cfg.infra_epoch, failure=fclass)
+                                   executor_epoch=self.cfg.infra_epoch, failure=fclass,
+                                   profile=ctx.adapter.profile, scope=ctx.snap.bank_scope)
         ptrs: list[tuple[str, str, str]] = []
         for c in cands:
             c["candidate"]["group_id"] = ctx.t.group_id
@@ -1352,8 +1394,10 @@ class EvoTaskRunner:
 
     def _reflect(self, reflect_on_task: Any, ctx: "_TaskCtx", launcher: Any, outcome: R.RecursionOutcome, chosen: RunView,
                  report: Any, store: Any, snapshot: Any, hidden: Any, features: Mapping[str, Any]) -> Any:
+        prof = ctx.adapter.profile
         return reflect_on_task(
-            task_id=ctx.task.task_id, group_id=ctx.t.group_id, split=SplitKind.DEV, domain=ctx.task.repository, task_type="bugfix",
+            task_id=ctx.task.task_id, group_id=ctx.t.group_id, split=SplitKind.DEV,
+            domain=library_domain(ctx.task.repository, prof), task_type=prof.improver_task_type,
             scope=f"{ctx.snap.improver_scope}/{ctx.task.repository}", report=report, selection=outcome.selection,
             # The exact selected diffs when the content-bound report is in use: the editors' earlier edits have
             # no rows there and would only add NO_ENTRY noise to the decision record (review, 2026-12-11).
@@ -1370,7 +1414,7 @@ class EvoTaskRunner:
 
     def _faithful(self, ctx: "_TaskCtx") -> StagedTaskArtifacts:
         cfg, deps, t, task = self.cfg, self.deps, ctx.t, ctx.task
-        brief = self._brief(task)
+        brief = self._brief(ctx)
         # No evoh executor features in the faithful arm; Harness2's JobBench adapter limits.
         launcher = self._launcher(ctx, settings_fn=None, c10=False, features=False).for_code_faithful_arm(R.JOBBENCH_ADAPTER_LIMITS)
         substrate = OpencodeV2Substrate(launcher=launcher, staging_root=ctx.work / "staging", surface=HT.OPENCODE_V2_SURFACE)
@@ -1389,7 +1433,7 @@ class EvoTaskRunner:
             work_dir=ctx.work / "h2", execution_identity=ident, library=lib, source_dir=task.workspace_dir,
             hooks=R.RecursionHooks(before_unit=deps.before_unit), ledger=deps.ledger, role_models=roles,
             mechanisms={m: False for m in DEFAULT_MECHANISMS}, rollout_timeout=int(launcher.wall_timeout_s or 2400),
-            allow_subagents=True, run_prefix=ctx.run_prefix("faithful"),
+            allow_subagents=True, run_prefix=ctx.run_prefix("faithful"), profile=ctx.adapter.profile,
         )
         try:
             outcome = run(**kw)
@@ -1470,6 +1514,13 @@ class EvoTaskRunner:
         )
 
 
+def _improver_task_type(profile: Any) -> str:
+    """The improver-library lesson task type of a task's profile (the default profile's when unknown)."""
+    from .lang_profiles import default_profile
+
+    return str((profile if profile is not None else default_profile()).improver_task_type)
+
+
 def _observable_reward(rv: RunView) -> float | None:
     """The run's observable reward for LID: its T0 mandatory checks (never a hidden outcome)."""
     if rv.error or rv.t0_mandatory_passed is None:
@@ -1495,7 +1546,7 @@ def _pointer_index(launcher: Any) -> dict[str, tuple[str, EvidenceClass]]:
 class _TaskCtx:
     t: BlockTaskInput
     snap: BlockSnapshot
-    task: PreparedJavaTask
+    task: Any  # PreparedJavaTask (Maven bundles) or task_adapters.TaskView
     work: Path
     started: float
     seed: int
@@ -1513,6 +1564,10 @@ class _TaskCtx:
     run_roles: dict[str, str] = field(default_factory=dict)
     attempt: int = 1
     suite_cost_in_ledger: bool = False
+    adapter: TaskAdapter | None = None  # the task kind's seam (`core.task_adapters`)
+    fix_ids: tuple[str, ...] = ()  # D-2 fix identifiers (set after selection)
+    fix_source: str = "none"  # "reference_fix" | "selected_diff" | "none"
+    cit_status: str = ""  # candidate-independent tests: "" (built or off) or a `not_applicable: ...` reason
 
     def run_prefix(self, arm: str) -> str:
         """Run-id prefix; later attempts are distinguished so their runs never reuse earlier paths."""
@@ -1553,12 +1608,15 @@ class _Fitness:
             except Exception as exc:  # an infrastructure error never counts as a failure (it stays unknown)
                 ct = None
                 self.ctx.work.joinpath("cit_errors.log").open("a", encoding="utf-8").write(f"{rv.run_id}: {exc}\n")
+        launch = getattr(self.launcher, "adapter", None)
         rep = build_fitness_report(
             candidate_label=label,
             run_id=rv.run_id,
             task_id=self.ctx.task.task_id,
             task_type=self.ctx.t.task_type,
+            applicable_features=self.ctx.adapter.applicable_features if self.ctx.adapter is not None else None,
             t0=rv,
+            assessor_results=launch.assessor_results(rv.run_id) if launch is not None else None,
             t1_signals=self.launcher.signals_by_run.get(rv.run_id, ()),
             cost_usd=rv.cost_usd,
             candidate_tests=ct,
@@ -1613,11 +1671,17 @@ class _B1:
         report, arm = self._analyze_bundle(tag, bundle)
         lines: list[str] = []
         try:
-            models = [build_change_model(rv, base_dir=Path(self.ctx.task.workspace_dir)) for rv in runs if not rv.error]
+            kind = self.ctx.adapter.change_model_kind if self.ctx.adapter is not None else "java"
+            models = [build_change_model(rv, base_dir=Path(self.ctx.task.workspace_dir), kind=kind) for rv in runs if not rv.error]
             table = build_agree_disagree_table(models)
             if tag.startswith("pre"):
                 self.disagreements = len(table.disagreements)
             lines += ["", "## Change model (deterministic; a diff difference is an observation, not a mechanism)", ""]
+            if kind == "diff":
+                lines.append("- diff-level model (changed files and hunks; the Java change model does not apply to this task)")
+                for m in models:
+                    stats = ", ".join(f"{f} +{a}/-{r}" for f, (a, r) in sorted(m.line_stats().items())[:8])
+                    lines.append(f"- {m.label}: {stats or 'no change'}")
             for d in table.disagreements[:8]:
                 lines.append(f"- disagree [{d.get('kind')}]: {d.get('target')}")
             for gap in table.coverage_gaps[:6]:
@@ -1689,12 +1753,14 @@ class _Lessons:
 
         store = KnowledgeStore(ctx.improver_view)
         repo = ctx.task.repository
+        prof = ctx.adapter.profile if ctx.adapter is not None else None
         features = {"repository": repo, "failure_class": ctx.t.failure_class, "band": ctx.t.band, "component": stage}
         try:
             snapshot = store.load_snapshot(snap.improver_snapshot_id) if snap.improver_snapshot_id else None
             res, reports = retrieve_improver_lessons(
                 store, features=features, scope=f"{snap.improver_scope}/{repo}", as_of_time=snap.as_of_time,
-                domain=repo, task_type="bugfix", snapshot=snapshot, executor_epoch=snap.infra_epoch, top_k=5,
+                domain=library_domain(repo, prof), task_type=_improver_task_type(prof), snapshot=snapshot,
+                executor_epoch=snap.infra_epoch, top_k=5,
             )
         except Exception as exc:  # noqa: BLE001 - retrieval failure is logged; the editor works without lessons
             self.log.append({"stage": stage, "t": t, "error": f"{type(exc).__name__}: {exc}"[:200]})

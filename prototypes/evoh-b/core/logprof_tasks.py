@@ -1,7 +1,8 @@
 """Log- and profiling-heavy task generator (full-p-plan §4.2; the RQ-A2 `rlm_query` stratum).
 
-Deterministic and documented: every task comes from a hand-written template in
-`core/logprof_templates/<key>/`, applied mechanically to pinned Gson HEAD. No model calls.
+Deterministic and documented: every task comes from a hand-written template in a templates directory
+(`--templates-dir`; `supply_data/gson/logprof_templates/` holds the set written for Gson), applied mechanically
+to that repository's pinned HEAD (`--repo`, named `--repo-name`, Maven module `--module`). No model calls.
 
 A template holds:
 
@@ -41,7 +42,8 @@ Surefire reports are path-sanitized and lose their `<properties>` blocks.
 
 Usage (zero spend, offline Maven):
 
-    python -m core.logprof_tasks --out work/evoh-p-track/tasks --parallel 4
+    python -m core.logprof_tasks --templates-dir DIR --repo REPO --repo-name NAME --module MODULE \
+        --out TASKS_ROOT --supply-dir SUPPLY_DIR --parallel 4
 """
 from __future__ import annotations
 
@@ -60,15 +62,13 @@ import threading
 import time
 from typing import Any, Callable, Mapping, Sequence
 
-from .mining import _BRIEF_RULES, render_environment_section
+from .mining import _BRIEF_RULES, describe_toolchain, render_environment_section
 from .signals import run_maven
 from .supply_common import (
-    DEFAULT_GSON_REPO,
-    DEFAULT_OUT_ROOT,
-    DEFAULT_SUPPLY_DIR,
     MAX_MAVEN_PARALLEL,
     REPO_ROOT,
     SupplyRecorder,
+    add_supply_args,
     base_validation_summary,
     clone_tree,
     export_tree,
@@ -87,7 +87,6 @@ from .tasks import JavaToolchain, PreparedJavaTask, discover_java_toolchain, ext
 
 LOGPROF_VERSION = "evoh.logprof.v1"
 SOURCE = "logprof"
-TEMPLATES_DIR = Path(__file__).resolve().with_name("logprof_templates")
 KINDS = ("slowdown", "profile_guided", "buried_log")
 JFR_EVENTS = (
     "jdk.ExecutionSample",
@@ -128,10 +127,11 @@ class LogprofTemplate:
     workload: Mapping[str, Any] | None
     maven_log: Mapping[str, Any] | None
     directory: Path
+    repository: str
 
     @property
     def task_id(self) -> str:
-        return f"gson-logprof-{self.key}"
+        return f"{self.repository}-logprof-{self.key}"
 
     def read(self, name: str) -> str:
         return (self.directory / name).read_text(encoding="utf-8")
@@ -151,9 +151,11 @@ class LogprofTemplate:
         return hashlib.sha1(f"logprof:{self.key}:{self.content_hash}".encode()).hexdigest()
 
 
-def load_templates(directory: Path = TEMPLATES_DIR, only: Sequence[str] = (), *, include_disabled: bool = False) -> list[LogprofTemplate]:
-    """Templates in key order. A template with a `disabled` reason (kept for provenance) is skipped
-    unless `include_disabled` or it is named in `only`."""
+def load_templates(directory: Path, only: Sequence[str] = (), *, repository: str, module: str | None = None,
+                   include_disabled: bool = False) -> list[LogprofTemplate]:
+    """Templates in key order, for tasks of `repository` (`<repository>-logprof-<key>`). A template with a
+    `disabled` reason (kept for provenance) is skipped unless `include_disabled` or it is named in `only`.
+    With `module`, every production file and hidden test must lie in that Maven module."""
     out: list[LogprofTemplate] = []
     for d in sorted(Path(directory).iterdir()):
         meta_path = d / "template.json"
@@ -169,6 +171,8 @@ def load_templates(directory: Path = TEMPLATES_DIR, only: Sequence[str] = (), *,
         for required in ("inject.patch", "HiddenTest.java", "brief.md"):
             if not (d / required).is_file():
                 raise ValueError(f"{d.name}: missing {required}")
+        if module and not all(str(f).startswith(f"{module}/") for f in (*m["main_files"], m["hidden_test"]["path"])):
+            raise ValueError(f"{d.name}: files outside Maven module {module!r}")
         out.append(
             LogprofTemplate(
                 key=m["key"],
@@ -185,6 +189,7 @@ def load_templates(directory: Path = TEMPLATES_DIR, only: Sequence[str] = (), *,
                 workload=m.get("workload"),
                 maven_log=m.get("maven_log"),
                 directory=d,
+                repository=repository,
             )
         )
     return out
@@ -192,16 +197,17 @@ def load_templates(directory: Path = TEMPLATES_DIR, only: Sequence[str] = (), *,
 
 # ── briefs ────────────────────────────────────────────────────────────────────
 
-def render_briefs(t: LogprofTemplate, module: str = "gson") -> tuple[str, str]:
-    """(easy, hard) briefs. Hard: symptom and evidence only; easy adds a summary and the files."""
+def render_briefs(t: LogprofTemplate, module: str, *, runtime: str | None = None) -> tuple[str, str]:
+    """(easy, hard) briefs. Hard: symptom and evidence only; easy adds a summary and the files.
+    `runtime` is the toolchain line of the environment section (`mining.describe_toolchain`)."""
     body = t.read("brief.md").strip() + "\n"
-    env = render_environment_section(module)
+    env = render_environment_section(module, runtime=runtime)
     close = "Diagnose the root cause and implement a clean fix without modifying unrelated behavior. " + _BRIEF_RULES
     header = _HEADERS.get(t.variant, _HEADERS.get(t.kind, "# Task"))
-    hard = f"{header}\n\nRepository: `gson`\n\n{body}\n{env}\n{close}"
+    hard = f"{header}\n\nRepository: `{t.repository}`\n\n{body}\n{env}\n{close}"
     files = "\n".join(f"- `{p}`" for p in t.main_files)
     easy = (
-        f"# Task (localized)\n\nRepository: `gson`\n\n## Summary\n{t.easy_summary}\n\n{body}\n"
+        f"# Task (localized)\n\nRepository: `{t.repository}`\n\n## Summary\n{t.easy_summary}\n\n{body}\n"
         f"## Candidate Production Files\n{files}\n\n{env}\n{close}"
     )
     return easy, hard
@@ -309,15 +315,16 @@ _HOSTNAME_RE = re.compile(r'\shostname="[^"]*"')
 
 
 def maven_log_artifacts(
-    start_tree: Path, toolchain: JavaToolchain, module: str, spec: Mapping[str, Any], work: Path
+    start_tree: Path, toolchain: JavaToolchain, module: str, spec: Mapping[str, Any], work: Path, *, repository: str
 ) -> tuple[dict[str, bytes], dict[str, Any]]:
-    """Full visible-suite run on the start state, saved as a CI log plus Surefire reports."""
-    ws = clone_tree(start_tree, work / "ci" / "gson")
+    """Full visible-suite run on the start state, saved as a CI log plus Surefire reports (paths under
+    `/builds/<repository>`, as a CI runner would show them)."""
+    ws = clone_tree(start_tree, work / "ci" / repository)
     m2 = work / "ci-m2"
     run = run_maven(ws, toolchain.maven_settings(module), ["test"], local_repo=m2, test_classes=None, timeout_s=1200)
     mapping = [
-        (str(ws.resolve()), "/builds/gson"),
-        (str(ws), "/builds/gson"),
+        (str(ws.resolve()), f"/builds/{repository}"),
+        (str(ws), f"/builds/{repository}"),
         (str(m2.resolve()), "/home/ci/.m2/repository"),
         (str(toolchain.m2_repo), "/opt/ci/m2-cache"),
         (str(toolchain.mvn_bin.parent.parent), "/opt/maven"),
@@ -408,12 +415,12 @@ def process_template(
     toolchain: JavaToolchain,
     recorder: SupplyRecorder | None,
     head_baseline: Callable[[str], Mapping[str, Any]],
+    module: str,
     flake_reruns: int = 3,
     timeout_s: float = 300.0,
     work_root: Path | None = None,
 ) -> dict[str, Any]:
     t0 = time.monotonic()
-    module = "gson"
     row: dict[str, Any] = {
         "source": SOURCE,
         "task_id": t.task_id,
@@ -449,7 +456,7 @@ def process_template(
             artifacts, runs = run_workload(t, build / module / "target" / "classes", toolchain, work)
             evidence_meta["workload_runs"] = runs
         if t.maven_log:
-            more, meta = maven_log_artifacts(start, toolchain, module, t.maven_log, work)
+            more, meta = maven_log_artifacts(start, toolchain, module, t.maven_log, work, repository=t.repository)
             artifacts.update(more)
             evidence_meta["ci_run"] = meta
         shutil.rmtree(build, ignore_errors=True)
@@ -500,7 +507,7 @@ def process_template(
             return reject("visible", "too_few_visible_failures", f"{len(visible)} < {t.min_visible_failures}", visible_start_failures=visible)
 
         # 5. bundle
-        easy, hard = render_briefs(t, module)
+        easy, hard = render_briefs(t, module, runtime=describe_toolchain(toolchain))
         summary = base_validation_summary(v, flake_reruns=flake_reruns, stripped=stripped)
         summary.update(
             source=SOURCE,
@@ -531,7 +538,7 @@ def process_template(
         task = write_bundle(
             out_root=out_root,
             task_id=t.task_id,
-            repository="gson",
+            repository=t.repository,
             commit_sha=t.synthetic_sha,
             parent_sha=head_sha,
             timestamp=head_time,
@@ -566,13 +573,15 @@ def process_template(
         shutil.rmtree(work, ignore_errors=True)
 
 
-def refresh_bundle_briefs(out_root: Path, t: LogprofTemplate) -> PreparedJavaTask:
+def refresh_bundle_briefs(out_root: Path, t: LogprofTemplate, *, runtime: str | None = None) -> PreparedJavaTask:
     """Re-render a validated bundle's briefs after a brief-only template edit (no re-validation:
-    briefs are a pure function of `brief.md` and `template.json`); records the new template hash."""
+    briefs are a pure function of `brief.md`, `template.json` and the toolchain line); records the new template hash."""
     from .tasks import record_validated_task
 
     task = PreparedJavaTask.load(Path(out_root) / t.task_id)
-    easy, hard = render_briefs(t, task.maven_module or "gson")
+    if not task.maven_module:
+        raise ValueError(f"{task.task_id}: the bundle records no Maven module")
+    easy, hard = render_briefs(t, task.maven_module, runtime=runtime)
     task.brief_easy_path.write_text(easy, encoding="utf-8")
     task.brief_hard_path.write_text(hard, encoding="utf-8")
     summary = dict(task.validation_summary)
@@ -586,11 +595,13 @@ def refresh_bundle_briefs(out_root: Path, t: LogprofTemplate) -> PreparedJavaTas
 # ── supply run ────────────────────────────────────────────────────────────────
 
 def run_logprof_supply(
-    repo: Path = DEFAULT_GSON_REPO,
+    repo: Path,
     *,
-    out_root: Path = DEFAULT_OUT_ROOT,
-    supply_dir: Path = DEFAULT_SUPPLY_DIR,
-    templates_dir: Path = TEMPLATES_DIR,
+    repository: str,
+    module: str,
+    out_root: Path,
+    supply_dir: Path,
+    templates_dir: Path,
     only: Sequence[str] = (),
     head_ref: str = "HEAD",
     max_parallel: int = MAX_MAVEN_PARALLEL,
@@ -608,7 +619,7 @@ def run_logprof_supply(
     supply_dir.mkdir(parents=True, exist_ok=True)
     say = progress or (lambda _m: None)
     tc = toolchain or discover_java_toolchain()
-    templates = load_templates(templates_dir, only)
+    templates = load_templates(templates_dir, only, repository=repository, module=module)
     done = {str(r.get("task_id")) for r in registry_rows(out_root)}
     prev_rejected = {str(r.get("task_id")) for r in rejected_rows(out_root)}
     todo = [t for t in templates if t.task_id not in done and (retry_rejected or t.task_id not in prev_rejected)]
@@ -645,6 +656,7 @@ def run_logprof_supply(
                     toolchain=tc,
                     recorder=recorder,
                     head_baseline=head_baseline,
+                    module=module,
                     flake_reruns=flake_reruns,
                     timeout_s=timeout_s,
                     work_root=work_root,
@@ -686,10 +698,11 @@ def summarize_logprof_rows(rows: Sequence[Mapping[str, Any]], *, templates: int 
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    from .study_spec import config_from_args, toolchain_from_config
+
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n", 1)[0])
-    ap.add_argument("--repo", type=Path, default=DEFAULT_GSON_REPO)
-    ap.add_argument("--out", type=Path, default=DEFAULT_OUT_ROOT)
-    ap.add_argument("--supply-dir", type=Path, default=DEFAULT_SUPPLY_DIR)
+    add_supply_args(ap)
+    ap.add_argument("--templates-dir", type=Path, required=True, help="directory of logprof templates (one per subdirectory)")
     ap.add_argument("--only", nargs="*", default=())
     ap.add_argument("--parallel", type=int, default=MAX_MAVEN_PARALLEL)
     ap.add_argument("--reruns", type=int, default=3)
@@ -701,6 +714,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         args.work_root.mkdir(parents=True, exist_ok=True)
     res = run_logprof_supply(
         args.repo,
+        repository=args.repo_name,
+        module=args.module,
+        templates_dir=args.templates_dir,
+        toolchain=toolchain_from_config(config_from_args(args)),
         out_root=args.out,
         supply_dir=args.supply_dir,
         only=args.only,

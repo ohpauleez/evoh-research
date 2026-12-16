@@ -10,10 +10,13 @@
   `state/CURRENT` names the current one. Block i reads version i only (its snapshot), so tasks inside a block
   see the same frozen state and can never see each other's work.
 - **Within a block.** Tasks run in parallel and stage everything they produce (one write-once file per
-  task). A failing task or the spend cap stops the stream with the block uncommitted; its staged evidence is
-  kept and the block is completed on resume (or closed explicitly with `close_partial`).
+  task). A failing task, the spend cap or a stop request (SIGTERM/SIGHUP, `stop_event`) stops the stream with the
+  block uncommitted; its staged evidence is kept and the block is completed on resume (or closed explicitly with
+  `close_partial`). The first `warmup_blocks` blocks of a new definition hold `warmup_block_size` tasks.
 - **Block end.** One commit, in task-time order, as a deterministic function of version i and the staged
-  set: settle DEV labels; admit or reject derived generic candidates (their own re-execution decides);
+  set: settle DEV labels; admit or reject derived generic candidates (their own re-execution decides) after
+  re-screening up to `[archive] rescreen_max_per_commit` research entries judged under an older genericity screen
+  (decision L);
   consolidate the executor experience bank and the improver library, and prune; credit parents from their
   base runs, record H0 references and intervention-supported component credit, refresh the research
   champion, promote executor lessons to the improver library (D-5); refit fitness, visibility, parent
@@ -44,23 +47,24 @@ from typing import Any, Callable, Iterator, Mapping, Sequence
 from . import harness_tree as HT
 from . import h2_library as L
 from .archive import DerivedCandidate, HarnessArchive
-from .b3_allocator import B3AllocationContext, EpsilonRandomizedB3Allocator
+from .b3_allocator import DEFAULT_LAMBDA_COST, B3AllocationContext, EpsilonRandomizedB3Allocator
 from .config import DEFAULT_MECHANISMS
 from .experience_bank import ManagedExperienceBank
 from .fitness import FitnessVersion, fit_fitness_v2_on_registry, task_time_index
+from .lang_profiles import DEFAULT_PROFILE, exec_scope, improve_scope, library_domain as profile_library_domain
 from .launcher import ensure_outside_repo_workspace_root
 from .durable import InjectedCrash, atomic_write_json, atomic_write_text, copy_tree, durable_rename, fsync_dir, fsync_tree
 from .ledger import SpendCapReached
-from .p_assign import DEFAULT_MANIFEST_PATH, SplitRoutingError, resolve_task_splits
+from .p_assign import ManifestMissingError, SplitRoutingError
 from .records import EvidenceClass, SplitKind, TaskFact, canonical_json, sha256_text
 from .registry import RegistryEntry
 from .store import KnowledgeStore
 from .verifiers import verify_p16_propensity_logged, verify_p18_fitness_versioning, verify_p19_lineage_integrity
-from .visibility_control import VisibilityContext, VisibilityObservation, VisibilityPolicyV1
+from .visibility_control import (DEFAULT_VISIBILITY_LAMBDA, VisibilityContext, VisibilityObservation, VisibilityPolicyV1,
+                                 VisibilitySettings, default_visibility_settings)
 
-EXEC_SCOPE = "evoh/exec/java"
-IMPROVE_SCOPE = "evoh/improve/java"
-INITIAL_FITNESS_VERSION_PATH = Path(__file__).resolve().parents[3] / "work" / "evoh-b" / "fitness" / "fitness_version.json"
+EXEC_SCOPE = exec_scope(DEFAULT_PROFILE)  # "evoh/exec/java"
+IMPROVE_SCOPE = improve_scope(DEFAULT_PROFILE)  # "evoh/improve/java"
 
 # Wall-clock keys that differ between two otherwise identical runs; never part of a state digest.
 _VOLATILE_KEYS = frozenset({
@@ -79,6 +83,12 @@ def _stable(obj: Any) -> Any:
 def stable_digest(obj: Any) -> str:
     """Digest of `obj` without wall-clock fields (P20 compares runs made at different times)."""
     return sha256_text(canonical_json(_stable(obj)))
+
+
+def definition_digest(d: Mapping[str, Any]) -> str:
+    """Digest of a stream definition (`stream.json`) without its non-identity `metadata` (config sources, run
+    locations), so moving or re-configuring the locations of a stream never changes it."""
+    return stable_digest({k: v for k, v in d.items() if k != "metadata"})
 
 
 @dataclass(frozen=True)
@@ -186,7 +196,7 @@ class BlockSnapshot:
     improver_scope: str = IMPROVE_SCOPE
     improver_snapshot_id: str = ""
     library_dir: str = ""
-    library_domain: str = "java"
+    library_domain: str = profile_library_domain(None, DEFAULT_PROFILE)  # "java": snapshots of streams before profiles
     library_task_ids: tuple[str, ...] = ()
     committed_task_ids: tuple[str, ...] = ()
     state_version: str = ""
@@ -243,7 +253,7 @@ class BlockSnapshot:
             improver_scope=str(d.get("improver_scope") or IMPROVE_SCOPE),
             improver_snapshot_id=str(d.get("improver_snapshot_id") or ""),
             library_dir=str(d.get("library_dir") or ""),
-            library_domain=str(d.get("library_domain") or "java"),
+            library_domain=str(d.get("library_domain") or profile_library_domain(None, DEFAULT_PROFILE)),
             library_task_ids=tuple(d.get("library_task_ids") or ()),
             committed_task_ids=tuple(d.get("committed_task_ids") or ()),
             state_version=str(d.get("state_version") or ""),
@@ -253,7 +263,9 @@ class BlockSnapshot:
     # Private, per-task copies of the frozen learners (nothing a task does reaches the arm's state).
 
     def visibility_policy(self) -> VisibilityPolicyV1:
-        return VisibilityPolicyV1.from_dict(self.visibility_policy_state) if self.visibility_policy_state else VisibilityPolicyV1()
+        pol = VisibilityPolicyV1.from_dict(self.visibility_policy_state) if self.visibility_policy_state else VisibilityPolicyV1()
+        pol.block_index = self.block_index + 1  # 1-based: the epsilon schedule of the default-arm mode (decision I)
+        return pol
 
     def b3_allocator(self) -> EpsilonRandomizedB3Allocator:
         return EpsilonRandomizedB3Allocator.from_dict(self.b3_policy_state) if self.b3_policy_state else EpsilonRandomizedB3Allocator()
@@ -391,12 +403,14 @@ def derived_candidate_from_dict(d: Mapping[str, Any]) -> DerivedCandidate:
 FitnessRefitFn = Callable[[Sequence[RegistryEntry], str, FitnessVersion], FitnessVersion]
 
 
-def default_fitness_refit(entries: Sequence[RegistryEntry], block_id: str, previous: FitnessVersion) -> FitnessVersion:
+def default_fitness_refit(entries: Sequence[RegistryEntry], block_id: str, previous: FitnessVersion, *,
+                          task_roots: Sequence[Path] = (), manifest_paths: Sequence[Path] = ()) -> FitnessVersion:
     """Block-end Fitness v2 refit on the accumulated DEV rows (P18); too few rows keeps the weights.
 
     The refit uses the registry procedure (incremental-selection-value admission, leave-group-out and
-    forward validation) with the stream's own pools; recorded probe evaluations and the evoh-a pilot's
-    decisions belong to the initial version, not to block refits.
+    forward validation) with the stream's own pools; recorded probe evaluations and recorded study
+    decisions belong to the initial version, not to block refits. Task times come from the stream's own
+    task roots and manifests.
     """
     # Ablation, add-one and re-execution runs carry `metadata.run_role`; they are never selection candidates, so
     # they stay out of the refit's pools and training rows (review, 2026-12-11). Untagged rows are task runs.
@@ -404,7 +418,8 @@ def default_fitness_refit(entries: Sequence[RegistryEntry], block_id: str, previ
     if len(entries) >= previous.min_train_rows:
         fv, _ = fit_fitness_v2_on_registry(
             list(entries), block_id=block_id, pilot_dir=None, probe_results={},
-            task_times=task_time_index({e.task_id for e in entries}), nested=False,
+            task_times=task_time_index({e.task_id for e in entries}, task_roots=task_roots, manifest_paths=manifest_paths),
+            nested=False,
             margin_threshold=previous.margin_threshold, admission_margin=previous.admission_margin,
             min_informative_groups=previous.min_informative_groups, min_train_rows=previous.min_train_rows,
             min_weight_auc=previous.min_weight_auc, candidate_features=previous.candidate_features,
@@ -417,11 +432,15 @@ def default_fitness_refit(entries: Sequence[RegistryEntry], block_id: str, previ
                                                                                          "note": "below min_train_rows: weights kept"}}})
 
 
-def load_initial_fitness_version(path: Path | None = None) -> FitnessVersion:
-    p = Path(path) if path is not None else INITIAL_FITNESS_VERSION_PATH
-    if p.is_file():
-        return FitnessVersion.load(p)
-    return FitnessVersion("fit-v2:init", ("DEV",), None, {}, {})
+def load_initial_fitness_version(path: Path | str | None = None) -> FitnessVersion:
+    """The stream's initial Fitness v2 version: `path` (`--fitness-version`, `[paths] initial_fitness_version`), or
+    the empty version `fit-v2:init` (no admitted features) when none is configured. A named file must exist."""
+    if path is None or not str(path):
+        return FitnessVersion("fit-v2:init", ("DEV",), None, {}, {})
+    p = Path(path)
+    if not p.is_file():
+        raise FileNotFoundError(f"initial fitness version {p} does not exist")
+    return FitnessVersion.load(p)
 
 
 class StreamDefinitionError(RuntimeError):
@@ -436,19 +455,29 @@ class StreamLockedError(RuntimeError):
     """Another process holds this stream (one writer per stream directory)."""
 
 
+class StreamInterrupted(RuntimeError):
+    """A stop was requested (SIGTERM/SIGHUP, decision K): no new task, block or commit starts."""
+
+
 class TaskContentChanged(RuntimeError):
     """A task bundle's bytes differ from the digest recorded in the stream definition."""
 
 
-_DIGEST_SKIP = frozenset({"hidden_eval_logs", "target", ".git", "__pycache__", ".pytest_cache"})
+# Directories written at run time (hidden-evaluation logs, the launcher's cached pristine T0 baseline) or build output.
+_DIGEST_SKIP = frozenset({"hidden_eval_logs", "t0_baseline", "target", ".git", "__pycache__", ".pytest_cache"})
 
 
 def task_content_digest(bundle: Path) -> str:
     """Digest of a task bundle's public and assessment contents (metadata, briefs, start workspace, hidden
-    tests), so a resume or a task start can detect a changed task presentation under the same id."""
+    tests), so a resume or a task start can detect a changed task presentation under the same id. A `task.json`
+    bundle (command, VEK, frontier) is digested by `task_adapters.taskspec_content_digest`."""
     import hashlib
 
     root = Path(bundle)
+    if (root / "task.json").is_file() and not (root / "task_meta.json").is_file():
+        from .task_adapters import taskspec_content_digest
+
+        return taskspec_content_digest(root)
     h = hashlib.sha256()
     for path in sorted(root.rglob("*")):
         rel = path.relative_to(root)
@@ -658,7 +687,7 @@ def inspect_published_state(path: Path) -> dict[str, Any]:
         "source_commit_version": meta.get("version"),
         "source_blocks_committed": int(meta.get("blocks_committed", 0)),
         "source_infra_epoch": source_epoch,
-        "source_definition_digest": stable_digest(source_def) if source_def is not None else None,
+        "source_definition_digest": definition_digest(source_def) if source_def is not None else None,
         "source_summary_state_digest": (meta.get("summary") or {}).get("state_digest"),
         "source_commit_horizon": float(meta.get("commit_horizon") or 0.0),
         "source_bank_snapshot_id": str(meta.get("bank_snapshot_id") or ""),
@@ -675,7 +704,8 @@ class _ArmState:
         self.root = Path(root)
         r = runner
         self.archive = HarnessArchive(self.root / "archive", **dict(r._archive_kwargs))
-        self.bank = ManagedExperienceBank(self.root / "experience_bank", scope=r.exec_scope, **dict(r._bank_kwargs))
+        self.bank = ManagedExperienceBank(self.root / "experience_bank", scope=r.exec_scope,
+                                          **{"profile": r.profile, **dict(r._bank_kwargs)})
         self.improver_store = KnowledgeStore(self.root / "improver_store")
         self.library = L.Library(root=self.root / "library", domain=r.library_domain, surface=r.library_surface)
         self.fitness_dir = self.root / "fitness"
@@ -684,9 +714,15 @@ class _ArmState:
         learners = self.root / "learners.json"
         raw = json.loads(learners.read_text(encoding="utf-8")) if learners.is_file() else {}
         self.visibility = VisibilityPolicyV1.from_dict(raw["visibility"]) if raw.get("visibility") else \
-            VisibilityPolicyV1(enabled=r.mechanisms.get("visibility_control", True))
+            VisibilityPolicyV1(enabled=r.mechanisms.get("visibility_control", True), lambda_cost=r.visibility_lambda_cost,
+                               settings=r.visibility_settings)
+        if r.visibility_settings is not None and r._defined_schema() not in LEGACY_STREAM_SCHEMAS:
+            # Decision I: the stream's `[visibility]` settings are execution controls; learned state persists. A v3
+            # stream (no settings in its identity) keeps the mode it ran with.
+            self.visibility.configure(r.visibility_settings)
         self.b3 = EpsilonRandomizedB3Allocator.from_dict(raw["b3"]) if raw.get("b3") else EpsilonRandomizedB3Allocator(
-            enabled=r.mechanisms.get("b3_allocator", True), mode=r.b3_mode, epsilon=r.b3_epsilon)
+            enabled=r.mechanisms.get("b3_allocator", True), mode=r.b3_mode, epsilon=r.b3_epsilon,
+            lambda_cost=r.b3_lambda_cost, default_k=r.b3_default_k)
         self.fitness_version = FitnessVersion.from_dict(raw["fitness_version"]) if raw.get("fitness_version") else r._initial_fitness
         commit = self.root / "commit.json"
         self.commit = json.loads(commit.read_text(encoding="utf-8")) if commit.is_file() else {}
@@ -746,26 +782,40 @@ class BlockFrozenStreamRunner:
         manifest_path: Path | None = None,
         manifest_addenda: Sequence[Path] = (),
         require_manifest: bool = True,
+        manifest_paths: Sequence[Path] | None = None,
+        task_roots: Sequence[Path] = (),
         clock: Callable[[], float] = time.time,
         initial_fitness_version: FitnessVersion | None = None,
         fitness_base_entries: Sequence[RegistryEntry] = (),
         fitness_refit_fn: FitnessRefitFn | None = None,
-        library_domain: str = "java",
+        library_domain: str | None = None,  # None: a stored snapshot's, else lang_profiles.library_domain(repository, profile)
+        profile: Any = None,  # the stream's language/repository profile (LangProfile or name; default java-maven)
         library_surface: HT.SurfaceSpec = HT.OPENCODE_V2_SURFACE,
         exec_scope: str = EXEC_SCOPE,
         improver_scope: str = IMPROVE_SCOPE,
         repository: str | None = None,
         b3_mode: str = "logged",
         b3_epsilon: float = 0.15,
+        b3_lambda_cost: float = DEFAULT_LAMBDA_COST,
+        b3_default_k: int = 1,
+        visibility_lambda_cost: float = DEFAULT_VISIBILITY_LAMBDA,
         archive_kwargs: Mapping[str, Any] | None = None,
         bank_kwargs: Mapping[str, Any] | None = None,
         bank_dedup_fn: Callable[..., bool] | None = None,
         consolidator_fn: Callable[..., Any] | None = None,
         improver_active_cap: int | None = 24,
         identity: Mapping[str, Any] | None = None,
+        legacy_identity: Mapping[str, Any] | None = None,
+        metadata: Mapping[str, Any] | None = None,
         before_model_call: Callable[[str, str], None] | None = None,
         commit_roles_factory: Callable[[], Any] | None = None,
         from_state: Path | None = None,
+        visibility_settings: VisibilitySettings | Mapping[str, Any] | None = None,
+        warmup_blocks: int = 0,
+        warmup_block_size: int = 0,
+        archive_settings: Mapping[str, Any] | None = None,
+        rescreen_splitter_factory: Callable[[str], Any] | None = None,
+        stop_event: threading.Event | None = None,
     ) -> None:
         self.out_dir = Path(out_dir).resolve()
         self.out_dir.mkdir(parents=True, exist_ok=True)
@@ -779,21 +829,37 @@ class BlockFrozenStreamRunner:
         self.infra_epoch = infra_epoch
         self.manifest_path = manifest_path
         self.manifest_addenda = tuple(manifest_addenda)
+        # Split manifests (frozen manifests, forced-DEV addenda, user manifests) merged for routing; none given:
+        # `[paths] manifests` of the resolved configuration, resolved at routing time.
+        given = list(manifest_paths) if manifest_paths is not None else ([manifest_path] if manifest_path is not None else [])
+        self.manifest_paths: tuple[Path, ...] = tuple(Path(m) for m in (*given, *self.manifest_addenda))
+        self.task_roots = tuple(Path(r) for r in task_roots)
         self.require_manifest = require_manifest
         self.clock = clock
         self.fitness_base_entries = list(fitness_base_entries)
-        self.fitness_refit_fn = fitness_refit_fn or default_fitness_refit
-        self.library_domain = library_domain
+        self.fitness_refit_fn = fitness_refit_fn or self._default_refit
         self.library_surface = library_surface
         self.exec_scope = exec_scope
         self.improver_scope = improver_scope
         self.repository = repository
+        self.profile = profile if profile is not None else DEFAULT_PROFILE
+        self._task_repositories: dict[str, str] = {}
+        # Harness2 library domain: explicit; else the one this stream's snapshots recorded (streams from before profiles
+        # continue under "java"); else the repository of a single-repository stream, or the profile's language.
+        self.library_domain = library_domain if library_domain is not None else (
+            self._stored_library_domain(from_state) or profile_library_domain(repository, self.profile))
         self.b3_mode = b3_mode
         self.b3_epsilon = b3_epsilon
+        self.b3_lambda_cost = float(b3_lambda_cost)
+        self.b3_default_k = int(b3_default_k)
+        self.visibility_lambda_cost = float(visibility_lambda_cost)
         self.bank_dedup_fn = bank_dedup_fn
         self.consolidator_fn = consolidator_fn
         self.improver_active_cap = improver_active_cap
         self.identity_extra = dict(identity or {})
+        # A stream defined under the v3 schema resumes when this (its v3 identity fields) matches it exactly.
+        self.legacy_identity = dict(legacy_identity) if legacy_identity is not None else None
+        self.metadata = dict(metadata or {})  # recorded in stream.json, never part of the identity
         self.before_model_call = before_model_call  # the stream's spend guard, consulted before commit-time calls
         self.commit_roles_factory = commit_roles_factory  # lazily started block-end role gateway (live runs)
         self.from_state: Path | None = Path(from_state).resolve() if from_state is not None else None
@@ -802,6 +868,23 @@ class BlockFrozenStreamRunner:
         self._archive_kwargs = dict(archive_kwargs or {})
         self._bank_kwargs = dict(bank_kwargs or {})
         self._initial_fitness = initial_fitness_version or FitnessVersion("fit-v2:init", ("DEV",), None, {}, {})
+        # Decision I: run-start visibility settings (`[visibility]`; None: the built-in defaults).
+        self.visibility_settings: VisibilitySettings = (
+            visibility_settings if isinstance(visibility_settings, VisibilitySettings)
+            else VisibilitySettings.from_mapping(visibility_settings) if visibility_settings is not None
+            else default_visibility_settings())
+        # Denser early cadence: the first `warmup_blocks` blocks of a stream definition hold `warmup_block_size` tasks
+        # (0: one wave, `parallel`); appended blocks are regular. Block membership is stored, so resumes never re-chunk.
+        self.warmup_blocks = max(0, int(warmup_blocks))
+        self.warmup_block_size = max(0, int(warmup_block_size))
+        # Decision L: archive maintenance (`[archive]`) and the commit-time fact splitter for re-screens
+        # (`repository -> SplitterFn`, journaled like every commit-time model call; None: no splitter).
+        from .config import DEFAULT_SECTIONS
+
+        self.archive_settings = {**DEFAULT_SECTIONS["archive"], **dict(archive_settings or {})}
+        self.rescreen_splitter_factory = rescreen_splitter_factory
+        # Set on SIGTERM/SIGHUP (decision K): no new block, task or commit starts; the partial block stays uncommitted.
+        self.stop_event = stop_event
 
         self.state_root = self.out_dir / "state"
         self.blocks_dir = self.out_dir / "blocks"
@@ -835,7 +918,13 @@ class BlockFrozenStreamRunner:
                     fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 except BlockingIOError:
                     os.close(fd)
-                    raise StreamLockedError(f"another process is writing the stream {self.out_dir}") from None
+                    from .runs import lock_owner_diagnostics
+
+                    raise StreamLockedError(f"another process is writing the stream {self.out_dir} "
+                                            f"({lock_owner_diagnostics(self.out_dir)})") from None
+                from .runs import record_lock_owner
+
+                record_lock_owner(fd)  # the owning pid and host, for `evoh runs status` and the refusal above
                 self._writer_fd = fd
                 if not self._stale_credentials_checked:
                     self._stale_credentials_checked = True
@@ -1363,23 +1452,201 @@ class BlockFrozenStreamRunner:
                 "decisions": {"called": journal.called, "replayed": journal.replayed,
                               "role_gateway_starts": lazy.started if lazy is not None else 0}}
 
+    # ── decision L: re-screening research entries ────────────────────────────────────────────
+
+    def _origin_fix_identifiers(self, task_id: str) -> tuple[list[str] | None, str | None]:
+        """`(fix identifiers, None)` of a committed origin task for a re-screen, or `(None, why)` when they cannot be
+        read. Kernel-only: the task is routed through the split manifests first and only a DEV bundle is opened; a
+        bundle without a fix patch screens with no identifiers, as its derivation did."""
+        from .user_manifest import load_split_index
+
+        try:
+            manifests = self._manifests(required=self.require_manifest)
+        except ManifestMissingError as exc:
+            return None, str(exc)
+        if manifests:
+            info = load_split_index(manifests).get(task_id)
+            if info is None or info.split != SplitKind.DEV:
+                return None, f"origin task {task_id} is not a DEV task of the split manifests (never opened)"
+        bundle = next((Path(r) / task_id for r in self.task_roots if (Path(r) / task_id).is_dir()), None)
+        if bundle is None:
+            return None, f"origin task {task_id} is not under the stream's task roots"
+        if not (bundle / "task_meta.json").is_file():
+            # TaskSpec bundles: the identifiers the task's derivation screened with, as staged with the task (the
+            # reference fix when the bundle has one, else the selected diff); none when nothing was staged.
+            staged = sorted(self.blocks_dir.glob(f"*/staging/{task_id}.json"))
+            if not staged:
+                return [], None
+            try:
+                rec = json.loads(staged[-1].read_text(encoding="utf-8"))
+            except (OSError, ValueError) as exc:
+                return None, f"staged record of {task_id}: {type(exc).__name__}: {exc}"[:300]
+            return [str(x) for x in rec.get("fix_identifiers") or ()], None
+        from .archive import fix_identifiers_from_patch
+        from .evo_runner import fix_patch_text
+        from .tasks import PreparedJavaTask
+
+        try:
+            return list(fix_identifiers_from_patch(fix_patch_text(PreparedJavaTask.load(bundle)))), None
+        except Exception as exc:  # noqa: BLE001 - recorded on the entry; the re-screen fails, nothing is guessed
+            return None, f"{type(exc).__name__}: {exc}"[:300]
+
+    def _journaled_splitter(self, journal: DecisionJournal | None) -> Callable[[Mapping[str, str]], list[dict[str, str]]] | None:
+        """The commit-time fact splitter (`rescreen_splitter_factory`), its answers journaled like every commit-time model
+        call (a retried commit replays them). A failed call is reported to the screen as the splitter not running."""
+        if self.rescreen_splitter_factory is None:
+            return None
+        from .archive import FactSplitterError
+
+        repo = self.repository or "the repository"
+        made: dict[str, Any] = {}
+
+        def call(files: Mapping[str, str]) -> list[dict[str, str]]:
+            if "fn" not in made:
+                made["fn"] = self.rescreen_splitter_factory(repo)
+            return [dict(s) for s in made["fn"](files)]
+
+        def split(files: Mapping[str, str]) -> list[dict[str, str]]:
+            inputs = {"purpose": "rescreen", "repo": repo, "files": dict(sorted(files.items()))}
+            try:
+                if journal is None:
+                    return call(files)
+                return journal.call("fact_splitter", inputs, lambda: call(files), encode=lambda x: [dict(s) for s in x],
+                                    decode=lambda x: [dict(s) for s in x])
+            except (FactSplitterError, SpendCapReached):
+                raise
+            except Exception as exc:  # noqa: BLE001 - the screen records that the splitter did not run
+                raise FactSplitterError(f"splitter call failed: {type(exc).__name__}: {exc}"[:300]) from exc
+
+        return split
+
+    def rescreen_research_into(self, arch: HarnessArchive, journal: DecisionJournal | None, *, at: str, limit: int | None,
+                               tree_ids: Sequence[str] | None = None) -> dict[str, Any]:
+        """Re-screen `arch`'s eligible research entries (`[archive] rescreen_classes`, judged under another screen
+        version; oldest first, at most `limit`), or exactly `tree_ids`; every decision is returned and recorded on its
+        entry."""
+        from .archive import GENERICITY_SCREEN_VERSION
+
+        classes = [str(c) for c in self.archive_settings.get("rescreen_classes") or ()]
+        if tree_ids:
+            bad = [t for t in tree_ids if t not in arch.entries or arch.entries[t].status != "research"]
+            if bad:
+                raise ValueError(f"not research entries of this archive: {bad}")
+            eligible = [arch.entries[t] for t in dict.fromkeys(tree_ids)]
+            todo = eligible
+        else:
+            eligible = arch.rescreen_eligible(classes=classes)
+            todo = eligible if limit is None else eligible[: max(0, int(limit))]
+        splitter = self._journaled_splitter(journal)
+        decisions = []
+        for e in todo:
+            ids, err = self._origin_fix_identifiers(e.origin_task_id)
+            decisions.append(arch.rescreen_entry(e.tree_id, fix_identifiers=ids, splitter_fn=splitter, at=at, epoch=self.infra_epoch,
+                                                 inputs_error=err))
+        return {
+            "screen_version": GENERICITY_SCREEN_VERSION, "classes": classes, "limit": limit,
+            "eligible": [e.tree_id for e in eligible], "deferred": [e.tree_id for e in eligible[len(todo):]],
+            "rescreened": decisions, "passed": [d["tree_id"] for d in decisions if d["passed"]],
+            "failed": [d["tree_id"] for d in decisions if not d["passed"]],
+        }
+
+    def rescreen_research(self, *, dry_run: bool = False, tree_ids: Sequence[str] | None = None,
+                          limit: int | None = None) -> dict[str, Any]:
+        """Operator action (decision L): re-screen research entries now, published as its own immutable version.
+
+        Eligible: `[archive] rescreen_classes` judged under another screen version (all of them unless `limit`), or
+        exactly `tree_ids` (any research entry). The screen's model calls go through a decision journal keyed by the
+        target version (`operator/vNNNN-rescreen/decisions.jsonl`), so a retried command replays them. Passing entries
+        meet the normal promotion rules at once. `dry_run` lists what would be re-screened (no model call, no write).
+        """
+        from .archive import GENERICITY_SCREEN_VERSION
+
+        if dry_run:
+            arch = self.archive
+            classes = [str(c) for c in self.archive_settings.get("rescreen_classes") or ()]
+            if tree_ids:
+                bad = [t for t in tree_ids if t not in arch.entries or arch.entries[t].status != "research"]
+                if bad:
+                    raise ValueError(f"not research entries of this archive: {bad}")
+                todo = [arch.entries[t] for t in dict.fromkeys(tree_ids)]
+            else:
+                todo = arch.rescreen_eligible(classes=classes)
+                todo = todo if limit is None else todo[: max(0, int(limit))]
+            return {
+                "dry_run": True, "screen_version": GENERICITY_SCREEN_VERSION, "classes": classes,
+                "state_version": _version_name(self.current_index()),
+                "would_rescreen": [{"tree_id": e.tree_id, "research_class": e.research_class, "inferred": e.research_class_inferred,
+                                    "screen_version": e.screen_version, "origin_task_id": e.origin_task_id,
+                                    "status_reason": e.status_reason} for e in todo],
+                "research": {e.tree_id: {"research_class": e.research_class, "inferred": e.research_class_inferred,
+                                         "screen_version": e.screen_version}
+                             for e in arch.entries.values() if e.status == "research"},
+            }
+        with self.writer():
+            self._recover()
+            k = self.current_index()
+            tmp = self.state_root / f"{_version_name(k + 1)}.tmp"
+            if tmp.exists():
+                shutil.rmtree(tmp)
+            copy_tree(self.state_root / _version_name(k), tmp)
+            (tmp / "commit.json").unlink()
+            at = f"operator:{_version_name(k + 1)}"
+            journal = DecisionJournal(self.out_dir / "operator" / f"{_version_name(k + 1)}-rescreen" / "decisions.jsonl",
+                                      identity=f"operator-rescreen:{_version_name(k + 1)}", guard=self.before_model_call)
+            try:
+                arch = HarnessArchive(tmp / "archive", **dict(self._archive_kwargs))
+                result = self.rescreen_research_into(arch, journal, at=at, limit=limit, tree_ids=tree_ids)
+                result["promotion"] = arch.promote_block_candidates(at, epoch=self.infra_epoch) if result["passed"] else {}
+            except BaseException:
+                shutil.rmtree(tmp, ignore_errors=True)  # refused or failed: nothing is published
+                raise
+            result["decisions"] = {"called": journal.called, "replayed": journal.replayed}
+            prev = self._meta(k)
+            meta = {
+                "version": k + 1, "from_version": k, "kind": "operator", "action": "rescreen",
+                "arguments": {"tree_ids": list(tree_ids or ()), "limit": limit},
+                "blocks_committed": int(prev.get("blocks_committed", 0)), "block_id": None, "tasks": [], "skipped": [],
+                "commit_horizon": prev.get("commit_horizon", 0.0), "bank_snapshot_id": prev.get("bank_snapshot_id", ""),
+                "improver_snapshot_id": prev.get("improver_snapshot_id", ""), "result": result,
+            }
+            self._publish(tmp, k, meta)
+            return {"state_version": _version_name(k + 1), "action": "rescreen", "result": result}
+
     # ── stream definition ────────────────────────────────────────────────────────────────────
 
+    def _default_refit(self, entries: Sequence[RegistryEntry], block_id: str, previous: FitnessVersion) -> FitnessVersion:
+        return default_fitness_refit(entries, block_id, previous, task_roots=self.task_roots,
+                                     manifest_paths=self._manifests(required=False))
+
+    def _manifests(self, *, required: bool = True) -> tuple[Path, ...]:
+        """The split manifests: given ones, else `[paths] manifests` of the resolved configuration."""
+        if self.manifest_paths:
+            return self.manifest_paths
+        from .config import load_config
+
+        configured = tuple(Path(m) for m in load_config().section("paths").get("manifests") or ())
+        if not configured and required:
+            raise ManifestMissingError("no split manifests: pass --manifest (repeatable) or set [paths] manifests in a "
+                                       "config file; routing fails closed (no implicit DEV)")
+        return configured
+
+    def _defined_schema(self) -> str | None:
+        if not self.definition_path.is_file():
+            return None
+        return str((json.loads(self.definition_path.read_text(encoding="utf-8")).get("identity") or {}).get("schema") or "")
+
     def _identity(self) -> dict[str, Any]:
-        out = {
-            "schema": STREAM_SCHEMA,
-            "arm": self.arm_name,
-            "start_mode": self.start_mode,
-            "block_size": self.block_size,
-            "mechanisms": dict(sorted(self.mechanisms.items())),
-            "infra_epoch": self.infra_epoch,
-            "exec_scope": self.exec_scope,
-            "improver_scope": self.improver_scope,
-            "repository": self.repository,
-            "b3_mode": self.b3_mode,
-            "b3_epsilon": self.b3_epsilon,
-            **{k: self.identity_extra[k] for k in sorted(self.identity_extra)},
-        }
+        extra, schema = self.identity_extra, STREAM_SCHEMA
+        if self.legacy_identity is not None:
+            defined = self._defined_schema()
+            if defined in LEGACY_STREAM_SCHEMAS:
+                extra, schema = self.legacy_identity, defined
+        out = compose_stream_identity(
+            schema=schema, arm=self.arm_name, start_mode=self.start_mode, block_size=self.block_size,
+            mechanisms=self.mechanisms, infra_epoch=self.infra_epoch, exec_scope=self.exec_scope,
+            improver_scope=self.improver_scope, repository=self.repository, b3_mode=self.b3_mode,
+            b3_epsilon=self.b3_epsilon, extra=extra,
+        )
         if self.from_state is not None:
             fs = self.from_state_lineage()
             if fs is not None:
@@ -1391,6 +1658,48 @@ class BlockFrozenStreamRunner:
                     "epoch_boundary": fs["epoch_boundary"],
                 }
         return out
+
+    def _stored_library_domain(self, from_state: Path | None) -> str | None:
+        """The Harness2 library domain this stream already uses: the latest block snapshot's, else the single domain
+        directory of the library of the current state version (or of the `from_state` version it continues)."""
+        for p in sorted((self.out_dir / "blocks").glob("*/snapshot.json"), reverse=True):
+            try:
+                dom = json.loads(p.read_text(encoding="utf-8")).get("library_domain")
+            except (OSError, ValueError):
+                continue
+            if dom:
+                return str(dom)
+        cur = self.out_dir / "state" / "CURRENT"
+        libs = [self.out_dir / "state" / cur.read_text(encoding="utf-8").strip() / "library"] if cur.is_file() else []
+        libs += [Path(from_state) / "library"] if from_state is not None else []
+        for lib in libs:
+            doms = sorted(p.name for p in lib.iterdir() if p.is_dir()) if lib.is_dir() else []
+            if len(doms) == 1:
+                return doms[0]
+        return None
+
+    def _note_task_repositories(self, tasks: Sequence[BlockTaskInput]) -> None:
+        for t in tasks:
+            repo = str((t.payload or {}).get("repository") or "")
+            if repo:
+                self._task_repositories[t.task_id] = repo
+
+    def task_repositories(self, staged: Sequence[StagedTaskArtifacts] = ()) -> dict[str, str]:
+        """task id -> repository for every task of the stream: the task inputs of this run, the staged artifacts of the
+        committed blocks and `staged` (their `telemetry.repository`). Promotion routes lessons of a mixed-repository
+        stream with it (`repository_of`)."""
+        out: dict[str, str] = {}
+        for meta in self.committed_blocks():
+            for tid in meta.get("tasks") or ():
+                sp = self._staged(str(meta.get("block_id") or ""), tid)
+                if sp.is_file():
+                    repo = (json.loads(sp.read_text(encoding="utf-8")).get("telemetry") or {}).get("repository")
+                    if repo:
+                        out[tid] = str(repo)
+        for a in staged:
+            if a.telemetry.get("repository"):
+                out[a.task_id] = str(a.telemetry["repository"])
+        return {**out, **self._task_repositories}
 
     def _bind_content(self, t: BlockTaskInput) -> BlockTaskInput:
         """Record the bundle's content digest in the task (part of the stream definition)."""
@@ -1404,35 +1713,44 @@ class BlockFrozenStreamRunner:
                               {**dict(t.payload), "content_digest": self._digests[key]}, t.task_type)
 
     def _route(self, tasks: Sequence[BlockTaskInput]) -> list[BlockTaskInput]:
-        """Tier A1: the frozen manifest (plus addenda) decides splits and groups; non-DEV is refused."""
-        tasks = [self._bind_content(t) for t in tasks]
-        if not self.require_manifest and self.manifest_path is None:
+        """Tier A1: the split manifests (merged, `user_manifest.load_split_index`) decide splits and groups before
+        any bundle is read; non-DEV, unlisted and screen-excluded tasks are refused."""
+        from .user_manifest import load_split_index
+
+        self._note_task_repositories(tasks)
+        if not self.require_manifest and not self.manifest_paths:
             for t in tasks:
                 if t.split != SplitKind.DEV:
                     raise SplitRoutingError(f"learning stream refused {t.split.value} task {t.task_id}")
-            return list(tasks)
-        infos = resolve_task_splits(
-            [t.task_id for t in tasks],
-            manifest_path=self.manifest_path or DEFAULT_MANIFEST_PATH,
-            addenda=self.manifest_addenda,
-            learning_arm=True,
-        )
-        out: list[BlockTaskInput] = []
+            return [self._bind_content(t) for t in tasks]
+        index = load_split_index(self._manifests())
         for t in tasks:
-            info = infos[t.task_id]
+            info = index.get(t.task_id)
+            if info is None:
+                raise SplitRoutingError(f"task {t.task_id!r} is not in any split manifest; refused (Tier A1)")
             if info.split != SplitKind.DEV or t.split != SplitKind.DEV:
                 raise SplitRoutingError(f"learning stream refused {info.split.value} task {t.task_id}")
+            if t.task_id in index.excluded:
+                raise SplitRoutingError(f"learning stream refused screen-excluded task {t.task_id}: {index.excluded[t.task_id]}")
+        out: list[BlockTaskInput] = []
+        for t in (self._bind_content(t) for t in tasks):
+            info = index.infos[t.task_id]
             out.append(BlockTaskInput(t.task_id, info.group_id, t.task_time, SplitKind.DEV, t.band, t.failure_class,
                                       dict(t.payload), t.task_type))
         return out
 
     def _blocks_of(self, tasks: Sequence[BlockTaskInput], start: int) -> list[dict[str, Any]]:
-        ordered = sorted(tasks, key=lambda t: (t.task_time, t.task_id))
-        return [
-            {"block_id": f"block-{start + n:03d}",
-             "tasks": [_task_record(t) for t in ordered[i : i + self.block_size]]}
-            for n, i in enumerate(range(0, len(ordered), self.block_size))
-        ]
+        """Blocks of `tasks` in task-time order, numbered from `start`. A new definition (`start == 0`) begins with the
+        warm-up blocks (`warmup_blocks` of `warmup_block_size` tasks, 0 meaning one wave of `parallel`); appended
+        blocks (`start > 0`) are all of the regular `block_size`."""
+        ordered = sorted(tasks, key=lambda t: (t.task_time, t.group_id, t.task_id))
+        warmup = (self.warmup_blocks, self.warmup_block_size or self.parallel) if start == 0 else (0, 0)
+        sizes = block_sizes(len(ordered), self.block_size, *warmup)
+        out, i = [], 0
+        for n, size in enumerate(sizes):
+            out.append({"block_id": f"block-{start + n:03d}", "tasks": [_task_record(t) for t in ordered[i : i + size]]})
+            i += size
+        return out
 
     @staticmethod
     def defined_task_count(out_dir: Path) -> int:
@@ -1454,6 +1772,13 @@ class BlockFrozenStreamRunner:
         with self.writer():
             return self._define(tasks, append=append)
 
+    def _with_metadata(self, d: dict[str, Any]) -> dict[str, Any]:
+        """`d` with this run's non-identity metadata (config sources, settings origin, run locations); written only
+        when it changed, so a moved or re-configured stream records where it now runs."""
+        if not self.metadata:
+            return d
+        return {**d, "metadata": {**dict(d.get("metadata") or {}), **self.metadata}}
+
     def _define(self, tasks: Sequence[BlockTaskInput], *, append: bool) -> dict[str, Any]:
         routed = self._route(tasks)
         identity = self._identity()
@@ -1461,12 +1786,14 @@ class BlockFrozenStreamRunner:
         if current is None:
             if append:
                 raise StreamDefinitionError("nothing to append to: this stream has no definition yet")
-            d = {"identity": identity, "blocks": self._blocks_of(routed, 0)}
+            d = self._with_metadata({"identity": identity, "blocks": self._blocks_of(routed, 0)})
             atomic_write_json(self.definition_path, d)
             return d
         if current["identity"] != identity:
             diff = sorted(k for k in set(current["identity"]) | set(identity) if current["identity"].get(k) != identity.get(k))
-            raise StreamDefinitionError(f"resume with a different stream identity (fields {diff}); refusing")
+            hint = ("; `evoh config from-stream` writes a config file that reproduces a stream's recorded settings"
+                    if current["identity"].get("schema") != identity.get("schema") or "settings" in diff or "config_digest" in diff else "")
+            raise StreamDefinitionError(f"resume with a different stream identity (fields {diff}); refusing{hint}")
         known = {t["task_id"]: t for b in current["blocks"] for t in b["tasks"]}
         if append:
             for t in routed:
@@ -1474,8 +1801,8 @@ class BlockFrozenStreamRunner:
                     raise StreamDefinitionError(f"append: {t.task_id} is already in the stream with other attributes")
             new = [t for t in routed if t.task_id not in known]
             if not new:
-                return current
-            d = {"identity": identity, "blocks": list(current["blocks"]) + self._blocks_of(new, len(current["blocks"]))}
+                return self._refresh_metadata(current)
+            d = self._with_metadata({**current, "blocks": list(current["blocks"]) + self._blocks_of(new, len(current["blocks"]))})
             atomic_write_json(self.definition_path, d)
             return d
         # A resume names exactly the defined tasks with the same records; block membership comes from
@@ -1492,7 +1819,13 @@ class BlockFrozenStreamRunner:
                 f"resume requested a different stream than stream.json defines (missing {missing}, new {extra}, changed "
                 f"{changed}); use the same tasks, or --append to add new tasks as new blocks"
             )
-        return current
+        return self._refresh_metadata(current)
+
+    def _refresh_metadata(self, current: dict[str, Any]) -> dict[str, Any]:
+        d = self._with_metadata(current)
+        if d != current:
+            atomic_write_json(self.definition_path, d)
+        return d
 
     # ── stream ───────────────────────────────────────────────────────────────────────────────
 
@@ -1526,6 +1859,18 @@ class BlockFrozenStreamRunner:
                         reward_kind=REWARD_KIND_T0,
                     ))
         return refs
+
+    def _stopping(self) -> bool:
+        return self.stop_event is not None and self.stop_event.is_set()
+
+    def _unless_stopping(self, task_runner: BlockTaskRunnerFn) -> BlockTaskRunnerFn:
+        """`task_runner`, refused once a stop was requested (a queued task never starts after SIGTERM/SIGHUP)."""
+        def run(t: BlockTaskInput, snap: BlockSnapshot, work_dir: Path) -> StagedTaskArtifacts:
+            if self._stopping():
+                raise StreamInterrupted(f"{t.task_id}: not started: stop requested")
+            return task_runner(t, snap, work_dir)
+
+        return run
 
     def _staged(self, block_id: str, task_id: str) -> Path:
         return self.blocks_dir / block_id / "staging" / f"{task_id}.json"
@@ -1578,6 +1923,7 @@ class BlockFrozenStreamRunner:
         stamp_problems: dict[str, list[str]] = {}
         errors: list[str] = []
         capped = False
+        interrupted = False
         by_id = {t.task_id: t for t in self._route(tasks)} if tasks else {}
 
         for bi, blk in enumerate(d["blocks"]):
@@ -1597,6 +1943,10 @@ class BlockFrozenStreamRunner:
                         spent += art.cost_usd
                         all_decisions.extend(art.randomized_decisions())
                 continue
+            if self._stopping():
+                interrupted = True
+                errors.append(f"{block_id}: not started: stop requested (SIGTERM/SIGHUP)")
+                break
             snap = self.take_block_snapshot(bi, block_id)
             stage_dir = self.blocks_dir / block_id / "staging"
             stage_dir.mkdir(parents=True, exist_ok=True)
@@ -1622,7 +1972,7 @@ class BlockFrozenStreamRunner:
             if pending and spent < self.spend_cap_usd:
                 with ThreadPoolExecutor(max_workers=min(self.parallel, len(pending))) as pool:
                     work_dir = self.blocks_dir / block_id / "work"
-                    futs = {pool.submit(task_runner, t, snap, work_dir): t for t in pending}
+                    futs = {pool.submit(self._unless_stopping(task_runner), t, snap, work_dir): t for t in pending}
                     for fut in as_completed(futs):
                         t = futs[fut]
                         try:
@@ -1650,6 +2000,11 @@ class BlockFrozenStreamRunner:
                 if probs:
                     stamp_problems[art.task_id] = probs
             complete = len(staged) == len(blk["tasks"]) and not any(a.spend_capped for a in staged)
+            if self._stopping():
+                # Stop requested: the block stays uncommitted; its staged evidence is kept for the resume (§2.1).
+                interrupted = True
+                errors.append(f"{block_id}: left uncommitted: stop requested (SIGTERM/SIGHUP)")
+                break
             if not complete or errors:
                 capped = capped or not errors
                 break
@@ -1675,6 +2030,7 @@ class BlockFrozenStreamRunner:
             "spent_usd": round(spent, 6),
             "partial": committed < len(d["blocks"]),
             "spend_capped": capped,
+            "interrupted": interrupted,
             "errors": errors,
             "block_reports": block_reports,
             "randomized_decisions": len(all_decisions),
@@ -1682,7 +2038,7 @@ class BlockFrozenStreamRunner:
             "p16_detail": p16.detail if p16 is not None else "no randomized decisions",
             "identity_stamp_problems": stamp_problems,
             "state_version": _version_name(self.current_index()),
-            "definition_digest": stable_digest(d),
+            "definition_digest": definition_digest(d),
             "final_state_digest": self.state_digest(),
             "from_state": self.from_state_lineage(),
             "repeated_source_tasks": self.repeated_source_tasks([t["task_id"] for blk in d["blocks"] for t in blk["tasks"]]),
@@ -1691,7 +2047,43 @@ class BlockFrozenStreamRunner:
         return report
 
 
-STREAM_SCHEMA = "evoh-b.stream/v3"
+# v4 (2026-12-14): the identity carries every resolved behaviour setting (`settings`, `settings_digest`) instead of
+# the v3 `config_digest` over runtime, allocation and budget only. A v3 stream resumes through `legacy_identity`.
+STREAM_SCHEMA = "evoh-b.stream/v4"
+LEGACY_STREAM_SCHEMAS = frozenset({"evoh-b.stream/v3"})
+
+
+def compose_stream_identity(*, schema: str, arm: str, start_mode: str, block_size: int, mechanisms: Mapping[str, bool],
+                            infra_epoch: str, exec_scope: str, improver_scope: str, repository: str | None, b3_mode: str,
+                            b3_epsilon: float, extra: Mapping[str, Any]) -> dict[str, Any]:
+    """The stream identity recorded in `stream.json` (without the `from_state` lineage, which the runner adds)."""
+    return {
+        "schema": schema,
+        "arm": arm,
+        "start_mode": start_mode,
+        "block_size": block_size,
+        "mechanisms": dict(sorted(dict(mechanisms).items())),
+        "infra_epoch": infra_epoch,
+        "exec_scope": exec_scope,
+        "improver_scope": improver_scope,
+        "repository": repository,
+        "b3_mode": b3_mode,
+        "b3_epsilon": b3_epsilon,
+        **{k: extra[k] for k in sorted(extra)},
+    }
+
+
+def block_sizes(n_tasks: int, block_size: int, warmup_blocks: int = 0, warmup_block_size: int = 0) -> list[int]:
+    """Sizes of the blocks that hold `n_tasks` tasks: up to `warmup_blocks` blocks of `warmup_block_size`, then blocks of
+    `block_size` (the last one may be short). E.g. 60 tasks, warm-up 3 x 2, blocks of 4: 2, 2, 2, then 13 x 4 + 2."""
+    sizes: list[int] = []
+    left = max(0, int(n_tasks))
+    wb, ws, bs = max(0, int(warmup_blocks)), max(0, int(warmup_block_size)), max(1, int(block_size))
+    while left > 0:
+        size = min(left, ws if len(sizes) < wb and ws > 0 else bs)
+        sizes.append(size)
+        left -= size
+    return sizes
 
 
 def _task_record(t: BlockTaskInput) -> dict[str, Any]:
@@ -1701,6 +2093,10 @@ def _task_record(t: BlockTaskInput) -> dict[str, Any]:
         rec["content_digest"] = str(t.payload["content_digest"])  # the presentation and assessment bytes
     if t.payload.get("forced_k") is not None:
         rec["forced_k"] = int(t.payload["forced_k"])  # a pinned width is part of the block definition
+    if t.payload.get("profile"):
+        # A task whose language/repository profile is not the plain built-in default (Maven records stay unchanged).
+        rec["profile"] = str(t.payload["profile"])
+        rec["profile_digest"] = str(t.payload.get("profile_digest") or "")
     return rec
 
 
@@ -1778,12 +2174,17 @@ def _apply_block(
                     st.archive.record_reexecution(
                         ent.tree_id, replicate_outcomes=[None if x is None else float(x) for x in outs], fitness_summary=rx.get("fitness_summary") or None,
                         cost_usd=float(rx.get("cost_usd") or 0.0), run_ids=tuple(rx.get("run_ids") or ()),
-                        reexecution_id=f"rx:{a.task_id}:{ent.tree_id}",
+                        reexecution_id=f"rx:{a.task_id}:{ent.tree_id}", epoch=r.infra_epoch,
                     )
                 return ent.tree_id
 
             op(f"step2:submit:{a.task_id}", submit)
-        op(f"step2:promote:{block_id}", lambda: st.archive.promote_block_candidates(learning_id), "archive_promotion")
+        if r.archive_settings.get("rescreen_research", True):
+            # Decision L: research entries judged under an older genericity screen version (journaled splitter calls).
+            op(f"step2:rescreen:{block_id}", lambda: r.rescreen_research_into(
+                st.archive, roles.journal, at=learning_id, limit=int(r.archive_settings.get("rescreen_max_per_commit", 3))),
+               "archive_rescreen")
+        op(f"step2:promote:{block_id}", lambda: st.archive.promote_block_candidates(learning_id, epoch=r.infra_epoch), "archive_promotion")
     crash(2)
 
     # Step 3: consolidate the executor experience bank and the improver library, then prune.
@@ -1801,7 +2202,8 @@ def _apply_block(
                 ))
         cands = [dict(c) for a in ordered for c in a.lesson_candidates]
         op(f"step3:bank:{block_id}", lambda: st.bank.consolidate_block(
-            [_legacy_exec_candidate(c, ordered, st.bank.scope, r.infra_epoch) for c in cands],
+            [_legacy_exec_candidate(c, ordered, st.bank.scope, r.infra_epoch, domain=st.bank.domain, task_type=st.bank.task_type)
+             for c in cands],
             record_time=t_base + 50.0, block_id=learning_id, dedup_fn=roles.dedup_fn,
             require_pointers=True, proposal_fn=roles.consolidator_fn, prune=False,
         ) if cands else {"considered": 0}, "bank_consolidation")
@@ -1859,6 +2261,7 @@ def _apply_block(
             out["promoted"] = st.bank.promote_to_improver_library(
                 promos, improver_store=st.improver_store, improver_scope=scope, record_time=t_base + 95.0,
                 executor_epoch=r.infra_epoch, block_id=learning_id, proposal_fn=roles.consolidator_fn,
+                repository_of=r.task_repositories(ordered),
             )
         return out
 
@@ -1890,6 +2293,10 @@ def _apply_block(
             return st.visibility.version
 
         op(f"step5:vis:{block_id}", refit_visibility, "visibility_version")
+        # Decision I: the block-end default-arm decision (recorded whether or not the default changed).
+        summary["visibility_default_arm"] = {
+            "mode": st.visibility.mode, "default_arm": st.visibility.default_arm,
+            "switch": st.visibility.last_switch if (st.visibility.last_switch or {}).get("block") == learning_id else None}
     op(f"step5:parent_selection:{block_id}", lambda: st.archive.refit_parent_selection(learning_id), "parent_selection_version")
     if mech.get("b3_allocator", True):
         op(f"step5:b3:{block_id}", lambda: (st.b3.update_block(block_id=learning_id, observations=[o for a in ordered for o in _b3_observations(a)]),
@@ -2064,9 +2471,11 @@ def _lineage_checks(st: _ArmState, ordered: Sequence[StagedTaskArtifacts]) -> di
     return results
 
 
-def _legacy_exec_candidate(c: Mapping[str, Any], ordered: Sequence[StagedTaskArtifacts], scope: str, epoch: str) -> dict[str, Any]:
+def _legacy_exec_candidate(c: Mapping[str, Any], ordered: Sequence[StagedTaskArtifacts], scope: str, epoch: str, *,
+                           domain: str = "java", task_type: str = "bugfix") -> dict[str, Any]:
     """Executor lesson candidates: full `{"candidate": {...}, "pointers": [...]}` rows pass through;
-    bare `{"cue", "procedure", "pointers"}` rows (tests, offline tools) become candidates of their task."""
+    bare `{"cue", "procedure", "pointers"}` rows (tests, offline tools) become candidates of their task, with the bank's
+    domain and task type."""
     if "candidate" in c:
         return dict(c)
     task_id = str(c.get("task_id") or next((a.task_id for a in ordered if c in a.lesson_candidates), "unknown"))
@@ -2079,8 +2488,8 @@ def _legacy_exec_candidate(c: Mapping[str, Any], ordered: Sequence[StagedTaskArt
             "scope": scope,
             "cue": str(c["cue"]),
             "procedure": str(c["procedure"]),
-            "domain": "java",
-            "task_type": "bugfix",
+            "domain": domain,
+            "task_type": task_type,
             "sources": [{"pointer_id": p[0], "kind": p[1], "evidence_class": p[2]} for p in c.get("pointers") or ()],
             "executor_epoch": epoch,
             "valid_from_commit": None,

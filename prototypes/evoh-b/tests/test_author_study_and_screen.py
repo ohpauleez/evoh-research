@@ -179,7 +179,7 @@ def test_split_removes_tagged_and_marked_facts_and_keeps_procedure(tmp_path: Pat
     guard_calls: list[tuple[str, str]] = []
     out = split_task_facts(
         HARNESS, client=client, model=ModelRef.parse("github-copilot/kimi-k3#max"), ledger_task="t:opus",
-        guard=lambda k, l: guard_calls.append((k, l)), out_dir=tmp_path / "split",  # type: ignore[arg-type]
+        guard=lambda k, l: guard_calls.append((k, l)), out_dir=tmp_path / "split", repository="somelib",  # type: ignore[arg-type]
     )
     proc, facts = out["procedure_tree"], out["facts_tree"]["LongTermMEMORY.md"]
     assert "MapTypeAdapterFactory" not in json.dumps(proc) and "ArrayTypeAdapter" not in json.dumps(proc)
@@ -193,12 +193,13 @@ def test_split_removes_tagged_and_marked_facts_and_keeps_procedure(tmp_path: Pat
     assert guard_calls and client.calls[0]["role"] == "reviewer"
     # The splitter only sees markdown; scripts never go to it and are kept intact.
     assert "=== FILE: skills/verify/SKILL.md ===" in client.calls[0]["messages"][0]["text"]
+    assert "in repository `somelib`" in client.calls[0]["messages"][0]["text"]  # the task's repository, never a fixed one
 
 
 def test_split_with_unparseable_reply_falls_back_to_tags_only(tmp_path: Path) -> None:
     out = split_task_facts(
         HARNESS, client=FakeClient("sorry, no JSON"), model=ModelRef.parse("github-copilot/kimi-k3#max"),
-        ledger_task="t", guard=lambda *_: None, out_dir=tmp_path / "s",  # type: ignore[arg-type]
+        ledger_task="t", guard=lambda *_: None, out_dir=tmp_path / "s", repository="somelib",  # type: ignore[arg-type]
     )
     assert out["spans_marked"] == 0 and out["facts"] == 1
     assert "MapTypeAdapterFactory" in out["procedure_tree"]["systemprompt.md"]
@@ -261,8 +262,22 @@ def test_study_guard_counts_inflight_sessions() -> None:
     res = led.reserve(ObservableUnits(requests=1, max_output_tokens=10, wall_seconds=1.0), role="improver_author", purpose="p", task_id="t")
     led.dispatch(res.reservation_id, model="claude-opus-5.5", variant="xhigh")
     with pytest.raises(SpendCapReached, match="in flight"):
-        g("stage", "b")  # 0 spent + 3.2 for the Opus session in flight + 1.0 margin > 4.0
-    assert g.events[-1]["inflight_usd"] == 3.2
+        g("stage", "b")  # 0 spent + 3.2 for the improver-author session in flight + 1.0 margin > 4.0
+    assert g.events[-1]["inflight_usd"] == 3.2  # estimated by ledger role, not by model name
+
+
+def test_default_authors_and_judge_come_from_the_configured_roles() -> None:
+    from core.author_study import arm_name, default_authors, default_judge
+    from core.config import resolve_config
+
+    cfg = resolve_config(protocol_override={"models": {"improver_author": "prov/alpha-model-2#high",
+                                                       "selector": "prov/gpt-9-beta#high", "judge_panel": [
+                                                           "prov/gpt-9-beta#high", "prov/kimi-k9#max"]}})
+    authors = default_authors(cfg)
+    assert authors == {"model": "prov/alpha-model-2#high", "beta": "prov/gpt-9-beta#high"}
+    assert default_judge(cfg, authors) == "prov/kimi-k9#max"  # the first panel model no author shares a family with
+    assert arm_name(ModelRef.parse("github-copilot/claude-opus-5.5#high")) == "opus"
+    assert arm_name(ModelRef.parse("github-copilot/gpt-6.1-sol#high")) == "sol"
 
 
 # ── B1 root-program extraction (live failure: inner fences cut every program) ────────────────

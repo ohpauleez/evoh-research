@@ -384,7 +384,15 @@ def test_phase2_l3_probe_dominance_and_7_recorded_decisions_and_registry_fit() -
     # 3. Fit Fitness v2 on deduplicated DEV registry under leave-group-out & forward splits
     reg = build_default_registry()
     dev_t1 = reg.filter(split="DEV", has_signals=True)
-    fv, metrics = fit_fitness_v2_on_registry(dev_t1, block_id="dev-qual")
+    from core.fitness import build_selection_pools, load_recorded_probe_results, task_time_index
+
+    pilot, ptrack = REPO_ROOT / "work" / "evoh-a-pilot", REPO_ROOT / "work" / "evoh-p-track"
+    probe_files = sorted(pilot.glob("author-study-*/probe_eval*/probe_eval.json"))  # later files win per task
+    fv, metrics = fit_fitness_v2_on_registry(
+        dev_t1, block_id="dev-qual", pools=build_selection_pools(dev_t1, pilot_dir=pilot),
+        probe_results=load_recorded_probe_results(probe_files),
+        task_times=task_time_index({e.task_id for e in dev_t1}, task_roots=[pilot / "tasks", ptrack / "tasks"],
+                                   manifest_path=ptrack / "assignment" / "manifest.json"))
     assert fv.fitted_splits == ("DEV",) and fv.frozen_for_block == "dev-qual"
     # False gate exclusions are real: every T0-failing pool member whose hidden tests passed, counted per pool.
     lgo_rows = metrics["pool_rows"]["leave_group_out"]

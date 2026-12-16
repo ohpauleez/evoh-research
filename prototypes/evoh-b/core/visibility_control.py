@@ -9,10 +9,28 @@ Contracts:
 - **Fixed kernel features** (`VisibilityContext.as_vector`): task type, band, retrieval top score and
   no-match flag, the parent tree's stratum (hashed one-hot, `STRATUM_BUCKETS` buckets) and prior
   visibility outcomes for that parent. C9 can never add, drop or reweight features.
-- **Policy**: per-arm ridge posterior means, softmax at a C9 temperature, mixed with an exploration
-  floor epsilon. The logged propensity is the EXACT mixture probability of the chosen arm (P16).
-  `decide` returns the action, propensity, all arm probabilities, the policy and C9 versions and
-  the context (and feature vector) it used.
+- **Policy modes** (`[visibility] mode`, `VisibilitySettings`; decision I of 2026-12-14):
+  - `default-arm` (the default): p(default arm) = 1 - epsilon; the other allowed arms share epsilon in
+    proportion to `exploration_weights` (view 2 : lessons 2 : view+lessons 1; an arm missing from the
+    table, e.g. `none` after a switch, gets the largest configured weight). Epsilon follows a schedule by
+    the 1-based block index: `epsilon_start` for blocks 1..`epsilon_hold_blocks`, then cosine-annealed
+    (`end + (start - end) * (1 + cos(pi * t)) / 2`, t = (block - hold) / `epsilon_anneal_blocks`) to
+    `epsilon_end`, then held; never below `epsilon_min` or the C9 lower bound. A tree's C9 document that
+    sets `epsilon` explicitly replaces the scheduled value (`epsilon_source = "c9"`). Arm priors and the
+    temperature do not enter this mode (the posterior means are still logged).
+    The default arm changes only at the block-end refit (`update_block`): another arm replaces it when
+    its mean task-level reward exceeds the default arm's with a one-sided `switch_confidence` lower
+    confidence bound above 0, each arm with at least `switch_min_rows` settled task rows. Estimator:
+    per-arm self-normalized importance-weighted (Hajek) means with weights 1/propensity (the logged P16
+    propensities, which change with the epsilon schedule and across modes), delta-method standard errors
+    `sqrt(n/(n-1) * sum(w^2 (r - m)^2)) / sum(w)`, and the Welch-style difference `m_a - m_d` with
+    standard error `sqrt(se_a^2 + se_d^2)`; z = the normal quantile at `switch_confidence` (1.645 at
+    0.95). Every evaluation is recorded (`last_switch`, `switch_history`).
+  - `softmax`: per-arm ridge posterior means, softmax at a C9 temperature, mixed with an exploration
+    floor epsilon (unchanged; a policy state without a mode is a softmax policy).
+  The logged propensity is the EXACT mixture probability of the chosen arm (P16). `decide` returns the
+  action, propensity, all arm probabilities, the policy and C9 versions, the context (and feature
+  vector) and, for every mode, the mode, epsilon, its source, the default arm and the block index.
 - **Observations need an explicit propensity** (a number in (0, 1]); a missing one is rejected.
   Updates happen at block ends only, on DEV observations only (P1, P7).
 - **Reward** `R = Q - lambda * C_norm`: Q = T0-gated graded DEV hidden outcome (the only quality
@@ -34,20 +52,27 @@ Contracts:
   arms the caller can execute (e.g. no lesson-bearing arm when the experience bank is off); the
   recorded probabilities cover only those arms and the propensity is the executed arm's probability.
 - **Offline evaluation** (`evaluate_visibility_offline_dm`, `write_visibility_offline_report`,
-  CLI `python -m core.visibility_control offline-eval`): direct method with a per-arm ridge outcome
-  model, leave-task-out cross-fitting, pre-treatment context only, task-bootstrap intervals, on the
-  recorded Phase 4 RQ-A1 and experience 2x2 runs (read-only). Recorded arms outside the v1 action set
-  (`always_on`, `plain_summary`, `selective_tools`, ...) are excluded and counted, never relabelled.
+  CLI `python -m core.visibility_control offline-eval --out DIR [--assignment-dir DIR]...` and
+  `evoh replay-eval --assignment-dir DIR`): direct method with a per-arm ridge outcome model,
+  leave-task-out cross-fitting, pre-treatment context only, task-bootstrap intervals, on recorded
+  Phase 4 RQ-A1 and experience 2x2 runs (read-only). Task covariates (band, source) come only from the
+  assignment directories passed explicitly; there is no built-in research location. Recorded arms
+  outside the v1 action set (`always_on`, `plain_summary`, `selective_tools`, ...) are excluded and
+  counted, never relabelled.
+- **Feature changes**: a saved policy whose feature names are a subset of `FEATURE_NAMES` (e.g. before
+  the `command` task type) is migrated exactly (the new one-hot features were 0 in every earlier row);
+  any other feature change resets the learned model.
 """
 from __future__ import annotations
 
 import copy
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 import hashlib
 import json
 import math
 from pathlib import Path
 import random
+from statistics import NormalDist
 import time
 from typing import Any, Mapping, Sequence
 
@@ -59,8 +84,12 @@ DEFAULT_VISIBILITY_LAMBDA: float = 0.05
 DEFAULT_EXPLORATION_EPSILON: float = 0.15
 DEFAULT_TEMPERATURE: float = 0.35
 STRATUM_BUCKETS = 8
-TASK_TYPES: tuple[str, ...] = ("maven", "frontier_script", "vek_openjml", "logprof")
+# `command`: generic TaskSpec tasks (a command decides the outcome); `composed_maven` counts as `maven`.
+TASK_TYPES: tuple[str, ...] = ("maven", "frontier_script", "vek_openjml", "logprof", "command")
 BANDS: tuple[str, ...] = ("hard", "band", "trivial")
+VISIBILITY_MODES: tuple[str, ...] = ("default-arm", "softmax")
+# Probabilities are exact multiples of 1e-6, so they sum to 1 exactly (P16 logs them verbatim).
+_PROB_UNITS = 1_000_000
 
 # Kernel bounds for C9-editable knobs.
 C9_EPSILON_BOUNDS = (0.05, 0.50)
@@ -90,10 +119,6 @@ _C9_REJECTED_KEY_HINTS: Mapping[str, str] = {
 _C9_FIXED_KERNEL_SETTINGS: Mapping[str, str] = {
     "state_placement": "fixed kernel setting: state is rendered after the conversation history",
 }
-
-REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_VISIBILITY_OUT = REPO_ROOT / "work" / "evoh-b" / "visibility_offline"
-P_TRACK_ASSIGNMENT_DIR = REPO_ROOT / "work" / "evoh-p-track" / "assignment"
 
 
 # --------------------------------------------------------------------------------------------------
@@ -161,6 +186,9 @@ class C9VisibilityConfig:
     arm_priors: Mapping[str, float] = field(default_factory=lambda: {a: 0.0 for a in VISIBILITY_ARMS})
     epsilon: float = DEFAULT_EXPLORATION_EPSILON
     temperature: float = DEFAULT_TEMPERATURE
+    # The keys a C9 document set explicitly (not part of the version): an explicit `epsilon` replaces the
+    # default-arm mode's scheduled epsilon.
+    explicit_keys: frozenset[str] = field(default=frozenset(), compare=False)
 
     def __post_init__(self) -> None:
         if not (C9_EPSILON_BOUNDS[0] <= self.epsilon <= C9_EPSILON_BOUNDS[1]):
@@ -299,6 +327,7 @@ def c9_from_mapping(doc: Mapping[str, Any], *, source: str = "mapping", path: st
         arm_priors=priors,
         epsilon=float(doc.get("epsilon", DEFAULT_EXPLORATION_EPSILON)),
         temperature=float(doc.get("temperature", DEFAULT_TEMPERATURE)),
+        explicit_keys=frozenset(k for k in ("epsilon", "temperature", "arm_priors") if k in doc),
     )
     top_k = doc.get("recall_top_k")
     return C9Coordination(vis, doc.get("positional_first_turn_anchor"), None if top_k is None else int(top_k), source, (), path)
@@ -348,6 +377,128 @@ def c9_config_from_tree(tree: Mapping[str, str]) -> C9Coordination | None:
 
 
 # --------------------------------------------------------------------------------------------------
+# Run-start policy settings (`[visibility]`, decision I of 2026-12-14)
+# --------------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class VisibilitySettings:
+    """The `[visibility]` settings of the run-start policy (see the module docstring for the modes).
+
+    The defaults equal `config.DEFAULT_SECTIONS["visibility"]`. `from_mapping` refuses unknown keys, wrong types
+    and out-of-range values (no silent substitution).
+    """
+
+    mode: str = "default-arm"
+    default_arm: str = "none"
+    epsilon_start: float = 0.20
+    epsilon_end: float = 0.10
+    epsilon_hold_blocks: int = 3
+    epsilon_anneal_blocks: int = 3
+    epsilon_min: float = 0.05
+    exploration_weights: Mapping[str, float] = field(default_factory=lambda: {"view": 2.0, "lessons": 2.0, "view+lessons": 1.0})
+    switch_min_rows: int = 6
+    switch_confidence: float = 0.95
+    temperature: float = DEFAULT_TEMPERATURE
+
+    @classmethod
+    def from_mapping(cls, raw: Mapping[str, Any] | None) -> "VisibilitySettings":
+        raw = dict(raw or {})
+        names = {f for f in cls.__dataclass_fields__}
+        errs = [f"unknown key {k!r}; known: {sorted(names)}" for k in sorted(raw, key=str) if k not in names]
+        kw: dict[str, Any] = {}
+        for k, v in raw.items():
+            if k not in names:
+                continue
+            if k in ("mode", "default_arm"):
+                if not isinstance(v, str):
+                    errs.append(f"{k} must be a string, got {v!r}")
+                kw[k] = str(v)
+            elif k in ("epsilon_hold_blocks", "epsilon_anneal_blocks", "switch_min_rows"):
+                if isinstance(v, bool) or not isinstance(v, int) or v < 0:
+                    errs.append(f"{k} must be an integer >= 0, got {v!r}")
+                kw[k] = v
+            elif k == "exploration_weights":
+                if not isinstance(v, Mapping):
+                    errs.append(f"exploration_weights must map arms to non-negative numbers, got {v!r}")
+                    continue
+                for arm, w in v.items():
+                    if arm not in VISIBILITY_ARMS:
+                        errs.append(f"exploration_weights: unknown arm {arm!r}; arms: {list(VISIBILITY_ARMS)}")
+                    elif isinstance(w, bool) or not isinstance(w, (int, float)) or not math.isfinite(float(w)) or float(w) < 0:
+                        errs.append(f"exploration_weights[{arm}] must be a non-negative number, got {w!r}")
+                kw[k] = {str(a): float(w) for a, w in v.items() if a in VISIBILITY_ARMS and isinstance(w, (int, float))
+                         and not isinstance(w, bool)}
+            else:
+                if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(float(v)):
+                    errs.append(f"{k} must be a number, got {v!r}")
+                    continue
+                kw[k] = float(v)
+        if errs:
+            raise ValueError("[visibility] settings: " + "; ".join(errs))
+        out = cls(**kw)
+        errs = out.problems()
+        if errs:
+            raise ValueError("[visibility] settings: " + "; ".join(errs))
+        return out
+
+    def problems(self) -> list[str]:
+        errs: list[str] = []
+        if self.mode not in VISIBILITY_MODES:
+            errs.append(f"mode {self.mode!r}; expected one of {list(VISIBILITY_MODES)}")
+        if self.default_arm not in VISIBILITY_ARMS:
+            errs.append(f"default_arm {self.default_arm!r}; expected one of {list(VISIBILITY_ARMS)}")
+        for k in ("epsilon_start", "epsilon_end", "epsilon_min"):
+            if not 0.0 <= float(getattr(self, k)) <= C9_EPSILON_BOUNDS[1]:
+                errs.append(f"{k} = {getattr(self, k)} is outside [0, {C9_EPSILON_BOUNDS[1]}]")
+        if not 0.5 < float(self.switch_confidence) < 1.0:
+            errs.append(f"switch_confidence = {self.switch_confidence} must lie in (0.5, 1)")
+        if self.switch_min_rows < 2:
+            errs.append(f"switch_min_rows = {self.switch_min_rows} must be >= 2 (a standard error needs two rows)")
+        if not C9_TEMPERATURE_BOUNDS[0] <= float(self.temperature) <= C9_TEMPERATURE_BOUNDS[1]:
+            errs.append(f"temperature = {self.temperature} is outside {list(C9_TEMPERATURE_BOUNDS)}")
+        return errs
+
+    def to_dict(self) -> dict[str, Any]:
+        d = asdict(self)
+        d["exploration_weights"] = dict(sorted(dict(self.exploration_weights).items()))
+        return d
+
+    @property
+    def epsilon_floor(self) -> float:
+        """Epsilon never goes below `epsilon_min` or the C9 lower bound."""
+        return max(float(self.epsilon_min), C9_EPSILON_BOUNDS[0])
+
+    def scheduled_epsilon(self, block_index: int | None) -> tuple[float, str]:
+        """`(epsilon, phase)` for the 1-based `block_index` (None: block 1), before the floor.
+
+        Phases: `hold` (blocks 1..hold), `anneal` (cosine from start to end over the next `anneal` blocks), `end`.
+        """
+        b = max(1, int(block_index or 1))
+        start, end = float(self.epsilon_start), float(self.epsilon_end)
+        hold, anneal = int(self.epsilon_hold_blocks), int(self.epsilon_anneal_blocks)
+        if b <= hold:
+            return start, "hold"
+        if anneal > 0 and b <= hold + anneal:
+            t = (b - hold) / anneal
+            return end + (start - end) * 0.5 * (1.0 + math.cos(math.pi * t)), "anneal"
+        return end, "end"
+
+    def exploration_weight(self, arm: str) -> float:
+        weights = dict(self.exploration_weights)
+        if arm in weights:
+            return float(weights[arm])
+        return max(weights.values()) if weights else 1.0
+
+
+def default_visibility_settings() -> VisibilitySettings:
+    """The built-in `[visibility]` section (`config.DEFAULT_SECTIONS`)."""
+    from .config import DEFAULT_SECTIONS
+
+    return VisibilitySettings.from_mapping(DEFAULT_SECTIONS["visibility"])
+
+
+# --------------------------------------------------------------------------------------------------
 # Context, decisions, observations
 # --------------------------------------------------------------------------------------------------
 
@@ -367,7 +518,7 @@ FEATURE_DIM = len(FEATURE_NAMES)
 class VisibilityContext:
     """Fixed kernel features for visibility control v1 (§B-5)."""
 
-    task_type: str  # "maven" | "frontier_script" | "vek_openjml" | "logprof" ("composed_maven" counts as maven)
+    task_type: str  # "maven" | "frontier_script" | "vek_openjml" | "logprof" | "command" ("composed_maven" counts as maven)
     band: str  # "trivial" | "band" | "hard" | "unknown"
     retrieval_top_score: float  # 0.0 when no match
     retrieval_no_match: bool
@@ -403,6 +554,11 @@ class VisibilityDecision:
     feature_vector: tuple[float, ...] = ()
     seed: int | None = None
     allowed_arms: tuple[str, ...] = VISIBILITY_ARMS
+    mode: str = "softmax"
+    epsilon: float | None = None
+    epsilon_source: str = ""
+    default_arm: str | None = None
+    block_index: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -416,6 +572,11 @@ class VisibilityDecision:
             "feature_vector": list(self.feature_vector),
             "seed": self.seed,
             "allowed_arms": list(self.allowed_arms),
+            "mode": self.mode,
+            "epsilon": self.epsilon,
+            "epsilon_source": self.epsilon_source,
+            "default_arm": self.default_arm,
+            "block_index": self.block_index,
         }
 
     def executor_settings(self, *, programs: bool = False) -> dict[str, Any]:
@@ -510,7 +671,13 @@ class RidgeArmModel:
 
 
 class VisibilityPolicyV1:
-    """Contextual run-start visibility policy: ridge posterior means + softmax + epsilon floor (§B-5)."""
+    """Run-start visibility policy (§B-5): `default-arm` (decision I) or contextual `softmax` mode.
+
+    Both modes keep the per-arm ridge model (posterior means are logged in every decision); see the module
+    docstring for the probability rules, the epsilon schedule and the default-arm switch rule. `settings=None`
+    is a `softmax` policy (the behaviour of every policy state recorded before decision I). `block_index` is
+    the 1-based index of the block being run; `BlockSnapshot.visibility_policy()` sets it.
+    """
 
     def __init__(
         self,
@@ -519,17 +686,40 @@ class VisibilityPolicyV1:
         lambda_cost: float = DEFAULT_VISIBILITY_LAMBDA,
         l2_reg: float = 2.0,
         enabled: bool = True,
+        settings: VisibilitySettings | None = None,
     ) -> None:
-        self.c9 = c9 or C9VisibilityConfig()
+        self.c9 = c9 or C9VisibilityConfig(temperature=settings.temperature if settings is not None else DEFAULT_TEMPERATURE)
         self.lambda_cost = float(lambda_cost)
         self.l2_reg = float(l2_reg)
         self.enabled = enabled
         self._model = RidgeArmModel(FEATURE_DIM, l2_reg)
         self.version = "vis-v1:init"
+        self.settings = settings
+        self.default_arm = settings.default_arm if settings is not None else "none"
+        self.block_index: int | None = None
+        self.rows: list[dict[str, Any]] = []  # settled task-level rows: arm, reward, propensity, block, task
+        self.switch_history: list[dict[str, Any]] = []
+        self.last_switch: dict[str, Any] | None = None
+
+    @property
+    def mode(self) -> str:
+        return self.settings.mode if self.settings is not None else "softmax"
 
     @property
     def _counts(self) -> dict[str, int]:
         return self._model.counts
+
+    def configure(self, settings: VisibilitySettings) -> "VisibilityPolicyV1":
+        """Apply a stream's `[visibility]` settings (execution controls) to this policy; learned state is kept.
+
+        The default arm becomes `settings.default_arm` unless an earlier block-end refit switched it.
+        """
+        self.settings = settings
+        if not self.switch_history:
+            self.default_arm = settings.default_arm
+        if "temperature" not in self.c9.explicit_keys and self.c9.temperature != settings.temperature:
+            self.c9 = replace(self.c9, temperature=settings.temperature)
+        return self
 
     def predict_means(self, ctx: VisibilityContext) -> dict[str, float]:
         x = ctx.as_vector()
@@ -538,12 +728,15 @@ class VisibilityPolicyV1:
     def with_c9(self, c9: "C9Coordination | C9VisibilityConfig | None") -> "VisibilityPolicyV1":
         """A COPY whose decisions use `c9` (priors, epsilon, temperature) and record its `c9_version`.
 
-        The learned model (counts, sufficient statistics, policy version) is copied unchanged; the
-        original policy is never modified. `None` returns a plain copy (the policy's own C9).
+        The learned model (counts, sufficient statistics, rows, default arm, policy version) is copied unchanged;
+        the original policy is never modified. `None` returns a plain copy (the policy's own C9).
         """
         vis = c9.visibility if isinstance(c9, C9Coordination) else c9
         clone = copy.copy(self)
         clone._model = copy.deepcopy(self._model)
+        clone.rows = copy.deepcopy(self.rows)
+        clone.switch_history = copy.deepcopy(self.switch_history)
+        clone.last_switch = copy.deepcopy(self.last_switch)
         if vis is not None:
             if not isinstance(vis, C9VisibilityConfig):
                 raise TypeError(f"with_c9 expects a C9Coordination or C9VisibilityConfig, got {type(c9).__name__}")
@@ -564,27 +757,69 @@ class VisibilityPolicyV1:
             raise ValueError("allowed_arms must name at least one visibility arm")
         return tuple(a for a in VISIBILITY_ARMS if a in wanted)
 
-    def arm_probabilities(self, ctx: VisibilityContext, *, allowed_arms: Sequence[str] | None = None,
-                          ) -> tuple[dict[str, float], dict[str, float]]:
-        """Return `(exact_mixture_probs, posterior_means)`; probabilities sum to 1 exactly (6 decimals).
+    def epsilon(self) -> tuple[float, str]:
+        """`(epsilon, source)` of the next decision.
 
-        With `allowed_arms`, the softmax and the epsilon floor are computed over those arms only (the
-        mixture is renormalized on the allowed set) and the probabilities cover only those arms.
-        A disabled policy always puts probability 1 on `none`.
+        Default-arm mode: the scheduled value for `block_index` (`schedule:hold|anneal|end`), replaced by an explicit
+        C9 `epsilon` (`c9`), raised to the floor when below it (`+floor`). Softmax mode: the C9 epsilon (`c9` when a
+        tree set it, else `c9-default`).
         """
-        arms = self._allowed(allowed_arms)
+        if self.mode != "default-arm" or self.settings is None:
+            return float(self.c9.epsilon), ("c9" if "epsilon" in self.c9.explicit_keys else "c9-default")
+        if "epsilon" in self.c9.explicit_keys:
+            eps, source = float(self.c9.epsilon), "c9"
+        else:
+            eps, phase = self.settings.scheduled_epsilon(self.block_index)
+            source = f"schedule:{phase}"
+        floor = self.settings.epsilon_floor
+        if eps < floor:
+            eps, source = floor, f"{source}+floor"
+        return round(eps, 6), source
+
+    def effective_default(self, arms: Sequence[str]) -> str:
+        """The default arm among `arms` (`none`, else the first allowed arm, when the default is not allowed)."""
+        if self.default_arm in arms:
+            return self.default_arm
+        return "none" if "none" in arms else arms[0]
+
+    def _mixture(self, ctx: VisibilityContext, arms: tuple[str, ...]) -> tuple[dict[str, float], dict[str, float], dict[str, Any]]:
         means = self.predict_means(ctx)
+        eps, source = self.epsilon()
+        info: dict[str, Any] = {"mode": self.mode, "epsilon": eps, "epsilon_source": source,
+                                "default_arm": self.effective_default(arms) if self.mode == "default-arm" else None}
         if not self.enabled:
-            return ({**{a: 0.0 for a in arms}, "none": 1.0}, means)
+            return {**{a: 0.0 for a in arms}, "none": 1.0}, means, {**info, "epsilon_source": "disabled"}
+        if self.mode == "default-arm" and self.settings is not None:
+            default = info["default_arm"]
+            others = [a for a in arms if a != default]
+            if not others:
+                return {default: 1.0}, means, {**info, "epsilon_source": f"{source} (single allowed arm)"}
+            weights = {a: self.settings.exploration_weight(a) for a in others}
+            total = sum(weights.values())
+            if total <= 0:
+                weights, total = {a: 1.0 for a in others}, float(len(others))
+            eps_units = int(round(eps * _PROB_UNITS))
+            units = {a: int(round(eps_units * weights[a] / total)) for a in others}
+            units[default] = _PROB_UNITS - sum(units.values())
+            return {a: units[a] / _PROB_UNITS for a in arms}, means, info
         max_m = max(means[a] for a in arms)
         exps = {a: math.exp((means[a] - max_m) / max(self.c9.temperature, 1e-4)) for a in arms}
         sum_e = sum(exps.values()) or 1.0
-        eps = self.c9.epsilon
         n = len(arms)
         probs = {a: round((1.0 - eps) * (exps[a] / sum_e) + eps / n, 6) for a in arms}
         resid = round(1.0 - sum(probs.values()), 6)
         top_a = max(probs, key=lambda k: probs[k])
         probs[top_a] = round(probs[top_a] + resid, 6)
+        return probs, means, info
+
+    def arm_probabilities(self, ctx: VisibilityContext, *, allowed_arms: Sequence[str] | None = None,
+                          ) -> tuple[dict[str, float], dict[str, float]]:
+        """Return `(exact_mixture_probs, posterior_means)`; probabilities sum to 1 exactly (6 decimals).
+
+        With `allowed_arms`, the mixture is computed over those arms only and the probabilities cover only them.
+        A disabled policy always puts probability 1 on `none`.
+        """
+        probs, means, _info = self._mixture(ctx, self._allowed(allowed_arms))
         return probs, means
 
     def decide(self, ctx: VisibilityContext, *, seed: int, allowed_arms: Sequence[str] | None = None) -> VisibilityDecision:
@@ -594,10 +829,11 @@ class VisibilityPolicyV1:
         propensity is then the probability of the executed arm under the restricted mixture.
         """
         arms = self._allowed(allowed_arms)
-        probs, means = self.arm_probabilities(ctx, allowed_arms=arms)
+        probs, means, info = self._mixture(ctx, arms)
         common = dict(arm_probabilities=probs, posterior_means=means, policy_version=self.version,
                       c9_version=self.c9.version_digest(), context=asdict(ctx), feature_vector=tuple(ctx.as_vector()), seed=seed,
-                      allowed_arms=arms)
+                      allowed_arms=arms, mode=info["mode"], epsilon=info["epsilon"], epsilon_source=info["epsilon_source"],
+                      default_arm=info["default_arm"], block_index=self.block_index)
         if not self.enabled:
             return VisibilityDecision(action="none", propensity=1.0, **common)
         r = random.Random(seed).random()
@@ -611,7 +847,7 @@ class VisibilityPolicyV1:
         return VisibilityDecision(action=chosen, propensity=probs[chosen], **common)
 
     def update_block(self, observations: Sequence[VisibilityObservation], *, block_id: str) -> None:
-        """Block-end only update from settled DEV outcomes (P1, P7)."""
+        """Block-end only update from settled DEV outcomes (P1, P7); in default-arm mode, the switch rule."""
         for obs in observations:
             if obs.split != SplitKind.DEV:
                 raise ValueError(f"P1 violation: VisibilityPolicyV1 refused {obs.split.value} observation {obs.task_id}")
@@ -621,10 +857,72 @@ class VisibilityPolicyV1:
                                           run_cost_usd=obs.run_cost_usd, stock_cost_usd=obs.stock_cost_usd,
                                           lambda_cost=self.lambda_cost)
             self._model.add(obs.action, obs.context.as_vector(), r)
-        digest = sha256_text(canonical_json({"block": block_id, "counts": self._model.counts}))[:8]
+            self.rows.append({"task_id": obs.task_id, "arm": obs.action, "reward": r, "propensity": float(obs.propensity),
+                              "block": block_id})
+        payload: dict[str, Any] = {"block": block_id, "counts": self._model.counts}
+        if self.mode == "default-arm" and self.settings is not None:
+            self.last_switch = self.switch_decision(block_id)
+            if self.last_switch["switched"]:
+                self.default_arm = str(self.last_switch["default_after"])
+                self.switch_history.append({k: self.last_switch[k] for k in ("block", "default_before", "default_after")})
+            payload["default_arm"] = self.default_arm
+        digest = sha256_text(canonical_json(payload))[:8]
         self.version = f"vis-v1:{block_id}:{digest}"
 
     update = update_block
+
+    def arm_estimates(self) -> dict[str, dict[str, Any]]:
+        """Per-arm self-normalized importance-weighted (Hajek) mean task-level reward and its standard error."""
+        out: dict[str, dict[str, Any]] = {}
+        for arm in VISIBILITY_ARMS:
+            rows = [r for r in self.rows if r["arm"] == arm]
+            n = len(rows)
+            if not n:
+                out[arm] = {"n": 0, "mean": None, "se": None}
+                continue
+            w = [1.0 / max(float(r["propensity"]), 1e-9) for r in rows]
+            sw = sum(w)
+            m = sum(wi * float(r["reward"]) for wi, r in zip(w, rows)) / sw
+            se = None
+            if n >= 2:
+                var = (n / (n - 1)) * sum(wi * wi * (float(r["reward"]) - m) ** 2 for wi, r in zip(w, rows)) / (sw * sw)
+                se = math.sqrt(max(0.0, var))
+            out[arm] = {"n": n, "mean": round(m, 6), "se": None if se is None else round(se, 6)}
+        return out
+
+    def switch_decision(self, block_id: str) -> dict[str, Any]:
+        """The block-end default-arm decision (recorded whether or not the default changes)."""
+        assert self.settings is not None
+        s = self.settings
+        z = NormalDist().inv_cdf(float(s.switch_confidence))
+        est = self.arm_estimates()
+        default = self.default_arm
+        d = est[default]
+        comparisons: dict[str, dict[str, Any]] = {}
+        best: tuple[float, str] | None = None
+        for arm in VISIBILITY_ARMS:
+            if arm == default:
+                continue
+            a = est[arm]
+            row: dict[str, Any] = {"n": a["n"], "default_n": d["n"]}
+            if a["n"] < s.switch_min_rows or d["n"] < s.switch_min_rows:
+                row.update(eligible=False, reason=f"too few settled rows (need {s.switch_min_rows} for each arm)")
+            else:
+                diff = float(a["mean"]) - float(d["mean"])
+                se = math.sqrt(float(a["se"] or 0.0) ** 2 + float(d["se"] or 0.0) ** 2)
+                lb = diff - z * se
+                row.update(diff=round(diff, 6), se=round(se, 6), lower_bound=round(lb, 6), eligible=lb > 0.0,
+                           reason="lower bound above 0" if lb > 0.0 else "lower bound not above 0")
+                if lb > 0.0 and (best is None or lb > best[0]):
+                    best = (lb, arm)
+            comparisons[arm] = row
+        after = best[1] if best is not None else default
+        return {
+            "block": block_id, "default_before": default, "default_after": after, "switched": after != default,
+            "rule": {"estimator": "hajek-ipw-difference", "confidence": float(s.switch_confidence), "z": round(z, 6),
+                     "min_rows": int(s.switch_min_rows)},
+            "arms": est, "comparisons": comparisons,
+        }
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -642,6 +940,12 @@ class VisibilityPolicyV1:
             "counts": dict(self._model.counts),
             "xtx": self._model.xtx,
             "xty": self._model.xty,
+            "mode": self.mode,
+            "settings": self.settings.to_dict() if self.settings is not None else None,
+            "default_arm": self.default_arm,
+            "rows": [dict(r) for r in self.rows],
+            "switch_history": [dict(r) for r in self.switch_history],
+            "last_switch": dict(self.last_switch) if self.last_switch is not None else None,
         }
 
     @classmethod
@@ -653,14 +957,34 @@ class VisibilityPolicyV1:
             epsilon=float(c9_raw.get("epsilon", DEFAULT_EXPLORATION_EPSILON)),
             temperature=float(c9_raw.get("temperature", DEFAULT_TEMPERATURE)),
         )
+        # A state without `settings` predates decision I: a softmax policy.
+        settings = VisibilitySettings.from_mapping(d["settings"]) if d.get("settings") else None
         pol = cls(c9=c9, lambda_cost=float(d.get("lambda_cost", DEFAULT_VISIBILITY_LAMBDA)),
-                  l2_reg=float(d.get("l2_reg", 2.0)), enabled=bool(d.get("enabled", True)))
+                  l2_reg=float(d.get("l2_reg", 2.0)), enabled=bool(d.get("enabled", True)), settings=settings)
         pol.version = str(d.get("version", "vis-v1:loaded"))
-        same_features = list(d.get("feature_names") or []) == list(FEATURE_NAMES)
-        if same_features and "xtx" in d and "xty" in d:
+        pol.default_arm = str(d.get("default_arm") or pol.default_arm)
+        pol.rows = [dict(r) for r in d.get("rows") or ()]
+        pol.switch_history = [dict(r) for r in d.get("switch_history") or ()]
+        pol.last_switch = dict(d["last_switch"]) if d.get("last_switch") else None
+        saved = list(d.get("feature_names") or [])
+        if saved == list(FEATURE_NAMES) and "xtx" in d and "xty" in d:
             pol._model.counts = {a: int((d.get("counts") or {}).get(a, 0)) for a in VISIBILITY_ARMS}
             pol._model.xtx = {a: [[float(v) for v in row] for row in d["xtx"][a]] for a in VISIBILITY_ARMS}
             pol._model.xty = {a: [float(v) for v in d["xty"][a]] for a in VISIBILITY_ARMS}
+        elif saved and set(saved) <= set(FEATURE_NAMES) and len(set(saved)) == len(saved) and "xtx" in d and "xty" in d:
+            # New features (e.g. a new task type) were 0 in every earlier row: the sufficient statistics carry over
+            # exactly into their positions; the new rows and columns hold only the ridge penalty.
+            idx = [FEATURE_NAMES.index(n) for n in saved]
+            pol._model.counts = {a: int((d.get("counts") or {}).get(a, 0)) for a in VISIBILITY_ARMS}
+            for a in VISIBILITY_ARMS:
+                xtx = [[pol.l2_reg if i == j else 0.0 for j in range(FEATURE_DIM)] for i in range(FEATURE_DIM)]
+                xty = [0.0] * FEATURE_DIM
+                for i_old, i_new in enumerate(idx):
+                    xty[i_new] = float(d["xty"][a][i_old])
+                    for j_old, j_new in enumerate(idx):
+                        xtx[i_new][j_new] = float(d["xtx"][a][i_old][j_old])
+                pol._model.xtx[a], pol._model.xty[a] = xtx, xty
+            pol.version = f"{pol.version}:features-migrated"
         else:
             pol.version = f"{pol.version}:reset-feature-change"
         return pol
@@ -686,17 +1010,19 @@ PHASE4_ARM_TO_VISIBILITY: Mapping[str, str] = {arm: v1 for (_s, arm), (v1, _why)
 OFFLINE_STUDIES = ("rqa1", "experience")
 
 
-def _task_covariates(assignment_dir: Path = P_TRACK_ASSIGNMENT_DIR) -> dict[str, dict[str, Any]]:
-    """Pre-treatment task covariates from the frozen assignment (and addenda): band and source."""
+def _task_covariates(assignment_dirs: Sequence[Path] = ()) -> dict[str, dict[str, Any]]:
+    """Pre-treatment task covariates (band and source) from frozen assignment directories (manifest and addenda
+    `*.json`), passed explicitly; none given: no covariates (band `unknown`, source from the task id)."""
     out: dict[str, dict[str, Any]] = {}
-    for path in sorted(Path(assignment_dir).glob("*.json")):
-        try:
-            doc = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            continue
-        for a in doc.get("assignments") or ():
-            for tid in a.get("task_ids") or ():
-                out.setdefault(str(tid), {"band": a.get("band"), "source": a.get("source")})
+    for assignment_dir in assignment_dirs:
+        for path in sorted(Path(assignment_dir).glob("*.json")):
+            try:
+                doc = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            for a in doc.get("assignments") or ():
+                for tid in a.get("task_ids") or ():
+                    out.setdefault(str(tid), {"band": a.get("band"), "source": a.get("source")})
     return out
 
 
@@ -739,6 +1065,7 @@ def evaluate_visibility_offline_dm(
     n_boot: int = 1000,
     l2: float = 2.0,
     covariates: Mapping[str, Mapping[str, Any]] | None = None,
+    assignment_dirs: Sequence[Path] = (),
 ) -> dict[str, Any]:
     """Direct-method offline estimate of run-start visibility policies (B-5; Phase 7 L3).
 
@@ -748,9 +1075,10 @@ def evaluate_visibility_offline_dm(
     default C9) and its greedy version. Value = mean over evaluation tasks of the cross-fitted
     prediction for the policy's (expected) action. Intervals: 95% percentile bootstrap over tasks.
     Also reported: the observed-cell value (each task's own mean reward for the chosen arm, where the
-    factorial design observed it), which does not depend on the outcome model.
+    factorial design observed it), which does not depend on the outcome model. Task covariates come from
+    `covariates`, else from the explicitly passed `assignment_dirs` (none: no covariates).
     """
-    cov = covariates if covariates is not None else _task_covariates()
+    cov = covariates if covariates is not None else _task_covariates(assignment_dirs)
     excluded: dict[str, int] = {}
     rows: list[dict[str, Any]] = []
     for e in registry_entries:
@@ -881,14 +1209,21 @@ def evaluate_visibility_offline_dm(
     }
 
 
-def write_visibility_offline_report(out_dir: Path = DEFAULT_VISIBILITY_OUT, *, registry_entries: Sequence[RegistryEntry] | None = None,
-                                    lambda_cost: float = DEFAULT_VISIBILITY_LAMBDA, n_boot: int = 1000) -> dict[str, Any]:
-    """Run the offline evaluation on the recorded registry (read-only) and write JSON + a short README."""
+def write_visibility_offline_report(out_dir: Path, *, registry_entries: Sequence[RegistryEntry] | None = None,
+                                    lambda_cost: float = DEFAULT_VISIBILITY_LAMBDA, n_boot: int = 1000,
+                                    assignment_dirs: Sequence[Path] = (), registry_roots: Sequence[Path] | None = None,
+                                    manifests: Sequence[Path] | None = None) -> dict[str, Any]:
+    """Run the offline evaluation on a recorded registry (read-only) and write JSON + a short README into `out_dir`.
+
+    Without `registry_entries`, the registry is built from `registry_roots` and `manifests` (default: the
+    configuration's `[paths] registry_roots` and `manifests`). Task covariates come from `assignment_dirs`.
+    """
     if registry_entries is None:
         from .registry import build_default_registry
 
-        registry_entries = build_default_registry().entries()
-    res = evaluate_visibility_offline_dm(registry_entries, lambda_cost=lambda_cost, n_boot=n_boot)
+        registry_entries = build_default_registry(roots=registry_roots, manifest_paths=manifests).entries()
+    res = evaluate_visibility_offline_dm(registry_entries, lambda_cost=lambda_cost, n_boot=n_boot, assignment_dirs=assignment_dirs)
+    res["assignment_dirs"] = [str(Path(p).resolve()) for p in assignment_dirs]
     res["generated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -912,11 +1247,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m core.visibility_control")
     sub = ap.add_subparsers(dest="cmd", required=True)
     o = sub.add_parser("offline-eval", help="Direct-method offline evaluation on recorded RQ-A1 + experience 2x2 runs")
-    o.add_argument("--out", type=Path, default=DEFAULT_VISIBILITY_OUT)
+    o.add_argument("--out", type=Path, required=True, help="output directory (visibility_offline.json, README.md)")
+    o.add_argument("--assignment-dir", type=Path, action="append", default=[],
+                   help="frozen assignment directory (manifest and addenda *.json) giving task band and source (repeatable)")
+    o.add_argument("--registry-root", type=Path, action="append", default=None,
+                   help="recorded-run root (repeatable; default [paths] registry_roots)")
+    o.add_argument("--manifest", type=Path, action="append", default=None,
+                   help="split manifest, then its addenda (repeatable; default [paths] manifests)")
     o.add_argument("--lambda-cost", type=float, default=DEFAULT_VISIBILITY_LAMBDA)
     o.add_argument("--n-boot", type=int, default=1000)
     a = ap.parse_args(argv)
-    res = write_visibility_offline_report(a.out, lambda_cost=a.lambda_cost, n_boot=a.n_boot)
+    res = write_visibility_offline_report(a.out, lambda_cost=a.lambda_cost, n_boot=a.n_boot, assignment_dirs=a.assignment_dir,
+                                          registry_roots=a.registry_root, manifests=a.manifest)
     print(json.dumps({k: res[k] for k in ("n_runs_evaluated", "n_tasks", "best_fixed_arm", "noop_default_acceptable",
                                           "recommended_default", "excluded_runs_by_arm")}, indent=1))
     return 0

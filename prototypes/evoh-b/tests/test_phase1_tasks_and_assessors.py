@@ -15,19 +15,17 @@ import shutil
 import pytest
 
 from core.p_assign import (
-    DEFAULT_MANIFEST_PATH,
-    EVOH_B_ADDENDA_DIR,
+    default_manifest_path,
     AddendumError,
     SplitRoutingError,
     load_frozen_manifest,
     resolve_task_splits,
     validate_addendum,
 )
+
+DEFAULT_MANIFEST_PATH = default_manifest_path()  # the configured frozen manifest ([paths].manifests)
 from core.records import EvidenceClass, SignalStatus, SplitKind
 from core.task_spec import (
-    CON1_AUDIT_ROOT,
-    FRONTIER_ROOT,
-    VEK_ROOT,
     FrontierScriptAssessor,
     MavenTaskAssessor,
     SandboxResult,
@@ -42,9 +40,10 @@ from core.task_spec import (
     write_forced_dev_addendum,
 )
 
+from tests.support.research_paths import CON1_AUDIT_ROOT, CON1_V2_GRADER_DIR, FRONTIER_ROOT, VEK_BUNDLES, VEK_ROOT
+
 REPO = Path(__file__).resolve().parents[3]
-VEK_BUNDLES = REPO / "work" / "evoh-b" / "tasks" / "vek"
-ADDENDUM = EVOH_B_ADDENDA_DIR / "addendum-2026-12-08-evoh-b.json"
+ADDENDUM = REPO / "work" / "evoh-b" / "assignment" / "addendum-2026-12-08-evoh-b.json"  # listed in the research config
 slow = pytest.mark.skipif(os.environ.get("EVOH_SKIP_SLOW") == "1", reason="slow: real Java/OpenJML/Maven/bwrap")
 
 
@@ -63,8 +62,8 @@ def _copy_vek_source(tmp: Path) -> Path:
 
 
 def test_phase1_public_hidden_separation_and_addendum(tmp_path: Path) -> None:
-    f_specs = build_frontier_task_specs()
-    v_specs = build_vek_task_specs()
+    f_specs = build_frontier_task_specs(FRONTIER_ROOT, con1_grader_dir=CON1_V2_GRADER_DIR)
+    v_specs = build_vek_task_specs(VEK_BUNDLES)
     assert sorted(s.metadata["frontier_task"] for s in f_specs) == ["CON1", "JML1", "JVM1"]
     assert sorted(s.task_id for s in v_specs) == [
         "vek-t01-statekernel",
@@ -181,7 +180,7 @@ def test_phase1_assessors_fail_closed_without_bwrap(tmp_path: Path, monkeypatch:
 
     import core.task_spec as ts
 
-    spec = next(s for s in build_frontier_task_specs() if s.metadata["frontier_task"] == "JVM1")
+    spec = next(s for s in build_frontier_task_specs(FRONTIER_ROOT, con1_grader_dir=CON1_V2_GRADER_DIR) if s.metadata["frontier_task"] == "JVM1")
     cand = tmp_path / "cand"
     shutil.copytree(spec.public.workspace_dir, cand)
     ran: list[object] = []
@@ -190,7 +189,7 @@ def test_phase1_assessors_fail_closed_without_bwrap(tmp_path: Path, monkeypatch:
     monkeypatch.setattr(subprocess, "Popen", lambda *a, **k: ran.append(a) or real_popen(*a, **k))
     with pytest.raises(SandboxUnavailableError):
         FrontierScriptAssessor().assess_hidden(spec, cand)
-    vek = build_vek_task_specs()[0]
+    vek = build_vek_task_specs(VEK_BUNDLES)[0]
     vcand = tmp_path / "vcand"
     shutil.copytree(vek.public.workspace_dir, vcand)
     with pytest.raises(SandboxUnavailableError):
@@ -232,7 +231,7 @@ def test_phase1_sandbox_has_no_network_home_or_host_env(tmp_path: Path, monkeypa
 def test_phase1_frontier_labels_are_adjudicated(tmp_path: Path) -> None:
     from core.frontier_tasks import adjudicated_frontier_labels
 
-    labels = adjudicated_frontier_labels()
+    labels = adjudicated_frontier_labels(FRONTIER_ROOT, CON1_AUDIT_ROOT)
     assert len(labels) == 13
     changed = {l["episode_id"]: (l["original_verdict"], l["adjudicated_verdict"]) for l in labels if l["original_verdict"] != l["adjudicated_verdict"]}
     assert len(changed) == 5 and all(v == ("semantic_failure", "complete") for v in changed.values())
@@ -246,7 +245,7 @@ def test_phase1_frontier_labels_are_adjudicated(tmp_path: Path) -> None:
     data["rows"][0]["source_sha256"] = "0" * 64
     (audit / "data" / "regrades.json").write_text(json.dumps(data))
     with pytest.raises(ValueError, match="does not name this candidate"):
-        adjudicated_frontier_labels(audit_root=audit)
+        adjudicated_frontier_labels(FRONTIER_ROOT, audit)
 
 
 def test_phase1_jml1_verdicts_map_exactly_on_recorded_logs() -> None:
@@ -267,7 +266,7 @@ def test_phase1_jml1_verdicts_map_exactly_on_recorded_logs() -> None:
 def test_phase1_frontier_assessor_matches_all_13_adjudicated_candidates() -> None:
     from core.frontier_tasks import frontier_agreement_report
 
-    rep = frontier_agreement_report()
+    rep = frontier_agreement_report(specs=build_frontier_task_specs(FRONTIER_ROOT, con1_grader_dir=CON1_V2_GRADER_DIR))
     assert rep["graded_candidates"] == 13
     assert sorted(rep["changed_by_adjudication"]) == [
         "CON1-luna-r1-980fd2a8", "CON1-luna-r2-17420f58", "CON1-sol-r1-9cf15d68", "CON1-sol-r2-369a8cb5", "CON1-sol-r3-bc06941d"
@@ -284,7 +283,7 @@ def test_phase1_frontier_assessor_matches_all_13_adjudicated_candidates() -> Non
 
 @slow
 def test_phase1_frontier_compile_timeout_is_infrastructure_failure(tmp_path: Path) -> None:
-    spec = next(s for s in build_frontier_task_specs() if s.metadata["frontier_task"] == "JVM1")
+    spec = next(s for s in build_frontier_task_specs(FRONTIER_ROOT, con1_grader_dir=CON1_V2_GRADER_DIR) if s.metadata["frontier_task"] == "JVM1")
     cand = tmp_path / "cand"
     shutil.copytree(FRONTIER_ROOT / "data" / "runs" / "JVM1-sol-r1-c604a92d" / "candidate", cand)
     res = FrontierScriptAssessor(compile_timeout_s=0.05).assess_hidden(spec, cand)
@@ -393,16 +392,24 @@ def test_phase1_task_spec_from_real_maven_bundle(tmp_path: Path) -> None:
     assert {"reference_fix.patch", "reference_tests.patch", "fault.patch"} <= private_names
     ws = export_solver_workspace(spec, tmp_path / "solver")
     assert "testClosedWriterThrowsOnFlush" not in (ws / "gson/src/test/java/com/google/gson/stream/JsonWriterTest.java").read_text()
-    # Split and group come from the manifest: a HOLDOUT bundle is V evidence; unknown bundles are refused.
-    hold = next(a for a in manifest["assignments"] if a["split"] == "HOLDOUT" and (tasks / a["task_ids"][0]).is_dir())
-    shutil.copytree(tasks / hold["task_ids"][0], tmp_path / "hold", ignore=shutil.ignore_patterns("workspace"))
-    hspec = task_spec_from_maven_bundle(tmp_path / "hold")
+    # Split and group come from the manifests, looked up by the bundle directory's name before the bundle is read: a
+    # HOLDOUT bundle is V evidence; unknown bundles are refused. The held-out case uses a synthetic manifest over a
+    # copy of the DEV bundle, so no recorded held-out bundle is ever opened.
+    from tests.support.synthetic_manifest import write_synthetic_manifest
+
+    hold = tmp_path / "held-copy" / "gson-fault-6294a2d4a6"
+    shutil.copytree(tasks / "gson-fault-6294a2d4a6", hold, ignore=shutil.ignore_patterns("workspace"))
+    synthetic = write_synthetic_manifest(tmp_path / "synthetic.json", [], holdout=["gson-fault-6294a2d4a6"])
+    hspec = task_spec_from_maven_bundle(hold, manifest_path=synthetic)
     assert hspec.split == SplitKind.HOLDOUT and hspec.hidden.evidence_class == EvidenceClass.V
-    meta = json.loads((tmp_path / "hold" / "task_meta.json").read_text())
+    meta = json.loads((hold / "task_meta.json").read_text())
     meta["task_id"] = "gson-fault-not-in-manifest"
-    (tmp_path / "hold" / "task_meta.json").write_text(json.dumps(meta))
-    with pytest.raises(SplitRoutingError):
-        task_spec_from_maven_bundle(tmp_path / "hold")
+    (hold / "task_meta.json").write_text(json.dumps(meta))
+    with pytest.raises(SplitRoutingError, match="records task id"):  # its directory name is not its task id
+        task_spec_from_maven_bundle(hold, manifest_path=synthetic)
+    renamed = hold.rename(tmp_path / "gson-fault-not-in-manifest")
+    with pytest.raises(SplitRoutingError, match="not in the split manifests"):
+        task_spec_from_maven_bundle(renamed)
 
 
 @slow
@@ -410,15 +417,16 @@ def test_phase1_maven_assessor_sandboxed_hidden_eval_on_real_bundle(tmp_path: Pa
     from core.artifacts import apply_patch_text
 
     tasks = REPO / "work" / "evoh-p-track" / "tasks"
-    shutil.copytree(tasks / "gson-fault-6294a2d4a6", tmp_path / "b", ignore=shutil.ignore_patterns("hidden_eval_logs"))
-    spec = task_spec_from_maven_bundle(tmp_path / "b")
+    b = tmp_path / "gson-fault-6294a2d4a6"  # routed by the directory name (a DEV task of the research manifests)
+    shutil.copytree(tasks / b.name, b, ignore=shutil.ignore_patterns("hidden_eval_logs"))
+    spec = task_spec_from_maven_bundle(b)
     start = tmp_path / "start"
     shutil.copytree(spec.public.workspace_dir, start)
     res = MavenTaskAssessor().assess_hidden(spec, start)
     assert res.status == SignalStatus.FAILED and res.details["failing"] == ["com.google.gson.stream.JsonWriterTest#testClosedWriterThrowsOnFlush"]
     fixed = tmp_path / "fixed"
     shutil.copytree(spec.public.workspace_dir, fixed)
-    ok, err = apply_patch_text(fixed, (tmp_path / "b" / "hidden" / "reference_fix.patch").read_text())
+    ok, err = apply_patch_text(fixed, (b / "hidden" / "reference_fix.patch").read_text())
     assert ok, err
     res = MavenTaskAssessor().assess_hidden(spec, fixed)
     assert res.status == SignalStatus.PASSED and res.verdict == "complete", res.details

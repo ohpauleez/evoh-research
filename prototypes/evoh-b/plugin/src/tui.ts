@@ -12,11 +12,13 @@
  */
 import { Plugin } from "@opencode/plugin/tui";
 import { EvohRpc } from "./rpc.js";
-import { defaultsLine, isProfile, isRecord, noSessionMessage, PROFILES, resultOf, statusLine } from "./tui-format.js";
+import { registerDailyWorkflows, transferStatusLine } from "./tui-workflows.js";
+import { capabilityLines, defaultsLine, isProfile, isRecord, noSessionMessage, PROFILES, resultOf, schedulerLines, statusLine } from "./tui-format.js";
 
 export default Plugin.define({
   id: "evoh-tui",
   setup(context) {
+    registerDailyWorkflows(context);
     const rpc = context.client.rpc(EvohRpc);
     const location = (): { directory: string } | undefined => {
       const dir = context.location?.directory;
@@ -63,7 +65,20 @@ export default Plugin.define({
             await guarded(async () => {
               const sid = currentSession();
               const res = await rpc.featureStatus({ sessionID: sid ?? "" }, options());
-              toast(sid === undefined ? defaultsLine(resultOf(res)) : statusLine(resultOf(res)));
+              const result = resultOf(res);
+               const summary = sid === undefined ? defaultsLine(result) : statusLine(result);
+               const capabilities = capabilityLines(result);
+               const health = isRecord(result["health"]) ? result["health"] : {};
+               const protocolError = typeof health["dailyProtocolError"] === "string" ? health["dailyProtocolError"] : "";
+               const scheduling = schedulerLines(result);
+               // One line of the gate/daily-model transfer report; an unavailable workflow adds nothing.
+               const transferText = await transferStatusLine(async () =>
+                 resultOf(await rpc.dailyWorkflow({ action: "recommend.transfer", args: {} }, options())));
+               if (capabilities.length > 0) {
+                 await context.ui.dialog.alert({ title: "evoh status and capabilities", message: [summary, protocolError, capabilities, scheduling, transferText].filter(Boolean).join("\n\n") });
+               } else {
+                 toast(protocolError || summary, protocolError.length > 0 ? "error" : "info");
+              }
             }),
         },
         {

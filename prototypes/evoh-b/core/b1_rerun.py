@@ -15,7 +15,7 @@ import time
 from typing import Any, Sequence
 
 from .b1_analyzer import build_evidence_bundle_from_runs
-from .config import ModelRef, resolve_config
+from .config import ModelRef, load_config
 from .gateway import OpenCodeGatewayService
 from .ledger import BudgetLedger, ObservableUnits
 from .pilot import make_adaptive_analyzer
@@ -51,7 +51,7 @@ def rerun_b1(
     out_dir.mkdir(parents=True, exist_ok=True)
     report_in = json.loads((study_root / "study_report.json").read_text(encoding="utf-8"))
     tids = list(task_ids or report_in["tasks"])
-    roles: dict[str, ModelRef] = dict(resolve_config(repo_path=repo_config).roles)
+    roles: dict[str, ModelRef] = dict(load_config(Path(repo_config) if repo_config else None).roles)
     # One ledger per analysis: the analyzer scopes ledger records to the bundle's task id, so
     # concurrent analyses of one task would otherwise be indistinguishable.
     ledgers: dict[str, BudgetLedger] = {}

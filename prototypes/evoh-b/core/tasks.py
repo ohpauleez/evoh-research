@@ -37,6 +37,7 @@ from .kernel_sandbox import run_untrusted, tool_env
 from .mining import (  # `maven_module_for_files` / `test_file_to_class_name` are re-exported
     MinedCommit,
     build_task_brief,
+    describe_toolchain,
     maven_module_for_files,
     mine_git_candidates,
     test_file_to_class_name,
@@ -55,11 +56,6 @@ from .signals import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_JAVA_HOME = Path("/usr/lib/jvm/java-21-openjdk-amd64")
-DEFAULT_M2_REPO = REPO_ROOT / ".opencode" / "tooling" / "domain-selection" / "revision2" / "m2-answer-free"
-DEFAULT_MAVEN_HOME_PARENT = (
-    REPO_ROOT / ".opencode" / "tooling" / "domain-selection" / "revision2" / "maven-home-answer-free"
-)
 VALIDATOR_VERSION = "evoh.validate.v2"
 REGISTRY_FILE = "registry.jsonl"
 REJECTED_FILE = "rejected.jsonl"
@@ -94,28 +90,46 @@ def discover_java_toolchain(
     java_home: Path | None = None,
     mvn_bin: Path | None = None,
     m2_repo: Path | None = None,
+    config: Any | None = None,
 ) -> JavaToolchain:
-    """Locate pinned JDK 21, Apache Maven 3.9.11, and the sanitized answer-free `.m2` cache."""
-    jh = Path(java_home) if java_home else DEFAULT_JAVA_HOME
-    if not (jh / "bin" / "javac").is_file():
-        fallback_java = shutil.which("javac")
-        if fallback_java:
-            jh = Path(fallback_java).resolve().parents[1]
+    """Locate the JDK, Maven and the read-only Maven repository tail.
 
-    if mvn_bin is not None:
+    Explicit arguments win; then `[toolchain]` of `config` (default: `config.load_config()`, so a command's
+    `--config` applies); then the environment: `JAVA_HOME` (else `javac` on `PATH`), `mvn` on `PATH`, and
+    `~/.m2/repository`. Nothing here names a particular installation.
+    """
+    if config is None and (java_home is None or mvn_bin is None or m2_repo is None):
+        from .config import load_config
+
+        config = load_config()
+    tc = config.section("toolchain") if config is not None else {}
+
+    jh = Path(java_home) if java_home else (Path(str(tc["java_home"])) if tc.get("java_home") else None)
+    if jh is None and os.environ.get("JAVA_HOME") and (Path(os.environ["JAVA_HOME"]) / "bin" / "javac").is_file():
+        jh = Path(os.environ["JAVA_HOME"])
+    if jh is None:
+        found_javac = shutil.which("javac")
+        if not found_javac:
+            raise RuntimeError("no JDK found: set [toolchain] java_home, JAVA_HOME, or put javac on PATH")
+        jh = Path(found_javac).resolve().parents[1]
+
+    if mvn_bin:
         mb = Path(mvn_bin)
+    elif tc.get("mvn"):
+        mb = Path(str(tc["mvn"]))
     else:
-        pinned = sorted(DEFAULT_MAVEN_HOME_PARENT.glob("wrapper/dists/apache-maven-*/*/bin/mvn"))
-        if pinned:
-            mb = pinned[0]
-        else:
-            found = shutil.which("mvn")
-            if not found:
-                raise RuntimeError("Maven (`mvn`) not found on PATH or in pinned tooling directory")
-            mb = Path(found)
+        found = shutil.which("mvn")
+        if not found:
+            raise RuntimeError("Maven (`mvn`) not found: set [toolchain] mvn or put mvn on PATH")
+        mb = Path(found)
 
-    m2 = Path(m2_repo) if m2_repo else DEFAULT_M2_REPO
+    m2 = Path(m2_repo) if m2_repo else (Path(str(tc["m2_repo"])) if tc.get("m2_repo") else Path.home() / ".m2" / "repository")
     return JavaToolchain(java_home=jh.resolve(), mvn_bin=mb.resolve(), m2_repo=m2.resolve())
+
+
+def toolchain_from_config(cfg: Any) -> JavaToolchain:
+    """The build toolchain of a resolved configuration (`[toolchain]`, else discovered)."""
+    return discover_java_toolchain(config=cfg)
 
 
 def extract_maven_failure_excerpt(output: str, *, max_chars: int = 2400) -> str:
@@ -502,6 +516,7 @@ def validate_and_prepare_java_task(
     toolchain: JavaToolchain | None = None,
     flake_reruns: int = 3,
     timeout_s: float = 240.0,
+    runtime: str | None = None,
 ) -> tuple[bool, PreparedJavaTask | None, dict[str, Any]]:
     """Validate a mined Java commit offline on JDK 21 and package it.
 
@@ -609,6 +624,7 @@ def validate_and_prepare_java_task(
         maven_module=module,
         hidden_test_methods=hidden_methods,
         workspace_root=parent_root,
+        runtime=runtime,
     )
     brief_easy = build_task_brief(commit, presentation="easy", **brief_kwargs)
     brief_hard = build_task_brief(commit, presentation="hard", **brief_kwargs)
@@ -731,6 +747,7 @@ def prepare_java_tasks(
     out_root = Path(out_root).resolve()
     out_root.mkdir(parents=True, exist_ok=True)
     tc = toolchain or discover_java_toolchain()
+    runtime = describe_toolchain(tc)  # the brief's runtime line, from the versions the toolchain reports
     registry = load_task_registry(out_root)
     rejected = load_rejected_tasks(out_root)
     commits = mine_git_candidates(Path(repo_path), repository_name, since=since or None, max_commits=limit)
@@ -753,7 +770,8 @@ def prepare_java_tasks(
         if progress:
             progress(f"validating {c.task_id}")
         ok, prep, info = validate_and_prepare_java_task(
-            Path(repo_path), c, out_root=out_root, toolchain=tc, flake_reruns=flake_reruns, timeout_s=timeout_s
+            Path(repo_path), c, out_root=out_root, toolchain=tc, flake_reruns=flake_reruns, timeout_s=timeout_s,
+            runtime=runtime,
         )
         if ok and prep is not None:
             record_validated_task(out_root, prep)

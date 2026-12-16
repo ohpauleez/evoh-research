@@ -1,12 +1,15 @@
 """Frontier task labels and assessor agreement (JVM1, CON1, JML1; evoh-b Tier E, Phase 1 gate).
 
 The Phase 1 gate compares the `FrontierScriptAssessor` with the frontier graders on the 13 graded
-candidates of `work/capability-frontier-calibration/data/runs`. The reference labels are the
+candidates of a recorded frontier calibration (`<frontier_root>/data/runs`). The reference labels are the
 ADJUDICATED ones:
 
 - JVM1 and JML1: the recorded `grading/result.json` verdicts (v1 graders);
-- CON1: the qualified v2 regrade (`work/concurrency-grader-audit/data/regrades.json`), which replaces
+- CON1: the qualified v2 regrade (`<audit_root>/data/regrades.json` of the concurrency grader audit), which replaces
   the five false v1 rejections (v1 required a deferred refund that the written contract does not).
+
+`build_frontier_bundles` writes self-contained frontier task bundles (public workspace, grader, reference and a
+`task.json` of schema `evoh-b.frontier_bundle/v1`) under a task root a stream can use. Every location is explicit.
 
 Verdicts are compared exactly. In particular `proof_inconclusive` (a JML1 proof timeout) is a
 disagreement with `complete`, never an equivalent; every disagreement is listed in the report.
@@ -20,16 +23,25 @@ import shutil
 import tempfile
 from typing import Any, Mapping, Sequence
 
-from .task_spec import CON1_AUDIT_ROOT, FRONTIER_ROOT, FrontierScriptAssessor, TaskSpec, build_frontier_task_specs
+from .records import EvidenceClass, SplitKind
+from .task_spec import (
+    _FRONTIER_TARGET_FILES,
+    FRONTIER_GROUP_IDS,
+    FrontierScriptAssessor,
+    HiddenAssessmentSpec,
+    PublicAssessmentSpec,
+    TaskSpec,
+    build_frontier_task_specs,
+)
+
+FRONTIER_BUNDLE_SCHEMA = "evoh-b.frontier_bundle/v1"
 
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def adjudicated_frontier_labels(
-    frontier_root: Path = FRONTIER_ROOT, audit_root: Path = CON1_AUDIT_ROOT
-) -> list[dict[str, Any]]:
+def adjudicated_frontier_labels(frontier_root: Path, audit_root: Path) -> list[dict[str, Any]]:
     """One row per graded candidate: original verdict, adjudicated verdict and its source.
 
     A CON1 candidate without a v2 regrade, or whose regrade names a different candidate or original
@@ -71,14 +83,28 @@ def adjudicated_frontier_labels(
 
 def frontier_agreement_report(
     *,
-    specs: Sequence[TaskSpec] | None = None,
+    specs: Sequence[TaskSpec],
     assessor: FrontierScriptAssessor | None = None,
     labels: Sequence[Mapping[str, Any]] | None = None,
+    audit_root: Path | None = None,
 ) -> dict[str, Any]:
-    """Run the assessor on copies of every graded candidate and compare with the adjudicated label."""
-    specs_by_name = {sp.metadata["frontier_task"]: sp for sp in (specs or build_frontier_task_specs())}
+    """Run the assessor on copies of every graded candidate and compare with the adjudicated label.
+
+    Without `labels`, they come from `adjudicated_frontier_labels` over the specs' frontier root and `audit_root`
+    (default: the audit directory holding the CON1 spec's v2 grader, `<audit_root>/graders/CON1-v2`)."""
+    specs_by_name = {sp.metadata["frontier_task"]: sp for sp in specs}
     assessor = assessor or FrontierScriptAssessor()
-    labels = list(labels if labels is not None else adjudicated_frontier_labels())
+    if labels is None:
+        any_spec = next(iter(specs_by_name.values()))
+        root = Path(str(any_spec.metadata.get("frontier_root") or Path(any_spec.public.workspace_dir).parents[1]))
+        con1 = specs_by_name.get("CON1")
+        if audit_root is None and con1 is not None and str(con1.metadata.get("grader_version")) == "CON1-v2" \
+                and con1.hidden is not None and con1.hidden.grader_dir is not None:
+            audit_root = Path(con1.hidden.grader_dir).parents[1]
+        if audit_root is None:
+            raise ValueError("frontier agreement needs `labels` or the CON1 audit root (`audit_root`)")
+        labels = adjudicated_frontier_labels(root, Path(audit_root))
+    labels = list(labels)
     rows: list[dict[str, Any]] = []
     tmp = Path(tempfile.mkdtemp(prefix="evoh-frontier-agree-"))
     try:
@@ -118,3 +144,70 @@ def frontier_agreement_report(
         "changed_by_adjudication": [r["episode_id"] for r in rows if r["original_verdict"] != r["adjudicated_verdict"]],
         "rows": rows,
     }
+
+
+# ── Frontier task bundles (a task root a stream can use) ───────────────────────────────────────
+
+
+def build_frontier_bundles(frontier_root: Path, out_root: Path, *, con1_grader_dir: Path | None = None) -> dict[str, Any]:
+    """Self-contained bundles `<out_root>/frontier-<name>/` from a recorded frontier calibration directory:
+    `public/` (the recorded public task), `grader/` and `reference/` (hidden), and `task.json`
+    (`evoh-b.frontier_bundle/v1`). CON1 uses the v2 grader when `con1_grader_dir` is given. Returns a summary."""
+    out_root = Path(out_root)
+    rows = []
+    for spec in build_frontier_task_specs(Path(frontier_root), con1_grader_dir=con1_grader_dir):
+        name = str(spec.metadata["frontier_task"])
+        bdir = out_root / spec.task_id
+        if bdir.exists():
+            shutil.rmtree(bdir)
+        shutil.copytree(spec.public.workspace_dir, bdir / "public", ignore=shutil.ignore_patterns("out", "target", "__pycache__"))
+        assert spec.hidden is not None
+        if spec.hidden.grader_dir is not None:
+            shutil.copytree(spec.hidden.grader_dir, bdir / "grader")
+        if spec.hidden.reference_dir is not None:
+            shutil.copytree(spec.hidden.reference_dir, bdir / "reference")
+        meta = {
+            "schema": FRONTIER_BUNDLE_SCHEMA, "task_id": spec.task_id, "group_id": spec.group_id, "split": SplitKind.DEV.value,
+            "band": spec.band, "frontier_task": name, "target_file": spec.metadata["target_file"],
+            "grader_version": spec.metadata["grader_version"], "public_dir": "public", "grader_dir": "grader",
+            "reference_dir": "reference" if spec.hidden.reference_dir is not None else None,
+            "editable": list(spec.public.editable_paths),
+            "grader_sha256": _sha256(bdir / "grader" / "Check.java") if (bdir / "grader" / "Check.java").is_file() else None,
+        }
+        (bdir / "task.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
+        rows.append({"task_id": spec.task_id, "frontier_task": name, "grader_version": meta["grader_version"]})
+    return {"schema": FRONTIER_BUNDLE_SCHEMA, "tasks": rows}
+
+
+def load_frontier_bundle(bundle_dir: Path, *, meta: Mapping[str, Any] | None = None) -> TaskSpec:
+    """One frontier bundle written by `build_frontier_bundles` as a `TaskSpec` (public: `public/`; hidden: the grader
+    and reference copies)."""
+    bdir = Path(bundle_dir)
+    meta = dict(meta) if meta is not None else json.loads((bdir / "task.json").read_text(encoding="utf-8"))
+    if meta.get("schema") != FRONTIER_BUNDLE_SCHEMA:
+        raise ValueError(f"{bdir} is not a frontier bundle ({FRONTIER_BUNDLE_SCHEMA})")
+    name = str(meta["frontier_task"])
+    if name not in _FRONTIER_TARGET_FILES:
+        raise ValueError(f"{bdir}: unknown frontier task {name!r}")
+    pub = bdir / str(meta.get("public_dir") or "public")
+    gdir = bdir / str(meta.get("grader_dir") or "grader")
+    rdir = bdir / str(meta["reference_dir"]) if meta.get("reference_dir") else None
+    brief = (pub / "task.md").read_text(encoding="utf-8") if (pub / "task.md").is_file() else ""
+    applicable = ("public_check", "openjml_esc", "openjml_feasibility") if name == "JML1" else ("public_check",)
+    return TaskSpec(
+        task_id=str(meta["task_id"]),
+        group_id=str(meta.get("group_id") or FRONTIER_GROUP_IDS[name]),
+        repository="capability-frontier",
+        task_type="frontier_script",
+        split=SplitKind(str(meta.get("split") or SplitKind.DEV.value)),
+        band=str(meta.get("band") or "hard"),
+        public=PublicAssessmentSpec(brief_text=brief, workspace_dir=pub, public_check_cmd=("/bin/bash", "run.sh"),
+                                    editable_paths=tuple(meta.get("editable") or (meta["target_file"], "agent-tests/")),
+                                    applicable_features=applicable),
+        hidden=HiddenAssessmentSpec(grader_dir=gdir if gdir.is_dir() else None,
+                                    reference_dir=rdir if rdir is not None and rdir.is_dir() else None,
+                                    evidence_class=EvidenceClass.D,
+                                    private_files=tuple(p for p in sorted(gdir.glob("*")) if p.is_file())),
+        metadata={"frontier_task": name, "target_file": str(meta["target_file"]), "forced_dev": True,
+                  "grader_version": str(meta["grader_version"]), "bundle_dir": str(bdir)},
+    )

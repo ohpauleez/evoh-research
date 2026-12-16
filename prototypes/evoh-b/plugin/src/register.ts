@@ -14,14 +14,14 @@ import {
   runEditorShell,
   type ParsedShellOptions,
 } from "./editor-shell.js";
-import { EVOH_TOOLS, PROGRAM_TOOL, RLM_TOOL, type EvohFeatures } from "./features.js";
+import { DISPATCH_DRAFT_TOOL, EVOH_TOOLS, PROGRAM_TOOL, RLM_TOOL, type EvohFeatures } from "./features.js";
 
 /** A disposable registration returned by plugin transforms and hooks. */
 export interface Disposable {
   dispose(): Promise<void>;
 }
 
-interface ToolDef {
+export interface ToolDef {
   readonly name: string;
   readonly description: string;
   readonly input: Record<string, unknown>;
@@ -32,6 +32,21 @@ const STATUS_ENUM = ["open", "active", "claimed", "verified", "abandoned"];
 /** Tool schemas; descriptions say what each verb costs and what it never does. */
 export const TOOL_DEFS: readonly ToolDef[] = [
   {
+    name: DISPATCH_DRAFT_TOOL,
+    description: "Draft an autonomous follow-up task for operator review. Freezes a snapshot of the working tree as git sees it (tracked and untracked files, uncommitted changes included) with its base commit, and records checks, acceptance, environment and budget. A file on the secret-path denylist refuses the draft; files the secret scanner flags are kept and listed as warnings the operator must acknowledge before confirming. Never runs checks, starts a run, spends model budget or applies a patch. Only the operator can confirm through /evoh-dispatch. Omitted checks default to observed session commands.",
+    input: {
+      type: "object",
+      properties: {
+        brief: { type: "string", minLength: 1, maxLength: 32000 },
+        checks: { type: "array", items: { type: "string", maxLength: 4096 }, maxItems: 20 },
+        acceptance: { type: "string", maxLength: 4096 },
+        environment: { type: "object", additionalProperties: true },
+        budget_usd: { type: "number", exclusiveMinimum: 0 },
+      },
+      required: ["brief"], additionalProperties: false,
+    },
+  },
+  {
     name: "evoh_track",
     description:
       "Show the workspace's verification state (compile and tests: passed, failed, stale after edits, or inconclusive) with ids, changed files, subgoals, and relevant experience. Costs one step; no model call.",
@@ -40,14 +55,23 @@ export const TOOL_DEFS: readonly ToolDef[] = [
   {
     name: "evoh_commit",
     description:
-      "Create or update ONE subgoal. Status: open, active, claimed, verified, abandoned. Making a subgoal active returns the previous active one to open; nothing is ever verified implicitly. `verified` needs `evidence`: the id of a fresh, passing check shown by evoh_track.",
+      "Create or update ONE subgoal. Making it active returns the previous active one to open. Request verified with fresh passing evidence ids from evoh_track. With required_evidence, every declared kind and minimum scope must match. Without a declaration the result is evidence-linked, not proof of the description. Later relevant failures or edits reopen it.",
     input: {
       type: "object",
       properties: {
         subgoal: { type: "string", description: "Short id, e.g. fix-parser" },
         description: { type: "string" },
         status: { type: "string", enum: STATUS_ENUM },
-        evidence: { type: "string", description: "Belief entry id, e.g. belief:tests:7" },
+        evidence: { anyOf: [{ type: "string" }, { type: "array", items: { type: "string" }, maxItems: 3 }], description: "Fresh passing Belief entry id(s), e.g. belief:tests:7" },
+        required_evidence: {
+          type: "object",
+          properties: {
+            kinds: { type: "array", items: { type: "string", enum: ["compile", "tests", "openjml"] }, minItems: 1, maxItems: 3 },
+            min_scope: { type: "string", enum: ["targeted", "module", "full"] },
+          },
+          required: ["kinds", "min_scope"],
+          additionalProperties: false,
+        },
       },
       required: ["subgoal", "status"],
       additionalProperties: false,
@@ -55,7 +79,7 @@ export const TOOL_DEFS: readonly ToolDef[] = [
   },
   {
     name: "evoh_recall",
-    description: "Search reviewed experience from earlier tasks in this repository. Returns matching lessons or nothing.",
+    description: "Search reviewed lessons from earlier work: this repository's memory, the operator's personal cross-repository memory, and a connected stream experience bank when one is present (in controlled runs, only the run's experience bank). Returns matching lessons or nothing.",
     input: {
       type: "object",
       properties: { query: { type: "string" }, top_k: { type: "integer", minimum: 1, maximum: 10 } },
@@ -76,7 +100,7 @@ export const TOOL_DEFS: readonly ToolDef[] = [
   {
     name: RLM_TOOL,
     description:
-      "Answer a question over large files without reading them into context: logs, surefire reports, saved shell output, JFR recordings (.jfr), diffs. A sub-analysis reads the sources and returns a short answer with path:line pointers.",
+      "Answer a question over large files without reading them into context: logs, surefire reports, this session's saved shell output (named by the exact path OpenCode printed), JFR recordings (.jfr), diffs. A sub-analysis reads the sources and returns a short answer with path:line pointers.",
     input: {
       type: "object",
       properties: {
@@ -90,7 +114,7 @@ export const TOOL_DEFS: readonly ToolDef[] = [
   {
     name: PROGRAM_TOOL,
     description:
-      "Run a bounded C11 LM program delivered with this harness (listed in the evoh context block; files under `.evoh/programs/<name>/`) in a sandboxed worker. Returns structured output with verified path:line evidence pointers, or an explicit abstention.",
+      "Run a bounded C11 LM program delivered with this harness in a sandboxed worker. Returns structured output or abstention. Inspect oracle_claims: file_line verifies only pointer existence, not answer correctness; java_entry_point checks declaration relations, public modifiers and completeness against a bounded source index. A successful process or abstention is not a verified answer.",
     input: {
       type: "object",
       properties: {
@@ -102,6 +126,21 @@ export const TOOL_DEFS: readonly ToolDef[] = [
     },
   },
 ];
+
+/**
+ * Controlled (stream) runs keep their recorded tool descriptions byte for byte, so recorded streams stay
+ * comparable; there `evoh_recall` searches only the run's experience bank.
+ */
+export const CONTROLLED_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  evoh_recall: "Search reviewed experience from earlier tasks in this repository. Returns matching lessons or nothing.",
+  evoh_rlm_query:
+    "Answer a question over large files without reading them into context: logs, surefire reports, saved shell output, JFR recordings (.jfr), diffs. A sub-analysis reads the sources and returns a short answer with path:line pointers.",
+};
+
+/** The description a tool is registered with (daily use, or a controlled run). */
+export function toolDescription(def: ToolDef, controlled: boolean): string {
+  return controlled ? (CONTROLLED_DESCRIPTIONS[def.name] ?? def.description) : def.description;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -142,7 +181,7 @@ export async function registerFeatureHooks(ctx: Plugin.Context, f: EvohFeatures)
       for (const def of TOOL_DEFS) {
         editor.add({
           name: def.name,
-          description: def.description,
+          description: toolDescription(def, f.isControlled()),
           input: def.input,
           options: { codemode: false },
           execute: async (input, context) => ({
@@ -202,6 +241,17 @@ export async function registerFeatureHooks(ctx: Plugin.Context, f: EvohFeatures)
   regs.push(
     await ctx.session.hook("prompt", (event) => {
       f.markActive(String(event.sessionID));
+    }),
+  );
+  regs.push(
+    // Start times only; the input is never changed. Quiet Maven/Gradle runs are then counted from the
+    // test reports written while the call ran (core/executor_state.py S1).
+    await ctx.tool.hook("execute.before", (event) => {
+      try {
+        f.onToolBefore(String(event.sessionID), String(event.id));
+      } catch {
+        // Observability fails open.
+      }
     }),
   );
   regs.push(

@@ -36,7 +36,7 @@ import re
 from typing import Any, Callable, Collection, Iterable, Mapping, Sequence
 
 from .records import SplitKind, sha256_json
-from .registry import DEFAULT_EVOH_A_PILOT_DIR, DEFAULT_P_TRACK_DIR, REPO_ROOT, RegistryEntry
+from .registry import RegistryEntry
 
 FITNESS_SCHEMA = "evoh.fitness.v2"
 GATE_STATUSES = frozenset({"pass", "fail", "inconclusive", "not-applicable"})
@@ -51,14 +51,8 @@ _PROBE_STATUS = {
     "compile_error": PROBE_FAIL,  # the reading does not fit the candidate's API: a real failure of that reading
 }
 
-DEFAULT_REPORT_DIR = REPO_ROOT / "work" / "evoh-b" / "fitness"
-DEFAULT_TASK_ROOTS: tuple[Path, ...] = (DEFAULT_EVOH_A_PILOT_DIR / "tasks", DEFAULT_P_TRACK_DIR / "tasks")
-DEFAULT_PROBE_EVAL_PATHS: tuple[Path, ...] = (
-    # Later files win per task: v2 corrects the b8bc58254c probes of v1.
-    DEFAULT_EVOH_A_PILOT_DIR / "author-study-20261204T230000Z" / "probe_eval" / "probe_eval.json",
-    DEFAULT_EVOH_A_PILOT_DIR / "author-study-20261204T230000Z" / "probe_eval_v2" / "probe_eval.json",
-    DEFAULT_EVOH_A_PILOT_DIR / "author-study-lean-20261205T112951Z" / "probe_eval" / "probe_eval.json",
-)
+# No production default names a task root, a study or a recorded data set: task roots, manifests, registry roots,
+# probe evaluations and calibration rows are explicit arguments (`[paths]` of the configuration for the CLI).
 
 
 def normalize_probe_status(raw: Any) -> str:
@@ -242,7 +236,7 @@ ADVISORY_FEATURES: dict[str, AdvisoryFeatureSpec] = {
         "minus the executor cost in USD (cheaper is better); pool-normalized like every other feature"),
 }
 DEFAULT_CANDIDATE_FEATURES: tuple[str, ...] = tuple(ADVISORY_FEATURES)
-_MAVEN_KINDS = frozenset({"maven", "composed_maven"})
+_MAVEN_KINDS = frozenset({"maven", "composed_maven", "logprof"})
 
 
 def _signal_dict(s: Any) -> dict[str, Any]:
@@ -396,10 +390,7 @@ def extract_registry_fitness_features(entry: RegistryEntry) -> dict[str, Feature
     return extract_t1_features(entry.signals or {}, cost_usd=entry.cost_usd, task_type="maven")
 
 
-def load_calibration_rows(
-    rows_path: Path = DEFAULT_P_TRACK_DIR / "p3" / "calibration" / "rows.jsonl",
-    rerun_path: Path | None = DEFAULT_P_TRACK_DIR / "p3" / "calibration" / "rows_rerun.jsonl",
-) -> list[dict[str, Any]]:
+def load_calibration_rows(rows_path: Path, rerun_path: Path | None = None) -> list[dict[str, Any]]:
     """P3 calibration rows with worker re-runs merged per worker (as the calibration table was computed)."""
     from .t1_calibration import merge_reruns
 
@@ -1165,26 +1156,33 @@ def task_time_index(
     task_ids: Iterable[str],
     *,
     manifest_path: Path | None = None,
-    task_roots: Sequence[Path] = DEFAULT_TASK_ROOTS,
+    task_roots: Sequence[Path] = (),
+    manifest_paths: Sequence[Path] = (),
 ) -> dict[str, dict[str, Any]]:
-    """task → {"time": epoch seconds, "iso", "source"}: the task bundle's commit timestamp, else the frozen
-    manifest's representative time of its group; unknown tasks sort last."""
-    from .p_assign import DEFAULT_MANIFEST_PATH
-
-    mpath = Path(manifest_path) if manifest_path is not None else DEFAULT_MANIFEST_PATH
+    """task → {"time": epoch seconds, "iso", "source"}: the task bundle's time (`validation_summary.fix_timestamp`,
+    else its commit `timestamp`) under `task_roots`, else the representative time of its group in the given
+    manifests; unknown tasks sort last. Callers pass only DEV task ids (fitness rows are DEV, P18)."""
     rep: dict[str, str] = {}
-    if mpath.is_file():
-        for row in json.loads(mpath.read_text(encoding="utf-8")).get("assignments") or ():
-            for tid in row.get("task_ids") or ():
-                rep[str(tid)] = str(row.get("representative_time") or "")
+    for mpath in (*((manifest_path,) if manifest_path is not None else ()), *manifest_paths):
+        if Path(mpath).is_file():
+            for row in json.loads(Path(mpath).read_text(encoding="utf-8")).get("assignments") or ():
+                for tid in row.get("task_ids") or ():
+                    if row.get("representative_time"):
+                        rep.setdefault(str(tid), str(row["representative_time"]))
     out: dict[str, dict[str, Any]] = {}
     for tid in sorted(set(task_ids)):
         iso, src = "", "unknown"
         for root in task_roots:
             meta = Path(root) / tid / "task_meta.json"
             if meta.is_file():
-                iso = str(json.loads(meta.read_text(encoding="utf-8")).get("timestamp") or "")
+                m = json.loads(meta.read_text(encoding="utf-8"))
+                iso = str((m.get("validation_summary") or {}).get("fix_timestamp") or m.get("timestamp") or "")
                 src = "bundle_commit_timestamp"
+                break
+            spec = Path(root) / tid / "task.json"
+            if spec.is_file():
+                iso = str(json.loads(spec.read_text(encoding="utf-8")).get("task_time") or "")
+                src = "task_json_task_time"
                 break
         if not iso and rep.get(tid):
             iso, src = rep[tid], "manifest_representative_time"
@@ -1310,19 +1308,22 @@ def _recorded_decisions(study_dir: Path, idx: Mapping[tuple[str, str], list[Regi
 def build_selection_pools(
     entries: Sequence[RegistryEntry],
     *,
-    pilot_dir: Path | None = DEFAULT_EVOH_A_PILOT_DIR,
+    pilot_dir: Path | None = None,
     include_study_task: bool = True,
+    decision_roots: Sequence[Path] = (),
 ) -> list[SelectionPool]:
-    """Candidate pools over `entries`: every recorded selection decision (reconstructed from the studies'
-    `selection.json` pools) plus, per (study, task), the runs of that task in that study."""
+    """Candidate pools over `entries`: every recorded selection decision (reconstructed from the `selection.json`
+    pools of the studies under `pilot_dir` and `decision_roots`, when given) plus, per (study, task), the runs of
+    that task in that study."""
     entries = list(entries)
     idx = _entry_index(entries)
     pools: list[SelectionPool] = []
     base_ids: set[str] = set()
     studies = sorted({e.primary_study for e in entries})
-    if pilot_dir is not None:
+    roots = list(dict.fromkeys(Path(r) for r in (*((pilot_dir,) if pilot_dir is not None else ()), *decision_roots)))
+    for root in roots:
         for st in studies:
-            d = Path(pilot_dir) / st
+            d = root / st
             if d.is_dir() and ((d / "study_report.json").is_file() or (d / "report.json").is_file()):
                 got, bases = _recorded_decisions(d, idx)
                 pools.extend(got)
@@ -1357,7 +1358,7 @@ class TaskProbeData:
     descriptions: Mapping[str, str] = field(default_factory=dict)
 
 
-def load_recorded_probe_results(paths: Sequence[Path] = DEFAULT_PROBE_EVAL_PATHS) -> dict[str, TaskProbeData]:
+def load_recorded_probe_results(paths: Sequence[Path] = ()) -> dict[str, TaskProbeData]:
     """Recorded probe evaluations (`probe_eval.json`) → per-task valid readings and per-run reading results.
     Later files override earlier ones per task."""
     out: dict[str, TaskProbeData] = {}
@@ -1763,8 +1764,10 @@ def fit_fitness_v2_on_registry(
     min_train_rows: int = 10,
     min_weight_auc: float = 0.5,
     forward_min_train_rows: int = 30,
-    pilot_dir: Path | None = DEFAULT_EVOH_A_PILOT_DIR,
+    pilot_dir: Path | None = None,
     nested: bool = True,
+    task_roots: Sequence[Path] = (),
+    manifest_paths: Sequence[Path] = (),
 ) -> tuple[FitnessVersion, dict[str, Any]]:
     """Fit Fitness v2 on DEV registry runs (P18) and validate the whole procedure on candidate pools.
 
@@ -1783,8 +1786,9 @@ def fit_fitness_v2_on_registry(
         raise ValueError(f"unknown advisory features {unknown}")
     entries = list(entries)
     pools = list(pools) if pools is not None else build_selection_pools(entries, pilot_dir=pilot_dir)
-    times = dict(task_times) if task_times is not None else task_time_index({e.task_id for e in entries})
-    probes = dict(probe_results) if probe_results is not None else load_recorded_probe_results()
+    times = dict(task_times) if task_times is not None else task_time_index(
+        {e.task_id for e in entries}, task_roots=task_roots, manifest_paths=manifest_paths)
+    probes = dict(probe_results) if probe_results is not None else {}
     data = _prepare(entries, pools, times, probes)
     template = FitnessVersion(
         version="template", fitted_splits=("DEV",), frozen_for_block=block_id, admitted_features={}, feature_aucs_dev={},
@@ -1886,13 +1890,13 @@ def evaluate_fitness_on_pools(
     *,
     pools: Sequence[SelectionPool] | None = None,
     probe_results: Mapping[str, TaskProbeData] | None = None,
-    pilot_dir: Path | None = DEFAULT_EVOH_A_PILOT_DIR,
+    pilot_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Apply a frozen fitness version (no refitting) to every candidate pool of `entries` (in-sample view;
     e.g. gates and dominance alone with an empty version)."""
     entries = list(entries)
     pools = list(pools) if pools is not None else build_selection_pools(entries, pilot_dir=pilot_dir)
-    probes = dict(probe_results) if probe_results is not None else load_recorded_probe_results()
+    probes = dict(probe_results) if probe_results is not None else {}
     data = _prepare(entries, pools, {}, probes)
     rows = [_evaluate_pool(data, p, fitness_version) for p in pools]
     return {"summary": _aggregate(rows),
@@ -1900,24 +1904,41 @@ def evaluate_fitness_on_pools(
             "rows": rows}
 
 
+def build_registry_from_roots(roots: Sequence[Path], manifests: Sequence[Path] = ()) -> Any:
+    """The deduplicated run registry over explicit recorded-run roots (`[paths] registry_roots`), with splits from
+    `manifests` (the frozen manifest first, then its addenda)."""
+    from .registry import build_default_registry
+
+    return build_default_registry(roots=[Path(r) for r in roots], manifest_paths=[Path(m) for m in manifests] or None)
+
+
 def fitness_evaluation_report(
-    out_dir: Path = DEFAULT_REPORT_DIR,
+    out_dir: Path,
     *,
-    registry: Any | None = None,
+    registry: Any,
     block_id: str = "dev-eval",
     nested: bool = True,
+    decision_roots: Sequence[Path] = (),
+    task_roots: Sequence[Path] = (),
+    manifest_paths: Sequence[Path] = (),
+    probe_paths: Sequence[Path] = (),
 ) -> dict[str, Any]:
     """Fit on the DEV registry runs with T1 signals, validate (nested LGO + forward), evaluate the gates on every
     DEV pool, and write the calibration/selection report to `out_dir`: `fitness_version.json`,
-    `fitness_report.json`, `pool_rows.jsonl` and `README.md`."""
-    from .registry import build_default_registry
-
-    reg = registry if registry is not None else build_default_registry()
+    `fitness_report.json`, `pool_rows.jsonl` and `README.md`. Recorded selection decisions come from the studies
+    under `decision_roots` (the registry roots), task times from `task_roots` and `manifest_paths`, and probe
+    readings from `probe_paths` (later files win per task)."""
+    reg = registry
     dev_all = reg.filter(split="DEV")
     dev_t1 = [e for e in dev_all if e.signals]
-    fv, metrics = fit_fitness_v2_on_registry(dev_t1, block_id=block_id, nested=nested)
+    probes = load_recorded_probe_results(probe_paths)
+    fv, metrics = fit_fitness_v2_on_registry(
+        dev_t1, block_id=block_id, nested=nested, probe_results=probes,
+        pools=build_selection_pools(dev_t1, decision_roots=decision_roots),
+        task_times=task_time_index({e.task_id for e in dev_t1}, task_roots=task_roots, manifest_paths=manifest_paths))
     empty = FitnessVersion("gates-only", ("DEV",), block_id, {}, {}, margin_threshold=fv.margin_threshold)
-    gates_all = evaluate_fitness_on_pools(dev_all, empty)
+    gates_all = evaluate_fitness_on_pools(dev_all, empty, probe_results=probes,
+                                          pools=build_selection_pools(dev_all, decision_roots=decision_roots))
     metrics["gates_and_dominance_on_all_dev_pools"] = {"summary": gates_all["summary"], "by_source": gates_all["by_source"],
                                                          "n_entries": len(dev_all)}
     out = Path(out_dir)
@@ -2004,20 +2025,48 @@ def _render_report_md(fv: FitnessVersion, m: Mapping[str, Any]) -> str:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """`python -m core.fitness report` (also `evoh fitness report`)."""
     p = argparse.ArgumentParser(prog="python -m core.fitness", description="Fitness v2 calibration and selection report")
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("report", help="fit on the DEV registry and write the evaluation report")
-    r.add_argument("--out", type=Path, default=DEFAULT_REPORT_DIR)
+    add_report_arguments(r)
+    args = p.parse_args(argv)
+    return run_report_command(args) if args.cmd == "report" else 0
+
+
+def add_report_arguments(r: argparse.ArgumentParser) -> None:
+    """Flags of the report command; roots, manifests and probe evaluations default to `[paths]` of the configuration."""
+    r.add_argument("--out", type=Path, required=True, help="report directory")
     r.add_argument("--block-id", default="dev-eval")
     r.add_argument("--no-nested", action="store_true", help="validate the all-data admission only (faster, optimistic)")
-    args = p.parse_args(argv)
-    if args.cmd == "report":
-        res = fitness_evaluation_report(args.out, block_id=args.block_id, nested=not args.no_nested)
-        m = res["metrics"]
-        print(json.dumps({"version": res["fitness_version"]["version"], "admitted": m["admission"]["admitted"],
-                          "leave_group_out": {k: m["leave_group_out"][k] for k in ("pools", "mean_selection_regret", "false_gate_exclusions")},
-                          "forward_split": {k: m["forward_split"][k] for k in ("pools", "mean_selection_regret", "false_gate_exclusions")},
-                          "out": str(args.out)}, indent=2))
+    r.add_argument("--registry-root", action="append", default=None, help="recorded-run root (repeatable; default [paths] registry_roots)")
+    r.add_argument("--manifest", action="append", default=None, help="split manifest (repeatable; default [paths] manifests)")
+    r.add_argument("--tasks-dir", action="append", default=None, help="task root for task times (repeatable; default [paths] task_roots)")
+    r.add_argument("--probe-eval", action="append", default=None,
+                   help="recorded probe_eval.json, later files win per task (repeatable; default [paths] probe_evals)")
+    r.add_argument("--config", default=None, metavar="FILE", help="configuration file (layered over the defaults)")
+    r.add_argument("--isolated-config", action="store_true", help="built-in defaults and --config only")
+
+
+def run_report_command(args: argparse.Namespace) -> int:
+    from .config import activated_config, load_config
+
+    cfg = load_config(Path(args.config) if args.config else None, isolated=True if args.isolated_config else None)
+    paths = cfg.section("paths")
+    roots = [Path(x) for x in (args.registry_root or paths.get("registry_roots") or ())]
+    manifests = [Path(x) for x in (args.manifest or paths.get("manifests") or ())]
+    if not roots:
+        raise SystemExit("no registry roots: pass --registry-root (repeatable) or set [paths] registry_roots in a config file")
+    with activated_config(args.config, isolated=bool(args.isolated_config)):
+        res = fitness_evaluation_report(
+            args.out, registry=build_registry_from_roots(roots, manifests), block_id=args.block_id, nested=not args.no_nested,
+            decision_roots=roots, task_roots=[Path(x) for x in (args.tasks_dir or paths.get("task_roots") or ())],
+            manifest_paths=manifests, probe_paths=[Path(x) for x in (args.probe_eval or paths.get("probe_evals") or ())])
+    m = res["metrics"]
+    print(json.dumps({"version": res["fitness_version"]["version"], "admitted": m["admission"]["admitted"],
+                      "leave_group_out": {k: m["leave_group_out"][k] for k in ("pools", "mean_selection_regret", "false_gate_exclusions")},
+                      "forward_split": {k: m["forward_split"][k] for k in ("pools", "mean_selection_regret", "false_gate_exclusions")},
+                      "out": str(args.out)}, indent=2))
     return 0
 
 

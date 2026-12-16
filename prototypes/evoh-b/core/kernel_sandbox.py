@@ -27,20 +27,29 @@ the number of concurrent sandboxed runs (`KernelLimits.max_concurrent`).
 
 Fail closed: without a working `bwrap`, every entry point raises `KernelSandboxUnavailable` before
 anything runs; there is no unsandboxed fallback.
+Only explicitly declared task setup can use `allow_network=True`. It keeps its own network
+namespace and gets user-mode outbound networking from `slirp4netns --disable-host-loopback`
+(no host loopback, no inbound ports; DNS through the helper at 10.0.2.3). Nothing runs until
+the helper is ready. Without a working helper (not installed, no `/dev/net/tun`) setup shares
+the host network and DNS, and the run records `network="host"` with a warning; the
+filesystem/process boundary is unchanged. Graded checks keep the default isolated network
+namespace.
 """
 from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass
+import json
 import os
 from pathlib import Path, PurePosixPath
+import select
 import shutil
 import stat
 import subprocess
 import tempfile
 import threading
 import time
-from typing import Mapping, Sequence
+from typing import Any, Mapping, Sequence
 
 from .editor_sandbox import (
     _SYSTEMD_RUN_ERRORS,
@@ -124,6 +133,8 @@ class SandboxRun:
     output_truncated: bool = False
     slot_wait_seconds: float = 0.0
     argv: tuple[str, ...] = ()
+    network: str = "none"  # "none" | "slirp4netns" (setup through the helper) | "host" (setup fallback)
+    network_warning: str = ""
 
 
 # ── Probes ─────────────────────────────────────────────────────────────────────────────────────
@@ -409,15 +420,19 @@ def _bwrap_argv(
     limits: KernelLimits,
     etc_dir: Path,
     started_dir: Path | None,
+    allow_network: bool = False,
+    resolv_conf: Path | None = None,
+    sync_fds: tuple[int, int] | None = None,
 ) -> list[str]:
     L = limits
     argv = [
         bwrap,
         "--die-with-parent", "--new-session",
-        "--unshare-user", "--disable-userns", "--unshare-net", "--unshare-ipc", "--unshare-pid", "--unshare-uts",
+        "--unshare-user", "--disable-userns", *([] if allow_network else ["--unshare-net"]), "--unshare-ipc", "--unshare-pid", "--unshare-uts",
         "--unshare-cgroup-try",
         "--hostname", HOSTNAME,
         "--clearenv",
+        *(["--info-fd", str(sync_fds[0]), "--block-fd", str(sync_fds[1])] if sync_fds is not None else []),
         "--proc", "/proc",
         "--dev", "/dev",
         "--size", str(L.tmp_size_mb * 1024 * 1024), "--tmpfs", "/tmp",
@@ -434,6 +449,10 @@ def _bwrap_argv(
         argv.extend(["--ro-bind", "/etc/localtime", "/etc/localtime"])
     for name in ("passwd", "group", "hosts", "hostname", "nsswitch.conf"):
         argv.extend(["--ro-bind", str(etc_dir / name), f"/etc/{name}"])
+    if resolv_conf is not None:
+        argv.extend(["--ro-bind", str(resolv_conf), "/etc/resolv.conf"])
+    elif allow_network and Path("/etc/resolv.conf").exists():
+        argv.extend(["--ro-bind", str(Path("/etc/resolv.conf").resolve()), "/etc/resolv.conf"])
     # Shallower mounts first so nested ones override them; at equal depth read-only wins.
     for m in sorted(mounts, key=lambda m: (len(PurePosixPath(m.target).parts), not m.writable, m.target)):
         argv.extend(["--bind" if m.writable else "--ro-bind", str(m.source), m.target])
@@ -474,6 +493,119 @@ def _outer_argv(inner: list[str], limits: KernelLimits, *, cgroup: bool) -> tupl
     return outer + inner, env
 
 
+# ── Setup network helper ───────────────────────────────────────────────────────────────────────
+
+SLIRP_DNS = "10.0.2.3"
+_HELPER_FAILED: dict[str, str] = {}  # helper path -> reason it could not configure a sandbox (cached per process)
+
+
+class _HelperFailed(Exception):
+    def __init__(self, reason: str, *, helper_fault: bool = True) -> None:
+        super().__init__(reason)
+        self.helper_fault = helper_fault  # False: the sandbox itself exited before the helper could attach
+
+
+def network_helper() -> tuple[str | None, str]:
+    """`(slirp4netns path, "")` when setup can get user-mode networking, else `(None, reason)`."""
+    path = shutil.which("slirp4netns")
+    if not path:
+        return None, "slirp4netns is not installed"
+    with _PROBE_LOCK:
+        reason = _HELPER_FAILED.get(path, "")
+    return (None, reason) if reason else (path, "")
+
+
+def _read_info(fd: int, timeout: float) -> dict:
+    deadline = time.monotonic() + timeout
+    data = b""
+    while True:
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise _HelperFailed("bwrap did not report its sandbox pid in time")
+        ready, _, _ = select.select([fd], [], [], left)
+        if not ready:
+            continue
+        chunk = os.read(fd, 4096)
+        if not chunk:
+            raise _HelperFailed("the sandbox exited before the network helper could attach", helper_fault=False)
+        data += chunk
+        try:
+            return json.loads(data)
+        except ValueError:
+            continue
+
+
+class _SlirpAttach:
+    """Attaches `slirp4netns` to the network namespace of a sandbox blocked on `--block-fd`, then releases it.
+
+    Host loopback is not mapped (`--disable-host-loopback`) and nothing is forwarded inwards. The sandboxed
+    command starts only after the helper reported the namespace configured; `close()` stops the helper."""
+
+    def __init__(self, helper: str, timeout: float = 15.0) -> None:
+        self.helper, self.timeout = helper, timeout
+        self.info_r, self.info_w = os.pipe()
+        self.block_r, self.block_w = os.pipe()
+        self.proc: subprocess.Popen | None = None
+        self.exit_w: int | None = None
+
+    @property
+    def child_fds(self) -> tuple[int, int]:
+        return self.info_w, self.block_r
+
+    def __call__(self, _sandbox: subprocess.Popen) -> None:
+        for fd in self.child_fds:
+            os.close(fd)
+        self.info_w = self.block_r = -1
+        pid = int(_read_info(self.info_r, self.timeout)["child-pid"])
+        ready_r, ready_w = os.pipe()
+        exit_r, self.exit_w = os.pipe()
+        try:
+            self.proc = subprocess.Popen(
+                [self.helper, "--configure", "--mtu=65520", "--disable-host-loopback", f"--ready-fd={ready_w}",
+                 f"--exit-fd={exit_r}", str(pid), "tap0"],
+                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, pass_fds=(ready_w, exit_r),
+                env={"PATH": "/usr/bin:/bin"}, start_new_session=True)
+        except OSError as exc:
+            os.close(ready_r)
+            raise _HelperFailed(f"slirp4netns could not start: {exc}") from None
+        finally:
+            os.close(ready_w)
+            os.close(exit_r)
+        try:
+            ready, _, _ = select.select([ready_r], [], [], self.timeout)
+            ok = bool(ready) and os.read(ready_r, 1) == b"1"
+        finally:
+            os.close(ready_r)
+        if not ok:
+            detail = " ".join(self._stop().split())[-200:]
+            raise _HelperFailed(f"slirp4netns did not configure the sandbox network ({detail or 'no readiness signal'})")
+        os.write(self.block_w, b"1")
+
+    def _stop(self) -> str:
+        if self.exit_w is not None:
+            os.close(self.exit_w)
+            self.exit_w = None
+        if self.proc is None:
+            return ""
+        try:
+            out, _ = self.proc.communicate(timeout=5)
+        except subprocess.TimeoutExpired:
+            self.proc.kill()
+            out, _ = self.proc.communicate()
+        self.proc = None
+        return (out or b"").decode("utf-8", "replace")
+
+    def close(self) -> None:
+        self._stop()
+        for fd in (self.info_r, self.info_w, self.block_r, self.block_w):
+            if fd >= 0:
+                try:
+                    os.close(fd)
+                except OSError:
+                    pass
+        self.info_r = self.info_w = self.block_r = self.block_w = -1
+
+
 def run_untrusted_mounts(
     cmd: Sequence[str],
     *,
@@ -483,8 +615,13 @@ def run_untrusted_mounts(
     timeout_s: float,
     limits: KernelLimits | None = None,
     merge_stderr: bool = True,
+    allow_network: bool = False,
+    network_helper_mode: str | None = "auto",
 ) -> SandboxRun:
-    """`run_untrusted` with explicit (source, target) mounts; targets need not equal the host paths."""
+    """`run_untrusted` with explicit (source, target) mounts; targets need not equal the host paths.
+
+    `allow_network` (declared setup only) tries the user-mode helper first (`network_helper_mode="auto"`); with
+    `None` it shares the host network directly. The run reports the network it actually had."""
     bwrap = _bwrap()
     L = limits or DEFAULT_LIMITS
     if not cmd:
@@ -524,20 +661,36 @@ def run_untrusted_mounts(
     run_tmp = Path(tempfile.mkdtemp(prefix="evoh-kernel-run-"))
     try:
         etc_dir = _write_etc(run_tmp)
+        network, warning, helper = "none", "", None
+        if allow_network:
+            (etc_dir / "nsswitch.conf").write_text("passwd: files\ngroup: files\nhosts: files dns\n", encoding="utf-8")
+            helper, reason = network_helper() if network_helper_mode == "auto" else (None, "")
+            network = "slirp4netns" if helper else "host"
+            if network_helper_mode == "auto" and not helper:
+                warning = f"setup network isolation unavailable ({reason}); setup shared the host network"
+            if helper:
+                (etc_dir / "resolv.conf").write_text(f"nameserver {SLIRP_DNS}\n", encoding="utf-8")
         use_cgroup = _cgroup_available()
-        for attempt in (1, 2):
+        for attempt in (1, 2, 3):
             started_dir: Path | None = None
             if use_cgroup:
                 started_dir = run_tmp / f"started-{attempt}"
                 started_dir.mkdir()
-            inner = _bwrap_argv(
-                bwrap, cmd, cwd=str(cwd_p), mounts=checked, env=run_env, limits=L, etc_dir=etc_dir, started_dir=started_dir
-            )
-            argv, outer_env = _outer_argv(inner, L, cgroup=use_cgroup)
-            result = _execute(argv, outer_env, L, wall_cap, merge_stderr, MODE_CGROUP if use_cgroup else MODE_RLIMIT)
+            attach = _SlirpAttach(helper) if network == "slirp4netns" and helper else None
+            try:
+                inner = _bwrap_argv(
+                    bwrap, cmd, cwd=str(cwd_p), mounts=checked, env=run_env, limits=L, etc_dir=etc_dir, started_dir=started_dir,
+                    allow_network=network == "host", resolv_conf=(etc_dir / "resolv.conf") if attach else None,
+                    sync_fds=attach.child_fds if attach else None,
+                )
+                argv, outer_env = _outer_argv(inner, L, cgroup=use_cgroup)
+                result = _execute(argv, outer_env, L, wall_cap, merge_stderr, MODE_CGROUP if use_cgroup else MODE_RLIMIT,
+                                  pass_fds=attach.child_fds if attach else (), on_start=attach)
+            finally:
+                if attach is not None:
+                    attach.close()
             if (
-                attempt == 1
-                and use_cgroup
+                use_cgroup
                 and result.exit_code != 0
                 and not result.limit_hit
                 and started_dir is not None
@@ -547,6 +700,13 @@ def run_untrusted_mounts(
                 # The user manager refused the scope before the sandbox started: rlimits + watchdog.
                 _cgroup_failed()
                 use_cgroup = False
+                continue
+            if result.network == "helper-failed" and helper:
+                # Nothing ran: the sandbox was still blocked when the helper failed.
+                with _PROBE_LOCK:
+                    _HELPER_FAILED.setdefault(helper, result.network_warning)
+                network = "host"
+                warning = f"setup network isolation unavailable ({result.network_warning}); setup shared the host network"
                 continue
             break
         return SandboxRun(
@@ -560,6 +720,8 @@ def run_untrusted_mounts(
             output_truncated=result.output_truncated,
             slot_wait_seconds=slot_wait,
             argv=tuple(argv),
+            network=network,
+            network_warning=warning,
         )
     finally:
         shutil.rmtree(run_tmp, ignore_errors=True)
@@ -567,7 +729,8 @@ def run_untrusted_mounts(
 
 
 def _execute(
-    argv: list[str], outer_env: Mapping[str, str], L: KernelLimits, wall_cap: float, merge_stderr: bool, mode: str
+    argv: list[str], outer_env: Mapping[str, str], L: KernelLimits, wall_cap: float, merge_stderr: bool, mode: str,
+    *, pass_fds: Sequence[int] = (), on_start: Any = None,
 ) -> SandboxRun:
     t0 = time.monotonic()
     proc = subprocess.Popen(
@@ -578,10 +741,32 @@ def _execute(
         env=dict(outer_env),
         start_new_session=True,
         close_fds=True,
+        pass_fds=tuple(pass_fds),
     )
     assert proc.stdout is not None
     out_cap = _Capture(proc.stdout.fileno(), L.max_output_bytes)
     err_cap = _Capture(proc.stderr.fileno(), L.max_output_bytes) if proc.stderr is not None else None
+    if on_start is not None:
+        try:
+            on_start(proc)
+        except _HelperFailed as exc:
+            if exc.helper_fault:
+                _kill_tree(proc)
+                try:
+                    proc.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    pass
+                output, trunc = out_cap.result()
+                stderr, trunc_e = err_cap.result() if err_cap is not None else ("", False)
+                for stream in (proc.stdout, proc.stderr):
+                    if stream is not None:
+                        stream.close()
+                return SandboxRun(exit_code=proc.returncode if proc.returncode is not None else -1, output=output,
+                                  timed_out=False, wall_seconds=round(time.monotonic() - t0, 3), mode=mode, stderr=stderr,
+                                  output_truncated=trunc or trunc_e, network="helper-failed", network_warning=str(exc))
+        except BaseException:
+            _kill_tree(proc)
+            raise
     state = {"limit": ""}
     stop = threading.Event()
 
@@ -686,6 +871,7 @@ __all__ = [
     "copy_output_file",
     "is_plain_path",
     "locale_env",
+    "network_helper",
     "read_output_bytes",
     "read_output_text",
     "run_untrusted",

@@ -1342,9 +1342,9 @@ DEFAULT_STOCK_RUN_COST_USD: float = 0.04
 def lambda_from_config(cfg: Any | None = None) -> float:
     """λ for R = Q − λ·C_norm from `[allocation] lambda_cost` (declared default 0.05)."""
     if cfg is None:
-        from .config import resolve_config
+        from .config import load_config
 
-        cfg = resolve_config()
+        cfg = load_config()
     alloc = getattr(cfg, "allocation", None) or {}
     try:
         return float(alloc.get("lambda_cost", DEFAULT_LAMBDA_COST))

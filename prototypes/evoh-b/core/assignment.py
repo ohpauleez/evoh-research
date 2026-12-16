@@ -19,7 +19,7 @@ import hashlib
 import hmac
 import json
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Iterable, Sequence
 
 from .records import SplitKind, sha256_json
 
@@ -388,6 +388,14 @@ def reference_assign_groups(
     return out
 
 
+def load_heldout_exposure_flags(path: Path) -> frozenset[str]:
+    """Group ids flagged in a held-out exposure record (`evoh.heldout_exposure/v1`), for `ExposureLedger`."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if data.get("schema") != "evoh.heldout_exposure/v1":
+        raise ValueError(f"{path}: not an evoh.heldout_exposure/v1 record")
+    return frozenset(str(e["group_id"]) for e in data.get("events", ()) if e.get("flag"))
+
+
 class ExposureViolationError(RuntimeError):
     """Raised on P9/P10 exposure-limit, retirement, or VAULT reuse violations."""
 
@@ -412,10 +420,13 @@ class ExposureLedger:
         *,
         max_holdout_exposures: int = 3,
         ledger_path: Path | None = None,
+        flagged_groups: Iterable[str] = (),
     ) -> None:
         self.manifest = manifest
         self.max_holdout_exposures = max_holdout_exposures
         self.ledger_path = ledger_path
+        # Held-out groups exposed outside an evaluation (e.g. read during development): never used as VAULT/V.
+        self.flagged_groups = frozenset(flagged_groups)
         self._events: list[ExposureEvent] = []
         self._retired_to_dev: set[str] = set()
         self._vault_used_groups: set[str] = set()
@@ -538,6 +549,12 @@ class ExposureLedger:
         if used:
             raise ExposureViolationError(
                 f"P10 violation: VAULT group(s) {used} already consumed; final evaluation is strictly single-use"
+            )
+        flagged = sorted({gid for gid in group_ids if gid in self.flagged_groups})
+        if flagged:
+            raise ExposureViolationError(
+                f"P10 violation: held-out group(s) {flagged} were exposed outside an evaluation (flagged); "
+                "they cannot serve as VAULT"
             )
 
     def record_vault_final_use(

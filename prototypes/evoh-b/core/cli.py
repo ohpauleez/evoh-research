@@ -1,16 +1,20 @@
-"""Unified CLI entrypoint (`evoh`) for EvoH Prototype A (Foundation Stages 0–2 + Option B Stages 3–5)."""
+"""Unified CLI entrypoint (`evoh`) of EvoH Prototype B (evoh-b).
+
+Commands take their study-specific inputs (task bundles, output directories, recorded studies, pair files) from
+required flags and their models, paths and toolchain from the layered configuration (`--config`, `core/config.py`).
+No default points at recorded data.
+"""
 from __future__ import annotations
 
 import argparse
 import json
 from pathlib import Path
 import subprocess
-import time
 
 from .assignment import TaskCandidate, assign_splits, group_tasks
 from .b1_analyzer import DeterministicDiffAnalyzer, EvidenceBundle
 from .b2_library import LibraryArm, StreamTaskSpec, run_leakage_audit
-from .config import resolve_config
+from .config import PACKAGE_CONFIG_PATH
 from .daily_memory import capture_daily_session, prepare_daily_injection
 from .gateway import DEFAULT_OPENCODE_BIN, DEFAULT_PLUGIN_DIR
 from .lid_telemetry import analyze_input_composition, simlib_tokenize, weighted_jaccard_similarity
@@ -18,8 +22,8 @@ from .mining import mine_git_candidates
 from .records import SplitKind
 from .signals import workspace_source_fingerprint
 from .store import KnowledgeStore
+from .study_spec import add_config_args, config_from_args, toolchain_from_config
 from .substrate_v2 import RunView
-from .tasks import discover_java_toolchain, validate_and_prepare_java_task
 
 
 def _opencode_version() -> str:
@@ -28,8 +32,7 @@ def _opencode_version() -> str:
 
 
 def _cmd_info(args: argparse.Namespace) -> int:
-    repo_toml = Path(args.config) if args.config else Path(__file__).resolve().parents[1] / "evoh.toml"
-    cfg = resolve_config(repo_path=repo_toml if repo_toml.is_file() else None)
+    cfg = config_from_args(args)
     print(
         json.dumps(
             {
@@ -40,6 +43,7 @@ def _cmd_info(args: argparse.Namespace) -> int:
                 "config_digest": cfg.digest(),
                 "roles": {k: v.canonical for k, v in sorted(cfg.roles.items())},
                 "judge_panel": [m.canonical for m in cfg.judge_panel],
+                "config_sources": list(cfg.sources),
                 "warnings": list(cfg.warnings),
             },
             indent=2,
@@ -84,13 +88,8 @@ def _cmd_assign(args: argparse.Namespace) -> int:
     ]
     groups = group_tasks(candidates)
     secret = Path(args.secret_file).read_bytes().strip()
-    manifest = assign_splits(
-        groups,
-        secret,
-        protocol_id=args.protocol_id,
-        custody_mode=args.custody_mode,
-        min_tasks_per_block=args.min_block_size,
-    )
+    extra = {"min_tasks_per_block": args.min_block_size} if args.min_block_size is not None else {}
+    manifest = assign_splits(groups, secret, protocol_id=args.protocol_id, custody_mode=args.custody_mode, **extra)
     out = manifest.to_dict()
     if args.out:
         Path(args.out).write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
@@ -196,7 +195,7 @@ def _cmd_prepare_task(args: argparse.Namespace) -> int:
         target=args.target,
         flake_reruns=args.flake_reruns,
         timeout_s=args.timeout_s,
-        toolchain=discover_java_toolchain(),
+        toolchain=toolchain_from_config(config_from_args(args), java_home=args.java_home, mvn=args.mvn, m2_repo=args.m2_repo),
         retry_rejected=args.retry_rejected,
         progress=lambda msg: print(f"[prepare-task] {msg}", file=sys.stderr, flush=True),
         only=tuple(args.only or ()),
@@ -233,15 +232,11 @@ def _cmd_daily_inject(args: argparse.Namespace) -> int:
     return 0
 
 
-EVOH_B_WORK_DIR = Path(__file__).resolve().parents[3] / "work" / "evoh-b"
-
-
 def _cmd_pilot(args: argparse.Namespace) -> int:
     """Bounded live pilot: calibration + H2-adapted with B1/B2/B3 (+ optional code-faithful k=1)."""
     from .pilot import PilotConfig, run_pilot
 
-    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-    root = Path(args.out_dir) if args.out_dir else (EVOH_B_WORK_DIR / "pilot" / stamp)
+    root = Path(args.out_dir)
     cfg = PilotConfig(
         pilot_root=root.resolve(),
         task_bundles=[Path(p) for p in args.task],
@@ -255,7 +250,7 @@ def _cmd_pilot(args: argparse.Namespace) -> int:
         rollout_timeout_s=args.rollout_timeout,
         run_code_faithful=not args.no_code_faithful,
         presentation=args.presentation,
-        repo_config=Path(args.config) if args.config else Path(__file__).resolve().parents[1] / "evoh.toml",
+        repo_config=Path(args.config) if args.config else PACKAGE_CONFIG_PATH,
         calibrate_only=args.calibrate_only,
         dry_run=args.dry_run,
     )
@@ -277,8 +272,8 @@ def _cmd_screen_tasks(args: argparse.Namespace) -> int:
 
 
 def _cmd_author_study(args: argparse.Namespace) -> int:
-    """Opus vs Sol as improver author on screened tasks, with comparators (LIVE spend unless --dry-run)."""
-    from .author_study import DEFAULT_AUTHORS, StudyConfig, run_author_study
+    """Improver-author models compared on screened tasks, with comparators (LIVE spend unless --dry-run)."""
+    from .author_study import StudyConfig, default_authors, run_author_study
     from .task_screen import screen_registry
 
     bundles = [Path(p) for p in (args.task or [])]
@@ -287,12 +282,13 @@ def _cmd_author_study(args: argparse.Namespace) -> int:
         bundles += [Path(args.tasks_dir) / t for t in sorted(eligible)]
     if not bundles:
         raise SystemExit("no task bundles (use --task or --tasks-dir)")
-    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-    root = Path(args.out_dir) if args.out_dir else (EVOH_B_WORK_DIR / "author-study" / f"author-study-{stamp}")
-    authors = dict(DEFAULT_AUTHORS)
+    root = Path(args.out_dir)
+    authors = default_authors(config_from_args(args)) if not args.only_authors else {}
     for item in args.author or []:
         name, _, ref = item.partition("=")
         authors[name] = ref
+    if len(authors) < 2:
+        raise SystemExit(f"an author study compares at least two authors, got {sorted(authors)}")
     cfg = StudyConfig(
         study_root=root,
         task_bundles=bundles,
@@ -306,7 +302,8 @@ def _cmd_author_study(args: argparse.Namespace) -> int:
         margin_usd=args.margin_usd,
         rollout_timeout_s=args.rollout_timeout,
         workers=args.workers,
-        repo_config=Path(args.config) if args.config else Path(__file__).resolve().parents[1] / "evoh.toml",
+        repo_config=Path(args.config) if args.config else None,
+        isolated_config=args.isolated_config,
         dry_run=args.dry_run,
         only_tasks=tuple(args.only or ()),
         executor_variant=args.executor_variant,
@@ -321,13 +318,17 @@ def _cmd_author_study(args: argparse.Namespace) -> int:
 
 
 def _cmd_scoreboard_snapshot(args: argparse.Namespace) -> int:
-    """Write a development scoreboard snapshot (and the registry it was computed on) to work/evoh-b/scoreboard."""
-    from .registry import RunRegistry, build_default_registry
+    """Write a development scoreboard snapshot (and the registry it was computed on) to `--out-dir`."""
+    from .registry import RunRegistry, build_default_registry, registry_roots_from_config
     from .scoreboard import compute_scoreboard
 
-    reg = build_default_registry()
+    cfg = config_from_args(args)
+    roots = [Path(r) for r in args.registry_root] if args.registry_root else registry_roots_from_config(cfg)
+    if not roots:
+        raise SystemExit("no registry roots: pass --registry-root or set [paths].registry_roots in the configuration")
+    reg = build_default_registry(roots=roots, manifest_path=Path(args.manifest) if args.manifest else None, cfg=cfg)
     sb = compute_scoreboard(reg, phase=args.phase)
-    out_dir = Path(args.out_dir) if args.out_dir else EVOH_B_WORK_DIR / "scoreboard"
+    out_dir = Path(args.out_dir)
     path = sb.write(out_dir / f"scoreboard-{args.phase}.json")
     # Only DEV runs are written next to the development scoreboard; held-out labels stay at their source.
     reg_path = RunRegistry([e for e in reg.entries() if e.split == "DEV"]).save(out_dir / f"registry-dev-{args.phase}.jsonl")
@@ -356,22 +357,29 @@ def _write_json(path: Path, payload: object) -> Path:
     return path
 
 
+def _need(args: argparse.Namespace, *names: str) -> None:
+    missing = [f"--{n.replace('_', '-')}" for n in names if not getattr(args, n, None)]
+    if missing:
+        raise SystemExit(f"forced-dev-tasks {args.action} requires {' '.join(missing)}")
+
+
 def _cmd_forced_dev_tasks(args: argparse.Namespace) -> int:
-    """Build and check the evoh-b forced-DEV task bundles (VEK, frontier, composed) and their addendum."""
-    from .compositional_tasks import DEFAULT_COMPOSED_PAIRS, DEFAULT_COMPOSED_ROOT
+    """Build and check the forced-DEV task bundles (VEK, frontier, composed) and their addendum.
 
-    reports = EVOH_B_WORK_DIR / "reports"
+    Every location is a flag: nothing defaults to a recorded task set."""
     if args.action == "build-vek":
-        from .vek_tasks import DEFAULT_VEK_BUNDLE_ROOT, build_vek_bundles
+        from .vek_tasks import build_vek_bundles
 
-        print(json.dumps(build_vek_bundles(Path(args.out_dir) if args.out_dir else DEFAULT_VEK_BUNDLE_ROOT), indent=1))
+        _need(args, "out_dir", "vek_source")
+        print(json.dumps(build_vek_bundles(Path(args.out_dir), vek_root=Path(args.vek_source)), indent=1))
         return 0
     if args.action == "check-vek":
         from .task_spec import VekOpenJmlAssessor, build_vek_task_specs, export_solver_workspace
-        from .vek_tasks import DEFAULT_VEK_BUNDLE_ROOT, calibrate_vek_controls, reference_candidate
+        from .vek_tasks import calibrate_vek_controls, reference_candidate
         import tempfile
 
-        root = Path(args.out_dir) if args.out_dir else DEFAULT_VEK_BUNDLE_ROOT
+        _need(args, "vek_bundles", "out_dir")
+        root = Path(args.vek_bundles)
         assessor = VekOpenJmlAssessor()
         rows = []
         with tempfile.TemporaryDirectory(prefix="evoh-vek-check-") as tmp:
@@ -382,42 +390,46 @@ def _cmd_forced_dev_tasks(args: argparse.Namespace) -> int:
             controls = calibrate_vek_controls(root / "evaluator", Path(tmp) / "controls", assessor=assessor)
         payload = {"bundles": rows, "controls": controls, "all_controls_agree": all(c["agrees"] for c in controls)}
         print(json.dumps({"bundles": rows, "all_controls_agree": payload["all_controls_agree"]}, indent=1))
-        _write_json(reports / "vek_assessor_check.json", payload)
+        _write_json(Path(args.out_dir) / "vek_assessor_check.json", payload)
         return 0
     if args.action == "build-composed":
-        from .compositional_tasks import compose_gson_fault_tasks, record_validation, validate_gson_composed_bundle
+        from .compositional_tasks import compose_fault_tasks, load_pairs, record_validation, validate_composed_bundle
 
-        tasks_root = Path(__file__).resolve().parents[3] / "work" / "evoh-p-track" / "tasks"
-        out_root = Path(args.out_dir) if args.out_dir else DEFAULT_COMPOSED_ROOT
+        _need(args, "pairs", "tasks_root", "out_dir")
+        tasks_root, out_root = Path(args.tasks_root), Path(args.out_dir)
         summary = []
-        for a, b in DEFAULT_COMPOSED_PAIRS:
-            bundle = compose_gson_fault_tasks(tasks_root / a, tasks_root / b, out_root)
-            rep = validate_gson_composed_bundle(bundle)
+        for a, b in load_pairs(Path(args.pairs)):
+            bundle = compose_fault_tasks(tasks_root / a, tasks_root / b, out_root)
+            rep = validate_composed_bundle(bundle)
             record_validation(bundle, rep)
             summary.append({k: v for k, v in rep.to_dict().items() if k != "evidence"} | {"bundle": bundle.name, "constituents": [a, b]})
         _write_json(out_root / "validation_report.json", {"composed_tasks": summary})
         print(json.dumps(summary, indent=1))
         return 0 if all(s["valid"] for s in summary) else 1
     if args.action == "write-addendum":
-        from .p_assign import EVOH_B_ADDENDA_DIR
         from .records import SplitKind
         from .task_spec import build_frontier_task_specs, build_vek_task_specs, task_spec_from_maven_bundle, write_forced_dev_addendum
 
+        _need(args, "composed_root", "vek_bundles", "frontier_root", "addendum", "addendum_id")
         composed = []
-        for bundle in sorted(p for p in DEFAULT_COMPOSED_ROOT.iterdir() if (p / "task_meta.json").is_file()):
+        for bundle in sorted(p for p in Path(args.composed_root).iterdir() if (p / "task_meta.json").is_file()):
             comp = json.loads((bundle / "hidden" / "composition.json").read_text(encoding="utf-8"))
             if not json.loads((bundle / "validation.json").read_text(encoding="utf-8")).get("valid"):
                 continue  # only validated compositions join the manifest
             composed.append(task_spec_from_maven_bundle(bundle, group_id=comp["group_id"], split=SplitKind(comp["split"]), band="uncalibrated"))
-        specs = [*build_vek_task_specs(), *build_frontier_task_specs(), *composed]
-        out = write_forced_dev_addendum(specs, EVOH_B_ADDENDA_DIR / "addendum-2026-12-08-evoh-b.json", addendum_id="evoh-b-forced-dev-v1")
+        frontier_kw = {"con1_grader_dir": Path(args.con1_grader_dir)} if args.con1_grader_dir else {}
+        specs = [*build_vek_task_specs(Path(args.vek_bundles)), *build_frontier_task_specs(Path(args.frontier_root), **frontier_kw), *composed]
+        out = write_forced_dev_addendum(specs, Path(args.addendum), addendum_id=args.addendum_id)
         print(out)
         return 0
     if args.action == "frontier-agreement":
         from .frontier_tasks import frontier_agreement_report
+        from .task_spec import build_frontier_task_specs
 
-        rep = frontier_agreement_report()
-        _write_json(reports / "frontier_agreement.json", rep)
+        _need(args, "frontier_root", "out_dir")
+        frontier_kw = {"con1_grader_dir": Path(args.con1_grader_dir)} if args.con1_grader_dir else {}
+        rep = frontier_agreement_report(specs=build_frontier_task_specs(Path(args.frontier_root), **frontier_kw))
+        _write_json(Path(args.out_dir) / "frontier_agreement.json", rep)
         print(json.dumps({k: rep[k] for k in ("graded_candidates", "agreements", "semantic_disagreements", "infrastructure_disagreements", "changed_by_adjudication")}, indent=1))
         return 0 if not rep["semantic_disagreements"] else 1
     return 0
@@ -433,19 +445,17 @@ def main(argv: list[str] | None = None) -> int:
 
         return main_sidecar(args_in[1:])
     argv = args_in
-    parser = argparse.ArgumentParser(
-        prog="evoh", description="EvoH Prototype A (Stages 0–6 + Parallel Track P1–P3) CLI"
-    )
+    parser = argparse.ArgumentParser(prog="evoh", description="EvoH Prototype B (evoh-b) CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_info = sub.add_parser("info", help="Show resolved config, OpenCode v2.4.4 version, and plugin path")
-    p_info.add_argument("--config", default=None, help="Optional path to evoh.toml")
+    add_config_args(p_info)
     p_info.set_defaults(func=_cmd_info)
 
     p_mine = sub.add_parser("mine", help="Mine Java task candidates from a local Git repository")
     p_mine.add_argument("--repo", required=True)
     p_mine.add_argument("--name", required=True)
-    p_mine.add_argument("--since", default="2024-01-01")
+    p_mine.add_argument("--since", default=None, help="Only commits after this date (git --since; default: all history)")
     p_mine.add_argument("--limit", type=int, default=100)
     p_mine.add_argument("--out", default=None)
     p_mine.set_defaults(func=_cmd_mine)
@@ -457,7 +467,7 @@ def main(argv: list[str] | None = None) -> int:
     p_prep.add_argument("--repo", required=True)
     p_prep.add_argument("--name", required=True)
     p_prep.add_argument("--out-dir", required=True)
-    p_prep.add_argument("--since", default="2024-01-01", help="Only mine commits after this date (git --since)")
+    p_prep.add_argument("--since", default=None, help="Only mine commits after this date (git --since; default: all history)")
     p_prep.add_argument("--limit", type=int, default=20, help="Maximum number of mined candidate commits")
     p_prep.add_argument(
         "--target", type=int, default=1, help="Stop once the registry holds N validated tasks (existing ones count)"
@@ -467,15 +477,20 @@ def main(argv: list[str] | None = None) -> int:
     p_prep.add_argument(
         "--retry-rejected", action="store_true", help="Re-validate tasks rejected by the current validator version"
     )
-    p_prep.set_defaults(func=_cmd_prepare_task)
     p_prep.add_argument("--only", action="append", default=None, help="Restrict to task id or SHA prefix (repeatable)")
+    p_prep.add_argument("--java-home", default=None, help="JDK home (default: [toolchain].java_home, else discovered)")
+    p_prep.add_argument("--mvn", default=None, help="Maven binary (default: [toolchain].mvn, else discovered)")
+    p_prep.add_argument("--m2-repo", default=None, help="answer-free Maven repository (default: [toolchain].m2_repo, else discovered)")
+    add_config_args(p_prep)
+    p_prep.set_defaults(func=_cmd_prepare_task)
 
     p_assign = sub.add_parser("assign", help="Group mined candidates and emit a committed AssignmentManifest")
     p_assign.add_argument("--candidates", required=True)
     p_assign.add_argument("--secret-file", required=True)
-    p_assign.add_argument("--protocol-id", default="evoh-a-proto-v1")
+    p_assign.add_argument("--protocol-id", required=True, help="the protocol the manifest belongs to")
     p_assign.add_argument("--presentation", default="hard", choices=["easy", "hard"])
-    p_assign.add_argument("--min-block-size", type=int, default=15)
+    p_assign.add_argument("--min-block-size", type=int, default=None,
+                          help="minimum tasks per block (default: core.assignment.assign_splits')")
     p_assign.add_argument("--custody-mode", default="detective")
     p_assign.add_argument("--out", default=None)
     p_assign.set_defaults(func=_cmd_assign)
@@ -540,8 +555,8 @@ def main(argv: list[str] | None = None) -> int:
     p_pilot.add_argument("--no-code-faithful", action="store_true")
     p_pilot.add_argument("--calibrate-only", action="store_true")
     p_pilot.add_argument("--dry-run", action="store_true", help="Zero-spend: every model call answered by replay")
-    p_pilot.add_argument("--config", default=None)
-    p_pilot.add_argument("--out-dir", default=None)
+    p_pilot.add_argument("--config", default=None, help="configuration file (default: the package evoh.toml)")
+    p_pilot.add_argument("--out-dir", required=True)
     p_pilot.set_defaults(func=_cmd_pilot)
 
     p_screen = sub.add_parser("screen-tasks", help="Semantic task screen: flag hidden tests a symptom brief cannot satisfy")
@@ -556,8 +571,12 @@ def main(argv: list[str] | None = None) -> int:
     p_study.add_argument("--tasks-dir", default=None, help="Use every screen-eligible task in this registry dir")
     p_study.add_argument("--only", action="append", default=None, help="Restrict to these task ids")
     p_study.add_argument("--n-tasks", type=int, default=3)
-    p_study.add_argument("--author", action="append", default=None, help="name=provider/model#variant (overrides defaults)")
-    p_study.add_argument("--judge", default="github-copilot/kimi-k3#max")
+    p_study.add_argument("--author", action="append", default=None,
+                         help="name=provider/model#variant (adds or overrides an arm; default arms: the configured "
+                              "improver_author and selector roles)")
+    p_study.add_argument("--only-authors", action="store_true", help="use only the --author arms")
+    p_study.add_argument("--judge", default=None,
+                         help="judge and splitter model (default: the first judge-panel model no author shares a family with)")
     p_study.add_argument("--variant", action="append", default=None, help="Executor variants to calibrate")
     p_study.add_argument("--executor-variant", default=None, help="Fix the executor variant instead of choosing it")
     p_study.add_argument("--replicates", type=int, default=2)
@@ -569,34 +588,55 @@ def main(argv: list[str] | None = None) -> int:
     p_study.add_argument("--lean", action="store_true", help="Skip the Kimi judge and the facts/procedure ablations")
     p_study.add_argument("--min-task-budget", type=float, default=13.0, help="Do not start a task with less USD left")
     p_study.add_argument("--dry-run", action="store_true", help="Zero-spend: every model call answered by replay")
-    p_study.add_argument("--config", default=None)
-    p_study.add_argument("--out-dir", default=None)
+    add_config_args(p_study)
+    p_study.add_argument("--out-dir", required=True)
     p_study.set_defaults(func=_cmd_author_study)
 
     p_sbs = sub.add_parser(
         "scoreboard-snapshot",
-        help="Write the development scoreboard (DEV only) and its registry to work/evoh-b/scoreboard/",
+        help="Write the development scoreboard (DEV only) and its registry to --out-dir",
     )
     p_sbs.add_argument("--phase", default="current")
-    p_sbs.add_argument("--out-dir", default=None, help="Default: work/evoh-b/scoreboard")
+    p_sbs.add_argument("--out-dir", required=True)
+    p_sbs.add_argument("--registry-root", action="append", default=None,
+                       help="recorded study root to ingest (repeatable; default: [paths].registry_roots)")
+    p_sbs.add_argument("--manifest", default=None, help="frozen manifest (default: the first of [paths].manifests)")
+    add_config_args(p_sbs)
     p_sbs.set_defaults(func=_cmd_scoreboard_snapshot)
 
     p_fdt = sub.add_parser(
         "forced-dev-tasks",
-        help="Build/check evoh-b forced-DEV bundles (VEK, composed Gson), the addendum and assessor reports (zero spend)",
+        help="Build/check forced-DEV bundles (VEK, frontier, composed), the addendum and assessor reports (zero spend)",
     )
     p_fdt.add_argument(
         "action", choices=["build-vek", "check-vek", "build-composed", "write-addendum", "frontier-agreement"]
     )
-    p_fdt.add_argument("--out-dir", default=None)
+    p_fdt.add_argument("--out-dir", default=None,
+                       help="bundle root (build-vek, build-composed) or report directory (check-vek, frontier-agreement)")
+    p_fdt.add_argument("--vek-source", default=None, help="build-vek: the recorded VEK calibration the bundles are built from")
+    p_fdt.add_argument("--vek-bundles", default=None, help="check-vek, write-addendum: the built VEK bundle root")
+    p_fdt.add_argument("--pairs", default=None, help="build-composed: pairs file (evoh-b.composed_pairs/v1)")
+    p_fdt.add_argument("--tasks-root", default=None, help="build-composed: root of the single-fault constituent bundles")
+    p_fdt.add_argument("--composed-root", default=None, help="write-addendum: the composed bundle root")
+    p_fdt.add_argument("--frontier-root", default=None, help="write-addendum, frontier-agreement: capability-frontier tasks")
+    p_fdt.add_argument("--con1-grader-dir", default=None, help="CON1 grader directory (default: task_spec's)")
+    p_fdt.add_argument("--addendum", default=None, help="write-addendum: the addendum file to write")
+    p_fdt.add_argument("--addendum-id", default=None, help="write-addendum: the addendum's id")
     p_fdt.set_defaults(func=_cmd_forced_dev_tasks)
 
     from .daily_cli import add_daily_commands
+    from .dispatch_cli import add_dispatch_commands
+    from .scheduler import add_scheduler_commands
+    from .recommend_cli import add_recommend_commands, add_gate_commands
     from .evoh_b_cli import add_evoh_b_commands
     from .p_studies import add_study_commands
     from .t1_calibration import add_calibration_commands
 
     add_daily_commands(sub)
+    add_dispatch_commands(sub)
+    add_scheduler_commands(sub)
+    add_recommend_commands(sub)
+    add_gate_commands(sub)
     add_evoh_b_commands(sub)
     add_study_commands(sub)
     add_calibration_commands(sub)

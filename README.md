@@ -5,10 +5,17 @@ and efficient through accumulated experience, directed experimentation and impro
 harness, rather than through larger models alone. The vision is in [`concept.md`](concept.md); the
 goals, hypotheses (H1–H9) and resource constraints are in [`project.md`](project.md).
 
-The current prototype, **EvoH Prototype A** ([`prototypes/evoh-a/`](prototypes/evoh-a/README.md)), is a
-Harness2-style recursion for Java repository tasks on [OpenCode](https://opencode.ai) v2.4.4, with an
-OpenCode plugin and a Python sidecar. It is usable for daily work ([`INSTALL.md`](prototypes/evoh-a/INSTALL.md))
-and is instrumented for controlled studies. What is verified, open and known to be broken is in
+The current prototype, **EvoH Prototype B** ([`prototypes/evoh-b/`](prototypes/evoh-b/README.md)), is a general
+evolving harness on [OpenCode](https://opencode.ai) v2.4.4, built from an OpenCode plugin and a Python sidecar:
+- **Research streams** evolve harness trees over block-frozen task blocks.
+- **An experimental daily lane** ([`INSTALL.md`](prototypes/evoh-b/INSTALL.md),
+  [`DAILY_CONTRACT.md`](prototypes/evoh-b/DAILY_CONTRACT.md)) adds memory, state views, dispatch of autonomous runs
+  and operator-selected promotion to interactive work.
+
+What is verified, open and known to be limited is in [`prototypes/evoh-b/HANDOFF.md`](prototypes/evoh-b/HANDOFF.md).
+
+**Prototype A** ([`prototypes/evoh-a/`](prototypes/evoh-a/README.md)) is the frozen baseline: a Harness2-style
+recursion for Java repository tasks, with its recorded live studies in
 [`prototypes/evoh-a/HANDOFF.md`](prototypes/evoh-a/HANDOFF.md).
 
 ## Repository layout
@@ -17,7 +24,8 @@ and is instrumented for controlled studies. What is verified, open and known to 
 |---|---|
 | `concept.md`, `project.md` | Vision, thesis, hypotheses, scope |
 | `docs/` | Prototype design, literature survey, alternative hypotheses |
-| `prototypes/evoh-a/` | The prototype: `core/` (Python), `plugin/` (TypeScript OpenCode plugin), `policies/`, `tests/` |
+| `prototypes/evoh-b/` | The current prototype: `core/` (Python), `plugin/` (TypeScript OpenCode plugin), `policies/`, `tests/`, `formal/` |
+| `prototypes/evoh-a/` | The frozen Prototype A baseline |
 | `work/` | One folder per work item: protocols, scripts, data summaries, results ([`work/index.yaml`](work/index.yaml)) |
 | `references/papers/` | Index of the papers and source snapshots the work relies on (PDFs are fetched, not stored) |
 | `references/projects/` | Referenced codebases as pinned git submodules (Harness2, harness-cg, Gson, Jackson, ...) |
@@ -58,8 +66,9 @@ extract them where a model or agent under development can read them
 
 ## Getting started with the prototype
 
-See [`prototypes/evoh-a/README.md`](prototypes/evoh-a/README.md) (prerequisites: OpenCode v2.4.4, Bun,
-Python 3.12+ and `uv`; Java 21 and Maven for the Java task stack). Clone with the submodules
+See [`prototypes/evoh-b/README.md`](prototypes/evoh-b/README.md) for research streams and
+[`prototypes/evoh-b/INSTALL.md`](prototypes/evoh-b/INSTALL.md) for daily use (prerequisites: OpenCode v2.4.4, Bun,
+Python 3.12+, `uv` and Bubblewrap; Java 21 and Maven for the Java task stack). Clone with the submodules
 (`git clone --recurse-submodules`) when you need the pinned Gson or Jackson checkouts.
 
 ## History

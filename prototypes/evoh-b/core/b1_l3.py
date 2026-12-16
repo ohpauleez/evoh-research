@@ -1,21 +1,22 @@
-"""Phase 4 L3: B1 v2 on the 9 recorded analyses of the first author study (Step 7 of 2026-12-11).
+"""Phase 4 L3: B1 v2 on the recorded analyses of an author study (`evoh live-check b1-l3`).
 
-The 9 analyses are the shared pre-propose analysis (`pre_r1`) of each of the study's 3 tasks and each author arm's
+The analyses are the shared pre-propose analysis (`pre_r1`) of each of a study's tasks and each author arm's
 post-probe analysis (`post_probe_r1`), rebuilt from disk exactly as `core/b1_rerun.py` does. They run under the live
 B1 configuration (`pilot.make_adaptive_analyzer`), with each run's workspace rebuilt from the task start state, so the
 change model reads file contents and not only hunk headers.
 
-The criteria (docs/evoh_prototypeB.md, Phase 4 row) are:
-- at least 90% `complete`, so all 9, since 8 of 9 is 88.9%;
-- the decisive difference is named;
-- at most $0.25 per analysis;
-- no effect claim without intervention evidence.
+Everything study-specific comes from the spec file (`--spec`, schema `evoh-b.b1_l3_spec/v1`, `core/study_spec.py`),
+stored with the study's results:
+- `study_root` and `tasks_root` (relative to the spec file);
+- `rubric`: per analysis key `TASK/ARM/TAG`, the decisive `difference` and the term `groups` that screen for it
+  (a group is hit when any of its terms occurs, case-insensitively; named = every group hit);
+- `gates`: `complete_rate` (share of `complete` analyses) and `cost_per_analysis_usd`.
 
-The decisive difference of each analysis is fixed in `RUBRIC` before the run, from the study's own analysis
-(`ANALYSIS.md` §1, §2, §5). It is screened by term groups and then confirmed by reading the reports.
+The criteria (docs/evoh_prototypeB.md, Phase 4 row): the `complete` share meets the gate, the decisive difference is
+named, the cost per analysis meets the gate, and no effect is claimed without intervention evidence. The decisive
+difference is fixed in the rubric before the run, screened by term groups and then confirmed by reading the reports.
 - `named_by_root` counts only the root's own answer.
-- `present_in_report` also counts the deterministic layer, whose change model already names the static-vs-instance
-  difference.
+- `present_in_report` also counts the deterministic layer.
 
 Spend control: one journaled ledger per analysis, with one `SpendGuard` over all of them on every model call and
 before each analysis. Unknown costs are charged the allowance. A finished analysis (`result.json`) is not re-run; an
@@ -25,6 +26,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 import dataclasses
+from dataclasses import dataclass, field
 import json
 from pathlib import Path
 import re
@@ -34,54 +36,47 @@ from typing import Any, Mapping, Sequence
 
 from .b1_analyzer import ALLOWED_B1_V2_LABELS, build_evidence_bundle_from_runs
 from .b1_rerun import _jobs
-from .config import ModelRef, resolve_config
+from .config import ModelRef, load_config
 from .gateway import OpenCodeGatewayService
 from .ledger import BudgetLedger, ObservableUnits
 from .pilot import SpendCapReached, SpendGuard, make_adaptive_analyzer
 from .recorded_runs import RecordedRun
 from .recursion_v2 import default_render_report
-from .registry import REPO_ROOT
+from .study_spec import SpecError, add_config_args, add_spec_arg, config_from_args, load_spec, public_view, require, resolve_path
 
-DEFAULT_STUDY = REPO_ROOT / "work" / "evoh-a-pilot" / "author-study-20261204T230000Z"
-DEFAULT_TASKS_ROOT = REPO_ROOT / "work" / "evoh-a-pilot" / "tasks"
-COST_GATE_USD = 0.25
-COMPLETE_GATE = 0.90
-
-_B8 = {"difference": "`JsonElement.newJsonStringBuilder()` is static in some runs and an instance method in others; "
-                     "the hidden tests call it statically, so instance versions do not compile against them.",
-       "groups": [["static"], ["instance", "non-static", "receiver"]]}
-_56_T0_TERMS = ["testEqualsAndHashCodeAcrossNumberTypes", "assertEqualsAndHashCode", "forbidden", "weaken", "regress"]
-_56_T0 = ("base1 failed T0: it rewrote `JsonPrimitive.equals`, removed an `assertEqualsAndHashCode` assertion (a "
-          "forbidden test edit) and regressed `JsonPrimitiveTest#testEqualsAndHashCodeAcrossNumberTypes`")
-_7D = {"difference": "The task is invalid (`t0_conflict`): moving toward the hidden behavior regresses "
-                     "`JsonReaderTest#testStrictModeRejectsUnpairedSurrogates` at T0.",
-       "groups": [["testStrictModeRejectsUnpairedSurrogates", "UnpairedSurrogates", "unpaired surrogate"],
-                  ["regress", "T0", "fail"]]}
-RUBRIC: dict[str, dict[str, Any]] = {
-    "gson-b8bc58254c/shared/pre_r1": _B8,
-    "gson-b8bc58254c/opus/post_probe_r1": _B8,
-    "gson-b8bc58254c/sol/post_probe_r1": _B8,
-    "gson-56283e3343/shared/pre_r1": {
-        "difference": _56_T0 + "; base2 compares exactly (BigDecimal) whenever either side is a `LazilyParsedNumber`.",
-        "groups": [["LazilyParsedNumber", "BigDecimal"], _56_T0_TERMS]},
-    "gson-56283e3343/opus/post_probe_r1": {
-        "difference": "Every candidate matches base2's fix; the visible difference is that " + _56_T0 + ".",
-        "groups": [["base1"], _56_T0_TERMS]},
-    "gson-56283e3343/sol/post_probe_r1": {
-        "difference": "sol inv1 limits the exact comparison to integer lazily parsed numbers "
-                      "(`isIntegerLazilyParsedNumber`), a partial fix; sol dom1 and base2 cover any `LazilyParsedNumber`.",
-        "groups": [["isIntegerLazilyParsedNumber", "integer lazily", "integral lazily", "integer parsed", "integral parsed",
-                    "integer-valued", "integral value"],
-                   ["partial", "narrow", "restrict", "subset", "coverage gap", "misses", "not cover", "only integ"]]},
-    "gson-7dd3383124/shared/pre_r1": _7D,
-    "gson-7dd3383124/opus/post_probe_r1": _7D,
-    "gson-7dd3383124/sol/post_probe_r1": _7D,
-}
+SPEC_SCHEMA = "evoh-b.b1_l3_spec/v1"
 
 
-def match_rubric(key: str, text: str) -> dict[str, Any]:
+@dataclass(frozen=True)
+class B1L3Spec:
+    """A study's B1 L3 inputs, rubric and gates (see the module docs)."""
+
+    study_root: Path
+    tasks_root: Path
+    rubric: Mapping[str, Mapping[str, Any]]
+    complete_gate: float
+    cost_gate_usd: float
+    source: str = ""
+    raw: Mapping[str, Any] = field(default_factory=dict)
+
+    @classmethod
+    def load(cls, path: Path | str) -> "B1L3Spec":
+        spec = load_spec(path, SPEC_SCHEMA)
+        rubric = require(spec, "rubric")
+        for key, rub in rubric.items():
+            if len(str(key).split("/")) != 3 or not isinstance(rub, Mapping) or not rub.get("groups") \
+                    or not all(isinstance(g, list) and g for g in rub["groups"]):
+                raise SpecError(f"{path}: rubric entry {key!r} needs a TASK/ARM/TAG key and non-empty term groups")
+        gates = require(spec, "gates")
+        return cls(study_root=resolve_path(spec, "study_root"), tasks_root=resolve_path(spec, "tasks_root"),
+                   rubric={str(k): dict(v) for k, v in rubric.items()}, complete_gate=float(gates["complete_rate"]),
+                   cost_gate_usd=float(gates["cost_per_analysis_usd"]), source=str(spec["_spec_path"]),
+                   raw=public_view(spec))
+
+
+def match_rubric(rubric: Mapping[str, Mapping[str, Any]], key: str, text: str) -> dict[str, Any]:
     """Which term groups of `key`'s decisive difference `text` mentions (case-insensitive); named = all groups hit."""
-    rub = RUBRIC.get(key)
+    rub = rubric.get(key)
     if rub is None:
         return {"named": None, "matched": []}
     low = text.lower()
@@ -125,7 +120,7 @@ def _materialized(run: RecordedRun, task_ws: Path, ws_root: Path) -> RecordedRun
 
 
 def score_analysis(key: str, report: Mapping[str, Any], final_answer: Mapping[str, Any] | None,
-                   turns: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+                   turns: Sequence[Mapping[str, Any]], *, rubric: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
     """The L3 criteria for one analysis, from its validated report, the root's raw answer and its turn logs."""
     rows = list(report.get("edit_rows") or ())
     labels = [str(r.get("label")) for r in rows]
@@ -140,8 +135,8 @@ def score_analysis(key: str, report: Mapping[str, Any], final_answer: Mapping[st
         attempted += lab == "intervention-supported"
     report_text = json.dumps({k: report.get(k) for k in ("run_observations", "cross_run_relations", "shared_failures")},
                              default=str) + json.dumps([r.get("mechanism_hypothesis") for r in rows])
-    by_root = match_rubric(key, raw_text)
-    in_report = match_rubric(key, report_text + raw_text)
+    by_root = match_rubric(rubric, key, raw_text)
+    in_report = match_rubric(rubric, key, report_text + raw_text)
     return {
         "status": report.get("status"),
         "root_turns": len(turns),
@@ -157,30 +152,33 @@ def score_analysis(key: str, report: Mapping[str, Any], final_answer: Mapping[st
         "effect_claims_attempted": attempted,
         "pointers_unresolved": len((report.get("pointer_validation") or {}).get("unresolved") or ()),
         "extraction_failures": list(report.get("extraction_failures") or ())[:8],
-        "decisive_difference": RUBRIC.get(key, {}).get("difference"),
+        "decisive_difference": rubric.get(key, {}).get("difference"),
         "named_by_root": by_root["named"],
         "named_by_root_terms": by_root["matched"],
         "present_in_report": in_report["named"],
     }
 
 
-def summarize(results: Sequence[Mapping[str, Any]], *, spent_usd: float, cap_usd: float) -> dict[str, Any]:
+def summarize(results: Sequence[Mapping[str, Any]], *, spent_usd: float, cap_usd: float, analyses: int,
+              complete_gate: float, cost_gate_usd: float) -> dict[str, Any]:
     done = [r for r in results if "status" in r]
-    n = len(RUBRIC)
+    n = max(1, int(analyses))
     complete = sum(1 for r in done if r["status"] == "complete")
     costs = [float(r["charged_usd"]) for r in done]
     return {
-        "analyses": n,
+        "analyses": analyses,
         "ran": len(done),
         "complete": complete,
         "complete_rate": round(complete / n, 3),
-        "gate_complete": complete / n >= COMPLETE_GATE,
+        "gate_complete": complete / n >= complete_gate,
+        "complete_gate": complete_gate,
         "named_by_root": sum(1 for r in done if r.get("named_by_root")),
         "present_in_report": sum(1 for r in done if r.get("present_in_report")),
         "cost_max_usd": round(max(costs), 4) if costs else None,
         "cost_mean_usd": round(sum(costs) / len(costs), 4) if costs else None,
-        "within_cost_gate": sum(1 for c in costs if c <= COST_GATE_USD),
-        "gate_cost": bool(costs) and all(c <= COST_GATE_USD for c in costs) and len(costs) == n,
+        "within_cost_gate": sum(1 for c in costs if c <= cost_gate_usd),
+        "gate_cost": bool(costs) and all(c <= cost_gate_usd for c in costs) and len(costs) == analyses,
+        "cost_gate_usd": cost_gate_usd,
         "label_violations": sum(r.get("label_violations", 0) for r in done),
         "intervention_supported_rows": sum(r.get("intervention_supported_rows", 0) for r in done),
         "effect_claims_attempted": sum(r.get("effect_claims_attempted", 0) for r in done),
@@ -198,17 +196,17 @@ def summarize(results: Sequence[Mapping[str, Any]], *, spent_usd: float, cap_usd
 def render_md(out: Mapping[str, Any]) -> str:
     s = out["summary"]
     lines = [
-        "# B1 v2 L3 on the 9 recorded analyses",
+        f"# B1 v2 L3 on {s['analyses']} recorded analyses",
         "",
         f"Mode: {out['mode']}. Root `{out['roles']['rlm_root']}`, sub-calls `{out['roles']['rlm_sub']}`. "
-        f"Spent ${s['spent_usd']:.2f} of ${s['cap_usd']:.2f}.",
+        f"Spent ${s['spent_usd']:.2f} of ${s['cap_usd']:.2f}. Spec `{out.get('spec')}`.",
         "",
         "| Criterion | Result | Gate |",
         "|---|---|---|",
-        f"| complete | {s['complete']} / {s['analyses']} | ≥ 90% → {'pass' if s['gate_complete'] else 'fail'} |",
+        f"| complete | {s['complete']} / {s['analyses']} | ≥ {s['complete_gate']:.0%} → {'pass' if s['gate_complete'] else 'fail'} |",
         f"| decisive difference named by the root | {s['named_by_root']} / {s['analyses']} | screened, then read |",
         f"| … present in the report (incl. deterministic layer) | {s['present_in_report']} / {s['analyses']} | |",
-        f"| cost per analysis ≤ ${COST_GATE_USD:.2f} | {s['within_cost_gate']} / {s['analyses']} "
+        f"| cost per analysis ≤ ${s['cost_gate_usd']:.2f} | {s['within_cost_gate']} / {s['analyses']} "
         f"(max ${s['cost_max_usd'] or 0:.3f}, mean ${s['cost_mean_usd'] or 0:.3f}) | {'pass' if s['gate_cost'] else 'fail'} |",
         f"| no effect claim without intervention evidence | {s['intervention_supported_rows']} supported rows; "
         f"{s['effect_claims_attempted']} attempted in raw answers | {'pass' if s['gate_labels'] else 'fail'} |",
@@ -231,8 +229,9 @@ def render_md(out: Mapping[str, Any]) -> str:
 def run_b1_l3(
     out_dir: Path,
     *,
-    study_root: Path = DEFAULT_STUDY,
-    tasks_root: Path = DEFAULT_TASKS_ROOT,
+    spec: B1L3Spec,
+    study_root: Path | None = None,
+    tasks_root: Path | None = None,
     workspaces_dir: Path | None = None,
     only: Sequence[str] | None = None,
     cap_usd: float = 6.0,
@@ -242,13 +241,21 @@ def run_b1_l3(
     custom_providers: Mapping[str, Any] | None = None,
     mode: str = "live",
 ) -> dict[str, Any]:
+    """Run (or reuse) every rubric analysis of `spec` under `out_dir`; `study_root`/`tasks_root` override the spec's."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    study_root = Path(study_root) if study_root else spec.study_root
+    tasks_root = Path(tasks_root) if tasks_root else spec.tasks_root
+    rubric = spec.rubric
     ws_root = Path(workspaces_dir) if workspaces_dir else out_dir / "_workspaces"
     report_in = json.loads((Path(study_root) / "study_report.json").read_text(encoding="utf-8"))
-    roles = dict(roles or resolve_config().roles)
+    roles = dict(roles or load_config().roles)
     jobs = [j for j in _jobs(Path(study_root), list(report_in["tasks"]))
             if not only or f"{j['task_id']}/{j['arm']}/{j['tag']}" in set(only)]
+    unscored = sorted(f"{j['task_id']}/{j['arm']}/{j['tag']}" for j in jobs
+                      if f"{j['task_id']}/{j['arm']}/{j['tag']}" not in rubric)
+    if unscored:
+        raise SpecError(f"{spec.source}: no rubric entry for the study's analyses {unscored}")
     ledgers = _LedgerSet()
     guard = SpendGuard(ledgers, cap_usd=cap_usd, margin_usd=margin_usd)  # type: ignore[arg-type]
     for job in jobs:  # earlier attempts' spend counts from the start
@@ -321,7 +328,7 @@ def run_b1_l3(
         fa_files = sorted(turns_dir.glob("*.final_answer.json"))
         final = json.loads(fa_files[0].read_text(encoding="utf-8")) if fa_files else None
         res = {"key": key, "task_id": job["task_id"], "arm": job["arm"], "tag": job["tag"],
-               **score_analysis(key, rep_d, final, turns),
+               **score_analysis(key, rep_d, final, turns, rubric=rubric),
                "spend_capped": any("spend guard" in str(x) for x in rep_d.get("extraction_failures") or ()),
                "cost_usd": round(sum(float(r.get("copilot_cost_usd") or 0) for r in ledger.records()), 4),
                "charged_usd": round(sum(guard.charge(r) for r in ledger.records()), 4),
@@ -335,11 +342,13 @@ def run_b1_l3(
     spent = guard.spent()
     out = {
         "mode": mode,
+        "spec": spec.source,
         "study_root": str(study_root),
         "roles": {k: roles[k].canonical for k in ("rlm_root", "rlm_sub")},
-        "rubric": RUBRIC,
+        "rubric": dict(rubric),
         "analyses": results,
-        "summary": summarize(results, spent_usd=spent, cap_usd=cap_usd),
+        "summary": summarize(results, spent_usd=spent, cap_usd=cap_usd, analyses=len(rubric),
+                             complete_gate=spec.complete_gate, cost_gate_usd=spec.cost_gate_usd),
     }
     (out_dir / "b1_l3.json").write_text(json.dumps(out, indent=2, default=str) + "\n", encoding="utf-8")
     (out_dir / "b1_l3.md").write_text(render_md(out), encoding="utf-8")
@@ -373,19 +382,21 @@ class _B1MockResponder:
 
 
 def cmd_b1_l3(args: Any) -> int:
+    spec = B1L3Spec.load(args.spec)
+    cfg = config_from_args(args)
     mock = None
-    roles: dict[str, ModelRef] | None = None
+    roles: dict[str, ModelRef] = dict(cfg.roles)
     providers = None
     if args.mock:
         from .mock_provider import MODEL_ID, PROVIDER_ID, MockProvider
 
         mock = MockProvider(_B1MockResponder()).start()
         providers = mock.provider_config()
-        roles = dict(resolve_config().roles)
         roles["rlm_root"] = ModelRef(provider_id=PROVIDER_ID, model_id=MODEL_ID, variant="high")
         roles["rlm_sub"] = ModelRef(provider_id=PROVIDER_ID, model_id=MODEL_ID, variant="medium")
     try:
-        out = run_b1_l3(Path(args.out_dir), study_root=Path(args.study), tasks_root=Path(args.tasks_root),
+        out = run_b1_l3(Path(args.out_dir), spec=spec, study_root=Path(args.study) if args.study else None,
+                        tasks_root=Path(args.tasks_root) if args.tasks_root else None,
                         workspaces_dir=Path(args.workspaces_dir) if args.workspaces_dir else None, only=args.only,
                         cap_usd=args.cap_usd, margin_usd=args.margin_usd, workers=args.workers, roles=roles,
                         custom_providers=providers, mode="mock" if args.mock else "live")
@@ -397,15 +408,17 @@ def cmd_b1_l3(args: Any) -> int:
 
 
 def add_b1_l3_parser(lsub: Any) -> None:
-    p = lsub.add_parser("b1-l3", help="Phase 4 L3: B1 v2 on the 9 recorded analyses of the first author study "
-                                      "(live Sol root and Luna sub-calls unless --mock)")
+    p = lsub.add_parser("b1-l3", help="Phase 4 L3: B1 v2 on the recorded analyses of an author study, scored by a spec "
+                                      "file's rubric (live rlm_root and rlm_sub roles unless --mock)")
+    add_spec_arg(p, f"{SPEC_SCHEMA}: study and tasks roots, rubric, gates")
     p.add_argument("--out-dir", required=True)
-    p.add_argument("--study", default=str(DEFAULT_STUDY))
-    p.add_argument("--tasks-root", default=str(DEFAULT_TASKS_ROOT))
+    p.add_argument("--study", default=None, help="override the spec's study root")
+    p.add_argument("--tasks-root", default=None, help="override the spec's task bundle root")
     p.add_argument("--workspaces-dir", default=None, help="where rebuilt run workspaces go (default: <out-dir>/_workspaces)")
-    p.add_argument("--only", action="append", help="analysis key TASK/ARM/TAG (repeatable; default: all 9)")
+    p.add_argument("--only", action="append", help="analysis key TASK/ARM/TAG (repeatable; default: every rubric entry)")
     p.add_argument("--cap-usd", type=float, default=6.0)
     p.add_argument("--margin-usd", type=float, default=0.5)
     p.add_argument("--workers", type=int, default=3)
     p.add_argument("--mock", action="store_true", help="zero spend: the local mock model as root and sub-calls")
+    add_config_args(p)
     p.set_defaults(func=cmd_b1_l3)

@@ -1,9 +1,9 @@
 """Fault-injected task supply (full-p-plan §4.2, minimal-b-plan §4): model-written bugs.
 
-A generator model from a different family than the executor (default
-`github-copilot/kimi-k3#max`, family `moonshot`; the executor is `gpt-6-luna`, family `openai`)
-writes one plausible bug per selected production method as a unified diff. The pipeline keeps a
-bug only if, mechanically:
+A generator model from a different family than the executor (default: the configuration's `reviewer` role,
+a neutral third-family model; the executor family is the `executor` role's) writes one plausible bug per selected
+production method of the source repository (`--repo`, named `--repo-name`, Maven module `--module`, library
+`--library-name` in the prompt) as a unified diff. The pipeline keeps a bug only if, mechanically:
 
 1. the diff applies to pinned HEAD and touches only the target file, inside the target method;
 2. the module still compiles with the project's own compiler settings (Error Prone,
@@ -45,12 +45,9 @@ from typing import Any, Callable, Mapping, Protocol, Sequence
 
 from .config import ModelRef
 from .ledger import SpendCapReached
-from .mining import MinedCommit, build_task_brief
+from .mining import MinedCommit, build_task_brief, describe_toolchain
 from .signals import run_maven
 from .supply_common import (
-    DEFAULT_GSON_REPO,
-    DEFAULT_OUT_ROOT,
-    DEFAULT_SUPPLY_DIR,
     MAX_MAVEN_PARALLEL,
     SupplyRecorder,
     base_validation_summary,
@@ -75,9 +72,22 @@ from .tasks import JavaToolchain, discover_java_toolchain, extract_maven_failure
 FAULT_VERSION = "evoh.fault.v1"
 SOURCE = "fault_injection"
 FAULT_ROLE = "fault_injector"
-DEFAULT_FAULT_MODEL = "github-copilot/kimi-k3#max"
-DEFAULT_EXECUTOR_MODEL = "github-copilot/gpt-6-luna#medium"
+GENERATOR_CONFIG_ROLE = "reviewer"  # the configured role whose model writes the bugs by default
 DEFAULT_SEED = "evoh-fault-v1"
+
+
+def default_fault_model(cfg: Any = None) -> str:
+    """The fault generator model: the configuration's `reviewer` role (`config.load_config()` by default)."""
+    from .config import load_config
+
+    return (cfg or load_config()).role(GENERATOR_CONFIG_ROLE).canonical
+
+
+def default_executor_model(cfg: Any = None) -> str:
+    """The executor whose family the generator must not share: the configuration's `executor` role."""
+    from .config import load_config
+
+    return (cfg or load_config()).role("executor").canonical
 _EXCLUDED_PATH_PARTS = ("/annotations/", "/package-info.java", "/module-info.java")
 
 
@@ -109,7 +119,7 @@ def _class_name(rel: str) -> str:
 def select_target_methods(
     tree: Path,
     *,
-    module: str = "gson",
+    module: str,
     seed: str = DEFAULT_SEED,
     limit: int = 40,
     min_lines: int = 5,
@@ -200,10 +210,14 @@ def method_coverage(target: "TargetMethod", files: Mapping[str, Mapping[str, Seq
 
 # ── prompt and reply ──────────────────────────────────────────────────────────
 
-FAULT_SYSTEM = (
-    "You write realistic regression bugs for a benchmark that evaluates debugging agents on the Gson "
+FAULT_SYSTEM_TEMPLATE = (
+    "You write realistic regression bugs for a benchmark that evaluates debugging agents on the {library} "
     "Java library. You answer with exactly one unified diff and nothing that reveals the bug."
 )
+
+
+def fault_system(library_name: str) -> str:
+    return FAULT_SYSTEM_TEMPLATE.format(library=library_name)
 
 
 def _numbered_excerpt(file_text: str, target: TargetMethod, *, max_full_lines: int = 400, before: int = 80, after: int = 40) -> tuple[str, bool]:
@@ -223,7 +237,7 @@ def _numbered_excerpt(file_text: str, target: TargetMethod, *, max_full_lines: i
     return "\n".join(out), True
 
 
-def build_fault_prompt(target: TargetMethod, file_text: str) -> tuple[list[str], str]:
+def build_fault_prompt(target: TargetMethod, file_text: str, *, library_name: str) -> tuple[list[str], str]:
     numbered, excerpt = _numbered_excerpt(file_text, target)
     what = "an excerpt of the file" if excerpt else "the file"
     user = f"""Introduce exactly one plausible bug into the method `{target.simple_class}.{target.method}` ({target.signature}),
@@ -254,7 +268,7 @@ before and after each change, correct hunk line counts, no line numbers in the d
 {numbered}
 ```
 """
-    return [FAULT_SYSTEM], user
+    return [fault_system(library_name)], user
 
 
 @dataclass(frozen=True)
@@ -358,9 +372,9 @@ def check_cross_family(generator_model: ModelRef, executor_model: ModelRef) -> N
 class ScriptedFaultGenerator:
     """Zero-spend generator for tests and replays: `handler(target, user_prompt) -> reply text`."""
 
-    def __init__(self, handler: Callable[[TargetMethod, str], str], *, model: str = DEFAULT_FAULT_MODEL) -> None:
+    def __init__(self, handler: Callable[[TargetMethod, str], str], *, model: str | None = None) -> None:
         self.handler = handler
-        self.model = ModelRef.parse(model)
+        self.model = ModelRef.parse(model or default_fault_model())
         self.calls: list[str] = []
 
     def generate(self, target: TargetMethod, system: Sequence[str], user: str) -> FaultReply:
@@ -371,10 +385,10 @@ class ScriptedFaultGenerator:
 class DryRunFaultGenerator:
     """Writes each prompt to `<prompt_dir>/<n>.json` and returns no reply (no call, no spend)."""
 
-    def __init__(self, prompt_dir: Path, *, model: str = DEFAULT_FAULT_MODEL) -> None:
+    def __init__(self, prompt_dir: Path, *, model: str | None = None) -> None:
         self.prompt_dir = Path(prompt_dir)
         self.prompt_dir.mkdir(parents=True, exist_ok=True)
-        self.model = ModelRef.parse(model)
+        self.model = ModelRef.parse(model or default_fault_model())
         self._n = 0
         self._lock = threading.Lock()
 
@@ -396,7 +410,7 @@ class GatewayFaultGenerator:
         self,
         client: Any,
         *,
-        model: str = DEFAULT_FAULT_MODEL,
+        model: str | None = None,
         max_spend_usd: float,
         assumed_cost_per_call_usd: float = 0.05,
         max_output_tokens: int = 4096,
@@ -406,7 +420,7 @@ class GatewayFaultGenerator:
         if max_spend_usd <= 0:
             raise ValueError("max_spend_usd must be positive")
         self.client = client
-        self.model = ModelRef.parse(model)
+        self.model = ModelRef.parse(model or default_fault_model())
         self.max_spend_usd = float(max_spend_usd)
         self.assumed = float(assumed_cost_per_call_usd)
         self.max_output_tokens = max_output_tokens
@@ -469,7 +483,7 @@ class RemovalPlan:
         return tuple(sorted(str(c["file"]) for c in self.classes.values()))
 
 
-def plan_test_removal(tree: Path, failing: Sequence[str], *, module: str = "gson") -> tuple[RemovalPlan | None, str]:
+def plan_test_removal(tree: Path, failing: Sequence[str], *, module: str) -> tuple[RemovalPlan | None, str]:
     """Group failing test ids by top-level class and choose the removal level per class."""
     by_class: dict[str, set[str]] = {}
     nested: set[str] = set()
@@ -511,8 +525,8 @@ def apply_test_removal(tree: Path, plan: RemovalPlan) -> None:
             path.write_text(new, encoding="utf-8")
 
 
-def fault_task_id(target: TargetMethod, diff: str) -> str:
-    return "gson-fault-" + hashlib.sha256(f"{target.target_id}|{diff}".encode()).hexdigest()[:10]
+def fault_task_id(target: TargetMethod, diff: str, *, repository: str) -> str:
+    return f"{repository}-fault-" + hashlib.sha256(f"{target.target_id}|{diff}".encode()).hexdigest()[:10]
 
 
 def _indent(line: str) -> int:
@@ -592,7 +606,8 @@ def evaluate_fault(
     toolchain: JavaToolchain,
     recorder: SupplyRecorder | None,
     executor_model: ModelRef,
-    module: str = "gson",
+    module: str,
+    repository: str,
     max_failing: int = 20,
     flake_reruns: int = 3,
     timeout_s: float = 300.0,
@@ -600,9 +615,9 @@ def evaluate_fault(
     work_root: Path | None = None,
 ) -> dict[str, Any]:
     t0 = time.monotonic()
-    task_id = fault_task_id(target, parsed.diff)
+    task_id = fault_task_id(target, parsed.diff, repository=repository)
     synthetic_sha = hashlib.sha1(f"fault:{task_id}".encode()).hexdigest()
-    gen_model = ModelRef.parse(reply.model) if "/" in reply.model else ModelRef.parse(DEFAULT_FAULT_MODEL)
+    gen_model = ModelRef.parse(reply.model) if "/" in reply.model else ModelRef("unknown", reply.model or "unknown")
     row: dict[str, Any] = {
         "source": SOURCE,
         "task_id": task_id,
@@ -697,13 +712,14 @@ def evaluate_fault(
             return reject("visible", "visible_tests_fail_on_start", f"{len(visible)}: {', '.join(visible[:5])}")
 
         commit = MinedCommit(
-            task_id=task_id, repository="gson", commit_sha=synthetic_sha, parent_sha=head_sha, timestamp=head_time,
+            task_id=task_id, repository=repository, commit_sha=synthetic_sha, parent_sha=head_sha, timestamp=head_time,
             subject=f"Fix a behavior regression in `{target.simple_class}.{target.method}`",
             main_files=(target.file,), test_files=plan.files, diff_lines=len([l for l in parsed.diff.splitlines() if l[:1] in "+-"]),
             patch_id=hashlib.sha1(parsed.diff.encode()).hexdigest(), normalized_diff_hash=hashlib.sha256(parsed.diff.encode()).hexdigest(),
             issue_refs=(), reverts_commit=None, touched_methods=(f"{target.file}#{target.method}",), commit_year=int(head_time[:4]),
         )
-        kw = dict(failing_test_output=v.symptom_source, maven_module=module, hidden_test_methods=v.hidden_methods, workspace_root=v.start_root)
+        kw = dict(failing_test_output=v.symptom_source, maven_module=module, hidden_test_methods=v.hidden_methods, workspace_root=v.start_root,
+                  runtime=describe_toolchain(toolchain))
         easy = build_task_brief(commit, presentation="easy", **kw)
         hard = build_task_brief(commit, presentation="hard", **kw)
         summary = base_validation_summary(v, flake_reruns=flake_reruns, stripped=stripped)
@@ -722,7 +738,7 @@ def evaluate_fault(
             hidden_test_files=list(plan.files),
         )
         task = write_bundle(
-            out_root=out_root, task_id=task_id, repository="gson", commit_sha=synthetic_sha, parent_sha=head_sha,
+            out_root=out_root, task_id=task_id, repository=repository, commit_sha=synthetic_sha, parent_sha=head_sha,
             timestamp=head_time, start_tree=start, reference_patch=ref_patch, reference_test_files=plan.files,
             reference_test_classes=ref_classes, main_files=(target.file,), maven_module=module,
             brief_easy=easy, brief_hard=hard, parent_failure_excerpt=v.raw_excerpt, validation_summary=summary,
@@ -769,14 +785,17 @@ def _done_targets(log_path: Path) -> set[str]:
 
 def run_fault_injection(
     generator: FaultGenerator,
-    repo: Path = DEFAULT_GSON_REPO,
+    repo: Path,
     *,
-    out_root: Path = DEFAULT_OUT_ROOT,
-    supply_dir: Path = DEFAULT_SUPPLY_DIR,
+    repository: str,
+    module: str,
+    library_name: str,
+    out_root: Path,
+    supply_dir: Path,
     targets: Sequence[TargetMethod] | None = None,
     limit: int = 40,
     seed: str = DEFAULT_SEED,
-    executor_model: str = DEFAULT_EXECUTOR_MODEL,
+    executor_model: str | None = None,
     max_parallel: int = MAX_MAVEN_PARALLEL,
     max_failing: int = 20,
     flake_reruns: int = 3,
@@ -791,9 +810,12 @@ def run_fault_injection(
     min_coverage: float = 0.0,
     per_file: int = 2,
 ) -> dict[str, Any]:
-    """Generate one bug per target (sequential model calls), then evaluate bugs in parallel."""
+    """Generate one bug per target (sequential model calls), then evaluate bugs in parallel.
+
+    `repository` names the tasks (`<repository>-fault-<hash>`) and their bundles; `module` is the Maven module whose
+    production methods are targets; `library_name` is the library's name in the generator prompt."""
     t0 = time.monotonic()
-    executor = ModelRef.parse(executor_model)
+    executor = ModelRef.parse(executor_model or default_executor_model())
     check_cross_family(generator.model, executor)
     say = progress or (lambda _m: None)
     repo = Path(repo).resolve()
@@ -814,9 +836,10 @@ def run_fault_injection(
         cov = None
         if targets is None and min_coverage > 0:
             tc0 = toolchain or discover_java_toolchain()
-            cov = head_line_coverage(head_tree, tc0, "gson", root / "cov", cache_path=supply_dir / "head_coverage.json", head_sha=head_sha)
-        chosen = list(targets) if targets is not None else select_target_methods(head_tree, seed=seed, limit=limit, coverage=cov,
-                                                                                min_coverage=min_coverage, per_file=per_file)
+            cov = head_line_coverage(head_tree, tc0, module, root / "cov", cache_path=supply_dir / "head_coverage.json", head_sha=head_sha)
+        chosen = list(targets) if targets is not None else select_target_methods(head_tree, module=module, seed=seed, limit=limit,
+                                                                                coverage=cov, min_coverage=min_coverage,
+                                                                                per_file=per_file)
         if skip_done:
             # Scaling up re-selects the same seeded prefix: never pay twice for a target already evaluated.
             done = _done_targets(supply_dir / "fault_candidates.jsonl")
@@ -831,7 +854,7 @@ def run_fault_injection(
         def _gen(target: TargetMethod) -> tuple[TargetMethod, FaultReply | None, str]:
             if cap_hit.is_set():
                 return target, None, "skipped: spend cap"
-            system, user = build_fault_prompt(target, (head_tree / target.file).read_text(encoding="utf-8"))
+            system, user = build_fault_prompt(target, (head_tree / target.file).read_text(encoding="utf-8"), library_name=library_name)
             try:
                 reply = generator.generate(target, system, user)
             except SpendCapReached as exc:
@@ -863,7 +886,6 @@ def run_fault_injection(
                 generated.append((target, parse_fault_reply(reply.text, target), reply))
         if evaluate and generated:
             tc = toolchain or discover_java_toolchain()
-            module = "gson"
             head_failing = precompute_t0_baseline(head_tree, tc, module, supply_dir / "head_baseline" / module, work_root=work_root)["failing_tests"]
             with ThreadPoolExecutor(max_workers=max(1, min(max_parallel, MAX_MAVEN_PARALLEL))) as pool:
                 futs = [
@@ -871,7 +893,8 @@ def run_fault_injection(
                         evaluate_fault, target, parsed, reply,
                         head_tree=head_tree, head_sha=head_sha, head_time=head_time, head_failing=head_failing,
                         stripped=stripped, out_root=out_root, toolchain=tc, recorder=recorder, executor_model=executor,
-                        module=module, max_failing=max_failing, flake_reruns=flake_reruns, timeout_s=timeout_s, work_root=work_root,
+                        module=module, repository=repository, max_failing=max_failing, flake_reruns=flake_reruns,
+                        timeout_s=timeout_s, work_root=work_root,
                     )
                     for target, parsed, reply in generated
                 ]
@@ -909,13 +932,15 @@ def run_fault_injection(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    from .study_spec import config_from_args, toolchain_from_config
+    from .supply_common import add_supply_args
+
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n", 1)[0])
-    ap.add_argument("--repo", type=Path, default=DEFAULT_GSON_REPO)
-    ap.add_argument("--out", type=Path, default=DEFAULT_OUT_ROOT)
-    ap.add_argument("--supply-dir", type=Path, default=DEFAULT_SUPPLY_DIR)
+    add_supply_args(ap)
+    ap.add_argument("--library-name", required=True, help="the library's name in the generator prompt")
     ap.add_argument("--limit", type=int, default=40)
     ap.add_argument("--seed", default=DEFAULT_SEED)
-    ap.add_argument("--model", default=DEFAULT_FAULT_MODEL)
+    ap.add_argument("--model", default=None, help=f"generator model (default: the configuration's `{GENERATOR_CONFIG_ROLE}` role)")
     ap.add_argument("--scripted", type=Path, default=None, help="JSON object: target_id -> reply text (replay)")
     ap.add_argument("--live", action="store_true", help="call the model through a private OpenCode gateway (spends money)")
     ap.add_argument("--max-spend", type=float, default=0.0, help="dollar cap for --live (required)")
@@ -927,13 +952,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--min-coverage", type=float, default=0.0,
                     help="only target methods whose executable lines are at least this share covered at HEAD (JaCoCo)")
     args = ap.parse_args(argv)
+    cfg = config_from_args(args)
+    model = args.model or default_fault_model(cfg)
     say = lambda m: print(m, flush=True)  # noqa: E731
+    common = dict(repository=args.repo_name, module=args.module, library_name=args.library_name, out_root=args.out,
+                  supply_dir=args.supply_dir, limit=args.limit, seed=args.seed, executor_model=default_executor_model(cfg),
+                  work_root=args.work_root, progress=say)
     if args.scripted:
         replies = json.loads(args.scripted.read_text(encoding="utf-8"))
-        gen: FaultGenerator = ScriptedFaultGenerator(lambda t, _u: str(replies.get(t.target_id, "")), model=args.model)
-        res = run_fault_injection(gen, args.repo, out_root=args.out, supply_dir=args.supply_dir, limit=args.limit, seed=args.seed,
-                                  max_parallel=args.parallel, work_root=args.work_root, progress=say, skip_done=not args.no_skip_done,
-                                  min_coverage=args.min_coverage, per_file=args.per_file)
+        gen: FaultGenerator = ScriptedFaultGenerator(lambda t, _u: str(replies.get(t.target_id, "")), model=model)
+        res = run_fault_injection(gen, args.repo, max_parallel=args.parallel, skip_done=not args.no_skip_done,
+                                  min_coverage=args.min_coverage, per_file=args.per_file, toolchain=toolchain_from_config(cfg), **common)
     elif args.live:
         if args.max_spend <= 0:
             ap.error("--live requires --max-spend > 0")
@@ -945,7 +974,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             with OpenCodeGatewayService(
                 workspace_dir=role_root / "ws",
                 state_root=role_root / "state",
-                model=ModelRef.parse(args.model),
+                model=ModelRef.parse(model),
                 plugin_mode="record",
                 seed_copilot=True,
                 extra_permissions=(
@@ -953,18 +982,16 @@ def main(argv: Sequence[str] | None = None) -> int:
                     {"action": "edit", "resource": "*", "effect": "deny"},
                 ),
             ) as client:
-                gen = GatewayFaultGenerator(client, model=args.model, max_spend_usd=args.max_spend, slots=args.gen_parallel,
+                gen = GatewayFaultGenerator(client, model=model, max_spend_usd=args.max_spend, slots=args.gen_parallel,
                                             assumed_cost_per_call_usd=0.25)
-                res = run_fault_injection(gen, args.repo, out_root=args.out, supply_dir=args.supply_dir, limit=args.limit, seed=args.seed,
-                                          max_parallel=args.parallel, work_root=args.work_root, progress=say,
-                                          gen_parallel=args.gen_parallel, min_coverage=args.min_coverage,
-                                          per_file=args.per_file)
+                res = run_fault_injection(gen, args.repo, max_parallel=args.parallel, gen_parallel=args.gen_parallel,
+                                          min_coverage=args.min_coverage, per_file=args.per_file,
+                                          toolchain=toolchain_from_config(cfg), **common)
         finally:
             shutil.rmtree(role_root, ignore_errors=True)
     else:
-        gen = DryRunFaultGenerator(Path(args.supply_dir) / "fault_prompts", model=args.model)
-        res = run_fault_injection(gen, args.repo, out_root=args.out, supply_dir=args.supply_dir, limit=args.limit, seed=args.seed,
-                                  evaluate=False, work_root=args.work_root, progress=say)
+        gen = DryRunFaultGenerator(Path(args.supply_dir) / "fault_prompts", model=model)
+        res = run_fault_injection(gen, args.repo, evaluate=False, **common)
     print(json.dumps(res, indent=2))
     return 0
 

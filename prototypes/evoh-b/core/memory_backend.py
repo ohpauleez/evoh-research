@@ -119,6 +119,8 @@ class MemoryItem:
     procedure: str
     score: float
     record_time: float
+    # Daily applicability notes ("other_branch", "unknown", "dependency_changed"); rendering only.
+    notes: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

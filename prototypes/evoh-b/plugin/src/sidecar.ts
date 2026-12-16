@@ -12,6 +12,7 @@
  * - Every request settles exactly once: by its reply, its timeout, or process exit.
  * - Lines longer than `MAX_LINE_CHARS` are dropped (never buffered without bound).
  * - Reverse calls (`{"call": ...}`) are answered through the injected handler, never by the client.
+ * - With a configured `hello`, the handshake is the first line every new process receives.
  */
 import { spawn } from "node:child_process";
 import type { Readable, Writable } from "node:stream";
@@ -21,13 +22,16 @@ export const MAX_PENDING = 64;
 export const MAX_RESTARTS = 3;
 export const RESTART_WINDOW_MS = 10 * 60_000;
 export const MAX_LINE_CHARS = 8 * 1024 * 1024;
+/** How long the spawn-time `hello` may take (a cold Python start); callers wait at most their own timeout. */
+export const HANDSHAKE_TIMEOUT_MS = 15_000;
 const MAX_STDERR_TAIL = 8_192;
 
-/** Expected failures of a sidecar request. */
+/** Expected failures of a sidecar request. `starting`: the spawn-time handshake has not answered yet. */
 export type SidecarError =
   | { readonly code: "unavailable"; readonly message: string }
   | { readonly code: "busy"; readonly message: string }
   | { readonly code: "timeout"; readonly message: string }
+  | { readonly code: "starting"; readonly message: string }
   | { readonly code: "exited"; readonly message: string }
   | { readonly code: "remote"; readonly remoteCode: string; readonly message: string };
 
@@ -49,6 +53,19 @@ export type ReverseHandler = (method: string, params: Record<string, unknown>) =
 interface Pending {
   readonly resolve: (value: Result<unknown, SidecarError>) => void;
   readonly timer: ReturnType<typeof setTimeout>;
+}
+
+/** Client options. `hello`: params of the handshake sent as the first line to every new process;
+ * `handshakeTimeoutMs`: how long that handshake may take (default `HANDSHAKE_TIMEOUT_MS`). */
+export interface SidecarClientOptions {
+  readonly hello?: Readonly<Record<string, unknown>>;
+  readonly handshakeTimeoutMs?: number;
+}
+
+interface Handshake {
+  readonly generation: number;
+  readonly reply: Promise<Result<unknown, SidecarError>>;
+  settled: Result<unknown, SidecarError> | undefined;
 }
 
 const defaultSpawn: SpawnFn = (command, args) =>
@@ -76,18 +93,22 @@ export class SidecarClient {
   private restarts: number[] = [];
   private disabled = false;
   private stderrTail = "";
+  private spawns = 0;
+  private hello: Handshake | undefined;
 
   /**
    * @param command - Executable to run (the `evoh` CLI).
    * @param args - Arguments (`sidecar --directory …`).
    * @param onReverse - Handler for sidecar->plugin calls.
    * @param spawnFn - Process factory (tests inject a fake).
+   * @param options - `hello`: handshake params sent first to every new process (see `handshake`).
    */
   public constructor(
     private readonly command: string,
     private readonly args: readonly string[],
     private readonly onReverse: ReverseHandler,
     private readonly spawnFn: SpawnFn = defaultSpawn,
+    private readonly options: SidecarClientOptions = {},
   ) {}
 
   /** True after restarts were exhausted; the client then fails fast. */
@@ -95,9 +116,51 @@ export class SidecarClient {
     return this.disabled;
   }
 
+  /** Number of processes started so far (each one gets its own handshake). */
+  public generation(): number {
+    return this.spawns;
+  }
+
   /** Last stderr output of the sidecar (bounded), for health reports. */
   public stderr(): string {
     return this.stderrTail;
+  }
+
+  /**
+   * The current process's handshake reply, starting the process if needed.
+   *
+   * @remarks
+   * The spawn-time `hello` is the first line every process reads, so no request is handled before it.
+   * A successful reply is kept for the life of the process; a failed one (timeout, exit, remote error)
+   * is not, and the next call sends a new `hello`. A caller that stops waiting gets `starting` while the
+   * handshake is still in flight.
+   *
+   * @param timeoutMs - How long this caller waits.
+   */
+  public async handshake(timeoutMs: number): Promise<Result<unknown, SidecarError>> {
+    if (this.options.hello === undefined) {
+      return err({ code: "unavailable", message: "no handshake configured" });
+    }
+    const started = this.ensureStarted();
+    if (!started.ok) {
+      return started;
+    }
+    let state = this.hello;
+    if (state === undefined || state.generation !== this.spawns || (state.settled !== undefined && !state.settled.ok)) {
+      state = this.sendHello();
+    }
+    if (state.settled !== undefined) {
+      return state.settled;
+    }
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const waited = new Promise<Result<unknown, SidecarError>>((resolve) => {
+      timer = setTimeout(() => resolve(err({ code: "starting", message: `sidecar handshake still pending after ${String(timeoutMs)} ms` })), timeoutMs);
+    });
+    try {
+      return await Promise.race([state.reply, waited]);
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   /**
@@ -116,6 +179,10 @@ export class SidecarClient {
     if (!started.ok) {
       return started;
     }
+    return await this.send(method, params, timeoutMs);
+  }
+
+  private async send(method: string, params: Readonly<Record<string, unknown>>, timeoutMs: number): Promise<Result<unknown, SidecarError>> {
     if (this.pending.size >= MAX_PENDING) {
       return err({ code: "busy", message: `more than ${String(MAX_PENDING)} sidecar requests in flight` });
     }
@@ -129,6 +196,16 @@ export class SidecarClient {
       this.pending.set(id, { resolve, timer });
       this.write({ id, method, params });
     });
+  }
+
+  private sendHello(): Handshake {
+    const reply = this.send("hello", this.options.hello ?? {}, this.options.handshakeTimeoutMs ?? HANDSHAKE_TIMEOUT_MS);
+    const state: Handshake = { generation: this.spawns, reply, settled: undefined };
+    this.hello = state;
+    void reply.then((r) => {
+      state.settled = r;
+    });
+    return state;
   }
 
   /** Ask the sidecar to exit and release the process. Pending requests settle with `exited`. */
@@ -182,6 +259,10 @@ export class SidecarClient {
     });
     // A spawn failure (missing executable) is reported asynchronously on the stdin/stdout streams.
     proc.stdin.on("error", () => undefined);
+    this.spawns += 1;
+    if (this.options.hello !== undefined) {
+      this.sendHello();
+    }
     return ok(true);
   }
 

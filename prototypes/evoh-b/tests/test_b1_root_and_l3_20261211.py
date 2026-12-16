@@ -97,16 +97,20 @@ def test_live_root_gets_the_larger_output_limit() -> None:
 
 # ── the Step 7 harness ──────────────────────────────────────────────────────────────────────────
 
+_RUBRIC = {"t-a/opus/post_probe_r1": {"difference": "static vs instance", "groups": [["static"], ["instance", "non-static"]]}}
+SPEC = Path(__file__).resolve().parents[3] / "work" / "evoh-b" / "b1-l3-20261211" / "spec.json"
+
 
 def test_rubric_matching_and_scoring() -> None:
-    key = "gson-b8bc58254c/opus/post_probe_r1"
-    assert b1_l3.match_rubric(key, "base2 made it an instance method; the tests call it as static")["named"]
-    assert not b1_l3.match_rubric(key, "all candidates are static")["named"]
+    key = "t-a/opus/post_probe_r1"
+    assert b1_l3.match_rubric(_RUBRIC, key, "base2 made it an instance method; the tests call it as static")["named"]
+    assert not b1_l3.match_rubric(_RUBRIC, key, "all candidates are static")["named"]
+    assert b1_l3.match_rubric(_RUBRIC, "t-b/x/y", "anything") == {"named": None, "matched": []}
     report = {"status": "complete", "edit_rows": [{"label": "confounded", "intervention_evidence": None,
                                                      "mechanism_hypothesis": "static vs instance"}],
               "pointer_validation": {"unresolved": []}, "run_observations": {}, "cross_run_relations": []}
     final = {"text": "no mention", "parsed": {"edit_results": [{"raw": json.dumps({"label": "intervention-supported"})}]}}
-    s = b1_l3.score_analysis(key, report, final, [{"cut_off": True}, {}])
+    s = b1_l3.score_analysis(key, report, final, [{"cut_off": True}, {}], rubric=_RUBRIC)
     assert s["named_by_root"] is False and s["present_in_report"] is True
     assert s["effect_claims_attempted"] == 1 and s["intervention_supported_rows"] == 0 and s["cut_off_turns"] == 1
 
@@ -116,11 +120,12 @@ def test_summary_gates() -> None:
         return {"key": f"k{i}", "status": status, "charged_usd": cost, "label_violations": 0,
                 "intervention_supported_rows": 0, "rows_with_intervention_evidence": 0}
 
+    gates = {"analyses": 9, "complete_gate": 0.9, "cost_gate_usd": 0.25}
     eight = [res(i, "complete", 0.2) for i in range(8)] + [res(8, "incomplete", 0.2)]
-    s = b1_l3.summarize(eight, spent_usd=1.8, cap_usd=6.0)
+    s = b1_l3.summarize(eight, spent_usd=1.8, cap_usd=6.0, **gates)
     assert s["complete"] == 8 and not s["gate_complete"] and s["gate_cost"]  # 8 of 9 is 88.9% < 90%
     nine = [res(i, "complete", 0.2) for i in range(8)] + [res(8, "complete", 0.3)]
-    s = b1_l3.summarize(nine, spent_usd=1.9, cap_usd=6.0)
+    s = b1_l3.summarize(nine, spent_usd=1.9, cap_usd=6.0, **gates)
     assert s["gate_complete"] and not s["gate_cost"] and s["within_cost_gate"] == 8
 
 
@@ -139,18 +144,34 @@ def test_one_guard_covers_every_analysis_ledger(tmp_path: Path) -> None:
         guard("analysis", "c")
 
 
-_STUDY = b1_l3.DEFAULT_STUDY
+_L3_SPEC = b1_l3.B1L3Spec.load(SPEC)
+_STUDY = _L3_SPEC.study_root
 
 
 @pytest.mark.skipif(not (_STUDY / "calibration").is_dir(), reason="author-study archive not extracted")
 def test_rubric_covers_the_nine_recorded_analyses_and_finished_ones_are_not_rerun(tmp_path: Path) -> None:
     report = json.loads((_STUDY / "study_report.json").read_text())
     keys = [f"{j['task_id']}/{j['arm']}/{j['tag']}" for j in b1_l3._jobs(_STUDY, list(report["tasks"]))]
-    assert sorted(keys) == sorted(b1_l3.RUBRIC) and len(keys) == 9
+    assert sorted(keys) == sorted(_L3_SPEC.rubric) and len(keys) == 9
     for k in keys:
         t, arm, tag = k.split("/")
         d = tmp_path / t / f"{arm}-{tag}"
         d.mkdir(parents=True)
         (d / "result.json").write_text(json.dumps({"key": k, "status": "complete", "charged_usd": 0.1}))
-    out = b1_l3.run_b1_l3(tmp_path, workers=1, mode="test")  # no gateway is started: every result is reused
+    out = b1_l3.run_b1_l3(tmp_path, spec=_L3_SPEC, workers=1, mode="test")  # no gateway is started: every result is reused
     assert out["summary"]["complete"] == 9 and (tmp_path / "b1_l3.md").is_file()
+    assert out["spec"] == str(SPEC.resolve()) and out["rubric"] == dict(_L3_SPEC.rubric)
+
+
+def test_a_study_analysis_without_a_rubric_entry_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    study = tmp_path / "study"
+    study.mkdir()
+    (study / "study_report.json").write_text(json.dumps({"tasks": {}}))
+    spec_file = tmp_path / "spec.json"
+    spec_file.write_text(json.dumps({"schema": b1_l3.SPEC_SCHEMA, "study_root": "study", "tasks_root": "tasks",
+                                     "gates": {"complete_rate": 0.9, "cost_per_analysis_usd": 0.25}, "rubric": _RUBRIC}))
+    spec = b1_l3.B1L3Spec.load(spec_file)
+    assert spec.study_root == study.resolve() and spec.tasks_root == (tmp_path / "tasks").resolve()
+    monkeypatch.setattr(b1_l3, "_jobs", lambda root, tasks: [{"task_id": "t-z", "arm": "opus", "tag": "pre_r1", "runs": []}])
+    with pytest.raises(b1_l3.SpecError, match="no rubric entry"):
+        b1_l3.run_b1_l3(tmp_path / "out", spec=spec, workers=1, mode="test", roles={})

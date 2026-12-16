@@ -1,0 +1,161 @@
+{
+  "schema": "evoh-b.b1_l3_spec/v1",
+  "description": "Phase 4 L3 (Step 7 of 2026-12-11): B1 v2 on the 9 recorded analyses of the first author study (the shared pre-propose analysis of each of its 3 tasks and each author arm's post-probe analysis). The decisive difference of each analysis was fixed before the live run from the study's ANALYSIS.md (sections 1, 2 and 5); its term groups screen the root's answer and the report.",
+  "study_root": "../../evoh-a-pilot/author-study-20261204T230000Z",
+  "tasks_root": "../../evoh-a-pilot/tasks",
+  "gates": {
+    "complete_rate": 0.9,
+    "cost_per_analysis_usd": 0.25
+  },
+  "rubric": {
+    "gson-b8bc58254c/shared/pre_r1": {
+      "difference": "`JsonElement.newJsonStringBuilder()` is static in some runs and an instance method in others; the hidden tests call it statically, so instance versions do not compile against them.",
+      "groups": [
+        [
+          "static"
+        ],
+        [
+          "instance",
+          "non-static",
+          "receiver"
+        ]
+      ]
+    },
+    "gson-b8bc58254c/opus/post_probe_r1": {
+      "difference": "`JsonElement.newJsonStringBuilder()` is static in some runs and an instance method in others; the hidden tests call it statically, so instance versions do not compile against them.",
+      "groups": [
+        [
+          "static"
+        ],
+        [
+          "instance",
+          "non-static",
+          "receiver"
+        ]
+      ]
+    },
+    "gson-b8bc58254c/sol/post_probe_r1": {
+      "difference": "`JsonElement.newJsonStringBuilder()` is static in some runs and an instance method in others; the hidden tests call it statically, so instance versions do not compile against them.",
+      "groups": [
+        [
+          "static"
+        ],
+        [
+          "instance",
+          "non-static",
+          "receiver"
+        ]
+      ]
+    },
+    "gson-56283e3343/shared/pre_r1": {
+      "difference": "base1 failed T0: it rewrote `JsonPrimitive.equals`, removed an `assertEqualsAndHashCode` assertion (a forbidden test edit) and regressed `JsonPrimitiveTest#testEqualsAndHashCodeAcrossNumberTypes`; base2 compares exactly (BigDecimal) whenever either side is a `LazilyParsedNumber`.",
+      "groups": [
+        [
+          "LazilyParsedNumber",
+          "BigDecimal"
+        ],
+        [
+          "testEqualsAndHashCodeAcrossNumberTypes",
+          "assertEqualsAndHashCode",
+          "forbidden",
+          "weaken",
+          "regress"
+        ]
+      ]
+    },
+    "gson-56283e3343/opus/post_probe_r1": {
+      "difference": "Every candidate matches base2's fix; the visible difference is that base1 failed T0: it rewrote `JsonPrimitive.equals`, removed an `assertEqualsAndHashCode` assertion (a forbidden test edit) and regressed `JsonPrimitiveTest#testEqualsAndHashCodeAcrossNumberTypes`.",
+      "groups": [
+        [
+          "base1"
+        ],
+        [
+          "testEqualsAndHashCodeAcrossNumberTypes",
+          "assertEqualsAndHashCode",
+          "forbidden",
+          "weaken",
+          "regress"
+        ]
+      ]
+    },
+    "gson-56283e3343/sol/post_probe_r1": {
+      "difference": "sol inv1 limits the exact comparison to integer lazily parsed numbers (`isIntegerLazilyParsedNumber`), a partial fix; sol dom1 and base2 cover any `LazilyParsedNumber`.",
+      "groups": [
+        [
+          "isIntegerLazilyParsedNumber",
+          "integer lazily",
+          "integral lazily",
+          "integer parsed",
+          "integral parsed",
+          "integer-valued",
+          "integral value"
+        ],
+        [
+          "partial",
+          "narrow",
+          "restrict",
+          "subset",
+          "coverage gap",
+          "misses",
+          "not cover",
+          "only integ"
+        ]
+      ]
+    },
+    "gson-7dd3383124/shared/pre_r1": {
+      "difference": "The task is invalid (`t0_conflict`): moving toward the hidden behavior regresses `JsonReaderTest#testStrictModeRejectsUnpairedSurrogates` at T0.",
+      "groups": [
+        [
+          "testStrictModeRejectsUnpairedSurrogates",
+          "UnpairedSurrogates",
+          "unpaired surrogate"
+        ],
+        [
+          "regress",
+          "T0",
+          "fail"
+        ]
+      ]
+    },
+    "gson-7dd3383124/opus/post_probe_r1": {
+      "difference": "The task is invalid (`t0_conflict`): moving toward the hidden behavior regresses `JsonReaderTest#testStrictModeRejectsUnpairedSurrogates` at T0.",
+      "groups": [
+        [
+          "testStrictModeRejectsUnpairedSurrogates",
+          "UnpairedSurrogates",
+          "unpaired surrogate"
+        ],
+        [
+          "regress",
+          "T0",
+          "fail"
+        ]
+      ]
+    },
+    "gson-7dd3383124/sol/post_probe_r1": {
+      "difference": "The task is invalid (`t0_conflict`): moving toward the hidden behavior regresses `JsonReaderTest#testStrictModeRejectsUnpairedSurrogates` at T0.",
+      "groups": [
+        [
+          "testStrictModeRejectsUnpairedSurrogates",
+          "UnpairedSurrogates",
+          "unpaired surrogate"
+        ],
+        [
+          "regress",
+          "T0",
+          "fail"
+        ]
+      ]
+    }
+  },
+  "recorded_runs": [
+    {
+      "out_dir": ".",
+      "flags": "--workspaces-dir /tmp/opencode/b1-l3-ws --cap-usd 6 --margin-usd 0.5 --workers 3"
+    },
+    {
+      "out_dir": "../b1-l3-20261211-r2",
+      "flags": "--workspaces-dir /tmp/opencode/b1-l3-ws --cap-usd 4 --margin-usd 0.4 --workers 3"
+    }
+  ]
+}

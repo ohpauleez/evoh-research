@@ -21,6 +21,9 @@ outcomes (a canonical value rendering, or exception classes plus a coarse messag
 - The driver is compiled against, and runs, candidate classes: `javac` and every driver JVM run in
   the kernel sandbox (`core/kernel_sandbox.py`) with the builds read-only and a private output
   directory per run.
+- Library-specific: the worker is registered only when a calibration asks for it
+  (`t1_calibration.LIBRARY_WORKERS`, `evoh t1-calibrate --with-worker gson_diff_fuzz`), and even then
+  it runs only on candidates that change Gson production classes of a Gson workspace (`applicable`).
 """
 from __future__ import annotations
 

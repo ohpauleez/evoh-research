@@ -9,9 +9,12 @@ or too deep, or a second detector pass still found secrets.
 Three layers:
 
 1. **Path denylist.** A record that reads, writes, edits or greps a sensitive path (`.env*`, key
-   stores, `id_rsa*`, `.npmrc`, `.aws/credentials`, service-account JSON, ...) keeps its ids, tool
-   name, status and path keys; every other string under it becomes `<dropped:sensitive_path>`.
-   Shell commands that mention such a path and patches/diffs that touch one are treated the same.
+   stores, `id_rsa*`, `.npmrc`, `.aws/credentials`, service-account JSON, ...) is filtered field by
+   field: its ids and EvoH structural fields (`event_id`, `kind`, `scope`, `status`, counts,
+   timestamps), path keys and one-line verification summaries stay; shell commands keep the runner
+   and flags with each denylisted path replaced by `<sensitive-path>` (a command that can carry the
+   file's content, such as a redirect into it or a heredoc, is dropped); every other string becomes
+   `<dropped:sensitive_path>`. Patches/diffs that touch such a path lose those sections' bodies.
 2. **Sensitive keys.** In structured records, string values under keys such as `Authorization`,
    `Cookie`, `password`, `client_secret` or `x-api-key` are replaced whole.
 3. **Text detectors.** Named regular-expression detectors (vendor token formats, PEM blocks, JWTs,
@@ -610,13 +613,19 @@ _DENY_BASENAME: tuple[tuple[str, str], ...] = (
     ("cloud_credentials", "service-account*.json"), ("cloud_credentials", "service_account*.json"),
     ("cloud_credentials", "*serviceaccount*.json"), ("cloud_credentials", "*-sa-key*.json"),
     ("cloud_credentials", "application_default_credentials.json"),
+    ("cloud_credentials", "kubeconfig"), ("cloud_credentials", "*.kubeconfig"),
+    ("cloud_credentials", "kubeconfig*"), ("cloud_credentials", "*kubeconfig*.y*ml"),
+    ("credentials_file", "gradle.properties"), ("credentials_file", ".dockerconfigjson"),
+    ("credentials_file", "*.dockercfg"),
     ("secrets_file", "secrets.*"), ("secrets_file", "secret.*"), ("secrets_file", "*.secrets"),
+    ("secrets_file", "*secrets*.y*ml"),
     ("terraform_state", "*.tfstate"), ("terraform_state", "*.tfstate.backup"), ("terraform_state", "*.tfvars"),
 )
 _DENY_SUFFIX: tuple[tuple[str, str], ...] = (
     ("cloud_credentials", ".aws/credentials"), ("cloud_credentials", ".aws/config"),
     ("credentials_file", ".docker/config.json"), ("cloud_credentials", ".kube/config"),
     ("credentials_file", ".m2/settings.xml"), ("credentials_file", ".gradle/gradle.properties"),
+    ("credentials_file", "ci/settings.xml"), ("credentials_file", ".mvn/settings.xml"),
     ("credentials_file", ".config/gh/hosts.yml"), ("credentials_file", ".cargo/credentials"),
     ("credentials_file", ".cargo/credentials.toml"), ("credentials_file", ".gem/credentials"),
     ("credentials_file", ".composer/auth.json"), ("cloud_credentials", ".config/gcloud/credentials.db"),
@@ -627,7 +636,8 @@ _DENY_HINT_RE = re.compile(
     r"\.env|\.pem|\.key|\.p8|\.ppk|\.p12|\.pfx|\.jks|keystore|\.bks|\.keytab|\.kdbx|id_rsa|id_dsa|id_ecdsa|"
     r"id_ed25519|npmrc|pypirc|netrc|git-credentials|pgpass|my\.cnf|htpasswd|\.boto|s3cfg|dockercfg|"
     r"vault-token|settings-security|credentials|client_secret|service.?account|-sa-key|secret|tfstate|"
-    r"tfvars|\.aws/|\.docker/|\.kube/|\.m2/|\.gradle/|gh/hosts|\.cargo/|\.gem/|\.composer/|gcloud|\.ssh|\.gnupg",
+    r"tfvars|kubeconfig|gradle\.properties|dockerconfigjson|"
+    r"ci/settings\.xml|\.mvn/|\.aws/|\.docker/|\.kube/|\.m2/|\.gradle/|gh/hosts|\.cargo/|\.gem/|\.composer/|gcloud|\.ssh|\.gnupg",
     re.IGNORECASE,
 )
 
@@ -635,6 +645,17 @@ _DENY_HINT_RE = re.compile(
 def sensitive_path_reason(path: str) -> str | None:
     """The denylist rule a path matches (`env_file`, `ssh_key`, ...), or None."""
     p = path.strip().strip("\"'`").replace("\\", "/")
+    # Normalize lexical dot segments without consulting the filesystem (also used for
+    # tool records referring to files which no longer exist).
+    parts: list[str] = []
+    for part in p.split("/"):
+        if part in ("", "."):
+            continue
+        if part == ".." and parts and parts[-1] != "..":
+            parts.pop()
+        else:
+            parts.append(part)
+    p = "/".join(parts)
     if not p or not _DENY_HINT_RE.search(p):
         return None
     p = p.rstrip("/")
@@ -657,7 +678,7 @@ _CMD_SPLIT_RE = re.compile(r"[\s'\"`;|&<>()=,]+")
 
 
 def command_sensitive_reason(command: str) -> str | None:
-    if not _DENY_HINT_RE.search(command):
+    if not _DENY_HINT_RE.search(command.replace("\\", "/")):
         return None
     for tok in _CMD_SPLIT_RE.split(command):
         if tok and not tok.startswith("-"):
@@ -665,6 +686,59 @@ def command_sensitive_reason(command: str) -> str | None:
             if r:
                 return r
     return None
+
+
+SENSITIVE_PATH = "<sensitive-path>"
+_CMD_TOKEN_RE = re.compile(r"[^\s'\"`;|&<>()=,]+")
+_REDIRECT_TARGET_RE = re.compile(r">>?\|?[ \t]*(?P<t>[^\s;&|<>()]+)")
+_SEGMENT_SPLIT_RE = re.compile(r"\|\|?|&&|;")
+_ASSIGNMENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
+# Programs whose own arguments can carry the content written to (or decoded from) a file.
+_CONTENT_PROGRAMS = frozenset({
+    "sed", "awk", "gawk", "tee", "dd", "printf", "echo", "openssl", "gpg", "ex", "vim", "vi", "ed", "jq", "yq",
+    "envsubst", "install",
+})
+_INTERPRETERS = frozenset({"python", "node", "ruby", "perl", "bash", "sh", "zsh", "deno", "bun", "pwsh"})
+_INLINE_FLAG_RE = re.compile(r"^-[A-Za-z]*[ceE][A-Za-z]*$|^--(?:eval|command|print)(?:=|$)")
+
+
+def command_writes_sensitive(command: str) -> bool:
+    """A command whose text may hold the content of a denylisted file: a heredoc, a multi-line script,
+    a redirect into the file, or a content-carrying program (`sed -i`, `tee`, `python -c`) touching it."""
+    if "\n" in command.strip() or "<<" in command:
+        return True
+    for m in _REDIRECT_TARGET_RE.finditer(command):
+        if sensitive_path_reason(m.group("t").strip("\"'`")):
+            return True
+    for segment in _SEGMENT_SPLIT_RE.split(command):
+        words = [w for w in segment.split() if not _ASSIGNMENT_RE.match(w)]
+        while words and words[0] in ("sudo", "env", "command", "exec", "nice", "time", "xargs"):
+            words.pop(0)
+        if not words or not command_sensitive_reason(segment):
+            continue
+        program = re.sub(r"[\d.]+$", "", words[0].strip("\"'`").rsplit("/", 1)[-1])
+        if program in _CONTENT_PROGRAMS or (program in _INTERPRETERS and any(_INLINE_FLAG_RE.match(w) for w in words[1:])):
+            return True
+    return False
+
+
+def redact_command_paths(command: str) -> tuple[str, int]:
+    """Replace each denylisted path token in a shell command with `<sensitive-path>`, keeping the
+    runner and its flags (`mvn -s ci/settings.xml test` -> `mvn -s <sensitive-path> test`)."""
+    if not _DENY_HINT_RE.search(command.replace("\\", "/")):
+        return command, 0
+    out: list[str] = []
+    last = n = 0
+    for m in _CMD_TOKEN_RE.finditer(command):
+        tok = m.group(0)
+        if tok.startswith("-") or not sensitive_path_reason(tok):
+            continue
+        out.append(command[last:m.start()])
+        out.append(SENSITIVE_PATH)
+        last = m.end()
+        n += 1
+    out.append(command[last:])
+    return "".join(out), n
 
 
 _DIFF_HEADER_RE = re.compile(
@@ -675,7 +749,7 @@ _DIFF_HEADER_RE = re.compile(
 
 def drop_sensitive_diff_sections(text: str) -> tuple[str, int]:
     """Replace the bodies of diff/patch sections that touch denylisted paths (headers are kept)."""
-    if ("diff --git" not in text and "*** " not in text and "+++ " not in text and "Index: " not in text) or not _DENY_HINT_RE.search(text):
+    if ("diff --git" not in text and "*** " not in text and "+++ " not in text and "Index: " not in text) or not _DENY_HINT_RE.search(text.replace("\\", "/")):
         return text, 0
     out: list[str] = []
     dropping = False
@@ -833,7 +907,7 @@ class Redactor:
                 rk = self.redact_text(k, report, f"{path}.<key>") if k else k
                 while rk in dropped:
                     rk += "#"
-                dropped[rk] = self._drop(v, report, depth + 1, stack, k)
+                dropped[rk] = self._drop(v, report, depth + 1, stack, k, f"{path}.{rk}")
             return dropped
         out: dict[str, Any] = {}
         for k, v in obj.items():
@@ -853,15 +927,20 @@ class Redactor:
             out[rk] = self.redact_value(v, report, child, depth + 1, stack)
         return out
 
-    def _drop(self, obj: Any, report: RedactionReport, depth: int, stack: set[int], key: str | None = None) -> Any:
-        """Replace every string under a denylisted record, keeping ids, tool names and path keys."""
+    def _drop(self, obj: Any, report: RedactionReport, depth: int, stack: set[int], key: str | None = None,
+              path: str = "$") -> Any:
+        """Field-level filter for a record that refers to a denylisted path (fail closed per field).
+
+        Kept: EvoH structural fields whose values have an id or vocabulary shape (`event_id`, `kind`,
+        `scope`, `status`, ...), numbers and booleans, path fields, EvoH-derived one-line summaries, and
+        shell commands with each denylisted path replaced by `<sensitive-path>` (a command that can hold
+        the file's content, such as a redirect into it or a heredoc, is dropped). Every other string
+        (tool output, file content, free text, unknown fields) becomes `<dropped:sensitive_path>`.
+        """
         if depth > MAX_DEPTH:
             raise RedactionError(f"structure deeper than {MAX_DEPTH}")
         if isinstance(obj, str):
-            if key is not None and _norm_key(key) in _KEEP_KEYS and not _has_secretish_content(obj):
-                return obj
-            report.dropped_strings += 1
-            return DROPPED
+            return self._drop_string(obj, report, key, path)
         if obj is None or isinstance(obj, (bool, int, float)):
             return obj
         if isinstance(obj, (dict, list, tuple)):
@@ -877,12 +956,36 @@ class Redactor:
                         rk = self.redact_text(k, report, "$.<dropped-key>") if k else k
                         while rk in out:
                             rk += "#"
-                        out[rk] = self._drop(v, report, depth + 1, stack, k)
+                        out[rk] = self._drop(v, report, depth + 1, stack, k, f"{path}.{rk}")
                     return out
-                return [self._drop(v, report, depth + 1, stack) for v in obj]
+                # List items inherit their key: `failing` names, `paths` lists.
+                return [self._drop(v, report, depth + 1, stack, key, f"{path}[{i}]") for i, v in enumerate(obj)]
             finally:
                 stack.discard(id(obj))
         raise RedactionError(f"untraversable value of type {type(obj).__name__}")
+
+    def _drop_string(self, value: str, report: RedactionReport, key: str | None, path: str) -> str:
+        if not value:
+            return value
+        nk = _norm_key(key) if key is not None else ""
+        if nk in _COMMAND_KEYS and not _has_secretish_content(value) and not command_writes_sensitive(value):
+            text, n = redact_command_paths(value)
+            if n:
+                report.add(path, {"sensitive_path": n})
+            return self.redact_text(text, report, path)
+        if nk in _PATCH_KEYS:
+            return self.redact_text(value, report, path)
+        if (nk in _PATH_KEYS or nk in _PATH_LIST_KEYS) and not _has_secretish_content(value):
+            return self.redact_text(value, report, path)
+        if nk in _STRUCTURAL_KEYS and _STRUCTURAL_VALUE_RE.match(value):
+            return self.redact_text(value, report, path)
+        if nk in _DERIVED_KEYS and len(value) <= 500 and "\n" not in value and "\r" not in value:
+            text, n = redact_command_paths(value)
+            if n:
+                report.add(path, {"sensitive_path": n})
+            return self.redact_text(text, report, path)
+        report.dropped_strings += 1
+        return DROPPED
 
     @staticmethod
     def _sensitive_field(cls: str, v: str) -> bool:
@@ -897,7 +1000,15 @@ _PATH_KEYS = frozenset({"path", "filepath", "filename", "file", "notebookpath", 
 _PATH_LIST_KEYS = frozenset({"paths", "files", "filepaths"})
 _COMMAND_KEYS = frozenset({"command", "cmd", "script"})
 _PATCH_KEYS = frozenset({"patchtext", "patch", "diff"})
-_KEEP_KEYS = frozenset({"tool", "status", "type", "id", "callid", "partid", "messageid", "sessionid", "time", "start", "end", "timestamp", "exit", "truncated"}) | _PATH_KEYS
+# Under a denylisted record: EvoH-derived fields with id/vocabulary values (normalized key names).
+_STRUCTURAL_KEYS = frozenset({
+    "tool", "status", "type", "id", "callid", "partid", "messageid", "sessionid", "time", "start", "end", "timestamp",
+    "exit", "truncated", "eventid", "entryid", "noteid", "subgoalid", "kind", "scope", "module", "trusted",
+    "verificationstatus", "revision", "schema", "statefp", "at", "phase", "role", "split", "block", "via", "itemid",
+})
+_STRUCTURAL_VALUE_RE = re.compile(r"^[A-Za-z0-9_.:#@/+\-]{1,200}$")
+# EvoH-derived one-line text (verification summaries, selectors): kept with path replacement and detectors.
+_DERIVED_KEYS = frozenset({"summary", "verificationsummary", "untrustedreason", "testselector", "coverage", "failing"})
 
 
 def _norm_key(k: str) -> str:
@@ -941,7 +1052,7 @@ def record_sensitive_reason(d: Mapping[Any, Any]) -> str | None:
             r = _own_sensitive_reason(v)
             if r:
                 return r
-        elif nk in ("rawinput", "arguments", "args") and isinstance(v, str) and _DENY_HINT_RE.search(v):
+        elif nk in ("rawinput", "arguments", "args") and isinstance(v, str) and _DENY_HINT_RE.search(v.replace("\\", "/")):
             try:
                 parsed = json.loads(v)
             except ValueError:
@@ -969,15 +1080,24 @@ def redact_text(text: str, *, detectors: Sequence[Detector] | None = None) -> tu
     return r.redact_text(text, report), report
 
 
-def redact_capture(obj: Any, *, detectors: Sequence[Detector] | None = None) -> RedactionOutcome:
+def redact_capture(obj: Any, *, detectors: Sequence[Detector] | None = None, sensitive: str | None = None) -> RedactionOutcome:
     """Redact a capture record (JSON-shaped value or text). Never raises: on any failure the outcome
-    has `ok=False` and `value=None`, and the caller stores nothing."""
+    has `ok=False` and `value=None`, and the caller stores nothing.
+
+    `sensitive` (a denylist rule) filters `obj` as part of a record that refers to a denylisted path,
+    for callers that redact such a record one field at a time."""
     r = _DEFAULT if detectors is None else Redactor(detectors)
     report = RedactionReport()
     try:
-        value = r.redact_value(obj, report)
+        if sensitive:
+            report.dropped["$"] = str(sensitive)
+            value = r._drop(obj, report, 0, set())
+        else:
+            value = r.redact_value(obj, report)
     except RedactionError as exc:
-        return RedactionOutcome(False, None, None, f"RedactionError: {exc}")
+        # Internal diagnostics can contain a JSON path, whose keys are user content.
+        reason = "detectors did not converge" if str(exc).startswith("detectors did not converge at ") else "invalid structure"
+        return RedactionOutcome(False, None, None, f"RedactionError: {reason}")
     except Exception as exc:  # fail closed on detector bugs; the message may quote content
         return RedactionOutcome(False, None, None, f"{type(exc).__name__} during redaction")
     return RedactionOutcome(True, value, report.to_dict())

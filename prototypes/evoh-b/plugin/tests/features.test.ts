@@ -194,12 +194,16 @@ describe("EvohFeatures context gating", () => {
   function make(
     profileOf: (sid: string) => Record<string, unknown> | undefined,
     blocks: readonly Record<string, unknown>[] = [{ key: "evoh.state", text: "STATE" }],
+    protocol = 3,
   ): { f: EvohFeatures; log: string[] } {
     const log: string[] = [];
     const f = new EvohFeatures({} as never, new GatewayState("observe", true), opts, () =>
       fakeProcess((method, params) => {
+        // The sidecar's reply shape (core/sidecar.py hello): its protocol, and whether it accepted ours.
+        if (method === "hello") return { protocol, daily_protocol: protocol, pluginAccepted: protocol === 3 && params["protocol"] === 3 };
         if (method === "session.open") return profileOf(String(params["sessionID"]));
-        if (method === "session.render") return { blocks, tools: [] };
+        // As the sidecar does, render carries the session's current tools.
+        if (method === "session.render") return { blocks, tools: profileOf(String(params["sessionID"]))?.["tools"] ?? [] };
         return {};
       }, log),
     );
@@ -212,7 +216,8 @@ describe("EvohFeatures context gating", () => {
     await f.onContext(event);
     expect(Object.keys(event.tools).sort()).toEqual(["read", "shell"]);
     expect(event.system).toEqual([]);
-    expect(log).toEqual(["session.open"]);
+    // The handshake is the first line of every sidecar process; the stock session itself only opens.
+    expect(log).toEqual(["hello", "session.open"]);
   });
 
   it("views sessions get their blocks and only their allowed tools", async () => {
@@ -221,7 +226,20 @@ describe("EvohFeatures context gating", () => {
     await f.onContext(event);
     expect(Object.keys(event.tools).sort()).toEqual(["evoh_commit", "evoh_track", "read", "shell"]);
     expect(event.system).toEqual([{ type: "text", text: "STATE" }]);
-    expect(log).toEqual(["session.open", "session.render"]);
+    expect(log).toEqual(["hello", "session.open", "session.render"]);
+  });
+
+  it("refuses an older sidecar clearly for views as well as memory", async () => {
+    const { f, log } = make(() => ({ profile: "evoh-views", tools: ["evoh_track"], capture: true,
+      features: { views: true, capture: true } }), undefined, 2);
+    const event = { sessionID: "old", system: [] as unknown[], messages: [], tools: allTools() };
+    await f.onContext(event);
+    expect(event.system).toEqual([]);
+    expect(Object.keys(event.tools).sort()).toEqual(["read", "shell"]);
+    expect(log).toEqual(["hello", "session.open"]);
+    expect(f.health().dailyProtocolError).toContain("protocol 2");
+    expect(f.health().protocolState).toBe("mismatch");
+    expect(f.health().renderFailures).toBe(1);
   });
 
   it("tail blocks go after the history as one system message; once-per-session blocks stay in the system prompt", async () => {

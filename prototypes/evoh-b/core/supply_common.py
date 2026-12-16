@@ -4,7 +4,7 @@ Three generators build task bundles in the same form as `core/tasks.py`
 (`PreparedJavaTask` + `task_meta.json`, `workspace/` with a single `base` git commit,
 `hidden/reference_tests.patch`, `brief_easy.md`, `brief_hard.md`):
 
-- `core/raf_tasks.py`: reverse-applied fixes on pinned Gson HEAD;
+- `core/raf_tasks.py`: reverse-applied fixes on a pinned repository HEAD;
 - `core/logprof_tasks.py`: log- and profiling-heavy tasks (RQ-A2 stratum);
 - `core/fault_inject.py`: model-written fault injection (scripted tests only).
 
@@ -14,6 +14,10 @@ Every generator reduces to the same two-state contract, checked here by `validat
   the right reason (`diagnose_parent_failure`) on every repetition;
 - the **solution** tree (start plus the reference fix, same test sources) plus the patch must pass
   the reference test classes (`commit_run_verdict`) on every repetition.
+
+Every generator takes the source repository, its name, the Maven module and the output and supply directories
+explicitly (`--repo`, `--repo-name`, `--module`, `--out`, `--supply-dir`): nothing here names a repository or a
+recorded supply.
 
 Trees are plain directories that are also git repositories whose `base` commit is their current
 content (`rebase_tree`), so `worktree_patch` can diff them. Maven never runs in a canonical bundle
@@ -69,19 +73,25 @@ from .tasks import (
 )
 
 SUPPLY_VERSION = "evoh.supply.v1"
+# The checkout this package lives in: CI logs written into task evidence map it to a neutral path.
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_GSON_REPO = REPO_ROOT / "references" / "projects" / "gson"
-DEFAULT_OUT_ROOT = REPO_ROOT / "work" / "evoh-p-track" / "tasks"
-DEFAULT_SUPPLY_DIR = REPO_ROOT / "work" / "evoh-p-track" / "supply"
-# Tasks already used live in the pilot (their fix commits are excluded from new supply).
-DEFAULT_USED_TASK_SOURCES = (
-    REPO_ROOT / "work" / "evoh-a-pilot" / "tasks",
-    REPO_ROOT / "work" / "evoh-a-pilot" / "tasks.tar.zst",
-)
 MAX_MAVEN_PARALLEL = 4
 _GIT_DIFF_FLAGS = (
     "-c", "diff.noprefix=false", "-c", "diff.mnemonicPrefix=false", "-c", "core.quotePath=false",
 )
+
+
+def add_supply_args(ap: Any, *, module: bool = True) -> None:
+    """The source and destination flags every generator CLI requires (no repository-specific defaults)."""
+    from .study_spec import add_config_args
+
+    ap.add_argument("--repo", type=Path, required=True, help="git checkout of the source repository (its HEAD is pinned)")
+    ap.add_argument("--repo-name", required=True, help="the repository's name: task ids `<name>-<kind>-...` and briefs")
+    if module:
+        ap.add_argument("--module", required=True, help="the Maven module that holds the targeted sources")
+    ap.add_argument("--out", type=Path, required=True, help="task bundle root (registry.jsonl and one directory per task)")
+    ap.add_argument("--supply-dir", type=Path, required=True, help="supply logs, summaries and HEAD baselines")
+    add_config_args(ap)
 
 
 # ── git helpers ───────────────────────────────────────────────────────────────
@@ -163,8 +173,9 @@ def tree_fingerprint(tree: Path) -> str:
 
 # ── used-task exclusion ───────────────────────────────────────────────────────
 
-def load_used_task_commits(sources: Iterable[Path] = DEFAULT_USED_TASK_SOURCES) -> dict[str, str]:
-    """`commit_sha -> task_id` of tasks already used live (registry in a directory or a tar archive)."""
+def load_used_task_commits(sources: Iterable[Path]) -> dict[str, str]:
+    """`commit_sha -> task_id` of tasks already used live (registry in a directory or a tar archive); their fix
+    commits are excluded from new supply."""
     out: dict[str, str] = {}
 
     def _take(text: str) -> None:

@@ -23,10 +23,13 @@ from core.improver_adapter import ProposerError, ProposerReply
 from core.ledger import BudgetLedger, ObservableUnits, ReservationState, SpendCapReached
 from core.pilot import SpendGuard
 
-STUDY = O.DEFAULT_STUDY_ROOT
+REPO_ROOT = Path(__file__).resolve().parents[3]
+SPEC_FILE = REPO_ROOT / "work" / "evoh-b" / "opus-replay-20261211" / "spec.json"
+SPEC = O.ReplaySpec.load(SPEC_FILE)
+STUDY = SPEC.study_root
 F4 = STUDY / "stream-f4" / "blocks" / "block-000" / "work" / "gson-56283e3343" / "attempt-1"
 F2_B8 = STUDY / "stream-f2" / "blocks" / "block-002" / "work" / "gson-b8bc58254c" / "attempt-1"
-TASKS = O.REPO_ROOT / "work" / "evoh-a-pilot" / "tasks"
+TASKS = SPEC.tasks_dirs[0]
 recorded = pytest.mark.skipif(
     not (F4 / "h2" / "context" / "inv1").is_dir() or not (F2_B8 / "h2" / "context" / "inv1").is_dir()
     or not (TASKS / "gson-56283e3343" / "workspace").is_dir(),
@@ -42,24 +45,29 @@ def _files(root: Path) -> dict[str, int]:
 def _args(*argv: str) -> argparse.Namespace:
     ap = argparse.ArgumentParser()
     O.add_opus_replay_parser(ap.add_subparsers())
-    return ap.parse_args(["opus-replay", *argv])
+    return ap.parse_args(["opus-replay", "--spec", str(SPEC_FILE), *argv])
 
 
 # ── recorded inputs ──────────────────────────────────────────────────────────────────────────────
 
 
 @recorded
-def test_default_stages_resolve_to_the_most_recent_stream_with_complete_inputs() -> None:
-    got = {s.stage_id: O.resolve_stage_source(STUDY, s) for s in O.select_stages(None, None)}
-    assert list(got) == list(O.DEFAULT_STAGES)
+def test_spec_stages_resolve_to_the_most_recent_stream_with_complete_inputs() -> None:
+    # The spec pins each stage to the stream and block the recorded run used; unpinned, the same stages resolve
+    # to them as the most recent streams holding complete inputs.
+    pinned = {s.stage_id: O.resolve_stage_source(STUDY, s) for s in O.select_stages(SPEC.stages, None)}
+    unpinned = [O.StageSpec(s.task_id, s.label) for s in O.select_stages(SPEC.stages, None)]
+    got = {s.stage_id: O.resolve_stage_source(STUDY, s) for s in unpinned}
+    assert list(got) == [s.split("@")[0] for s in SPEC.stages] and len(got) == 6
     for sid, src in got.items():
         assert not src.missing(), sid
         want = ("stream-f4", "block-000") if sid.startswith("gson-56283e3343") else ("stream-f2", "block-002")
         assert (src.stream, src.block, src.attempt_dir.name) == (*want, "attempt-1"), sid
+        assert pinned[sid].attempt_dir == src.attempt_dir
     # Older streams hold the same task with complete inputs; pinning one selects it.
-    pinned = O.resolve_stage_source(STUDY, O.StageSpec.parse("gson-56283e3343:inv1@stream-r2"))
-    assert (pinned.stream, pinned.block) == ("stream-r2", "block-000")
-    assert pinned.recorded_at < got["gson-56283e3343:inv1"].recorded_at
+    older = O.resolve_stage_source(STUDY, O.StageSpec.parse("gson-56283e3343:inv1@stream-r2"))
+    assert (older.stream, older.block) == ("stream-r2", "block-000")
+    assert older.recorded_at < got["gson-56283e3343:inv1"].recorded_at
 
 
 @recorded
@@ -392,18 +400,35 @@ def test_an_error_in_one_stage_is_recorded_and_the_next_stage_runs(tmp_path: Pat
 
 def test_cli_defaults_and_stage_selection() -> None:
     a = _args()
-    assert (a.cap_usd, a.margin_usd, a.replicates, a.variant, a.executor_variant) == (15.0, 1.5, 2, O.DEFAULT_VARIANT, "medium")
+    assert (a.cap_usd, a.margin_usd, a.replicates, a.variant, a.executor_variant) == (15.0, 1.5, 2, None, None)
     assert a.func is O.cmd_opus_replay and a.out_dir is None and not a.mock and a.stage_attempts == 2
-    assert [s.stage_id for s in O.select_stages(None, None)] == list(O.DEFAULT_STAGES) and len(O.DEFAULT_STAGES) == 6
-    assert [s.stage_id for s in O.select_stages(None, ["agg1"])] == ["gson-56283e3343:agg1", "gson-b8bc58254c:agg1"]
+    assert SPEC.variant == "github-copilot/claude-opus-5.5#high"
+    assert [s.stage_id for s in O.select_stages(SPEC.stages, None)] == [s.split("@")[0] for s in SPEC.stages]
+    assert [s.stage_id for s in O.select_stages(SPEC.stages, ["agg1"])] == ["gson-56283e3343:agg1", "gson-b8bc58254c:agg1"]
     assert O.StageSpec.parse("gson-x:dom1@stream-f2/block-002") == O.StageSpec("gson-x", "dom1", "stream-f2", "block-002")
     with pytest.raises(ValueError):
         O.StageSpec.parse("gson-x")
     with pytest.raises(ValueError, match="twice"):
         O.select_stages(["a:inv1", "a:inv1"], None)
+    with pytest.raises(ValueError, match="no stage"):
+        O.select_stages([], None)
     base = O.ModelRef.parse("github-copilot/claude-opus-5.5#xhigh")
     assert O.parse_variant("high", base).canonical == "github-copilot/claude-opus-5.5#high"
     assert O.parse_variant("github-copilot/claude-opus-5.5#max", base).variant == "max"
+
+
+def test_cli_requires_a_spec_and_a_live_out_dir(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    ap = argparse.ArgumentParser()
+    O.add_opus_replay_parser(ap.add_subparsers())
+    with pytest.raises(SystemExit):
+        ap.parse_args(["opus-replay"])  # --spec is required
+    assert "--spec" in capsys.readouterr().err
+    with pytest.raises(SystemExit, match="--out-dir is required"):
+        O.run_opus_replay(_args())
+    bad = tmp_path / "spec.json"
+    bad.write_text(json.dumps({"schema": "evoh-b.b1_l3_spec/v1"}))
+    with pytest.raises(O.SpecError, match="schema"):
+        O.ReplaySpec.load(bad)
 
 
 def test_evoh_live_check_opus_replay_once_registered(capsys: pytest.CaptureFixture[str]) -> None:
@@ -432,8 +457,9 @@ def test_mock_replay_of_one_stage_end_to_end(tmp_path: Path, capsys: pytest.Capt
     assert _files(F2_B8 / "h2" / "context") == before
     report = json.loads((out / "opus_replay.json").read_text())
     assert report["mode"] == "mock" and not report["partial"] and report["spent_usd"] == 0.0
-    assert report["variants"] == {"reference": "github-copilot/claude-opus-5.5#xhigh", "alternative": O.DEFAULT_VARIANT,
+    assert report["variants"] == {"reference": "github-copilot/claude-opus-5.5#xhigh", "alternative": SPEC.variant,
                                   "alternative_as_run": "evoh-mock/mock-model#high"}
+    assert report["limits"] == [*O.LIMITS, *SPEC.limits] and report["spec"] == str(SPEC_FILE.resolve())
     (st,) = report["stages"]
     assert st["status"] == "complete"
     alt_s = st["sessions"]["alternative"]

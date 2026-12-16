@@ -12,6 +12,10 @@ Each decision lists the evidence, the options and a recommendation. A–F are th
   the task's base runs, improver library), D (strip proven-harmful components before promotion, record negative
   credit), E (audit selection before changing it), F (continue a stream from another stream's saved state).
 - **Open:** G (task supply), H (C11 evolution), I (visibility priors), J (authoring cost), K, L.
+- **Decided 2026-12-14** (design Appendix E): G (task supply across all roots; TaskSpec stream tasks), I (`none` as
+  the default arm, ε 0.20 annealed to 0.10, weights 2:2:1), J (Opus `#high`, after Step 8), K (detached runs on disk,
+  heartbeat, status and stop), L (automatic re-screen of `defect` and `screen_unverified` research entries when the
+  screen version changes) and the block size (3 warm-up blocks of one wave, then 2 × `parallel`). H remains open.
 - **Next milestone:** fixes and measurements first, then reassess. **Budget:** up to about $40.
 - **Runs** execute from the agent session. Keep them short: a session crash interrupts them, and resume re-runs the
   interrupted task.
@@ -121,6 +125,11 @@ tasks). The other 52 groups (`fault` 35, `logprof` 9, `raf` 8) are TaskSpec task
 3. Stay with 7-task streams, which are too short for retention claims.
 
 **Recommendation: 1**, as the main engineering item before the next tranche.
+
+**Correction (2026-12-14).** The 52 P-track groups are ordinary Maven bundles, not TaskSpec tasks. The stream refused
+none of them; it never reached them because its default task directory held only the 7 pilot bundles and
+`--tasks-dir` took one path. The only TaskSpec tasks are VEK (1 group, 6 tasks) and the frontier tasks (3 groups). The
+work of 2026-12-14 makes task roots and manifests configurable and repeatable, and adds a generic TaskSpec path.
 
 ## H. C11 evolution (D-6, D-7)
 

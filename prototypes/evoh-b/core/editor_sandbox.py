@@ -580,6 +580,8 @@ class EditorSandbox:
         slots_dir: Path | None = None,
         maven_module: str | None = None,
         systemd_env: Mapping[str, str] | None = None,
+        check_commands: Sequence[str] = (),
+        probes_applicable: bool = True,
     ) -> None:
         self.root = Path(context_dir).resolve()
         if not self.root.is_dir():
@@ -605,6 +607,8 @@ class EditorSandbox:
         self.openjml_home = Path(openjml_home) if (openjml_home and Path(openjml_home).is_dir()) else None
         self.limits = limits or ResourceLimits()
         self.maven_module = maven_module or ""
+        self.check_commands = tuple(str(c) for c in check_commands)
+        self.probes_applicable = bool(probes_applicable)
         base = _default_base_dir()
         self._owned_state: Path | None = None
         if state_dir is None:
@@ -644,6 +648,8 @@ class EditorSandbox:
             prefer_cgroup=bool(cfg.get("prefer_cgroup", True)),
             slots_dir=_p("slots_dir"),
             maven_module=str(cfg.get("maven_module") or "") or None,
+            check_commands=tuple(str(c) for c in cfg.get("check_commands") or ()),
+            probes_applicable=bool(cfg.get("probes_applicable", True)),
             systemd_env=(
                 {str(k): str(v) for k, v in dict(cfg["systemd_env"]).items()} if isinstance(cfg.get("systemd_env"), Mapping) else None
             ),
@@ -889,6 +895,8 @@ class EditorSandbox:
             "EVOH_M2_LOCAL": _M2_RW,
             "EVOH_M2_TAIL": _M2_RO if (self.m2_repo is not None and self.m2_repo.is_dir()) else "",
             "EVOH_MAVEN_MODULE": self.maven_module,
+            "EVOH_CHECK_COMMANDS": json.dumps(list(self.check_commands)) if self.check_commands else "",
+            "EVOH_PROBES": "1" if self.probes_applicable else "0",
         }
         if self.openjml_home is not None:
             env_map["OPENJML_HOME"] = "/opt/openjml"
@@ -1071,7 +1079,9 @@ class EditorShellConfig:
     With `enabled=True`, `GatewayProposer` starts each authoring session's private OpenCode service
     with the evoh plugin's `editorShell` option pointing at that session's staged workspace; the
     built-in `shell` stays denied. Toolchain paths default to `discover_java_toolchain()`.
-    `maven_module` becomes the default `-pl` module of `run-tests`/`run-probes`.
+    `maven_module` becomes the default `-pl` module of `run-tests`/`run-probes`. For tasks without a Maven build
+    (command, VEK, frontier tasks) `check_commands` are the task's public checks, which `run-tests` runs instead of
+    Maven, and `probes_applicable=False` makes `run-probes` report that probes do not apply.
     """
 
     enabled: bool = False
@@ -1087,6 +1097,8 @@ class EditorShellConfig:
     max_output_chars: int = 30_000
     slots_dir: Path | None = None
     readonly_roles: bool = False  # also give the shell to selector/reflector/reader sessions
+    check_commands: tuple[str, ...] = ()  # the task's public checks (non-Maven tasks): `run-tests` runs these
+    probes_applicable: bool = True  # False: candidate-independent probes do not exist for the task kind
 
     def sandbox_config(self, *, root: Path, state_dir: Path) -> dict[str, Any]:
         java_home, m2_repo, mvn_bin = self.java_home, self.m2_repo, self.mvn_bin
@@ -1113,6 +1125,9 @@ class EditorShellConfig:
             "systemd_env": user_bus_env(),
             "maven_module": self.maven_module,
             "max_output_chars": self.max_output_chars,
+            # Tasks without a Maven build only (Maven sandbox configs stay as they were).
+            **({"check_commands": list(self.check_commands)} if self.check_commands else {}),
+            **({"probes_applicable": False} if not self.probes_applicable else {}),
         }
 
     def write_sandbox_config(self, path: Path, *, root: Path, state_dir: Path) -> Path:
@@ -1155,8 +1170,9 @@ class EditorShellConfig:
 _HELPERS_PY = r'''"""EvoH editor-sandbox helpers (`context/bin/`). They read views and write only to scratch/.
 
 apply-candidate <label>     copy context/source/ to scratch/<label>/ and apply the candidate's patch
-run-tests [--dir D] [...]   offline Maven test run with the executor's Maven arguments
-run-probes [--dir D]        compile and run the probe readings in context/probes/ against a copy
+run-tests [--dir D] [...]   offline Maven test run with the executor's Maven arguments (the task's public check
+                            commands instead, for tasks without a Maven build)
+run-probes [--dir D]        compile and run the probe readings in context/probes/ against a copy (Maven tasks)
 fitness                     print the read-only fitness views (context/fitness/)
 lid                         print the read-only LID telemetry view (context/telemetry/lid.md)
 run-program <name> [...]    run context/harness/programs/<name>/program.py offline (no sub-calls)
@@ -1183,9 +1199,12 @@ CTX = Path(os.environ.get("EVOH_CONTEXT") or HERE.parent)
 ROOT = Path(os.environ.get("EVOH_ROOT") or CTX)
 SCRATCH = Path(os.environ.get("EVOH_SCRATCH") or (ROOT / "scratch"))
 MVN = os.environ.get("EVOH_MVN") or "mvn"
-M2_LOCAL = os.environ.get("EVOH_M2_LOCAL") or "/tmp/evoh-m2-local"
+M2_LOCAL = os.environ.get("EVOH_M2_LOCAL") or str(
+    Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache")) / "evoh" / "m2")  # on disk, as core/paths.py
 M2_TAIL = os.environ.get("EVOH_M2_TAIL") or ""
 DEFAULT_MODULE = os.environ.get("EVOH_MAVEN_MODULE") or ""
+CHECK_COMMANDS = json.loads(os.environ.get("EVOH_CHECK_COMMANDS") or "[]")
+PROBES_APPLICABLE = os.environ.get("EVOH_PROBES", "1") != "0"
 # Mirrors core/signals.py MavenSettings (flags, skip flags, test-goal flags).
 MAVEN_FLAGS = ["-B", "-ntp", "-o"]
 SKIP_FLAGS = ["-Dspotless.check.skip=true", "-Dcheckstyle.skip=true", "-Drat.skip=true", "-Denforcer.skip=true"]
@@ -1381,6 +1400,8 @@ def run_tests(argv):
     ap.add_argument("--tail", type=int, default=60, help="lines of Maven output shown on a build failure")
     a, extra = ap.parse_known_args(argv)
     d = resolve_dir(a.dir, CTX / "source")
+    if CHECK_COMMANDS:
+        return run_check_commands(d, a.tail)
     if not (d / "pom.xml").is_file():
         return fail(f"no pom.xml in {show(d)}")
     module = DEFAULT_MODULE if a.module is None else ("" if a.module in (".", "") else a.module)
@@ -1400,6 +1421,22 @@ def run_tests(argv):
     if rc != 0:
         return 2
     return 1 if (tot["failures"] or tot["errors"]) else 0
+
+
+def run_check_commands(d, tail):
+    """The task's public checks (tasks without a Maven build), each in `d` with bash."""
+    if not d.is_dir():
+        return fail(f"no directory {show(d)}")
+    failed = 0
+    for i, cmd in enumerate(CHECK_COMMANDS, start=1):
+        rc, out, log = run_logged(["/bin/bash", "-c", cmd], d, f"check{i}")
+        status = "passed" if rc == 0 else ("timeout" if rc is None else f"failed (exit {rc})")
+        print(f"check {i}: `{cmd}` in {show(d)}: {status}  log: {show(log)}")
+        if rc != 0:
+            failed += 1
+            print("\n".join(out.splitlines()[-tail:]))
+    print(f"checks: {len(CHECK_COMMANDS) - failed}/{len(CHECK_COMMANDS)} passed")
+    return 1 if failed else 0
 
 
 def _safe_rel(rel):
@@ -1490,6 +1527,10 @@ def run_probes(argv):
     ap.add_argument("--timeout", type=float, default=300.0)
     ap.add_argument("--keep", action="store_true", help="keep scratch/.probes/<reading>/ copies")
     a = ap.parse_args(argv)
+    if not PROBES_APPLICABLE:
+        print("run-probes: not applicable to this task (candidate-independent probes exist for Java/Maven tasks only); "
+              "use run-tests for the task's public checks")
+        return 3
     module = DEFAULT_MODULE if a.module is None else ("" if a.module in (".", "") else a.module)
     readings = load_readings(module)
     if a.reading:
@@ -1722,7 +1763,8 @@ Run them through `evoh_shell`; they are on PATH inside the sandbox. They read th
 - `apply-candidate <label>`: copy `context/source/` to `scratch/<label>/` and apply candidate `<label>`'s
   patch (`context/pool/<label>/` or `context/deliverables/<label>.md`).
 - `run-tests [--dir scratch/<label>] [--module M] [-Dtest=Class]`: offline Maven tests with the executor's
-  Maven arguments; prints the Surefire summary (exit 0 pass, 1 test failures, 2 build failure).
+  Maven arguments; prints the Surefire summary (exit 0 pass, 1 test failures, 2 build failure). For a task without
+  a Maven build it runs the task's public check commands instead (exit 0 all pass, 1 otherwise).
 - `run-probes [--dir scratch/<label>]`: compile and run each probe reading in `context/probes/` against a
   copy (test sources reset to the start state); prints PASS/FAIL per reading.
 - `fitness`, `lid`: print the fitness and LID telemetry views.

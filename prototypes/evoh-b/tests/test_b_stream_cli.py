@@ -9,10 +9,12 @@ import shutil
 import pytest
 
 from core.cli import main as evoh_cli_main
-from core.evoh_b_cli import DEFAULT_TASKS_DIR, load_stream_tasks
+from core.evoh_b_cli import load_stream_tasks
 from core.gateway import DEFAULT_OPENCODE_BIN
 from core.records import SplitKind
 
+# The recorded Gson pilot bundles (one of the research task roots, `work/evoh-b/evoh-research.toml`).
+DEFAULT_TASKS_DIR = Path(__file__).resolve().parents[3] / "work" / "evoh-a-pilot" / "tasks"
 TASK = "gson-e83ef91dc7"
 needs_tasks = pytest.mark.skipif(not (DEFAULT_TASKS_DIR / TASK).is_dir(), reason="recorded Gson task bundles missing")
 

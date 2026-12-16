@@ -93,6 +93,8 @@ def test_promote_daily_requires_a_structured_gate_evaluation_and_operator_approv
                        "--operator-approved"])
     assert HarnessArchive(root).daily_champion_id is None
     capsys.readouterr()
-    assert evoh_cli_main(["archive", "promote-daily", "--root", str(root), "--tree-id", tree_id, "--gate-evaluation", str(gp),
-                          "--operator-approved"]) == 0
-    assert HarnessArchive(root).daily_champion_id == tree_id
+    # Hand-written gate JSON is refused even with approval; tests/test_fix_recommend.py covers the computed record.
+    with pytest.raises(PermissionError, match="core/gate.py"):
+        evoh_cli_main(["archive", "promote-daily", "--root", str(root), "--tree-id", tree_id, "--gate-evaluation", str(gp),
+                       "--operator-approved"])
+    assert HarnessArchive(root).daily_champion_id is None

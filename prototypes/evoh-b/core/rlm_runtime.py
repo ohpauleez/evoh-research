@@ -1,11 +1,13 @@
 """Stage 3a RLM runtimes and reservation-enforcing Gateway HTTP shim (§9.3, P4).
 
 Standardizes on the two real pinned local runtimes behind a common `RLMRuntime` protocol:
-1. `HarnessCGRuntime`: wraps pinned `references/projects/harness-cg/src/rlm_train/worker.py`
-   (stdlib-only JSONL stdio worker) behind `GatewaySubCallHttpShim` with optional Bubblewrap
+1. `HarnessCGRuntime`: wraps harness-cg's `src/rlm_train/worker.py` (stdlib-only JSONL stdio worker, MIT,
+   vendored verbatim as `core/vendor/harness_cg/worker.py`; `[toolchain] rlm_worker` selects another copy)
+   behind `GatewaySubCallHttpShim` with optional Bubblewrap
    sandboxing (`use_bwrap=True`). Fixes harness-cg's check-then-dispatch budget race by
    enforcing atomic reservations in `GatewaySubCallBridge`.
-2. `PrimeAgentRuntime`: wraps pinned `references/projects/prime-agent/prime-agent-runtime/src`
+2. `PrimeAgentRuntime`: wraps pinned `references/projects/prime-agent/prime-agent-runtime/src` (a research
+   checkout; `[toolchain] prime_agent_src` selects another location)
    (`python -m rlm.repl`, protocol v3) and bridges `llm_query` / `llm_query_batched` over
    stdio `host_request` / `host_reply` directly into `GatewaySubCallBridge` (zero network socket
    required inside the REPL, enabling `--unshare-net` + `--clearenv` Bubblewrap isolation).
@@ -50,10 +52,32 @@ from .ledger import BudgetExceededError, BudgetLedger, ObservableUnits, Reservat
 
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-HARNESS_CG_WORKER_PATH = REPO_ROOT / "references" / "projects" / "harness-cg" / "src" / "rlm_train" / "worker.py"
+# The vendored harness-cg worker (core/vendor/harness_cg/README.md); `[toolchain] rlm_worker` overrides it.
+VENDORED_HARNESS_CG_WORKER = Path(__file__).resolve().parent / "vendor" / "harness_cg" / "worker.py"
+HARNESS_CG_WORKER_PATH = VENDORED_HARNESS_CG_WORKER
 PRIME_AGENT_RUNTIME_SRC = (
     REPO_ROOT / "references" / "projects" / "prime-agent" / "prime-agent-runtime" / "src"
 )
+
+
+def _toolchain_setting(key: str, cfg: Any = None) -> str:
+    if cfg is None:
+        from .config import load_config
+
+        cfg = load_config()
+    return str(cfg.section("toolchain").get(key) or "")
+
+
+def harness_cg_worker_path(cfg: Any = None) -> Path:
+    """The RLM REPL worker: `[toolchain] rlm_worker` when configured, else the vendored copy."""
+    raw = _toolchain_setting("rlm_worker", cfg)
+    return Path(raw).expanduser() if raw else VENDORED_HARNESS_CG_WORKER
+
+
+def prime_agent_runtime_src(cfg: Any = None) -> Path:
+    """The prime-agent runtime sources: `[toolchain] prime_agent_src` when configured, else the research checkout."""
+    raw = _toolchain_setting("prime_agent_src", cfg)
+    return Path(raw).expanduser() if raw else PRIME_AGENT_RUNTIME_SRC
 
 
 class RLMRuntimeError(RuntimeError):
@@ -833,7 +857,7 @@ def build_bwrap_prefix(
 
 
 class HarnessCGRuntime:
-    """Adapter wrapping `references/projects/harness-cg/src/rlm_train/worker.py` (§9.3, §2.5, Tier A8).
+    """Adapter wrapping the harness-cg REPL worker (`harness_cg_worker_path()`; §9.3, §2.5, Tier A8).
 
     Defaults to Bubblewrap sandboxing (`use_bwrap=True`) with `--unshare-net`, `--clearenv`,
     a temporary copy of `worker.py` (the repository is never mounted), and a scoped Unix-domain
@@ -846,7 +870,7 @@ class HarnessCGRuntime:
         self,
         bridge: GatewaySubCallBridge,
         *,
-        worker_path: Path = HARNESS_CG_WORKER_PATH,
+        worker_path: Path | None = None,
         python_bin: str | None = None,
         exec_timeout_s: float = 180.0,
         mem_cap_gb: float = 4.0,
@@ -863,7 +887,7 @@ class HarnessCGRuntime:
         if not use_bwrap:
             raise ValueError("the RLM REPL runs model-written code and never runs unsandboxed (use_bwrap=False refused)")
         self.bridge = bridge
-        self._worker_path = Path(worker_path).resolve()
+        self._worker_path = Path(worker_path if worker_path is not None else harness_cg_worker_path()).resolve()
         # Prefer system `/usr/bin/python3` for the stdlib-only worker under Bubblewrap so HOME/.local is never mounted.
         if python_bin is not None:
             self._python_bin = python_bin
@@ -892,7 +916,9 @@ class HarnessCGRuntime:
 
     def start(self, rollout_id: str, *, context: Any) -> None:
         if not self._worker_path.is_file():
-            raise RuntimeUnavailableError(f"harness-cg worker.py not found at {self._worker_path}")
+            raise RuntimeUnavailableError(
+                f"harness-cg worker.py not found at {self._worker_path}: set `[toolchain] rlm_worker` in an evoh.toml "
+                f"layer to a copy of harness-cg's src/rlm_train/worker.py (the package ships one at {VENDORED_HARNESS_CG_WORKER})")
         self._scratch = Path(tempfile.mkdtemp(prefix=f"evoh-hcg-{rollout_id[:16]}-"))
         # Tier A8: copy worker.py into an isolated temp directory so the repository is never mounted.
         worker_stage = self._scratch / "_worker"
@@ -1115,7 +1141,7 @@ class PrimeAgentRuntime:
         self,
         bridge: GatewaySubCallBridge,
         *,
-        runtime_src: Path = PRIME_AGENT_RUNTIME_SRC,
+        runtime_src: Path | None = None,
         python_bin: str = sys.executable,
         exec_timeout_s: float = 180.0,
         use_bwrap: bool = True,
@@ -1123,7 +1149,7 @@ class PrimeAgentRuntime:
         if not use_bwrap:
             raise ValueError("the RLM REPL runs model-written code and never runs unsandboxed (use_bwrap=False refused)")
         self.bridge = bridge
-        self._runtime_src = Path(runtime_src).resolve()
+        self._runtime_src = Path(runtime_src if runtime_src is not None else prime_agent_runtime_src()).resolve()
         self._python_bin = python_bin
         self._exec_timeout_s = exec_timeout_s
         self._use_bwrap = use_bwrap
@@ -1135,7 +1161,8 @@ class PrimeAgentRuntime:
 
     def start(self, rollout_id: str, *, context: Any) -> None:
         if not (self._runtime_src / "rlm" / "repl.py").is_file():
-            raise RuntimeUnavailableError(f"prime-agent rlm.repl not found under {self._runtime_src}")
+            raise RuntimeUnavailableError(f"prime-agent rlm.repl not found under {self._runtime_src}: set "
+                                          "`[toolchain] prime_agent_src` to prime-agent's prime-agent-runtime/src")
         self._rollout_id = rollout_id
         self._scratch = Path(tempfile.mkdtemp(prefix=f"evoh-prime-{rollout_id[:16]}-"))
 

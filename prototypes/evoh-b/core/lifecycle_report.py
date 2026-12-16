@@ -27,7 +27,11 @@ C11_TRANSITIONS = (
     ("c11.listed.seed", "the sidecar listed a seed program to the executor"),
     ("c11.listed.delivered", "the sidecar listed a program delivered by the run's tree"),
     ("c11.called", "the executor called `evoh_program`"),
-    ("c11.accepted", "a call returned verified output"),
+    ("c11.accepted", "a call returned oracle-accepted output (see the separate verified claims)"),
+    ("c11.pointers_valid", "a call's evidence pointers resolved to existing source lines"),
+    ("c11.relations_valid", "a call's declaration relations matched the independent index"),
+    ("c11.complete", "a call included every relevant declaration in the independent index"),
+    ("c11.answer_verified", "a call's semantic answer was verified, including completeness"),
     ("c11.abstained", "a call abstained (its contract's abstention)"),
     ("c11.oracle_rejected", "the kernel oracle rejected a call's output (shown as an unverified abstention)"),
     ("c11.refused", "the sub-call envelope refused a sub-call before dispatch"),
@@ -113,6 +117,10 @@ def _program_calls(t: _Tally, session: Mapping[str, Any], where: str, sub_model:
             t.add("c11.abstained", w)
         elif c.get("accepted"):
             t.add("c11.accepted", w)
+        claims = c.get("oracle_claims") or {}
+        for claim in ("pointers_valid", "relations_valid", "complete", "answer_verified"):
+            if claims.get(claim) is True and not c.get("abstained"):
+                t.add(f"c11.{claim}", w)
         if int(c.get("refused_sub_calls") or 0) > 0:
             t.add("c11.refused", w)
         if not c.get("executed_ok", c.get("ok", True)):

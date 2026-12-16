@@ -127,7 +127,11 @@ def distill_daily_lesson(
     model: ModelRef | None = None,
     replayed: bool = False,
 ) -> LessonRevision:
-    """Distill a captured DEV daily session into an admitted `daily/<project>` lesson revision."""
+    """Legacy explicit capture adapter: retain an unreviewed DEV lesson, not active memory.
+
+    This format has no outcome-bearing grounding contract. Use core.daily for new
+    captures; an operator must review legacy lessons before daily retrieval.
+    """
     if captured.assigned_split != SplitKind.DEV:
         raise ValueError(
             f"P1 violation: daily session {captured.session_id} assigned to {captured.assigned_split.value} "
@@ -180,6 +184,10 @@ def distill_daily_lesson(
         procedure=final_proc,
         domain=captured.project,
         task_type="daily",
+        judge_only=True,
+        confidence_cap=0.6,
+        applicability=(("daily_status", "pending"), ("grounding", "legacy_unverified"),
+                       ("session_id", captured.session_id)),
     )
     store.admit_lesson(lesson, require_pointers=True)
     return lesson

@@ -56,7 +56,10 @@ def test_replay_marks_belief_stale_after_every_edit(tmp_path: Path) -> None:
     root = str(tmp_path / "recorded")
     (run / "executor_env.json").write_text(json.dumps({"workspace_dir": root}))
     events = [
-        _event("shell", {"command": "mvn -o -q test"}, "", {"metadata": {"exit": 0}}),
+        # Recorded output of a passing quiet run (exit 0): `mvn -q` prints no test summary on success.
+        _event("shell", {"command": "mvn -o -q test"},
+               "OpenJDK 64-Bit Server VM warning: Ignoring option --illegal-access=deny; support was removed in 17.0\n"
+               "java.time fields are accessible: true\n", {"metadata": {"exit": 0}}),
         _event("write", {"path": f"{root}/src/A.java", "content": "class A { int x; }\n"}),
         _event("shell", {"command": "mvn -o -q test"}, "[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0", {"metadata": {"exit": 1}}),
         _event("patch", {"patchText": "*** Begin Patch\n*** Update File: src/A.java\n@@\n-class A { int x; }\n+class A { int y; }\n*** End Patch"}),

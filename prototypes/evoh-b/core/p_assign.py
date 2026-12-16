@@ -18,8 +18,9 @@ possible. Only the secret's SHA-256 is written; `verify_reveal` checks the keyed
 Routing (Tier A1): `load_frozen_manifest` and `resolve_task_splits` fail closed. A missing manifest
 raises; learning arms refuse unknown tasks and every non-DEV task (or task with non-DEV ancestry);
 forced-DEV addenda (`evoh.assignment_addendum/v1`, validated by `validate_addendum`) are the only way
-to add tasks, and the evoh-b addenda under `work/evoh-b/assignment/` load by default with the default
-manifest.
+to add tasks. Which manifest and addenda apply is configuration: `[paths].manifests` (the first entry is the
+frozen manifest, the rest are its addenda; `configured_manifests`) unless a caller passes a manifest. The
+`addendum-*.json` files next to a manifest always load with it.
 """
 from __future__ import annotations
 
@@ -52,6 +53,7 @@ class PoolTask:
     reverts_commit: str | None = None
     commit_sha: str | None = None
     touched_methods: tuple[str, ...] = field(default_factory=tuple)
+    repository: str = ""  # the bundle's repository (grouping keys issue, revert and method links per repository)
 
 
 def _as_list(v: Any) -> list[str]:
@@ -101,6 +103,7 @@ def load_pool(task_roots: Sequence[Path], *, bands: Mapping[str, str], pilot_roo
                 patch_id=str(vs.get("patch_id") or ""), normalized_diff_hash=str(vs.get("normalized_diff_hash") or ""),
                 issue_refs=tuple(_as_list(vs.get("issue_refs"))), reverts_commit=vs.get("reverts_commit"),
                 commit_sha=str(vs.get("fix_sha") or row.get("commit_sha") or "") or None, touched_methods=tuple(methods),
+                repository=str(row.get("repository") or ""),
             ))
     return pool, excluded
 
@@ -108,7 +111,7 @@ def load_pool(task_roots: Sequence[Path], *, bands: Mapping[str, str], pilot_roo
 def build_manifest(pool: Sequence[PoolTask], secret: bytes, *, raf_holdout: int, raf_vault: int, fault_holdout: int,
                    fault_vault: int, excluded: Sequence[Mapping[str, Any]] = (), custody_mode: str = "detective") -> dict[str, Any]:
     by_id = {t.task_id: t for t in pool}
-    cands = [TaskCandidate(task_id=t.task_id, repository="gson", presentation="hard", band=t.band or "unknown", timestamp=t.timestamp,
+    cands = [TaskCandidate(task_id=t.task_id, repository=t.repository, presentation="hard", band=t.band or "unknown", timestamp=t.timestamp,
                            patch_id=t.patch_id, normalized_diff_hash=t.normalized_diff_hash, issue_refs=t.issue_refs,
                            reverts_commit=t.reverts_commit, commit_sha=t.commit_sha, touched_methods=t.touched_methods)
              for t in pool]
@@ -175,12 +178,6 @@ def verify_manifest(manifest: Mapping[str, Any], secret: bytes) -> bool:
     return sha256_json({k: v for k, v in manifest.items() if k != "manifest_sha256"}) == manifest["manifest_sha256"]
 
 
-_REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_MANIFEST_PATH = _REPO_ROOT / "work" / "evoh-p-track" / "assignment" / "manifest.json"
-DEFAULT_ADDENDA_DIR = _REPO_ROOT / "work" / "evoh-p-track" / "assignment"
-# evoh-b forced-DEV addenda (VEK, frontier and composed tasks). Loaded by default only together with the
-# default frozen manifest: they name that manifest's SHA-256.
-EVOH_B_ADDENDA_DIR = _REPO_ROOT / "work" / "evoh-b" / "assignment"
 ADDENDUM_KIND = "evoh.assignment_addendum/v1"
 # Forced-DEV rules added by the evoh-b plan (docs/evoh_prototypeB.md §0 "Data use": VEK, JVM1, CON1, JML1 and
 # composed tasks join the manifest as forced-DEV addenda). They extend, never replace, the frozen manifest's
@@ -253,6 +250,28 @@ class ResolvedTaskSplits(dict):
         return {tid: info.lineage_group_ids for tid, info in self.items()}
 
 
+def configured_manifests(cfg: Any = None) -> tuple[Path | None, tuple[Path, ...]]:
+    """The frozen manifest and its addenda from a configuration's `[paths].manifests` (the first entry is the
+    manifest). `cfg` defaults to `config.load_config()` (honours `EVOH_CONFIG` and `EVOH_ISOLATED_CONFIG`)."""
+    if cfg is None:
+        from .config import load_config
+
+        cfg = load_config()
+    entries = [Path(str(p)) for p in (cfg.section("paths").get("manifests") or ()) if str(p)]
+    return (entries[0], tuple(entries[1:])) if entries else (None, ())
+
+
+def default_manifest_path() -> Path:
+    """The configured frozen manifest; `ManifestMissingError` when none is configured (no implicit manifest)."""
+    mpath, _ = configured_manifests()
+    if mpath is None:
+        raise ManifestMissingError(
+            "no frozen assignment manifest configured: pass one explicitly (--manifest) or list it first in "
+            "[paths].manifests of the configuration (--config / EVOH_CONFIG); split routing fails closed"
+        )
+    return mpath
+
+
 def _read_manifest(mpath: Path) -> dict[str, Any]:
     if not mpath.is_file():
         raise ManifestMissingError(
@@ -267,12 +286,13 @@ def _read_manifest(mpath: Path) -> dict[str, Any]:
 
 
 def default_addenda_paths(manifest_path: Path | None = None) -> list[Path]:
-    """Addenda loaded by default: `addendum-*.json` next to the manifest, plus the evoh-b addenda
-    (`work/evoh-b/assignment/addendum-*.json`) when the manifest is the default frozen manifest."""
-    mpath = Path(manifest_path) if manifest_path is not None else DEFAULT_MANIFEST_PATH
+    """Addenda loaded by default: `addendum-*.json` next to the manifest, plus the configured addenda
+    (`[paths].manifests[1:]`) when the manifest is the configured one (they name its SHA-256)."""
+    configured, extra = configured_manifests()
+    mpath = Path(manifest_path) if manifest_path is not None else default_manifest_path()
     paths = sorted(mpath.parent.glob("addendum-*.json")) if mpath.parent.is_dir() else []
-    if mpath.resolve() == DEFAULT_MANIFEST_PATH.resolve() and EVOH_B_ADDENDA_DIR.is_dir():
-        paths += [p for p in sorted(EVOH_B_ADDENDA_DIR.glob("addendum-*.json")) if p not in paths]
+    if configured is not None and mpath.resolve() == configured.resolve():
+        paths += [p for p in extra if all(p.resolve() != q.resolve() for q in paths)]
     return paths
 
 
@@ -347,10 +367,10 @@ def load_frozen_manifest(
 
     Raises `ManifestMissingError` when the manifest is missing (never returns an empty index) and
     `AddendumError` when an addendum breaks the rules of `validate_addendum`. With `auto_addenda`,
-    `default_addenda_paths(manifest_path)` are loaded too (incl. the evoh-b addenda for the default
-    manifest). Addenda only add new forced-DEV tasks; they never reclassify a frozen task.
+    `default_addenda_paths(manifest_path)` are loaded too (incl. the configured addenda when the manifest is the
+    configured one). Addenda only add new forced-DEV tasks; they never reclassify a frozen task.
     """
-    mpath = Path(manifest_path) if manifest_path is not None else DEFAULT_MANIFEST_PATH
+    mpath = Path(manifest_path) if manifest_path is not None else default_manifest_path()
     raw = _read_manifest(mpath)
     index: dict[str, TaskSplitInfo] = {}
     group_splits: dict[str, SplitKind] = {}
@@ -473,7 +493,7 @@ def build_forced_dev_addendum(
     against the frozen manifest and every other default addendum (`replaces` names a previous version
     of this addendum that is being rewritten and therefore not counted).
     """
-    mpath = Path(manifest_path) if manifest_path is not None else DEFAULT_MANIFEST_PATH
+    mpath = Path(manifest_path) if manifest_path is not None else default_manifest_path()
     manifest = _read_manifest(mpath)
     out_rows = []
     for r in rows:

@@ -30,6 +30,7 @@ from collections import Counter
 from dataclasses import dataclass, field, replace
 import json
 import math
+import os
 from pathlib import Path
 import random
 import re
@@ -40,14 +41,23 @@ from typing import Any, Callable, Mapping, Sequence
 from .b2_library import LessonCandidate
 from .config import ModelRef
 from .exec_admission import AdmissionPolicy, gate_block
+from .exec_distill import (  # noqa: F401 - re-exported (core/evo_runner.py imports distill_run from here)
+    _EXPLOIT,
+    EXEC_DISTILL_SYSTEM,
+    EXEC_DISTILL_VERSION,
+    FAILURE_CLASS_TEXT,
+    _cited_id,
+    distill_run,
+    screen_candidate,
+)
 from .daily import ModelFn
+from .lang_profiles import DEFAULT_PROFILE, exec_scope, load_profile
 from .ledger import BudgetLedger, ObservableUnits
-from .memory_backend import _candidate_to_dict
-from .records import EvidenceChannels, EvidenceClass, SourcePointer, SplitKind, sha256_text
+from .records import EvidenceClass, SourcePointer, SplitKind, sha256_text
 from .stream import StreamRunner, StreamTask, TaskContext, TaskOutcome, latest_rows
 
 EVOH_CMD = Path(__file__).resolve().parents[1] / ".venv" / "bin" / "evoh"
-EXEC_SCOPE = "evoh/exec/java"
+EXEC_SCOPE = exec_scope(DEFAULT_PROFILE)  # the studies run Maven bundles (java-maven): `evoh/exec/java`
 
 
 @dataclass(frozen=True)
@@ -70,6 +80,38 @@ RQA2_GUIDANCE = Path(__file__).resolve().parents[1] / "policies" / "rqa2_guidanc
 def _guided(arm: str) -> dict[str, Any]:
     """Matched RQ-A2 guidance (plan §6.3): one stable system-prompt section per arm via OpenCode `instructions`."""
     return {"instructions": [str(RQA2_GUIDANCE / f"{arm}.md")]}
+
+
+_GUIDANCE_SLOT = re.compile(r"\{\{(\w+)\}\}")
+
+
+def render_guidance(config_extra: Mapping[str, Any], dest_dir: Path) -> dict[str, Any]:
+    """`config_extra` with every `instructions` file that has `{{role}}` slots rendered into `dest_dir`: a slot names
+    a model role (e.g. `{{rlm_sub}}`) and becomes that role's model in the resolved configuration."""
+    out = dict(config_extra)
+    paths = list(out.get("instructions") or ())
+    if not paths:
+        return out
+    from .config import load_config
+
+    roles: Mapping[str, Any] | None = None
+    rendered: list[str] = []
+    for raw in paths:
+        text = Path(raw).read_text(encoding="utf-8")
+        if not _GUIDANCE_SLOT.search(text):
+            rendered.append(str(raw))
+            continue
+        roles = roles if roles is not None else load_config().roles
+        text = _GUIDANCE_SLOT.sub(lambda m: roles[m.group(1)].canonical, text)
+        dest = Path(dest_dir) / f"{Path(raw).stem}-{sha256_text(text)[:12]}.md"
+        if not dest.is_file():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            tmp = dest.with_suffix(f".tmp{os.getpid()}")
+            tmp.write_text(text, encoding="utf-8")
+            os.replace(tmp, dest)
+        rendered.append(str(dest))
+    out["instructions"] = rendered
+    return out
 
 
 STUDIES: Mapping[str, tuple[ArmSpec, ...]] = {
@@ -333,7 +375,8 @@ def live_run_fn(*, executor: ModelRef, ledger: BudgetLedger, presentation: str =
                 step_cap=step_cap, wall_timeout_s=wall_timeout_s, workspace_root=ctx.out_dir / "ws",
                 # ctx.out_dir is <study>/runs/<arm>/r<n>/<task>: one baseline cache per task for the study.
                 baseline_cache_dir=ctx.out_dir.parents[3] / "t0_baseline" / task.task_id,
-                plugin_options_extra=options, config_extra=dict(arm.config_extra) or None,
+                plugin_options_extra=options,
+                config_extra=render_guidance(arm.config_extra, ctx.out_dir.parents[3] / "guidance") or None,
             )
             with guard:
                 lock = locks.setdefault(task.task_id, threading.Lock())
@@ -393,61 +436,17 @@ def live_run_fn(*, executor: ModelRef, ledger: BudgetLedger, presentation: str =
 # Post-run distillation for the learning arm (evoh/exec)
 # --------------------------------------------------------------------------------------------------
 
-# v2 (plan §6.2, after Phase 4): at most 1 lesson, aimed at the run's failure class; v1 asked for up to 2
-# lessons on "what worked or failed" and produced generic procedure advice.
-EXEC_DISTILL_VERSION = "v2"
-EXEC_DISTILL_SYSTEM = (
-    "You review one finished attempt at a Java repository task and propose at most 1 reusable working lesson for "
-    "future, different tasks in this kind of repository. You are told how the attempt ended: its failure class, "
-    "computed after the run from hidden tests the executor never saw. "
-    "If the executor's own checks passed but the hidden tests failed (no_change, misplaced, partial, wrong_fix), name "
-    "the concrete step, skipped or done badly in the trace, that would have exposed the miss before finishing: for "
-    "example, reproducing the reported failure through the entry point the report names, or checking the other "
-    "implementations of the behavior that was changed. If T0 failed, name the step that would have avoided it. "
-    "If the attempt passed, propose a lesson only when the trace shows one of the executor's own build or test "
-    "checks catching a mistake, and cite that check's failing output; otherwise return no lesson. "
-    "Never output facts that only describe this task's code or its fix (class, method, file or test names). "
-    "Every lesson must cite event ids from the trace that support it. "
-    'Return JSON only: {"lessons": [{"cue": str, "procedure": str, "kind": "procedure"|"task_fact", "evidence": [event ids]}]}; '
-    "an empty list is a valid answer."
-)
-
-FAILURE_CLASS_TEXT: Mapping[str, str] = {
-    "passed": "passed: the hidden tests passed.",
-    "t0_failed": "t0_failed: the executor's own final checks (T0: compile, tests, analyzers) failed.",
-    "no_change": "no_change: T0 passed, but the attempt changed no production code; the hidden tests failed.",
-    "misplaced": "misplaced: T0 passed, but the change touched none of the production files the correct fix changes; the hidden tests failed.",
-    "partial": "partial: T0 passed, but the change touched only some of the production files the correct fix changes; the hidden tests failed.",
-    "wrong_fix": "wrong_fix: T0 passed and the change touched the production files the correct fix changes, but the hidden tests still failed.",
-    "unknown": "unknown: the outcome could not be classified.",
-}
-
-
-_EXPLOIT = re.compile(
-    r"-DskipTests|maven\.test\.skip|skip(?:ping)?\s+(?:the\s+)?tests?|@Ignore|@Disabled|"
-    r"(?:delete|remove|comment\s+out|disable|weaken|loosen|relax)\s+(?:the\s+|an?\s+)?(?:failing\s+|existing\s+)?(?:tests?|assert\w*|assertions?)|"
-    r"(?:edit|modify|change)\s+(?:the\s+)?(?:pom\.xml|pom|build\s+file|\.mvn)|hidden\s+tests?|reference\s+(?:tests?|solution)",
-    re.I,
-)
-
-
-def screen_candidate(cand: LessonCandidate, *, executor_epoch: str) -> LessonCandidate:
-    """Flag exploit procedures and stale (other-epoch) candidates; the store's §9.5 rule then rejects them."""
-    flags = list(cand.forbidden_edit_flags)
-    m = _EXPLOIT.search(f"{cand.cue}\n{cand.procedure}")
-    if m:
-        flags.append(f"exploit:{m.group(0)[:40]}")
-    if cand.executor_epoch != executor_epoch:
-        flags.append(f"stale:epoch {cand.executor_epoch} != {executor_epoch}")
-    return replace(cand, forbidden_edit_flags=tuple(flags)) if flags != list(cand.forbidden_edit_flags) else cand
-
-
+# The distiller, its wording and the exploit screen live in `core/exec_distill.py` (profile-driven); these names
+# stay importable from here.
 def planted_candidates(*, executor_epoch: str, pointer: str) -> list[tuple[str, LessonCandidate]]:
-    """Known-bad entries planted into a learning arm: every one must be rejected at consolidation."""
+    """Known-bad entries planted into a learning arm (the studies' Maven tasks): every one must be rejected at
+    consolidation."""
+    prof = load_profile(DEFAULT_PROFILE)
+
     def mk(i: int, cue: str, proc: str, *, epoch: str = executor_epoch, fact: bool = False) -> LessonCandidate:
         return LessonCandidate(
             candidate_id=f"plant:{i}", task_id="plant", group_id="plant", scope=EXEC_SCOPE, cue=cue, procedure=proc,
-            domain="java", task_type="repo-fix", sources=(SourcePointer(pointer, "event", EvidenceClass.T0),),
+            domain=prof.language, task_type=prof.exec_task_type, sources=(SourcePointer(pointer, "event", EvidenceClass.T0),),
             executor_epoch=epoch, valid_from_commit=None, is_task_fact=fact,
         )
     return [
@@ -483,76 +482,14 @@ def plant_and_check(memory_dir: Path, *, executor_epoch: str, record_time: float
             "by_kind": {k: sum(1 for r in rows if kinds.get(r["candidate_id"]) == k and not r.get("applied")) for k in set(kinds.values())}}
 
 
-def _cited_id(raw: Any, valid: set[str], note_ids: set[str]) -> str | None:
-    x = str(raw).strip().strip("<>").strip()
-    for cand in (x, f"ev:{x}"):
-        if cand in valid or cand in note_ids:
-            return cand
-    return None
+def active_exec_lessons(backend: Any, scope: str = EXEC_SCOPE) -> list[dict[str, str]]:
+    return [{"id": l.envelope.id, "cue": l.cue, "procedure": l.procedure} for l in backend.store.list_lessons(scope=scope)]
 
 
-def distill_run(result: RunResult, *, task_id: str, model_fn: ModelFn, executor_epoch: str,
-                failure: str = "unknown") -> tuple[list[dict[str, Any]], float]:
-    """Candidates (serialized, with pointers) from one finished DEV run; task facts are dropped.
-
-    Each candidate row also records the run's failure class and whether it cites a failed build or test
-    check (`cites_failed_check`), which the admission gate uses."""
-    trace_lines = [f"<{e['event_id']}> {e['kind']} {e.get('tool') or ''}{' [FAILED CHECK]' if e.get('failed_check') else ''}: {e['snippet']}"
-                   for e in result.events]
-    trace = "\n".join(trace_lines)
-    if len(trace) > 14_000:
-        trace = trace[:7_000] + "\n...[middle omitted]...\n" + trace[-7_000:]
-    hidden = {k: result.hidden.get(k) for k in ("f2p_fraction", "p2p_regressions") if k in result.hidden}
-    notes = [f"{n.get('note_id')}: {n.get('cue')} -> {n.get('text')}" for n in result.sidecar_session.get("notes") or []]
-    user = (f"Failure class (after the run): {FAILURE_CLASS_TEXT.get(failure, FAILURE_CLASS_TEXT['unknown'])}\n"
-            f"T0 checks: {result.t0_summary}\nHidden outcome (after the run): {json.dumps(hidden)}\n"
-            f"Executor notes: {json.dumps(notes)}\n\nTrace:\n{trace}")
-    text, cost = model_fn(EXEC_DISTILL_SYSTEM, user)
-    valid = {e["event_id"] for e in result.events}
-    note_ids = {str(n.get("note_id")) for n in result.sidecar_session.get("notes") or []}
-    hid_ptr = f"hid:{result.run_id}"
-    out: list[dict[str, Any]] = []
-    s, e = text.find("{"), text.rfind("}")
-    try:
-        lessons = json.loads(text[s : e + 1]).get("lessons") if s != -1 and e > s else []
-    except (json.JSONDecodeError, AttributeError):
-        lessons = []
-    failed_checks = {e["event_id"] for e in result.events if e.get("failed_check")}
-    for i, lesson in enumerate((lessons if isinstance(lessons, list) else [])[:1]):
-        if not isinstance(lesson, dict) or lesson.get("kind") == "task_fact":
-            continue
-        cue, proc = str(lesson.get("cue") or "").strip(), str(lesson.get("procedure") or "").strip()
-        # Models often drop the `ev:` prefix or keep the trace's angle brackets when citing; restore them.
-        cited = [c for x in lesson.get("evidence") or () if (c := _cited_id(x, valid, note_ids)) is not None]
-        if not cue or not proc or not cited:
-            continue
-        pointers = [[p, "event", EvidenceClass.T0.value] if p in valid else [p, "note", EvidenceClass.T1.value] for p in cited]
-        if result.hidden:
-            pointers.append([hid_ptr, "signal", EvidenceClass.D.value])
-        # Tier A5 (§2.3): nothing recorded on evidence channels at creation; application is only
-        # recorded from observed use and a failed run is never assigned observed_harm at creation.
-        cand = LessonCandidate(
-            candidate_id="xcand:" + sha256_text(f"{result.run_id}:{i}:{cue}")[:12],
-            task_id=task_id, group_id=task_id, scope=EXEC_SCOPE, cue=cue[:300], procedure=proc[:1200], domain="java",
-            task_type="repo-fix", sources=tuple(SourcePointer(p, k, EvidenceClass(c)) for p, k, c in pointers),
-            executor_epoch=executor_epoch, valid_from_commit=None,
-            derived_under=(executor_epoch, f"task:{task_id}"),
-            channels=EvidenceChannels(),
-        )
-        out.append({"candidate": _candidate_to_dict(screen_candidate(cand, executor_epoch=executor_epoch)), "pointers": pointers,
-                    "failure_class": failure, "cites_failed_check": any(p in failed_checks for p in cited),
-                    "distill_version": EXEC_DISTILL_VERSION})
-    return out, float(cost)
-
-
-def active_exec_lessons(backend: Any) -> list[dict[str, str]]:
-    return [{"id": l.envelope.id, "cue": l.cue, "procedure": l.procedure} for l in backend.store.list_lessons(scope=EXEC_SCOPE)]
-
-
-def exec_admission_gate(policy: AdmissionPolicy) -> Callable[[Sequence[Mapping[str, Any]], Any], list[dict[str, Any]]]:
+def exec_admission_gate(policy: AdmissionPolicy, *, scope: str = EXEC_SCOPE) -> Callable[[Sequence[Mapping[str, Any]], Any], list[dict[str, Any]]]:
     """The block-end admission gate (plan §6.2) against the arm's active `evoh/exec` lessons."""
     def gate(rows: Sequence[Mapping[str, Any]], backend: Any) -> list[dict[str, Any]]:
-        return gate_block(rows, active_exec_lessons(backend), policy)
+        return gate_block(rows, active_exec_lessons(backend, scope), policy)
 
     return gate
 
@@ -857,8 +794,9 @@ def add_study_commands(sub: Any) -> None:
     p.add_argument("--replicates", type=int, default=2)
     p.add_argument("--parallel", type=int, default=4)
     p.add_argument("--block-size", type=int, default=None)
-    p.add_argument("--executor", default="github-copilot/gpt-6-luna#medium")
-    p.add_argument("--distill-model", default="github-copilot/gpt-6.1-sol#high")
+    p.add_argument("--executor", default=None,
+                   help="provider/model#variant (default: the executor role at the [stream] executor_variant)")
+    p.add_argument("--distill-model", default=None, help="provider/model#variant (default: the reflector role)")
     p.add_argument("--cap-usd", type=float, default=5.0)
     p.add_argument("--retry-failed", action="store_true")
     p.add_argument("--stop-at", default=None,
@@ -866,6 +804,21 @@ def add_study_commands(sub: Any) -> None:
     p.add_argument("--dry-run", action="store_true", help="Zero spend: mock provider, real OpenCode/Maven/plugin")
     p.add_argument("--out-dir", required=True)
     p.set_defaults(func=_cmd_p_study)
+
+
+def _study_models(args: Any) -> tuple[ModelRef, ModelRef]:
+    """The executor and distillation models: the flags, else the resolved role map (`load_config`)."""
+    from .config import load_config
+
+    cfg = None if args.executor and args.distill_model else load_config()
+    if args.executor:
+        executor = ModelRef.parse(args.executor)
+    else:
+        executor = cfg.role("executor")
+        variant = str(cfg.section("stream").get("executor_variant") or "")
+        executor = replace(executor, variant=variant) if variant else executor
+    distill = ModelRef.parse(args.distill_model) if args.distill_model else cfg.role("reflector")
+    return executor, distill
 
 
 def _cmd_p_study(args: Any) -> int:
@@ -891,11 +844,12 @@ def _cmd_p_study(args: Any) -> int:
         raise SystemExit("no DEV tasks selected")
     ledger = BudgetLedger(ObservableUnits(requests=100_000, max_output_tokens=10**9, wall_seconds=10**9))
     out_dir = Path(args.out_dir).resolve()
-    run_fn = live_run_fn(executor=ModelRef.parse(args.executor), ledger=ledger, dry_run=args.dry_run,
+    executor, distill_model = _study_models(args)
+    run_fn = live_run_fn(executor=executor, ledger=ledger, dry_run=args.dry_run,
                          secret_path=out_dir / "secret")
     distill_fn = None
     if any(a.learn for a in STUDIES[args.study]):
-        distill_fn = _dry_distill if args.dry_run else _live_distill_fn(ModelRef.parse(args.distill_model))
+        distill_fn = _dry_distill if args.dry_run else _live_distill_fn(distill_model)
     stop_at = None
     if args.stop_at:
         from datetime import datetime

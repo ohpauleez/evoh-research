@@ -11,10 +11,18 @@ artifact_sha256)` (`RegistryEntry.identity_tuple`; `canonical_key` is that tuple
 - `artifact_sha256`: SHA-256 of the run's `workspace.patch` (from the study's `ARCHIVE.json`, else the
   file itself). The empty-patch hash marks an empty diff (`empty_diff`).
 
-Sources: the evoh-a pilot studies (`ARCHIVE.json` + report labels), the P-track studies
-(`progress.jsonl`), the Phase 4b pilot and the T1 calibration rows (`p3/calibration/rows.jsonl`,
-re-run workers merged from `rows_rerun.jsonl`). A calibration row joins the physical run with the same
-identity tuple. Report labels join a run by (study, arm dir, run id), never by run id alone.
+Sources: explicit registry roots (`build_default_registry(roots=...)`, else the configuration's
+`[paths].registry_roots`). In each root, by layout:
+- archive studies: `<root>/<study>/ARCHIVE.json` with report labels (`report.json` / `study_report.json`),
+  tagged with the root's name;
+- progress studies: `<root>/<group>/<study>/progress.jsonl`, named `<study>` in a `studies/` group and
+  `<group>/<study>` elsewhere, tagged `<root name>/<group>`;
+- T1 calibration rows: `<root>/<group>/calibration/rows.jsonl` (re-run workers merged from `rows_rerun.jsonl`),
+  read after every root's studies. A calibration row joins the physical run with the same identity tuple.
+Report labels join a run by (study, arm dir, run id), never by run id alone. Splits come from the split manifests
+merged as the stream merges them (`user_manifest.load_split_index`: frozen manifests, their forced-DEV addenda and
+user manifests; conflicting splits are refused). Task ids are recognized from those manifests (assigned and
+excluded tasks); `task_id_pattern` (a regular expression) recognizes ids of tasks no manifest lists.
 
 Collisions are counted before merging: a collision between two sources is an expected cross-source
 merge (a calibration row onto its study run); a collision within one source is a duplicate
@@ -29,12 +37,9 @@ from pathlib import Path
 import re
 from typing import Any, Mapping, Sequence
 
-from .p_assign import DEFAULT_MANIFEST_PATH, load_frozen_manifest
 from .records import SplitKind
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_EVOH_A_PILOT_DIR = REPO_ROOT / "work" / "evoh-a-pilot"
-DEFAULT_P_TRACK_DIR = REPO_ROOT / "work" / "evoh-p-track"
 EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
 SPLIT_EXCLUDED = "EXCLUDED"
 SPLIT_UNLISTED = "UNLISTED"
@@ -44,12 +49,18 @@ SOURCE_PROGRESS = "study-progress"
 SOURCE_P3 = "p3-calibration"
 
 
-def arm_dir_of(rel_run_dir: str, task_id: str = "") -> str:
+def _is_task_segment(part: str, known: frozenset[str] | set[str], pattern: str | None) -> bool:
+    return part in known or bool(pattern and re.fullmatch(pattern, part))
+
+
+def arm_dir_of(rel_run_dir: str, task_id: str = "", *, known: frozenset[str] | set[str] = frozenset(),
+               task_id_pattern: str | None = None) -> str:
     """Normalized arm directory of a run: the run dir without the run id, `runs`/`tasks` segments and
-    task-id segments (`h2_adapted/runs/<id>` -> `h2_adapted`; `runs/stock/r0/<task>/runs/<id>` ->
-    `stock/r0`; `tasks/<task>/opus/h2/runs/<id>` -> `opus/h2`; `calibration/<task>/<id>` -> `calibration`)."""
+    task-id segments (`task_id`, a `known` task id, or a `task_id_pattern` match): `h2_adapted/runs/<id>` ->
+    `h2_adapted`; `runs/stock/r0/<task>/runs/<id>` -> `stock/r0`; `tasks/<task>/opus/h2/runs/<id>` -> `opus/h2`;
+    `calibration/<task>/<id>` -> `calibration`."""
     parts = [p for p in Path(rel_run_dir.strip("/")).parts[:-1]]
-    keep = [p for p in parts if p not in ("runs", "tasks") and p != task_id and not re.match(r"^gson-[a-z0-9-]+$", p)]
+    keep = [p for p in parts if p not in ("runs", "tasks") and p != task_id and not _is_task_segment(p, known, task_id_pattern)]
     return "/".join(keep) or "."
 
 
@@ -57,15 +68,26 @@ def run_ref(study: str, arm_dir: str, run_id: str) -> str:
     return f"{study}::{arm_dir}::{run_id}"
 
 
-def _infer_task_id(run_id: str, run_dir: str = "") -> str:
-    for part in Path(run_dir).parts:
-        if part.startswith(("gson-", "vek-")) and not any(
-            part.endswith(s) for s in ("-1", "-2", "-3", "-base1", "-base2", "-c1", "-inv1", "-dom1")
-        ):
+def _infer_task_id(run_id: str, run_dir: str = "", *, known: frozenset[str] | set[str] = frozenset(),
+                   task_id_pattern: str | None = None) -> str:
+    """The task of a run: a run-dir segment that is a known task id (or matches `task_id_pattern`), else the
+    longest known task id the run id starts with (`<task>-<label>`), else the pattern's match at the start of
+    the run id, else the run id's first `-` field."""
+    parts = Path(run_dir).parts
+    for part in parts:
+        if part in known:
             return part
-    m = re.match(r"^(gson-(?:fault-|logprof-|raf-)?[0-9a-f]{6,12}|gson-logprof-[a-z0-9_-]+)", run_id)
-    if m:
-        return m.group(1)
+    if task_id_pattern:
+        for part in parts:
+            if re.fullmatch(task_id_pattern, part):
+                return part
+    best = max((k for k in known if run_id == k or run_id.startswith(k + "-")), key=len, default=None)
+    if best:
+        return best
+    if task_id_pattern:
+        m = re.match(task_id_pattern, run_id)
+        if m:
+            return m.group(0)
     return run_id.split("-")[0]
 
 
@@ -295,6 +317,14 @@ class RunRegistry:
 class _SplitLookup:
     index: Mapping[str, Any]
     excluded: frozenset[str]
+    task_id_pattern: str | None = None
+    known: frozenset[str] = frozenset()  # every task id the manifest (plus addenda) assigns or excludes
+
+    def infer(self, run_id: str, run_dir: str = "") -> str:
+        return _infer_task_id(run_id, run_dir, known=self.known, task_id_pattern=self.task_id_pattern)
+
+    def arm_dir(self, rel_run_dir: str, task_id: str) -> str:
+        return arm_dir_of(rel_run_dir, task_id, known=self.known, task_id_pattern=self.task_id_pattern)
 
     def __call__(self, task_id: str) -> tuple[str, str]:
         info = self.index.get(task_id)
@@ -305,11 +335,16 @@ class _SplitLookup:
         return f"unlisted:{task_id}", SPLIT_UNLISTED
 
 
-def _split_lookup(manifest_path: Path) -> _SplitLookup:
-    index = load_frozen_manifest(manifest_path)
-    raw = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
-    excluded = frozenset(str(e["task_id"]) if isinstance(e, Mapping) else str(e) for e in raw.get("excluded") or ())
-    return _SplitLookup(index=index, excluded=excluded)
+def _split_lookup(manifests: Sequence[Path], *, task_id_pattern: str | None = None) -> _SplitLookup:
+    """The merged split index of `manifests` (`user_manifest.load_split_index`, as the stream routes tasks): any mix
+    of frozen manifests, their forced-DEV addenda and user manifests; conflicting assignments are refused
+    (`ManifestConflictError`), and an empty list fails closed (`ManifestMissingError`)."""
+    from .user_manifest import load_split_index
+
+    merged = load_split_index([Path(m) for m in manifests])
+    excluded = frozenset(merged.excluded)
+    return _SplitLookup(index=dict(merged.infos), excluded=excluded, task_id_pattern=task_id_pattern,
+                        known=frozenset(merged.infos) | excluded)
 
 
 # ── Label joins ──────────────────────────────────────────────────────────────────────────────
@@ -373,12 +408,13 @@ def _artifact_for(study_dir: Path, rel_run_dir: str, index: Mapping[str, str]) -
     return hashlib.sha256(patch.read_bytes()).hexdigest() if patch.is_file() else ""
 
 
-def _ingest_evoh_a_pilot(reg: RunRegistry, pilot_dir: Path, split_of: _SplitLookup, studies: dict[str, Path]) -> None:
-    if not pilot_dir.is_dir():
+def _ingest_archive_studies(reg: RunRegistry, root: Path, split_of: _SplitLookup, studies: dict[str, Path]) -> None:
+    """`<root>/<study>/ARCHIVE.json` studies (not progress studies), tagged with the root's name."""
+    if not root.is_dir():
         return
-    for study_dir in sorted(pilot_dir.iterdir()):
+    for study_dir in sorted(root.iterdir()):
         arch_path = study_dir / "ARCHIVE.json"
-        if not arch_path.is_file():
+        if not arch_path.is_file() or (study_dir / "progress.jsonl").is_file():
             continue
         study = study_dir.name
         studies[study] = study_dir
@@ -392,9 +428,9 @@ def _ingest_evoh_a_pilot(reg: RunRegistry, pilot_dir: Path, split_of: _SplitLook
         for row in arch.get("runs") or ():
             run_id = str(row.get("run_id") or "")
             rel = str(row.get("run_dir") or "").strip("/")
-            task_id = _infer_task_id(run_id, rel)
+            task_id = split_of.infer(run_id, rel)
             gid, split = split_of(task_id)
-            arm_dir = arm_dir_of(rel, task_id)
+            arm_dir = split_of.arm_dir(rel, task_id)
             lbl, how = join_report_label(rows_by_run, arm_dir=arm_dir, run_id=run_id, rel_run_dir=rel)
             reg.label_joins[how] += 1
             lbl = lbl or {}
@@ -412,7 +448,7 @@ def _ingest_evoh_a_pilot(reg: RunRegistry, pilot_dir: Path, split_of: _SplitLook
                     artifact_sha256=artifact,
                     run_ref=run_ref(study, arm_dir, run_id),
                     primary_study=study,
-                    source_studies=[study, "evoh-a-pilot"],
+                    source_studies=[study, root.name],
                     source_kinds=[SOURCE_ARCHIVE],
                     arm=str(lbl.get("variant") or lbl.get("label") or arm_dir),
                     arm_dir=arm_dir,
@@ -462,7 +498,7 @@ def _ingest_progress_study(
         gid, split = split_of(task_id)
         rel = f"runs/{arm}/r{rep}/{task_id}/runs/{run_id}"
         artifact = _artifact_for(study_dir, rel, index)
-        arm_dir = arm_dir_of(rel, task_id)
+        arm_dir = split_of.arm_dir(rel, task_id)
         reg.upsert(
             RegistryEntry(
                 canonical_key="",
@@ -521,7 +557,7 @@ def _ingest_p3_calibration(reg: RunRegistry, p3_dir: Path, split_of: _SplitLooku
         study, _, rel = raw_key.partition("/")
         task_id = str(row["task_id"])
         run_id = Path(rel).name
-        arm_dir = arm_dir_of(rel, task_id)
+        arm_dir = split_of.arm_dir(rel, task_id)
         gid, split = split_of(task_id)
         study_dir = studies.get(study)
         artifact = _artifact_for(study_dir, rel, _archive_index(study_dir)) if study_dir is not None else ""
@@ -558,30 +594,59 @@ def _ingest_p3_calibration(reg: RunRegistry, p3_dir: Path, split_of: _SplitLooku
         reg.upsert(entry)
 
 
+def registry_roots_from_config(cfg: Any = None) -> list[Path]:
+    """`[paths].registry_roots` of a configuration (`config.load_config()` by default)."""
+    if cfg is None:
+        from .config import load_config
+
+        cfg = load_config()
+    return [Path(str(r)) for r in cfg.section("paths").get("registry_roots") or () if str(r)]
+
+
 def build_default_registry(
     *,
-    evoh_a_pilot_dir: Path = DEFAULT_EVOH_A_PILOT_DIR,
-    p_track_dir: Path = DEFAULT_P_TRACK_DIR,
-    manifest_path: Path = DEFAULT_MANIFEST_PATH,
+    roots: Sequence[Path] | None = None,
+    manifest_paths: Sequence[Path] | None = None,
+    manifest_path: Path | None = None,
+    task_id_pattern: str | None = None,
+    cfg: Any = None,
+    evoh_a_pilot_dir: Path | None = None,
+    p_track_dir: Path | None = None,
 ) -> RunRegistry:
-    """Build the deduplicated registry from all recorded repository studies and calibrations."""
-    split_of = _split_lookup(manifest_path)
+    """Build the deduplicated registry from recorded studies and calibrations under `roots`.
+
+    - `roots`: registry roots (see the module docs); default: the configuration's `[paths].registry_roots`
+      (`evoh_a_pilot_dir` and `p_track_dir` are accepted as two more roots, for older callers).
+    - `manifest_paths`: split manifests merged as the stream merges them (`user_manifest.load_split_index`): any
+      mix of frozen manifests, their forced-DEV addenda and user manifests (`evoh task manifest init|add`);
+      conflicting splits are refused. `manifest_path` alone is one frozen manifest with the addenda next to it
+      (`p_assign.default_addenda_paths`). Default: the configuration's `[paths].manifests`.
+    - `task_id_pattern`: a regular expression for task ids the manifest does not list.
+    """
+    from .p_assign import configured_manifests, default_addenda_paths
+
+    explicit = [Path(r) for r in (roots or ())] + [Path(r) for r in (evoh_a_pilot_dir, p_track_dir) if r is not None]
+    root_list = explicit if (roots is not None or evoh_a_pilot_dir is not None or p_track_dir is not None) else registry_roots_from_config(cfg)
+    if manifest_paths:
+        manifests = [Path(m) for m in manifest_paths]
+    elif manifest_path is not None:
+        manifests = [Path(manifest_path), *default_addenda_paths(Path(manifest_path))]
+    else:
+        conf, extra = configured_manifests(cfg)
+        manifests = [conf, *extra] if conf is not None else []
+    split_of = _split_lookup(manifests, task_id_pattern=task_id_pattern)
     reg = RunRegistry()
     studies: dict[str, Path] = {}
-    _ingest_evoh_a_pilot(reg, Path(evoh_a_pilot_dir), split_of, studies)
-
-    studies_dir = Path(p_track_dir) / "studies"
-    if studies_dir.is_dir():
-        for st_dir in sorted(studies_dir.iterdir()):
-            if st_dir.is_dir() and (st_dir / "progress.jsonl").is_file():
-                tag = "p-track-calibration" if st_dir.name.startswith("calibration") else "p-track-phase4"
-                _ingest_progress_study(reg, st_dir.name, st_dir, split_of, tag=tag, studies=studies)
-
-    p4b_dir = Path(p_track_dir) / "p4b_pilot"
-    if p4b_dir.is_dir():
-        for st_dir in sorted(p4b_dir.iterdir()):
-            if st_dir.is_dir() and (st_dir / "progress.jsonl").is_file():
-                _ingest_progress_study(reg, f"p4b_pilot/{st_dir.name}", st_dir, split_of, tag="p4b-pilot", studies=studies)
-
-    _ingest_p3_calibration(reg, Path(p_track_dir) / "p3" / "calibration", split_of, studies)
+    for root in root_list:
+        _ingest_archive_studies(reg, root, split_of, studies)
+        groups = sorted((g for g in root.iterdir() if g.is_dir()), key=lambda g: (g.name != "studies", g.name)) if root.is_dir() else []
+        for group in groups:
+            for st_dir in sorted(group.iterdir()):
+                if st_dir.is_dir() and (st_dir / "progress.jsonl").is_file():
+                    name = st_dir.name if group.name == "studies" else f"{group.name}/{st_dir.name}"
+                    _ingest_progress_study(reg, name, st_dir, split_of, tag=f"{root.name}/{group.name}", studies=studies)
+    for root in root_list:
+        for cal in sorted(root.glob("*/calibration")) if root.is_dir() else ():
+            if (cal / "rows.jsonl").is_file():
+                _ingest_p3_calibration(reg, cal, split_of, studies)
     return reg

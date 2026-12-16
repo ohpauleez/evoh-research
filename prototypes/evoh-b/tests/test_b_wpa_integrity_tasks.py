@@ -14,25 +14,26 @@ import shutil
 import pytest
 
 from core.compositional_tasks import (
-    DEFAULT_COMPOSED_PAIRS,
-    DEFAULT_COMPOSED_ROOT,
     KNOWN_PRIMITIVE,
     UNSEEN_COMBINATION,
     SingleFaultSpec,
     check_composed_brief,
-    compose_gson_fault_tasks,
+    compose_fault_tasks,
     compose_multi_fault_task,
-    load_gson_fault_primitive,
+    load_fault_primitive,
+    load_pairs,
     validate_composed_task,
-    validate_gson_composed_bundle,
+    validate_composed_bundle,
 )
 from core.p_assign import (
-    DEFAULT_MANIFEST_PATH,
+    default_manifest_path,
     AddendumError,
     SplitRoutingError,
     resolve_task_splits,
     validate_addendum,
 )
+
+DEFAULT_MANIFEST_PATH = default_manifest_path()  # the configured frozen manifest ([paths].manifests)
 from core.records import EvidenceClass, EvidenceConsumer, SplitKind
 from core.verifiers import (
     run_live_verifiers,
@@ -45,6 +46,8 @@ from core.verifiers import (
 
 REPO = Path(__file__).resolve().parents[3]
 TASKS = REPO / "work" / "evoh-p-track" / "tasks"
+COMPOSED_ROOT = REPO / "work" / "evoh-b" / "tasks" / "composed"
+COMPOSED_PAIRS = load_pairs(REPO / "work" / "evoh-b" / "assignment" / "composed-pairs.json")
 slow = pytest.mark.skipif(os.environ.get("EVOH_SKIP_SLOW") == "1", reason="slow: real Maven in bwrap")
 
 
@@ -143,11 +146,12 @@ def test_composition_split_rules_and_ancestry(tmp_path: Path) -> None:
 def test_gson_composition_bundle_ancestry_brief_and_routing(tmp_path: Path) -> None:
     from core.tasks import PreparedJavaTask
 
-    a, b = DEFAULT_COMPOSED_PAIRS[0]
-    bundle = compose_gson_fault_tasks(TASKS / a, TASKS / b, tmp_path)
+    a, b = COMPOSED_PAIRS[0]
+    bundle = compose_fault_tasks(TASKS / a, TASKS / b, tmp_path)
+    assert bundle.name.startswith("gson-composed-") and json.loads((bundle / "task_meta.json").read_text())["repository"] == "gson"
     task = PreparedJavaTask.load(bundle)
     comp = json.loads((bundle / "hidden" / "composition.json").read_text())
-    pa, pb = load_gson_fault_primitive(TASKS / a), load_gson_fault_primitive(TASKS / b)
+    pa, pb = load_fault_primitive(TASKS / a), load_fault_primitive(TASKS / b)
     assert comp["constituent_groups"] == [pa.group_id, pb.group_id] and comp["split"] == "DEV"
     assert comp["cg_role"] == UNSEEN_COMBINATION and set(comp["constituent_roles"].values()) == {KNOWN_PRIMITIVE}
     assert set(task.reference_test_classes) == set(pa.reference_test_classes) | set(pb.reference_test_classes)
@@ -171,32 +175,35 @@ def test_gson_composition_bundle_ancestry_brief_and_routing(tmp_path: Path) -> N
     ok2, r2 = check_composed_brief(leak, constituent_symptoms=comp["symptom_lines"], forbidden_tokens=comp["forbidden_tokens"])
     assert not ok2 and any("testClosedWriterThrowsOnFlush" in r for r in r2)
 
-    # HOLDOUT/VAULT constituents are refused for learning use.
+    # HOLDOUT/VAULT constituents are refused for learning use, from the manifest alone (the bundle is never read).
     manifest = json.loads(DEFAULT_MANIFEST_PATH.read_text())
     held = [t for r in manifest["assignments"] if r["split"] == "HOLDOUT" for t in r["task_ids"] if (TASKS / t).is_dir()]
-    with pytest.raises(SplitRoutingError):
-        compose_gson_fault_tasks(TASKS / a, TASKS / held[0], tmp_path / "cross")
+    with pytest.raises(SplitRoutingError, match="split boundary"):
+        compose_fault_tasks(TASKS / a, TASKS / held[0], tmp_path / "cross")
+    assert [sorted(p) for p in COMPOSED_PAIRS] == sorted(
+        sorted(json.loads((COMPOSED_ROOT / t / "hidden" / "composition.json").read_text())["constituents"])
+        for t in sorted(p.name for p in COMPOSED_ROOT.iterdir() if (p / "task_meta.json").is_file()))
 
     # The committed compositions resolve through the evoh-b addendum to DEV with both constituent groups.
-    committed = sorted(p.name for p in DEFAULT_COMPOSED_ROOT.iterdir() if (p / "task_meta.json").is_file())
+    committed = sorted(p.name for p in COMPOSED_ROOT.iterdir() if (p / "task_meta.json").is_file())
     assert len(committed) >= 2 and bundle.name in committed
     res = resolve_task_splits(committed, learning_arm=True)
     for tid in committed:
-        cmeta = json.loads((DEFAULT_COMPOSED_ROOT / tid / "hidden" / "composition.json").read_text())
+        cmeta = json.loads((COMPOSED_ROOT / tid / "hidden" / "composition.json").read_text())
         assert res[tid].ancestry_group_ids == tuple(cmeta["constituent_groups"])
         assert res[tid].cg_role == UNSEEN_COMBINATION and res[tid].split == SplitKind.DEV
         assert set(cmeta["constituent_groups"]) <= set(res.group_splits())
         assert res[tid].group_id not in cmeta["constituent_groups"] and res[tid].source == "composed"
-    report = json.loads((DEFAULT_COMPOSED_ROOT / "validation_report.json").read_text())
+    report = json.loads((COMPOSED_ROOT / "validation_report.json").read_text())
     assert len(report["composed_tasks"]) >= 2 and all(r["valid"] for r in report["composed_tasks"])
 
 
 @slow
 def test_gson_composed_bundle_five_point_validation_with_real_maven(tmp_path: Path) -> None:
-    name = sorted(p.name for p in DEFAULT_COMPOSED_ROOT.iterdir() if (p / "task_meta.json").is_file())[0]
+    name = sorted(p.name for p in COMPOSED_ROOT.iterdir() if (p / "task_meta.json").is_file())[0]
     bundle = tmp_path / name
-    shutil.copytree(DEFAULT_COMPOSED_ROOT / name, bundle)
-    rep = validate_gson_composed_bundle(bundle)
+    shutil.copytree(COMPOSED_ROOT / name, bundle)
+    rep = validate_composed_bundle(bundle)
     assert rep.valid, rep.reasons
     ev = rep.evidence
     comp = json.loads((bundle / "hidden" / "composition.json").read_text())
@@ -210,7 +217,7 @@ def test_gson_composed_bundle_five_point_validation_with_real_maven(tmp_path: Pa
     # Same bundle with an incomplete "fix" for constituent b (a no-op patch) must be invalid.
     (bundle / "hidden" / "constituents" / b / "reference_fix.patch").write_text("")
     (bundle / "brief_hard.md").write_text((bundle / "brief_hard.md").read_text().split("## Issue 2")[0])
-    bad = validate_gson_composed_bundle(bundle)
+    bad = validate_composed_bundle(bundle)
     assert not bad.valid and not bad.partial_b_fails and not bad.complete_repair_passes and not bad.brief_comprehensible
 
 

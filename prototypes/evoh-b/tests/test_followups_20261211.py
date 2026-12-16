@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from core.author_study import DEFAULT_AUTHORS
+from core.author_study import default_authors
 from core.b1_analyzer import extract_repl_code
 from core.config import DEFAULT_ROLES, resolve_config
 from core.ledger import BudgetLedger, ObservableUnits
@@ -23,7 +23,7 @@ def test_improver_author_defaults_to_opus_high() -> None:
     assert resolve_config().roles["improver_author"].canonical == "github-copilot/claude-opus-5.5#high"
     repo = resolve_config(repo_path=Path(__file__).resolve().parents[1] / "evoh.toml")
     assert repo.roles["improver_author"].variant == "high"
-    assert DEFAULT_AUTHORS["opus"].endswith("#high")
+    assert default_authors(repo)["opus"].endswith("#high")
 
 
 def test_glued_fence_closes_the_first_block() -> None:

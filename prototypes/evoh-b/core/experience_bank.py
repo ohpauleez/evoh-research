@@ -14,14 +14,18 @@ Contracts:
   (`exec_admission.gate_block`), refuses candidates without real, resolvable evidence pointers,
   stores "support" decisions, prunes, and is idempotent per candidate id (P20).
 - Pruning: decay, archive below a value threshold once exposure/application minimums are reached,
-  per-lesson length cap, deduplication BY MEANING through an injectable `dedup_fn` (Luna factory
-  `make_luna_dedup_fn`; lexical Jaccard is only a labelled fallback), active cap (default 24).
+  per-lesson length cap, deduplication BY MEANING through an injectable `dedup_fn` (the `lesson_deduplicator`
+  role, `make_role_dedup_fn`; lexical Jaccard is only a labelled fallback), active cap (default 24).
 - Two-phase retrieval: BM25 shortlist, then reranking by heuristic value.
 - D-5: promotion candidates need positive association on >= 2 distinct tasks (labelled
   association); `promote_to_improver_library` creates real improver-library candidates in the
-  `evoh/improve/...` scope it is given (per repository: `evoh/improve/java/<repository>`, the scope
-  improver retrieval reads), registers in the improver store every evidence pointer it cites that
-  the bank knows, and enforces the loop guard.
+  per-repository scope improver retrieval reads (`evoh/improve/<language>/<repository>`, domain
+  `<repository>`: `lang_profiles.improve_scope` / `library_domain`), registers in the improver store
+  every evidence pointer it cites that the bank knows, and enforces the loop guard. Given the bare
+  `evoh/improve/<language>` scope (a mixed-repository stream), promotions are routed to the
+  repositories of their supporting tasks (`repository_of`); one whose repository is unknown is refused.
+- Scope, domain and task-type defaults come from a language/repository profile (`core/lang_profiles.py`,
+  default `java-maven`): bank scope `evoh/exec/<language>`, lesson domain `<language>`.
 
 Crash safety (P20; the daily lane calls these directly):
 - `record_outcome_association` saves the heuristic values WITH the event's idempotency key first
@@ -45,6 +49,14 @@ import time
 from typing import Any, Callable, Mapping, Sequence
 
 from . import exec_admission
+from .lang_profiles import (
+    DEFAULT_PROFILE,
+    LangProfile,
+    exec_scope,
+    improve_scope_repository,
+    library_domain,
+    load_profile,
+)
 from .b2_library import (
     ConsolidatorProposalFn,
     LessonCandidate,
@@ -78,6 +90,11 @@ DEFAULT_ACTIVE_CAP = 24
 DEFAULT_LESSON_MAX_CHARS = 600
 EXEC_SCOPE_PREFIX = "evoh/exec/"
 IMPROVE_SCOPE_PREFIX = "evoh/improve/"
+RepositoryOf = Mapping[str, str] | Callable[[str], "str | None"]
+
+
+def _prof(profile: LangProfile | str | None) -> LangProfile:
+    return profile if isinstance(profile, LangProfile) else load_profile(profile or DEFAULT_PROFILE)
 LEXICAL_DEDUP_LABEL = "lexical-jaccard-fallback(>=0.72)"
 VALUE_KIND = "heuristic_association"
 
@@ -183,14 +200,17 @@ class RandomizedContrastDesign:
 def build_feature_retrieval_query(
     *,
     repository: str,
-    task_type: str = "bugfix",
+    task_type: str | None = None,
     failure_class: str = "unknown",
     band: str = "unknown",
     component_mix: str = "",
     extra_tags: Sequence[str] = (),
+    profile: LangProfile | str | None = None,
 ) -> str:
-    """§B-3: build B2 library retrieval query from structured task features rather than raw brief text."""
-    parts = [repository, task_type]
+    """§B-3: build B2 library retrieval query from structured task features rather than raw brief text.
+
+    `task_type` defaults to the profile's improver task type."""
+    parts = [repository, task_type or _prof(profile).improver_task_type]
     if failure_class and failure_class != "unknown":
         parts.append(failure_class.replace("_", " "))
     if band and band != "unknown":
@@ -282,26 +302,26 @@ def make_model_dedup_fn(model_fn: ModelFn, *, on_error: str = "not_duplicate") -
     return _fn
 
 
-def make_luna_dedup_fn(
+def make_role_dedup_fn(
     *,
     client: Any | None = None,
     model: Any | None = None,
     task_id: str = "experience-dedup",
     replayed: bool = False,
 ) -> DedupFn:
-    """Luna `lesson_deduplicator` role (configurable in `evoh.toml`).
+    """The `lesson_deduplicator` role (its model from the resolved role map unless `model` is given).
 
     With a `GatewayClient`, calls `generate_exact` (exact input, `evohNoTools`); without one, uses a
     costed role session per call (`role_model.role_model_fn`).
     """
-    from .config import resolve_config
+    from .config import load_config
 
-    ref = model or resolve_config().role("lesson_deduplicator")
+    ref = model or load_config().role("lesson_deduplicator")
     if client is None:
         from .role_model import role_model_fn
 
         fn = make_model_dedup_fn(role_model_fn(ref, "lesson_deduplicator", task_id=task_id))
-        fn.dedup_method = f"luna:{ref.canonical}"  # type: ignore[attr-defined]
+        fn.dedup_method = f"lesson_deduplicator:{ref.canonical}"  # type: ignore[attr-defined]
         return fn
 
     def _model_fn(system: str, user: str) -> tuple[str, float]:
@@ -319,8 +339,11 @@ def make_luna_dedup_fn(
         return res.text, float(res.cost or 0.0)
 
     fn = make_model_dedup_fn(_model_fn)
-    fn.dedup_method = f"luna:{ref.canonical}"  # type: ignore[attr-defined]
+    fn.dedup_method = f"lesson_deduplicator:{ref.canonical}"  # type: ignore[attr-defined]
     return fn
+
+
+make_luna_dedup_fn = make_role_dedup_fn  # the historical name (core/evoh_b_cli.py imports it)
 
 
 def _dedup_label(fn: DedupFn | None) -> str:
@@ -330,13 +353,16 @@ def _dedup_label(fn: DedupFn | None) -> str:
 
 
 class ManagedExperienceBank:
-    """Managed heuristic executor experience bank atop `ExplicitStoreBackend` (§B-4, D-5)."""
+    """Managed heuristic executor experience bank atop `ExplicitStoreBackend` (§B-4, D-5).
+
+    `scope` (default `exec_scope(profile)`), and the `domain` and `task_type` given to candidates that carry none
+    (default: the profile's language and `exec_task_type`), come from the language/repository profile."""
 
     def __init__(
         self,
         root: Path,
         *,
-        scope: str = "evoh/exec/gson",
+        scope: str | None = None,
         active_cap: int = DEFAULT_ACTIVE_CAP,
         max_lesson_chars: int = DEFAULT_LESSON_MAX_CHARS,
         decay_factor: float = 0.95,
@@ -345,12 +371,19 @@ class ManagedExperienceBank:
         prune_value_threshold: float = 0.35,
         dedup_fn: DedupFn | None = None,
         readonly: bool = False,
+        profile: LangProfile | str | None = None,
+        domain: str | None = None,
+        task_type: str | None = None,
     ) -> None:
         self.root = Path(root)
         self.readonly = bool(readonly)
         if not self.readonly:
             self.root.mkdir(parents=True, exist_ok=True)
-        self.scope = scope
+        prof = _prof(profile)
+        self.profile = prof
+        self.scope = scope or exec_scope(prof)
+        self.domain = domain or prof.language
+        self.task_type = task_type or prof.exec_task_type
         self.backend = ExplicitStoreBackend(self.root, readonly=self.readonly)
         self.active_cap = max(1, int(active_cap))
         self.max_lesson_chars = max(120, int(max_lesson_chars))
@@ -385,7 +418,7 @@ class ManagedExperienceBank:
         self._lineage_cache: dict[str, tuple[str, ...]] | None = None
 
     @classmethod
-    def open_readonly(cls, root: Path, *, scope: str = "evoh/exec/gson", **kw: Any) -> "ManagedExperienceBank":
+    def open_readonly(cls, root: Path, *, scope: str | None = None, **kw: Any) -> "ManagedExperienceBank":
         """A read-only view of an existing bank: retrieval and values, no file is created or written.
 
         Values default to the Beta(1, 1) prior when `heuristic_values.json` is absent (a fresh bank).
@@ -743,8 +776,8 @@ class ManagedExperienceBank:
         d.setdefault("candidate_id", "ecand:" + sha256_text(f"{task_id}:{d.get('cue', '')}:{d.get('procedure', '')}")[:12])
         d.setdefault("scope", self.scope)
         d.setdefault("group_id", f"grp:{task_id}")
-        d.setdefault("domain", "java")
-        d.setdefault("task_type", "bugfix")
+        d.setdefault("domain", self.domain)
+        d.setdefault("task_type", self.task_type)
         d.setdefault("executor_epoch", "unknown")
         d.setdefault("valid_from_commit", None)
         return _candidate_from_dict(d), meta
@@ -823,7 +856,7 @@ class ManagedExperienceBank:
                     {"id": l.envelope.id, "cue": l.cue, "procedure": l.procedure}
                     for l in store.list_lessons(scope=self.scope, active_only=True, include_archived=False)
                 ]
-                pol = policy if policy is not None else exec_admission.AdmissionPolicy.default()
+                pol = policy if policy is not None else exec_admission.AdmissionPolicy.default(self.profile)
                 for d in gate(rows, active, pol):
                     plan[str(d["candidate_id"])] = dict(d)
                 self._plans_dir.mkdir(parents=True, exist_ok=True)
@@ -1123,32 +1156,59 @@ class ManagedExperienceBank:
         improver_scope: str,
         record_time: float,
         executor_epoch: str = "unknown",
-        domain: str = "java",
-        task_type: str = "bugfix",
+        domain: str | None = None,
+        task_type: str | None = None,
         proposal_fn: ConsolidatorProposalFn | None = None,
         require_pointers: bool = True,
         block_id: str = "",
+        repository_of: RepositoryOf | None = None,
+        profile: LangProfile | str | None = None,
     ) -> dict[str, Any]:
         """D-5: explicit, evidence-citing promotion into the improver library (`evoh/improve/...`).
 
-        Each promotion becomes a real B2 `LessonCandidate` in `improver_scope` (the stream passes the
-        per-repository scope `evoh/improve/java/<repository>`, which improver retrieval reads) that
-        cites the executor lesson (kind `exec_experience`) plus the evidence pointers of its positive
-        uses. Every cited pointer the bank store knows (`run:`/`hid:`/event pointers registered there)
-        is registered in the improver store (an existing improver registration wins), so a promotion
-        with grounded positive applications is admitted. The loop guard is enforced here: a candidate
-        whose only support is the executor lesson itself is refused. Labelled association, never
-        causal. Idempotent per (promotion id, improver scope).
+        Each promotion becomes a real B2 `LessonCandidate` in the per-repository improver scope
+        `evoh/improve/<language>/<repository>` with domain `library_domain(<repository>)`, exactly where the
+        reflector files that repository's lessons and where improver retrieval (`retrieve_improver_lessons(...,
+        scope=<that scope>, domain=<repository>)`) reads. Given such a scope, its repository is the target (an
+        explicit `domain` overrides the derived one). Given the bare `evoh/improve/<language>` scope (a
+        mixed-repository stream), each promotion is routed to the repositories of its supporting tasks
+        (`repository_of`: task id -> repository, a mapping or a function); a promotion whose repository is unknown is
+        refused, never filed where no retrieval reads it. `task_type` defaults to the profile's improver task type.
+
+        Each candidate cites the executor lesson (kind `exec_experience`) plus the evidence pointers of its
+        positive uses. Every cited pointer the bank store knows (`run:`/`hid:`/event pointers registered there) is
+        registered in the improver store (an existing improver registration wins), so a promotion with grounded
+        positive applications is admitted. The loop guard is enforced here: a candidate whose only support is the
+        executor lesson itself is refused. Labelled association, never causal. Idempotent per (promotion id,
+        improver scope).
         """
         if not improver_scope.startswith(IMPROVE_SCOPE_PREFIX):
             raise ValueError(f"improver scope must start with {IMPROVE_SCOPE_PREFIX!r}: {improver_scope!r}")
+        task_type = task_type or _prof(profile).improver_task_type
+        scope_repo = improve_scope_repository(improver_scope)
+
+        def repo_of(task_id: str) -> str | None:
+            if repository_of is None:
+                return None
+            got = repository_of(task_id) if callable(repository_of) else repository_of.get(task_id)
+            return str(got) if got else None
+
         promoted: list[dict[str, Any]] = []
         refused: list[dict[str, Any]] = []
         to_consolidate: list[LessonCandidate] = []
         bank_store = self.backend.store
-        scope_tag = sha256_text(improver_scope)[:8]
         for i, p in enumerate(promos):
             lid = p.lineage_id or self.lineage_id(p.source_exec_lesson_id)
+            if scope_repo is not None:
+                targets = [(improver_scope, domain or library_domain(scope_repo))]
+            else:
+                repos = sorted({r for t in p.supporting_tasks if (r := repo_of(t))})
+                if not repos:
+                    refused.append({"promotion_id": p.candidate_id, "lineage_id": lid, "unresolved": [],
+                                    "reason": f"repository unknown: the bare scope {improver_scope!r} is never retrieved; "
+                                              "pass `repository_of` for the supporting tasks or a per-repository scope"})
+                    continue
+                targets = [(f"{improver_scope}/{r}", domain or library_domain(r)) for r in repos]
             exec_ptr = f"exec_lesson:{lid}"
             sources: list[SourcePointer] = [SourcePointer(exec_ptr, "exec_experience", EvidenceClass.T1)]
             unresolved: list[str] = []
@@ -1162,7 +1222,7 @@ class ManagedExperienceBank:
                 if src.pointer_id not in {s.pointer_id for s in sources}:
                     sources.append(src)
             ok, why = check_loop_guard(
-                improver_scope=improver_scope,
+                improver_scope=targets[0][0],
                 candidate_sources=sources,
                 candidate_derived_under=(f"promo:{lid}",),
                 exec_lesson_ids=(lid, p.source_exec_lesson_id, exec_ptr),
@@ -1177,27 +1237,30 @@ class ManagedExperienceBank:
                     meta = {"promoted_from": self.scope} if s.kind == "exec_experience" else dict(bank_reg.get("metadata") or {})
                     improver_store.register_pointer(s.pointer_id, kind=s.kind, evidence_class=s.evidence_class, metadata=meta or None)
                     registered.append(s.pointer_id)
-            cand_id = f"{p.candidate_id}@{scope_tag}"
-            to_consolidate.append(
-                LessonCandidate(
-                    candidate_id=cand_id,
-                    task_id=f"promotion:{lid}",
-                    group_id=f"promotion:{lid}",
-                    scope=improver_scope,
-                    cue=p.cue,
-                    procedure=p.procedure,
-                    domain=domain,
-                    task_type=task_type,
-                    sources=tuple(sources),
-                    executor_epoch=executor_epoch,
-                    valid_from_commit=None,
-                    channels=EvidenceChannels(),
-                    derived_under=(f"promo:{lid}", f"evidence_label:{p.evidence_label}"),
-                    applicability={"origin": "exec_promotion", "evidence_label": p.evidence_label},
+            for target_scope, target_domain in targets:
+                cand_id = f"{p.candidate_id}@{sha256_text(target_scope)[:8]}"
+                to_consolidate.append(
+                    LessonCandidate(
+                        candidate_id=cand_id,
+                        task_id=f"promotion:{lid}",
+                        group_id=f"promotion:{lid}",
+                        scope=target_scope,
+                        cue=p.cue,
+                        procedure=p.procedure,
+                        domain=target_domain,
+                        task_type=task_type,
+                        sources=tuple(sources),
+                        executor_epoch=executor_epoch,
+                        valid_from_commit=None,
+                        channels=EvidenceChannels(),
+                        derived_under=(f"promo:{lid}", f"evidence_label:{p.evidence_label}"),
+                        applicability={"origin": "exec_promotion", "evidence_label": p.evidence_label},
+                    )
                 )
-            )
-            promoted.append({"promotion_id": p.candidate_id, "candidate_id": cand_id, "lineage_id": lid, "guard": why,
-                             "unresolved": unresolved, "registered_pointers": registered, "improver_scope": improver_scope})
+                promoted.append({"promotion_id": p.candidate_id, "candidate_id": cand_id, "lineage_id": lid, "guard": why,
+                                 "unresolved": unresolved, "registered_pointers": registered, "improver_scope": target_scope,
+                                 "domain": target_domain})
+                registered = []  # registered once, reported on the first target
         cons = (
             consolidate_improver_block(
                 to_consolidate,
@@ -1217,7 +1280,8 @@ class ManagedExperienceBank:
                 "improver_scope": improver_scope}
 
 
-def refold_phase4_store(phase4_memory_dir: Path, dest_dir: Path, *, scope: str | None = None) -> dict[str, Any]:
+def refold_phase4_store(phase4_memory_dir: Path, dest_dir: Path, *, scope: str | None = None,
+                        profile: LangProfile | str | None = None) -> dict[str, Any]:
     """Re-fold a recorded Phase 4 experience store into `ManagedExperienceBank` (Phase 6 L1 gate).
 
     The recorded store is COPIED into `dest_dir` first and only the copy is opened (opening a store
@@ -1232,7 +1296,7 @@ def refold_phase4_store(phase4_memory_dir: Path, dest_dir: Path, *, scope: str |
     shutil.copytree(Path(phase4_memory_dir), src_copy, ignore=shutil.ignore_patterns(".store.lock", "*.tmp"))
     src = ExplicitStoreBackend(src_copy)
     src_lessons = src.store.list_lessons(scope=scope, active_only=True, include_archived=False)
-    eff_scope = scope or (src_lessons[0].envelope.scope if src_lessons else "evoh/exec/java")
+    eff_scope = scope or (src_lessons[0].envelope.scope if src_lessons else exec_scope(profile))
     bank = ManagedExperienceBank(dest_dir / "bank", scope=eff_scope)
     unresolved = 0
     for les in src_lessons:

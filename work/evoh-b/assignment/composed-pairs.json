@@ -1,0 +1,20 @@
+{
+  "schema": "evoh-b.composed_pairs/v1",
+  "description": "The composed tasks under ../tasks/composed/ (evoh-b Tier E, built 2026-12-08; they join the manifest through addendum-2026-12-08-evoh-b.json here): pairs of validated DEV single-fault primitives of the P-track supply in different files and methods with disjoint hidden test files. Build: evoh forced-dev-tasks build-composed --pairs <this file> --tasks-root work/evoh-p-track/tasks --out-dir work/evoh-b/tasks/composed",
+  "pairs": [
+    {
+      "tasks": [
+        "gson-fault-6294a2d4a6",
+        "gson-fault-835016b932"
+      ],
+      "note": "JsonWriter.flush + JsonStreamParser.hasNext"
+    },
+    {
+      "tasks": [
+        "gson-fault-aee8cda558",
+        "gson-fault-672a05c613"
+      ],
+      "note": "JsonPrimitive(Character) + JsonTreeReader.nextLong"
+    }
+  ]
+}

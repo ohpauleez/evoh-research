@@ -12,6 +12,8 @@ Builds structured, zero-LLM observations before any adaptive analysis runs:
 - Sibling, overloaded, and delegating entry-point enumeration (`locate_entry_points_in_source`,
   exact `<Class>.java` file match);
 - Cross-run agree/disagree table (explicitly labelled `"observation"`, never `"mechanism"`);
+- For code in other languages, a diff-level model (`kind="diff"`: changed files, hunks and their added/removed
+  lines; no method, entry-point or API parsing), so B1 runs on any task;
 - LCS alignment over normalized `(tool, target)` event keys; the first divergence is the first
   unmatched event along that alignment, reported as decisive only when the runs' outcomes differ.
 """
@@ -129,6 +131,15 @@ class RunChangeModel:
     bytecode_api_delta: Mapping[str, Any] = field(default_factory=dict)
     observation_kind: str = "observation"  # Never "mechanism"
     content_mapped_files: tuple[str, ...] = ()  # files whose hunks were mapped onto file content
+    model_kind: str = "java"  # "java" (methods, entry points, API delta) | "diff" (files and hunks only)
+
+    def line_stats(self) -> dict[str, tuple[int, int]]:
+        """`file -> (added lines, removed lines)` over the hunks."""
+        out: dict[str, tuple[int, int]] = {}
+        for h in self.hunks:
+            a, r = out.get(h.file_path, (0, 0))
+            out[h.file_path] = (a + len(h.added_lines), r + len(h.removed_lines))
+        return out
 
     def body_edited_methods(self) -> tuple[MethodSignature, ...]:
         return tuple(m for m in self.touched_methods if m.change_kind == "body")
@@ -145,6 +156,8 @@ class RunChangeModel:
             "entry_points": [asdict(ep) for ep in self.entry_points],
             "bytecode_api_delta": dict(self.bytecode_api_delta),
             "content_mapped_files": list(self.content_mapped_files),
+            **({"model_kind": self.model_kind, "line_stats": {k: list(v) for k, v in self.line_stats().items()}}
+               if self.model_kind != "java" else {}),
         }
 
 
@@ -741,8 +754,12 @@ def build_change_model(
     workspace_dir: Path | None = None,
     base_dir: Path | None = None,
     entry_point_class: str | None = None,
+    kind: str = "auto",
 ) -> RunChangeModel:
     """Build a deterministic `RunChangeModel` for one rollout.
+
+    `kind`: `java` (touched methods, entry points, API delta), `diff` (changed files, hunks and their added/removed
+    lines only, for any language), or `auto` (`java` when the run changed a `.java` file or nothing, else `diff`).
 
     Post-change file content comes from `file_texts`, else `workspace_dir`, else `rv.workspace_dir`,
     else `source_root` (a rebuilt run workspace). Pre-change content comes from `pre_file_texts`,
@@ -751,6 +768,13 @@ def build_change_model(
     """
     files, hunks, methods, api_deltas = parse_unified_diff(rv.deliverable_text or "")
     changed = tuple(sorted(set(files) | set(rv.changed_files)))
+    if kind == "auto":
+        kind = "java" if not changed or any(f.endswith(".java") for f in changed) else "diff"
+    if kind == "diff":
+        return RunChangeModel(run_id=rv.run_id, label=rv.label, changed_files=changed, hunks=hunks, touched_methods=(),
+                              api_deltas=(), model_kind="diff")
+    if kind != "java":
+        raise ValueError(f"unknown change-model kind {kind!r}")
     java_files = [f for f in files if f.endswith(".java")]
     post_texts = dict(file_texts or {})
     if not post_texts:

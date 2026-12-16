@@ -18,6 +18,9 @@ Eliminates synthetic `RunView` lambdas on the Stage 2 path:
 7. Captures the `git diff` deliverable (including new files), renders the full trajectory with stable
    `ev:` IDs, and returns a fully populated `RunView` (incl. `t0_checks_md`, `t0_regressions`,
    `candidate_tests_status`, `changed_files`).
+
+TaskSpec tasks (command, VEK, frontier) use the same episode with `adapter` (`core.task_adapters`) supplying steps
+4–6 (executor environment, T0 baseline and assessment, hidden evaluation) and the C10 context.
 """
 from __future__ import annotations
 
@@ -29,7 +32,6 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
-import tempfile
 import threading
 from typing import Any, Callable, Mapping, Sequence
 
@@ -57,7 +59,14 @@ from .signals import (
     load_assessment_protocol_config,
     snapshot_text_files,
 )
-from .substrate_v2 import Install, RunView, apply_install_to_workspace, strip_install_from_workspace
+from .substrate_v2 import (
+    RELOCATED_SCRIPTS_DIR,
+    Install,
+    RunView,
+    apply_install_to_workspace,
+    script_collisions,
+    strip_install_from_workspace,
+)
 from .tasks import (
     JavaToolchain,
     PreparedJavaTask,
@@ -65,42 +74,74 @@ from .tasks import (
     evaluate_hidden_reference_tests,
 )
 
-_HARNESS_DIFF_EXCLUDES = (":(exclude)AGENTS.md", ":(exclude).opencode", ":(exclude)scripts", ":(exclude).evoh")
-
-
 def _git(workspace: Path, *args: str, text: bool = False) -> subprocess.CompletedProcess:
     """Host git in the executor-writable workspace, hardened (`artifacts.sanitize_git_dir` ran first)."""
     return subprocess.run(["git", *HARDENED_GIT_ARGS, "-C", str(workspace), *args], capture_output=True, text=text,
                           env=hardened_git_env(workspace))
 
 
-def _intend_to_add_untracked(workspace: Path) -> None:
+# Never part of a deliverable: EvoH's kernel-owned delivery directory and OpenCode's configuration directory.
+ALWAYS_EXCLUDED_DIRS = (".evoh", ".opencode")
+MAX_EXCLUDED_LISTED = 200
+
+
+def deliverable_excludes(written: Mapping[str, Sequence[str]]) -> tuple[str, ...]:
+    """Paths left out of `deliverable.diff` and `workspace.patch` (S3): `.evoh/**` and `.opencode/**` always,
+    `AGENTS.md` only when the harness delivered it, and only the `scripts/` files the harness delivered (a fix
+    to a repository script still counts)."""
+    out = list(ALWAYS_EXCLUDED_DIRS)
+    if written.get("agents_md"):
+        out.append("AGENTS.md")
+    out.extend(p for p in written.get("scripts", ()) if not p.startswith(tuple(d + "/" for d in ALWAYS_EXCLUDED_DIRS)))
+    return tuple(dict.fromkeys(out))
+
+
+def _is_excluded(path: str, excluded: Sequence[str]) -> bool:
+    return any(path == p or path.startswith(p.rstrip("/") + "/") for p in excluded)
+
+
+def _intend_to_add_untracked(workspace: Path, delivered_paths: Sequence[str] = ()) -> None:
     """Mark new files as intent-to-add so `git diff` shows them (harness and build dirs excluded)."""
     listed = _git(workspace, "ls-files", "--others", "--exclude-standard", "-z", text=True)
     untracked = [
         p
         for p in listed.stdout.split("\0")
         if p
-        and p != "AGENTS.md"
-        and not p.startswith((".opencode/", "scripts/", ".evoh/"))
+        and not _is_excluded(p, delivered_paths)
         and "target" not in Path(p).parts
     ]
     if untracked:
         _git(workspace, "add", "-N", "--", *untracked)
 
 
-def _workspace_git_diff(workspace: Path, *, binary: bool = False) -> str:
+def _workspace_git_diff(workspace: Path, *, binary: bool = False, delivered_paths: Sequence[str] = ()) -> str:
     """`git diff` of the executor workspace vs `base`, including new (untracked) files.
 
     The output is returned unstripped: stripping removes a final empty-line context line and leaves
     the last hunk unapplicable (10 of 126 recorded deliverables were corrupted that way). `binary`
-    gives the exact patch that rebuilds the workspace from the task start state.
+    gives the exact patch that rebuilds the workspace from the task start state. `delivered_paths`
+    are excluded (files, or directories with everything below them); `.evoh/` and `.opencode/`
+    always are.
     """
+    excluded = tuple(dict.fromkeys([*ALWAYS_EXCLUDED_DIRS, *delivered_paths]))
     sanitize_git_dir(workspace)
-    _intend_to_add_untracked(workspace)
+    _intend_to_add_untracked(workspace, excluded)
+    excludes = [f":(top,literal,exclude){p}" for p in sorted(excluded)]
     proc = _git(workspace, "diff", "--no-color", "--no-ext-diff", "--no-textconv", *(["--binary"] if binary else []),
-                "--", ".", *_HARNESS_DIFF_EXCLUDES)
+                "--", ".", *excludes)
     return proc.stdout.decode("utf-8", errors="surrogateescape")
+
+
+def excluded_workspace_changes(workspace: Path, excluded: Sequence[str]) -> tuple[str, ...]:
+    """Changed paths (tracked changes and new files) under `excluded`: what the deliverable leaves out."""
+    if not excluded:
+        return ()
+    sanitize_git_dir(workspace)
+    specs = [f":(top,literal){p}" for p in sorted(set(excluded))]
+    tracked = _git(workspace, "diff", "--name-only", "-z", "--no-renames", "--", *specs, text=True)
+    new = _git(workspace, "ls-files", "--others", "-z", "--", *specs, text=True)
+    paths = sorted({p for p in (tracked.stdout + new.stdout).split("\0") if p and "node_modules" not in Path(p).parts})
+    return tuple(paths[:MAX_EXCLUDED_LISTED]) + ((f"... {len(paths) - MAX_EXCLUDED_LISTED} more",) if len(paths) > MAX_EXCLUDED_LISTED else ())
 
 
 def _has_enclosing_opencode_dir(path: Path) -> bool:
@@ -116,13 +157,19 @@ def ensure_outside_repo_workspace_root(candidate: Path) -> Path:
 
     OpenCode discovers `.opencode/skills` and `steering` by walking up from the workspace directory.
     Placing study workspaces inside the research repository leaks 14 repo skills (~5.2k chars) into
-    every system prompt. When `candidate` lies under a `.opencode` ancestor, relocate under
-    `/tmp/opencode/evoh-ws/<hash>`.
+    every system prompt. When `candidate` lies under a `.opencode` ancestor, relocate it to
+    `<workspace_root>/<hash>` on disk (`core.paths`: `EVOH_WORKSPACE_ROOT`, `[paths] workspace_root`, else
+    `$XDG_DATA_HOME/evoh/ws`); never to `/tmp` unless that is configured explicitly (decision K).
     """
+    from .paths import workspace_root
+
     resolved = Path(candidate).resolve()
     if not _has_enclosing_opencode_dir(resolved):
         return resolved
-    base = Path("/tmp/opencode/evoh-ws") if Path("/tmp/opencode").is_dir() else Path(tempfile.gettempdir()) / "evoh-ws"
+    base = workspace_root()
+    if _has_enclosing_opencode_dir(base):
+        raise ValueError(f"the configured workspace root {base} is itself inside a repository with .opencode/; "
+                         "set [paths] workspace_root (or EVOH_WORKSPACE_ROOT) outside it")
     digest = hashlib.sha256(str(resolved).encode("utf-8")).hexdigest()[:12]
     return (base / digest).resolve()
 
@@ -247,7 +294,10 @@ class JavaOpencodeLauncher:
     # defaults). With plugin features on, one `sidecar_envelope` reservation holding it is taken from
     # `ledger` before every run and passed to the sidecar as the forced setting `subcall_envelope`.
     subcall_budget: Any = None
-
+    # Launcher seam (`core.task_adapters.SpecLaunchAdapter`): the task-kind parts of a rollout for TaskSpec tasks
+    # (command, VEK, frontier): executor environment, T0 baseline and assessment, hidden evaluation, C10 context.
+    # None: the Maven path below (assessment protocol v2 and hidden reference tests), unchanged.
+    adapter: Any = None
     # Recorded artifacts for downstream B1/B2/B3 & hidden evaluation (strictly separated by evidence class)
     signals_by_run: dict[str, tuple[SignalRecord, ...]] = field(default_factory=dict)
     traces_by_run: dict[str, ProjectedTrace] = field(default_factory=dict)
@@ -277,13 +327,15 @@ class JavaOpencodeLauncher:
         )
 
     def baseline_cache(self) -> Path:
-        """`baseline_cache_dir`, else `<bundle>/t0_baseline` if writable, else a temp-dir cache."""
+        """`baseline_cache_dir`, else `<bundle>/t0_baseline` if writable, else a cache under the on-disk `tmp_root`."""
         if self.baseline_cache_dir is not None:
             return Path(self.baseline_cache_dir)
         bundle = Path(self.task.bundle_dir)
         if bundle.is_dir() and os.access(bundle, os.W_OK):
             return bundle / "t0_baseline"
-        return Path(tempfile.gettempdir()) / "evoh-t0-baselines" / self.task.task_id
+        from .paths import tmp_root
+
+        return tmp_root() / "evoh-t0-baselines" / self.task.task_id
 
     def hidden_logs_dir(self) -> Path | None:
         """Hidden-eval logs live next to the hidden patch (`<bundle>/hidden_eval_logs`), never in run dirs."""
@@ -295,6 +347,8 @@ class JavaOpencodeLauncher:
     def ensure_baseline(self) -> JavaBaseline:
         """Compute the pristine T0 baseline once per task (disk-cached by source fingerprint + protocol)."""
         with self._baseline_lock:
+            if self._baseline is None and getattr(self, "adapter", None) is not None:
+                self._baseline = self.adapter.ensure_baseline(self)
             if self._baseline is None:
                 cfg = load_assessment_protocol_config(self.assessment_config_path)
                 settings = java_maven_settings(
@@ -315,13 +369,21 @@ class JavaOpencodeLauncher:
             return self._baseline
 
     def executor_env(self, m2_dir: Path) -> dict[str, str]:
-        """Offline Maven environment for the executor's own `mvn` calls (pinned JDK 21 + Maven first)."""
+        """Offline Maven environment for the executor's own `mvn` calls (pinned JDK 21 + Maven first), with
+        temporary files on disk (`TMPDIR` = the configured `tmp_root`, decision K)."""
+        if getattr(self, "adapter", None) is not None:
+            return self.adapter.executor_env(self, m2_dir)
+        from .paths import tmp_root
+
         tc = self.toolchain
+        tmp = tmp_root()
+        tmp.mkdir(parents=True, exist_ok=True)
         return {
             "JAVA_HOME": str(tc.java_home),
             "PATH": f"{tc.mvn_bin.parent}:{tc.java_home / 'bin'}:{os.environ.get('PATH', '/usr/bin:/bin')}",
             "MAVEN_ARGS": tc.executor_maven_args(m2_dir),
             "MAVEN_OPTS": "-Xmx2g",
+            "TMPDIR": str(tmp),
         }
 
     def __call__(
@@ -383,8 +445,23 @@ class JavaOpencodeLauncher:
         # C10's authority is the validated tree, frozen BEFORE the executor runs: the delivered
         # `.evoh/policies/c10_work.json` is executor-writable, so it is never read back afterwards.
         frozen_c10 = self._frozen_c10_policy(install)
-        written = apply_install_to_workspace(install, ws_dir)
+        # A harness script that would overwrite or write through a repository path is delivered under
+        # `.evoh/scripts/` instead (P4-L6), and the relocation is recorded; the repository file stays the task's.
+        collisions = script_collisions(install, ws_dir)
+        scripts_dir = RELOCATED_SCRIPTS_DIR if collisions else "scripts"
+        try:
+            written = apply_install_to_workspace(install, ws_dir, scripts_dir=scripts_dir)
+        except ValueError as exc:
+            (run_dir / "harness_install.json").write_text(json.dumps({"status": "refused", "reason": str(exc),
+                                                                      "script_collisions": collisions}) + "\n")
+            raise
+        (run_dir / "harness_install.json").write_text(json.dumps(
+            {"status": "applied", "written": written,
+             **({"script_collisions": collisions, "scripts_relocated_to": scripts_dir} if collisions else {})}) + "\n")
+        delivered_paths = deliverable_excludes(written)
         permissions = (*self.extra_permissions, *EXECUTOR_EVOH_DELIVERY_DENY)
+        if self.adapter is not None and hasattr(self.adapter, "executor_permissions"):
+            permissions = self.adapter.executor_permissions(permissions)
 
         brief_file = run_dir / "task_brief.md"
         brief_file.write_text(self.task_brief, encoding="utf-8")
@@ -397,7 +474,7 @@ class JavaOpencodeLauncher:
                     "workspace_dir": str(ws_dir),
                     "gateway_state_dir": str(state_root),
                     "maven_local_repo": str(m2_dir),
-                    "maven_repo_tail": str(self.toolchain.m2_repo),
+                    "maven_repo_tail": str(self.toolchain.m2_repo) if self.toolchain is not None else None,
                     "extra_env": extra_env,
                     "extra_permissions": [dict(p) for p in permissions],
                     "wall_timeout_s": wall_s,
@@ -483,27 +560,33 @@ class JavaOpencodeLauncher:
         # Strip injected harness files before diffing/assessment so AGENTS.md never pollutes candidate diff
         strip_install_from_workspace(ws_dir, written)
         candidate_files = snapshot_text_files(ws_dir)
-        diff_text = _workspace_git_diff(ws_dir)
+        diff_text = _workspace_git_diff(ws_dir, delivered_paths=delivered_paths)
+        excluded_changes = excluded_workspace_changes(ws_dir, delivered_paths)
 
-        # Fixed Assessment Protocol v2: pristine baseline (cached) + regression copy + advisory checks
-        baseline = self.ensure_baseline()
-        protocol = build_java_assessment_protocol(
-            mvn_bin=self.toolchain.mvn_bin,
-            java_home=self.toolchain.java_home,
-            m2_repo=self.toolchain.m2_repo,
-            pristine_workspace=self.task.workspace_dir,
-            baseline=baseline,
-            module=self.task.maven_module,
-            config_path=self.assessment_config_path,
-            log_dir=run_dir / "t0_logs",
-            run_id=run_id,
-        )
-        assessment = protocol.assess(
-            ws_dir,
-            run_id=run_id,
-            baseline_files=baseline_files,
-            candidate_files=candidate_files,
-        )
+        # Fixed Assessment Protocol v2: pristine baseline (cached) + regression copy + advisory checks; a TaskSpec
+        # task's own assessor through the adapter.
+        if getattr(self, "adapter", None) is not None:
+            assessment = self.adapter.assess(self, ws_dir, run_id=run_id, run_dir=run_dir, baseline_files=baseline_files,
+                                             candidate_files=candidate_files)
+        else:
+            baseline = self.ensure_baseline()
+            protocol = build_java_assessment_protocol(
+                mvn_bin=self.toolchain.mvn_bin,
+                java_home=self.toolchain.java_home,
+                m2_repo=self.toolchain.m2_repo,
+                pristine_workspace=self.task.workspace_dir,
+                baseline=baseline,
+                module=self.task.maven_module,
+                config_path=self.assessment_config_path,
+                log_dir=run_dir / "t0_logs",
+                run_id=run_id,
+            )
+            assessment = protocol.assess(
+                ws_dir,
+                run_id=run_id,
+                baseline_files=baseline_files,
+                candidate_files=candidate_files,
+            )
         self.signals_by_run[run_id] = assessment.signals
         self.assessments_by_run[run_id] = assessment
         injected = {p for paths in written.values() for p in paths}
@@ -511,14 +594,18 @@ class JavaOpencodeLauncher:
 
         # Optional isolated hidden-test evaluation (D/V/F class; never written into workspace, run dir, or T0 summary)
         if self.evaluate_hidden and self.split is not None:
-            hidden_sig = evaluate_hidden_reference_tests(
-                self.task,
-                ws_dir,
-                run_id=run_id,
-                split=self.split,
-                toolchain=self.toolchain,
-                log_dir=self.hidden_logs_dir(),
-            )
+            if getattr(self, "adapter", None) is not None:
+                hidden_sig = self.adapter.evaluate_hidden(self, ws_dir, run_id=run_id, split=self.split,
+                                                          log_dir=self.hidden_logs_dir())
+            else:
+                hidden_sig = evaluate_hidden_reference_tests(
+                    self.task,
+                    ws_dir,
+                    run_id=run_id,
+                    split=self.split,
+                    toolchain=self.toolchain,
+                    log_dir=self.hidden_logs_dir(),
+                )
             self.hidden_signals_by_run[run_id] = hidden_sig
 
         # Render full trajectory with stable event IDs to disk for Harness2 context staging
@@ -541,12 +628,22 @@ class JavaOpencodeLauncher:
         deliverable = diff_text if diff_text.strip() else (
             "(no code diff produced)" + (f"\n\nFinal message:\n{assistant_tail}" if assistant_tail else "")
         )
+        delivered = bool(diff_text.strip())
+        selection_text = deliverable
+        delivery_kind = "diff"
+        if self.adapter is not None and hasattr(self.adapter, "collect_deliverable"):
+            delivered, selected, delivery_kind = self.adapter.collect_deliverable(ws_dir, diff_text)
+            selection_text = selected or deliverable
+            if delivered and delivery_kind == "report":
+                (run_dir / "EVOH_REPORT.md").write_text(selection_text, encoding="utf-8")
+        (run_dir / "delivery.json").write_text(json.dumps({"kind": delivery_kind, "delivered": delivered,
+                                                           "excluded_changes": list(excluded_changes)}) + "\n")
         (run_dir / "deliverable.diff").write_text(
             deliverable if deliverable.endswith("\n") else deliverable + "\n", encoding="utf-8"
         )
         # Start state + this patch rebuilds the workspace once the study is archived.
         (run_dir / WORKSPACE_PATCH).write_text(
-            _workspace_git_diff(ws_dir, binary=True), encoding="utf-8", errors="surrogateescape"
+            _workspace_git_diff(ws_dir, binary=True, delivered_paths=delivered_paths), encoding="utf-8", errors="surrogateescape"
         )
         (run_dir / "t0_checks.md").write_text(assessment.checks_md, encoding="utf-8")
         (run_dir / "assessment.json").write_text(
@@ -583,9 +680,9 @@ class JavaOpencodeLauncher:
             run_id=run_id,
             run_dir=run_dir,
             ok=ok,
-            delivered=bool(diff_text.strip()),
+            delivered=delivered,
             harness_fingerprint=install.fingerprint,
-            deliverable_text=deliverable,
+            deliverable_text=selection_text,
             cost_usd=ep.cost_usd,
             input_tokens=ep.input_tokens,
             output_tokens=ep.output_tokens,
@@ -612,6 +709,7 @@ class JavaOpencodeLauncher:
             executor_settings=executor_settings,
             c10=c10_record,
             reasoning_events=ep.projection.reasoning_events() if ep.projection is not None else 0,
+            excluded_changes=excluded_changes,
         )
 
     def _frozen_c10_policy(self, install: Install) -> tuple[Any | None, list[str]]:
@@ -764,12 +862,16 @@ class JavaOpencodeLauncher:
         policy, errors = frozen
         if policy is None:
             return ({"policy": None, "errors": errors} if errors else {}), ep
-        # Test checks are judged against the start state's own failures, as T0 judges regressions.
-        try:
-            baseline = self.ensure_baseline()
-            baseline_failing: tuple[str, ...] | None = tuple(baseline.failing_tests) if baseline.usable else None
-        except Exception:  # noqa: BLE001 - without a baseline every test failure counts
-            baseline_failing = None
+        if getattr(self, "adapter", None) is not None:  # test doubles may lack the field
+            c10_kw = dict(self.adapter.c10_kwargs(self, ws_dir))
+        else:
+            # Test checks are judged against the start state's own failures, as T0 judges regressions.
+            try:
+                baseline = self.ensure_baseline()
+                baseline_failing: tuple[str, ...] | None = tuple(baseline.failing_tests) if baseline.usable else None
+            except Exception:  # noqa: BLE001 - without a baseline every test failure counts
+                baseline_failing = None
+            c10_kw = {"module": self.task.maven_module, "baseline_failing": baseline_failing}
         episodes = [ep]
         decisions: list[dict[str, Any]] = []
         continuations = 0
@@ -791,8 +893,7 @@ class JavaOpencodeLauncher:
                 task_kind=self.task_kind,
                 recorded_root=str(ws_dir),
                 prior_continuations=continuations,
-                module=self.task.maven_module,
-                baseline_failing=baseline_failing,
+                **c10_kw,
             )
             decisions.append(decision.to_dict())
             if decision.decision != "continue":

@@ -26,7 +26,7 @@ from typing import Any, Mapping, Sequence
 from . import h2_selection as S
 from . import prompts_v2 as P
 from .author_study import StudyGuard
-from .config import ModelRef, resolve_config
+from .config import ModelRef, load_config
 from .fitness import dominance_from_statuses
 from .improver_adapter import GatewayProposer
 from .ledger import BudgetLedger, ObservableUnits, SpendCapReached
@@ -117,7 +117,7 @@ def probe_study(
     out_dir.mkdir(parents=True, exist_ok=True)
     report = json.loads((study_root / "study_report.json").read_text(encoding="utf-8"))
     tids = list(task_ids or report["tasks"])
-    roles = dict(resolve_config(repo_path=repo_config).roles)
+    roles = dict(load_config(Path(repo_config) if repo_config else None).roles)
     roles["probe_writer"] = ModelRef.parse(probe_writer) if probe_writer else roles["selector"]
     ledger = BudgetLedger(ObservableUnits(requests=10_000, max_output_tokens=90_000_000, wall_seconds=90_000_000.0))
     guard = StudyGuard(ledger, cap_usd=cap_usd, margin_usd=margin_usd)

@@ -27,6 +27,7 @@ import time
 from typing import Any, Callable, Mapping, Sequence
 
 from .config import ModelRef
+from .lang_profiles import DEFAULT_PROFILE, LangProfile, TestHints, load_profile
 from .records import SignalStatus
 from .kernel_sandbox import run_untrusted, tool_env
 from .signals import copy_workspace, run_maven, write_plain_file
@@ -38,22 +39,60 @@ GEN_CLASS = "EvohGenTest"
 MAX_SOURCE_CHARS = 16_000
 MAX_DIFF_CHARS = 12_000
 
-TEST_WRITER_SYSTEM = (
-    "You write ONE JUnit 4 test class for a Java repository change. Methods named `bug_*` reproduce the "
-    "reported failure: they must FAIL on the code before the change and PASS after it. Methods named `keep_*` "
-    "pin existing behaviour the change must not alter: they must PASS before and after. Use only APIs that exist "
-    "in the given sources (org.junit.Test, org.junit.Assert or com.google.common.truth.Truth). Write 1-3 bug_ "
-    "methods and 2-4 keep_ methods. Tests are compiled with Error Prone and -Werror: avoid deprecated APIs, raw "
-    "types and logic inside assertThrows lambdas (compute arguments first), or add @SuppressWarnings. Reply with a single ```java fenced block containing the full class, declared in the "
-    "package given, named exactly as given."
-)
 
-REVIEW_SYSTEM = (
-    "You are an independent Java code reviewer from a different model family than the author. Review the patch "
-    "for behavioural regressions, API or binary-compatibility breaks, missed edge cases and test weakening. "
-    "Report each finding on its own line as `FINDING: <high|medium|low> <path>:<line> — <description>` using "
-    "paths and new-file line numbers from the diff. End with `VERDICT: APPROVE` or `VERDICT: CONCERNS`."
-)
+# The test-writer prompts take the test framework, assertion APIs and compiler strictness from the task's
+# language/repository profile (`core/lang_profiles.py` `[tests]`, refined by detection over the repository's
+# public build files and by task metadata `test_hints`); the module constants are the java-maven defaults.
+
+
+def _profile_hints(profile: LangProfile | str | None = None) -> TestHints:
+    prof = profile if isinstance(profile, LangProfile) else load_profile(profile or DEFAULT_PROFILE)
+    return prof.tests
+
+
+def workspace_test_hints(workspace: Path | None, module: str | None = None, *, profile: LangProfile | str | None = None,
+                         meta: Mapping[str, Any] | None = None) -> TestHints:
+    """The test hints for a task workspace (profile defaults, detection over its build files, task metadata)."""
+    prof = profile if isinstance(profile, LangProfile) else load_profile(profile or DEFAULT_PROFILE)
+    return prof.test_hints(workspace=workspace, module=module, meta=meta)
+
+
+def _lang(h: TestHints) -> str:
+    return f"a {h.language_name} repository" if h.language_name else "a repository"
+
+
+def _apis(h: TestHints) -> str:
+    return f" ({h.apis_text})" if h.apis_text else ""
+
+
+def _fence_text(h: TestHints) -> str:
+    return f"```{h.code_fence}" if h.code_fence else "```"
+
+
+def generated_test_system(hints: TestHints | None = None) -> str:
+    h = hints or _profile_hints()
+    return (
+        f"You write ONE {h.framework_text} test class for {_lang(h)} change. Methods named `bug_*` reproduce the "
+        "reported failure: they must FAIL on the code before the change and PASS after it. Methods named `keep_*` "
+        "pin existing behaviour the change must not alter: they must PASS before and after. Use only APIs that exist "
+        f"in the given sources{_apis(h)}. Write 1-3 bug_ methods and 2-4 keep_ methods. {h.strictness_text}"
+        f"Reply with a single {_fence_text(h)} fenced block containing the full class, declared in the package given, "
+        "named exactly as given."
+    )
+
+
+def review_system(language_name: str = "") -> str:
+    who = f"an independent {language_name} code reviewer" if language_name else "an independent code reviewer"
+    return (
+        f"You are {who} from a different model family than the author. Review the patch "
+        "for behavioural regressions, API or binary-compatibility breaks, missed edge cases and test weakening. "
+        "Report each finding on its own line as `FINDING: <high|medium|low> <path>:<line> — <description>` using "
+        "paths and new-file line numbers from the diff. End with `VERDICT: APPROVE` or `VERDICT: CONCERNS`."
+    )
+
+
+TEST_WRITER_SYSTEM = generated_test_system()
+REVIEW_SYSTEM = review_system(_profile_hints().language_name)
 
 
 def _changed_sources(ctx: T1Context) -> str:
@@ -79,14 +118,17 @@ def _module_dir(ws: Path, ctx: T1Context) -> Path:
 
 
 def ignore_methods(code: str, methods: Sequence[str]) -> str:
-    """Mark the named JUnit 4 test methods `@Ignore` (imported, as Error Prone flags qualified names)."""
+    """Mark the named test methods ignored: JUnit 4 `@Ignore`, or `@Disabled` for a JUnit 5 class (imported, as Error
+    Prone flags qualified names)."""
     if not methods:
         return code
+    jupiter = re.search(r"^import\s+(?:static\s+)?org\.junit\.jupiter\.", code, re.M) is not None
+    ann, imp = ("Disabled", "org.junit.jupiter.api.Disabled") if jupiter else ("Ignore", "org.junit.Ignore")
     for m in methods:
-        code = re.sub(rf"(@(?:org\.junit\.)?Test\b)(?=[^{{;]*?\bvoid\s+{re.escape(m)}\s*\()", r'@Ignore("evoh mutant gate") \1',
-                      code, count=1)
-    if not re.search(r"^import\s+org\.junit\.Ignore\s*;", code, re.M):
-        code = re.sub(r"^(package\s+[\w.]+\s*;)", r"\1\n\nimport org.junit.Ignore;", code, count=1, flags=re.M)
+        code = re.sub(rf"(@(?:org\.junit\.(?:jupiter\.api\.)?)?Test\b)(?=[^{{;]*?\bvoid\s+{re.escape(m)}\s*\()",
+                      rf'@{ann}("evoh mutant gate") \1', code, count=1)
+    if not re.search(rf"^import\s+{re.escape(imp)}\s*;", code, re.M):
+        code = re.sub(r"^(package\s+[\w.]+\s*;)", rf"\1\n\nimport {imp};", code, count=1, flags=re.M)
     return code
 
 
@@ -100,12 +142,14 @@ class TestWriterWorker:
     dispatch = Dispatch.PURCHASABLE
 
     def __init__(self, model_fn: ModelFn, *, model: str, pit_worker: Any | None = None, timeout_s: float = 600.0,
-                 attempts: int = 2) -> None:
+                 attempts: int = 2, hints: TestHints | None = None, profile: LangProfile | str | None = None) -> None:
         self.model_fn = model_fn
         self.model = model
         self.attempts = max(1, attempts)
         self.pit_worker = pit_worker
         self.timeout_s = timeout_s
+        self.hints = hints  # None: the profile's hints, detected over the task's start workspace
+        self.profile = profile
 
     def applicable(self, ctx: T1Context) -> bool:
         return bool(ctx.changed_main_files) and bool(ctx.brief_text.strip())
@@ -135,12 +179,13 @@ class TestWriterWorker:
         work = ctx.work_dir / "test_writer"
         shutil.rmtree(work, ignore_errors=True)
         work.mkdir(parents=True)
+        hints = self.hints or workspace_test_hints(Path(ctx.base_workspace), ctx.maven_module, profile=self.profile)
+        system = generated_test_system(hints)
         cost = 0.0
         for attempt in range(1, self.attempts + 1):
-            text, c = self.model_fn(TEST_WRITER_SYSTEM, user)
+            text, c = self.model_fn(system, user)
             cost += float(c)
-            m = re.search(r"```java\s*\n(.*?)```", text, re.S)
-            code = (m.group(1) if m else text).strip()
+            code = _extract_code(text, hints.code_fence)
             (work / f"{GEN_CLASS}.attempt{attempt}.java").write_text(code + "\n", encoding="utf-8")
             if f"class {GEN_CLASS}" not in code:
                 return self._result(ctx, t0, cost, [], "no test class in the reply", SignalStatus.INCONCLUSIVE)
@@ -148,7 +193,7 @@ class TestWriterWorker:
             if base["compiled"] or base["timed_out"] or not base["errors"]:
                 break
             # One repair round with the compiler's complaints (the base state compiles iff the test does).
-            user += (f"\n\n# Your previous class did not compile\n```java\n{code[:6000]}\n```\nCompiler output:\n"
+            user += (f"\n\n# Your previous class did not compile\n{_fence_text(hints)}\n{code[:6000]}\n```\nCompiler output:\n"
                      + "\n".join(base["errors"]) + "\nReturn the corrected full class.")
         cand = self._run_on(ctx, Path(ctx.candidate_workspace), code, work / "cand")
         killed: int | None = None
@@ -232,33 +277,47 @@ class TestWriterWorker:
 
 # ── Start-state mode: candidate-independent tests (evoh-b §B-1) ───────────────────────────────
 
-START_STATE_PRESERVATION_SYSTEM = (
-    "You write ONE JUnit 4 test class that pins the CURRENT behaviour of a Java repository at its start state, "
-    "before anyone changes it. No change exists yet and you will not see one. Every test method is named `keep_*` "
-    "and must PASS on the code exactly as given. Pin behaviour of the named API that a correct fix for the reported "
-    "problem must NOT change: other inputs, other overloads and ordinary cases next to the reported one. Do not test "
-    "the reported failing behaviour itself, and assert only what you can read off the given sources. Use only APIs "
-    "that exist in the given sources (org.junit.Test, org.junit.Assert or com.google.common.truth.Truth). Write 3-6 "
-    "keep_ methods. Tests are compiled with Error Prone and -Werror: avoid deprecated APIs, raw types and discarded "
-    "return values, or add @SuppressWarnings. Reply with a single ```java fenced block containing the full class, "
-    "declared in the package given, named exactly as given."
-)
+def start_state_preservation_system(hints: TestHints | None = None) -> str:
+    h = hints or _profile_hints()
+    return (
+        f"You write ONE {h.framework_text} test class that pins the CURRENT behaviour of {_lang(h)} at its start state, "
+        "before anyone changes it. No change exists yet and you will not see one. Every test method is named `keep_*` "
+        "and must PASS on the code exactly as given. Pin behaviour of the named API that a correct fix for the reported "
+        "problem must NOT change: other inputs, other overloads and ordinary cases next to the reported one. Do not test "
+        "the reported failing behaviour itself, and assert only what you can read off the given sources. Use only APIs "
+        f"that exist in the given sources{_apis(h)}. Write 3-6 keep_ methods. {h.strictness_text}"
+        f"Reply with a single {_fence_text(h)} fenced block containing the full class, declared in the package given, "
+        "named exactly as given."
+    )
 
-ENTRY_POINT_REPRO_SYSTEM = (
-    "You write ONE JUnit 4 test class that reproduces a reported failure through ONE given entry point of a Java "
-    "repository at its start state. No fix exists yet. The test must FAIL on the code as given with the reported "
-    "symptom (the same exception type, values and message, or the same compiler diagnostic) and PASS once the defect "
-    "is fixed for this entry point. Call the given entry point directly. Assert the behaviour the report implies was "
-    "expected (for example isNotEqualTo or assertThrows with the expected exception type); never assert the failure "
-    "text itself and never use fail(...). Use only APIs that exist in the given sources; tests are compiled with "
-    "Error Prone and -Werror, so use every returned value. Reply with a single ```java fenced block containing the "
-    "full class, declared in the package given, named exactly as given."
-)
+
+def entry_point_repro_system(hints: TestHints | None = None) -> str:
+    h = hints or _profile_hints()
+    return (
+        f"You write ONE {h.framework_text} test class that reproduces a reported failure through ONE given entry point of "
+        f"{_lang(h)} at its start state. No fix exists yet. The test must FAIL on the code as given with the reported "
+        "symptom (the same exception type, values and message, or the same compiler diagnostic) and PASS once the defect "
+        "is fixed for this entry point. Call the given entry point directly. Assert the behaviour the report implies was "
+        "expected (for example isNotEqualTo or assertThrows with the expected exception type); never assert the failure "
+        "text itself and never use fail(...). Use only APIs that exist in the given sources"
+        f"{_apis(h)}. {h.strictness_text}Reply with a single {_fence_text(h)} fenced block containing the full class, "
+        "declared in the package given, named exactly as given."
+    )
+
+
+START_STATE_PRESERVATION_SYSTEM = start_state_preservation_system()
+ENTRY_POINT_REPRO_SYSTEM = entry_point_repro_system()
+
+
+def _extract_code(text: str, fence: str = "java") -> str:
+    """The first fenced block in the profile's fence language, else the first fenced block, else the reply."""
+    m = re.search(rf"```{re.escape(fence)}\s*\n(.*?)```", text, re.S) if fence else None
+    m = m or re.search(r"```[\w+-]*\s*\n(.*?)```", text, re.S)
+    return (m.group(1) if m else text).strip()
 
 
 def _extract_java(text: str) -> str:
-    m = re.search(r"```java\s*\n(.*?)```", text, re.S)
-    return (m.group(1) if m else text).strip()
+    return _extract_code(text, "java")
 
 
 def _with_class_name(code: str, package: str, class_name: str) -> str:
@@ -323,12 +382,15 @@ class StartStatePreservationWriter:
     kind = WorkerKind.MODEL
 
     def __init__(self, model_fn: ModelFn, *, model: str, timeout_s: float = 600.0, attempts: int = 2,
-                 class_name: str = "EvohKeepTest") -> None:
+                 class_name: str = "EvohKeepTest", hints: TestHints | None = None,
+                 profile: LangProfile | str | None = None) -> None:
         self.model_fn = model_fn
         self.model = model
         self.timeout_s = timeout_s
         self.attempts = max(1, attempts)
         self.class_name = class_name
+        self.hints = hints  # None: the profile's hints, detected over the task workspace
+        self.profile = profile
 
     def write(self, *, task_workspace: Path, maven_module: str | None, toolchain: Any, brief: str,
               api_sources: Mapping[str, str], package: str, work_dir: Path) -> StartStateTests:
@@ -344,11 +406,13 @@ class StartStatePreservationWriter:
                 f"{brief[:4000]}\n\n# Start-state sources of the named API\n" + "\n\n".join(sources))
         cost, code, base = 0.0, "", None
         attempts = 0
+        hints = self.hints or workspace_test_hints(Path(task_workspace), maven_module, profile=self.profile)
+        system = start_state_preservation_system(hints)
         for attempt in range(1, self.attempts + 1):
             attempts = attempt
-            text, c = self.model_fn(START_STATE_PRESERVATION_SYSTEM, user)
+            text, c = self.model_fn(system, user)
             cost += float(c)
-            code = _with_class_name(_extract_java(text), package, self.class_name)
+            code = _with_class_name(_extract_code(text, hints.code_fence), package, self.class_name)
             (work / f"{self.class_name}.attempt{attempt}.java").write_text(code + "\n", encoding="utf-8")
             if f"class {self.class_name}" not in code:
                 continue
@@ -356,7 +420,7 @@ class StartStatePreservationWriter:
                                           class_name=self.class_name, code=code, dest=work / f"base{attempt}", timeout_s=self.timeout_s)
             if base["compiled"] or base["timed_out"] or not base["errors"]:
                 break
-            user += (f"\n\n# Your previous class did not compile\n```java\n{code[:6000]}\n```\nCompiler output:\n"
+            user += (f"\n\n# Your previous class did not compile\n{_fence_text(hints)}\n{code[:6000]}\n```\nCompiler output:\n"
                      + "\n".join(base["errors"]) + "\nReturn the corrected full class.")
         fqn = f"{package}.{self.class_name}" if package else self.class_name
         rel = test_source_rel_path(maven_module, package, self.class_name)
@@ -376,9 +440,13 @@ class StartStatePreservationWriter:
 
 def write_entry_point_reproduction(
     model_fn: ModelFn, *, brief: str, entry_point: Mapping[str, Any], api_source: str, package: str, class_name: str,
-    example_probe: str | None = None,
+    example_probe: str | None = None, hints: TestHints | None = None, task_workspace: Path | None = None,
+    maven_module: str | None = None, profile: LangProfile | str | None = None,
 ) -> tuple[str, float]:
-    """One reproduction class for one entry point (Luna); validated on the start state by the caller."""
+    """One reproduction class for one entry point; validated on the start state by the caller. The test hints are
+    `hints`, else the profile's (detected over `task_workspace` when given)."""
+    hints = hints or workspace_test_hints(Path(task_workspace) if task_workspace is not None else None, maven_module,
+                                          profile=profile)
     ep = entry_point
     sig = f"{'static ' if ep.get('is_static') else ''}{ep.get('class_name')}.{ep.get('method_name')}({ep.get('params', '')})"
     user = (f"Package: {package}\nClass name: {class_name}\n\n# Reported problem (the code below is BEFORE any fix)\n{brief[:4000]}\n\n"
@@ -386,9 +454,9 @@ def write_entry_point_reproduction(
             + (f", delegates to {ep.get('delegates_to')}" if ep.get("delegates_to") else "") + f"; {ep.get('file_path')}:{ep.get('line')})\n\n"
             f"# Start-state source of {ep.get('class_name')}\n{api_source[:MAX_SOURCE_CHARS]}\n")
     if example_probe:
-        user += f"\n# A validated reproduction through another entry point (style reference)\n```java\n{example_probe[:4000]}\n```\n"
-    text, cost = model_fn(ENTRY_POINT_REPRO_SYSTEM, user)
-    return _with_class_name(_extract_java(text), package, class_name), float(cost)
+        user += f"\n# A validated reproduction through another entry point (style reference)\n{_fence_text(hints)}\n{example_probe[:4000]}\n```\n"
+    text, cost = model_fn(entry_point_repro_system(hints), user)
+    return _with_class_name(_extract_code(text, hints.code_fence), package, class_name), float(cost)
 
 
 class ReviewerT1Worker:
@@ -399,12 +467,14 @@ class ReviewerT1Worker:
     kind = WorkerKind.MODEL
     dispatch = Dispatch.PURCHASABLE
 
-    def __init__(self, model_fn: ModelFn, *, reviewer: str, author: str, selector: str) -> None:
+    def __init__(self, model_fn: ModelFn, *, reviewer: str, author: str, selector: str,
+                 profile: LangProfile | str | None = None) -> None:
         r, a, s = ModelRef.parse(reviewer), ModelRef.parse(author), ModelRef.parse(selector)
         if r.family in (a.family, s.family):
             raise ValueError(f"reviewer {reviewer} shares a model family with the author or selector (design §12.4)")
         self.model_fn = model_fn
         self.reviewer = reviewer
+        self.system = review_system(_profile_hints(profile).language_name)
 
     def applicable(self, ctx: T1Context) -> bool:
         return bool(ctx.diff_text.strip())
@@ -412,7 +482,7 @@ class ReviewerT1Worker:
     def run(self, ctx: T1Context) -> T1Result:
         t0 = time.monotonic()
         user = f"# Task\n{ctx.brief_text[:3000]}\n\n# Patch\n```diff\n{ctx.diff_text[:MAX_DIFF_CHARS]}\n```"
-        text, cost = self.model_fn(REVIEW_SYSTEM, user)
+        text, cost = self.model_fn(self.system, user)
         lines = changed_line_map(ctx.diff_text)
         findings = []
         for m in re.finditer(r"^FINDING:\s*(high|medium|low)\s+(\S+?):(\d+)\s*[—-]\s*(.+)$", text, re.M | re.I):

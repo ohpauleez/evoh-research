@@ -170,7 +170,15 @@ def test_p1_daily_memory_capture_distill_and_reversible_inject(tmp_path: Path) -
         out_path=inj_file,
         as_of_time=200.0,
     )
-    assert inj["injected_ids"] == [lesson.envelope.id]
+    assert inj["injected_ids"] == []  # assistant text alone is no daily grounding
+    from dataclasses import replace
+    reviewed = replace(lesson, envelope=replace(lesson.envelope, id="legacy-reviewed", record_time=150.0,
+                        supersedes=lesson.envelope.id), applicability=(("daily_status", "active"),
+                        ("operator_selected", "explicit-review")))
+    store.update_lesson(lesson.envelope.id, reviewed)
+    inj = prepare_daily_injection(project="gson", store=store, task_brief="Fix JsonWriter negative zero formatting",
+                                  out_path=inj_file, as_of_time=200.0)
+    assert inj["injected_ids"] == [reviewed.envelope.id]
     assert "JsonWriter" in inj_file.read_text(encoding="utf-8")
 
 
@@ -211,16 +219,18 @@ def test_p2_bpe_se_policies_verbs_and_rlm_query(tmp_path: Path) -> None:
     assert sg1.status == SubgoalStatus.ACTIVE and sg2.status == SubgoalStatus.ACTIVE
     with pytest.raises(ValueError, match="illegal subgoal transition"):
         bpe.commit("sg1", status=SubgoalStatus.VERIFIED, evidence_pointer="sig:1")
-    bpe.commit("sg1", status=SubgoalStatus.CLAIMED)
-    bpe.commit("sg1", status=SubgoalStatus.VERIFIED, evidence_pointer="sig:1")
-    assert bpe.subgoals["sg1"].status == SubgoalStatus.VERIFIED
-
-    # Belief freshness (P14): editing workspace marks prior signal stale and re-opens verified subgoals
+    # Evidence must exist and be fresh before a completion can cite it.
     sig = SignalRecord(
         "sig:1", "r1", "visible_tests", "mvn", "3.9", "mvn test", "cfg", "fp1", "dep1", "pkg",
         SignalStatus.PASSED, SignalTag.PROJECT_CONFIGURED, EvidenceClass.T0,
     )
     bpe.record_signal(sig)
+    bpe.commit("sg1", status=SubgoalStatus.CLAIMED)
+    bpe.commit("sg1", status=SubgoalStatus.VERIFIED, evidence_pointer="sig:1")
+    # No evidence requirements were declared, so this is evidence-linked, not verification.
+    assert bpe.subgoals["sg1"].status == SubgoalStatus.EVIDENCE_LINKED
+
+    # Belief freshness (P14): edits make prior evidence stale and reopen evidence-linked work.
     bpe.record_workspace_edit("JsonWriter.java", "fp2")
     assert bpe.current_belief_signals()[0].status == SignalStatus.STALE
     assert bpe.subgoals["sg1"].status == SubgoalStatus.OPEN

@@ -1,0 +1,54 @@
+{
+  "schema": "evoh-b.c11_spec/v1",
+  "description": "C11 call-state matrix of the 2026-12-10 lifecycle evaluation (c11-matrix/): one real executor run per scenario, each told to call the seed program `locate_entry_points` once with fixed arguments. `oracle_rejected` plants a delivered copy of the program that appends a fabricated entry point in a file outside the workspace; the plant path is the task's Maven module joined with `path_in_module`.",
+  "program": "locate_entry_points",
+  "plant": {
+    "path_in_module": "src/main/java/com/google/gson/stream/Missing.java",
+    "class_name": "Missing",
+    "line": 1,
+    "method_fallback": "missing"
+  },
+  "scenarios": {
+    "accepted": {
+      "expect": "accepted",
+      "program": "seed",
+      "args": {
+        "class_name": "JsonWriter",
+        "method_name": "value",
+        "classify_with_lm": true
+      }
+    },
+    "abstained": {
+      "expect": "abstained",
+      "program": "seed",
+      "args": {
+        "class_name": "NoSuchClassAnywhere",
+        "method_name": "value"
+      }
+    },
+    "oracle_rejected": {
+      "expect": "oracle_rejected",
+      "program": "planted",
+      "args": {
+        "class_name": "JsonWriter",
+        "method_name": "value"
+      }
+    },
+    "refused": {
+      "expect": "refused",
+      "program": "seed",
+      "budget": {
+        "program_sub_calls": 1
+      },
+      "args": {
+        "class_name": "JsonWriter",
+        "method_name": "value",
+        "classify_with_lm": true
+      }
+    }
+  },
+  "recorded_run": {
+    "out_dir": "c11-matrix",
+    "flags": "--task gson-56283e3343 --tasks-dir ../../evoh-a-pilot/tasks --cap-usd 2 --margin-usd 0.3"
+  }
+}

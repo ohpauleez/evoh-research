@@ -23,16 +23,31 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from .lang_profiles import DEFAULT_PROFILE, LangProfile, load_profile
 from .store import tokenize
 
 ADMISSION_VERSION = "v2"
 FAILURE_DERIVED = frozenset({"t0_failed", "no_change", "misplaced", "partial", "wrong_fix"})
+# The OpenCode harness part of the standing instructions; the brief part comes from the task's profile.
 DEFAULT_STANDING_INSTRUCTIONS = Path(__file__).resolve().parents[1] / "policies" / "exec_standing_instructions.md"
 
 _STOP = frozenset(
     "the a an to of and or in on for with is are be by it this that as at from into not your you before after "
     "when then if its than so do does any all each only".split()
 )
+
+
+def standing_instructions(profile: LangProfile | str | None = None, *, module: str | None = None,
+                          harness_text: str | None = None) -> str:
+    """The executor's standing instructions: the harness system prompt plus the brief's fixed environment section
+    and rules from the task's language/repository profile (for `module`, or a placeholder module)."""
+    prof = profile if isinstance(profile, LangProfile) else load_profile(profile or DEFAULT_PROFILE)
+    if harness_text is None:
+        p = DEFAULT_STANDING_INSTRUCTIONS
+        harness_text = p.read_text(encoding="utf-8") if p.is_file() else ""
+    brief = "\n".join(x for x in (prof.environment_section(module=module).strip(), prof.brief_rules.strip()) if x)
+    parts = [harness_text.strip(), f"# Task brief: fixed environment section\n\n{brief}" if brief else ""]
+    return "\n\n".join(x for x in parts if x) + "\n"
 
 
 def content_tokens(text: str) -> frozenset[str]:
@@ -53,9 +68,9 @@ class AdmissionPolicy:
     standing_instructions: str = ""
 
     @classmethod
-    def default(cls) -> "AdmissionPolicy":
-        p = DEFAULT_STANDING_INSTRUCTIONS
-        return cls(standing_instructions=p.read_text(encoding="utf-8") if p.is_file() else "")
+    def default(cls, profile: LangProfile | str | None = None, *, module: str | None = None) -> "AdmissionPolicy":
+        """The calibrated policy with the standing instructions of `profile` (default `java-maven`)."""
+        return cls(standing_instructions=standing_instructions(profile, module=module))
 
 
 @dataclass(frozen=True)

@@ -45,6 +45,10 @@ MVN_FAIL = (
     "[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0\n[INFO] BUILD FAILURE\n"
 )
 MVN_COMPILE_ERR = "[ERROR] COMPILATION ERROR :\n[ERROR] /w/gson/src/main/java/A.java:[10,5] cannot find symbol\n[INFO] BUILD FAILURE\n"
+# Recorded output of a passing `mvn -o -q -pl gson test -Dtest=...` (exit 0; 384 such calls under work/evoh-b, e.g.
+# live-check-20261211/.../gson-56283e3343-main-rx2/episode/stdout.jsonl): quiet Maven prints no test summary.
+MVN_QUIET_PASS = ("OpenJDK 64-Bit Server VM warning: Ignoring option --illegal-access=deny; support was removed in 17.0\n"
+                  "java.time fields are accessible: true\n")
 
 
 @dataclass
@@ -66,8 +70,12 @@ def _redact_fail(obj: Any) -> _Ok:
 
 
 def test_verification_parsing_covers_quiet_verbose_and_compile_failures() -> None:
-    v = classify_shell_verification("mvn -o -q -pl gson test", "", exit_code=0)
+    # A quiet build prints no summary on success: with no fresh test reports, a clean, attributable exit 0 of a
+    # command whose arguments were all understood is a pass (S1).
+    v = classify_shell_verification("mvn -o -q -pl gson test", MVN_QUIET_PASS, exit_code=0)
     assert [(o.kind, o.status) for o in v] == [("compile", SignalStatus.PASSED), ("tests", SignalStatus.PASSED)]
+    v = classify_shell_verification("mvn -o -q -pl gson test -Dunknown.property=1", MVN_QUIET_PASS, exit_code=0)
+    assert v[-1].status == SignalStatus.INCONCLUSIVE and v[-1].scope == "targeted"
     v = classify_shell_verification("mvn -o test -Dtest=FooTest", MVN_FAIL, exit_code=1)
     assert v[1].status == SignalStatus.FAILED and v[1].coverage == "tests:FooTest" and "a.FooTest.testBar" in v[1].failing
     v = classify_shell_verification("mvn -o test", MVN_PASS, exit_code=0)
@@ -110,7 +118,7 @@ def test_belief_goes_stale_after_any_edit_and_reopens_verified_work(tmp_path: Pa
     s.verb("evoh_commit", {"subgoal": "fix", "description": "fix the bug", "status": "active"})
     s.verb("evoh_commit", {"subgoal": "fix", "status": "claimed"})
     s.verb("evoh_commit", {"subgoal": "fix", "status": "verified", "evidence": tests_id})
-    assert s.subgoals["fix"].status == SubgoalStatus.VERIFIED
+    assert s.subgoals["fix"].status == SubgoalStatus.EVIDENCE_LINKED
     _edit(root)  # a shell-side edit, invisible to edit tools
     assert s.belief_status("tests")[0] == SignalStatus.STALE
     s.verb("evoh_track", {})
@@ -219,8 +227,11 @@ def test_distillation_only_reads_dev_and_admits_grounded_procedures(tmp_path: Pa
     sids = [f"ses_{i}" for i in range(12)]
     for sid in sids:
         payload = {"messages": [{"role": "user", "text": f"task {sid}"}],
-                   "tool_events": [{"event_id": f"ev:{sid}:1", "tool": "shell", "input": {"command": "mvn -o -q test"},
-                                    "verification": True, "verification_summary": "tests passed"}]}
+                   "tool_events": [{"event_id": f"ev:{sid}:1", "tool": "shell", "input": {"command": "mvn -o -q -pl gson test"},
+                                    "verification": [{"id": "belief:tests:1", "kind": "tests", "status": "passed",
+                                                      "summary": "12 passed", "scope": "module", "module": "gson",
+                                                      "coverage": "module:gson", "trusted": True}],
+                                    "verification_status": "passed", "verification_summary": "tests: passed; 12 passed"}]}
         capture_session(data, sid, payload, reason="idle", secret=secret, redactor=_redact_ok)
     dev = {sid for sid in sids if capture_split(secret, data.key, sid) == SplitKind.DEV}
     seen: list[str] = []
@@ -238,7 +249,15 @@ def test_distillation_only_reads_dev_and_admits_grounded_procedures(tmp_path: Pa
     assert set(seen) == dev  # HOLDOUT and VAULT captures never reach the distiller
     assert rep["dropped_task_facts"] == len(dev) and rep["consolidation"]["admitted"] >= 1
     lessons = data.backend.store.list_lessons(scope=data.scope)
-    assert lessons and all(not l.judge_only for l in lessons)
+    grounded = [l for l in lessons if l.applicability_dict().get("daily_status") == "active"]
+    pending = [l for l in lessons if l.applicability_dict().get("daily_status") == "pending"]
+    assert len(grounded) == len(dev) and all(not l.judge_only for l in grounded)
+    assert all(l.applicability_dict()["minimum_scope"] == "module" for l in grounded)
+    # Uncited procedures are retained for review, not silently granted verification or injected.
+    assert pending and all(l.judge_only for l in pending)
+    retrieved = data.backend.retrieve_as_of("maven uncited", scopes=[data.scope], as_of_time=time.time() + 1)
+    assert retrieved and {i.item_id for i in retrieved}.issubset({l.envelope.id for l in grounded})
+    assert not data.backend.retrieve_as_of("uncited", scopes=[data.scope], as_of_time=time.time() + 1)
     # A tiny cap stops distillation instead of overspending.
     rep2 = distill_pending(RepoData(repo, tmp_path / "data2"), model, cap_usd_per_day=0.0)
     assert rep2["distilled"] == 0
@@ -292,7 +311,7 @@ def _app(tmp_path: Path, *, profile: str = "evoh-full", calls: list | None = Non
 def test_sidecar_session_flow_render_verbs_and_overrides(tmp_path: Path) -> None:
     app, repo = _app(tmp_path)
     opened = app.handle("session.open", {"sessionID": "ses_1"})
-    assert opened["profile"] == "evoh-full" and set(opened["tools"]) == set(ALL_EVOH_TOOLS)
+    assert opened["profile"] == "evoh-full" and set(opened["tools"]) == {*ALL_EVOH_TOOLS, "evoh_dispatch_draft"}
     app.handle("session.observe", {"sessionID": "ses_1", "tool": "shell", "status": "completed",
                                    "input": {"command": "mvn -o test"}, "output": MVN_FAIL, "metadata": {"exit": 1}})
     r = app.handle("session.render", {"sessionID": "ses_1", "turn": 1, "firstUserText": "fix FooTest",
@@ -304,6 +323,8 @@ def test_sidecar_session_flow_render_verbs_and_overrides(tmp_path: Path) -> None
     out = app.handle("session.verb", {"sessionID": "ses_1", "name": "evoh_commit",
                                       "args": {"subgoal": "fix", "description": "fix FooTest", "status": "active"}})
     assert "fix: active" in out["output"]
+    app.handle("session.verb", {"sessionID": "ses_1", "name": "evoh_note", "args": {"cue": "test invocation", "text": "Run focused tests first."}})
+    app.handle("session.verb", {"sessionID": "ses_1", "name": "evoh_recall", "args": {"query": "FooTest"}})
     with pytest.raises(RpcError) as e:
         app.handle("session.verb", {"sessionID": "ses_1", "name": "evoh_commit", "args": {"subgoal": "fix", "status": "verified"}})
     assert e.value.code == "verb_error"
@@ -311,10 +332,14 @@ def test_sidecar_session_flow_render_verbs_and_overrides(tmp_path: Path) -> None
     assert app.handle("session.render", {"sessionID": "ses_1", "turn": 2})["blocks"] == []
     with pytest.raises(RpcError):
         app.handle("session.verb", {"sessionID": "ses_1", "name": "evoh_track", "args": {}})
-    # Overrides survive a sidecar restart.
-    app2, _ = _app(tmp_path / "again")
-    app2.data = app.data
+    # Overrides and complete executor state survive a restart at the same repository location.
+    before_restart = app.sessions["ses_1"].to_state()
+    app2 = SidecarApp(directory=repo, data_root=tmp_path / "data", secret_path=tmp_path / "secret")
     assert app2.handle("session.open", {"sessionID": "ses_1"})["profile"] == "stock"
+    assert app2.sessions["ses_1"].to_state() == before_restart
+    assert app2.sessions["ses_1"].subgoals["fix"].description == "fix FooTest"
+    assert app2.sessions["ses_1"].notes and app2.sessions["ses_1"].exposures
+    assert app2.meta["ses_1"]["first_user_query"] == "fix FooTest"
     # Per-session opt-out: capture stores nothing.
     app.handle("session.set", {"sessionID": "ses_1", "capture": False})
     assert app.handle("session.capture", {"sessionID": "ses_1", "messages": []})["stored"] is False
@@ -358,6 +383,7 @@ def test_memory_profile_recall_searches_repo_lessons_in_daily_use(tmp_path: Path
         candidate_id="c1", task_id="s-prev", group_id="s-prev", scope=app.data.scope, cue="maven module tests",
         procedure="Run mvn -q -pl core test before finishing.", domain="java", task_type="daily",
         sources=(SourcePointer(ptr, "event", EvidenceClass.T0),), executor_epoch="daily", valid_from_commit=None,
+        applicability={"daily_status": "active", "grounding": "passing_check", "minimum_scope": "module"},
     ), pointers=[(ptr, "event", EvidenceClass.T0)])
     assert b.consolidate(record_time=app.clock()).admitted == 1
     app.handle("session.open", {"sessionID": "s1"})
@@ -392,9 +418,11 @@ def test_stdio_server_round_trip_and_reverse_calls(tmp_path: Path) -> None:
                          stdin=stdin, stdout=stdout)
     t = threading.Thread(target=server.serve, daemon=True)
     t.start()
-    to_server.write(json.dumps({"id": 1, "method": "hello", "params": {}}) + "\n")
+    to_server.write(json.dumps({"id": 1, "method": "hello", "params": {"protocol": 3}}) + "\n")
     to_server.flush()
-    assert json.loads(from_server.readline())["result"]["protocol"] == 1
+    hello = json.loads(from_server.readline())["result"]
+    assert hello["protocol"] == 3 and hello["daily_protocol"] == 3 and hello["pluginAccepted"] is True
+    assert {"outcome_events", "durable_state", "revision_distill", "queued_distill"}.issubset(hello["dailyCapabilities"])
     to_server.write(json.dumps({"id": 2, "method": "nope", "params": {}}) + "\n")
     to_server.flush()
     assert json.loads(from_server.readline())["error"]["code"] == "unknown_method"
@@ -464,9 +492,28 @@ def test_dev_capture_triggers_background_distillation(tmp_path: Path) -> None:
     (tmp_path / "secret").write_bytes(secret)
     sid = next(f"ses_{i}" for i in range(200) if capture_split(secret, app.data.key, f"ses_{i}") == SplitKind.DEV)
     app.handle("session.open", {"sessionID": sid})
-    out = app.handle("session.capture", {"sessionID": sid, "messages": [{"role": "user", "text": "hi"}]})
-    assert out["stored"] and out["split"] == "DEV" and "distill" in out
+    entered, release = threading.Event(), threading.Event()
+    original_gateway = app._raw_plugin_call
+
+    def blocked_gateway(method: str, params: dict, timeout: float) -> dict:
+        entered.set()
+        assert release.wait(5)
+        return original_gateway(method, params, timeout)
+
+    app._raw_plugin_call = blocked_gateway
+    try:
+        out = app.handle("session.capture", {"sessionID": sid, "reason": "idle", "messages": [{"role": "user", "text": "hi"}]})
+        assert out["stored"] and out["split"] == "DEV" and out["distill"]["queued"]
+        assert entered.wait(5)  # capture returned while its model call is still blocked
+        assert calls == []
+    finally:
+        release.set()
+        if app._distill_worker is not None:
+            app._distill_worker.join(5)
+    assert app._distill_worker is not None and not app._distill_worker.is_alive()
     assert [m for m, _p in calls] == ["generate"]
+    assert calls[0][1]["maxOutputTokens"] == 8000
+    assert app.distill_queue_status()["jobs"] == []
     assert app.handle("session.status", {})["repoKey"] == app.data.key
 
 

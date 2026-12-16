@@ -29,12 +29,14 @@ from core.launcher import ensure_outside_repo_workspace_root
 from core.ledger import BudgetLedger, ObservableUnits, SpendCapReached
 from core.memory_backend import ExplicitStoreBackend, MemoryItem
 from core.p_assign import (
-    DEFAULT_MANIFEST_PATH,
+    default_manifest_path,
     ManifestMissingError,
     SplitRoutingError,
     load_frozen_manifest,
     resolve_task_splits,
 )
+
+DEFAULT_MANIFEST_PATH = default_manifest_path()  # the configured frozen manifest ([paths].manifests)
 from core.prompts_v2 import MODE_ADAPTED, MODE_CODE_FAITHFUL, assert_prompt_p12_clean, compose_job
 from core.records import (
     EvidenceChannels,
@@ -157,8 +159,8 @@ def test_a2_workspaces_relocate_outside_repo(tmp_path: Path, monkeypatch: pytest
     outside = tmp_path / "clean_ws"
     assert ensure_outside_repo_workspace_root(outside) == outside.resolve()
 
-    # Default study outputs of `evoh pilot` and `evoh author-study` go to work/evoh-b/, never to the
-    # frozen evoh-a record (the runners are captured, nothing runs).
+    # `evoh pilot` and `evoh author-study` write only where told: --out-dir is required (no default under work/),
+    # and the runners are captured, nothing runs.
     import core.author_study as author_study_mod
     import core.pilot as pilot_mod
     from core.cli import main as cli_main
@@ -170,13 +172,14 @@ def test_a2_workspaces_relocate_outside_repo(tmp_path: Path, monkeypatch: pytest
     )
     bundle = tmp_path / "bundle"
     bundle.mkdir()
-    assert cli_main(["pilot", "--task", str(bundle), "--dry-run"]) == 0
-    assert cli_main(["author-study", "--task", str(bundle), "--dry-run"]) == 0
+    for cmd in ("pilot", "author-study"):
+        with pytest.raises(SystemExit):
+            cli_main([cmd, "--task", str(bundle), "--dry-run"])
+    assert cli_main(["pilot", "--task", str(bundle), "--dry-run", "--out-dir", str(tmp_path / "p")]) == 0
+    assert cli_main(["author-study", "--task", str(bundle), "--dry-run", "--out-dir", str(tmp_path / "s")]) == 0
     work = Path(__file__).resolve().parents[3] / "work"
-    assert captured["pilot"].parent == (work / "evoh-b" / "pilot").resolve()
-    assert captured["study"].parent == work / "evoh-b" / "author-study"
+    assert captured["pilot"] == (tmp_path / "p").resolve() and captured["study"] == tmp_path / "s"
     for p in captured.values():
-        assert "evoh-a-pilot" not in p.parts
         # The executor workspaces derived from these roots are relocated out of the repository.
         assert not str(ensure_outside_repo_workspace_root(p / "ws")).startswith(str(work))
 
@@ -386,7 +389,8 @@ def test_a9_belief_scope_abandoned_reopen_and_newer_pass(tmp_path: Path) -> None
     )
     tests_ev = [e for e in created if ":tests:" in e][0]
     assert sess.subgoals["ob:tests"].status == SubgoalStatus.VERIFIED
-    sess.verb("evoh_commit", {"subgoal": "sg1", "status": "active", "description": "fix bug"})
+    sess.verb("evoh_commit", {"subgoal": "sg1", "status": "active", "description": "fix bug",
+                              "required_evidence": {"kinds": ["tests"], "min_scope": "full"}})
     sess.verb("evoh_commit", {"subgoal": "sg1", "status": "claimed"})
     sess.verb("evoh_commit", {"subgoal": "sg1", "status": "verified", "evidence": tests_ev})
     assert sess.subgoals["sg1"].status == SubgoalStatus.VERIFIED
@@ -495,10 +499,10 @@ def test_a10_a11_a13_verifiers_fence_and_registry(tmp_path: Path) -> None:
     sb = compute_scoreboard(reg, phase="phase-0")
     assert sb.registry_summary["duplicate_keys"] == 0
     assert sb.study_counts["evoh-a-pilot"] == 126
-    assert sb.study_counts["p-track-calibration"] == 176
-    assert sb.study_counts["p-track-phase4"] == 327
-    assert sb.study_counts["p4b-pilot"] == 47
+    assert sb.study_counts["evoh-p-track/studies"] == 176 + 327  # calibration and Phase 4 studies
+    assert sb.study_counts["evoh-p-track/p4b_pilot"] == 47
     assert sb.study_counts["p3-calibration"] == 174
+    assert sum(1 for e in reg.entries() if e.primary_study.startswith("calibration")) == 176
     assert summary["total_unique_runs"] == 676 == 126 + 176 + 327 + 47
     # Every calibration row joined its physical study run (same identity tuple): 174 counted once.
     assert summary["collisions"] == summary["cross_source_merges"] == 174

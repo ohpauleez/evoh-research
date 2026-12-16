@@ -9,7 +9,10 @@
  * - Sessions whose profile includes views/memory/rlm get system blocks from `session.render` and only
  *   the evoh tools their profile allows.
  * - Capture-enabled sessions forward shell/edit tool results to the sidecar and are captured after
- *   `idleMinutes` without activity, or when the plugin unloads.
+ *   `idleMinutes` without activity, or when the plugin unloads (only sessions with a pending capture or
+ *   activity since their last capture, newest first).
+ * - The sidecar client sends `hello` (protocol `PLUGIN_PROTOCOL`) to every new sidecar process first; a
+ *   mismatch on either side refuses the features visibly and is counted (`protocolRefusals`).
  *
  * Failure behaviour: observability fails open (errors are swallowed and counted), executor-facing
  * features fail visibly (the omission is recorded in the session card), capture fails closed in the
@@ -28,7 +31,8 @@ import { PAYLOAD_SENTINEL_PREFIX, parseOutputLimit, parsePayloadId, type ExactIn
 export const VERB_TOOLS = ["evoh_track", "evoh_commit", "evoh_recall", "evoh_note"] as const;
 export const RLM_TOOL = "evoh_rlm_query";
 export const PROGRAM_TOOL = "evoh_program";
-export const EVOH_TOOLS: readonly string[] = [...VERB_TOOLS, RLM_TOOL, PROGRAM_TOOL];
+export const DISPATCH_DRAFT_TOOL = "evoh_dispatch_draft";
+export const EVOH_TOOLS: readonly string[] = [DISPATCH_DRAFT_TOOL, ...VERB_TOOLS, RLM_TOOL, PROGRAM_TOOL];
 
 /**
  * Plugin options a controlled run may force on the sidecar (`--forced-json`); see `core/sidecar.py`.
@@ -62,6 +66,8 @@ const MAX_EVENTS_PER_SESSION = 400;
 const MAX_OBSERVE_OUTPUT_CHARS = 64_000;
 const MAX_EVENT_PREVIEW_CHARS = 2_000;
 const MAX_ROLE_SESSIONS = 16;
+/** Tool calls whose start time is kept until their result arrives (oldest dropped first). */
+const MAX_TOOL_STARTS = 1_024;
 const RENDER_TIMEOUT_MS = 2_000;
 const CAPTURE_TIMEOUT_MS = 60_000;
 const VERB_TIMEOUT_MS = 10_000;
@@ -69,6 +75,20 @@ const RLM_TIMEOUT_MS = 15 * 60_000;
 const DISPOSE_CAPTURE_LIMIT = 10;
 const DEGRADED_MS = 60_000;
 const OBSERVED_TOOLS: ReadonlySet<string> = new Set(["shell", "bash", "edit", "write", "patch", "multiedit", "apply_patch"]);
+/** Tool input fields kept on an event record (the sidecar keeps the same set). */
+const EVENT_INPUT_KEYS = ["command", "path", "filePath", "file_path", "workdir", "patchText"] as const;
+/** Operator workflows after which the sidecar's harness (and so session tools) may differ. */
+const RELOADING_ACTIONS: ReadonlySet<string> = new Set(["harness.reload", "recommend.select", "recommend.rollback"]);
+
+/** Sidecar protocol this plugin speaks; both sides refuse any other version (core/sidecar.py PROTOCOL_VERSION). */
+export const PLUGIN_PROTOCOL = 3;
+export const PLUGIN_VERSION = "evoh-plugin-0.7";
+/** The first line this plugin sends to every new sidecar process. */
+export const HELLO_PARAMS: Readonly<Record<string, unknown>> = {
+  protocol: PLUGIN_PROTOCOL,
+  plugin: PLUGIN_VERSION,
+  capabilities: ["event_ids", "event_times", "harness_generation"],
+};
 
 /** Options for the feature layer, parsed from plugin options at the trust boundary. */
 export interface FeatureOptions {
@@ -96,15 +116,25 @@ interface SessionCache {
   pendingCapture: boolean;
   captures: number;
   omissions: string[];
+  /** Last real activity (prompt, render, tool, verb), ms epoch; 0 when none in this process. */
+  activityAt: number;
+  /** Last stored capture, ms epoch; 0 when none in this process. */
+  capturedAt: number;
+  /** The sidecar harness generation these settings came from (re-opened when it changes). */
+  generation: number;
 }
 
-interface ToolEventRecord {
+/** One tool call as kept for capture (the sidecar's observed copy is authoritative; this is the cache). */
+export interface ToolEventRecord {
   readonly event_id: string;
   readonly tool: string;
   readonly status: string;
   readonly input: unknown;
   readonly output_preview: string;
-  readonly verification: boolean;
+  readonly verification: readonly Record<string, unknown>[];
+  readonly verification_status: string;
+  readonly verification_summary: string;
+  readonly output_tail: string;
   readonly at: number;
 }
 
@@ -112,6 +142,7 @@ interface ToolEventRecord {
 export interface FeatureHealth {
   readonly sessions: number;
   readonly renders: number;
+  /** Renders of model-visible sessions that did not happen or failed (refused protocol, degraded, error). */
   readonly renderFailures: number;
   readonly observeFailures: number;
   readonly captures: number;
@@ -119,6 +150,65 @@ export interface FeatureHealth {
   readonly sidecarDisabled: boolean;
   readonly sidecarStderr: string;
   readonly renderLatencyMsP50: number;
+  readonly dailyProtocolError: string;
+  /** Feature calls refused because the sidecar protocol was not (yet) negotiated; qualification requires 0. */
+  readonly protocolRefusals: number;
+  readonly protocolState: "unknown" | "ok" | "mismatch";
+}
+
+/**
+ * The handshake verdict for a `hello` reply.
+ *
+ * @returns Undefined when the sidecar speaks this plugin's protocol and accepted it, else the reason to show.
+ */
+export function helloVerdict(value: unknown): string | undefined {
+  if (!isRecord(value)) return "The EvoH sidecar sent no handshake reply; update the plugin and the Python core together.";
+  const protocol = value["protocol"];
+  if (protocol !== PLUGIN_PROTOCOL) {
+    return `EvoH sidecar protocol ${String(protocol ?? "unknown")} does not match plugin protocol ${String(PLUGIN_PROTOCOL)}; update the plugin and the Python core together.`;
+  }
+  if (value["pluginAccepted"] !== true) {
+    return typeof value["pluginError"] === "string" ? value["pluginError"] : "The EvoH sidecar refused this plugin's protocol.";
+  }
+  return undefined;
+}
+
+/**
+ * A tool call's own start/end times when OpenCode reports them on the result (`metadata.time`, or the nested
+ * shell `metadata.metadata.time`; ms epoch). Values outside a plausible epoch range are ignored.
+ */
+export function toolTimes(result: unknown): { start?: number; end?: number } {
+  const meta = isRecord(result) && isRecord(result["metadata"]) ? result["metadata"] : undefined;
+  const inner = meta !== undefined && isRecord(meta["metadata"]) ? meta["metadata"] : undefined;
+  const time = [meta?.["time"], inner?.["time"]].find(isRecord);
+  const pick = (v: unknown): number | undefined => (typeof v === "number" && Number.isFinite(v) && v > 1e12 ? v : undefined);
+  const start = pick(time?.["start"]);
+  const end = pick(time?.["end"]);
+  return { ...(start !== undefined ? { start } : {}), ...(end !== undefined ? { end } : {}) };
+}
+
+/**
+ * Files OpenCode saved a truncated tool result to (`…; full output saved to <path>]`), read from the full
+ * result before it is bounded; the sidecar lets this session's rlm_query read only these saved outputs.
+ */
+export function savedOutputPaths(text: string): string[] {
+  const out: string[] = [];
+  for (const m of text.matchAll(/full output saved to ([^\n\]]+)\]/g)) {
+    const path = (m[1] ?? "").trim();
+    if (path.startsWith("/") && !out.includes(path) && out.length < 16) out.push(path);
+  }
+  return out;
+}
+
+/** The tool input fields a capture needs (paths and commands), bounded; other inputs as a bounded preview. */
+export function eventInput(input: unknown): unknown {
+  if (!isRecord(input)) return boundJson(input, MAX_EVENT_PREVIEW_CHARS);
+  const picked: Record<string, unknown> = {};
+  for (const key of EVENT_INPUT_KEYS) {
+    const v = input[key];
+    if (typeof v === "string") picked[key] = v.slice(0, MAX_EVENT_PREVIEW_CHARS);
+  }
+  return Object.keys(picked).length > 0 ? picked : boundJson(input, MAX_EVENT_PREVIEW_CHARS);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -275,7 +365,7 @@ export function compactMessages(infos: readonly unknown[]): Record<string, unkno
         if (part["type"] === "text" && typeof part["text"] === "string") texts.push(part["text"]);
         if (part["type"] === "tool") tools.push({ name: part["name"], id: part["id"] });
       }
-      out.push({ role: "assistant", text: texts.join("\n"), tools, cost: info["cost"], tokens: info["tokens"], finish: info["finish"] });
+      out.push({ role: "assistant", text: texts.join("\n"), time: info["time"], tools, cost: info["cost"], tokens: info["tokens"], finish: info["finish"] });
     } else if (type.length > 0) {
       out.push({ role: type });
     }
@@ -290,6 +380,8 @@ export class EvohFeatures {
   private readonly roleSessions = new Map<string, string>();
   private readonly ownSessions = new Set<string>();
   private readonly latencies: number[] = [];
+  /** `sessionID:callID` → start time (ms epoch), from `tool.execute.before`. */
+  private readonly toolStarts = new Map<string, number>();
   private renders = 0;
   private renderFailures = 0;
   private observeFailures = 0;
@@ -297,6 +389,14 @@ export class EvohFeatures {
   private captureFailures = 0;
   private idleMinutes = 30;
   private degradedUntil = 0;
+  private protocolMismatch = false;
+  private protocolOk = false;
+  private protocolRefusals = 0;
+  private dailyProtocolError = "";
+  private disposing = false;
+  /** The sidecar's last reported harness generation, and this plugin's count of changes to it. */
+  private harnessGeneration: number | undefined;
+  private settingsGeneration = 0;
 
   public constructor(
     private readonly ctx: Plugin.Context,
@@ -313,13 +413,18 @@ export class EvohFeatures {
     if (opts.policies !== undefined) args.push("--policies", opts.policies);
     if (opts.secretPath !== undefined) args.push("--secret-path", opts.secretPath);
     const reverse: ReverseHandler = async (method, params) => await this.onReverse(method, params);
-    this.sidecar = spawnFn === undefined ? new SidecarClient(opts.evohCommand, args, reverse) : new SidecarClient(opts.evohCommand, args, reverse, spawnFn);
+    this.sidecar = new SidecarClient(opts.evohCommand, args, reverse, spawnFn, { hello: HELLO_PARAMS });
     if (opts.idleMinutesOverride !== undefined) this.idleMinutes = opts.idleMinutesOverride;
   }
 
   /** True for sessions evoh created itself (role sessions); every hook ignores them. */
   public isOwnSession(sessionID: string): boolean {
     return this.ownSessions.has(sessionID);
+  }
+
+  /** True in controlled (stream) runs: forced settings pin the profile and the recorded tool descriptions. */
+  public isControlled(): boolean {
+    return this.opts.forced !== undefined;
   }
 
   /** Health counters for the RPC. */
@@ -335,25 +440,69 @@ export class EvohFeatures {
       sidecarDisabled: this.sidecar.isDisabled(),
       sidecarStderr: this.sidecar.stderr().slice(-1_000),
       renderLatencyMsP50: sorted.length > 0 ? (sorted[Math.floor(sorted.length / 2)] ?? 0) : 0,
+      dailyProtocolError: this.dailyProtocolError,
+      protocolRefusals: this.protocolRefusals,
+      protocolState: this.protocolMismatch ? "mismatch" : this.protocolOk ? "ok" : "unknown",
     };
   }
 
-  /** Session cache entry, opening the session with the sidecar on first use. */
+  /** Session cache entry, opening the session with the sidecar on first use and after a harness reload. */
   public async session(sessionID: string): Promise<SessionCache | undefined> {
     const known = this.sessions.get(sessionID);
-    if (known !== undefined) {
+    const degraded = Date.now() < this.degradedUntil;
+    if (known !== undefined && (known.generation === this.settingsGeneration || degraded)) {
       return known;
     }
-    if (Date.now() < this.degradedUntil) {
+    if (degraded) {
       return undefined;
     }
-    const res = await this.sidecar.request("session.open", { sessionID }, RENDER_TIMEOUT_MS);
+    const headCommit = this.opts.forced === undefined ? await gitHead(this.opts.directory) : undefined;
+    const res = await this.sidecar.request("session.open", { sessionID, ...(headCommit ? { headCommit } : {}) }, RENDER_TIMEOUT_MS);
     if (!res.ok || !isRecord(res.value)) {
       this.noteFailure(res.ok ? undefined : res.error.code);
-      return undefined;
+      return known;
     }
+    this.noteGeneration(res.value);
     this.remember(sessionID, res.value);
     return this.sessions.get(sessionID);
+  }
+
+  /**
+   * Two-way protocol negotiation (H8, P2-M3). The sidecar client sends `hello` as the first line to every new
+   * sidecar process; only a successful reply or an explicit version mismatch is remembered. A timeout or exit
+   * opens the degraded window and the handshake is retried after it. While the protocol is not agreed, views,
+   * learning and operator workflows are refused visibly (counted in `protocolRefusals`), never run half-way.
+   */
+  private async ensureDailyProtocol(): Promise<boolean> {
+    if (this.protocolMismatch || Date.now() < this.degradedUntil) {
+      this.protocolRefusals += 1;
+      if (this.dailyProtocolError.length === 0) this.dailyProtocolError = "EvoH sidecar degraded; retrying shortly.";
+      return false;
+    }
+    const res = await this.sidecar.handshake(RENDER_TIMEOUT_MS);
+    if (!res.ok) {
+      this.protocolOk = false;
+      this.protocolRefusals += 1;
+      if (res.error.code === "starting") {
+        this.dailyProtocolError = "EvoH sidecar is starting; features resume on the next call.";
+        return false;
+      }
+      this.noteFailure(res.error.code === "remote" ? "unavailable" : res.error.code);
+      this.dailyProtocolError = `EvoH sidecar handshake failed (${res.error.message.slice(0, 200)}); retrying in ${String(DEGRADED_MS / 1000)} s.`;
+      return false;
+    }
+    const verdict = helloVerdict(res.value);
+    if (verdict !== undefined) {
+      this.protocolMismatch = true;
+      this.protocolOk = false;
+      this.protocolRefusals += 1;
+      this.dailyProtocolError = verdict;
+      return false;
+    }
+    this.protocolOk = true;
+    this.dailyProtocolError = "";
+    if (isRecord(res.value)) this.noteGeneration(res.value);
+    return true;
   }
 
   /** Circuit breaker: a hung or dead sidecar must not cost every model call a full timeout. */
@@ -361,6 +510,14 @@ export class EvohFeatures {
     if (code === "timeout" || code === "exited" || code === "unavailable" || code === "busy") {
       this.degradedUntil = Date.now() + DEGRADED_MS;
     }
+  }
+
+  /** A changed sidecar harness generation (a reload, or a new sidecar process) re-opens cached sessions. */
+  private noteGeneration(reply: Record<string, unknown>): void {
+    const generation = reply["harnessGeneration"];
+    if (typeof generation !== "number") return;
+    if (this.harnessGeneration !== undefined && generation !== this.harnessGeneration) this.settingsGeneration += 1;
+    this.harnessGeneration = generation;
   }
 
   private remember(sessionID: string, settings: Record<string, unknown>): void {
@@ -382,6 +539,9 @@ export class EvohFeatures {
       pendingCapture: prior?.pendingCapture ?? false,
       captures: prior?.captures ?? 0,
       omissions: prior?.omissions ?? [],
+      activityAt: prior?.activityAt ?? 0,
+      capturedAt: prior?.capturedAt ?? 0,
+      generation: this.settingsGeneration,
     });
   }
 
@@ -402,8 +562,13 @@ export class EvohFeatures {
     }
     const s = await this.session(sid);
     const allowed = s?.tools ?? new Set<string>();
+    // Held back, not lost: the render reply carries the session's current tools (P2-M4: after a reload).
+    const held: Record<string, unknown> = {};
     for (const name of EVOH_TOOLS) {
-      if (!allowed.has(name)) delete event.tools[name];
+      if (!allowed.has(name) && name in event.tools) {
+        held[name] = event.tools[name];
+        delete event.tools[name];
+      }
     }
     if (s === undefined) {
       return;
@@ -412,8 +577,15 @@ export class EvohFeatures {
     if (!this.isModelVisible(s)) {
       return;
     }
+    if (!(await this.ensureDailyProtocol())) {
+      for (const name of EVOH_TOOLS) delete event.tools[name];
+      this.renderFailures += 1;
+      this.omit(s, this.dailyProtocolError);
+      return;
+    }
     s.turns += 1;
     if (Date.now() < this.degradedUntil) {
+      this.renderFailures += 1;
       this.omit(s, `render turn ${String(s.turns)}: sidecar degraded`);
       return;
     }
@@ -431,6 +603,15 @@ export class EvohFeatures {
       this.noteFailure(res.ok ? undefined : res.error.code);
       this.omit(s, `render turn ${String(s.turns)}: ${res.ok ? "bad reply" : res.error.message}`);
       return;
+    }
+    this.noteGeneration(res.value);
+    const current = res.value["tools"];
+    if (Array.isArray(current)) {
+      s.tools = new Set(current.filter((t): t is string => typeof t === "string"));
+      for (const name of EVOH_TOOLS) {
+        if (!s.tools.has(name)) delete event.tools[name];
+        else if (!(name in event.tools) && held[name] !== undefined) event.tools[name] = held[name];
+      }
     }
     // Blocks without a placement (older sidecars) go to the system prompt, as before.
     const tail: string[] = [];
@@ -453,8 +634,27 @@ export class EvohFeatures {
     if (s.omissions.length < 50) s.omissions.push(note.slice(0, 200));
   }
 
+  /** `tool.execute.before` hook body: remember when the call started (S1: test reports written during it count). */
+  public onToolBefore(sessionID: string, callID: string): void {
+    if (this.ownSessions.has(sessionID)) {
+      return;
+    }
+    const key = `${sessionID}:${callID}`;
+    this.toolStarts.delete(key);
+    this.toolStarts.set(key, Date.now());
+    while (this.toolStarts.size > MAX_TOOL_STARTS) {
+      const oldest = this.toolStarts.keys().next().value;
+      if (oldest === undefined) break;
+      this.toolStarts.delete(oldest);
+    }
+  }
+
   /** `tool.execute.after` hook body: forward shell/edit results to the sidecar and buffer for capture. */
   public async onToolAfter(sessionID: string, tool: string, status: string, input: unknown, result: unknown, callID: string): Promise<void> {
+    const endedAt = Date.now();
+    const key = `${sessionID}:${callID}`;
+    const before = this.toolStarts.get(key);
+    this.toolStarts.delete(key);
     if (this.ownSessions.has(sessionID)) {
       return;
     }
@@ -465,40 +665,65 @@ export class EvohFeatures {
     this.markActive(sessionID, s);
     const name = tool.split(".").pop() ?? tool;
     const text = toolResultText(result);
-    let verification = false;
+    let verification: Record<string, unknown>[] = [];
+    const eventID = `ev:${sessionID}:${callID}`;
+    const at = Date.now();
     if (OBSERVED_TOOLS.has(name)) {
+      if (!(await this.ensureDailyProtocol())) {
+        this.omit(s, this.dailyProtocolError);
+        this.observeFailures += 1;
+        return;
+      }
       const metadata = isRecord(result) && isRecord(result["metadata"]) ? result["metadata"] : {};
+      const saved = savedOutputPaths(text);
+      // The tool's own times when OpenCode reports them, else the before/after hook times (ms epoch).
+      const times = toolTimes(result);
+      const startedAt = times.start ?? before;
       const res = await this.sidecar.request(
         "session.observe",
-        { sessionID, tool: name, status, input: isRecord(input) ? input : {}, output: boundText(text, MAX_OBSERVE_OUTPUT_CHARS), metadata },
+        { sessionID, eventID, at, tool: name, status, input: isRecord(input) ? input : {}, output: boundText(text, MAX_OBSERVE_OUTPUT_CHARS), metadata,
+          ...(startedAt !== undefined ? { startedAt } : {}), endedAt: times.end ?? endedAt,
+          ...(saved.length > 0 ? { savedOutputs: saved } : {}) },
         RENDER_TIMEOUT_MS,
       );
-      if (res.ok && isRecord(res.value) && Array.isArray(res.value["beliefIds"])) {
-        verification = res.value["beliefIds"].length > 0;
+      if (res.ok && isRecord(res.value) && Array.isArray(res.value["verification"])) {
+        verification = res.value["verification"].filter(isRecord);
+        this.noteGeneration(res.value);
       } else if (!res.ok) {
         this.observeFailures += 1;
+        this.noteFailure(res.error.code);
       }
     }
     if (s.capture) {
       s.events.push({
-        event_id: `ev:${sessionID}:${callID}`,
+        event_id: eventID,
         tool: name,
         status,
-        input: boundJson(input, MAX_EVENT_PREVIEW_CHARS),
+        input: eventInput(input),
         output_preview: boundText(text, MAX_EVENT_PREVIEW_CHARS),
         verification,
-        at: Date.now(),
+        verification_status: verification.some((v) => v["status"] === "failed") ? "failed" : verification.length > 0 && verification.every((v) => v["status"] === "passed") ? "passed" : "inconclusive",
+        verification_summary: verification.map((v) => `${String(v["kind"])}: ${String(v["status"])} ${String(v["summary"] ?? "")}`).join("; "),
+        output_tail: text.slice(-MAX_EVENT_PREVIEW_CHARS),
+        at,
       });
       if (s.events.length > MAX_EVENTS_PER_SESSION) s.events.shift();
     }
   }
 
-  /** Any activity cancels a pending idle capture; the next idle restarts the clock. */
+  /** Any activity cancels a pending idle capture; the next idle restarts the clock. An empty `sessionID`
+   * only clears the clock (capture bookkeeping), it is not activity. */
   public markActive(sessionID: string, s?: SessionCache): void {
     const cache = s ?? this.sessions.get(sessionID);
     if (cache?.idleTimer !== undefined) {
       clearTimeout(cache.idleTimer);
       cache.idleTimer = undefined;
+    }
+    if (sessionID && cache !== undefined) cache.activityAt = Date.now();
+    // Visible profiles persist activity through render/observe/verbs already. Observe-only sessions
+    // need this heartbeat so resumed work invalidates a queued quiet capture too.
+    if (sessionID && cache !== undefined && cache.capture && !this.isModelVisible(cache) && !this.disposing) {
+      void this.sidecar.request("session.activity", { sessionID, active: true }, RENDER_TIMEOUT_MS);
     }
   }
 
@@ -518,7 +743,11 @@ export class EvohFeatures {
     if (!s.capture) {
       return;
     }
-    this.markActive(sessionID, s);
+    if (!(await this.ensureDailyProtocol())) {
+      this.omit(s, this.dailyProtocolError);
+      return;
+    }
+    this.markActive("", s);
     s.pendingCapture = true;
     const timer = setTimeout(() => void this.capture(sessionID, "idle"), Math.max(0.01, this.idleMinutes) * 60_000);
     timer.unref?.();
@@ -535,13 +764,18 @@ export class EvohFeatures {
     if (s === undefined) {
       return { stored: false, reason: "sidecar unavailable" };
     }
-    this.markActive(sessionID, s);
+    this.markActive("", s);
     s.pendingCapture = false;
     if (!s.capture) {
       return { stored: false, reason: "capture disabled for this session" };
     }
+    if (!(await this.ensureDailyProtocol())) {
+      this.omit(s, this.dailyProtocolError);
+      return { stored: false, reason: this.dailyProtocolError };
+    }
     let messages: Record<string, unknown>[] = [];
     let session: Record<string, unknown> = {};
+    const startedAt = Date.now();
     try {
       messages = compactMessages(await this.ctx.session.context({ sessionID }));
       const info: unknown = await this.ctx.session.get({ sessionID });
@@ -559,6 +793,7 @@ export class EvohFeatures {
       if (res.value["stored"] === true) {
         this.captureCount += 1;
         s.captures += 1;
+        s.capturedAt = startedAt;
       }
       return res.value;
     }
@@ -578,6 +813,7 @@ export class EvohFeatures {
    * @returns JSON `{files: {path: text}, omitted: [reason]}`, or an `Error: …` line.
    */
   public async loadSources(sessionID: string, sources: unknown): Promise<string> {
+    if (!(await this.ensureDailyProtocol())) return `Error: ${this.dailyProtocolError}`;
     const list = Array.isArray(sources) ? sources.map((x) => String(x)) : [];
     const res = await this.sidecar.request("sources.load", { sessionID, sources: list }, RLM_TIMEOUT_MS);
     if (res.ok && isRecord(res.value)) {
@@ -591,6 +827,7 @@ export class EvohFeatures {
     if (s === undefined || !s.tools.has(name)) {
       return `Error: ${name} is not available in this session.`;
     }
+    if (!(await this.ensureDailyProtocol())) return `Error: ${this.dailyProtocolError}`;
     this.markActive(sessionID, s);
     if (name === RLM_TOOL) {
       const res = await this.sidecar.request("rlm.query", { sessionID, question: args["question"], sources: args["sources"] }, RLM_TIMEOUT_MS);
@@ -602,7 +839,8 @@ export class EvohFeatures {
       if (res.ok && isRecord(res.value)) return String(res.value["output"] ?? "");
       return `Error: evoh_program failed (${res.ok ? "bad reply" : res.error.message})`;
     }
-    const res = await this.sidecar.request("session.verb", { sessionID, name, args }, VERB_TIMEOUT_MS);
+    const res = await this.sidecar.request("session.verb", { sessionID, name, args },
+      name === DISPATCH_DRAFT_TOOL ? CAPTURE_TIMEOUT_MS : VERB_TIMEOUT_MS);
     if (res.ok && isRecord(res.value)) return String(res.value["output"] ?? "");
     return `Error: ${res.ok ? "bad reply" : res.error.message}`;
   }
@@ -611,7 +849,10 @@ export class EvohFeatures {
   public async setSession(sessionID: string, change: Record<string, unknown>): Promise<Record<string, unknown>> {
     const res = await this.sidecar.request("session.set", { sessionID, ...change }, RENDER_TIMEOUT_MS);
     if (!res.ok) return { ok: false, error: res.error.message };
-    if (isRecord(res.value)) this.remember(sessionID, res.value);
+    if (isRecord(res.value)) {
+      this.noteGeneration(res.value);
+      this.remember(sessionID, res.value);
+    }
     return { ok: true, settings: res.value };
   }
 
@@ -622,6 +863,17 @@ export class EvohFeatures {
     const local = s === undefined ? {} : { omissions: s.omissions, captures: s.captures, pendingCapture: s.pendingCapture, turns: s.turns };
     if (!res.ok) return { ok: false, error: res.error.message, local, health: this.health() };
     return { ok: true, ...(isRecord(res.value) ? res.value : {}), local, health: this.health() };
+  }
+
+  /** Operator-only workflow RPC. Never call this from runTool: confirmation is not model authority. */
+  public async operatorAction(action: string, args: Record<string, unknown>, sessionID?: string): Promise<Record<string, unknown>> {
+    if (!(await this.ensureDailyProtocol())) return { ok: false, error: this.dailyProtocolError };
+    const res = await this.sidecar.request("daily.workflow", { action, args, ...(sessionID === undefined ? {} : { sessionID }) }, RLM_TIMEOUT_MS);
+    if (!res.ok) return { ok: false, error: res.error.message };
+    // These reload the sidecar's harness: every cached session's tools and settings are re-read (P2-M4).
+    if (RELOADING_ACTIONS.has(action)) this.settingsGeneration += 1;
+    if (isRecord(res.value)) this.noteGeneration(res.value);
+    return { ok: true, ...(isRecord(res.value) ? res.value : { result: res.value }) };
   }
 
   /** `compaction` hook body for the "state replaces history" arm (no model call). */
@@ -684,16 +936,28 @@ export class EvohFeatures {
     // A cost the session did not report stays unknown (null), never $0.
     return {
       text: String(rec["text"] ?? ""),
-      cost: typeof rec["cost"] === "number" && Number.isFinite(rec["cost"]) ? rec["cost"] : null,
+      cost: typeof rec["cost"] === "number" && Number.isFinite(rec["cost"]) && rec["cost"] >= 0 ? rec["cost"] : null,
       tokens: rec["tokens"] ?? null,
       maxOutputTokens: limit ?? null,
     };
   }
 
-  /** Capture sessions still waiting for their idle clock, remove role sessions, stop the sidecar. */
+  /**
+   * Sessions to capture on unload (P2-M2): capture-enabled sessions with a pending idle capture or activity
+   * since their last stored capture, most recently active first, at most `limit`.
+   */
+  public unloadCandidates(limit = DISPOSE_CAPTURE_LIMIT): string[] {
+    return [...this.sessions.entries()]
+      .filter(([sid, s]) => s.capture && !this.ownSessions.has(sid) && (s.pendingCapture || s.activityAt > s.capturedAt))
+      .sort(([, a], [, b]) => b.activityAt - a.activityAt)
+      .slice(0, limit)
+      .map(([sid]) => sid);
+  }
+
+  /** Capture sessions with unsaved work, remove role sessions, stop the sidecar. */
   public async dispose(): Promise<void> {
-    const waiting = [...this.sessions.entries()].filter(([, s]) => s.pendingCapture).slice(0, DISPOSE_CAPTURE_LIMIT);
-    for (const [sid] of waiting) {
+    this.disposing = true;
+    for (const sid of this.unloadCandidates()) {
       await this.capture(sid, "unload");
     }
     for (const sid of this.roleSessions.values()) {

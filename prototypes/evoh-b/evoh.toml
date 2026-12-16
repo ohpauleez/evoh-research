@@ -1,6 +1,8 @@
-# EvoH Prototype B — Model roles, defaults, mechanism switches, and operational limits
-# Resolution order: built-in defaults < user < repository < experiment protocol < daily session override.
-# Inside controlled experiments, session overrides are rejected and this map is frozen into ExecutionIdentity.
+# EvoH Prototype B — the package configuration: model roles, mechanism switches, limits and generic defaults.
+# Every command resolves: built-in defaults < this file < $XDG_CONFIG_HOME/evoh/evoh.toml < the nearest
+# .evoh/evoh.toml above the working directory < --config FILE (or EVOH_CONFIG). `--isolated-config` keeps only the
+# built-in defaults and --config. Nothing here names a task, repository or study; research settings live in
+# work/evoh-b/evoh-research.toml. Inside controlled experiments the resolved map is frozen into ExecutionIdentity.
 
 [models]
 executor                = "github-copilot/gpt-6-luna#xhigh"
@@ -68,3 +70,73 @@ default_agg_k = 1
 lambda_cost = 0.05
 visibility_lambda_cost = 0.05
 exploration_epsilon = 0.15
+stock_cost_usd = 0.04     # declared stock-run cost when no registry root measures it (labelled `declared`)
+
+# `evoh stream` defaults; command-line flags override them, and the resolved values enter the stream identity.
+[stream]
+k = 1
+base_runs = 2
+refine_rounds = 0
+parallel = 2
+block_size = 0            # 0 = two waves of `parallel` tasks (2 x parallel; decision of 2026-12-14)
+warmup_blocks = 3         # the first blocks of a stream definition hold `warmup_block_size` tasks (--append adds regular blocks); 0 disables
+warmup_block_size = 0     # 0 = one wave (`parallel`)
+cap_usd = 25.0
+margin_usd = 1.0
+executor_variant = "medium"   # the executor's variant in streams; "" keeps the role's own variant
+step_cap = 128
+rollout_timeout_s = 1500
+b3_mode = "logged"
+seed = 0
+improver_cap = 24
+max_ablation_components = 4
+faithful_k = 1
+faithful_schedule = "agg"
+outcome_delta = 0.10
+reexec_replicates = 2
+
+# Locations. Relative paths are relative to the file that sets them; empty means none or an XDG default.
+[paths]
+task_roots = []
+manifests = []
+runs_root = ""            # detached runs (default: $XDG_DATA_HOME/evoh/runs)
+workspace_root = ""       # executor workspaces (default: <run dir>/ws, or $XDG_DATA_HOME/evoh/ws/<hash>)
+m2_local = ""             # writable Maven local repository (default: $XDG_CACHE_HOME/evoh/m2)
+tmp_root = ""             # TMPDIR for runs (default: $XDG_CACHE_HOME/evoh/tmp)
+initial_fitness_version = ""
+registry_roots = []       # recorded studies whose stock runs measure B3's stock cost and feed fitness reports
+probe_evals = []          # recorded probe evaluations (probe_eval.json) for fitness reports
+heldout_exposure = ""     # an evoh.heldout_exposure/v1 record: flagged held-out groups never serve as VAULT
+
+# Build toolchain; empty values are discovered (JAVA_HOME or javac on PATH, mvn on PATH, ~/.m2/repository).
+[toolchain]
+java_home = ""
+mvn = ""
+m2_repo = ""
+
+# Run-start visibility control (decision I of 2026-12-14): `none` by default with an annealed exploration floor.
+[visibility]
+mode = "default-arm"
+default_arm = "none"
+epsilon_start = 0.20
+epsilon_end = 0.10
+epsilon_hold_blocks = 3
+epsilon_anneal_blocks = 3
+epsilon_min = 0.05
+exploration_weights = { view = 2.0, lessons = 2.0, "view+lessons" = 1.0 }
+switch_min_rows = 6
+switch_confidence = 0.95
+temperature = 0.35
+
+# Language/repository profile (core/lang_profiles.py; policies/profiles/*.toml). Uncomment to force or override:
+# [profile]
+# name = "java-maven"        # force a profile; otherwise chosen per task (metadata, task type, workspace markers)
+# default = "generic"        # fallback when nothing matches
+# [profile.java-maven.tests]
+# assertion_libraries = ["org.junit.Assert"]
+
+# Archive maintenance (decision L of 2026-12-14).
+[archive]
+rescreen_research = true
+rescreen_max_per_commit = 3
+rescreen_classes = ["defect", "screen_unverified"]

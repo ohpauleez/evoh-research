@@ -1,6 +1,6 @@
-"""Reverse-applied-fix (RAF) task supply on pinned Gson HEAD (full-p-plan §4.2, minimal-b-plan §4).
+"""Reverse-applied-fix (RAF) task supply on a pinned repository HEAD (full-p-plan §4.2, minimal-b-plan §4).
 
-For every non-merge commit since `since` (default 2023-01-01) that the Stage 0B miner accepts
+For every non-merge commit since `since` (default: all history) that the Stage 0B miner accepts
 (`mine_git_candidates`: changes both `src/main/java` and `src/test/java`, not a formatting or
 dependency/build chore, production diff within size bounds), excluding the fix commits of tasks
 already used live (by SHA and by `git patch-id`):
@@ -29,7 +29,8 @@ itself derives from `head_sha`.
 
 Usage (zero spend, offline Maven):
 
-    python -m core.raf_tasks --out work/evoh-p-track/tasks --parallel 4
+    python -m core.raf_tasks --repo REPO --repo-name NAME --out TASKS_ROOT --supply-dir SUPPLY_DIR \
+        [--since YYYY-MM-DD] [--used-tasks DIR_OR_TAR ...] --parallel 4
 """
 from __future__ import annotations
 
@@ -45,17 +46,15 @@ import threading
 import time
 from typing import Any, Callable, Mapping, Sequence
 
-from .mining import MinedCommit, build_task_brief, maven_module_for_files, mine_git_candidates, test_file_to_class_name
+from .mining import (MinedCommit, build_task_brief, describe_toolchain, maven_module_for_files, mine_git_candidates,
+                     test_file_to_class_name)
 from .supply_common import (
-    DEFAULT_GSON_REPO,
+    add_supply_args,
     classify_start_failure,
     count_test_methods,
     ensure_test_compiles,
     java_methods,
     remove_java_methods,
-    DEFAULT_OUT_ROOT,
-    DEFAULT_SUPPLY_DIR,
-    DEFAULT_USED_TASK_SOURCES,
     MAX_MAVEN_PARALLEL,
     SupplyRecorder,
     base_validation_summary,
@@ -79,7 +78,6 @@ from .supply_common import (
 from .tasks import JavaToolchain, PreparedJavaTask, discover_java_toolchain
 
 RAF_VERSION = "evoh.raf.v1"
-RAF_SINCE = "2023-01-01"
 REVERT_POLICIES = ("strict", "merge", "merge_theirs")
 SOURCE = "raf"
 
@@ -94,7 +92,7 @@ def select_raf_candidates(
     repo: Path,
     repository: str,
     *,
-    since: str = RAF_SINCE,
+    since: str | None = None,
     used: Mapping[str, str] | None = None,
     max_commits: int = 100_000,
 ) -> tuple[list[MinedCommit], list[dict[str, Any]]]:
@@ -502,6 +500,7 @@ def process_raf_candidate(
             maven_module=module,
             hidden_test_methods=v.hidden_methods,
             workspace_root=v.start_root,
+            runtime=describe_toolchain(toolchain),
         )
         brief_easy = build_task_brief(commit, presentation="easy", **brief_kwargs)
         brief_hard = build_task_brief(commit, presentation="hard", **brief_kwargs)
@@ -590,12 +589,12 @@ def _attach_visible_baseline(
 # ── supply run ────────────────────────────────────────────────────────────────
 
 def run_raf_supply(
-    repo: Path = DEFAULT_GSON_REPO,
+    repo: Path,
     *,
-    repository: str = "gson",
-    out_root: Path = DEFAULT_OUT_ROOT,
-    supply_dir: Path = DEFAULT_SUPPLY_DIR,
-    since: str = RAF_SINCE,
+    repository: str,
+    out_root: Path,
+    supply_dir: Path,
+    since: str | None = None,
     head_ref: str = "HEAD",
     limit: int | None = None,
     only: Sequence[str] = (),
@@ -606,7 +605,7 @@ def run_raf_supply(
     baseline: bool = True,
     prefilter_only: bool = False,
     retry_rejected: bool = False,
-    used_sources: Sequence[Path] = DEFAULT_USED_TASK_SOURCES,
+    used_sources: Sequence[Path] = (),
     work_root: Path | None = None,
     revert_policy: str = "merge_theirs",
     max_conflicts: int = 3,
@@ -744,11 +743,13 @@ def summarize_raf_rows(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    from .study_spec import config_from_args, toolchain_from_config
+
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n", 1)[0])
-    ap.add_argument("--repo", type=Path, default=DEFAULT_GSON_REPO)
-    ap.add_argument("--out", type=Path, default=DEFAULT_OUT_ROOT)
-    ap.add_argument("--supply-dir", type=Path, default=DEFAULT_SUPPLY_DIR)
-    ap.add_argument("--since", default=RAF_SINCE)
+    add_supply_args(ap, module=False)
+    ap.add_argument("--since", default=None, help="only commits after this date (git --since; default: all history)")
+    ap.add_argument("--used-tasks", type=Path, action="append", default=[],
+                    help="task bundle root or tar archive of tasks already used live (their fix commits are excluded; repeatable)")
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--only", nargs="*", default=())
     ap.add_argument("--parallel", type=int, default=MAX_MAVEN_PARALLEL)
@@ -764,8 +765,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if args.work_root:
         args.work_root.mkdir(parents=True, exist_ok=True)
+    tc = None if args.prefilter_only else toolchain_from_config(config_from_args(args))
     res = run_raf_supply(
         args.repo,
+        repository=args.repo_name,
+        used_sources=args.used_tasks,
+        toolchain=tc,
         out_root=args.out,
         supply_dir=args.supply_dir,
         since=args.since,

@@ -20,8 +20,10 @@ Validation (all five required):
    taken from that constituent's recorded Maven failure output, and must not contain hidden test names
    or identifiers that only the fix introduces.
 
-The Gson builder (`compose_gson_fault_tasks`) writes a `PreparedJavaTask`-compatible bundle; the
-validator (`validate_gson_composed_bundle`) runs real offline Maven builds inside the sandbox.
+The Maven builder (`compose_fault_tasks`) joins two validated single-fault bundles of one repository (the
+pairs come from a pairs file, `load_pairs`) into a `PreparedJavaTask`-compatible bundle; the validator
+(`validate_composed_bundle`) runs real offline Maven builds inside the sandbox. The manifest that routes the
+constituents is the configured one (`[paths].manifests`) unless a caller passes another.
 """
 from __future__ import annotations
 
@@ -34,19 +36,43 @@ import subprocess
 import tempfile
 from typing import Any, Callable, Mapping, Sequence
 
-from .p_assign import DEFAULT_MANIFEST_PATH, SplitRoutingError, load_frozen_manifest
+from .p_assign import SplitRoutingError, load_frozen_manifest
 from .records import SplitKind, sha256_text
 
 KNOWN_PRIMITIVE = "known_primitive"
 UNSEEN_COMBINATION = "unseen_combination"
 COMPOSER_VERSION = "evoh-b.compose.v1"
-REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_COMPOSED_ROOT = REPO_ROOT / "work" / "evoh-b" / "tasks" / "composed"
-# Validated DEV single-fault primitives in different files and methods with disjoint hidden test files.
-DEFAULT_COMPOSED_PAIRS: tuple[tuple[str, str], ...] = (
-    ("gson-fault-6294a2d4a6", "gson-fault-835016b932"),  # JsonWriter.flush + JsonStreamParser.hasNext
-    ("gson-fault-aee8cda558", "gson-fault-672a05c613"),  # JsonPrimitive(Character) + JsonTreeReader.nextLong
-)
+PAIRS_SCHEMA = "evoh-b.composed_pairs/v1"
+
+
+class _ConfiguredManifest:
+    def __repr__(self) -> str:
+        return "<configured manifest>"
+
+
+# `manifest_path` default: the configured frozen manifest (`p_assign.default_manifest_path`); None skips the check.
+CONFIGURED_MANIFEST: Any = _ConfiguredManifest()
+
+
+def _manifest_index(manifest_path: Any) -> Mapping[str, Any]:
+    return load_frozen_manifest(None if manifest_path is CONFIGURED_MANIFEST else manifest_path)
+
+
+def load_pairs(path: Path) -> list[tuple[str, str]]:
+    """The `(task_a, task_b)` pairs of a pairs file (`{"schema": "evoh-b.composed_pairs/v1", "pairs": [...]}`).
+
+    Each pair names two validated single-fault primitives in different files and methods with disjoint hidden
+    test files; a pair is `[a, b]` or `{"tasks": [a, b], "note": ...}`."""
+    from .study_spec import load_spec, require
+
+    spec = load_spec(path, PAIRS_SCHEMA)
+    out: list[tuple[str, str]] = []
+    for row in require(spec, "pairs"):
+        ids = row.get("tasks") if isinstance(row, Mapping) else row
+        if not isinstance(ids, (list, tuple)) or len(ids) != 2:
+            raise ValueError(f"{path}: a pair names exactly two task ids, got {row!r}")
+        out.append((str(ids[0]), str(ids[1])))
+    return out
 
 
 @dataclass(frozen=True)
@@ -112,7 +138,7 @@ class CompositionValidationReport:
 def check_composition_splits(
     constituents: Sequence[tuple[str, str, SplitKind]],
     *,
-    manifest_path: Path | None = DEFAULT_MANIFEST_PATH,
+    manifest_path: Any = CONFIGURED_MANIFEST,
     heldout_material: bool = False,
 ) -> SplitKind:
     """Return the shared split of `(task_id, group_id, declared split)` constituents or raise.
@@ -123,7 +149,7 @@ def check_composition_splits(
     if len({tid for tid, _, _ in constituents}) != len(constituents):
         raise ValueError("cannot compose a fault with itself")
     if manifest_path is not None:
-        index = load_frozen_manifest(manifest_path)
+        index = _manifest_index(manifest_path)
         for tid, gid, split in constituents:
             info = index.get(tid)
             if info is None:
@@ -196,7 +222,7 @@ def compose_multi_fault_task(
     *,
     clean_workspace_dir: Path,
     out_dir: Path,
-    manifest_path: Path | None = DEFAULT_MANIFEST_PATH,
+    manifest_path: Any = CONFIGURED_MANIFEST,
     heldout_material: bool = False,
 ) -> ComposedTask:
     """Join two validated single faults in different methods within the same split (see module doc)."""
@@ -451,15 +477,16 @@ def validate_composed_task(
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-# ── Gson single-fault bundles → PreparedJavaTask-compatible composed bundles ─────────────────
+# ── Single-fault Maven bundles → PreparedJavaTask-compatible composed bundles ─────────────────
 
 
 @dataclass(frozen=True)
-class GsonFaultPrimitive:
-    """A validated single-fault Gson bundle (`work/evoh-p-track/tasks/gson-fault-*`)."""
+class FaultPrimitive:
+    """A validated single-fault Maven bundle (`core/fault_inject.py`)."""
 
     bundle_dir: Path
     task_id: str
+    repository: str
     group_id: str
     split: SplitKind
     target_file: str
@@ -488,26 +515,37 @@ class GsonFaultPrimitive:
         return sorted(set(hidden_test_names(self.hidden_failing_tests)) | set(fix_only))
 
 
-def load_gson_fault_primitive(bundle_dir: Path, *, manifest_path: Path | None = DEFAULT_MANIFEST_PATH) -> GsonFaultPrimitive:
+def _routed(bundle_dir: Path, manifest_path: Any) -> Any:
+    """The manifest entry of the bundle's task (its directory name), checked before any bundle file is read."""
+    tid = Path(bundle_dir).name
+    info = _manifest_index(manifest_path).get(tid)
+    if info is None:
+        raise SplitRoutingError(f"constituent {tid!r} is not in the frozen manifest")
+    return info
+
+
+def load_fault_primitive(bundle_dir: Path, *, manifest_path: Any = CONFIGURED_MANIFEST) -> FaultPrimitive:
     """Load a single-fault bundle; its group and split come from the frozen manifest (fail closed)."""
     from .tasks import PreparedJavaTask
 
+    info = _routed(bundle_dir, manifest_path)
     pt = PreparedJavaTask.load(Path(bundle_dir))
+    if pt.task_id != Path(bundle_dir).name:
+        raise ValueError(f"{bundle_dir}: bundle directory and task id {pt.task_id!r} differ")
     vs = dict(pt.validation_summary)
     target = vs.get("target") or {}
     if not target.get("file") or not target.get("method"):
         raise ValueError(f"{pt.task_id}: not a single-fault bundle (no validation_summary.target)")
-    index = load_frozen_manifest(manifest_path)
-    info = index.get(pt.task_id)
-    if info is None:
-        raise SplitRoutingError(f"constituent {pt.task_id!r} is not in the frozen manifest")
+    if not pt.repository:
+        raise ValueError(f"{pt.task_id}: the bundle names no repository")
     hidden = Path(pt.hidden_dir)
     baseline_failing: set[str] = set()
     for p in sorted((Path(pt.bundle_dir) / "t0_baseline").glob("*.json")):
         baseline_failing |= set(json.loads(p.read_text(encoding="utf-8")).get("failing_tests") or ())
-    return GsonFaultPrimitive(
+    return FaultPrimitive(
         bundle_dir=Path(pt.bundle_dir),
         task_id=pt.task_id,
+        repository=str(pt.repository),
         group_id=info.group_id,
         split=info.split,
         target_file=str(target["file"]),
@@ -538,10 +576,10 @@ def _environment_tail(brief: str) -> str:
     return brief[i:] if i >= 0 else ""
 
 
-def compose_gson_brief(a: GsonFaultPrimitive, b: GsonFaultPrimitive) -> str:
+def compose_fault_brief(a: FaultPrimitive, b: FaultPrimitive) -> str:
     return (
         "# Task (symptom-only)\n\n"
-        "Repository: `gson`\n\n"
+        f"Repository: `{a.repository}`\n\n"
         "Two independent defects have been reported. Each issue below shows the failing behaviour observed "
         "for it. Resolve both; a fix for only one of them is incomplete.\n\n"
         "## Issue 1: Observed Failing Behavior\n" + _observed_block(a.brief_hard) + "\n\n"
@@ -549,25 +587,32 @@ def compose_gson_brief(a: GsonFaultPrimitive, b: GsonFaultPrimitive) -> str:
     )
 
 
-def compose_gson_fault_tasks(
+def compose_fault_tasks(
     bundle_a: Path,
     bundle_b: Path,
-    out_root: Path = DEFAULT_COMPOSED_ROOT,
+    out_root: Path,
     *,
-    manifest_path: Path | None = DEFAULT_MANIFEST_PATH,
+    manifest_path: Any = CONFIGURED_MANIFEST,
     heldout_material: bool = False,
 ) -> Path:
-    """Compose two validated single-fault Gson bundles into a `PreparedJavaTask`-compatible bundle.
+    """Compose two validated single-fault bundles of one repository into a `PreparedJavaTask`-compatible bundle.
 
-    Requirements: same (DEV, unless `heldout_material`) split per manifest, different target methods,
-    disjoint main files and disjoint hidden test files (so both hidden test patches apply together).
-    The start workspace is A's start state plus B's fault and B's test removals.
+    Requirements: same (DEV, unless `heldout_material`) split per manifest, checked from the bundle directory
+    names before any bundle file is read; one repository (it names the composed task, `<repository>-composed-*`);
+    different target methods, disjoint main files and disjoint hidden test files (so both hidden test patches
+    apply together). The start workspace is A's start state plus B's fault and B's test removals.
     """
     from .artifacts import apply_patch_text
     from .signals import workspace_source_fingerprint
 
-    a = load_gson_fault_primitive(bundle_a, manifest_path=manifest_path)
-    b = load_gson_fault_primitive(bundle_b, manifest_path=manifest_path)
+    if manifest_path is not None:
+        ia, ib = _routed(bundle_a, manifest_path), _routed(bundle_b, manifest_path)
+        check_composition_splits([(Path(bundle_a).name, ia.group_id, ia.split), (Path(bundle_b).name, ib.group_id, ib.split)],
+                                 manifest_path=manifest_path, heldout_material=heldout_material)
+    a = load_fault_primitive(bundle_a, manifest_path=manifest_path)
+    b = load_fault_primitive(bundle_b, manifest_path=manifest_path)
+    if a.repository != b.repository:
+        raise ValueError(f"constituents come from different repositories ({a.repository!r}, {b.repository!r})")
     if (a.target_file, a.target_method) == (b.target_file, b.target_method):
         raise ValueError("constituents target the same method")
     if set(a.main_files) & set(b.main_files):
@@ -583,7 +628,7 @@ def compose_gson_fault_tasks(
         raise ValueError("constituents were generated from different base commits")
     first, second = sorted((a, b), key=lambda p: p.task_id)
     task_id, group_id = composed_identity(a.task_id, b.task_id)
-    task_id = f"gson-{task_id}"
+    task_id = f"{a.repository}-{task_id}"
     bundle = Path(out_root) / task_id
     if bundle.exists():
         shutil.rmtree(bundle)
@@ -608,7 +653,7 @@ def compose_gson_fault_tasks(
     # No `t0_baseline/` is copied: a T0 baseline is keyed by the start state's source fingerprint, and
     # the composed start differs from both constituents'. Pre-existing failures go to composition.json.
 
-    brief = compose_gson_brief(first, second)
+    brief = compose_fault_brief(first, second)
     (bundle / "brief_hard.md").write_text(brief, encoding="utf-8")
     (bundle / "brief_easy.md").write_text(brief, encoding="utf-8")
     composition = {
@@ -631,7 +676,7 @@ def compose_gson_fault_tasks(
     bdir = bundle.resolve()
     meta = {
         "task_id": task_id,
-        "repository": "gson",
+        "repository": first.repository,
         "commit_sha": str(first.meta.get("commit_sha")),
         "parent_sha": str(first.meta.get("parent_sha")),
         "timestamp": max(str(first.meta.get("timestamp")), str(second.meta.get("timestamp"))),
@@ -671,8 +716,8 @@ def _hidden_run(task: Any, ws: Path, *, timeout_s: float) -> dict[str, Any]:
     return out
 
 
-def validate_gson_composed_bundle(bundle_dir: Path, *, timeout_s: float = 900.0, full_suite_timeout_s: float = 1500.0) -> CompositionValidationReport:
-    """Run the 5-point validation of a composed Gson bundle with real offline Maven (sandboxed)."""
+def validate_composed_bundle(bundle_dir: Path, *, timeout_s: float = 900.0, full_suite_timeout_s: float = 1500.0) -> CompositionValidationReport:
+    """Run the 5-point validation of a composed Maven bundle with real offline Maven (sandboxed)."""
     from .artifacts import apply_patch_text
     from .signals import copy_workspace, reset_test_sources
     from .task_spec import run_sandboxed_maven

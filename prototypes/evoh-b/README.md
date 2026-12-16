@@ -1,76 +1,209 @@
 # EvoH Prototype B (`prototypes/evoh-b/`)
 
 An archive-based evolutionary harness around frozen language models, implemented from
-[`docs/evoh_prototypeB.md`](../../docs/evoh_prototypeB.md) (revision 2.1, 2026-12-09) on top of a copy of
-Prototype A (`prototypes/evoh-a/`, frozen). Read [`HANDOFF.md`](HANDOFF.md) for status, evidence and open items.
+[`docs/evoh_prototypeB.md`](../../docs/evoh_prototypeB.md) on top of a copy of Prototype A (`prototypes/evoh-a/`,
+frozen). Read [`HANDOFF.md`](HANDOFF.md) for status, evidence and open items, and [`INSTALL.md`](INSTALL.md) for the
+daily lane.
 
-evoh-b runs DEV tasks in a **block-frozen stream**. Within a task, the H2 recursion (base runs, B1 analysis,
-an `agg` population of INV/DOM candidates and composers, optional sequential refinement) is steered by
-Fitness v2, B3 and the improver library; after selection, a **generic harness tree** is derived from the
-adopted tree, re-executed, and promoted into an **archive** at block end, so tasks in later blocks start from
-it. Executor runs carry a randomized run-start visibility arm, C10 required checks, C11 LM programs and C12
-budgets. All learning (archive values, experience bank, improver library, visibility policy, fitness
-version, parent selection, B3) happens only at block ends, by publishing a new immutable state version.
+evoh-b runs DEV tasks in a **block-frozen stream**. Within a task, the H2 recursion (base runs, B1 analysis, an `agg`
+population of INV/DOM candidates and composers, optional sequential refinement) is steered by Fitness v2, B3 and the
+improver library. After selection, fixed ablations (and add-one contrasts) test the adopted components, and a
+**generic harness tree** is derived from the adopted tree, re-executed and promoted into an **archive** at block end,
+so tasks in later blocks start from it. Executor runs carry a run-start visibility arm, C10 required checks, C11 LM
+programs and C12 budgets. All learning (archive values, experience bank, improver library, visibility policy,
+fitness version, parent selection, B3) happens only at block ends, by publishing a new immutable state version.
 
-**Status: partially qualified.** The implementation review [`review_a.md`](../../review_a.md) found 13
-problems; the remediation and what is still open are in [`HANDOFF.md`](HANDOFF.md). Nothing has run against a
-real provider.
+**Status:** the implementation plan is built and has been checked live (L2) on DEV Gson tasks; $116 spent so far. See
+[`HANDOFF.md`](HANDOFF.md).
 
-Documentation drift corrected from Prototype A (Tier A12): Prototype A's B3 only logged boundary decisions
-and had label and cost defects (fixed here: Tier A4, D-9); `followup_review.md` was never committed, and the
-review that governs evoh-b is [`evoh_b_review.md`](../../evoh_b_review.md).
+## Working on your own repository
 
-## Running a stream
+Nothing in the harness names a task, repository or study: tasks, split manifests, toolchain and paths come from
+configuration and flags. Java/Maven repositories get every mechanism; any other language gets the generic path,
+where the Java-only parts (Error Prone T0, candidate-independent tests and probes, the Java change model, Maven
+editor commands) are recorded as not applicable.
 
 ```bash
 cd prototypes/evoh-b
 uv venv .venv && uv pip install --python .venv/bin/python -e ".[dev]"
 (cd plugin && bun install)
 
-# Plan only: route the DEV tasks through the frozen manifest and print the blocks.
-.venv/bin/evoh stream --out-dir /tmp/opencode/evoh-stream --dry-run
+# 1. Define tasks. A command task: a brief, the start state (git archive of a ref), public checks the executor may
+#    run, and an acceptance command over hidden files it never sees. The task is added to a user manifest as DEV.
+.venv/bin/evoh task new --repo ~/src/myproj --ref HEAD~3 --brief issue-142.md \
+    --check "python3 -m unittest discover -s tests" --accept "python3 -m unittest tests_hidden.test_issue142" \
+    --hidden ~/src/myproj-hidden --out ~/evoh/tasks --manifest ~/evoh/tasks/manifest.json
+.venv/bin/evoh task validate ~/evoh/tasks/<task-id> --manifest ~/evoh/tasks/manifest.json
+#    (Maven repositories: --check profile:test runs the profile's Maven test command.)
 
-# Zero spend: real OpenCode v2.4.4, plugin, sidecar, Maven T0 and hidden evaluation; a local mock model.
-.venv/bin/evoh stream --out-dir /tmp/opencode/evoh-stream-mock --mock --limit 2 --block-size 1 --base-runs 1
+# 2. Plan, then run a zero-spend rehearsal (real OpenCode, plugin, sandbox and grading; a local mock model).
+.venv/bin/evoh stream --tasks-dir ~/evoh/tasks --manifest ~/evoh/tasks/manifest.json --out-dir ~/evoh/runs/s1 --dry-run
+.venv/bin/evoh stream --tasks-dir ~/evoh/tasks --manifest ~/evoh/tasks/manifest.json --out-dir ~/evoh/runs/s1-mock --mock
 
-# LIVE (provider spend; guarded by --cap-usd; needs operator approval for the Phase 8 budget).
-# Phase 6 L2: the C10 lifecycle on real executor runs (about $0.02; `--mock` for zero spend).
-.venv/bin/evoh live-check c10 --out-dir ../../work/evoh-b/<run>/phase6-c10
-# Phase 8 L2 qualification: block 1 at k=1, block 2 at k=2 (the required k=2 smoke run).
-# (as run on 2026-12-09: $5.98 + $10.85; the ledger carries block 1's spend into block 2's cap)
-.venv/bin/evoh stream --out-dir ../../work/evoh-b/<run>/phase8-stream --task gson-56283e3343 --forced-k 1 \
-    --block-size 1 --cap-usd 48.5 --margin-usd 4
-.venv/bin/evoh stream --out-dir ../../work/evoh-b/<run>/phase8-stream --task gson-2bc8b5ea5b --forced-k 2 \
-    --block-size 1 --append --cap-usd 48.5 --margin-usd 4
+# 3. LIVE (provider spend, guarded by --cap-usd). Long streams run detached under a supervisor (decision K):
+.venv/bin/evoh stream --tasks-dir ~/evoh/tasks --manifest ~/evoh/tasks/manifest.json --name s1 --detach --cap-usd 30
+.venv/bin/evoh runs status ~/.local/share/evoh/runs/s1      # heartbeat, block i/N, spend, last log line
+.venv/bin/evoh runs stop ~/.local/share/evoh/runs/s1        # SIGTERM, 60 s grace; the running block stays uncommitted
+.venv/bin/evoh runs list
 
-# Lifecycle evaluation (2026-12-10; work/evoh-b/live-lifecycle-20261210/README.md).
-# C11 call-state matrix: accepted, abstained, oracle_rejected, refused (about $0.05).
-.venv/bin/evoh live-check c11 --out-dir ../../work/evoh-b/<run>/c11-matrix
-# A forced-ablation stream (qualification settings; all part of the stream identity).
-.venv/bin/evoh stream --out-dir ../../work/evoh-b/<run>/stream-f --task gson-56283e3343 --forced-k 1 --block-size 1 \
-    --seed-programs --force-ablations --max-ablation-components 4 --improver-cap 2 --cap-usd 15 --margin-usd 2.2
-# Improver check: re-run production B2 reflection on a recorded task, then admit its lesson before block 1.
-.venv/bin/evoh live-check improver-reflect --source-stream ../../work/evoh-b/<run>/stream-f --block block-003 \
-    --task gson-2bc8b5ea5b --out-dir ../../work/evoh-b/<run>/improver-check/reflect
-.venv/bin/evoh stream --out-dir ../../work/evoh-b/<run>/improver-check/stream --task gson-b8bc58254c --forced-k 1 \
-    --block-size 1 --seed-programs --seed-improver ../../work/evoh-b/<run>/improver-check/reflect/improver_seed.json \
-    --improver-cap 2 --cap-usd 15 --margin-usd 2.2
-# Which C11 and improver-library transitions were observed, with evidence.
-.venv/bin/evoh lifecycle-report --stream ../../work/evoh-b/<run>/stream-f --c11-check ../../work/evoh-b/<run>/c11-matrix \
-    --out lifecycle_report.json --markdown lifecycle_report.md
+# 4. Use the evolved harness day to day (see INSTALL.md): stage the stream's research champion for your repository,
+#    then write it into the repository with --apply --confirm-experimental (an explicit, experimental opt-in).
+.venv/bin/evoh daily start --harness research-champion --archive-root ~/.local/share/evoh/runs/s1
 ```
 
-Options worth knowing: `--arm main|faithful|stock` (the H2-code-faithful-on-OpenCode-V2 arm and the stock
-comparator run through the same runner), `--start parent|research-champion|h0`, `--k` (largest width B3 may
-choose; default 1), `--forced-k` (pin the width; logged as a deterministic decision), `--refine-rounds`,
-`--off <mechanism>` (ablation arms: `fitness_v2`, `b1_analyzer`, `b2_library`, `experience_bank`,
-`visibility_control`, `c10_required_checks`, `c11_programs`, `c12_call_budget`, `parent_inheritance`,
-`b3_allocator`), `--b3-mode logged|acting`, `--ablations` (lets B3 buy leave-one-out ablations),
-`--no-purchases` (B3 never buys extra replicates), `--faithful-k 1|2` and `--faithful-schedule agg|seq`.
-Qualification settings: `--force-ablations` (always buy the ablations; logged as a non-randomized decision),
-`--max-ablation-components N` (components ablated per purchase; default 1), `--seed-programs` (offer the seed C11
-programs to runs whose tree has none), `--improver-cap N` (active improver lessons) and `--seed-improver FILE`
-(admit operator-supplied lessons through the consolidator as their own published version before the first block).
+Put settings you reuse in `~/.config/evoh/evoh.toml` or `<repo>/.evoh/evoh.toml` (`[paths] task_roots`,
+`manifests`; `[toolchain]`; `[stream]` defaults); see **Configuration** below.
+
+### Experimental daily workflow
+
+The [daily-lane contract](DAILY_CONTRACT.md) separates interactive assistance, autonomous runs and operator
+promotion. See [INSTALL.md](INSTALL.md) for installation, the capability matrix, deny rules, caps and memory/privacy
+limits.
+
+- **Dispatch.** The model can **draft** a task with `evoh_dispatch_draft` from a git-built snapshot of the working
+  tree. `/evoh-dispatch` reviews, edits, acknowledges warnings, validates and confirms it; `evoh dispatch` is the
+  command-driven fallback (confirmation needs a terminal). No model tool starts a run, and the scheduler re-checks
+  each confirmed draft and bundle before running it.
+- **Scheduler.** `evoh scheduler start|stop|status|cancel` manages a durable per-user queue under a restart
+  supervisor.
+  - Per-kind daily budgets come from user-level config; a repository can only lower them.
+  - The oldest eligible job runs, so one blocked job does not hold up the others.
+  - Active or recently idle interactive sessions delay new heavy jobs, and dispatched runs keep their own spend guard.
+  - Scheduled streams are one-shot by default; `inherit_previous = true` explicitly enables cadence continuation into
+    a new stream/ledger from the previous published state. They run all blocks unless capped by `max_blocks`.
+- **Results.** `/evoh-runs` offers results and patches with size, digest, base commit and an apply check, never
+  automatic patch application.
+- **Recommendations.** `/evoh-recommend` reviews bounded harness, memory, task and stream-lesson recommendations.
+  - **Gate:** a harness is judged by graded gate evidence (`none`, `insufficient`, `non_inferior`, `inferior`) from
+    paired DEV replays under Luna `#medium`. It uses a permutation test with looks at 12, 20 and 30 tasks, and its
+    evidence accumulates.
+  - **Insight:** certified candidates also get a 20-task insight under your daily model, shown as data only. A
+    transfer report tracks how well the gate model predicts your daily model.
+  - **Selection:** `insufficient` needs an explicit acknowledgement to select, and so does `non_inferior` when the
+    gate model differs from your daily model. `inferior` and `none` are refused.
+  - Daily selection and rollback never edit stream state. Automatic learning *inside* a stream is unchanged.
+- **Memory.** Grounded daily lessons are automatic; unsupported ones wait for review. Repository memory follows the
+  normalized remote (or git directory) across clones and worktrees, filtered by branch ancestry. Personal
+  cross-repository memory is separate and explicitly selected.
+
+**Task preparation.** Command tasks support explicit inclusion of dirty, untracked and submodule content; tracked
+sensitive files only warn, and `--exclude-path` drops a path.
+
+**Environments.** The `environment` block declares Bubblewrap read-only host mounts or a digest-pinned container
+image, private services and setup/network policy.
+- **Home mounts** must be toolchain directories or in the user-level `[toolchain] host_mount_allowlist`. Credential
+  stores anywhere inside a mount refuse the task.
+- **Setup** runs once per task and environment on the pristine start state, and is reused read-only (`setup_layer =
+  "copy"` for a writable copy).
+  - Setup gets network through `slirp4netns` without host loopback where available; otherwise it shares the host
+    network with a recorded warning.
+  - A setup failure is an infrastructure error, not a candidate zero.
+- **Container runtime.** An empty or `auto` `[toolchain] container_runtime` means discovery: podman, then docker
+  (the first whose `info` works). A missing runtime is not an infrastructure-free pass.
+
+**Deliverables and scores.**
+- **Deliverables.** `deliverable` may be `diff`, `report` (`EVOH_REPORT.md`) or `either`. Deliverable diffs always
+  exclude `.evoh/` and `.opencode/` and list what they excluded.
+- **Scores.** Metric scoring (`metric:<regex>`) declares direction, threshold and repeated trials and reports the
+  median.
+  - `metric:wall_time` is measured by the kernel.
+  - `--score-channel file` reads the score from a fresh per-trial directory (`$EVOH_SCORE_DIR`) instead of the
+    command's output, which the candidate can influence.
+  - A validated task whose acceptance exits 0 without score evidence scores 0.
+- **Grading isolation.** Directories that receive hidden files are reset to the start state before grading, so files
+  a candidate plants beside them (for example `conftest.py`) have no effect.
+
+Use `evoh task new --help` and `evoh task validate` before paid work.
+
+The executor's own shell still runs on the host. Running it inside the task environment without host credentials
+is the target, not a current guarantee. Use a least-privilege development account; humans operate staging/production.
+
+For example, `--environment environment.json` can use an already-installed read-only Python environment:
+
+```json
+{
+  "kind": "host-mounts",
+  "mounts": [{"source": "/opt/project-venv", "target": "/opt/project-venv", "read_only": true}],
+  "path_prefix": ["/opt/project-venv/bin"],
+  "env": {"PYTHONDONTWRITEBYTECODE": "1"},
+  "network": {"setup": "online", "checks": "none"}
+}
+```
+
+An optional `setup` command runs before offline checks. Credential paths and secret-bearing declarations are
+refused, not silently rewritten. Container tasks use `kind: "container"`, an `image@sha256:<digest>` and optional
+`services` with pinned images and health checks (`core/container_env.py` documents the complete schema).
+Private PostgreSQL fixtures may use the public placeholder `example`, never a production password.
+
+A background stream is standing operator authorization, for example in `~/.config/evoh/evoh.toml`:
+
+```toml
+[[scheduler.background_streams]]
+id = "my-dev-pool"
+repo = "/home/me/src/project"
+task_roots = ["/home/me/evoh/tasks"]
+manifests = ["/home/me/evoh/tasks/manifest.json"]
+task_ids = ["my-first-task", "my-second-task"]
+out_dir = "/home/me/evoh/runs/daily" # base; each occurrence gets its own directory
+cap_usd = 5.0
+cadence_s = 86400
+inherit_previous = true             # otherwise this schedule runs once
+```
+
+Set a nonzero `[scheduler.daily_budgets] stream` allowance separately. Task IDs are explicit and routed by the
+manifest before bundle reads. Repeating source tasks is recorded, not represented as a frozen future-task test.
+
+For an optimization task whose acceptance prints `seconds=0.85`, use
+`--score 'metric:seconds=([0-9.]+)' --direction min --threshold 1.0 --trials 3`. The reported raw metric is the
+median of three independent trials; the threshold decides acceptance. `--deliverable report` selects an
+`EVOH_REPORT.md` investigation result instead of requiring a code patch.
+
+## Research streams in this repository
+
+The recorded research supply (the 7 pilot Gson groups, the 52 P-track DEV groups, the composed tasks), its split
+manifests, the answer-free Maven toolchain and the recorded fitness version are listed in
+[`work/evoh-b/evoh-research.toml`](../../work/evoh-b/evoh-research.toml). Pass it explicitly:
+
+```bash
+.venv/bin/evoh stream --config ../../work/evoh-b/evoh-research.toml --out-dir /tmp/opencode/evoh-stream --dry-run
+.venv/bin/evoh stream --config ../../work/evoh-b/evoh-research.toml --task gson-56283e3343 --forced-k 1 \
+    --seed-programs --name gson-check --detach --cap-usd 20
+```
+
+Held-out (HOLDOUT, VAULT) bundles are never opened: tasks are routed by the manifests before any bundle file is
+read, and every skipped task is reported with its reason. The recorded live checks and measurements keep their exact
+command lines in their study READMEs under `work/evoh-b/`; the measurement harnesses (`evoh live-check b1-l3 |
+opus-replay | c10 | c11 | improver-reflect`, `evoh author-study`) take the study content from spec files stored with
+each study (`--spec work/evoh-b/<study>/spec.json`) or from required flags.
+
+## Stream options
+
+- **Arms and starts:** `--arm main|faithful|stock` (the H2-code-faithful-on-OpenCode-V2 arm and the stock comparator
+  run through the same runner), `--start parent|research-champion|h0`.
+- **Width and recursion:** `--k` (largest width B3 may choose; default 1), `--forced-k` (pin the width; logged as a
+  deterministic decision), `--refine-rounds`, `--faithful-k 1|2`, `--faithful-schedule agg|seq`.
+- **Ablation arms:** `--off <mechanism>` (`fitness_v2`, `b1_analyzer`, `b2_library`, `ablations`,
+  `experience_bank`, `visibility_control`, `c10_required_checks`, `c11_programs`, `c12_call_budget`,
+  `parent_inheritance`, `b3_allocator`), `--no-ablations`, `--no-purchases` (B3 never buys extra replicates).
+- **Interventions:** fixed leave-one-out ablations run on every main-arm task whose selected tree differs from its
+  parent (`--max-ablation-components N`, default 4, largest changes first), with add-one contrasts when components
+  are redundant. `--force-ablations` and `--ablations` are the earlier qualification switches.
+- **Blocks (decision of 2026-12-14):** three warm-up blocks of one wave (`--parallel` tasks), then blocks of
+  2 × `--parallel` (`--warmup-blocks`, `--warmup-block-size`, `--block-size`; 0 means the default rule).
+- **Qualification settings:** `--seed-programs` (offer the seed C11 programs to runs whose tree has none),
+  `--improver-cap N` (active improver lessons), `--seed-improver FILE` (admit operator-supplied lessons before the
+  first block), `--from-state <stream>/state/vNNNN` (continue from another stream's published state).
+- **Configuration:** every flag defaults to `[stream]` in the configuration; the resolved settings are part of the
+  stream identity (`stream.json`, schema v4), their origin (flag or file) is recorded as metadata.
+
+**Run directories and exit codes.** A detached run directory (`--detach`; default `<[paths] runs_root>/<--name>`,
+refused on a RAM-backed filesystem unless `EVOH_ALLOW_RAM_RUNS=1`) holds `run.pid`, `logs/stream.log`,
+`logs/supervisor.log`, `heartbeat.json` (every 30 s; stale after 180 s), `status.json`, `code_rev.txt`,
+`code_files.sha256` and finally `COMPLETE` or `STOPPED` (with the reason). `evoh stream` exits 0 (finished), 1 (task
+errors or a crash: the supervisor resumes after 60 s), 2 (refused: definition mismatch, corruption, locked), 3 (spend
+cap reached) or 4 (provider credentials missing or rejected); 2–4 stop the supervisor, as do three crashes in a row
+without a new committed block. Executor workspaces, the writable Maven repository and temporary files live on disk
+(`[paths] workspace_root`, `m2_local`, `tmp_root`; XDG defaults), never in `/tmp` unless configured.
 
 **Resume, append and partial blocks.**
 - **Definition.** The first run writes `stream.json`:
@@ -92,8 +225,8 @@ programs to runs whose tree has none), `--improver-cap N` (active improver lesso
     skipped.
 - **One writer.** One process writes a stream at a time (`stream.lock`, taken before the ledger is opened); a
   second invocation is refused without touching anything.
-- **After a crash.** Gateways scrub their seeded Copilot credential when they stop; a crashed process never stops
-  them. The next process to own the stream scrubs any credential left in gateway state under it
+- **After a crash.** Gateways scrub their seeded provider credentials (`[runtime] seed_providers`) when they stop,
+  and they die with the stream process (`PR_SET_PDEATHSIG`); a SIGTERM stops them cleanly. The next process to own the stream scrubs any credential left in gateway state under it
   (`credential_scrub.jsonl` records counts). For other directories (live checks), run
   `evoh scrub-credentials --root <dir>` when nothing there is running.
 
@@ -104,10 +237,11 @@ programs to runs whose tree has none), `--improver-cap N` (active improver lesso
 - Executor-side sub-calls (C11 programs, `evoh_rlm_query`) draw on a per-run envelope reserved from the stream
   ledger before the run starts.
 - Block-end model calls (consolidator, deduplicator) consult the same spend guard.
-- The observable-unit caps per task come from `[budget.stream]` in `evoh.toml`.
+- The observable-unit caps per task come from `[budget.stream]` in the configuration.
 
 **Outputs under `--out-dir`:**
-- `stream.json` (definition), `stream.lock`, `ledger.jsonl`, `stream_report.json`;
+- `stream.json` (definition, identity and non-identity metadata), `stream.lock` (owner pid and host),
+  `heartbeat.json`, `ledger.jsonl`, `stream_report.json` (including every skipped task and its reason);
 - `blocks/<block>/`:
   - `snapshot.json` (block-start snapshot, written once);
   - `staging/<task>.json` (everything a task produced, with its identity stamp and decisions);
@@ -147,7 +281,11 @@ trajectories is best-effort (written atomically, not flushed individually).
 | D-6 C11 programs | `core/programs.py`, `policies/programs/locate_entry_points/`, `core/sidecar.py` |
 | D-7 LID | `core/lid_telemetry.py` |
 | D-9 B3 | `core/b3_allocator.py` (`EpsilonRandomizedB3Allocator`) |
-| Tier E tasks and assessors | `core/task_spec.py`, `core/vek_tasks.py`, `core/frontier_tasks.py`, `core/compositional_tasks.py` |
+| Tier E tasks and assessors | `core/task_spec.py` (incl. command tasks, `evoh.task/v1`), `core/task_adapters.py` (launcher seam), `core/task_cli.py` (`evoh task new|validate`), `core/vek_tasks.py`, `core/frontier_tasks.py`, `core/compositional_tasks.py` |
+| Configuration, paths, task supply | `core/config.py` (`load_config`), `core/paths.py`, `core/user_manifest.py`, `evoh_b_cli.discover_stream_tasks` |
+| Language/repository profiles | `core/lang_profiles.py`, `policies/profiles/*.toml`, `core/exec_distill.py` |
+| Detached runs (decision K) | `core/runs.py` (`evoh stream --detach`, `evoh runs status|stop|list`) |
+| Study harness specs | `core/study_spec.py`, `work/evoh-b/<study>/spec.json` |
 | P1–P20 | `core/verifiers.py` |
 
 ## Testing
@@ -228,10 +366,30 @@ uv pip install --python .venv/bin/python -e ".[dev]"
 | `suppressTitles` | `boolean` | `true` | Short-circuits auxiliary title model calls via the `title` hook (`event.result`). |
 | `captureDir` | `string` (optional) | *(in-memory only)* | Directory where captured HTTP and tool records are appended to `gateway-captures.jsonl`. Sensitive headers (`authorization`, `x-api-key`, etc.) are automatically redacted. |
 
-#### Model Roles & Budgets (`evoh.toml`)
+#### Configuration (`evoh.toml`)
 
-Model assignments live in `prototypes/evoh-b/evoh.toml` and resolve in order:
-`built-in defaults < user < repository < experiment protocol < daily session override`.
+Every command resolves its configuration in layers (`core/config.py`, `load_config`):
+built-in defaults < the package `evoh.toml` < `$XDG_CONFIG_HOME/evoh/evoh.toml` < the nearest `.evoh/evoh.toml` above
+the working directory < `--config FILE` (or `EVOH_CONFIG`) < experiment protocol < daily session override.
+`--isolated-config` (or `EVOH_ISOLATED_CONFIG=1`) keeps only the built-in defaults and `--config`. Relative paths in a
+file's `[paths]` and `[toolchain]` sections are relative to that file. `evoh config show` prints the resolved
+configuration and its sources; `evoh config from-stream <stream> --out FILE` writes the file (and lists the flags) that
+reproduce an existing stream's recorded settings, so older streams can resume with `--isolated-config --config FILE`.
+
+| Section | What it sets |
+|---|---|
+| `[models]` | the role map below (part of the infrastructure epoch) |
+| `[stream]` | defaults of every `evoh stream` setting: width, base runs, blocks (`parallel`, `block_size`, `warmup_*`), cap and margin, executor variant, step cap, timeouts, B3 mode, seed, caps, δ |
+| `[paths]` | `task_roots`, `manifests`, `runs_root`, `workspace_root`, `m2_local`, `tmp_root`, `initial_fitness_version`, `registry_roots`, `probe_evals`, `heldout_exposure` |
+| `[toolchain]` | `java_home`, `mvn`, `m2_repo` (else JAVA_HOME / PATH / `~/.m2/repository`), `openjml_home`, `vek_m2_repo`, `rlm_worker` |
+| `[profile]` | the language/repository profile (`policies/profiles/*.toml`: `java-maven`, `generic`): `name` forces one, `default` is the fallback, `[profile.<name>.<section>]` overrides fields |
+| `[visibility]` | run-start visibility (decision I): `default-arm` mode, ε schedule, exploration weights, switch rule |
+| `[archive]` | automatic re-screen of `research` entries (decision L) |
+| `[allocation]` | B3 λ and ε, visibility λ, the declared stock-run cost |
+| `[budget.*]`, `[mechanisms]`, `[runtime]` | observable-unit caps, mechanism switches, runtime options (`seed_providers`) |
+
+The research settings of this repository are in `work/evoh-b/evoh-research.toml`; nothing in the package refers to
+them.
 
 | Role | Default | Primary Function | Call Frequency | Sizing & Cost Guidance |
 | --- | --- | --- | --- | --- |
@@ -368,17 +526,19 @@ To restore completely stock OpenCode behavior (property P6), remove the plugin e
 
 ## Preparing tasks; the Prototype A pilot and author study
 
-The recorded Prototype A task bundles (`work/evoh-a-pilot/tasks/`) are read-only inputs; new task bundles
-and study outputs go under `work/evoh-b/`. The pilot and author study now run the main arm on the evoh-b
+Mined Maven tasks (`evoh mine`, `prepare-task`) are the other way to define tasks: bundles with a reference fix and
+hidden reference tests. The recorded Prototype A task bundles (`work/evoh-a-pilot/tasks/`) are read-only inputs; new
+research bundles and study outputs go under `work/evoh-b/`. Task-supply generators (fault injection, RAF, logprof,
+compositional tasks) take the repository, module and output locations as required flags; Gson's logprof templates
+are supply data in `supply_data/gson/`. The pilot and author study now run the main arm on the evoh-b
 surface and the faithful arm on the C1–C7 surface, each with its own run prefix and the held task envelope.
 
 ```bash
 cd prototypes/evoh-b
 # Validate specific mined commits offline (JDK 21 + pinned Maven, answer-free repo as read-only tail);
 # writes <out>/registry.jsonl and <out>/rejected.jsonl. Briefs contain no SHA and no hidden test names.
-.venv/bin/evoh prepare-task --repo ../../references/projects/gson --name gson \
-  --out-dir ../../work/evoh-b/tasks/gson --since 2026-06-01 --limit 40 --target 2 \
-  --only gson-d9b5079eaa --only gson-fdb93ae603
+.venv/bin/evoh prepare-task --repo <repository> --name <name> --out-dir <tasks-root> --limit 40 --target 2 \
+  --config ../../work/evoh-b/evoh-research.toml   # [toolchain]; or --java-home/--mvn/--m2-repo
 
 # Zero-spend rehearsal of the whole pilot (every model call answered by the replay plugin;
 # real Maven assessment and hidden evaluation still run):
@@ -386,18 +546,18 @@ cd prototypes/evoh-b
 
 # LIVE pilot (provider spend, guarded): calibration (stock H0, #medium vs #xhigh) -> H2-adapted with
 # live B1/B2/B3 on the task with headroom -> optional H2-code-faithful (k=1).
-.venv/bin/evoh pilot --task <bundle> --task <bundle> --cap-usd 25 --margin-usd 4 --max-rounds 1
+.venv/bin/evoh pilot --task <bundle> --task <bundle> --out-dir <dir> --cap-usd 25 --margin-usd 4 --max-rounds 1
 
 # Semantic screen (§7.3 step 4): flag tasks whose hidden tests pin exact new message strings or a
 # new API the brief does not name. Writes <tasks-dir>/screen.jsonl.
-.venv/bin/evoh screen-tasks --tasks-dir ../../work/evoh-b/tasks/gson
+.venv/bin/evoh screen-tasks --tasks-dir <tasks-root>
 
 # Author study (LIVE unless --dry-run): calibrate every screen-eligible task, pick the tasks with
-# headroom, then per task run H2-adapted once per improver-author model (default Opus 5.5 xhigh vs
-# Sol 6.1 high) from the same base runs, plus c1 replicates, the §16.2 same-facts retry per author,
+# headroom, then per task run H2-adapted once per improver-author model (default: the configured
+# improver_author and selector roles) from the same base runs, plus c1 replicates, the §16.2 same-facts retry per author,
 # facts-only / procedure-only ablations (split by a neutral Kimi K3), a blind cross-arm selection and
 # a blind two-order Kimi K3 judge.
-.venv/bin/evoh author-study --tasks-dir ../../work/evoh-b/tasks/gson --n-tasks 3 --cap-usd 50
+.venv/bin/evoh author-study --tasks-dir <tasks-root> --out-dir <dir> --n-tasks 3 --cap-usd 50
 ```
 
 The pilot writes `report.json`, `report.md`, `ledger.json`, every run's artifacts (trajectory,
@@ -426,6 +586,10 @@ Recorded evidence:
   `h2_selection.py`, `h2_library.py`, `improver_adapter.py`), execution and assessment (`gateway.py`,
   `launcher.py`, `signals.py`, `tasks.py`, `mining.py`), the daily lane (`daily.py`, `daily_cli.py`,
   `profiles.py`, `sidecar.py`), T1 workers, task supply and the P-track studies (`stream.py`, `p_studies.py`).
-- `policies/` — assessment protocols, empty H0 harness, C9–C12 defaults, the seed program `locate_entry_points`.
+- `policies/` — assessment protocols, empty H0 harness, C9–C12 defaults, language profiles (`profiles/`), the seed
+  program `locate_entry_points` (Java/Maven only).
+- `core/vendor/harness_cg/` — the harness-cg RLM REPL worker (MIT, vendored with attribution); `[toolchain]
+  rlm_worker` overrides it.
+- `supply_data/` — repository-specific task-supply data (Gson logprof templates), passed with `--templates-dir`.
 - `tests/` — pytest + Hypothesis.
 - `HANDOFF.md` — status and open items; `INSTALL.md` — daily use.
