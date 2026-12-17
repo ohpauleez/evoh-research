@@ -1,6 +1,6 @@
 Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
-WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.google.inject.internal.aop.HiddenClassDefiner (file:/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home/wrapper/dists/apache-maven-3.9.11/a2d47e15/lib/guice-5.1.0-classes.jar)
+WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.google.inject.internal.aop.HiddenClassDefiner (file:${REPO_ROOT}/.opencode/tooling/domain-selection/maven-home/wrapper/dists/apache-maven-3.9.11/a2d47e15/lib/guice-5.1.0-classes.jar)
 WARNING: Please consider reporting this to the maintainers of class com.google.inject.internal.aop.HiddenClassDefiner
 WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
 [INFO] Scanning for projects...
@@ -26,13 +26,13 @@ WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
 [INFO] Rule 1: org.apache.maven.enforcer.rules.property.RequireProperty passed
 [INFO] 
 [INFO] --- jacoco:0.8.16:prepare-agent (default) @ jackson-core ---
-[INFO] argLine set to -javaagent:/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/jackson-core/target/jacoco.exec
+[INFO] argLine set to -javaagent:${REPO_ROOT}/.opencode/tooling/domain-selection/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=${REPO_ROOT}/.opencode/tooling/domain-selection/jackson-core/target/jacoco.exec
 [INFO] 
 [INFO] --- replacer:1.5.3:replace (process-packageVersion) @ jackson-core ---
 [INFO] Replacement run on 1 file.
 [INFO] 
 [INFO] --- build-helper:3.6.2:add-source (add-generated-sources) @ jackson-core ---
-[INFO] Source directory: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/jackson-core/target/generated-sources added.
+[INFO] Source directory: ${REPO_ROOT}/.opencode/tooling/domain-selection/jackson-core/target/generated-sources added.
 [INFO] 
 [INFO] --- build-helper:3.6.2:add-resource (add-resource) @ jackson-core ---
 [INFO] 
@@ -47,12 +47,12 @@ WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
 [WARNING] location of system modules is not set in conjunction with -source 17
   not setting the location of system modules may lead to class files that cannot run on JDK 17
     --release 17 is recommended instead of -source 17 -target 17 because it sets the location of system modules automatically
-[INFO] /home/paul/scratch/evoh/.opencode/tooling/domain-selection/jackson-core/src/main/java/tools/jackson/core/json/JsonFactory.java: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/jackson-core/src/main/java/tools/jackson/core/json/JsonFactory.java uses unchecked or unsafe operations.
-[INFO] /home/paul/scratch/evoh/.opencode/tooling/domain-selection/jackson-core/src/main/java/tools/jackson/core/json/JsonFactory.java: Recompile with -Xlint:unchecked for details.
+[INFO] ${REPO_ROOT}/.opencode/tooling/domain-selection/jackson-core/src/main/java/tools/jackson/core/json/JsonFactory.java: ${REPO_ROOT}/.opencode/tooling/domain-selection/jackson-core/src/main/java/tools/jackson/core/json/JsonFactory.java uses unchecked or unsafe operations.
+[INFO] ${REPO_ROOT}/.opencode/tooling/domain-selection/jackson-core/src/main/java/tools/jackson/core/json/JsonFactory.java: Recompile with -Xlint:unchecked for details.
 [INFO] 
 [INFO] --- bundle:5.1.9:manifest (bundle-manifest) @ jackson-core ---
 [INFO] No MANIFEST.MF file found, generating manifest.
-[INFO] Writing manifest: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/jackson-core/target/classes/META-INF/MANIFEST.MF
+[INFO] Writing manifest: ${REPO_ROOT}/.opencode/tooling/domain-selection/jackson-core/target/classes/META-INF/MANIFEST.MF
 [INFO] 
 [INFO] --- resources:3.5.0:testResources (default-testResources) @ jackson-core ---
 [INFO] Copying 6 resources from src/test/resources to target/test-classes
@@ -85,7 +85,7 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [INFO] Total time:  20.879 s
 [INFO] Finished at: 2026-11-29T15:19:50-05:00
 [INFO] ------------------------------------------------------------------------
-	Command being timed: "./mvnw -B -ntp -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 clean test -Dtest=Base64VariantTest"
+	Command being timed: "./mvnw -B -ntp -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2 clean test -Dtest=Base64VariantTest"
 	User time (seconds): 42.23
 	System time (seconds): 1.78
 	Percent of CPU this job got: 192%

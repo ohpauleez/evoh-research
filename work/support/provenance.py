@@ -60,6 +60,9 @@ def input_paths(root):
         shared = root.parent/'support/provenance.py'
     if shared.is_file():
         result['support/provenance.py'] = shared
+        java_tools = shared.parent/'java_tools.py'
+        if java_tools.is_file():
+            result['support/java_tools.py'] = java_tools
     return dict(sorted(result.items()))
 
 
@@ -92,14 +95,18 @@ def verify_seal(directory):
 
 
 def tool_location(path, roots):
-    """Separate machine location from logical role/relative path. Raw command logs remain intact."""
+    """Return a logical location, or a privacy-safe sentinel requiring an explicit root.
+
+    The external sentinel is not an artifact identity. Callers must still reject it or supply
+    a logical root before verification; raw command logs and content digests remain intact.
+    """
     path = Path(path).resolve()
     for role, root in roots.items():
         try:
             return dict(root=role, path=str(path.relative_to(Path(root).resolve())))
         except ValueError:
             continue
-    return dict(root='external', path=str(path))
+    return dict(root='external', path='<unmapped-tool>')
 
 
 def archive_run(source, destination):

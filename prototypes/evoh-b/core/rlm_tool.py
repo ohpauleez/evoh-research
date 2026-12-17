@@ -124,11 +124,12 @@ def _jfr_text(path: Path) -> str:
     import tempfile
 
     from .kernel_sandbox import KernelSandboxUnavailable, run_untrusted, tool_env
+    from .java_tools import java_tool
 
-    jfr = shutil.which("jfr") or str(Path(os.environ.get("JAVA_HOME", "/usr/lib/jvm/java-21-openjdk-amd64")) / "bin" / "jfr")
-    java_home = Path(jfr).resolve().parent.parent
     out = [f"# JFR recording {path.name}"]
     try:
+        jfr = str(java_tool('jfr'))
+        java_home = Path(jfr).parent.parent
         # The recording may be executor-written: the JDK parser runs in the kernel sandbox on a private copy.
         with tempfile.TemporaryDirectory(prefix="evoh-jfr-") as tmp:
             copy = Path(tmp) / "rec.jfr"

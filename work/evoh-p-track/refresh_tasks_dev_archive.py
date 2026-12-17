@@ -27,6 +27,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import os
 
 HERE = Path(__file__).resolve().parent
 ARCHIVE = HERE / "tasks-dev.tar.zst"
@@ -43,7 +44,7 @@ def main() -> int:
     manifest = json.loads((HERE / "assignment" / "manifest.json").read_text(encoding="utf-8"))
     held = {t for g in manifest["assignments"] if g["split"] in ("HOLDOUT", "VAULT") for t in g["task_ids"]}
     work = HERE / "tasks"
-    with tempfile.TemporaryDirectory(prefix="evoh-tasks-dev-", dir="/tmp/opencode" if Path("/tmp/opencode").is_dir() else None) as td:
+    with tempfile.TemporaryDirectory(prefix="evoh-tasks-dev-", dir=os.environ.get("EVOH_TMP_ROOT") or None) as td:
         old, new = Path(td) / "old", Path(td) / "new"
         old.mkdir()
         subprocess.run(["bash", "-o", "pipefail", "-c", f"zstd -dc --long=27 -q '{ARCHIVE}' | tar -xf - -C '{old}'"], check=True)

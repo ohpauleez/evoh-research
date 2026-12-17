@@ -2,15 +2,21 @@
 import importlib.util
 import datetime
 import json
+import os
 import re
 from pathlib import Path
 import sys
+import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 DATA = HERE/'data'
-PRIVATE = Path('/tmp/opencode/evoh-runtime-qualification')
-JAVA = Path('/usr/lib/jvm/java-21-openjdk-amd64')
+sys.path.insert(0, str(ROOT/'work/support'))
+from java_tools import jdk_home
+
+PRIVATE = Path(os.environ.get('EVOH_TMP_ROOT') or tempfile.gettempdir()).expanduser().resolve()/'evoh-runtime-qualification'
+# Import-safe even without Java; actual work requires the discovered/configured JDK to exist.
+JAVA = jdk_home(21)
 CACHE = ROOT/'.opencode/tooling/domain-selection/revision2/m2-answer-free'
 MAVEN_PARENT = ROOT/'.opencode/tooling/domain-selection/revision2/maven-home-answer-free'
 SOLVERS = ['github-copilot/gpt-6-luna#medium', 'github-copilot/gpt-6.1-sol#high']

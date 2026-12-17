@@ -481,14 +481,17 @@ def run_qualification(out_dir: Path, *, work_dir: Path, only: list[str] | None =
 
 def main(argv: list[str] | None = None) -> int:
     import argparse
+    from .paths import tmp_root
 
     ap = argparse.ArgumentParser(prog="python -m core.qualify_p", description="Phase 0 qualification spikes (zero spend)")
     ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[3] / "work" / "evoh-p-track" / "qualification")
-    ap.add_argument("--work", type=Path, default=Path("/tmp/opencode/evoh-qual"))
+    ap.add_argument("--work", type=Path, default=None)
     ap.add_argument("--only", action="append", default=None, choices=sorted(SPIKES))
     ap.add_argument("--live", choices=["copilot", "codemode"], default=None,
                     help="LIVE (provider spend, about $0.02): run one live check instead of the spikes")
     a = ap.parse_args(argv)
+    if a.work is None:
+        a.work = tmp_root() / "evoh-qual"
     a.work.mkdir(parents=True, exist_ok=True)
     if a.live:
         fn = q_live_copilot if a.live == "copilot" else q_live_codemode

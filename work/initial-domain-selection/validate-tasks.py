@@ -2,6 +2,7 @@
 """Compare faulty/repaired source exports with classified, network-disabled checks."""
 import argparse
 import json
+import os
 import subprocess
 import tempfile
 import io
@@ -30,7 +31,10 @@ def main():
         if not state.get('overlay'):
             continue
         repo = task['repository']
-        temporary = tempfile.TemporaryDirectory(prefix='evoh-hard-', dir='/tmp/opencode') if args.restricted else None
+        if args.restricted:
+            scratch = Path(os.environ.get('EVOH_TMP_ROOT') or tempfile.gettempdir()).expanduser()
+            scratch.mkdir(parents=True, exist_ok=True)
+        temporary = tempfile.TemporaryDirectory(prefix='evoh-hard-', dir=scratch) if args.restricted else None
         if temporary:
             folder = Path(temporary.name)
             archive = subprocess.check_output(['git', '-C', str(ROOT / 'references/projects' / repo), 'archive', task['commit']])

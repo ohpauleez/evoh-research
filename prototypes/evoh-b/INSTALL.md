@@ -557,9 +557,9 @@ warns; the gate then stops at the cap and continues in a later job.
 replay_enabled = true                                  # required for any replay
 executor_model = "github-copilot/gpt-6-luna#medium"    # the gate model (default)
 insight_model = "github-copilot/gpt-6.1-sol#high"      # your daily model; no default
-stream_roots = ["/home/me/evoh/runs/s1"]
-task_roots = ["/home/me/evoh/tasks"]
-manifests = ["/home/me/evoh/tasks/manifest.json"]
+stream_roots = ["~/evoh/runs/s1"]
+task_roots = ["~/evoh/tasks"]
+manifests = ["~/evoh/tasks/manifest.json"]
 
 [recommendations.gate]
 margin = 0.05            # 0 to 0.1

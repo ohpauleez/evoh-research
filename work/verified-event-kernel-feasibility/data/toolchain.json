@@ -1,9 +1,9 @@
 {
   "url": "https://github.com/OpenJML/OpenJML/releases/download/21.0.29/openjml-ubuntu-24.04-21.0.29.zip",
   "archive_sha256": "4fd633e1f555399e47bad8bbbe5ee1f4ae682dab74511ae9e4d7f0a10eeb914b",
-  "openjml_home": "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml",
+  "openjml_home": "${REPO_ROOT}/.opencode/tooling/vek/openjml",
   "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
-  "solver": "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+  "solver": "${REPO_ROOT}/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
   "solver_sha256": "b4e0b3483ce37817230b20d6cad48390eb6a3aefde1d93342ad6dc763f24bc23",
   "code_math": "safe",
   "spec_math": "bigint",
@@ -21,7 +21,7 @@
         "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
         "-version"
       ],
-      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "cwd": "${REPO_ROOT}/work/verified-event-kernel-feasibility",
       "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
       "heap": "2g",
       "timeout_seconds": 300,
@@ -48,7 +48,7 @@
         "/usr/lib/jvm/java-21-openjdk-amd64/bin/javac",
         "-version"
       ],
-      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "cwd": "${REPO_ROOT}/work/verified-event-kernel-feasibility",
       "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
       "heap": "2g",
       "timeout_seconds": 300,
@@ -66,16 +66,16 @@
       "id": "openjml-version",
       "attempt": 2,
       "argv": [
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml",
         "--version"
       ],
       "actual_argv": [
         "/usr/bin/time",
         "-v",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml",
         "--version"
       ],
-      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "cwd": "${REPO_ROOT}/work/verified-event-kernel-feasibility",
       "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
       "heap": "2g",
       "timeout_seconds": 300,
@@ -93,16 +93,16 @@
       "id": "solver-version",
       "attempt": 2,
       "argv": [
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "${REPO_ROOT}/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
         "-version"
       ],
       "actual_argv": [
         "/usr/bin/time",
         "-v",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "${REPO_ROOT}/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
         "-version"
       ],
-      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "cwd": "${REPO_ROOT}/work/verified-event-kernel-feasibility",
       "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
       "heap": "2g",
       "timeout_seconds": 300,
@@ -120,16 +120,16 @@
       "id": "embedded-java-version",
       "attempt": 1,
       "argv": [
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/jdk/bin/java",
+        "${REPO_ROOT}/.opencode/tooling/vek/openjml/jdk/bin/java",
         "-version"
       ],
       "actual_argv": [
         "/usr/bin/time",
         "-v",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/jdk/bin/java",
+        "${REPO_ROOT}/.opencode/tooling/vek/openjml/jdk/bin/java",
         "-version"
       ],
-      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "cwd": "${REPO_ROOT}/work/verified-event-kernel-feasibility",
       "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
       "heap": "2g",
       "timeout_seconds": 300,

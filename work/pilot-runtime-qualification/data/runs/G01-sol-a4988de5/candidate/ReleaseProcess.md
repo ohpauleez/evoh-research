@@ -17,7 +17,7 @@ The following is a step-by-step procedure for releasing a new version of Google-
          `mvn release:perform -Darguments="-Dbypass-oss-exit-gate=false"`
       3. Trigger OSS Exit Gate publication to Maven Central (replacing `<VERSION>` with the released version, e.g. `2.15.1`):
          ```sh
-         cat > /tmp/gson-manifest.json <<EOF
+         cat > ${TMP_ROOT} <<EOF
          {
            "publish_all": false,
            "publishing_groups": [
@@ -31,7 +31,7 @@ The following is a step-by-step procedure for releasing a new version of Google-
            ]
          }
          EOF
-         gcloud storage cp /tmp/gson-manifest.json "gs://oss-exit-gate-prod-projects-bucket/gson/mavencentral/manifests/manifest-<VERSION>.json"
+         gcloud storage cp ${TMP_ROOT} "gs://oss-exit-gate-prod-projects-bucket/gson/mavencentral/manifests/manifest-<VERSION>.json"
          ```
       4. Skip the manual Central Portal UI steps below (OSS Exit Gate validates and publishes the bundle to Maven Central and sends status emails).
     - **Direct Central Portal fallback (until `bypass-oss-exit-gate` default activation is removed):** `mvn release:perform`
@@ -63,7 +63,7 @@ The following describes how to perform the steps of the release locally to verif
 1. Make a copy of your local Gson Git repository and only work with that copy
 1. Make sure you are on the `main` branch
 1. Create a temp directory outside the Gson directory\
-   In the following steps this will be called `#gson-remote-temp#`; replace this with the actual absolute file path of the directory, using only forward slashes. For example under Windows `C:\my-dir` becomes `C:/my-dir`.
+   In the following steps this will be called `#gson-remote-temp#`; replace this with the actual absolute file path of the directory, using only forward slashes. For example under Windows `${HOST_PATH} becomes `${HOST_PATH}
 1. Create the directory `#gson-remote-temp#/git-repo`
 1. In that directory run
 

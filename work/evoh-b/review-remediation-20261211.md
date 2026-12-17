@@ -57,9 +57,9 @@ CLI integration: `prototypes/evoh-b/tests/test_b_stream_cli.py`.
   - two-block main-arm stream, generic-parent admission/inheritance, C10 and the agg-k=2 smoke.
   Model responses came from the local mock provider; no paid calls were made.
 
-Temporary test artifacts are under `/tmp/opencode/evoh-b-review-targeted-final`,
-`/tmp/opencode/evoh-b-review-fast-final`, `/tmp/opencode/evoh-b-review-cit-real` and
-`/tmp/opencode/evoh-b-review-real-mock`. The broad suite's earlier 120-second attempt was interrupted
+Temporary test artifacts are under `${TMP_ROOT}/evoh-b-review-targeted-final`,
+`${TMP_ROOT}/evoh-b-review-fast-final`, `${TMP_ROOT}/evoh-b-review-cit-real` and
+`${TMP_ROOT}/evoh-b-review-real-mock`. The broad suite's earlier 120-second attempt was interrupted
 by the command timeout; its rerun used the longer allowance and passed as recorded above.
 
 ## Second review (2026-12-11): findings and fixes

@@ -940,7 +940,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         from .gateway import OpenCodeGatewayService
 
         # Gateway state holds the seeded provider credential: keep it out of the repository.
-        role_root = Path(tempfile.mkdtemp(prefix="evoh-fi-gateway-", dir="/tmp/opencode" if Path("/tmp/opencode").is_dir() else None))
+        from .paths import tmp_root
+
+        role_root = Path(tempfile.mkdtemp(prefix="evoh-fi-gateway-", dir=tmp_root()))
         try:
             with OpenCodeGatewayService(
                 workspace_dir=role_root / "ws",

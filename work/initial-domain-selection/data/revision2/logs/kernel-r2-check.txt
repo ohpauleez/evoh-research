@@ -6,7 +6,7 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx2g
 {"negative_control":"union-endpoint-off-by-one","rejected_by":"union equality"}
 {"negative_control":"union-keeps-empty","rejected_by":"union equality"}
 {"seed":20261129,"random_cases_per_workload":100,"edge_cases_topk":3,"edge_cases_union":4,"metamorphic":"permutation,union-idempotence,duplicates","negative_controls_rejected":6,"status":"PASS"}
-	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/optimization-drivers /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/optimization-drivers --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection /home/paul/scratch/evoh/.opencode/tooling/domain-selection --chdir /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/optimization-drivers /usr/lib/jvm/java-21-openjdk-amd64/bin/java -ea -Xmx2g -cp /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/optimization-drivers/classes evoh.pilot.PilotSmoke"
+	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/optimization-drivers ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/optimization-drivers --bind ${REPO_ROOT}/.opencode/tooling/domain-selection ${REPO_ROOT}/.opencode/tooling/domain-selection --chdir ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/optimization-drivers /usr/lib/jvm/java-21-openjdk-amd64/bin/java -ea -Xmx2g -cp ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/optimization-drivers/classes evoh.pilot.PilotSmoke"
 	User time (seconds): 0.05
 	System time (seconds): 0.03
 	Percent of CPU this job got: 125%

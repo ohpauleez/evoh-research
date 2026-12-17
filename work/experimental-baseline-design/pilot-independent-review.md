@@ -119,7 +119,7 @@ Synthetic records suffice; private final instances do not need to be authored to
 ### Runtime observations versus claims
 
 The on-disk receipts support the documentation's qualified B4 account. The first two twelve-route
-attempts return host-default `/home/paul` registry locations. The third thirteen-route attempt uses
+attempts return host-default `${HOME} registry locations. The third thirteen-route attempt uses
 inline deep-object URL queries and returns the requested temporary location, including registered
 `build`. That host-side observation is not an isolated solver/session receipt. Available shells do
 not establish wrapper support, registered prompt/default model fields do not establish the final

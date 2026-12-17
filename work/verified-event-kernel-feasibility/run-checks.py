@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import time
 import urllib.request
 import zipfile
@@ -15,7 +16,11 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 TOOLS = ROOT / '.opencode/tooling/vek'
 DATA = HERE / 'data'
-JAVA = Path(os.environ.get('JAVA_HOME', '/usr/lib/jvm/java-21-openjdk-amd64'))
+sys.path.insert(0, str(ROOT/'work/support'))
+from java_tools import jdk_home, validate_jdk
+
+JAVA = jdk_home(21)
+JAVA25 = jdk_home(25, env_vars=('JAVA25_HOME',))
 JML = Path(os.environ.get('OPENJML_HOME', str(TOOLS / 'openjml')))
 URL = 'https://github.com/OpenJML/OpenJML/releases/download/21.0.29/openjml-ubuntu-24.04-21.0.29.zip'
 SHA = '4fd633e1f555399e47bad8bbbe5ee1f4ae682dab74511ae9e4d7f0a10eeb914b'
@@ -28,6 +33,7 @@ def digest(path):
 
 def run(name, argv, timeout=300, heap='2g', cwd=HERE):
     """Archive actual argv, diagnostics and timing, including failures."""
+    validate_jdk(JAVA, 21)
     (DATA / 'logs').mkdir(parents=True, exist_ok=True)
     base = name
     attempt = 1
@@ -66,6 +72,7 @@ def run(name, argv, timeout=300, heap='2g', cwd=HERE):
 
 def setup():
     """Fetch and checksum the public release before extraction."""
+    validate_jdk(JAVA, 21)
     TOOLS.mkdir(parents=True, exist_ok=True)
     archive = TOOLS / 'openjml.zip'
     if not archive.exists():
@@ -111,11 +118,19 @@ def proof(name, source=None, extra=()):
                      '--timeout=60', *extra, source or DATA/'src/ArrayCore.java'])
 
 
+def compatibility_commands(out, sources):
+    """Use the selected major-25 installation for both compatibility executables."""
+    java25 = validate_jdk(JAVA25, 25)
+    return [('javac25', [java25/'bin/javac', '-Xlint:all', '-Werror', '-d', out, *sources]),
+            ('java25', [java25/'bin/java', '-ea', '-cp', out, 'vek.Smoke'])]
+
+
 def main():
     """Dispatch one phase; never equate a failed check with proof success."""
     parser = argparse.ArgumentParser()
     parser.add_argument('action', choices=['setup', 'format', 'probes', 'check', 'esc', 'feasible', 'test', 'controls', 'compatibility'])
     action = parser.parse_args().action
+    validate_jdk(JAVA, 21)
     if action == 'setup':
         setup()
         return
@@ -152,8 +167,8 @@ def main():
         out = TOOLS/'jdk25-classes'
         out.mkdir(parents=True, exist_ok=True)
         sources = list((DATA/'src').glob('*.java'))
-        records.append(run('javac25', ['/usr/lib/jvm/java-25-openjdk-amd64/bin/javac', '-Xlint:all', '-Werror', '-d', out, *sources]))
-        records.append(run('java25', ['/usr/lib/jvm/java-25-openjdk-amd64/bin/java', '-ea', '-cp', out, 'vek.Smoke']))
+        for name, command in compatibility_commands(out, sources):
+            records.append(run(name, command))
     if action in ('check', 'controls'):
         records += controls()
     (DATA/(action+'-results.json')).write_text(json.dumps(records, indent=2)+'\n')

@@ -19,13 +19,15 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 TOOLS = ROOT / '.opencode/tooling/vek-stateful'
 JML = Path(os.environ.get('OPENJML_HOME', str(ROOT / '.opencode/tooling/vek/openjml')))
-JAVA = Path(os.environ.get('JAVA_HOME', '/usr/lib/jvm/java-21-openjdk-amd64'))
-JAVA25 = Path(os.environ.get('JAVA25_HOME', '/usr/lib/jvm/java-25-openjdk-amd64'))
 CACHE = Path(os.environ.get('MAVEN_REPO', str(ROOT / '.opencode/tooling/vek/m2')))
 SUPPORT = HERE/'support' if (HERE/'support/provenance.py').is_file() else HERE.parent/'support'
 sys.path.insert(0, str(SUPPORT))
 from provenance import sha, write, input_paths, input_files, bounded_process, seal, tool_location, check_edits
+from java_tools import jdk_home, validate_jdk
 from task_guard import check_surface, expected_rejection
+
+JAVA = jdk_home(21)
+JAVA25 = jdk_home(25, env_vars=('JAVA25_HOME',))
 
 
 inputs = input_files
@@ -33,6 +35,7 @@ inputs = input_files
 
 def format_sources(attempt, working=False):
     """Qualification formats only staged inputs; explicit format is the sole working-tree writer."""
+    validate_jdk(JAVA, 21)
     root = HERE if working else attempt.snapshot
     sources = sorted((root/'src').glob('*.java')) + sorted((root/'test').glob('*.java'))
     def annotations():
@@ -129,6 +132,8 @@ class Run:
 
     def toolchain(self):
         """Record actual executables/runtime/spec artifacts, not just configured version strings."""
+        validate_jdk(JAVA, 21)
+        validate_jdk(JAVA25, 25)
         paths = [JML/'openjml', JML/'jdk/modules/jdk.compiler', JML/'jdk/modules/java.base',
                  JML/'libs/jSMTLIB.jar', JML/'jdk/bin/java', JML/'Solvers-linux/z3-5.1.0',
                  JAVA/'bin/javac', JAVA/'lib/modules', JAVA25/'bin/java', JAVA25/'lib/modules',
@@ -154,6 +159,7 @@ class Run:
               setup='Reuses checksum-pinned public tool installation from the prior feasibility gate; no gate files modified'))
 
     def compatibility(self):
+        validate_jdk(JAVA25, 25)
         out = self.work/'java25'
         out.mkdir()
         sources = list((self.snapshot/'src').glob('*.java')) + [self.snapshot/'test/Compatibility.java']

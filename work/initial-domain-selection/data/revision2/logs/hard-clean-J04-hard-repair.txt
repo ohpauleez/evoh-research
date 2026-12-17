@@ -20,13 +20,13 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [INFO] Rule 1: org.apache.maven.enforcer.rules.property.RequireProperty passed
 [INFO] 
 [INFO] --- jacoco:0.8.16:prepare-agent (default) @ jackson-core ---
-[INFO] argLine set to -javaagent:/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard/target/jacoco.exec
+[INFO] argLine set to -javaagent:${REPO_ROOT}/.opencode/tooling/domain-selection/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard/target/jacoco.exec
 [INFO] 
 [INFO] --- replacer:1.5.3:replace (process-packageVersion) @ jackson-core ---
 [INFO] Replacement run on 1 file.
 [INFO] 
 [INFO] --- build-helper:3.6.2:add-source (add-generated-sources) @ jackson-core ---
-[INFO] Source directory: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard/target/generated-sources added.
+[INFO] Source directory: ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard/target/generated-sources added.
 [INFO] 
 [INFO] --- build-helper:3.6.2:add-resource (add-resource) @ jackson-core ---
 [INFO] 
@@ -39,11 +39,11 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [INFO] Compiling 140 source files with javac [debug:lines,source,vars deprecation target 17 module-path] to target/classes
 [INFO] JDK-8318913 workaround: patched module-info.class requires version from [21.0.13.1] to [null] on 1 JDK modules [java.base]
 [WARNING] system modules path not set in conjunction with -source 17
-[INFO] /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard/src/main/java/tools/jackson/core/json/JsonFactory.java: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard/src/main/java/tools/jackson/core/json/JsonFactory.java uses unchecked or unsafe operations.
-[INFO] /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard/src/main/java/tools/jackson/core/json/JsonFactory.java: Recompile with -Xlint:unchecked for details.
+[INFO] ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard/src/main/java/tools/jackson/core/json/JsonFactory.java: ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard/src/main/java/tools/jackson/core/json/JsonFactory.java uses unchecked or unsafe operations.
+[INFO] ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard/src/main/java/tools/jackson/core/json/JsonFactory.java: Recompile with -Xlint:unchecked for details.
 [INFO] 
 [INFO] --- bundle:5.1.9:manifest (bundle-manifest) @ jackson-core ---
-[INFO] Writing manifest: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard/target/classes/META-INF/MANIFEST.MF
+[INFO] Writing manifest: ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard/target/classes/META-INF/MANIFEST.MF
 [INFO] 
 [INFO] --- resources:3.5.0:testResources (default-testResources) @ jackson-core ---
 [INFO] Copying 6 resources from src/test/resources to target/test-classes
@@ -74,7 +74,7 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [INFO] Total time:  5.735 s
 [INFO] Finished at: 2026-11-29T18:03:53-05:00
 [INFO] ------------------------------------------------------------------------
-	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection /home/paul/scratch/evoh/.opencode/tooling/domain-selection --chdir /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard ./mvnw -B -ntp -o -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 test -Dtest=Revision2ProbeTest#testJ04* -Dsurefire.failIfNoSpecifiedTests=false"
+	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard --bind ${REPO_ROOT}/.opencode/tooling/domain-selection ${REPO_ROOT}/.opencode/tooling/domain-selection --chdir ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/hard-clean-J04-hard ./mvnw -B -ntp -o -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2 test -Dtest=Revision2ProbeTest#testJ04* -Dsurefire.failIfNoSpecifiedTests=false"
 	User time (seconds): 40.91
 	System time (seconds): 1.31
 	Percent of CPU this job got: 642%

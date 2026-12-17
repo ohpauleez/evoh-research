@@ -51,10 +51,10 @@ from .artifacts import XZ
 from .config import DEFAULT_MECHANISMS, ModelRef
 from .improver_adapter import ProposerError
 from .ledger import BudgetLedger, ObservableUnits, SpendCapReached
+from .paths import tmp_root
 from .study_spec import SpecError, add_config_args, add_spec_arg, config_from_args, load_spec, public_view, require, resolve_path
 
 SPEC_SCHEMA = "evoh-b.opus_replay_spec/v1"
-DEFAULT_MOCK_OUT_DIR = Path("/tmp/opencode/opus-replay-mock")
 SCHEMA = "evoh-b.opus_replay/v1"
 TREES = ("reference", "alternative")
 TREE_TAGS = {"reference": "ref", "alternative": "alt"}
@@ -1292,6 +1292,7 @@ def _plan_view(plans: Sequence[StagePlan], replicates: int) -> dict[str, Any]:
 
 
 def run_opus_replay(args: argparse.Namespace) -> dict[str, Any]:
+    from .evoh_b_cli import _tmp_on_disk
     from .pilot import SpendGuard
 
     spec = ReplaySpec.load(args.spec)
@@ -1299,7 +1300,7 @@ def run_opus_replay(args: argparse.Namespace) -> dict[str, Any]:
     mock = bool(args.mock)
     if not args.out_dir and not mock and not args.dry_run:
         raise SystemExit("--out-dir is required (only --mock and --dry-run run without it)")
-    out = Path(args.out_dir).resolve() if args.out_dir else (DEFAULT_MOCK_OUT_DIR if mock else None)
+    out = Path(args.out_dir).resolve() if args.out_dir else (tmp_root(cfg) / "opus-replay-mock" if mock else None)
     alt = parse_variant(args.variant or spec.variant, cfg.roles["improver_author"])
     executor = cfg.roles["executor"]
     exec_variant = args.executor_variant if args.executor_variant is not None else str(cfg.section("stream").get("executor_variant") or "")
@@ -1308,7 +1309,8 @@ def run_opus_replay(args: argparse.Namespace) -> dict[str, Any]:
     if args.replicates < 1:
         raise SystemExit("--replicates must be at least 1")
     if args.dry_run:
-        scratch = "/tmp/opencode" if Path("/tmp/opencode").is_dir() else None
+        scratch = tmp_root(cfg)
+        scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="opus-replay-plan-", dir=scratch) as tmp:
             plans = plan_stages(args, Path(tmp), spec=spec, cfg=cfg)
             return {"status": "planned", "mode": "mock" if mock else "live", "out_dir": str(out) if out else None,
@@ -1359,13 +1361,14 @@ def run_opus_replay(args: argparse.Namespace) -> dict[str, Any]:
         return rollers[plan.task_key](plan, items, ledger)
 
     try:
-        return run_stages(
-            plans, out_dir=out, replicates=args.replicates, admit=admit, header=header,
-            session_fn=gateway_session_fn(ledger=ledger, guard=guard, model=editor_model, providers=providers, mock=mock,
-                                          attempts=args.stage_attempts),
-            roll_fn=roll_fn, status_fn=lambda: {"spent_usd": guard.spent(), "ledger": ledger.summary()},
-            limits=(*LIMITS, *spec.limits),
-        )
+        with _tmp_on_disk(tmp_root(cfg)):
+            return run_stages(
+                plans, out_dir=out, replicates=args.replicates, admit=admit, header=header,
+                session_fn=gateway_session_fn(ledger=ledger, guard=guard, model=editor_model, providers=providers, mock=mock,
+                                              attempts=args.stage_attempts),
+                roll_fn=roll_fn, status_fn=lambda: {"spent_usd": guard.spent(), "ledger": ledger.summary()},
+                limits=(*LIMITS, *spec.limits),
+            )
     finally:
         if mock_provider is not None:
             mock_provider.stop()
@@ -1397,7 +1400,7 @@ def add_opus_replay_parser(subparsers: Any) -> argparse.ArgumentParser:
              "file, both trees rolled with the executor (LIVE spend unless --mock)")
     add_spec_arg(p, f"{SPEC_SCHEMA}: study root, task bundle dirs, stages, alternative variant")
     p.add_argument("--out-dir", default=None,
-                   help=f"output directory (required, except with --dry-run; with --mock the default is {DEFAULT_MOCK_OUT_DIR})")
+                   help="output directory (required, except with --dry-run; with --mock the default is <paths.tmp_root>/opus-replay-mock)")
     p.add_argument("--study-root", default=None, help="override the spec's recorded study root")
     p.add_argument("--tasks-dir", action="append", default=None, help="override the spec's task bundle dirs (repeatable)")
     p.add_argument("--stage", action="append", metavar="TASK:LABEL[@STREAM[/BLOCK]]",

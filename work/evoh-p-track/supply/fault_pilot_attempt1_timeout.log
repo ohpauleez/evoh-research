@@ -1,22 +1,22 @@
 Traceback (most recent call last):
   File "<frozen runpy>", line 198, in _run_module_as_main
   File "<frozen runpy>", line 88, in _run_code
-  File "/home/paul/scratch/evoh/prototypes/evoh-a/core/fault_inject.py", line 790, in <module>
+  File "${REPO_ROOT}/prototypes/evoh-a/core/fault_inject.py", line 790, in <module>
     raise SystemExit(main())
                      ^^^^^^
-  File "/home/paul/scratch/evoh/prototypes/evoh-a/core/fault_inject.py", line 777, in main
+  File "${REPO_ROOT}/prototypes/evoh-a/core/fault_inject.py", line 777, in main
     res = run_fault_injection(gen, args.repo, out_root=args.out, supply_dir=args.supply_dir, limit=args.limit, seed=args.seed,
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/paul/scratch/evoh/prototypes/evoh-a/core/fault_inject.py", line 677, in run_fault_injection
+  File "${REPO_ROOT}/prototypes/evoh-a/core/fault_inject.py", line 677, in run_fault_injection
     reply = generator.generate(target, system, user)
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/paul/scratch/evoh/prototypes/evoh-a/core/fault_inject.py", line 369, in generate
+  File "${REPO_ROOT}/prototypes/evoh-a/core/fault_inject.py", line 369, in generate
     reply = self.client.generate_exact(
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/paul/scratch/evoh/prototypes/evoh-a/core/gateway.py", line 606, in generate_exact
+  File "${REPO_ROOT}/prototypes/evoh-a/core/gateway.py", line 606, in generate_exact
     raw = self.request_json(
           ^^^^^^^^^^^^^^^^^^
-  File "/home/paul/scratch/evoh/prototypes/evoh-a/core/gateway.py", line 436, in request_json
+  File "${REPO_ROOT}/prototypes/evoh-a/core/gateway.py", line 436, in request_json
     with urlopen(req, timeout=timeout_s) as resp:
          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/usr/lib/python3.12/urllib/request.py", line 215, in urlopen

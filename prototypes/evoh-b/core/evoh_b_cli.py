@@ -808,10 +808,12 @@ def stream_identity_parts(args: argparse.Namespace, cfg: ResolvedConfig, *, tool
 @contextmanager
 def _tmp_on_disk(tmp: Path) -> Iterator[None]:
     """Temporary files of the stream process and its subprocesses (kernel builds, sandboxes) on the configured
-    on-disk `tmp_root` (decision K); the previous `TMPDIR` is restored afterwards."""
+    on-disk `tmp_root` (decision K); the previous environment is restored afterwards."""
     tmp.mkdir(parents=True, exist_ok=True)
     saved_env, saved_dir = os.environ.get("TMPDIR"), tempfile.tempdir
+    saved_root = os.environ.get("EVOH_TMP_ROOT")
     os.environ["TMPDIR"] = str(tmp)
+    os.environ["EVOH_TMP_ROOT"] = str(tmp)
     tempfile.tempdir = str(tmp)
     try:
         yield
@@ -821,6 +823,10 @@ def _tmp_on_disk(tmp: Path) -> Iterator[None]:
             os.environ.pop("TMPDIR", None)
         else:
             os.environ["TMPDIR"] = saved_env
+        if saved_root is None:
+            os.environ.pop("EVOH_TMP_ROOT", None)
+        else:
+            os.environ["EVOH_TMP_ROOT"] = saved_root
 
 
 @_configured

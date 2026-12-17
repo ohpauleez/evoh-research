@@ -138,7 +138,7 @@ The interval contract was factored into unconditional exact surgery plus old-val
 retaining every intended-domain guarantee while broadening inputs; fresh review accepted that
 logical equivalence. Mandatory full feasibility still gates dispatch, and timeouts are not success.
 
-The added read-only OpenJML mount passed version and research/home/host-tmp visibility checks in
+The added read-only OpenJML mount passed version and research${HOME} visibility checks in
 `data/openjml-mount-control.json`. The broader solver network mode remains detective-only; evaluator
 networking is namespace-disabled. No observed Luna/Sol separation is inferred from implementation
 or reference qualification. See [execution.md](execution.md) for entry points and scope.

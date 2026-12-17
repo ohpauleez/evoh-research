@@ -20,6 +20,7 @@ import tempfile
 from typing import Any, Callable, Mapping
 
 from .config import ModelRef
+from .paths import tmp_root
 
 ModelFn = Callable[[str, str], tuple[str, float]]
 
@@ -27,11 +28,12 @@ ModelFn = Callable[[str, str], tuple[str, float]]
 def role_model_fn(model: ModelRef, role: str, *, timeout_s: float = 1500.0, seed_copilot: bool = True,
                   custom_providers: Mapping[str, Any] | None = None, ledger: Any | None = None,
                   task_id: str = "adhoc", round_index: int | None = None, max_output_tokens: int = 16_000,
-                  before_call: Callable[[str, str], None] | None = None) -> ModelFn:
+                  before_call: Callable[[str, str], None] | None = None, cfg: Any | None = None) -> ModelFn:
     """`(system, user) -> (text, cost_usd)` through a fresh role session per call.
 
     The returned function also accepts keyword overrides `task_id=` and `round_index=` for one call.
     The returned cost is `0.0` when the provider reported none; the ledger record keeps it unknown (`None`).
+    `cfg` pins the scratch configuration for callers with an explicitly resolved command configuration.
     """
     from .gateway import OpenCodeGatewayService
 
@@ -40,7 +42,9 @@ def role_model_fn(model: ModelRef, role: str, *, timeout_s: float = 1500.0, seed
     def fn(system: str, user: str, *, task_id: str | None = None, round_index: int | None = None) -> tuple[str, float]:
         if before_call is not None:  # refuse before a service is even started
             before_call("model_call", f"{role}:{task_id if task_id is not None else default_task}")
-        with tempfile.TemporaryDirectory(prefix=f"evoh-{role}-", dir="/tmp/opencode" if Path("/tmp/opencode").is_dir() else None) as td:
+        scratch = tmp_root(cfg)
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=f"evoh-{role}-", dir=scratch) as td:
             svc = OpenCodeGatewayService(workspace_dir=Path(td) / "ws", state_root=Path(td) / "state", model=model,
                                          plugin_mode="record", seed_copilot=seed_copilot, custom_providers=custom_providers)
             with svc as client:

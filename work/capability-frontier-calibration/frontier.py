@@ -22,7 +22,7 @@ from judges import parse_score, cli_assessment, texts
 from build_tasks import FILES, bundle, reference
 from episode_controller import episode_guard
 
-PRIVATE=Path('/tmp/opencode/evoh-capability-frontier')
+PRIVATE=runtime.PRIVATE.parent/'evoh-capability-frontier'
 JML=ROOT/'.opencode/tooling/vek/openjml'
 SOURCES={p:(p.read_bytes()) for p in [HERE/n for n in ['frontier.py','build_tasks.py','calibrate.py','scoring.py','batch.py']]+
          [ROOT/'work/pilot-runtime-qualification'/n for n in ['runtime.py','episodes.py','common.py','judges.py']]}

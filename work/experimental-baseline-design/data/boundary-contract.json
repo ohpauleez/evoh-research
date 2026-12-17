@@ -11,7 +11,7 @@
     "egress-allowlist": "verify actual provider routing and denied upstream retrieval"
   },
   "detective_only_claims_offline_enforcement": false,
-  "temporary_filesystem": "fresh tmpfs /tmp including /tmp/opencode; host /tmp/opencode canary must be unreadable by all tools",
+  "temporary_filesystem": "fresh tmpfs /tmp including ${TMP_ROOT}; host ${TMP_ROOT} canary must be unreadable by all tools",
   "default_progression": [
     "detective-only smoke",
     "prefer shell-net-off or egress-allowlist for comparison if feasible; record accepted mode"

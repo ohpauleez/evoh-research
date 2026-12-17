@@ -140,11 +140,11 @@ A background stream is standing operator authorization, for example in `~/.confi
 ```toml
 [[scheduler.background_streams]]
 id = "my-dev-pool"
-repo = "/home/me/src/project"
-task_roots = ["/home/me/evoh/tasks"]
-manifests = ["/home/me/evoh/tasks/manifest.json"]
+repo = "~/src/project"
+task_roots = ["~/evoh/tasks"]
+manifests = ["~/evoh/tasks/manifest.json"]
 task_ids = ["my-first-task", "my-second-task"]
-out_dir = "/home/me/evoh/runs/daily" # base; each occurrence gets its own directory
+out_dir = "~/evoh/runs/daily" # base; each occurrence gets its own directory
 cap_usd = 5.0
 cadence_s = 86400
 inherit_previous = true             # otherwise this schedule runs once

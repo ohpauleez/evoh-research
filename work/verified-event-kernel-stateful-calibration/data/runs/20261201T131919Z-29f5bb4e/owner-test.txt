@@ -7,7 +7,7 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [INFO] 
 [INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ vek-stateful ---
 [INFO] Using 'UTF-8' encoding to copy filtered resources.
-[INFO] skip non existing resourceDirectory /home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/owner/src/main/resources
+[INFO] skip non existing resourceDirectory ${REPO_ROOT}/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/owner/src/main/resources
 [INFO] 
 [INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ vek-stateful ---
 [INFO] Recompiling the module because of changed source code.
@@ -15,7 +15,7 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [INFO] 
 [INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ vek-stateful ---
 [INFO] Using 'UTF-8' encoding to copy filtered resources.
-[INFO] skip non existing resourceDirectory /home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/owner/src/test/resources
+[INFO] skip non existing resourceDirectory ${REPO_ROOT}/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/owner/src/test/resources
 [INFO] 
 [INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ vek-stateful ---
 [INFO] Recompiling the module because of changed dependency.
@@ -89,7 +89,7 @@ seed = 20261202               | random seed to reproduce generated values
 [INFO] ------------------------------------------------------------------------
 [ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.3:test (default-test) on project vek-stateful: There are test failures.
 [ERROR] 
-[ERROR] See /home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/owner-test/surefire-reports for the individual test results.
+[ERROR] See ${REPO_ROOT}/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/owner-test/surefire-reports for the individual test results.
 [ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
 [ERROR] -> [Help 1]
 [ERROR] 
@@ -99,7 +99,7 @@ seed = 20261202               | random seed to reproduce generated values
 [ERROR] For more information about the errors and possible solutions, please read the following articles:
 [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
 Command exited with non-zero status 1
-	Command being timed: "mvn -B -ntp -o -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/vek/m2 -Dbuild.dir=/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/owner-test -Dmaven.compiler.fork=true -Dmaven.compiler.executable=/usr/lib/jvm/java-21-openjdk-amd64/bin/javac test"
+	Command being timed: "mvn -B -ntp -o -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/vek/m2 -Dbuild.dir=${REPO_ROOT}/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/owner-test -Dmaven.compiler.fork=true -Dmaven.compiler.executable=/usr/lib/jvm/java-21-openjdk-amd64/bin/javac test"
 	User time (seconds): 9.00
 	System time (seconds): 0.63
 	Percent of CPU this job got: 330%

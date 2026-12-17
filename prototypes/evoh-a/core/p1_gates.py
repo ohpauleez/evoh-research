@@ -157,11 +157,13 @@ def run_gates(out: Path, *, work: Path) -> dict[str, Any]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    from .paths import tmp_root
+
     ap = argparse.ArgumentParser(prog="python -m core.p1_gates")
     ap.add_argument("--out", type=Path, default=REPO_ROOT / "work" / "evoh-p-track" / "p1" / "p1_gates.json")
-    ap.add_argument("--work", type=Path, default=Path("/tmp/opencode/p1-gates"))
+    ap.add_argument("--work", type=Path, default=None)
     a = ap.parse_args(argv)
-    res = run_gates(a.out, work=a.work)
+    res = run_gates(a.out, work=a.work if a.work is not None else tmp_root() / "p1-gates")
     print(json.dumps({k: v.get("pass") if isinstance(v, dict) else v for k, v in res.items()}, indent=1))
     return 0 if res["summary"]["automated_gates_pass"] else 1
 

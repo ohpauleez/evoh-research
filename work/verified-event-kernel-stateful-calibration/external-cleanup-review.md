@@ -49,7 +49,7 @@ The earlier questions were answered as follows:
    - About 600 lines of runner, verifier and control code support a ~190-line kernel, and the reviewer's only blocker (B1) concerned how the runner records attempts.
    - This is now the third bespoke runner across work items. A shared provenance harness probably belongs in `experimental-baseline-design`.
 
-5. **Verification only works on this machine.** 172 files contain `/home/paul/...` paths, and `toolchain.json` stores tool paths that `make verify` reads directly. Verification would fail anywhere else, such as on EC2.
+5. **Verification only works on this machine.** 172 files contain `${HOME}/...` paths, and `toolchain.json` stores tool paths that `make verify` reads directly. Verification would fail anywhere else, such as on EC2.
 
 6. **Minor issues:**
    - The mutant-proof check accepts any `verify:`/`assertion` text rather than the expected obligation. The first item checked for specific ones.

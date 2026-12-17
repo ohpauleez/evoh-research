@@ -38,19 +38,19 @@ Method assertions are validated [0.03 secs]
 Completed proof of vek.StateKernel.orderAt(int) with prover z3 - no warnings [0.04 secs]
 Starting proof of vek.StateKernel.scheduleAt(long,int) with prover z3
 Method assertions are INVALID
-/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:97: verify: The prover cannot establish an assertion (ArithmeticOperationRange) in method scheduleAt: overflow in long sum
+${REPO_ROOT}/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:97: verify: The prover cannot establish an assertion (ArithmeticOperationRange) in method scheduleAt: overflow in long sum
     if (time < now) { nextSequence++;
                                   ^
-/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:98: verify: The prover cannot establish an assertion (Postcondition: /home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:90:) in method scheduleAt
+${REPO_ROOT}/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:98: verify: The prover cannot establish an assertion (Postcondition: ${REPO_ROOT}/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:90:) in method scheduleAt
       return -1;
       ^
-/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:90: verify: Associated declaration: /home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:98:
+${REPO_ROOT}/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:90: verify: Associated declaration: ${REPO_ROOT}/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:98:
   @ ensures \result < 0 ==> nextSequence == \old(nextSequence);
     ^
-/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:98: verify: The prover cannot establish an assertion (InvariantExit: /home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:20:) in method scheduleAt
+${REPO_ROOT}/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:98: verify: The prover cannot establish an assertion (InvariantExit: ${REPO_ROOT}/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:20:) in method scheduleAt
       return -1;
       ^
-/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:20: verify: Associated declaration: /home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:98:
+${REPO_ROOT}/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:20: verify: Associated declaration: ${REPO_ROOT}/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java:98:
   @ public invariant 0 <= nextSequence && nextSequence <= sequenceLimit && now >= 0;
            ^
 Completed proof of vek.StateKernel.scheduleAt(long,int) with prover z3 - with warnings [8.04 secs]
@@ -71,7 +71,7 @@ Summary:
 
 5 verification failures
 Command exited with non-zero status 6
-	Command being timed: "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml --esc --progress --code-math=safe --spec-math=bigint --prover=z3 --exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0 --timeout=60 /home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java"
+	Command being timed: "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml --esc --progress --code-math=safe --spec-math=bigint --prover=z3 --exec=${REPO_ROOT}/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0 --timeout=60 ${REPO_ROOT}/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/atomicity/src/StateKernel.java"
 	User time (seconds): 11.84
 	System time (seconds): 0.91
 	Percent of CPU this job got: 116%

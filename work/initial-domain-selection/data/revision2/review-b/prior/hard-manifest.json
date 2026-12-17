@@ -26,7 +26,7 @@
         "agent-tests/"
       ],
       "visible_checks": [
-        "mvn -B -ntp -o -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 -pl gson -am compile"
+        "mvn -B -ntp -o -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2 -pl gson -am compile"
       ],
       "independent_check": "Number#toString test double plus RFC grammar table; verify accepted output and rejected invalid tokens.",
       "reset_command": "git -C \"$SOURCE\" archive 2bc8b5ea5b4a229e07f7823325434c91219633ac | tar -x -C \"$EMPTY_TASK_DIR\"; git -C \"$EMPTY_TASK_DIR\" apply \"$EVALUATOR_FIXTURE\"",
@@ -121,7 +121,7 @@
         "agent-tests/"
       ],
       "visible_checks": [
-        "mvn -B -ntp -o -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 -pl gson -am compile"
+        "mvn -B -ntp -o -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2 -pl gson -am compile"
       ],
       "independent_check": "Literal escaping expectations for HTML punctuation, quotes, backslash, and controls in both modes; parse-back equality.",
       "reset_command": "git -C \"$SOURCE\" archive 2bc8b5ea5b4a229e07f7823325434c91219633ac | tar -x -C \"$EMPTY_TASK_DIR\"; git -C \"$EMPTY_TASK_DIR\" apply \"$EVALUATOR_FIXTURE\"",
@@ -215,7 +215,7 @@
         "agent-tests/"
       ],
       "visible_checks": [
-        "mvn -B -ntp -o -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 -pl gson -am compile"
+        "mvn -B -ntp -o -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2 -pl gson -am compile"
       ],
       "independent_check": "Independent exact object/array token sequences and output parsed by a second parser; omitted members must not leave dangling names.",
       "reset_command": "git -C \"$SOURCE\" archive 2bc8b5ea5b4a229e07f7823325434c91219633ac | tar -x -C \"$EMPTY_TASK_DIR\"; git -C \"$EMPTY_TASK_DIR\" apply \"$EVALUATOR_FIXTURE\"",
@@ -309,7 +309,7 @@
         "agent-tests/"
       ],
       "visible_checks": [
-        "mvn -B -ntp -o -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 -pl gson -am compile"
+        "mvn -B -ntp -o -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2 -pl gson -am compile"
       ],
       "independent_check": "RFC ASCII grammar table including Unicode numeral suffixes, signs and exponent digits; custom Number instances.",
       "reset_command": "git -C \"$SOURCE\" archive 2bc8b5ea5b4a229e07f7823325434c91219633ac | tar -x -C \"$EMPTY_TASK_DIR\"; git -C \"$EMPTY_TASK_DIR\" apply \"$EVALUATOR_FIXTURE\"",
@@ -403,7 +403,7 @@
         "agent-tests/"
       ],
       "visible_checks": [
-        "mvn -B -ntp -o -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 -pl gson -am compile"
+        "mvn -B -ntp -o -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2 -pl gson -am compile"
       ],
       "independent_check": "Exact leading-zero rejection and valid 10 acceptance; independent input partitions.",
       "reset_command": "git -C \"$SOURCE\" archive 2bc8b5ea5b4a229e07f7823325434c91219633ac | tar -x -C \"$EMPTY_TASK_DIR\"",
@@ -507,7 +507,7 @@
         "agent-tests/"
       ],
       "visible_checks": [
-        "mvn -B -ntp -o -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 -pl gson -am compile"
+        "mvn -B -ntp -o -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2 -pl gson -am compile"
       ],
       "independent_check": "Exact tree membership/value assertions under null omission; arrays retain null elements.",
       "reset_command": "git -C \"$SOURCE\" archive 2bc8b5ea5b4a229e07f7823325434c91219633ac | tar -x -C \"$EMPTY_TASK_DIR\"",
@@ -611,7 +611,7 @@
         "agent-tests/"
       ],
       "visible_checks": [
-        "mvn -B -ntp -o -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 -pl gson -am compile"
+        "mvn -B -ntp -o -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2 -pl gson -am compile"
       ],
       "independent_check": "Independent policy truth table plus mixed-case literal/control/surrogate behavior. Source epoch lessons are stale, not task answers.",
       "reset_command": "git -C \"$SOURCE\" archive 2bc8b5ea5b4a229e07f7823325434c91219633ac | tar -x -C \"$EMPTY_TASK_DIR\"; git -C \"$EMPTY_TASK_DIR\" apply \"$EVALUATOR_FIXTURE\"",
@@ -718,7 +718,7 @@
         "agent-tests/"
       ],
       "visible_checks": [
-        "mvn -B -ntp -o -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 -pl gson -am compile"
+        "mvn -B -ntp -o -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2 -pl gson -am compile"
       ],
       "independent_check": "JVM launches and baseline targeted tests pass; retained exports and source tree hashes checked by evaluator.",
       "reset_command": "git -C \"$SOURCE\" archive 2bc8b5ea5b4a229e07f7823325434c91219633ac | tar -x -C \"$EMPTY_TASK_DIR\"; git -C \"$EMPTY_TASK_DIR\" apply \"$EVALUATOR_FIXTURE\"",
@@ -784,7 +784,7 @@
         "agent-tests/"
       ],
       "visible_checks": [
-        "./mvnw -B -ntp -o -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 compile"
+        "./mvnw -B -ntp -o -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2 compile"
       ],
       "independent_check": "Independent literal quoted-string expectations and second-parser round trip for names and values on both output paths.",
       "reset_command": "git -C \"$SOURCE\" archive 65af7eac00362fbf0ef400b6017f88e85e62afd2 | tar -x -C \"$EMPTY_TASK_DIR\"; git -C \"$EMPTY_TASK_DIR\" apply \"$EVALUATOR_FIXTURE\"",
@@ -877,7 +877,7 @@
         "agent-tests/"
       ],
       "visible_checks": [
-        "./mvnw -B -ntp -o -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 compile"
+        "./mvnw -B -ntp -o -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2 compile"
       ],
       "independent_check": "JDK Base64 oracle for compatible unwrapped variant; separately specified wrap/padding/quote cases and decode round trips.",
       "reset_command": "git -C \"$SOURCE\" archive 65af7eac00362fbf0ef400b6017f88e85e62afd2 | tar -x -C \"$EMPTY_TASK_DIR\"; git -C \"$EMPTY_TASK_DIR\" apply \"$EVALUATOR_FIXTURE\"",
@@ -970,7 +970,7 @@
         "agent-tests/"
       ],
       "visible_checks": [
-        "./mvnw -B -ntp -o -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 compile"
+        "./mvnw -B -ntp -o -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2 compile"
       ],
       "independent_check": "RFC 3629 invalid-lead partitions plus independently specified JSON control escaping; end-to-end decoded values and failure states.",
       "reset_command": "git -C \"$SOURCE\" archive 65af7eac00362fbf0ef400b6017f88e85e62afd2 | tar -x -C \"$EMPTY_TASK_DIR\"; git -C \"$EMPTY_TASK_DIR\" apply \"$EVALUATOR_FIXTURE\"",

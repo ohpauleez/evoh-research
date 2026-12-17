@@ -6,7 +6,7 @@ The repository keeps code, documents and study summaries in git. Bulk data lives
 
 - **in the repository:** the task bundles (`work/evoh-p-track/tasks-dev.tar.zst`, the held-out
   `work/evoh-p-track/heldout.tar.zst`, `work/evoh-a-pilot/tasks.tar.zst`, `work/evoh-b/tasks.tar.zst`);
-- **GitHub Release assets** (tag in the manifest): the raw study run data (about 1.4 GB in total).
+- **GitHub Release assets** (tag in the manifest): sanitized study run data (sizes in the manifest).
 
 Every archive is downloaded to the path the documentation uses (for example
 `work/evoh-p-track/studies/rqa1.tar.zst`) and extracted in place next to it, as the `DATA.md` files

@@ -1,0 +1,2764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>4-Tier Unified Evolutionary Agent Harness — Architecture &amp; Simulation</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --primary-hover: color-mix(in srgb, var(--primary), var(--on-surface) 25%);
+
+      /* Shared semantic & code tokens */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #7a5900;
+      --warning-container: #fcf4d6;
+      --error-container: #fff1f1;
+      --purple-container: #e8daff;
+      --teal-container: #d9fbfb;
+      --focus: #0f62fe;
+
+      --code-bg: #161616;
+      --code-surface: #262626;
+      --code-fg: #f4f4f4;
+      --code-muted: #a8a8a8;
+      --code-accent: #78a9ff;
+      --code-green: #42be65;
+      --code-purple: #be95ff;
+      --code-teal: #3ddbd9;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.5rem, 1.5rem + 3.6vw, 4.25rem);
+      --headline-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .mono-inline {
+      font-family: var(--font-label);
+      font-size: 0.875em;
+      background: var(--surface-container);
+      padding: 0.1em 0.35em;
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+    }
+    .display-headline {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.12;
+      letter-spacing: 0;
+      margin: var(--space-sm) 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+    .display-headline strong { font-weight: 600; }
+
+    .section-headline {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.2;
+      margin: var(--space-xs) 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    .section-headline strong { font-weight: 600; }
+
+    .sub-headline {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    .prose {
+      max-width: 65ch;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+    .prose-muted {
+      max-width: 65ch;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface-variant);
+    }
+
+    /* Section framing */
+    .spec-section {
+      padding-top: var(--space-xl);
+      border-top: var(--rule);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Flat gray layers (Carbon Treatment 1) */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+    .layer-lg {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-lg);
+    }
+
+    /* Key tiles */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+      border-bottom: 2px solid var(--outline-variant);
+    }
+    .kpi-tile.key-tile {
+      border-bottom: var(--indicator);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+      line-height: 1.15;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-note {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.4;
+    }
+
+    /* Tags (Carbon pill only for tags) */
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .tag-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag-positive {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+    .tag-purple {
+      background: var(--purple-container);
+      color: var(--data-2);
+    }
+    .tag-teal {
+      background: var(--teal-container);
+      color: var(--data-3);
+    }
+
+    /* Buttons (Carbon square corners, 44px+ touch target) */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      padding-right: var(--space-md);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+
+    /* Tabs (Carbon bottom indicator bar) */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      gap: var(--space-sm);
+    }
+    .tab-btn {
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: -1px;
+      transition: color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container);
+    }
+    .tab-btn[aria-selected="true"] {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Inputs & Selects (Carbon bottom-ruled gray 10) */
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .carbon-select, .carbon-input {
+      height: 44px;
+      background: var(--surface-container);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: 0 var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .carbon-select {
+      padding-right: var(--space-xl);
+    }
+
+    /* Range sliders */
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 24px;
+    }
+
+    /* Notification strip */
+    .callout-strip {
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .callout-strip.callout-positive { border-left-color: var(--positive); }
+    .callout-strip.callout-warning { border-left-color: var(--warning); }
+
+    /* Grid layouts (Asymmetric Carbon splits) */
+    .split-8-4 {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-7-5 {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-5-7 {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-2col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Interactive Architecture SVG */
+    .diagram-well {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border: var(--rule);
+    }
+    .arch-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .svg-tier-group {
+      cursor: pointer;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+    .svg-tier-group:hover .svg-tier-box {
+      stroke: var(--primary);
+      stroke-width: 2;
+    }
+    .svg-tier-group.is-selected .svg-tier-box {
+      stroke: var(--primary);
+      stroke-width: 2.5;
+      fill: var(--primary-container);
+    }
+    .svg-tier-box {
+      fill: var(--background);
+      stroke: var(--outline);
+      stroke-width: 1;
+    }
+    .svg-tier-band {
+      fill: var(--on-surface);
+    }
+    .svg-tier-group.is-selected .svg-tier-band {
+      fill: var(--primary);
+    }
+    .svg-loop-box {
+      fill: var(--background);
+      stroke: var(--data-2);
+      stroke-width: 1.5;
+    }
+    .svg-bus-line {
+      fill: none;
+      stroke: var(--outline);
+      stroke-width: 1.5;
+    }
+    .svg-bus-active {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 2;
+    }
+    .svg-bus-purple {
+      fill: none;
+      stroke: var(--data-2);
+      stroke-width: 1.5;
+      stroke-dasharray: 4 3;
+    }
+    .svg-text-title {
+      font-family: var(--font-headline);
+      font-size: 14px;
+      font-weight: 600;
+      fill: var(--on-surface);
+    }
+    .svg-text-mono {
+      font-family: var(--font-label);
+      font-size: 11px;
+      fill: var(--on-surface-variant);
+    }
+    .svg-text-inv {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 600;
+      fill: var(--on-primary);
+    }
+    .svg-text-accent {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 600;
+      fill: var(--primary);
+    }
+
+    /* Trace simulation visualizer */
+    .trace-timeline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .trace-step-pill {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 var(--space-sm);
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+    }
+    .trace-step-pill.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .trace-step-pill.is-done {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    .trace-log-list {
+      display: grid;
+      gap: var(--space-xs);
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: var(--space-xs);
+    }
+    .trace-entry {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-left: 3px solid var(--outline);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      text-align: left;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .trace-entry.is-current {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      border-left-color: var(--primary);
+    }
+    .trace-entry.kind-bpe { border-left-color: var(--primary); }
+    .trace-entry.kind-repl { border-left-color: var(--data-2); }
+    .trace-entry.kind-macro { border-left-color: var(--data-3); }
+    .trace-entry.kind-evolve { border-left-color: var(--tertiary); }
+
+    .state-inspector {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      display: grid;
+      gap: var(--space-md);
+    }
+    .state-block {
+      border-top: 1px solid var(--code-surface);
+      padding-top: var(--space-sm);
+    }
+    .state-block:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+    .state-key {
+      color: var(--code-accent);
+      text-transform: uppercase;
+      font-size: var(--label-size);
+      letter-spacing: 0.08em;
+      margin-bottom: var(--space-xs);
+    }
+    .state-pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--code-fg);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+    }
+
+    /* Code blocks */
+    .code-shell {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border: 1px solid var(--on-surface);
+    }
+    .code-bar {
+      background: var(--code-surface);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      border-bottom: 1px solid var(--outline);
+    }
+    .code-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--code-fg);
+      letter-spacing: 0.05em;
+    }
+    .code-copy-btn {
+      min-height: 36px;
+      padding: 0 var(--space-md);
+      background: transparent;
+      border: 1px solid var(--code-muted);
+      color: var(--code-fg);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .code-copy-btn:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .code-pre {
+      margin: 0;
+      padding: var(--space-md);
+      overflow-x: auto;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      color: var(--code-fg);
+    }
+
+    /* Tables (Carbon: zebra gray 10, gray 20 header, no vertical lines, mono right-aligned numbers) */
+    .table-wrap {
+      overflow-x: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+    table.carbon-table thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline);
+      white-space: nowrap;
+    }
+    table.carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      color: var(--on-surface);
+      vertical-align: top;
+    }
+    table.carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container-low);
+    }
+    table.carbon-table tbody tr.row-highlight {
+      background: var(--primary-container);
+      font-weight: 600;
+    }
+    table.carbon-table th.num,
+    table.carbon-table td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    table.carbon-table td.best-val {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .sort-btn {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+      text-transform: inherit;
+      letter-spacing: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Chart container */
+    .chart-box {
+      position: relative;
+      min-height: 360px;
+      width: 100%;
+      background: var(--background);
+      padding: var(--space-md);
+      border: var(--rule);
+    }
+
+    /* 8-File scaffold grid */
+    .file-card {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+      cursor: pointer;
+      text-align: left;
+    }
+    .file-card:hover {
+      background: var(--surface-container);
+    }
+    .file-card.is-selected {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+
+    /* List divider */
+    .hairline-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .hairline-list > * + * {
+      border-top: var(--rule);
+      padding-top: var(--space-sm);
+    }
+
+    /* Formula display box */
+    .formula-box {
+      background: var(--surface-container);
+      border-left: var(--indicator);
+      padding: var(--space-md) var(--space-lg);
+      overflow-x: auto;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .split-8-4, .split-7-5, .split-5-7 {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .btn {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- HERO & EXECUTIVE THESIS -->
+    <header class="hero-block">
+      <p class="mono-label">Architecture Specification · Unified Agent Runtime · 2026</p>
+      <h1 class="display-headline">The 4-Tier <strong>Unified Evolutionary Agent Harness</strong></h1>
+      <p class="prose">
+        Long-horizon language agents fail when forced to generalize over raw, ever-growing prompt trajectories.
+        Synthesizing <strong>harness-cg</strong> (neurosymbolic context offloading), <strong>EvoHarness-RL</strong>
+        (learned Belief–Progress–Experience runtime coordination), and <strong>Harness²</strong> (recursive 8-file
+        propose–probe–compose scaffolding) yields a four-tier architecture in which every individual model call
+        stays locally in-distribution while both policy weights and surrounding runtime artifacts co-evolve.
+      </p>
+
+      <div class="tag-row" style="margin-bottom: var(--space-lg);">
+        <span class="tag">Tier 1 · LID &amp; Python REPL</span>
+        <span class="tag tag-purple">Tier 2 · BPE Action Protocol</span>
+        <span class="tag tag-teal">Tier 3 · 8-File Macro Scaffolding</span>
+        <span class="tag tag-positive">Tier 4 · Closed Evolution Loop</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-tile key-tile">
+          <span class="mono-label">EvoHarness-RL · ALFWorld</span>
+          <span class="kpi-value">95.0%</span>
+          <span class="kpi-note">Qwen3-8B seen success (94.8% unseen) at 2.98 harness calls/ep vs. 9.03 after SFT.</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">harness-cg · Length Scaling</span>
+          <span class="kpi-value">2–64×</span>
+          <span class="kpi-note">RLM-27B generalization from short training tasks; +26.9% avg gain using ~2× fewer tokens.</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">Harness² · Contrastive Lift</span>
+          <span class="kpi-value">+11.8 pp</span>
+          <span class="kpi-note">Single Propose–Probe–Compose step gain on LAB Partial (+11.5 pts WorkBuddy-Bench).</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">GRPO Rollout Speedup</span>
+          <span class="kpi-value">2.9×</span>
+          <span class="kpi-note">Fewer RL steps to reach 93% validation success (2.2× to 85%, 1.6× to 90%) vs. SFT+GRPO.</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: 4-TIER ARCHITECTURE & TABBED BREAKDOWN -->
+    <section class="spec-section" id="sec-architecture">
+      <div class="section-head">
+        <p class="mono-label">01 · System Architecture &amp; State Passing</p>
+        <h2 class="section-headline">Four nested control loops separate <strong>local inference</strong> from <strong>macro evolution</strong></h2>
+        <p class="prose-muted">
+          Click any tier in the architecture schematic or select its tab below to inspect its formal operators,
+          state-passing contracts, context budget discipline, and grounding lineage.
+        </p>
+      </div>
+
+      <div class="split-8-4">
+        <!-- Interactive SVG Architecture Diagram -->
+        <div class="diagram-well">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-sm);">
+            <span class="mono-label">Interactive Schematic · Select a tier to inspect state contracts</span>
+            <span class="mono-label" id="diagram-active-badge">Active: Tier 2</span>
+          </div>
+
+          <svg class="arch-svg" viewBox="0 0 760 510" role="img" aria-label="4-Tier Unified Evolutionary Agent Harness Architecture Schematic">
+            <defs>
+              <marker id="arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"></path>
+              </marker>
+            </defs>
+
+            <!-- Left Vertical Bus: Forward State Passing -->
+            <path d="M 48 92 L 48 430" class="svg-bus-active" />
+            <text x="14" y="268" class="svg-text-accent" transform="rotate(-90 14 268)">RUNTIME OBSERVATION &amp; BUDGET BUS (o_t, V_t, c_t)</text>
+
+            <!-- Tier 4 -->
+            <g class="svg-tier-group" id="svg-tier-4" onclick="selectTier(4)">
+              <rect x="78" y="20" width="510" height="92" class="svg-tier-box" />
+              <rect x="78" y="20" width="96" height="92" class="svg-tier-band" />
+              <text x="92" y="54" class="svg-text-inv">TIER 4</text>
+              <text x="92" y="74" class="svg-text-inv">EVOLVE</text>
+              <text x="190" y="45" class="svg-text-title">Closed Evolutionary Experience &amp; Improvement Loop</text>
+              <text x="190" y="66" class="svg-text-mono">Inner Clock: Batch Evolver (E_t: Add / Update / Archive / Skip)</text>
+              <text x="190" y="84" class="svg-text-mono">Outer Clock: Reflector updates Library R_t -&gt; R_{t+1} with H_t*</text>
+              <text x="190" y="102" class="svg-text-mono">Origin: EvoHarness-RL Solver-Evolver + Harness2 Reflector</text>
+            </g>
+
+            <!-- Connector 4 -> 3 -->
+            <path d="M 333 112 L 333 134" class="svg-bus-line" />
+            <text x="342" y="127" class="svg-text-mono">R_{t+1} &amp; consolidated E_t</text>
+
+            <!-- Tier 3 -->
+            <g class="svg-tier-group" id="svg-tier-3" onclick="selectTier(3)">
+              <rect x="78" y="134" width="510" height="96" class="svg-tier-box" />
+              <rect x="78" y="134" width="96" height="96" class="svg-tier-band" />
+              <text x="92" y="168" class="svg-text-inv">TIER 3</text>
+              <text x="92" y="188" class="svg-text-inv">MACRO</text>
+              <text x="190" y="159" class="svg-text-title">8-File Macro Scaffolding &amp; Propose–Probe–Compose</text>
+              <text x="190" y="180" class="svg-text-mono">H = (c_1..c_8): C1..C4 Always-On | C5 Subagents | C6..C7 On-Demand | C8 Plugin</text>
+              <text x="190" y="198" class="svg-text-mono">Contrastive Step: (H', e', xi) = Phi(q_t, H, E; R_t) [parallel | sequential]</text>
+              <text x="190" y="216" class="svg-text-mono">Origin: Harness2 (k invariant + k domain candidates, no GT needed)</text>
+            </g>
+
+            <!-- Connector 3 -> 2 -->
+            <path d="M 333 230 L 333 252" class="svg-bus-line" />
+            <text x="342" y="245" class="svg-text-mono">Mounted H_t* files + C8 loop hooks</text>
+
+            <!-- Tier 2 -->
+            <g class="svg-tier-group is-selected" id="svg-tier-2" onclick="selectTier(2)">
+              <rect x="78" y="252" width="510" height="96" class="svg-tier-box" />
+              <rect x="78" y="252" width="96" height="96" class="svg-tier-band" />
+              <text x="92" y="286" class="svg-text-inv">TIER 2</text>
+              <text x="92" y="306" class="svg-text-inv">BPE-RL</text>
+              <text x="190" y="277" class="svg-text-title">Runtime BPE Workspace &amp; Joint Action Protocol</text>
+              <text x="190" y="298" class="svg-text-mono">Workspace H_t = (B_t, P_t, E_t) | Policy samples a_t ~ pi_theta(.|o_t, V_t, c_t)</text>
+              <text x="190" y="316" class="svg-text-mono">Joint Space A = A_env U {track, commit, recall, note} (1 step cost each)</text>
+              <text x="190" y="334" class="svg-text-mono">Reward: R_GRPO + lambda_div(u)*R_div + lambda_eff*R_eff (annealing)</text>
+            </g>
+
+            <!-- Connector 2 -> 1 -->
+            <path d="M 333 348 L 333 370" class="svg-bus-line" />
+            <text x="342" y="363" class="svg-text-mono">Selective V_t + z ~ pi_H(.|x) dispatch</text>
+
+            <!-- Tier 1 -->
+            <g class="svg-tier-group" id="svg-tier-1" onclick="selectTier(1)">
+              <rect x="78" y="370" width="510" height="96" class="svg-tier-box" />
+              <rect x="78" y="370" width="96" height="96" class="svg-tier-band" />
+              <text x="92" y="404" class="svg-text-inv">TIER 1</text>
+              <text x="92" y="424" class="svg-text-inv">KERNEL</text>
+              <text x="190" y="395" class="svg-text-title">Neurosymbolic Execution Kernel &amp; LID Context Offloading</text>
+              <text x="190" y="416" class="svg-text-mono">Root Controller z ~ pi_H(.|x) -&gt; Persistent Python REPL y ~ pi_L(.|z, c)</text>
+              <text x="190" y="434" class="svg-text-mono">Caps: 20k char REPL cap | readcap 6,000B / 100 results | depth-1 subagents</text>
+              <text x="190" y="452" class="svg-text-mono">Origin: harness-cg (RLM compositional generalization &amp; surrogate training)</text>
+            </g>
+
+            <!-- Right Vertical Rail: Feedback & Trace Emission -->
+            <rect x="614" y="66" width="130" height="360" class="svg-loop-box" />
+            <text x="628" y="96" class="svg-text-title">TRACE &amp;</text>
+            <text x="628" y="114" class="svg-text-title">EVOLUTION</text>
+            <text x="628" y="138" class="svg-text-mono">1. Trajectory tau</text>
+            <text x="628" y="156" class="svg-text-mono">2. Deliverable y</text>
+            <text x="628" y="174" class="svg-text-mono">3. Note buffer</text>
+            <text x="628" y="192" class="svg-text-mono">4. Step record xi</text>
+            <path d="M 588 418 L 614 418" class="svg-bus-purple" />
+            <path d="M 588 300 L 614 300" class="svg-bus-purple" />
+            <path d="M 588 182 L 614 182" class="svg-bus-purple" />
+            <path d="M 679 66 L 679 44 L 588 44" class="svg-bus-purple" />
+            <text x="628" y="246" class="svg-text-mono">Contrastive diff</text>
+            <text x="628" y="264" class="svg-text-mono">feeds Reflector</text>
+            <text x="628" y="282" class="svg-text-mono">and Batch Evolver</text>
+            <text x="628" y="340" class="svg-text-mono">No ground truth</text>
+            <text x="628" y="358" class="svg-text-mono">needed for Tier 3</text>
+            <text x="628" y="376" class="svg-text-mono">probing loop.</text>
+          </svg>
+        </div>
+
+        <!-- Adjacent State-Passing Inspector -->
+        <aside class="layer-lg" id="tier-inspector-card" aria-live="polite">
+          <p class="mono-label" id="insp-kicker">Tier 2 · Runtime Workspace</p>
+          <h3 class="sub-headline" id="insp-title" style="margin-top: var(--space-xs);">BPE Meta-Action Protocol</h3>
+          <p class="prose-muted" id="insp-summary" style="font-size: 0.9375rem;">
+            Converts an always-on external scaffold into an explicit policy decision over a shared interaction budget.
+          </p>
+          <div class="hairline-list" id="insp-specs">
+            <div>
+              <span class="mono-label">Input State</span>
+              <p style="margin: var(--space-xs) 0 0 0; font-size: 0.875rem;"><span class="mono-inline">(o_t, V_t, c_t)</span> — current observation, visible BPE slice, task context</p>
+            </div>
+            <div>
+              <span class="mono-label">Output Contract</span>
+              <p style="margin: var(--space-xs) 0 0 0; font-size: 0.875rem;"><span class="mono-inline">a_t ∈ A_env ∪ A_bpe</span> — world step or state read/write</p>
+            </div>
+            <div>
+              <span class="mono-label">Budget Coupling</span>
+              <p style="margin: var(--space-xs) 0 0 0; font-size: 0.875rem;">Each BPE call consumes 1 step from <span class="mono-inline">T_max</span>, forcing selective coordination.</p>
+            </div>
+            <div>
+              <span class="mono-label">Empirical Signature</span>
+              <p style="margin: var(--space-xs) 0 0 0; font-size: 0.875rem;">ALFWorld calls drop <span class="mono-inline">9.03 → 2.98</span> while success rises <span class="mono-inline">68.6% → 95.0%</span>.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Tabbed Tier Breakdown Cards -->
+      <div>
+        <div class="tab-bar" role="tablist" aria-label="Tier Specifications">
+          <button class="tab-btn" role="tab" id="tab-tier-1" aria-selected="false" onclick="selectTier(1)">Tier 1 · LID &amp; REPL</button>
+          <button class="tab-btn" role="tab" id="tab-tier-2" aria-selected="true" onclick="selectTier(2)">Tier 2 · BPE Runtime</button>
+          <button class="tab-btn" role="tab" id="tab-tier-3" aria-selected="false" onclick="selectTier(3)">Tier 3 · 8-File Macro</button>
+          <button class="tab-btn" role="tab" id="tab-tier-4" aria-selected="false" onclick="selectTier(4)">Tier 4 · Closed Evolution</button>
+        </div>
+
+        <div class="layer-lg" id="tier-tab-panel" role="tabpanel" style="margin-top: var(--space-md);">
+          <!-- Populated dynamically by selectTier() -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: STEP-BY-STEP TRACE SIMULATION VISUALIZER -->
+    <section class="spec-section" id="sec-simulator">
+      <div class="section-head">
+        <p class="mono-label">02 · Execution Trace Visualizer</p>
+        <h2 class="section-headline">Step through <strong>live state transitions</strong> across all three runtime protocols</h2>
+        <p class="prose-muted">
+          Inspect how observations, offloaded REPL variables, BPE stores <span class="mono-inline">(B_t, P_t, E_t)</span>,
+          and contrastive file diffs evolve step by step. All traces are grounded directly in the source benchmarks.
+        </p>
+      </div>
+
+      <!-- Simulator Controls -->
+      <div class="layer" style="display: grid; gap: var(--space-md);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-md);">
+          <div class="control-group" style="min-width: 280px; flex: 1 1 320px;">
+            <label class="control-label" for="trace-scenario-select">Execution Trace Scenario</label>
+            <select class="carbon-select" id="trace-scenario-select" onchange="loadTraceScenario(this.value)">
+              <option value="alfworld">Tier 2 (EvoHarness-RL) · ALFWorld "Two Tissue Boxes"</option>
+              <option value="rlm_lid">Tier 1 (harness-cg) · RLM Depth-1 REPL &amp; LID Sub-Calls</option>
+              <option value="harness2_ppc">Tier 3 (Harness²) · Parallel Propose–Probe–Compose</option>
+            </select>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" id="btn-step-prev" onclick="stepTrace(-1)">
+              <i data-lucide="chevron-left" aria-hidden="true"></i>
+              <span>Step Back</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-step-play" onclick="toggleTracePlay()">
+              <i data-lucide="play" aria-hidden="true"></i>
+              <span id="play-btn-label">Play Trace</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-step-next" onclick="stepTrace(1)">
+              <span>Step Forward</span>
+              <i data-lucide="chevron-right" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn btn-ghost" onclick="resetTrace()">Reset</button>
+          </div>
+        </div>
+
+        <!-- Step Scrubber -->
+        <div class="trace-timeline" id="trace-scrubber" aria-label="Trace step selector"></div>
+      </div>
+
+      <!-- Trace Log + Live State Inspector (Side-by-Side) -->
+      <div class="split-7-5">
+        <div style="display: grid; gap: var(--space-sm);">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <span class="mono-label">Trajectory Sequence <span id="trace-step-counter">(Step 1 / 8)</span></span>
+            <span class="mono-label" id="trace-budget-badge">Budget Spent: 1 / 50</span>
+          </div>
+          <div class="trace-log-list" id="trace-log-list"></div>
+        </div>
+
+        <div class="state-inspector" id="trace-state-inspector" aria-live="polite">
+          <!-- Populated dynamically by renderTraceStep() -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: DEEP DIVE I — NEUROSYMBOLIC CONTEXT OFFLOADING (LID) -->
+    <section class="spec-section" id="sec-lid">
+      <div class="section-head">
+        <p class="mono-label">03 · Deep Dive I · harness-cg</p>
+        <h2 class="section-headline">Neurosymbolic context offloading keeps every call <strong>locally in-distribution</strong></h2>
+        <p class="prose-muted">
+          Standard "trajectory-as-a-prompt" loops like ReAct accumulate every observation inside the context window,
+          forcing the Transformer to generalize over out-of-distribution (OOD) prompt lengths.
+          Neurosymbolic harnesses replace linear prompt growth with programmatic decomposition.
+        </p>
+      </div>
+
+      <div class="split-5-7">
+        <div style="display: grid; gap: var(--space-md);">
+          <div class="formula-box">
+            <span class="mono-label">RLM Decomposition Formalism</span>
+            <div style="margin-top: var(--space-sm);">
+              $$z \sim \pi_H(\cdot \mid x), \qquad y \sim \pi_L(\cdot \mid z, c)$$
+            </div>
+            <p class="prose-muted" style="font-size: 0.875rem; margin: var(--space-sm) 0 0 0;">
+              The root controller emits an LM program <span class="mono-inline">z</span> over task prompt <span class="mono-inline">x</span>;
+              the Python REPL executes <span class="mono-inline">z</span> against offloaded context <span class="mono-inline">c</span>, dispatching bounded
+              depth-1 sub-calls so each neural forward pass sees a familiar, locally in-distribution (LID) prompt.
+            </p>
+          </div>
+
+          <div class="callout-strip callout-positive">
+            <span class="mono-label">Surrogate Harness Training Breakthrough</span>
+            <p style="margin: 0; font-size: 0.9375rem;">
+              Because individual sub-calls are isolated by the harness interface, <strong>RLM-27B</strong> can be trained
+              exclusively on synthetic surrogate environments with fake tool/sub-calls and shorter tasks.
+              At test time on <strong>CTC-Bench</strong> and <strong>ExpertLongBench</strong>, it improves Qwen3.8-27B by
+              <strong>+26.9%</strong> on average while consuming <strong>~2× fewer tokens</strong> and generalizing
+              across tasks <strong>2–64× longer</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Comparison of 4 Harness Abstractions -->
+        <div class="table-wrap">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th>Harness Abstraction</th>
+                <th>Context Strategy</th>
+                <th>Tool / Sub-Call Interface</th>
+                <th>LID Property</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Base Transformer</strong><br><span class="mono-label">Trajectory-as-Prompt</span></td>
+                <td>Full history appended to root prompt</td>
+                <td>Direct token emission; no offloading</td>
+                <td>Fails on OOD lengths; high train reward, weak eval scaling</td>
+              </tr>
+              <tr>
+                <td><strong>Pi-mono</strong><br><span class="mono-label">Terminal + Compaction</span></td>
+                <td>Offloaded file; compacts at <span class="mono-inline">65,536</span> tok</td>
+                <td><span class="mono-inline">readcap</span> 6,000B / 100 results; sub-agents ≤10 turns</td>
+                <td>Partial LID via compaction; higher token overhead</td>
+              </tr>
+              <tr>
+                <td><strong>CodeAct</strong><br><span class="mono-label">LM + Python REPL</span></td>
+                <td>Persistent Python variable store <span class="mono-inline">c</span></td>
+                <td>Programmatic Tool Calling (PTC); no sub-LM fan-out</td>
+                <td>Strong on deterministic tasks (MRCRv2), weaker on semantic chunks</td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>RLM (Tier 1 Core)</strong><br><span class="mono-label">Depth-1 REPL + Sub-LM</span></td>
+                <td>Offloaded <span class="mono-inline">c</span>; 20,000-char REPL output cap</td>
+                <td>Code programs + programmatic <span class="mono-inline">llm_query</span> sub-calls</td>
+                <td>Full LID via MapReduce &amp; tail-recursive sub-harnesses</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: DEEP DIVE II — BPE WORKSPACE & HARNESS ANNEALING -->
+    <section class="spec-section" id="sec-bpe">
+      <div class="section-head">
+        <p class="mono-label">04 · Deep Dive II · EvoHarness-RL</p>
+        <h2 class="section-headline">BPE turns external state into a <strong>budget-constrained policy action</strong></h2>
+        <p class="prose-muted">
+          Always-on scaffolding (EvoHarness-Base) boosts frontier models immediately (+10.0 pts average),
+          but wastes context and steps on routine queries. EvoHarness-RL unifies heterogeneous harnesses into
+          <span class="mono-inline">H_t = (B_t, P_t, E_t)</span> and forces every call to compete on the same step budget as environment actions.
+        </p>
+      </div>
+
+      <!-- Four BPE Meta-Actions -->
+      <div class="card-grid">
+        <div class="layer">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="mono-label">track [query]</span>
+            <span class="tag">READ · B_t</span>
+          </div>
+          <h3 class="sub-headline" style="margin-top: var(--space-sm);">Belief Query</h3>
+          <p style="margin: 0; font-size: 0.9375rem; color: var(--on-surface-variant);">
+            In-episode selective read of object locations, receptacle search history, WebShop candidate prices/constraints,
+            or previously visited WebArena page controls. Retained heavily in WebShop (<strong>89%</strong> of final calls).
+          </p>
+        </div>
+
+        <div class="layer">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="mono-label">commit [subgoal]</span>
+            <span class="tag tag-purple">WRITE · P_t</span>
+          </div>
+          <h3 class="sub-headline" style="margin-top: var(--space-sm);">Progress Checkpoint</h3>
+          <p style="margin: 0; font-size: 0.9375rem; color: var(--on-surface-variant);">
+            In-episode bounded subgoal tracker returning completed vs. remaining plan items. Anchors multi-page
+            workflows with shifting subgoals; leads final call share on WebArena.
+          </p>
+        </div>
+
+        <div class="layer">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="mono-label">recall [query]</span>
+            <span class="tag tag-teal">READ · E_t</span>
+          </div>
+          <h3 class="sub-headline" style="margin-top: var(--space-sm);">Experience Retrieval</h3>
+          <p style="margin: 0; font-size: 0.9375rem; color: var(--on-surface-variant);">
+            Cross-episode query against distilled procedures, search hints, and failure guards. Dominates final
+            coordination in recurring-routine environments like ALFWorld (<strong>92%</strong> of final calls).
+          </p>
+        </div>
+
+        <div class="layer">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="mono-label">note [insight]</span>
+            <span class="tag tag-positive">PROPOSE · E_t</span>
+          </div>
+          <h3 class="sub-headline" style="margin-top: var(--space-sm);">Evidence Proposal</h3>
+          <p style="margin: 0; font-size: 0.9375rem; color: var(--on-surface-variant);">
+            Buffers discoveries or contradictions to recalled Experience. Peaks early in RL to bootstrap an empty
+            bank, then anneals as the evolver consolidates rules between batches.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Chart + Annealing & Reward Sandbox -->
+      <div class="split-7-5" style="margin-top: var(--space-md);">
+        <div style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <div>
+              <h3 class="sub-headline" style="margin: 0;" id="bpe-chart-title">SFT → RL Harness Annealing &amp; Task Success</h3>
+              <p class="mono-label" id="bpe-chart-sub">Mean harness calls/episode vs. test success rate (%)</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary" id="chart-btn-anneal" onclick="switchBpeChart('anneal')">Annealing</button>
+              <button type="button" class="btn btn-ghost" id="chart-btn-ablation" onclick="switchBpeChart('ablation')">Ablations</button>
+              <button type="button" class="btn btn-ghost" id="chart-btn-speedup" onclick="switchBpeChart('speedup')">GRPO Speedup</button>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <canvas id="bpe-chart-canvas" aria-label="EvoHarness-RL empirical metrics chart"></canvas>
+          </div>
+          <p class="mono-label" style="color: var(--on-surface-variant);">
+            Source: EvoHarness-RL (arXiv:2608.05446), Figures 3, 6 &amp; Ablation Table (Qwen3-8B).
+          </p>
+        </div>
+
+        <!-- Reward & Annealing Interactive Sandbox -->
+        <div class="layer-lg" style="display: grid; gap: var(--space-md);">
+          <span class="mono-label">Composite GRPO Reward &amp; Annealing Simulator</span>
+          <div class="formula-box" style="background: var(--background);">
+            $$R(\tau; u) = R_{\mathrm{GRPO}}(\tau) + \underbrace{\lambda_{\mathrm{div}}(u)\,R_{\mathrm{div}}(\tau)}_{\text{explore (cosine annealed)}} + \underbrace{\lambda_{\mathrm{eff}}\,R_{\mathrm{eff}}(\tau)}_{\text{specialize}}$$
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="slider-epoch">Training Progress (u / U): <span id="val-epoch">0.55</span></label>
+            <input type="range" id="slider-epoch" min="0" max="1" step="0.05" value="0.55" oninput="updateRewardSandbox()">
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="slider-div">Initial Diversity Weight (λ_div(0)): <span id="val-div">0.25</span></label>
+            <input type="range" id="slider-div" min="0" max="0.5" step="0.05" value="0.25" oninput="updateRewardSandbox()">
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="slider-eff">Step-Efficiency Weight (λ_eff): <span id="val-eff">0.30</span></label>
+            <input type="range" id="slider-eff" min="0" max="0.6" step="0.05" value="0.30" oninput="updateRewardSandbox()">
+          </div>
+
+          <div class="layer" style="background: var(--background); border: var(--rule); display: grid; gap: var(--space-xs);">
+            <div style="display: flex; justify-content: space-between;">
+              <span class="mono-label">Active λ_div(u)</span>
+              <span class="mono-label" style="color: var(--primary);" id="out-lambda-u">0.105</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span class="mono-label">Coordination Regime</span>
+              <span class="mono-label" id="out-regime">Phase 2 · Annealing</span>
+            </div>
+            <p style="margin: var(--space-xs) 0 0 0; font-size: 0.875rem; color: var(--on-surface-variant);" id="out-regime-note">
+              Routine patterns are internalizing into policy weights while diversity remains positive enough to prevent premature pruning.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: DEEP DIVE III — 8-FILE MACRO SCAFFOLDING & PROPOSE-PROBE-COMPOSE -->
+    <section class="spec-section" id="sec-macro">
+      <div class="section-head">
+        <p class="mono-label">05 · Deep Dive III · Harness²</p>
+        <h2 class="section-headline">8-file macro scaffolding refines open-world agents via <strong>contrastive probing</strong></h2>
+        <p class="prose-muted">
+          When frozen model weights encounter tasks unseen during harness design, Tier 3 decomposes the execution
+          harness into <span class="mono-inline">K = 8</span> editable runtime files and executes contrastive
+          <span class="mono-inline">Propose–Probe–Compose</span> cycles without ground-truth labels.
+        </p>
+      </div>
+
+      <!-- Filterable 8-File Scaffolding Grid -->
+      <div style="display: grid; gap: var(--space-md);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+          <span class="mono-label">Select a component file to inspect context cost &amp; edit scope</span>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" id="filter-all" onclick="filterMacroFiles('all')">All 8 Files</button>
+            <button type="button" class="btn btn-ghost" id="filter-always" onclick="filterMacroFiles('always')">Always-On (C1–C4, C8)</button>
+            <button type="button" class="btn btn-ghost" id="filter-demand" onclick="filterMacroFiles('demand')">On-Demand / Isolated (C5–C7)</button>
+          </div>
+        </div>
+
+        <div class="split-7-5">
+          <div class="card-grid" id="macro-file-grid">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="layer-lg" id="macro-file-detail" aria-live="polite" style="display: grid; gap: var(--space-md); align-content: start;">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Parallel vs Sequential Propose-Probe-Compose -->
+      <div class="layer-lg" style="margin-top: var(--space-md); display: grid; gap: var(--space-md);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); border-bottom: var(--rule); padding-bottom: var(--space-sm);">
+          <div>
+            <span class="mono-label">Task-Level Recursion Modes</span>
+            <h3 class="sub-headline" style="margin: var(--space-xs) 0 0 0;">Propose–Probe–Compose Scaling (<span class="mono-inline">Φ</span>)</h3>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" id="ppc-btn-k1" onclick="selectPpcMode('k1')">--k 1 (Base)</button>
+            <button type="button" class="btn btn-ghost" id="ppc-btn-parallel" onclick="selectPpcMode('parallel')">--k K --mode parallel</button>
+            <button type="button" class="btn btn-ghost" id="ppc-btn-sequential" onclick="selectPpcMode('sequential')">--k K --mode sequential</button>
+          </div>
+        </div>
+
+        <div id="ppc-mode-detail" class="split-2col">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: DEEP DIVE IV — CLOSED EVOLUTIONARY EXPERIENCE LOOPS -->
+    <section class="spec-section" id="sec-evolution">
+      <div class="section-head">
+        <p class="mono-label">06 · Deep Dive IV · Closed Evolution</p>
+        <h2 class="section-headline">Two coupled evolutionary clocks convert <strong>execution contrasts</strong> into durable skill</h2>
+        <p class="prose-muted">
+          Rather than append-only prompt logs that bloat over time, Tier 4 maintains two synchronized memory clocks:
+          an inner batch-level <strong>Experience Bank</strong> (<span class="mono-inline">E_t</span>) and an outer task-level
+          <strong>Improvement Harness Library</strong> (<span class="mono-inline">R_t</span>).
+        </p>
+      </div>
+
+      <div class="split-2col">
+        <div class="layer-lg" style="display: grid; gap: var(--space-md); border-top: 2px solid var(--data-3);">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="mono-label">Inner Clock · Batch Experience Evolver</span>
+            <span class="tag tag-teal">EvoHarness-RL</span>
+          </div>
+          <h3 class="sub-headline" style="margin: 0;">Solver–Evolver Consolidation (<span class="mono-inline">E_t</span>)</h3>
+          <p style="margin: 0; font-size: 0.9375rem;">
+            During RL rollouts, <span class="mono-inline">E_t</span> stays frozen inside each batch while policies emit
+            <span class="mono-inline">note [insight]</span>. Between batches, three structured blocks—<strong>Task-Specific Abstraction</strong>,
+            <strong>General Abstraction</strong>, and <strong>Reconciliation</strong>—execute <span class="mono-inline">Add</span>,
+            <span class="mono-inline">Update</span>, <span class="mono-inline">Archive</span>, or <span class="mono-inline">Skip</span>.
+          </p>
+          <div class="table-wrap">
+            <table class="carbon-table">
+              <thead>
+                <tr>
+                  <th>ALFWorld Experience Variant</th>
+                  <th class="num">Seen (%)</th>
+                  <th class="num">Unseen (%)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>w/o Experience</td>
+                  <td class="num">84.3</td>
+                  <td class="num">84.3</td>
+                </tr>
+                <tr>
+                  <td>Fixed SFT-init bank</td>
+                  <td class="num">93.6</td>
+                  <td class="num">86.6</td>
+                </tr>
+                <tr>
+                  <td>Self-consolidate (Qwen3-8B)</td>
+                  <td class="num">94.3</td>
+                  <td class="num">88.1</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td>Co-evolved bank (ours)</td>
+                  <td class="num best-val">95.0</td>
+                  <td class="num best-val">94.8</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="layer-lg" style="display: grid; gap: var(--space-md); border-top: 2px solid var(--data-2);">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="mono-label">Outer Clock · Harnessing-Level Recursion</span>
+            <span class="tag tag-purple">Harness²</span>
+          </div>
+          <h3 class="sub-headline" style="margin: 0;">Improvement Library Update (<span class="mono-inline">R_t → R_{t+1}</span>)</h3>
+          <p style="margin: 0; font-size: 0.9375rem;">
+            Once task <span class="mono-inline">q_t</span> completes and an anonymized selector picks <span class="mono-inline">H_t★</span>,
+            the Reflector analyzes candidate probes and composition decisions. Lessons are retained <em>only</em> when
+            backed by observed behavioral contrasts—not deliverable selection alone.
+          </p>
+          <div class="hairline-list">
+            <div>
+              <span class="mono-label">Cross-Domain Library Transfer</span>
+              <p style="margin: var(--space-xs) 0 0 0; font-size: 0.875rem;">
+                A library accumulated on <strong>JobBench</strong> improves downstream performance on <strong>WorkBuddy-Bench</strong>
+                even without additional probing, confirming that invariant harness edits transfer across domains.
+              </p>
+            </div>
+            <div>
+              <span class="mono-label">Coordination Rule Transfer</span>
+              <p style="margin: var(--space-xs) 0 0 0; font-size: 0.875rem;">
+                Initializing ALFWorld RL from a <strong>WebShop</strong>-trained EvoHarness-RL checkpoint adapts within
+                100 steps—transferring <em>when to externalize</em> even though final action mixes diverge (92% <span class="mono-inline">recall</span> vs. 89% <span class="mono-inline">track</span>).
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: TRACE CONTRACTS & PYTHON SIMULATION MODEL -->
+    <section class="spec-section" id="sec-contracts">
+      <div class="section-head">
+        <p class="mono-label">07 · Contracts &amp; Reference Implementation</p>
+        <h2 class="section-headline">Execution trace contracts and <strong>Python simulation model</strong></h2>
+        <p class="prose-muted">
+          Canonical typed schemas and a self-contained Python simulation harness connecting Tier 1 LID REPL dispatch,
+          Tier 2 BPE step-budgeted coordination, Tier 3 8-file Propose–Probe–Compose, and Tier 4 closed evolution.
+        </p>
+      </div>
+
+      <div>
+        <div class="tab-bar" role="tablist" aria-label="Code Specification Views">
+          <button class="tab-btn" role="tab" id="code-tab-contracts" aria-selected="true" onclick="selectCodeTab('contracts')">1. Trace Contracts (JSON / TypedDict)</button>
+          <button class="tab-btn" role="tab" id="code-tab-structs" aria-selected="false" onclick="selectCodeTab('structs')">2. Python State &amp; 8-File Dataclasses</button>
+          <button class="tab-btn" role="tab" id="code-tab-sim" aria-selected="false" onclick="selectCodeTab('sim')">3. 4-Tier Simulation Loop (Python)</button>
+        </div>
+
+        <div class="code-shell" style="margin-top: var(--space-md);">
+          <div class="code-bar">
+            <span class="code-title" id="code-filename">trace_contracts.py</span>
+            <button type="button" class="code-copy-btn" id="code-copy-btn" onclick="copyCurrentCode()">
+              <i data-lucide="copy" aria-hidden="true"></i>
+              <span id="code-copy-label">Copy Snippet</span>
+            </button>
+          </div>
+          <pre class="code-pre"><code id="code-display"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 8: COMPARATIVE BENCHMARK MATRICES -->
+    <section class="spec-section" id="sec-benchmarks">
+      <div class="section-head">
+        <p class="mono-label">08 · Empirical Evidence</p>
+        <h2 class="section-headline">Comparative benchmark matrices across <strong>frozen and RL-trained backbones</strong></h2>
+        <p class="prose-muted">
+          Filter by benchmark suite or click column headers to sort. All figures are transcribed directly from the
+          source evaluations across ALFWorld, WebShop, WebArena, LAB, JobBench, WorkBuddy-Bench, CTC-Bench, and ExpertLongBench.
+        </p>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" id="bench-btn-qwen" onclick="selectBenchmarkSuite('qwen')">Qwen3-8B Main Matrix</button>
+          <button type="button" class="btn btn-ghost" id="bench-btn-frontier" onclick="selectBenchmarkSuite('frontier')">Frontier + EvoHarness-Base</button>
+          <button type="button" class="btn btn-ghost" id="bench-btn-unseen" onclick="selectBenchmarkSuite('unseen')">ALFWorld Unseen Split</button>
+          <button type="button" class="btn btn-ghost" id="bench-btn-h2cg" onclick="selectBenchmarkSuite('h2cg')">Harness² &amp; harness-cg Lifts</button>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="benchmark-table-container">
+        <!-- Populated dynamically by selectBenchmarkSuite() -->
+      </div>
+
+      <p class="mono-label" id="benchmark-footnote" style="color: var(--on-surface-variant);">
+        Success rates (%). Asterisk (*) denotes frozen weights; Δ averages the four aggregate-metric gains over paired ReAct.
+      </p>
+    </section>
+
+    <!-- SOURCES FOOTER -->
+    <footer class="spec-section" style="padding-bottom: var(--space-2xl);">
+      <div class="layer" style="display: grid; gap: var(--space-xs);">
+        <span class="mono-label">Grounded Source Specifications</span>
+        <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+          Synthesized from: (1) <em>EvoHarness-RL — Learning Runtime Harness Coordination for Self-Evolving Agents</em>
+          (Ning et al., UIUC, Meta AI, Rutgers, CMU, arXiv:2608.05446, 2026);
+          (2) <em>Harness² — Recursive Agent Harnessing for an Open World</em> (Google Research, arXiv:2610.14224, 2026);
+          (3) <em>Language Model Harnesses can be Compositional Generalizers</em> (Zhang, Chakraborty, Khattab, MIT CSAIL, arXiv:2611.28298, 2026).
+        </p>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    /* =========================================================================
+       DATA DEFINITIONS (Strictly Backtick Template Literals, Grounded in Sources)
+       ========================================================================= */
+    const TIER_DATA = {
+      1: {
+        kicker: `Tier 1 · Execution Kernel (harness-cg / RLM)`,
+        title: `Neurosymbolic Context Offloading & LID Decomposition`,
+        summary: `Decouples the root reasoning policy from raw context accumulation by offloading context c into a persistent Python REPL and dispatching depth-1 sub-agents so every LM forward pass stays locally in-distribution (LID).`,
+        specs: [
+          { label: `Input State`, val: `Task prompt x and offloaded environment/document store c inside Python REPL.` },
+          { label: `Output Contract`, val: `Program action z ~ pi_H(.|x) executed as y ~ pi_L(.|z, c), capped at 20,000 chars per block.` },
+          { label: `Context Guardrails`, val: `readcap 6,000 bytes / 100 tool results; compaction threshold 65,536 tokens; depth-1 sub-calls (up to 10 turns).` },
+          { label: `Empirical Signature`, val: `RLM-27B trained on synthetic surrogates lifts Qwen3.8-27B by +26.9% using ~2x fewer tokens; 2-64x length scaling.` }
+        ],
+        cards: [
+          { tag: `Root Controller`, heading: `z ~ pi_H(.|x)`, body: `Emits Python control scripts (MapReduce, filtering, tail recursion) rather than digesting raw megabytes in attention.` },
+          { tag: `REPL Sandbox`, heading: `y ~ pi_L(.|z, c)`, body: `Maintains persistent variable state across turns; truncates stdout at 20,000 characters to prevent OOD prompt explosion.` },
+          { tag: `Sub-Agent Fan-Out`, heading: `llm_query(chunk)`, body: `Dispatches isolated depth-1 sub-LM workers over bounded slices so every sub-call operates on in-distribution text.` }
+        ]
+      },
+      2: {
+        kicker: `Tier 2 · Runtime Workspace (EvoHarness-RL)`,
+        title: `BPE Meta-Action Workspace & Cost-Aware GRPO`,
+        summary: `Unifies heterogeneous environment harnesses into a three-role workspace H_t = (B_t, P_t, E_t) exposed via four meta-actions sharing the interaction step budget with environment actions.`,
+        specs: [
+          { label: `Input State`, val: `(o_t, V_t, c_t) — current observation, visible BPE view, and task context.` },
+          { label: `Output Contract`, val: `a_t ~ pi_theta(.|o_t, V_t, c_t) over A = A_env U {track, commit, recall, note}.` },
+          { label: `Budget Coupling`, val: `Each BPE call spends 1 step from T_max; R_eff = 1[succ]*(T_max - |tau|)/T_max penalizes redundant calls.` },
+          { label: `Empirical Signature`, val: `ALFWorld calls anneal 9.03 -> 2.98 while success rises 68.6% -> 95.0%; 2.9x faster to 93% val success.` }
+        ],
+        cards: [
+          { tag: `Belief (B_t)`, heading: `track [query]`, body: `In-episode selective state query (object locations, WebShop constraints, WebArena visited controls).` },
+          { tag: `Progress (P_t)`, heading: `commit [subgoal]`, body: `In-episode bounded subgoal tracker returning resolved vs. remaining requirements.` },
+          { tag: `Experience (E_t)`, heading: `recall / note`, body: `Cross-episode retrieval of distilled rules (recall) and buffered discovery proposals (note).` }
+        ]
+      },
+      3: {
+        kicker: `Tier 3 · Macro Scaffolding (Harness²)`,
+        title: `8-File Runtime Decomposition & Propose–Probe–Compose`,
+        summary: `Treats the non-weight runtime surrounding the model as 8 modular files across context construction, tooling, orchestration, and loop middleware, refined per task without ground-truth labels.`,
+        specs: [
+          { label: `Input State`, val: `(q_t, H, E; R_t) — task request, current 8-file harness H, task history E, improvement harness R_t.` },
+          { label: `Output Contract`, val: `(H', e', xi) = Phi(q_t, H, E; R_t) — successor harness, trajectory+deliverable, and step record.` },
+          { label: `Execution Modes`, val: `--k 1 single contrastive step; --k K --mode parallel (k invariant + k domain); --k K --mode sequential.` },
+          { label: `Empirical Signature`, val: `Up to +11.5 pts WorkBuddy-Bench, +4.5 pts JobBench, +11.8 pp LAB Partial; parallel k>1 adds +3.9 / +4.2 / +6.7.` }
+        ],
+        cards: [
+          { tag: `Context (C1-C3, C6)`, heading: `Prompt & Skills`, body: `systemprompt.md, guardrails.md, LongTermMEMORY.md (always on) + skills/<n>/SKILL.md (on demand).` },
+          { tag: `Tools (C4, C7)`, heading: `Guidance & Scripts`, body: `tool_guidance.md (always on) + deterministic scripts/<name>.py run via bash.` },
+          { tag: `Control (C5, C8)`, heading: `Subagents & Plugins`, body: `sub_agents/<n>/AGENT.md (isolated context) + plugin/<name>.ts (middleware hook inside loop).` }
+        ]
+      },
+      4: {
+        kicker: `Tier 4 · Closed Evolution (Evolver + Reflector)`,
+        title: `Dual-Clock Cross-Episode & Cross-Domain Evolution`,
+        summary: `Closes the loop across episodes and tasks: an inner batch evolver reconciles BPE notes into E_t, while an outer Reflector updates the persistent improvement library R_{t+1} from verified behavioral contrasts.`,
+        specs: [
+          { label: `Inner Input`, val: `Rollout trajectories tau + policy-written note buffer from current RL batch.` },
+          { label: `Inner Output`, val: `Updated E_t via Task-Specific Abstraction, General Abstraction, and Reconciliation (Add/Update/Archive/Skip).` },
+          { label: `Outer Input`, val: `Selected deliverable H_t* + candidate probes + composition diffs in step record xi.` },
+          { label: `Empirical Signature`, val: `Co-evolved E_t hits 94.8% unseen ALFWorld (vs 86.6% fixed); JobBench library transfers to WorkBuddy-Bench.` }
+        ],
+        cards: [
+          { tag: `Acquisition -> Refinement`, heading: `Add to Update Shift`, body: `Early consolidation is ADD-heavy to populate E_t, then shifts to UPDATE to repair stale or conflicting rules.` },
+          { tag: `Contrastive Verification`, heading: `Reflector Gate`, body: `Harness² retains lessons in R_{t+1} only when backed by execution contrasts, preventing unverified hallucination.` },
+          { tag: `Self-Consolidation`, heading: `No Frontier Teacher`, body: `Qwen3-8B successfully self-consolidates E_t (94.3% seen / 88.1% unseen) without requiring a larger teacher model.` }
+        ]
+      }
+    };
+
+    const TRACE_SCENARIOS = {
+      alfworld: {
+        maxBudget: 50,
+        steps: [
+          {
+            step: 1, kind: `env`, action: `ENV go to coffeetable 1`, budgetUsed: 1,
+            summary: `Agent navigates to coffeetable 1 to locate tissue boxes for the two-object placement goal.`,
+            obs: `On coffeetable 1, you see tissuebox 2, tissuebox 3, and key 1.`,
+            belief: `{ "tissuebox 1": "diningtable 1 (prior)", "tissuebox 2": "coffeetable 1", "tissuebox 3": "coffeetable 1", "held": null }`,
+            progress: `[✓] place first box (tissuebox 1)\n[ ] pick up second box\n[ ] place + verify 2 distinct boxes`,
+            experience: `(E_t frozen during rollout batch; 0 notes buffered)`,
+            vt: `V_t: (empty — policy has not called BPE yet)`
+          },
+          {
+            step: 2, kind: `env`, action: `ENV take tissuebox 2 from coffeetable 1`, budgetUsed: 2,
+            summary: `Picks up tissuebox 2. Raw observation no longer shows where tissuebox 1 was placed earlier.`,
+            obs: `You pick up the tissuebox 2 from the coffeetable 1.`,
+            belief: `{ "tissuebox 1": "diningtable 1", "tissuebox 2": "held_by agent", "tissuebox 3": "coffeetable 1", "searched": ["diningtable 1", "coffeetable 1"] }`,
+            progress: `[✓] place first box\n[✓] pick up second box\n[ ] place + verify count`,
+            experience: `(E_t frozen during rollout batch; 0 notes buffered)`,
+            vt: `V_t: (stale; adapter silently updated B_t & P_t in background)`
+          },
+          {
+            step: 3, kind: `bpe`, action: `BPE track [tissuebox]`, budgetUsed: 3,
+            summary: `Policy chooses to pay 1 budget step to selectively read Belief (B_t) rather than re-exploring rooms.`,
+            obs: `(No simulator step; BPE adapter returns B_t[tissuebox] slice)`,
+            belief: `RETURNED -> tissuebox 1 on diningtable 1 | tissuebox 2 held_by agent | tissuebox 3 on coffeetable 1 | searched: diningtable 1, coffeetable 1`,
+            progress: `[✓] place first box\n[✓] pick up second box\n[ ] place + verify count`,
+            experience: `(E_t unchanged)`,
+            vt: `V_t refreshed with Belief slice for [tissuebox]`
+          },
+          {
+            step: 4, kind: `bpe`, action: `BPE commit [place held box on diningtable 1, verify two distinct boxes]`, budgetUsed: 4,
+            summary: `Writes explicit verification subgoal to Progress (P_t) so the two-object completion constraint is anchored.`,
+            obs: `(No simulator step; P_t updated and returned)`,
+            belief: `{ "tissuebox 1": "diningtable 1", "tissuebox 2": "held_by agent" }`,
+            progress: `RETURNED ->\n[✓] place first box\n[✓] pick up second box\n[ ] place held box on diningtable 1, then verify two distinct boxes`,
+            experience: `(E_t unchanged)`,
+            vt: `V_t refreshed with P_t subgoal checklist`
+          },
+          {
+            step: 5, kind: `bpe`, action: `BPE recall [pick two]`, budgetUsed: 5,
+            summary: `Queries cross-episode Experience (E_t) for known pitfalls in multi-object tasks.`,
+            obs: `(No simulator step; E_t returns distilled procedure)`,
+            belief: `{ "tissuebox 1": "diningtable 1", "tissuebox 2": "held_by agent" }`,
+            progress: `[✓] place first box | [✓] pick up second box | [ ] place + verify`,
+            experience: `RECALLED -> "Do not treat the first placement as completion of a two-object goal; verify each new relation."`,
+            vt: `V_t refreshed with recalled E_t guard`
+          },
+          {
+            step: 6, kind: `env`, action: `ENV go to diningtable 1`, budgetUsed: 6,
+            summary: `Moves directly to diningtable 1 using recalled location from track [tissuebox].`,
+            obs: `You arrive at diningtable 1. On diningtable 1, you see tissuebox 1.`,
+            belief: `{ "tissuebox 1": "diningtable 1", "tissuebox 2": "held_by agent", "agent_loc": "diningtable 1" }`,
+            progress: `[✓] place first box | [✓] pick up second box | [ ] place + verify`,
+            experience: `Active rule: verify each new relation.`,
+            vt: `V_t retains track + commit + recall context`
+          },
+          {
+            step: 7, kind: `env`, action: `ENV put tissuebox 2 in/on diningtable 1`, budgetUsed: 7,
+            summary: `Places second tissue box and verifies both distinct objects on diningtable 1. Task succeeds.`,
+            obs: `You put the tissuebox 2 in/on the diningtable 1. Task reward = 1.0.`,
+            belief: `{ "tissuebox 1": "diningtable 1", "tissuebox 2": "diningtable 1", "held": null }`,
+            progress: `[✓] place first box | [✓] pick up second box | [✓] verified 2 distinct boxes`,
+            experience: `R_eff = (50 - 7) / 50 = 0.86 (high efficiency bonus)`,
+            vt: `Trajectory complete (|tau| = 7)`
+          },
+          {
+            step: 8, kind: `evolve`, action: `BPE note [tissue boxes often on coffee tables; verify after each placement]`, budgetUsed: 8,
+            summary: `Buffers reusable discovery; after rollout batch ends, Solver-Evolver decides Add / Update / Archive / Skip.`,
+            obs: `(Post-rollout batch consolidation triggered)`,
+            belief: `Episode closed (Success = True)`,
+            progress: `All subgoals completed`,
+            experience: `BUFFERED NOTE -> Reconciler executes ADD/UPDATE on E_t for next RL batch.`,
+            vt: `E_{t+1} updated between batches`
+          }
+        ]
+      },
+      rlm_lid: {
+        maxBudget: 16,
+        steps: [
+          {
+            step: 1, kind: `repl`, action: `ROOT z_1 ~ pi_H(.|x) [Inspect offloaded context length]`, budgetUsed: 1,
+            summary: `Root controller receives prompt x without raw 400KB document in context; emits Python to inspect REPL store c.`,
+            obs: `REPL stdout: len(c) = 412,800 chars; lines = 6,400. (Under 20,000 char stdout cap)`,
+            belief: `REPL vars: { "c": "<str 412,800 chars>", "chunks": null }`,
+            progress: `[ ] Partition context c into LID chunks\n[ ] Fan out depth-1 sub-calls\n[ ] Reduce & verify`,
+            experience: `LID Guarantee: Root prompt stays ~1.1k tokens instead of 100k+ OOD tokens.`,
+            vt: `z_1 = "print(len(c), c[:200])"`
+          },
+          {
+            step: 2, kind: `repl`, action: `REPL partition & batch llm_query(chunk_i)`, budgetUsed: 2,
+            summary: `Root writes a MapReduce loop partitioning c into 16 local chunks and calling depth-1 sub-agents.`,
+            obs: `Sub-calls 0..15 dispatched in parallel (each sub-call sees only 25KB locally in-distribution slice).`,
+            belief: `REPL vars: { "chunks": 16, "labels": ["...", "..."], "readcap": "6,000B/call" }`,
+            progress: `[✓] Partition context c\n[✓] Fan out 16 depth-1 sub-calls\n[ ] Aggregate structured answers`,
+            experience: `Sub-call reuse: learned decomposition transfers across 2x-64x longer tasks.`,
+            vt: `z_2 = "results = [llm_query(f'Extract entities: {ch}') for ch in chunks]"`
+          },
+          {
+            step: 3, kind: `repl`, action: `REPL reduce & tail-recursive verification`, budgetUsed: 3,
+            summary: `Aggregates sub-agent JSON outputs in Python and runs deterministic cross-check before emitting final answer.`,
+            obs: `REPL stdout: Aggregated 16/16 valid entries; 0 truncation overflows. Final answer returned.`,
+            belief: `REPL vars: { "final_summary": "<verified 420 tokens>" }`,
+            progress: `[✓] Partition | [✓] Fan out | [✓] Reduce & verify`,
+            experience: `Token savings: ~2x fewer inference tokens vs. full-context Transformer baseline.`,
+            vt: `Trajectory complete via compositional LID execution`
+          }
+        ]
+      },
+      harness2_ppc: {
+        maxBudget: 12,
+        steps: [
+          {
+            step: 1, kind: `macro`, action: `REF e_0 ~ A(q_t; M, H_0)`, budgetUsed: 1,
+            summary: `Samples reference execution e_0 = (tau_0, y_0) under initial 8-file harness H_0 to expose behavioral deficiencies.`,
+            obs: `Reference trajectory exhibits missing verification step and bloated C4 tool_guidance.md.`,
+            belief: `Files mounted: C1 systemprompt.md, C2 guardrails.md, C3 LongTermMEMORY.md, C4 tool_guidance.md`,
+            progress: `[✓] Reference e_0\n[ ] Propose Invariant & Domain candidates\n[ ] Probe behavioral contrasts\n[ ] Compose H_t*`,
+            experience: `Library R_t retrieved 2 prior lessons on tool verification hooks.`,
+            vt: `No ground-truth feedback available (open-world setting)`
+          },
+          {
+            step: 2, kind: `macro`, action: `PROPOSE + PROBE [Invariant: C8 plugin hook | Domain: C6 skill]`, budgetUsed: 2,
+            summary: `Proposes two executable file-diff candidates and probes both on q_t under matched model weights M.`,
+            obs: `Candidate A (C8 plugin/verify.ts) eliminates premature exit; Candidate B (C6 skills/audit/SKILL.md) fixes schema errors.`,
+            belief: `Contrast A vs e_0: tool-loop exit blocked until schema passes.\nContrast B vs e_0: 0 missing fields.`,
+            progress: `[✓] Reference e_0 | [✓] Propose & Probe\n[ ] Compose H'\n[ ] Reflect -> R_{t+1}`,
+            experience: `Behavioral contrast evidence logged in step record xi.`,
+            vt: `Parallel mode: k invariant + k domain probes evaluated`
+          },
+          {
+            step: 3, kind: `macro`, action: `COMPOSE H' -> Execute e' -> Select H_t*`, budgetUsed: 3,
+            summary: `Composer selectively merges non-conflicting edits from Candidate A (C8) and Candidate B (C6) into H'.`,
+            obs: `Anonymized selector compares deliverables and adopts H_t* (merged C8 + C6).`,
+            belief: `Adopted Diff: +plugin/verify.ts (middleware) +skills/audit/SKILL.md (on-demand)`,
+            progress: `[✓] Reference | [✓] Probe | [✓] Compose H_t*\n[ ] Reflect -> R_{t+1}`,
+            experience: `xi records diffs, contrasts, and composition rationale.`,
+            vt: `C6 stays on-demand (zero token cost when uninvoked)`
+          },
+          {
+            step: 4, kind: `evolve`, action: `REFLECT & UPDATE R_t -> R_{t+1}`, budgetUsed: 4,
+            summary: `Reflector extracts contrast-supported lesson and stores H_t* in persistent improvement library R_{t+1}.`,
+            obs: `Task q_t closed. Next task q_{t+1} resets to H_0 but reads R_{t+1} during Propose.`,
+            belief: `H_0 clean reset ready for q_{t+1}`,
+            progress: `[✓] Task-level recursion | [✓] Harnessing-level library update`,
+            experience: `R_{t+1} += { H_t*, lesson: "C8 loop hook enforces verification without bloating C1 prompt" }`,
+            vt: `Outer evolutionary clock advanced`
+          }
+        ]
+      }
+    };
+
+    const MACRO_FILES = [
+      {
+        id: `C1`, name: `systemprompt.md`, title: `C1 · System Prompt`, group: `Context Construction`,
+        activation: `always`, activationLabel: `Always On (Every Call)`,
+        cost: `High — competes directly with output token budget on every turn.`,
+        role: `Defines top-level agent persona, decomposition cadence, and overarching procedure across all tasks.`,
+        editScope: `Invariant proposals refine general reasoning order; domain proposals rarely touch C1 to avoid bloat.`
+      },
+      {
+        id: `C2`, name: `guardrails.md`, title: `C2 · Guardrails`, group: `Context Construction`,
+        activation: `always`, activationLabel: `Always On (Every Call)`,
+        cost: `High — present in every model call.`,
+        role: `Hard safety, grounding, and factual reconciliation constraints that hold regardless of task or tool.`,
+        editScope: `Enforces "never put presumed facts into the harness; say where to retrieve and reconcile them."`
+      },
+      {
+        id: `C3`, name: `LongTermMEMORY.md`, title: `C3 · Long-Term Memory`, group: `Context Construction`,
+        activation: `always`, activationLabel: `Always On (Every Call)`,
+        cost: `High — persistent domain facts loaded on every call.`,
+        role: `Stores durable domain conventions and verified environmental invariants persisted across tasks.`,
+        editScope: `Bridges directly to Tier 2 Experience (E_t) in closed-loop deployments.`
+      },
+      {
+        id: `C4`, name: `tool_descriptions/tool_guidance.md`, title: `C4 · Tool Guidance`, group: `Tool Interface`,
+        activation: `always`, activationLabel: `Always On (Every Call)`,
+        cost: `High — injected alongside tool schemas every turn.`,
+        role: `Specifies preconditions, parameter conventions, and failure recovery for existing tools.`,
+        editScope: `Primary target for domain-specific proposals when tools are miscalled or under-parameterized.`
+      },
+      {
+        id: `C5`, name: `sub_agents/<n>/AGENT.md`, title: `C5 · Subagents`, group: `Orchestration`,
+        activation: `demand`, activationLabel: `Isolated Context (task tool)`,
+        cost: `Zero root bloat — runs in its own context window and returns only its text deliverable.`,
+        role: `The sole component that allocates a fresh inference context; maps directly to Tier 1 LID sub-calls.`,
+        editScope: `Delegates dense verification, parallel search, or bounded sub-tasks without polluting root trajectory.`
+      },
+      {
+        id: `C6`, name: `skills/<n>/SKILL.md`, title: `C6 · Skills`, group: `Context Construction`,
+        activation: `demand`, activationLabel: `On Demand (skill tool)`,
+        cost: `Zero when uninvoked — loaded into context only when explicitly called.`,
+        role: `Specialist multi-step workflows and companion scripts for recurring domain procedures.`,
+        editScope: `Preferred vessel for domain-specific procedures so unrelated tasks pay zero prompt overhead.`
+      },
+      {
+        id: `C7`, name: `scripts/<name>.py`, title: `C7 · Scripts`, group: `Tool Interface`,
+        activation: `demand`, activationLabel: `On Demand (bash execution)`,
+        cost: `Near zero — deterministic execution replaces token-by-token LLM reasoning.`,
+        role: `Deterministic Python helpers (parsing, validation, arithmetic, file checks) executed via bash.`,
+        editScope: `Offloads brittle symbolic work out of the Transformer into Tier 1 REPL/bash execution.`
+      },
+      {
+        id: `C8`, name: `plugin/<name>.ts`, title: `C8 · Middleware Plugin`, group: `Middleware Control`,
+        activation: `always`, activationLabel: `Always Registered (Tool Loop Hook)`,
+        cost: `Zero prompt tokens — executes programmatically around tool calls and turn boundaries.`,
+        role: `Enforces structural behaviors (output caps, verification gates, step budgets) outside the model's discretion.`,
+        editScope: `Acts as the deterministic enforcement layer for Tier 1 readcap and Tier 2 BPE adapters.`
+      }
+    ];
+
+    const PPC_MODES = {
+      k1: {
+        leftTitle: `Single Contrastive Step (--k 1)`,
+        leftFormula: `$$(H', e', \\xi) = \\Phi(q_t, H, E; R_t)$$`,
+        leftBody: `Collects 1 reference execution e_0, proposes 1 invariant + 1 domain-specific candidate, probes both on q_t, and composes H' directly. Bypasses final anonymized selection.`,
+        rightTitle: `Observed Impact`,
+        rightBody: `A single contrastive step improves GLM-5 and Gemini 3.5 Flash across every tested configuration: up to +11.5 pts on WorkBuddy-Bench, +4.5 pts on JobBench, and +11.8 percentage points on LAB Partial pass rate.`
+      },
+      parallel: {
+        leftTitle: `Parallel Recursion (--k K --mode parallel)`,
+        leftFormula: `$$H_j' = \\mathrm{Compose}_j(q_t, H, B, P; R_t), \\quad j = 1, \\dots, K$$`,
+        leftBody: `Explores wider: gathers K reference runs B, independently proposes and probes K invariant + K domain candidates into pool P, runs K independent compositions, and uses an anonymized selector to pick H_t*.`,
+        rightTitle: `Observed Impact`,
+        rightBody: `Parallel exploration adds up to +3.9 pts on WorkBuddy-Bench, +4.2 pts on JobBench, and +6.7 percentage points on LAB Partial over k=1, while enriching library R_{t+1} with stronger contrasts.`
+      },
+      sequential: {
+        leftTitle: `Sequential Recursion (--k K --mode sequential)`,
+        leftFormula: `$$(H^{(r)}, e^{(r)}, \\xi^{(r)}) = \\Phi(q_t, H^{(r-1)}, E^{(r-1)}; R_t), \\quad r = 1, \\dots, K$$`,
+        leftBody: `Refines deeper: carries the composed successor harness H^(r-1) and accumulated step records E^(r-1) forward across K successive contrastive rounds so later steps can retain, revise, or revert earlier edits.`,
+        rightTitle: `Observed Impact`,
+        rightBody: `Ideal for complex multi-file regressions where an initial edit fixes one deficiency (e.g., C4 tool guidance) while exposing a secondary bottleneck best handled by C8 middleware or C7 scripts.`
+      }
+    };
+
+    const CODE_SNIPPETS = {
+      contracts: {
+        filename: `trace_contracts.py`,
+        code: `from typing import Literal, TypedDict, Optional, Dict, List, Any
+
+BPEAction = Literal["track", "commit", "recall", "note"]
+EvolverOp = Literal["ADD", "UPDATE", "ARCHIVE", "SKIP"]
+MacroComponentId = Literal["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"]
+
+class SubCallEnvelope(TypedDict):
+    """Tier 1 (harness-cg) LID execution record."""
+    call_id: str
+    depth: int                   # Bounded at depth=1 for compositional RLM
+    code_program: str            # z ~ pi_H(. | x)
+    stdout_truncated: str        # Hard cap: 20,000 chars (REPL) / 6,000B (readcap)
+    sub_calls_dispatched: int
+    tokens_saved_estimate: int
+
+class BPEWorkspaceState(TypedDict):
+    """Tier 2 (EvoHarness-RL) workspace H_t = (B_t, P_t, E_t)."""
+    belief_B: Dict[str, Any]     # In-episode state (objects, constraints, pages)
+    progress_P: List[Dict[str, str]]  # Bounded subgoal checklist [{id, status}]
+    experience_E_ids: List[str]  # Active cross-episode rule IDs recalled
+    visible_V_t: str             # Rendered policy-facing BPE slice V_t
+
+class StepTraceRecord(TypedDict):
+    """Per-step contract emitted along the vertical observation & budget bus."""
+    step_t: int
+    budget_remaining: int        # Shared across A_env U A_bpe
+    action_space: Literal["env", "bpe", "repl"]
+    action_payload: str
+    observation_o_t: str
+    workspace_snapshot: BPEWorkspaceState
+    lid_subcall: Optional[SubCallEnvelope]
+
+class ContrastiveStepRecord(TypedDict):
+    """Tier 3/4 (Harness2) step record xi = (e_0, probes, diffs, H_prime)."""
+    task_id: str
+    mode: Literal["k1", "parallel", "sequential"]
+    reference_e0: Dict[str, Any]         # {trajectory, deliverable}
+    invariant_candidates: List[MacroComponentId]
+    domain_candidates: List[MacroComponentId]
+    behavioral_contrasts: List[str]      # Observed deltas without ground truth
+    adopted_harness_H_star: Dict[MacroComponentId, str]
+    reflector_lessons: List[str]         # Promoted to R_{t+1} iff contrast-backed`
+      },
+      structs: {
+        filename: `unified_dataclasses.py`,
+        code: `from dataclasses import dataclass, field
+from typing import Dict, List, Optional, Set
+
+@dataclass
+class BeliefStore:
+    """Tier 2 B_t: grounded purely from agent-visible observations."""
+    entities: Dict[str, str] = field(default_factory=dict)
+    visited_nodes: Set[str] = field(default_factory=set)
+    constraints: List[str] = field(default_factory=list)
+
+    def track(self, query: str) -> str:
+        hits = {k: v for k, v in self.entities.items() if query.lower() in k.lower()}
+        return f"Belief[{query}] -> {hits} | visited={sorted(self.visited_nodes)}"
+
+@dataclass
+class ProgressPlan:
+    """Tier 2 P_t: bounded in-episode subgoal stack."""
+    completed: List[str] = field(default_factory=list)
+    pending: List[str] = field(default_factory=list)
+
+    def commit(self, subgoal: str) -> str:
+        if subgoal not in self.pending and subgoal not in self.completed:
+            self.pending.append(subgoal)
+        return f"Progress -> done={len(self.completed)}, remaining={self.pending}"
+
+@dataclass
+class ExperienceBank:
+    """Tier 2/4 E_t: frozen inside RL rollout batch; updated post-batch."""
+    rules: Dict[str, str] = field(default_factory=dict)
+    buffered_notes: List[str] = field(default_factory=list)
+
+    def recall(self, query: str) -> str:
+        matches = [v for k, v in self.rules.items() if query.lower() in (k + v).lower()]
+        return " | ".join(matches[:3]) if matches else "No matching Experience rule."
+
+    def note(self, insight: str) -> str:
+        self.buffered_notes.append(insight)
+        return f"Buffered note #{len(self.buffered_notes)} for post-batch Evolver."
+
+@dataclass
+class HarnessConfig8File:
+    """Tier 3 H = (c_1..c_8): file-level macro decomposition."""
+    c1_systemprompt: str = "systemprompt.md"
+    c2_guardrails: str = "guardrails.md"
+    c3_memory: str = "LongTermMEMORY.md"
+    c4_tool_guidance: str = "tool_descriptions/tool_guidance.md"
+    c5_subagents: Dict[str, str] = field(default_factory=dict)   # isolated context
+    c6_skills: Dict[str, str] = field(default_factory=dict)      # on-demand
+    c7_scripts: Dict[str, str] = field(default_factory=dict)     # bash deterministic
+    c8_plugins: List[str] = field(default_factory=list)          # loop middleware
+
+@dataclass
+class UnifiedStateEnvelope:
+    """Full 4-Tier runtime state passed across execution & evolution clocks."""
+    task_prompt: str
+    repl_context_len: int
+    b_store: BeliefStore
+    p_plan: ProgressPlan
+    e_bank: ExperienceBank
+    macro_harness: HarnessConfig8File
+    improvement_library_R: List[str] = field(default_factory=list)
+    step_budget_max: int = 50
+    steps_used: int = 0`
+      },
+      sim: {
+        filename: `four_tier_simulator.py`,
+        code: `import math
+from typing import Tuple, List
+
+def compute_grpo_composite_reward(
+    r_grpo: float,
+    bpe_types_used: int,
+    steps_taken: int,
+    t_max: int,
+    succeeded: bool,
+    step_u: int,
+    horizon_U: int,
+    lambda_div_0: float = 0.25,
+    lambda_eff: float = 0.30,
+) -> Tuple[float, float, float]:
+    """Tier 2 cost-aware GRPO composite reward (EvoHarness-RL Eq. 4)."""
+    # Cosine-annealed exploration bonus reaches 0 at u >= U
+    if step_u >= horizon_U:
+        lambda_div_u = 0.0
+    else:
+        lambda_div_u = 0.5 * lambda_div_0 * (1.0 + math.cos(math.pi * step_u / horizon_U))
+
+    r_div = bpe_types_used / 4.0  # Fraction of {track, commit, recall, note} used
+    r_eff = ((t_max - steps_taken) / t_max) if succeeded else 0.0
+    total = r_grpo + (lambda_div_u * r_div) + (lambda_eff * r_eff)
+    return total, lambda_div_u, r_eff
+
+def run_unified_episode(env_actions: List[str], repl_payload: str, u_progress: int = 50) -> dict:
+    """Simulates Tier 1 LID + Tier 2 BPE + Tier 3 C8 enforcement + Tier 4 consolidation."""
+    REPL_CHAR_CAP = 20_000
+    t_max = 50
+    bpe_used_types = set()
+    steps = 0
+    trace = []
+
+    # Tier 1: Offload dense context into REPL (LID guarantee)
+    offloaded_slice = repl_payload[:REPL_CHAR_CAP]
+    trace.append({"tier": 1, "op": "REPL_OFFLOAD", "chars_visible": len(offloaded_slice)})
+
+    # Tier 2: Execute joint action stream under shared step budget
+    for act in env_actions:
+        if steps >= t_max:
+            break
+        steps += 1
+        kind = "bpe" if act.startswith(("track", "commit", "recall", "note")) else "env"
+        if kind == "bpe":
+            bpe_used_types.add(act.split()[0])
+        trace.append({"tier": 2, "step": steps, "kind": kind, "action": act})
+
+    # Tier 3 & 4: Contrastive verification (C8) + Reward & Evolver consolidation
+    succeeded = True
+    total_r, lam_u, r_eff = compute_grpo_composite_reward(
+        r_grpo=1.0, bpe_types_used=len(bpe_used_types),
+        steps_taken=steps, t_max=t_max, succeeded=succeeded,
+        step_u=u_progress, horizon_U=100
+    )
+    return {
+        "steps_spent": steps,
+        "bpe_diversity": len(bpe_used_types) / 4.0,
+        "lambda_div_u": round(lam_u, 4),
+        "r_eff": round(r_eff, 4),
+        "composite_reward": round(total_r, 4),
+        "trace": trace
+    }`
+      }
+    };
+
+    const BENCHMARK_SUITES = {
+      qwen: {
+        footnote: `Open-source Qwen3-8B comparison (%). * = frozen weights, ▲ = trainable. Best per column highlighted in blue.`,
+        columns: [
+          { key: `method`, label: `Method`, numeric: false },
+          { key: `status`, label: `Weights`, numeric: false },
+          { key: `alf`, label: `ALFWorld Avg`, numeric: true },
+          { key: `ws_sr`, label: `WebShop SR`, numeric: true },
+          { key: `ws_sc`, label: `WebShop Score`, numeric: true },
+          { key: `wa`, label: `WebArena Avg`, numeric: true },
+          { key: `delta`, label: `Δ vs ReAct`, numeric: true }
+        ],
+        rows: [
+          { method: `ReAct`, status: `* Frozen`, alf: 47.8, ws_sr: 12.0, ws_sc: 42.9, wa: 14.0, delta: `—` },
+          { method: `ExpeL`, status: `* Frozen`, alf: 50.7, ws_sr: 7.0, ws_sc: 25.7, wa: 18.0, delta: `-3.8` },
+          { method: `ReasoningBank`, status: `* Frozen`, alf: 56.2, ws_sr: 11.4, ws_sc: 35.4, wa: 14.0, delta: `+0.1` },
+          { method: `MemP`, status: `* Frozen`, alf: 47.9, ws_sr: 12.0, ws_sc: 35.7, wa: 14.0, delta: `-1.8` },
+          { method: `Dynamic Cheatsheet`, status: `* Frozen`, alf: 52.1, ws_sr: 5.2, ws_sc: 20.4, wa: 18.0, delta: `-5.3` },
+          { method: `ACE`, status: `* Frozen`, alf: 51.4, ws_sr: 3.2, ws_sc: 13.2, wa: 16.0, delta: `-8.2` },
+          { method: `SkillOS-base`, status: `* Frozen`, alf: 53.1, ws_sr: 13.6, ws_sc: 38.6, wa: 16.0, delta: `+1.2` },
+          { method: `GRPO`, status: `▲ Trainable`, alf: 66.4, ws_sr: 73.0, ws_sc: 82.4, wa: 18.0, delta: `+30.8` },
+          { method: `SkillOS`, status: `▲ Trainable`, alf: 61.2, ws_sr: 16.5, ws_sc: 40.6, wa: 18.0, delta: `+4.9` },
+          { method: `SkillRL`, status: `▲ Trainable`, alf: 85.0, ws_sr: 73.2, ws_sc: 85.5, wa: 18.0, delta: `+36.3` },
+          { method: `EvoHarness-Base`, status: `* Frozen`, alf: 56.4, ws_sr: 18.6, ws_sc: 43.7, wa: 18.0, delta: `+5.0` },
+          { method: `EvoHarness-SFT`, status: `▲ Trainable`, alf: 68.6, ws_sr: 43.8, ws_sc: 48.1, wa: 16.0, delta: `+15.0` },
+          { method: `EvoHarness-RL (Ours)`, status: `▲ Trainable`, alf: 95.0, ws_sr: 80.6, ws_sc: 90.8, wa: 26.0, delta: `+43.9`, highlight: true }
+        ]
+      },
+      frontier: {
+        footnote: `Frozen frontier backbones with always-on EvoHarness-Base (no parameter updates). Δ averages gains over paired ReAct.`,
+        columns: [
+          { key: `method`, label: `Backbone & Scaffold`, numeric: false },
+          { key: `alf`, label: `ALFWorld Avg`, numeric: true },
+          { key: `ws_sr`, label: `WebShop SR`, numeric: true },
+          { key: `ws_sc`, label: `WebShop Score`, numeric: true },
+          { key: `wa`, label: `WebArena Avg`, numeric: true },
+          { key: `delta`, label: `Δ vs Paired ReAct`, numeric: true }
+        ],
+        rows: [
+          { method: `ReAct (Claude Opus 4.6)`, alf: 96.4, ws_sr: 40.2, ws_sc: 57.3, wa: 22.0, delta: `—` },
+          { method: `+ EvoHarness-Base (Claude Opus 4.6)`, alf: 98.6, ws_sr: 46.4, ws_sc: 61.5, wa: 34.0, delta: `+6.2`, highlight: true },
+          { method: `ReAct (GLM-5)`, alf: 52.1, ws_sr: 46.2, ws_sc: 62.8, wa: 20.0, delta: `—` },
+          { method: `+ EvoHarness-Base (GLM-5)`, alf: 77.9, ws_sr: 49.6, ws_sc: 70.0, wa: 22.0, delta: `+9.6`, highlight: true },
+          { method: `ReAct (GPT-5)`, alf: 60.7, ws_sr: 37.8, ws_sc: 56.1, wa: 20.0, delta: `—` },
+          { method: `+ EvoHarness-Base (GPT-5)`, alf: 85.0, ws_sr: 46.2, ws_sc: 63.9, wa: 26.0, delta: `+11.6`, highlight: true }
+        ]
+      },
+      unseen: {
+        footnote: `ALFWorld unseen-split generalization (%). EvoHarness-RL keeps 94.8% (+22.2% relative over SFT + GRPO).`,
+        columns: [
+          { key: `method`, label: `Backbone & Method`, numeric: false },
+          { key: `pick`, label: `Pick`, numeric: true },
+          { key: `look`, label: `Look`, numeric: true },
+          { key: `clean`, label: `Clean`, numeric: true },
+          { key: `heat`, label: `Heat`, numeric: true },
+          { key: `cool`, label: `Cool`, numeric: true },
+          { key: `pick2`, label: `Pick2`, numeric: true },
+          { key: `avg`, label: `Unseen Avg`, numeric: true }
+        ],
+        rows: [
+          { method: `Claude Opus 4.6 · ReAct*`, pick: 100.0, look: 83.3, clean: 96.8, heat: 78.3, cool: 90.5, pick2: 94.1, avg: 91.0 },
+          { method: `Claude Opus 4.6 · + EvoHarness-Base*`, pick: 100.0, look: 94.4, clean: 100.0, heat: 95.7, cool: 100.0, pick2: 94.1, avg: 97.8, highlight: true },
+          { method: `Qwen3-8B · ReAct*`, pick: 66.7, look: 50.0, clean: 48.4, heat: 47.8, cool: 52.4, pick2: 29.4, avg: 50.0 },
+          { method: `Qwen3-8B · + EvoHarness-Base*`, pick: 83.3, look: 38.9, clean: 87.1, heat: 91.3, cool: 90.5, pick2: 58.8, avg: 77.6 },
+          { method: `Qwen3-8B · + EvoHarness-SFT`, pick: 70.8, look: 66.7, clean: 80.6, heat: 69.6, cool: 47.6, pick2: 76.5, avg: 69.4 },
+          { method: `Qwen3-8B · + SFT + GRPO`, pick: 75.0, look: 66.7, clean: 83.9, heat: 69.6, cool: 90.5, pick2: 76.5, avg: 77.6 },
+          { method: `Qwen3-8B · + Always-on BPE`, pick: 91.7, look: 83.3, clean: 96.8, heat: 100.0, cool: 81.0, pick2: 82.4, avg: 90.3 },
+          { method: `Qwen3-8B · + EvoHarness-RL`, pick: 95.8, look: 100.0, clean: 93.5, heat: 91.3, cool: 100.0, pick2: 88.2, avg: 94.8, highlight: true }
+        ]
+      },
+      h2cg: {
+        footnote: `Verified empirical gains reported in Harness² (arXiv:2610.14224) and harness-cg (arXiv:2611.28298).`,
+        columns: [
+          { key: `source`, label: `Component / Paper`, numeric: false },
+          { key: `benchmark`, label: `Benchmark / Setting`, numeric: false },
+          { key: `baseline`, label: `Baseline / Mode`, numeric: false },
+          { key: `gain`, label: `Reported Lift / Efficiency`, numeric: false }
+        ],
+        rows: [
+          { source: `Harness² (Tier 3/4)`, benchmark: `WorkBuddy-Bench`, baseline: `Single contrastive step (k=1)`, gain: `Up to +11.5 pts over base harness`, highlight: true },
+          { source: `Harness² (Tier 3/4)`, benchmark: `JobBench`, baseline: `Single contrastive step (k=1)`, gain: `Up to +4.5 pts over base harness` },
+          { source: `Harness² (Tier 3/4)`, benchmark: `LAB Partial Pass Rate`, baseline: `Single contrastive step (k=1)`, gain: `Up to +11.8 percentage points`, highlight: true },
+          { source: `Harness² (Tier 3/4)`, benchmark: `WorkBuddy / JobBench / LAB`, baseline: `Parallel recursion (k>1 over k=1)`, gain: `+3.9 pts / +4.2 pts / +6.7 pp additional` },
+          { source: `harness-cg (Tier 1)`, benchmark: `CTC-Bench & ExpertLongBench`, baseline: `RLM-27B synthetic surrogate vs Qwen3.8-27B`, gain: `+26.9% avg score at ~2x fewer tokens`, highlight: true },
+          { source: `harness-cg (Tier 1)`, benchmark: `Controlled Length Scaling`, baseline: `Short-task training -> long eval`, gain: `Generalizes to tasks 2–64x longer` }
+        ]
+      }
+    };
+
+    /* =========================================================================
+       STATE & RENDERERS (All onclick/onchange/oninput functions are hoisted)
+       ========================================================================= */
+    let activeTier = 2;
+    let activeScenarioKey = `alfworld`;
+    let currentTraceIdx = 0;
+    let traceTimer = null;
+    let bpeChartInstance = null;
+    let activeMacroFilter = `all`;
+    let activeMacroId = `C1`;
+    let activeCodeTab = `contracts`;
+    let activeBenchSuite = `qwen`;
+    let benchSortKey = null;
+    let benchSortAsc = false;
+
+    function getCssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`);
+    }
+
+    /* --- SECTION 1: TIER SELECTION --- */
+    function selectTier(tierNum) {
+      activeTier = tierNum;
+      const data = TIER_DATA[tierNum];
+      if (!data) return;
+
+      const badge = document.getElementById(`diagram-active-badge`);
+      if (badge) badge.textContent = `Active: Tier ${tierNum}`;
+
+      for (let i = 1; i <= 4; i++) {
+        const svgEl = document.getElementById(`svg-tier-${i}`);
+        if (svgEl) svgEl.classList.toggle(`is-selected`, i === tierNum);
+        const tabEl = document.getElementById(`tab-tier-${i}`);
+        if (tabEl) tabEl.setAttribute(`aria-selected`, i === tierNum ? `true` : `false`);
+      }
+
+      const kicker = document.getElementById(`insp-kicker`);
+      const title = document.getElementById(`insp-title`);
+      const summary = document.getElementById(`insp-summary`);
+      const specs = document.getElementById(`insp-specs`);
+
+      if (kicker) kicker.textContent = data.kicker;
+      if (title) title.textContent = data.title;
+      if (summary) summary.textContent = data.summary;
+      if (specs) {
+        specs.innerHTML = data.specs.map(s => `
+          <div>
+            <span class="mono-label">${escapeHtml(s.label)}</span>
+            <p style="margin: var(--space-xs) 0 0 0; font-size: 0.875rem;">${escapeHtml(s.val)}</p>
+          </div>
+        `).join(``);
+      }
+
+      const panel = document.getElementById(`tier-tab-panel`);
+      if (panel) {
+        panel.innerHTML = `
+          <div style="display: grid; gap: var(--space-md);">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm);">
+              <div>
+                <span class="mono-label">${escapeHtml(data.kicker)}</span>
+                <h3 class="sub-headline" style="margin: var(--space-xs) 0 0 0;">${escapeHtml(data.title)}</h3>
+              </div>
+            </div>
+            <p class="prose" style="margin: 0;">${escapeHtml(data.summary)}</p>
+            <div class="card-grid">
+              ${data.cards.map(c => `
+                <div class="layer" style="background: var(--background); border: var(--rule); display: grid; gap: var(--space-xs); align-content: start;">
+                  <span class="mono-label">${escapeHtml(c.tag)}</span>
+                  <div style="font-family: var(--font-label); font-size: 1rem; font-weight: 600; color: var(--primary);">${escapeHtml(c.heading)}</div>
+                  <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">${escapeHtml(c.body)}</p>
+                </div>
+              `).join(``)}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    /* --- SECTION 2: TRACE SIMULATOR --- */
+    function loadTraceScenario(key) {
+      if (traceTimer) {
+        clearInterval(traceTimer);
+        traceTimer = null;
+        const lbl = document.getElementById(`play-btn-label`);
+        if (lbl) lbl.textContent = `Play Trace`;
+      }
+      activeScenarioKey = key;
+      currentTraceIdx = 0;
+      renderTraceStep();
+    }
+
+    function jumpToTraceStep(idx) {
+      const scenario = TRACE_SCENARIOS[activeScenarioKey];
+      if (!scenario) return;
+      currentTraceIdx = Math.max(0, Math.min(idx, scenario.steps.length - 1));
+      renderTraceStep();
+    }
+
+    function stepTrace(delta) {
+      const scenario = TRACE_SCENARIOS[activeScenarioKey];
+      if (!scenario) return;
+      currentTraceIdx = Math.max(0, Math.min(currentTraceIdx + delta, scenario.steps.length - 1));
+      renderTraceStep();
+    }
+
+    function resetTrace() {
+      if (traceTimer) {
+        clearInterval(traceTimer);
+        traceTimer = null;
+        const lbl = document.getElementById(`play-btn-label`);
+        if (lbl) lbl.textContent = `Play Trace`;
+      }
+      currentTraceIdx = 0;
+      renderTraceStep();
+    }
+
+    function toggleTracePlay() {
+      const lbl = document.getElementById(`play-btn-label`);
+      if (traceTimer) {
+        clearInterval(traceTimer);
+        traceTimer = null;
+        if (lbl) lbl.textContent = `Play Trace`;
+        return;
+      }
+      const scenario = TRACE_SCENARIOS[activeScenarioKey];
+      if (!scenario) return;
+      if (currentTraceIdx >= scenario.steps.length - 1) currentTraceIdx = 0;
+      if (lbl) lbl.textContent = `Pause`;
+      renderTraceStep();
+      traceTimer = setInterval(() => {
+        if (currentTraceIdx < scenario.steps.length - 1) {
+          currentTraceIdx += 1;
+          renderTraceStep();
+        } else {
+          clearInterval(traceTimer);
+          traceTimer = null;
+          if (lbl) lbl.textContent = `Play Trace`;
+        }
+      }, 1500);
+    }
+
+    function renderTraceStep() {
+      const scenario = TRACE_SCENARIOS[activeScenarioKey];
+      if (!scenario) return;
+      const steps = scenario.steps;
+      const cur = steps[currentTraceIdx];
+
+      const counterEl = document.getElementById(`trace-step-counter`);
+      const budgetEl = document.getElementById(`trace-budget-badge`);
+      if (counterEl) counterEl.textContent = `(Step ${currentTraceIdx + 1} / ${steps.length})`;
+      if (budgetEl) budgetEl.textContent = `Budget Spent: ${cur.budgetUsed} / ${scenario.maxBudget}`;
+
+      const prevBtn = document.getElementById(`btn-step-prev`);
+      const nextBtn = document.getElementById(`btn-step-next`);
+      if (prevBtn) prevBtn.disabled = currentTraceIdx === 0;
+      if (nextBtn) nextBtn.disabled = currentTraceIdx === steps.length - 1;
+
+      const scrubber = document.getElementById(`trace-scrubber`);
+      if (scrubber) {
+        scrubber.innerHTML = steps.map((s, idx) => {
+          const cls = idx === currentTraceIdx ? `is-active` : (idx < currentTraceIdx ? `is-done` : ``);
+          return `<button type="button" class="trace-step-pill ${cls}" onclick="jumpToTraceStep(${idx})">T${s.step} · ${escapeHtml(s.kind.toUpperCase())}</button>`;
+        }).join(``);
+      }
+
+      const logList = document.getElementById(`trace-log-list`);
+      if (logList) {
+        logList.innerHTML = steps.map((s, idx) => {
+          const isCur = idx === currentTraceIdx ? `is-current` : ``;
+          return `
+            <button type="button" class="trace-entry kind-${escapeHtml(s.kind)} ${isCur}" onclick="jumpToTraceStep(${idx})">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm);">
+                <span style="font-family: var(--font-label); font-size: 0.875rem; font-weight: 600; color: var(--on-surface);">${escapeHtml(s.action)}</span>
+                <span class="mono-label">t=${s.step}</span>
+              </div>
+              <span style="font-size: 0.875rem; color: var(--on-surface-variant);">${escapeHtml(s.summary)}</span>
+            </button>
+          `;
+        }).join(``);
+      }
+
+      const inspector = document.getElementById(`trace-state-inspector`);
+      if (inspector) {
+        inspector.innerHTML = `
+          <div class="state-block">
+            <div class="state-key">Observation / Execution Outcome (o_t)</div>
+            <pre class="state-pre">${escapeHtml(cur.obs)}</pre>
+          </div>
+          <div class="state-block">
+            <div class="state-key">Visible Prompt Slice (V_t)</div>
+            <pre class="state-pre">${escapeHtml(cur.vt)}</pre>
+          </div>
+          <div class="state-block">
+            <div class="state-key">Belief Store / REPL Variables (B_t)</div>
+            <pre class="state-pre">${escapeHtml(cur.belief)}</pre>
+          </div>
+          <div class="state-block">
+            <div class="state-key">Progress Plan (P_t)</div>
+            <pre class="state-pre">${escapeHtml(cur.progress)}</pre>
+          </div>
+          <div class="state-block">
+            <div class="state-key">Experience / Evolution Buffer (E_t / R_t)</div>
+            <pre class="state-pre">${escapeHtml(cur.experience)}</pre>
+          </div>
+        `;
+      }
+    }
+
+    /* --- SECTION 4: CHART.JS VISUALIZER & REWARD SANDBOX --- */
+    function switchBpeChart(mode) {
+      const btnMap = {
+        anneal: `chart-btn-anneal`,
+        ablation: `chart-btn-ablation`,
+        speedup: `chart-btn-speedup`
+      };
+      Object.keys(btnMap).forEach(k => {
+        const el = document.getElementById(btnMap[k]);
+        if (el) {
+          el.classList.remove(`btn-secondary`, `btn-ghost`);
+          el.classList.add(k === mode ? `btn-secondary` : `btn-ghost`);
+        }
+      });
+
+      const canvas = document.getElementById(`bpe-chart-canvas`);
+      if (!canvas || typeof Chart === `undefined`) return;
+      if (bpeChartInstance) {
+        bpeChartInstance.destroy();
+      }
+
+      const c1 = getCssToken(`--data-1`);
+      const c2 = getCssToken(`--data-2`);
+      const c3 = getCssToken(`--data-3`);
+      const cCtx = getCssToken(`--data-context`);
+      const cInk = getCssToken(`--on-surface`);
+      const cMuted = getCssToken(`--on-surface-variant`);
+      const cGrid = getCssToken(`--outline-variant`);
+      const monoFont = getCssToken(`--font-label`);
+
+      const titleEl = document.getElementById(`bpe-chart-title`);
+      const subEl = document.getElementById(`bpe-chart-sub`);
+
+      let config = null;
+
+      if (mode === `anneal`) {
+        if (titleEl) titleEl.textContent = `SFT → RL Harness Annealing & Task Success`;
+        if (subEl) subEl.textContent = `Mean harness calls/episode (bars) vs. test success rate % (line) across benchmarks`;
+        config = {
+          type: `bar`,
+          data: {
+            labels: [`ALFWorld SFT`, `ALFWorld RL`, `WebShop SFT`, `WebShop RL`, `WebArena SFT`, `WebArena RL`],
+            datasets: [
+              {
+                label: `Harness Calls / Episode`,
+                data: [9.03, 2.98, 6.87, 1.15, 2.00, 1.70],
+                backgroundColor: [cCtx, c1, cCtx, c1, cCtx, c1],
+                yAxisID: `yCalls`,
+                barPercentage: 0.65
+              },
+              {
+                label: `Test Success Rate (%)`,
+                data: [68.6, 95.0, 43.8, 80.6, 16.0, 26.0],
+                type: `line`,
+                borderColor: c2,
+                backgroundColor: c2,
+                borderWidth: 2,
+                pointRadius: 4,
+                tension: 0,
+                yAxisID: `ySucc`
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { font: { family: monoFont, size: 11 }, color: cInk, boxWidth: 12 } }
+            },
+            scales: {
+              x: { ticks: { font: { family: monoFont, size: 11 }, color: cMuted }, grid: { display: false } },
+              yCalls: {
+                position: `left`,
+                min: 0, max: 10,
+                title: { display: true, text: `CALLS / EP`, font: { family: monoFont, size: 11 }, color: cMuted },
+                ticks: { font: { family: monoFont, size: 11 }, color: cMuted },
+                grid: { color: cGrid }
+              },
+              ySucc: {
+                position: `right`,
+                min: 0, max: 100,
+                title: { display: true, text: `SUCCESS (%)`, font: { family: monoFont, size: 11 }, color: c2 },
+                ticks: { font: { family: monoFont, size: 11 }, color: c2 },
+                grid: { display: false }
+              }
+            }
+          }
+        };
+      } else if (mode === `ablation`) {
+        if (titleEl) titleEl.textContent = `ALFWorld Component & Reward Ablations (Qwen3-8B)`;
+        if (subEl) subEl.textContent = `Average success rate (%) when removing each architectural or training component`;
+        config = {
+          type: `bar`,
+          data: {
+            labels: [
+              `Full EvoHarness-RL`, `w/o Diversity`, `w/o Progress`,
+              `w/o Belief`, `Always-on BPE`, `SFT + GRPO`,
+              `w/o Efficiency`, `w/o Experience`, `w/o SFT Init`
+            ],
+            datasets: [
+              {
+                label: `ALFWorld Avg Success (%)`,
+                data: [95.0, 92.9, 90.7, 89.3, 88.6, 87.9, 86.4, 84.3, 50.0],
+                backgroundColor: [c1, c3, c3, c3, c2, cCtx, c2, c3, cInk]
+              }
+            ]
+          },
+          options: {
+            indexAxis: `y`,
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false }
+            },
+            scales: {
+              x: {
+                min: 40, max: 100,
+                ticks: { font: { family: monoFont, size: 11 }, color: cMuted },
+                grid: { color: cGrid }
+              },
+              y: {
+                ticks: { font: { family: monoFont, size: 11 }, color: cInk },
+                grid: { display: false }
+              }
+            }
+          }
+        };
+      } else {
+        if (titleEl) titleEl.textContent = `GRPO Rollout Speedups to Validation Thresholds`;
+        if (subEl) subEl.textContent = `Speedup factor (x fewer GRPO steps) vs. vanilla SFT + GRPO on ALFWorld`;
+        config = {
+          type: `bar`,
+          data: {
+            labels: [`85% Validation Success`, `90% Validation Success`, `93% Validation Success`],
+            datasets: [
+              {
+                label: `EvoHarness-RL Speedup (x fewer steps)`,
+                data: [2.2, 1.6, 2.9],
+                backgroundColor: [c1, c1, c1],
+                barPercentage: 0.45
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { font: { family: monoFont, size: 11 }, color: cInk, boxWidth: 12 } }
+            },
+            scales: {
+              x: { ticks: { font: { family: monoFont, size: 11 }, color: cInk }, grid: { display: false } },
+              y: {
+                min: 0, max: 3.5,
+                title: { display: true, text: `SPEEDUP (X)`, font: { family: monoFont, size: 11 }, color: cMuted },
+                ticks: { font: { family: monoFont, size: 11 }, color: cMuted },
+                grid: { color: cGrid }
+              }
+            }
+          }
+        };
+      }
+
+      bpeChartInstance = new Chart(canvas, config);
+    }
+
+    function updateRewardSandbox() {
+      const sEpoch = document.getElementById(`slider-epoch`);
+      const sDiv = document.getElementById(`slider-div`);
+      const sEff = document.getElementById(`slider-eff`);
+      if (!sEpoch || !sDiv || !sEff) return;
+
+      const uFrac = parseFloat(sEpoch.value);
+      const lDiv0 = parseFloat(sDiv.value);
+      const lEff = parseFloat(sEff.value);
+
+      const vEpoch = document.getElementById(`val-epoch`);
+      const vDiv = document.getElementById(`val-div`);
+      const vEff = document.getElementById(`val-eff`);
+      if (vEpoch) vEpoch.textContent = uFrac.toFixed(2);
+      if (vDiv) vDiv.textContent = lDiv0.toFixed(2);
+      if (vEff) vEff.textContent = lEff.toFixed(2);
+
+      const lambdaU = 0.5 * lDiv0 * (1 + Math.cos(Math.PI * uFrac));
+      const outLam = document.getElementById(`out-lambda-u`);
+      const outReg = document.getElementById(`out-regime`);
+      const outNote = document.getElementById(`out-regime-note`);
+
+      if (outLam) outLam.textContent = lambdaU.toFixed(3);
+
+      let regime = ``;
+      let note = ``;
+      if (lDiv0 === 0 && lEff > 0.1) {
+        regime = `Premature Pruning Risk`;
+        note = `Without early diversity (lambda_div=0), efficiency pressure collapses BPE actions before their long-horizon value is discovered (ALFWorld drops 95.0 -> 92.9%).`;
+      } else if (lEff === 0) {
+        regime = `Unpruned Scaffold Bloat`;
+        note = `Without efficiency pressure (lambda_eff=0), redundant harness calls stay high late in training (ALFWorld drops 95.0 -> 86.4%).`;
+      } else if (uFrac < 0.3) {
+        regime = `Phase 1 · Early Explore`;
+        note = `High diversity weight encourages trying all four actions (track, commit, recall, note) and bootstrapping E_t via note bursts.`;
+      } else if (uFrac < 0.85) {
+        regime = `Phase 2 · Annealing`;
+        note = `Cosine decay lowers lambda_div(u) while lambda_eff prunes routine calls, absorbing recurring patterns into policy weights.`;
+      } else {
+        regime = `Phase 3 · Stable Coordination`;
+        note = `lambda_div(u) approaches 0; only genuinely non-internalizable external checks survive (e.g., recall in ALFWorld, track in WebShop).`;
+      }
+
+      if (outReg) outReg.textContent = regime;
+      if (outNote) outNote.textContent = note;
+    }
+
+    /* --- SECTION 5: 8-FILE MACRO SCAFFOLDING & PPC --- */
+    function filterMacroFiles(filter) {
+      activeMacroFilter = filter;
+      const btnMap = { all: `filter-all`, always: `filter-always`, demand: `filter-demand` };
+      Object.keys(btnMap).forEach(k => {
+        const el = document.getElementById(btnMap[k]);
+        if (el) {
+          el.classList.remove(`btn-secondary`, `btn-ghost`);
+          el.classList.add(k === filter ? `btn-secondary` : `btn-ghost`);
+        }
+      });
+      renderMacroFiles();
+    }
+
+    function selectMacroFile(id) {
+      activeMacroId = id;
+      renderMacroFiles();
+    }
+
+    function renderMacroFiles() {
+      const grid = document.getElementById(`macro-file-grid`);
+      const detail = document.getElementById(`macro-file-detail`);
+      if (!grid || !detail) return;
+
+      const list = MACRO_FILES.filter(f => activeMacroFilter === `all` || f.activation === activeMacroFilter);
+      if (!list.some(f => f.id === activeMacroId) && list.length > 0) {
+        activeMacroId = list[0].id;
+      }
+
+      grid.innerHTML = list.map(f => {
+        const sel = f.id === activeMacroId ? `is-selected` : ``;
+        return `
+          <button type="button" class="file-card ${sel}" onclick="selectMacroFile('${f.id}')">
+            <div style="display: flex; justify-content: space-between; align-items: baseline;">
+              <span class="mono-label">${escapeHtml(f.id)} · ${escapeHtml(f.group)}</span>
+            </div>
+            <div style="font-family: var(--font-label); font-size: 0.9375rem; font-weight: 600; color: var(--on-surface); word-break: break-all;">${escapeHtml(f.name)}</div>
+            <span style="font-size: 0.8125rem; color: var(--on-surface-variant);">${escapeHtml(f.activationLabel)}</span>
+          </button>
+        `;
+      }).join(``);
+
+      const cur = MACRO_FILES.find(f => f.id === activeMacroId) || MACRO_FILES[0];
+      detail.innerHTML = `
+        <span class="mono-label">${escapeHtml(cur.group)} · ${escapeHtml(cur.activationLabel)}</span>
+        <h3 class="sub-headline" style="margin: 0;">${escapeHtml(cur.title)}</h3>
+        <div class="mono-inline" style="justify-self: start;">${escapeHtml(cur.name)}</div>
+        <div class="hairline-list">
+          <div>
+            <span class="mono-label">Runtime Role</span>
+            <p style="margin: var(--space-xs) 0 0 0; font-size: 0.9375rem;">${escapeHtml(cur.role)}</p>
+          </div>
+          <div>
+            <span class="mono-label">Context Budget Footprint</span>
+            <p style="margin: var(--space-xs) 0 0 0; font-size: 0.9375rem;">${escapeHtml(cur.cost)}</p>
+          </div>
+          <div>
+            <span class="mono-label">Propose–Probe–Compose Scope</span>
+            <p style="margin: var(--space-xs) 0 0 0; font-size: 0.9375rem;">${escapeHtml(cur.editScope)}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectPpcMode(mode) {
+      const btnMap = { k1: `ppc-btn-k1`, parallel: `ppc-btn-parallel`, sequential: `ppc-btn-sequential` };
+      Object.keys(btnMap).forEach(k => {
+        const el = document.getElementById(btnMap[k]);
+        if (el) {
+          el.classList.remove(`btn-secondary`, `btn-ghost`);
+          el.classList.add(k === mode ? `btn-secondary` : `btn-ghost`);
+        }
+      });
+
+      const d = PPC_MODES[mode];
+      const box = document.getElementById(`ppc-mode-detail`);
+      if (!box || !d) return;
+
+      box.innerHTML = `
+        <div style="display: grid; gap: var(--space-sm);">
+          <span class="mono-label">${escapeHtml(d.leftTitle)}</span>
+          <div class="formula-box" style="background: var(--background);" id="ppc-katex-host">${escapeHtml(d.leftFormula)}</div>
+          <p style="margin: 0; font-size: 0.9375rem; color: var(--on-surface-variant);">${escapeHtml(d.leftBody)}</p>
+        </div>
+        <div class="callout-strip" style="background: var(--background);">
+          <span class="mono-label">${escapeHtml(d.rightTitle)}</span>
+          <p style="margin: 0; font-size: 0.9375rem;">${escapeHtml(d.rightBody)}</p>
+        </div>
+      `;
+
+      const host = document.getElementById(`ppc-katex-host`);
+      if (host && typeof renderMathInElement === `function`) {
+        renderMathInElement(host, {
+          delimiters: [{ left: `$$`, right: `$$`, display: true }]
+        });
+      }
+    }
+
+    /* --- SECTION 7: CODE TABS & CLIPBOARD --- */
+    function selectCodeTab(tabKey) {
+      activeCodeTab = tabKey;
+      const tabMap = {
+        contracts: `code-tab-contracts`,
+        structs: `code-tab-structs`,
+        sim: `code-tab-sim`
+      };
+      Object.keys(tabMap).forEach(k => {
+        const el = document.getElementById(tabMap[k]);
+        if (el) el.setAttribute(`aria-selected`, k === tabKey ? `true` : `false`);
+      });
+
+      const snip = CODE_SNIPPETS[tabKey];
+      const fname = document.getElementById(`code-filename`);
+      const pre = document.getElementById(`code-display`);
+      const copyLbl = document.getElementById(`code-copy-label`);
+      if (fname && snip) fname.textContent = snip.filename;
+      if (pre && snip) pre.textContent = snip.code;
+      if (copyLbl) copyLbl.textContent = `Copy Snippet`;
+    }
+
+    function copyCurrentCode() {
+      const snip = CODE_SNIPPETS[activeCodeTab];
+      const lbl = document.getElementById(`code-copy-label`);
+      if (!snip) return;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        navigator.clipboard.writeText(snip.code).then(() => {
+          if (lbl) lbl.textContent = `Copied to clipboard`;
+          setTimeout(() => { if (lbl) lbl.textContent = `Copy Snippet`; }, 1800);
+        }).catch(() => {
+          if (lbl) lbl.textContent = `Select text to copy`;
+        });
+      } else {
+        if (lbl) lbl.textContent = `Select text to copy`;
+      }
+    }
+
+    /* --- SECTION 8: BENCHMARK MATRICES --- */
+    function selectBenchmarkSuite(suiteKey) {
+      activeBenchSuite = suiteKey;
+      benchSortKey = null;
+      benchSortAsc = false;
+      const btnMap = {
+        qwen: `bench-btn-qwen`,
+        frontier: `bench-btn-frontier`,
+        unseen: `bench-btn-unseen`,
+        h2cg: `bench-btn-h2cg`
+      };
+      Object.keys(btnMap).forEach(k => {
+        const el = document.getElementById(btnMap[k]);
+        if (el) {
+          el.classList.remove(`btn-secondary`, `btn-ghost`);
+          el.classList.add(k === suiteKey ? `btn-secondary` : `btn-ghost`);
+        }
+      });
+      renderBenchmarkTable();
+    }
+
+    function sortBenchmarkBy(colKey) {
+      if (benchSortKey === colKey) {
+        benchSortAsc = !benchSortAsc;
+      } else {
+        benchSortKey = colKey;
+        benchSortAsc = false;
+      }
+      renderBenchmarkTable();
+    }
+
+    function renderBenchmarkTable() {
+      const suite = BENCHMARK_SUITES[activeBenchSuite];
+      const container = document.getElementById(`benchmark-table-container`);
+      const footnote = document.getElementById(`benchmark-footnote`);
+      if (!suite || !container) return;
+      if (footnote) footnote.textContent = suite.footnote;
+
+      const rows = [...suite.rows];
+      if (benchSortKey) {
+        rows.sort((a, b) => {
+          const va = a[benchSortKey];
+          const vb = b[benchSortKey];
+          if (typeof va === `number` && typeof vb === `number`) {
+            return benchSortAsc ? va - vb : vb - va;
+          }
+          return benchSortAsc
+            ? String(va).localeCompare(String(vb))
+            : String(vb).localeCompare(String(va));
+        });
+      }
+
+      /* Compute column maxima for numeric columns */
+      const colMax = {};
+      suite.columns.forEach(c => {
+        if (c.numeric) {
+          const nums = rows.map(r => r[c.key]).filter(v => typeof v === `number`);
+          if (nums.length > 0) colMax[c.key] = Math.max(...nums);
+        }
+      });
+
+      const theadHtml = `
+        <thead>
+          <tr>
+            ${suite.columns.map(c => {
+              const cls = c.numeric ? `num` : ``;
+              const indicator = benchSortKey === c.key ? (benchSortAsc ? ` ↑` : ` ↓`) : ``;
+              return `<th class="${cls}"><button type="button" class="sort-btn" onclick="sortBenchmarkBy('${c.key}')">${escapeHtml(c.label)}${indicator}</button></th>`;
+            }).join(``)}
+          </tr>
+        </thead>
+      `;
+
+      const tbodyHtml = `
+        <tbody>
+          ${rows.map(r => `
+            <tr class="${r.highlight ? `row-highlight` : ``}">
+              ${suite.columns.map(c => {
+                const v = r[c.key];
+                const isBest = c.numeric && typeof v === `number` && v === colMax[c.key];
+                const cls = `${c.numeric ? `num` : ``} ${isBest ? `best-val` : ``}`.trim();
+                const display = typeof v === `number` ? v.toFixed(1) : String(v);
+                return `<td class="${cls}">${escapeHtml(display)}</td>`;
+              }).join(``)}
+            </tr>
+          `).join(``)}
+        </tbody>
+      `;
+
+      container.innerHTML = `<table class="carbon-table">${theadHtml}${tbodyHtml}</table>`;
+    }
+
+    /* --- INITIALIZATION --- */
+    document.addEventListener(`DOMContentLoaded`, function () {
+      selectTier(2);
+      loadTraceScenario(`alfworld`);
+      switchBpeChart(`anneal`);
+      updateRewardSandbox();
+      filterMacroFiles(`all`);
+      selectPpcMode(`parallel`);
+      selectCodeTab(`contracts`);
+      selectBenchmarkSuite(`qwen`);
+
+      if (typeof renderMathInElement === `function`) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: `$$`, right: `$$`, display: true },
+            { left: `$`, right: `$`, display: false }
+          ]
+        });
+      }
+
+      if (typeof lucide !== `undefined` && typeof lucide.createIcons === `function`) {
+        lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>

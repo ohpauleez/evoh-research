@@ -1,5 +1,5 @@
 Traceback (most recent call last):
-  File "/home/paul/scratch/evoh-research/prototypes/evoh-b/core/gateway.py", line 486, in request_json
+  File "${REPO_ROOT}/prototypes/evoh-b/core/gateway.py", line 486, in request_json
     with urlopen(req, timeout=timeout_s) as resp:
          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/usr/lib/python3.12/urllib/request.py", line 215, in urlopen
@@ -24,63 +24,63 @@ urllib.error.HTTPError: HTTP Error 400: Bad Request
 The above exception was the direct cause of the following exception:
 
 Traceback (most recent call last):
-  File "/home/paul/scratch/evoh-research/prototypes/evoh-b/.venv/bin/evoh", line 10, in <module>
+  File "${REPO_ROOT}/prototypes/evoh-b/.venv/bin/evoh", line 10, in <module>
     sys.exit(main())
              ^^^^^^
-  File "/home/paul/scratch/evoh-research/prototypes/evoh-b/core/cli.py", line 605, in main
+  File "${REPO_ROOT}/prototypes/evoh-b/core/cli.py", line 605, in main
     return int(parsed.func(parsed))
                ^^^^^^^^^^^^^^^^^^^
-  File "/home/paul/scratch/evoh-research/prototypes/evoh-b/core/evoh_b_cli.py", line 341, in _cmd_stream
+  File "${REPO_ROOT}/prototypes/evoh-b/core/evoh_b_cli.py", line 341, in _cmd_stream
     return _run_owned_stream(args, stream, tasks, cfg=cfg, roles=roles, mechanisms=mechanisms, purchases=purchases,
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/paul/scratch/evoh-research/prototypes/evoh-b/core/evoh_b_cli.py", line 417, in _run_owned_stream
+  File "${REPO_ROOT}/prototypes/evoh-b/core/evoh_b_cli.py", line 417, in _run_owned_stream
     report = stream.run_stream(tasks, runner, stop_after_blocks=args.max_blocks, append=args.append)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/paul/scratch/evoh-research/prototypes/evoh-b/core/block_stream.py", line 1224, in run_stream
+  File "${REPO_ROOT}/prototypes/evoh-b/core/block_stream.py", line 1224, in run_stream
     return self._run_stream(tasks, task_runner, stop_after_blocks=stop_after_blocks, append=append)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/paul/scratch/evoh-research/prototypes/evoh-b/core/block_stream.py", line 1315, in _run_stream
+  File "${REPO_ROOT}/prototypes/evoh-b/core/block_stream.py", line 1315, in _run_stream
     block_reports.append(self.commit_block_atomic(bi, block_id, staged))
                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/paul/scratch/evoh-research/prototypes/evoh-b/core/block_stream.py", line 931, in commit_block_atomic
+  File "${REPO_ROOT}/prototypes/evoh-b/core/block_stream.py", line 931, in commit_block_atomic
     return self._commit_block(block_index, block_id, staged_items, skipped=skipped, fail_after_step=fail_after_step,
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/paul/scratch/evoh-research/prototypes/evoh-b/core/block_stream.py", line 964, in _commit_block
+  File "${REPO_ROOT}/prototypes/evoh-b/core/block_stream.py", line 964, in _commit_block
     summary = _apply_block(self, _ArmState(tmp, self), block_index, block_id, ordered, as_of=as_of, roles=roles,
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/paul/scratch/evoh-research/prototypes/evoh-b/core/block_stream.py", line 1458, in _apply_block
+  File "${REPO_ROOT}/prototypes/evoh-b/core/block_stream.py", line 1458, in _apply_block
     op(f"step3:bank:{block_id}", lambda: st.bank.consolidate_block(
-  File "/home/paul/scratch/evoh-research/prototypes/evoh-b/core/block_stream.py", line 1384, in op
+  File "${REPO_ROOT}/prototypes/evoh-b/core/block_stream.py", line 1384, in op
     res = fn()
           ^^^^
-  File "/home/paul/scratch/evoh-research/prototypes/evoh-b/core/block_stream.py", line 1458, in <lambda>
+  File "${REPO_ROOT}/prototypes/evoh-b/core/block_stream.py", line 1458, in <lambda>
     op(f"step3:bank:{block_id}", lambda: st.bank.consolidate_block(
                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/paul/scratch/evoh-research/prototypes/evoh-b/core/experience_bank.py", line 856, in consolidate_block
+  File "${REPO_ROOT}/prototypes/evoh-b/core/experience_bank.py", line 856, in consolidate_block
     res = cons.consolidate_candidate(cand, record_time=ti)
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/paul/scratch/evoh-research/prototypes/evoh-b/core/b2_library.py", line 998, in consolidate_candidate
+  File "${REPO_ROOT}/prototypes/evoh-b/core/b2_library.py", line 998, in consolidate_candidate
     op = self._proposal_fn(candidate, active)
          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/paul/scratch/evoh-research/prototypes/evoh-b/core/block_stream.py", line 547, in cons
+  File "${REPO_ROOT}/prototypes/evoh-b/core/block_stream.py", line 547, in cons
     return journal.call("consolidator", inputs, lambda: consolidator_fn(candidate, active), encode=asdict,
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/paul/scratch/evoh-research/prototypes/evoh-b/core/block_stream.py", line 511, in call
+  File "${REPO_ROOT}/prototypes/evoh-b/core/block_stream.py", line 511, in call
     answer = fn()
              ^^^^
-  File "/home/paul/scratch/evoh-research/prototypes/evoh-b/core/block_stream.py", line 547, in <lambda>
+  File "${REPO_ROOT}/prototypes/evoh-b/core/block_stream.py", line 547, in <lambda>
     return journal.call("consolidator", inputs, lambda: consolidator_fn(candidate, active), encode=asdict,
                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/paul/scratch/evoh-research/prototypes/evoh-b/core/b2_library.py", line 835, in _propose
+  File "${REPO_ROOT}/prototypes/evoh-b/core/b2_library.py", line 835, in _propose
     reply = client.generate_exact(
             ^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/paul/scratch/evoh-research/prototypes/evoh-b/core/gateway.py", line 634, in generate_exact
+  File "${REPO_ROOT}/prototypes/evoh-b/core/gateway.py", line 634, in generate_exact
     reg = self.rpc(
           ^^^^^^^^^
-  File "/home/paul/scratch/evoh-research/prototypes/evoh-b/core/gateway.py", line 505, in rpc
+  File "${REPO_ROOT}/prototypes/evoh-b/core/gateway.py", line 505, in rpc
     res = self.request_json(
           ^^^^^^^^^^^^^^^^^^
-  File "/home/paul/scratch/evoh-research/prototypes/evoh-b/core/gateway.py", line 491, in request_json
+  File "${REPO_ROOT}/prototypes/evoh-b/core/gateway.py", line 491, in request_json
     raise RuntimeError(f"OpenCode API {method} {path} failed ({exc.code}): {detail}") from exc
 RuntimeError: OpenCode API POST /api/rpc/evoh/registerPayload failed (400): {"_tag":"RpcError","type":"rpc.unavailable","message":"RPC is unavailable: evoh"}
 exit=1

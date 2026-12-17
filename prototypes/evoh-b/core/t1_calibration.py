@@ -32,6 +32,7 @@ from typing import Any, Callable, Iterable, Mapping, Sequence
 
 from .t1_base import BuildCache, T1Worker, WorkerKind
 from .t1_dispatch import DispatchPolicy, dispatch_t1
+from .paths import tmp_root
 
 REPORT_NAMES = ("study_report.json", "report.json")
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -200,8 +201,8 @@ def model_workers(cache: BuildCache, cap: SpendCap | None = None, *, cfg: Any = 
     cfg = cfg or load_config()
     writer, reviewer = cfg.role("preservation_test_writer"), cfg.role("reviewer")
     wrap = cap.wrap if cap is not None else (lambda f: f)
-    tw = TestWriterWorker(wrap(role_model_fn(writer, "test_writer")), model=writer.canonical, pit_worker=PitChangedLinesWorker(cache))
-    rv = ReviewerT1Worker(wrap(role_model_fn(reviewer, "reviewer")), reviewer=reviewer.canonical,
+    tw = TestWriterWorker(wrap(role_model_fn(writer, "test_writer", cfg=cfg)), model=writer.canonical, pit_worker=PitChangedLinesWorker(cache))
+    rv = ReviewerT1Worker(wrap(role_model_fn(reviewer, "reviewer", cfg=cfg)), reviewer=reviewer.canonical,
                           author=cfg.role("executor").canonical, selector=cfg.role("selector").canonical)
     return {tw.name: tw, rv.name: rv}
 
@@ -224,11 +225,11 @@ def _row_from_dispatch(run: CalibRun, res: Any, kinds: Mapping[str, str]) -> dic
 def calibrate(corpus: Sequence[CalibRun], out_dir: Path, *, tasks_root: Path | Sequence[Path], workers: WorkersFactory = default_workers,
               policy: DispatchPolicy | None = None, parallel: int = 2, repeats_path: Path | None = None,
               context_fn: Callable[[CalibRun, Path], Any] | None = None, keep_work: bool = False,
-              scratch: Path | None = None) -> Path:
+              scratch: Path | None = None, cfg: Any | None = None) -> Path:
     """Dispatch every worker on every run (all purchasables bought explicitly); resumable by run key.
 
     Rows go to `out_dir`; rebuilt workspaces and builds go to `scratch` (default: a temp dir under
-    /tmp/opencode), never inside the repository.
+    the configured `paths.tmp_root`). Configure scratch outside the repository.
     """
     import tempfile
     from .t1_java_eval import CorpusRun, recorded_run_context
@@ -239,8 +240,12 @@ def calibrate(corpus: Sequence[CalibRun], out_dir: Path, *, tasks_root: Path | S
     rows_path = repeats_path or (out_dir / "rows.jsonl")
     # Re-runs target an explicit list of runs: never skip one because an earlier re-run (another worker) exists.
     skip_done = repeats_path is None or not str(repeats_path).endswith("rows_rerun.jsonl")
-    base_tmp = Path("/tmp/opencode") if Path("/tmp/opencode").is_dir() else None
-    scratch_root = Path(scratch) if scratch is not None else Path(tempfile.mkdtemp(prefix="evoh-t1cal-", dir=base_tmp))
+    if scratch is not None:
+        scratch_root = Path(scratch)
+    else:
+        base_tmp = tmp_root(cfg)
+        base_tmp.mkdir(parents=True, exist_ok=True)
+        scratch_root = Path(tempfile.mkdtemp(prefix="evoh-t1cal-", dir=base_tmp))
     done = ({json.loads(l)["key"] for l in rows_path.read_text(encoding="utf-8").splitlines() if l.strip()}
             if rows_path.is_file() and skip_done else set())
     caches: dict[str, BuildCache] = {}
@@ -539,6 +544,9 @@ def add_calibration_commands(sub: Any) -> None:
 
 
 def _cmd_calibrate(args: Any) -> int:
+    from .study_spec import config_from_args
+
+    cfg = config_from_args(args)
     out = Path(args.out)
     corpus = load_corpus(args.study_roots)
     if args.limit:
@@ -549,11 +557,6 @@ def _cmd_calibrate(args: Any) -> int:
     cap = SpendCap(args.model_cap_usd)
     extra = sorted({*args.with_worker, *(w for w in (args.worker or ()) if w in LIBRARY_WORKERS),
                     *([args.rerun_worker] if args.rerun_worker in LIBRARY_WORKERS else [])})
-    cfg = None
-    if args.model_workers:
-        from .study_spec import config_from_args
-
-        cfg = config_from_args(args)
 
     def workers(cache: BuildCache) -> Mapping[str, T1Worker]:
         ws = dict(default_workers(cache, include_optional=bool(args.worker), extra=extra))
@@ -572,14 +575,14 @@ def _cmd_calibrate(args: Any) -> int:
             return {k: v for k, v in workers(cache).items() if k == only}
 
         calibrate(sub, out, tasks_root=args.tasks_root, workers=rerun_workers, parallel=args.parallel,
-                  repeats_path=out / "rows_rerun.jsonl")
+                  repeats_path=out / "rows_rerun.jsonl", cfg=cfg)
     elif not args.table_only:
-        calibrate(corpus, out, tasks_root=args.tasks_root, workers=workers, parallel=args.parallel)
+        calibrate(corpus, out, tasks_root=args.tasks_root, workers=workers, parallel=args.parallel, cfg=cfg)
         if args.repeats:
             subset = random.Random(5).sample(corpus, min(args.repeat_subset, len(corpus)))
             for i in range(args.repeats):
                 calibrate(subset, out, tasks_root=args.tasks_root, workers=workers, parallel=args.parallel,
-                          repeats_path=out / f"repeats{i + 1}.jsonl")
+                          repeats_path=out / f"repeats{i + 1}.jsonl", cfg=cfg)
     rows = merge_reruns(_read_jsonl(out / "rows.jsonl"), _read_jsonl(out / "rows_rerun.jsonl"))
     repeats = [r for p in sorted(out.glob("repeats*.jsonl")) for r in _read_jsonl(p)]
     table = calibration_table(rows, repeats=repeats)

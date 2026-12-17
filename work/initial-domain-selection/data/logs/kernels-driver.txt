@@ -3,7 +3,7 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx2g
 [0.226s][info][jfr,startup] 
 [0.226s][info][jfr,startup] Use jcmd 2165 JFR.dump name=1 to copy recording data to file.
 {"driver":"selection-and-coverage-pipeline","topk_first":-2147465696,"union_count":1120}
-	Command being timed: "java -ea -Xmx2g -XX:StartFlightRecording=filename=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/pilot-driver.jfr,settings=profile,dumponexit=true -cp /home/paul/scratch/evoh/.opencode/tooling/domain-selection/smoke-classes evoh.pilot.PilotSmoke driver"
+	Command being timed: "java -ea -Xmx2g -XX:StartFlightRecording=filename=${REPO_ROOT}/.opencode/tooling/domain-selection/pilot-driver.jfr,settings=profile,dumponexit=true -cp ${REPO_ROOT}/.opencode/tooling/domain-selection/smoke-classes evoh.pilot.PilotSmoke driver"
 	User time (seconds): 0.84
 	System time (seconds): 0.09
 	Percent of CPU this job got: 347%

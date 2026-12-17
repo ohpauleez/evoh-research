@@ -11,7 +11,7 @@ Earlier reviews describe their dated versions, not acceptance of unchanged execu
 Use the stock OpenCode binary/provider inside a fresh filesystem and private service/database.
 Pin C1 (`github-copilot/gpt-6.1-sol`) as session/default/helper model; deny optional subagents and
 questions with documented ordered permissions. Verify actual routing, non-interactive behavior and
-path visibility, including a fresh `/tmp` and host `/tmp/opencode` canary. Model overrides do not
+path visibility, including a fresh `/tmp` and host `${TMP_ROOT} canary. Model overrides do not
 modify the installation and are recorded workflow differences from daily use.
 
 Three source/recovery smoke episodes qualify operation, not comparative limits. They use a 45-minute

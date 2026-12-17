@@ -9,7 +9,9 @@ from portable_maven import template
 
 class PortableCommands(unittest.TestCase):
     def test_paths_and_selectors_expand_as_single_arguments(self):
-        with tempfile.TemporaryDirectory(prefix='maven command ', dir='/tmp/opencode') as name:
+        scratch = Path(os.environ.get('EVOH_TMP_ROOT') or tempfile.gettempdir()).expanduser()
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix='maven command ', dir=scratch) as name:
             folder = Path(name)
             binary = folder / 'clean installation/bin/mvn'
             binary.parent.mkdir(parents=True)

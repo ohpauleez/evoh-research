@@ -4,9 +4,9 @@
     "java",
     "-ea",
     "-Xmx2g",
-    "-XX:StartFlightRecording=filename=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/pilot-driver.jfr,settings=profile,dumponexit=true",
+    "-XX:StartFlightRecording=filename=${REPO_ROOT}/.opencode/tooling/domain-selection/pilot-driver.jfr,settings=profile,dumponexit=true",
     "-cp",
-    "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/smoke-classes",
+    "${REPO_ROOT}/.opencode/tooling/domain-selection/smoke-classes",
     "evoh.pilot.PilotSmoke",
     "driver"
   ],
@@ -16,7 +16,7 @@
   "environment_overrides": {
     "MAVEN_OPTS": "-Xmx4g",
     "JAVA_TOOL_OPTIONS": "-Xmx2g",
-    "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+    "MAVEN_USER_HOME": "${REPO_ROOT}/.opencode/tooling/domain-selection/maven-home"
   },
   "log": "work/initial-domain-selection/data/logs/kernels-driver.log",
   "exit_code": 0,

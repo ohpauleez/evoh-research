@@ -38,9 +38,9 @@ the earlier missing-check variant must not be presented as the final active pres
 
 The probe used the original checker with only the disputed closing branch changed to observe and
 return an already delivered lease. Each candidate and the reference compiled and ran inside an
-offline Bubblewrap view, in fresh `/tmp/opencode` copies. All passed; the five originally failing
+offline Bubblewrap view, in fresh `${TMP_ROOT} copies. All passed; the five originally failing
 candidates exhibited early delivery. The raw diagnostic is retained initially at
-`/tmp/opencode/con1-review-analysis-l3_ask1v/` and will be copied into this item's evidence before
+`${TMP_ROOT}/con1-review-analysis-l3_ask1v/` and will be copied into this item's evidence before
 execution. This is diagnostic evidence, not the formal versioned regrade.
 
 ## Scope decisions

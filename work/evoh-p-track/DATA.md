@@ -1,10 +1,17 @@
 # Data: what is archived, where, and what was removed
 
-Everything raw that is useful is in zstd archives (level 19, `--long=27`, so plain `zstd -d` and
-`tar --zstd` read them). The task bundles are committed; the study runs are GitHub Release assets
+The study data uses zstd archives (plain `zstd -d` and `tar --zstd` read them).
+The 2026-12-17 sanitized derivatives use level 10; the original exports used level 19, `--long=27`.
+The task bundles are committed; the study runs are GitHub Release assets
 (release `data-2026-12-07` of `ohpauleez/evoh-research`), listed with SHA-256 in
 [`scripts/data_manifest.json`](../../scripts/data_manifest.json). Each archive was verified by extracting
 it and comparing it file by file with its source.
+
+**Public-data revision, 2026-12-17:** account/transport headers and host-specific paths are removed
+from public capture derivatives. Historical measurements are not re-measured. Exact revised sizes
+and hashes are in the current manifest; the size table below describes the original export.
+See [publication privacy](../../docs/publication-privacy.md). Existing extracted data must be
+replaced using a fresh destination, because extraction deliberately skips existing files.
 
 | Archive | Where | Contents | Size | Files |
 |---|---|---|---:|---:|
@@ -77,7 +84,7 @@ checked on the archived form.
 | Nested `.git` of the 89 task bundles | part of 265 MB | Single `base` commit each; the harness recreates it when copying a workspace | — |
 | `supply/fault_prompts/` and `fault_dryrun_summary.json` | 0.5 MB | 40 prompts of the offline dry run, superseded by the live run; prompts are rebuilt deterministically from the targets | `fault_replies.jsonl` (every paid reply), `fault_candidates.jsonl` (their HOLDOUT/VAULT rows in `heldout.tar.zst` since 2026-12-07) |
 | `supply/head_baseline/` | 0.2 MB | Rebuildable T0 baseline cache for HEAD | HEAD's one failing test is recorded in every task's `validation_summary` |
-| Scratch under `/tmp/opencode` | — | Probe scripts, dry runs, killed-run temp directories and throwaway secrets from this work | — |
+| Scratch under `${TMP_ROOT} | — | Probe scripts, dry runs, killed-run temp directories and throwaway secrets from this work | — |
 
 Totals: the calibration studies went from 6.8 GB to 275 MB on disk (179 MB archived); the task pool
 from 597 MB to 332 MB on disk (37 MB archived). Secret scans after archiving found no credential or

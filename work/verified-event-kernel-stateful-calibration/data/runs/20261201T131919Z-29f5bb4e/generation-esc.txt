@@ -5,10 +5,10 @@ Method assertions are validated [0.07 secs]
 Completed proof of vek.StateKernel.StateKernel(int,long,long) with prover z3 - no warnings [0.15 secs]
 Starting proof of vek.StateKernel.cancel(@Nullable Object,int,long) with prover z3
 Method assertions are INVALID
-/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/generation/src/StateKernel.java:133: verify: The prover cannot establish an assertion (Postcondition: /home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/generation/src/StateKernel.java:118:) in method cancel
+${REPO_ROOT}/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/generation/src/StateKernel.java:133: verify: The prover cannot establish an assertion (Postcondition: ${REPO_ROOT}/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/generation/src/StateKernel.java:118:) in method cancel
     return true;
     ^
-/home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/generation/src/StateKernel.java:118: verify: Associated declaration: /home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/generation/src/StateKernel.java:133:
+${REPO_ROOT}/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/generation/src/StateKernel.java:118: verify: Associated declaration: ${REPO_ROOT}/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/generation/src/StateKernel.java:133:
   @ ensures \result <==> issuer == this && 0 <= slot && slot < pending.length
     ^
 Completed proof of vek.StateKernel.cancel(@Nullable Object,int,long) with prover z3 - with warnings [1.53 secs]
@@ -62,7 +62,7 @@ Summary:
 
 2 verification failures
 Command exited with non-zero status 6
-	Command being timed: "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml --esc --progress --code-math=safe --spec-math=bigint --prover=z3 --exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0 --timeout=60 /home/paul/scratch/evoh/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/generation/src/StateKernel.java"
+	Command being timed: "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml --esc --progress --code-math=safe --spec-math=bigint --prover=z3 --exec=${REPO_ROOT}/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0 --timeout=60 ${REPO_ROOT}/.opencode/tooling/vek-stateful/20261201T131919Z-29f5bb4e/mutants/generation/src/StateKernel.java"
 	User time (seconds): 8.20
 	System time (seconds): 0.61
 	Percent of CPU this job got: 219%

@@ -1,28 +1,28 @@
 Running ant (compile)...................................................... FAIL
-Executed command:  cd /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/d4j-Gson-b && /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/defects4j-framework/major/bin/ant -f /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/defects4j-framework/framework/projects/defects4j.build.xml -Dd4j.home=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/defects4j-framework -Dd4j.dir.projects=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/defects4j-framework/framework/projects -Dbasedir=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/d4j-Gson-b  compile 2>&1
+Executed command:  cd ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/d4j-Gson-b && ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/defects4j-framework/major/bin/ant -f ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/defects4j-framework/framework/projects/defects4j.build.xml -Dd4j.home=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/defects4j-framework -Dd4j.dir.projects=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/defects4j-framework/framework/projects -Dbasedir=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/d4j-Gson-b  compile 2>&1
 Picked up JAVA_TOOL_OPTIONS: -Xmx4g
-Buildfile: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/defects4j-framework/framework/projects/defects4j.build.xml
+Buildfile: ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/defects4j-framework/framework/projects/defects4j.build.xml
 
 test-offline:
 
 get-deps:
 
 gson-from-maven.compile:
-    [mkdir] Created dir: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/d4j-Gson-b/target/classes
-    [javac] /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/d4j-Gson-b/gson/maven-build.xml:73: warning: 'includeantruntime' was not set, defaulting to build.sysclasspath=last; set to false for repeatable builds
-    [javac] Compiling 93 source files to /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/d4j-Gson-b/target/classes
+    [mkdir] Created dir: ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/d4j-Gson-b/target/classes
+    [javac] ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/d4j-Gson-b/gson/maven-build.xml:73: warning: 'includeantruntime' was not set, defaulting to build.sysclasspath=last; set to false for repeatable builds
+    [javac] Compiling 93 source files to ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/d4j-Gson-b/target/classes
     [javac] warning: [options] bootstrap class path not set in conjunction with -source 6
     [javac] error: Source option 6 is no longer supported. Use 8 or later.
     [javac] error: Target option 6 is no longer supported. Use 8 or later.
 
 BUILD FAILED
-/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/d4j-Gson-b/gson/maven-build.xml:73: Compile failed; see the compiler error output for details.
+${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/d4j-Gson-b/gson/maven-build.xml:73: Compile failed; see the compiler error output for details.
 
 Total time: 0 seconds
-Cannot compile sources! at /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/defects4j-framework/framework/bin/d4j/d4j-compile line 82.
-Compilation failed in require at /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/defects4j-framework/framework/bin/defects4j line 195.
+Cannot compile sources! at ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/defects4j-framework/framework/bin/d4j/d4j-compile line 82.
+Compilation failed in require at ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/defects4j-framework/framework/bin/defects4j line 195.
 Command exited with non-zero status 1
-	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/defects4j-framework /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/defects4j-framework --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection /home/paul/scratch/evoh/.opencode/tooling/domain-selection --chdir /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/defects4j-framework perl /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/defects4j-framework/framework/bin/defects4j compile -w /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/d4j-Gson-b"
+	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/defects4j-framework ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/defects4j-framework --bind ${REPO_ROOT}/.opencode/tooling/domain-selection ${REPO_ROOT}/.opencode/tooling/domain-selection --chdir ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/defects4j-framework perl ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/defects4j-framework/framework/bin/defects4j compile -w ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/d4j-Gson-b"
 	User time (seconds): 0.90
 	System time (seconds): 0.11
 	Percent of CPU this job got: 230%

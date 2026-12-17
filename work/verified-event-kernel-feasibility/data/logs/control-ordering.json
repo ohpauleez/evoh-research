@@ -1,30 +1,30 @@
 {
   "id": "control-ordering",
   "argv": [
-    "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+    "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml",
     "--esc",
     "--progress",
     "--code-math=safe",
     "--spec-math=bigint",
     "--prover=z3",
-    "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+    "--exec=${REPO_ROOT}/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
     "--timeout=60",
-    "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/ArrayCore.java"
+    "${REPO_ROOT}/.opencode/tooling/vek/controls/ordering/ArrayCore.java"
   ],
   "actual_argv": [
     "/usr/bin/time",
     "-v",
-    "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+    "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml",
     "--esc",
     "--progress",
     "--code-math=safe",
     "--spec-math=bigint",
     "--prover=z3",
-    "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+    "--exec=${REPO_ROOT}/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
     "--timeout=60",
-    "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/ArrayCore.java"
+    "${REPO_ROOT}/.opencode/tooling/vek/controls/ordering/ArrayCore.java"
   ],
-  "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+  "cwd": "${REPO_ROOT}/work/verified-event-kernel-feasibility",
   "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
   "heap": "2g",
   "timeout_seconds": 300,

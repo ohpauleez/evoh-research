@@ -19,7 +19,7 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [INFO] 
 [INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ replay ---
 [WARNING] Using platform encoding (UTF-8 actually) to copy filtered resources, i.e. build is platform dependent!
-[INFO] skip non existing resourceDirectory /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/src/test/resources
+[INFO] skip non existing resourceDirectory ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/src/test/resources
 [INFO] 
 [INFO] --- maven-compiler-plugin:3.16.0:testCompile (default-testCompile) @ replay ---
 [INFO] Recompiling the module because of changed dependency.
@@ -28,10 +28,10 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [WARNING] source value 8 is obsolete and will be removed in a future release
 [WARNING] target value 8 is obsolete and will be removed in a future release
 [WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
-[INFO] /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/src/test/java/com/google/gson/common/MoreAsserts.java: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/src/test/java/com/google/gson/common/MoreAsserts.java uses or overrides a deprecated API.
-[INFO] /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/src/test/java/com/google/gson/common/MoreAsserts.java: Recompile with -Xlint:deprecation for details.
-[INFO] /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/src/test/java/com/google/gson/functional/TypeVariableTest.java: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/src/test/java/com/google/gson/functional/TypeVariableTest.java uses unchecked or unsafe operations.
-[INFO] /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/src/test/java/com/google/gson/functional/TypeVariableTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/src/test/java/com/google/gson/common/MoreAsserts.java: ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/src/test/java/com/google/gson/common/MoreAsserts.java uses or overrides a deprecated API.
+[INFO] ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/src/test/java/com/google/gson/common/MoreAsserts.java: Recompile with -Xlint:deprecation for details.
+[INFO] ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/src/test/java/com/google/gson/functional/TypeVariableTest.java: ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/src/test/java/com/google/gson/functional/TypeVariableTest.java uses unchecked or unsafe operations.
+[INFO] ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/src/test/java/com/google/gson/functional/TypeVariableTest.java: Recompile with -Xlint:unchecked for details.
 [INFO] 
 [INFO] --- maven-surefire-plugin:3.6.1:test (default-test) @ replay ---
 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
@@ -84,7 +84,7 @@ Expecting parameterized type, got class com.google.gson.functional.TypeVariableT
 [INFO] ------------------------------------------------------------------------
 [ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project replay: 
 [ERROR] 
-[ERROR] See /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/target/surefire-reports for the individual test results.
+[ERROR] See ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson/target/surefire-reports for the individual test results.
 [ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
 [ERROR] -> [Help 1]
 [ERROR] 
@@ -94,7 +94,7 @@ Expecting parameterized type, got class com.google.gson.functional.TypeVariableT
 [ERROR] For more information about the errors and possible solutions, please read the following articles:
 [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
 Command exited with non-zero status 1
-	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection /home/paul/scratch/evoh/.opencode/tooling/domain-selection --chdir /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson mvn -B -ntp -o -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 test -Dtest=com.google.gson.functional.TypeVariableTest#testSingle"
+	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson --bind ${REPO_ROOT}/.opencode/tooling/domain-selection ${REPO_ROOT}/.opencode/tooling/domain-selection --chdir ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/replay-Gson-1-buggy/gson mvn -B -ntp -o -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2 test -Dtest=com.google.gson.functional.TypeVariableTest#testSingle"
 	User time (seconds): 15.09
 	System time (seconds): 0.65
 	Percent of CPU this job got: 600%

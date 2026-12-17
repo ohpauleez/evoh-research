@@ -318,7 +318,10 @@ def test_a8_repl_bwrap_unix_broker_containment() -> None:
         max_sub_calls=4,
         custom_handler=lambda p, r, m: f"echo:{p[:20]}",
     )
-    with HarnessCGRuntime(bridge, use_bwrap=True, exec_timeout_s=30.0) as rt:
+    with (
+        tempfile.NamedTemporaryFile(prefix=".evoh-isolation-", dir=Path.home()) as host_canary,
+        HarnessCGRuntime(bridge, use_bwrap=True, exec_timeout_s=30.0) as rt,
+    ):
         rt.start("rollout-a8", context={"x": 42})
         # Sub-call works through Unix socket broker even with --unshare-net!
         r1 = rt.execute("res = llm_query('hello broker'); print(res)")
@@ -328,6 +331,8 @@ def test_a8_repl_bwrap_unix_broker_containment() -> None:
         r2 = rt.execute(
             "import os, socket\n"
             "print('HOME=' + os.environ.get('HOME', ''))\n"
+            f"assert not os.path.exists({host_canary.name!r})\n"
+            "print('HOST_CANARY_HIDDEN')\n"
             "try:\n"
             "    s = socket.create_connection(('1.1.1.1', 80), timeout=1)\n"
             "    print('NET_OK')\n"
@@ -336,7 +341,8 @@ def test_a8_repl_bwrap_unix_broker_containment() -> None:
         )
         assert r2.ok
         assert "NET_BLOCKED" in r2.stdout
-        assert "/home/paul" not in r2.stdout
+        assert "HOST_CANARY_HIDDEN" in r2.stdout
+        assert f"HOME={Path.home()}\n" not in r2.stdout
 
 
 def test_a9_belief_scope_abandoned_reopen_and_newer_pass(tmp_path: Path) -> None:

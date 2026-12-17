@@ -17,6 +17,10 @@ build/
 *.dfy.base
 *.dfy.merged
 
+# Python bytecode embeds machine-specific source locations; never publish caches.
+__pycache__/
+*.pyc
+
 # Temp files
 *.orig
 *~

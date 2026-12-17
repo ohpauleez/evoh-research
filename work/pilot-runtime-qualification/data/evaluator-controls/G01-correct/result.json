@@ -213,16 +213,16 @@
         "/usr/lib/jvm/java-21-openjdk-amd64",
         "/opt/jdk",
         "--ro-bind",
-        "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15",
+        "${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15",
         "/maven",
         "--ro-bind",
-        "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/m2-answer-free",
+        "${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/m2-answer-free",
         "/cache",
         "--ro-bind",
-        "/home/paul/.npm-packages/lib/node_modules/@opencode/cli/bin/opencode.exe",
+        "${HOME}/.npm-packages/lib/node_modules/@opencode/cli/bin/opencode.exe",
         "/opt/opencode",
         "--bind",
-        "/tmp/opencode/evoh-runtime-qualification/grade-jcpm_i6s/source",
+        "${TMP_ROOT}/evoh-runtime-qualification/grade-jcpm_i6s/source",
         "/work",
         "--dir",
         "/home/solver",
@@ -285,7 +285,7 @@
       ],
       "exit_code": 1,
       "seconds": 0.165,
-      "log": "/home/paul/scratch/evoh/work/pilot-runtime-qualification/data/evaluator-controls/G01-correct/compile.txt"
+      "log": "${REPO_ROOT}/work/pilot-runtime-qualification/data/evaluator-controls/G01-correct/compile.txt"
     }
   ],
   "scope": "bounded independent public-API grammar/string/null regression corpus"

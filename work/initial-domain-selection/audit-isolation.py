@@ -2,6 +2,7 @@
 """Inventory answer-bearing cache artifacts and trial minimal offline mounts outside the project."""
 import hashlib
 import io
+import os
 import shutil
 import subprocess
 import tarfile
@@ -84,8 +85,10 @@ def main():
                 if remove_publishing(pom):
                     metadata_edits.append(str(pom.relative_to(sanitized)))
     rows = []
+    scratch = Path(os.environ.get('EVOH_TMP_ROOT') or tempfile.gettempdir()).expanduser()
+    scratch.mkdir(parents=True, exist_ok=True)
     for repo in (('gson',) if proguard and not content_audit else ('gson', 'jackson-core')):
-        with tempfile.TemporaryDirectory(prefix='evoh-offline-', dir='/tmp/opencode') as directory:
+        with tempfile.TemporaryDirectory(prefix='evoh-offline-', dir=scratch) as directory:
             folder = Path(directory)
             data = subprocess.check_output(['git', '-C', str(ROOT / 'references/projects' / repo), 'archive', PINS[repo]])
             with tarfile.open(fileobj=io.BytesIO(data)) as archive:

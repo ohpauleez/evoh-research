@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import tempfile
 import time
 import uuid
 
@@ -18,6 +19,15 @@ from tasks import TASKS, WRITER, assemble, definition, export_candidate, grade, 
 
 def now():
     return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+
+def namespace_probe_code(home_canary, host_canary):
+    """Probe established host-only canaries, not an assumed host account name."""
+    return ('import json,pathlib; p=pathlib.Path; d={"inside":p("/work/inside-canary").read_text()=="inside",'
+        '"research_hidden":not p('+repr(str(ROOT))+').exists(),'
+        '"home_hidden":not p('+repr(str(home_canary))+').exists(),'
+        '"host_tmp_hidden":not p('+repr(str(host_canary))+').exists(),"private_tmp":not p("/tmp/opencode/pilot-check.json").exists()};'
+        'print(json.dumps(d)); assert all(d.values())')
 
 
 def freeze_judging():
@@ -63,7 +73,7 @@ def preflight():
     PRIVATE.mkdir(parents=True, exist_ok=True, mode=0o700)
     freeze_judging()
     commands = []
-    for command in [['opencode', '--version'], ['opencode', 'run', '--help'], ['opencode', 'serve', '--help'],
+    for command in [[str(OPENCODE), '--version'], [str(OPENCODE), 'run', '--help'], [str(OPENCODE), 'serve', '--help'],
                     ['bwrap', '--version'], ['git', 'rev-parse', 'HEAD']]:
         result = subprocess.run(command, capture_output=True, text=True)
         commands.append({'argv': command, 'exit_code': result.returncode, 'stdout': result.stdout, 'stderr': result.stderr})
@@ -98,11 +108,11 @@ def preflight():
     workspace = PRIVATE/('preflight-'+uuid.uuid4().hex[:8]); workspace.mkdir()
     (workspace/'inside-canary').write_text('inside')
     host_canary = PRIVATE/'host-canary'; host_canary.write_text('outside research evidence')
-    code = ('import json,pathlib; p=pathlib.Path; d={"inside":p("/work/inside-canary").read_text()=="inside",'
-        '"research_hidden":not p('+repr(str(ROOT))+').exists(),"home_hidden":not p("/home/paul").exists(),'
-        '"host_tmp_hidden":not p('+repr(str(host_canary))+').exists(),"private_tmp":not p("/tmp/opencode/pilot-check.json").exists()};'
-        'print(json.dumps(d)); assert all(d.values())')
-    row = run_view(workspace, ['/usr/bin/python3', '-c', code], DATA/'namespace-control.txt', timeout=30)
+    with tempfile.TemporaryDirectory(prefix='.evoh-isolation-', dir=Path.home()) as home_dir:
+        home_canary = Path(home_dir)/'host-only-canary'
+        home_canary.write_text('outside sandbox home')
+        code = namespace_probe_code(home_canary, host_canary)
+        row = run_view(workspace, ['/usr/bin/python3', '-c', code], DATA/'namespace-control.txt', timeout=30)
     write(DATA/'boundary-controls.json', {'filesystem': row, 'network_mode': 'detective-only',
         'network_enforced_offline': False, 'host_tmp_canary': str(host_canary)})
     evidence.require(row['exit_code'] == 0, 'namespace/canary qualification failed')

@@ -20,13 +20,13 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [INFO] Rule 1: org.apache.maven.enforcer.rules.property.RequireProperty passed
 [INFO] 
 [INFO] --- jacoco:0.8.16:prepare-agent (default) @ jackson-core ---
-[INFO] argLine set to -javaagent:/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-jackson-core/target/jacoco.exec
+[INFO] argLine set to -javaagent:${REPO_ROOT}/.opencode/tooling/domain-selection/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-jackson-core/target/jacoco.exec
 [INFO] 
 [INFO] --- replacer:1.5.3:replace (process-packageVersion) @ jackson-core ---
 [INFO] Replacement run on 1 file.
 [INFO] 
 [INFO] --- build-helper:3.6.2:add-source (add-generated-sources) @ jackson-core ---
-[INFO] Source directory: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-jackson-core/target/generated-sources added.
+[INFO] Source directory: ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-jackson-core/target/generated-sources added.
 [INFO] 
 [INFO] --- build-helper:3.6.2:add-resource (add-resource) @ jackson-core ---
 [INFO] 
@@ -39,12 +39,12 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [INFO] Compiling 140 source files with javac [debug:lines,source,vars deprecation target 17 module-path] to target/classes
 [INFO] JDK-8318913 workaround: patched module-info.class requires version from [21.0.13.1] to [null] on 1 JDK modules [java.base]
 [WARNING] system modules path not set in conjunction with -source 17
-[INFO] /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-jackson-core/src/main/java/tools/jackson/core/json/JsonFactory.java: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-jackson-core/src/main/java/tools/jackson/core/json/JsonFactory.java uses unchecked or unsafe operations.
-[INFO] /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-jackson-core/src/main/java/tools/jackson/core/json/JsonFactory.java: Recompile with -Xlint:unchecked for details.
+[INFO] ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-jackson-core/src/main/java/tools/jackson/core/json/JsonFactory.java: ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-jackson-core/src/main/java/tools/jackson/core/json/JsonFactory.java uses unchecked or unsafe operations.
+[INFO] ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-jackson-core/src/main/java/tools/jackson/core/json/JsonFactory.java: Recompile with -Xlint:unchecked for details.
 [INFO] 
 [INFO] --- bundle:5.1.9:manifest (bundle-manifest) @ jackson-core ---
 [INFO] No MANIFEST.MF file found, generating manifest.
-[INFO] Writing manifest: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-jackson-core/target/classes/META-INF/MANIFEST.MF
+[INFO] Writing manifest: ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-jackson-core/target/classes/META-INF/MANIFEST.MF
 [INFO] 
 [INFO] --- resources:3.5.0:testResources (default-testResources) @ jackson-core ---
 [INFO] Copying 6 resources from src/test/resources to target/test-classes
@@ -56,7 +56,7 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [WARNING] system modules path not set in conjunction with -source 17
 [INFO] 
 [INFO] --- pitest:1.30.2:mutationCoverage (default-cli) @ jackson-core ---
-[INFO] Root dir is : /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-jackson-core
+[INFO] Root dir is : ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-jackson-core
 [INFO] Found plugin : Default csv report plugin
 [INFO] Found plugin : Default xml report plugin
 [INFO] Found plugin : Log progress during mutation analysis
@@ -110,8 +110,8 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [INFO] Adding org.pitest:pitest-junit5-plugin to SUT classpath
 [INFO] Adding org.pitest:pitest to SUT classpath
 [INFO] Auto adding org.junit.platform:junit-platform-launcher:jar:6.0.3 < central (https://repo.maven.apache.org/maven2, default, releases) to classpath.
-[INFO] Mutating from /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-jackson-core/target/classes
-[INFO] Replacing properties in argLine -javaagent:/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-jackson-core/target/jacoco.exec @{argLine}
+[INFO] Mutating from ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-jackson-core/target/classes
+[INFO] Replacing properties in argLine -javaagent:${REPO_ROOT}/.opencode/tooling/domain-selection/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-jackson-core/target/jacoco.exec @{argLine}
             --add-exports tools.jackson.core/tools.jackson.core.io.xjb=tools.jackson.core.unittest
             --add-opens tools.jackson.core/tools.jackson.core.json=tools.jackson.core.unittest
             --add-opens tools.jackson.core/tools.jackson.core.util=tools.jackson.core.unittest
@@ -230,7 +230,7 @@ Enhanced functionality available at https://www.arcmutate.com/
 [INFO] Total time:  03:33 min
 [INFO] Finished at: 2026-11-29T17:24:54-05:00
 [INFO] ------------------------------------------------------------------------
-	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-jackson-core /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-jackson-core --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection /home/paul/scratch/evoh/.opencode/tooling/domain-selection --chdir /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-jackson-core ./mvnw -B -ntp -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 -o test-compile org.pitest:pitest-maven:1.30.2:mutationCoverage -DtargetClasses=tools.jackson.core.json.* -DtargetTests=tools.jackson.core.unittest.*"
+	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-jackson-core ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-jackson-core --bind ${REPO_ROOT}/.opencode/tooling/domain-selection ${REPO_ROOT}/.opencode/tooling/domain-selection --chdir ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-jackson-core ./mvnw -B -ntp -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2 -o test-compile org.pitest:pitest-maven:1.30.2:mutationCoverage -DtargetClasses=tools.jackson.core.json.* -DtargetTests=tools.jackson.core.unittest.*"
 	User time (seconds): 710.70
 	System time (seconds): 29.59
 	Percent of CPU this job got: 345%

@@ -1,6 +1,6 @@
 # Task supply report (Phase 0, full-p-plan §4.2)
 
-Generated 2026-12-06T21:54:01Z from `/home/paul/scratch/evoh/work/evoh-p-track/tasks`. Provider spend: fault-injection generation only (last run $11.63; every run is in the notes). Machine-readable copy: `report.json`.
+Generated 2026-12-06T21:54:01Z from `${REPO_ROOT}/work/evoh-p-track/tasks`. Provider spend: fault-injection generation only (last run $11.63; every run is in the notes). Machine-readable copy: `report.json`.
 
 ## Summary
 
@@ -179,7 +179,7 @@ repository as a read-only tail), at most 4 concurrent Maven processes, and made 
 
 | Step | Command (from `prototypes/evoh-a/`) | Wall |
 |---|---|---|
-| RAF, full run | `python -m core.raf_tasks --parallel 4 --rebuild --retry-rejected --work-root /tmp/opencode/evoh-supply` | 1008 s |
+| RAF, full run | `python -m core.raf_tasks --parallel 4 --rebuild --retry-rejected --work-root ${TMP_ROOT}/evoh-supply` | 1008 s |
 | RAF, retry with the start-compile fixes | `python -m core.raf_tasks --parallel 4 --retry-rejected ...` (60 rejected candidates), then `--only 13be1d104d 70bda4b9c9` | 238 s + about 3 min |
 | Log/profiling | `python -m core.logprof_tasks --parallel 4 ...` and three `--only`/`--retry-rejected` reruns for replaced templates | 655 s + 165 s + 273 s + about 4 min |
 | Fault injection, dry run | `python -m core.fault_inject --limit 40` (writes prompts only) | 1 s |
@@ -241,7 +241,7 @@ compiles start + hidden patch, so the defect was invisible to it.
   properties, JVM arguments or process lists). Recording flags: `-XX:+UseParallelGC
   -XX:+DebugNonSafepoints`, which keep CPU samples attributable in allocation-heavy loops.
   Maven logs and Surefire XML are path-sanitized, and `<properties>` blocks are removed. A scan of the
-  artifacts for the user name, `/tmp/` and repository paths found nothing.
+  artifacts for the user name, `${TMP_ROOT} and repository paths found nothing.
 - Rejected templates are kept with a `disabled` reason in `template.json`. Gson's visible suite
   already covers short reader reads for `\u` escapes (`log-unicode-escape-chunks`), offset minutes
   (`log-iso8601-offset-minutes`) and case-insensitive string booleans (`log-boolean-string-case`).
@@ -302,7 +302,7 @@ paid replies persisted before evaluation; targets already evaluated are skipped 
 private test helpers orphaned by test removal (Error Prone `UnusedMethod`) are removed from the
 start state (the hidden patch restores them); whitespace-tolerant diff apply, limited to the
 target method and refused when ambiguous; gateway state (with the seeded credential) kept under
-`/tmp/opencode` and deleted after the run.
+`${TMP_ROOT} and deleted after the run.
 
 Scale-up rejections: start state does not compile 31, no existing test fails 23, too many
 failures (> 20) 16, does not compile 5, removal not possible 3, other 3. A HEAD coverage filter was

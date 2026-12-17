@@ -1,7 +1,7 @@
 Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [INFO] Scanning for projects...
 [ERROR] [ERROR] Some problems were encountered while processing the POMs:
-[ERROR] Malformed POM /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson/pom.xml: Expected root element 'project' but found 'ns0:project' (position: START_TAG seen ...en.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">... @2:210)  @ /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson/pom.xml, line 2, column 210
+[ERROR] Malformed POM ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-gson/gson/pom.xml: Expected root element 'project' but found 'ns0:project' (position: START_TAG seen ...en.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">... @2:210)  @ ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-gson/gson/pom.xml, line 2, column 210
 [ERROR] 'modelVersion' is missing. @ line 2, column 210
 [FATAL] 'groupId' is missing. @ line 2, column 210
 [FATAL] 'artifactId' is missing. @ line 2, column 210
@@ -9,8 +9,8 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
  @ 
 [ERROR] The build could not read 1 project -> [Help 1]
 [ERROR]   
-[ERROR]   The project [unknown-group-id]:[unknown-artifact-id]:[unknown-version] (/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson/pom.xml) has 5 errors
-[ERROR]     Malformed POM /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson/pom.xml: Expected root element 'project' but found 'ns0:project' (position: START_TAG seen ...en.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">... @2:210)  @ /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson/pom.xml, line 2, column 210 -> [Help 2]
+[ERROR]   The project [unknown-group-id]:[unknown-artifact-id]:[unknown-version] (${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-gson/gson/pom.xml) has 5 errors
+[ERROR]     Malformed POM ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-gson/gson/pom.xml: Expected root element 'project' but found 'ns0:project' (position: START_TAG seen ...en.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">... @2:210)  @ ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-gson/gson/pom.xml, line 2, column 210 -> [Help 2]
 [ERROR]     'modelVersion' is missing. @ line 2, column 210
 [ERROR]     'groupId' is missing. @ line 2, column 210
 [ERROR]     'artifactId' is missing. @ line 2, column 210
@@ -23,7 +23,7 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/ProjectBuildingException
 [ERROR] [Help 2] http://cwiki.apache.org/confluence/display/MAVEN/ModelParseException
 Command exited with non-zero status 1
-	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection /home/paul/scratch/evoh/.opencode/tooling/domain-selection --chdir /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson mvn -B -ntp -o -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 org.pitest:pitest-maven:1.30.2:mutationCoverage -DtargetClasses=com.google.gson.stream.* -DtargetTests=com.google.gson.stream.* -Dverbose=true"
+	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-gson/gson ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-gson/gson --bind ${REPO_ROOT}/.opencode/tooling/domain-selection ${REPO_ROOT}/.opencode/tooling/domain-selection --chdir ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-gson/gson mvn -B -ntp -o -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2 org.pitest:pitest-maven:1.30.2:mutationCoverage -DtargetClasses=com.google.gson.stream.* -DtargetTests=com.google.gson.stream.* -Dverbose=true"
 	User time (seconds): 1.82
 	System time (seconds): 0.18
 	Percent of CPU this job got: 341%

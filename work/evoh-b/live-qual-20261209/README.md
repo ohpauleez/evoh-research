@@ -98,7 +98,7 @@ task fact.
 3. **The seeded Copilot credential stayed in kept gateway state** (security).
    - **Cause:** only the P-track study runner scrubbed credentials. 42 gateway state directories kept under this
      directory still held the credential row.
-   - **Remediation:** all 600 gateway state roots under `work/evoh-b/` and `/tmp/opencode/` were scrubbed (0 rows
+   - **Remediation:** all 600 gateway state roots under `work/evoh-b/` and `${TMP_ROOT}/` were scrubbed (0 rows
      remain). No token string appears in any file. No other `work/` area holds gateway databases, and nothing was
      committed.
    - **Fix:** `OpenCodeGatewayService.stop()` now scrubs after every seeded start, including a start that fails

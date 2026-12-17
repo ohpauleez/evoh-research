@@ -18,30 +18,30 @@
       "id": "esc",
       "attempt": 2,
       "argv": [
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml",
         "--esc",
         "--progress",
         "--code-math=safe",
         "--spec-math=bigint",
         "--prover=z3",
-        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--exec=${REPO_ROOT}/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
         "--timeout=60",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/ArrayCore.java"
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/src/ArrayCore.java"
       ],
       "actual_argv": [
         "/usr/bin/time",
         "-v",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml",
         "--esc",
         "--progress",
         "--code-math=safe",
         "--spec-math=bigint",
         "--prover=z3",
-        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--exec=${REPO_ROOT}/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
         "--timeout=60",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/ArrayCore.java"
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/src/ArrayCore.java"
       ],
-      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "cwd": "${REPO_ROOT}/work/verified-event-kernel-feasibility",
       "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
       "heap": "2g",
       "timeout_seconds": 300,
@@ -63,32 +63,32 @@
       "id": "feasible",
       "attempt": 2,
       "argv": [
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml",
         "--esc",
         "--progress",
         "--code-math=safe",
         "--spec-math=bigint",
         "--prover=z3",
-        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--exec=${REPO_ROOT}/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
         "--timeout=60",
         "--check-feasibility=all",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/ArrayCore.java"
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/src/ArrayCore.java"
       ],
       "actual_argv": [
         "/usr/bin/time",
         "-v",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml",
         "--esc",
         "--progress",
         "--code-math=safe",
         "--spec-math=bigint",
         "--prover=z3",
-        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--exec=${REPO_ROOT}/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
         "--timeout=60",
         "--check-feasibility=all",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/ArrayCore.java"
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/src/ArrayCore.java"
       ],
-      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "cwd": "${REPO_ROOT}/work/verified-event-kernel-feasibility",
       "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
       "heap": "2g",
       "timeout_seconds": 300,
@@ -113,7 +113,7 @@
         "mvn",
         "-B",
         "-ntp",
-        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/vek/m2",
+        "-Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/vek/m2",
         "test"
       ],
       "actual_argv": [
@@ -122,10 +122,10 @@
         "mvn",
         "-B",
         "-ntp",
-        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/vek/m2",
+        "-Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/vek/m2",
         "test"
       ],
-      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "cwd": "${REPO_ROOT}/work/verified-event-kernel-feasibility",
       "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
       "heap": "4g",
       "timeout_seconds": 900,
@@ -149,10 +149,10 @@
         "-Xlint:all",
         "-Werror",
         "-d",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/jdk25-classes",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/Smoke.java",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/Scheduler.java",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/ArrayCore.java"
+        "${REPO_ROOT}/.opencode/tooling/vek/jdk25-classes",
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/src/Smoke.java",
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/src/Scheduler.java",
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/src/ArrayCore.java"
       ],
       "actual_argv": [
         "/usr/bin/time",
@@ -161,12 +161,12 @@
         "-Xlint:all",
         "-Werror",
         "-d",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/jdk25-classes",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/Smoke.java",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/Scheduler.java",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/ArrayCore.java"
+        "${REPO_ROOT}/.opencode/tooling/vek/jdk25-classes",
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/src/Smoke.java",
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/src/Scheduler.java",
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/src/ArrayCore.java"
       ],
-      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "cwd": "${REPO_ROOT}/work/verified-event-kernel-feasibility",
       "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
       "heap": "2g",
       "timeout_seconds": 300,
@@ -189,7 +189,7 @@
         "/usr/lib/jvm/java-25-openjdk-amd64/bin/java",
         "-ea",
         "-cp",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/jdk25-classes",
+        "${REPO_ROOT}/.opencode/tooling/vek/jdk25-classes",
         "vek.Smoke"
       ],
       "actual_argv": [
@@ -198,10 +198,10 @@
         "/usr/lib/jvm/java-25-openjdk-amd64/bin/java",
         "-ea",
         "-cp",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/jdk25-classes",
+        "${REPO_ROOT}/.opencode/tooling/vek/jdk25-classes",
         "vek.Smoke"
       ],
-      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "cwd": "${REPO_ROOT}/work/verified-event-kernel-feasibility",
       "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
       "heap": "2g",
       "timeout_seconds": 300,
@@ -221,30 +221,30 @@
       "id": "control-ordering",
       "attempt": 2,
       "argv": [
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml",
         "--esc",
         "--progress",
         "--code-math=safe",
         "--spec-math=bigint",
         "--prover=z3",
-        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--exec=${REPO_ROOT}/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
         "--timeout=60",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/ArrayCore.java"
+        "${REPO_ROOT}/.opencode/tooling/vek/controls/ordering/ArrayCore.java"
       ],
       "actual_argv": [
         "/usr/bin/time",
         "-v",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml",
         "--esc",
         "--progress",
         "--code-math=safe",
         "--spec-math=bigint",
         "--prover=z3",
-        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--exec=${REPO_ROOT}/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
         "--timeout=60",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/ArrayCore.java"
+        "${REPO_ROOT}/.opencode/tooling/vek/controls/ordering/ArrayCore.java"
       ],
-      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "cwd": "${REPO_ROOT}/work/verified-event-kernel-feasibility",
       "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
       "heap": "2g",
       "timeout_seconds": 300,
@@ -260,7 +260,7 @@
       "expected_failure": true,
       "peak_process_rss_kib": 235812,
       "diagnostics": [
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/ArrayCore.java:23: verify: The prover cannot establish an assertion (LoopInvariant) in method first",
+        "${REPO_ROOT}/.opencode/tooling/vek/controls/ordering/ArrayCore.java:23: verify: The prover cannot establish an assertion (LoopInvariant) in method first",
         "  Error:        0"
       ]
     },
@@ -270,20 +270,20 @@
       "argv": [
         "/usr/lib/jvm/java-21-openjdk-amd64/bin/javac",
         "-d",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/classes",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/ArrayCore.java",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/BehaviorControl.java"
+        "${REPO_ROOT}/.opencode/tooling/vek/controls/ordering/classes",
+        "${REPO_ROOT}/.opencode/tooling/vek/controls/ordering/ArrayCore.java",
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/controls/BehaviorControl.java"
       ],
       "actual_argv": [
         "/usr/bin/time",
         "-v",
         "/usr/lib/jvm/java-21-openjdk-amd64/bin/javac",
         "-d",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/classes",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/ArrayCore.java",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/BehaviorControl.java"
+        "${REPO_ROOT}/.opencode/tooling/vek/controls/ordering/classes",
+        "${REPO_ROOT}/.opencode/tooling/vek/controls/ordering/ArrayCore.java",
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/controls/BehaviorControl.java"
       ],
-      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "cwd": "${REPO_ROOT}/work/verified-event-kernel-feasibility",
       "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
       "heap": "2g",
       "timeout_seconds": 300,
@@ -305,7 +305,7 @@
       "argv": [
         "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
         "-cp",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/classes",
+        "${REPO_ROOT}/.opencode/tooling/vek/controls/ordering/classes",
         "vek.BehaviorControl",
         "ordering"
       ],
@@ -314,11 +314,11 @@
         "-v",
         "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
         "-cp",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/classes",
+        "${REPO_ROOT}/.opencode/tooling/vek/controls/ordering/classes",
         "vek.BehaviorControl",
         "ordering"
       ],
-      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "cwd": "${REPO_ROOT}/work/verified-event-kernel-feasibility",
       "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
       "heap": "2g",
       "timeout_seconds": 300,
@@ -341,30 +341,30 @@
       "id": "control-preservation",
       "attempt": 2,
       "argv": [
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml",
         "--esc",
         "--progress",
         "--code-math=safe",
         "--spec-math=bigint",
         "--prover=z3",
-        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--exec=${REPO_ROOT}/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
         "--timeout=60",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java"
+        "${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/ArrayCore.java"
       ],
       "actual_argv": [
         "/usr/bin/time",
         "-v",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml",
         "--esc",
         "--progress",
         "--code-math=safe",
         "--spec-math=bigint",
         "--prover=z3",
-        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--exec=${REPO_ROOT}/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
         "--timeout=60",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java"
+        "${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/ArrayCore.java"
       ],
-      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "cwd": "${REPO_ROOT}/work/verified-event-kernel-feasibility",
       "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
       "heap": "2g",
       "timeout_seconds": 300,
@@ -380,10 +380,10 @@
       "expected_failure": true,
       "peak_process_rss_kib": 219656,
       "diagnostics": [
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:48: verify: The prover cannot establish an assertion (Assignable: /home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:41:) in method remove: pending[(slot + 1) % pending.length]",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:41: verify: Associated declaration: /home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:48:",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:46: verify: The prover cannot establish an assertion (Postcondition: /home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:43:) in method remove",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:43: verify: Associated declaration: /home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:46:",
+        "${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/ArrayCore.java:48: verify: The prover cannot establish an assertion (Assignable: ${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/ArrayCore.java:41:) in method remove: pending[(slot + 1) % pending.length]",
+        "${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/ArrayCore.java:41: verify: Associated declaration: ${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/ArrayCore.java:48:",
+        "${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/ArrayCore.java:46: verify: The prover cannot establish an assertion (Postcondition: ${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/ArrayCore.java:43:) in method remove",
+        "${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/ArrayCore.java:43: verify: Associated declaration: ${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/ArrayCore.java:46:",
         "  Error:        0"
       ]
     },
@@ -393,20 +393,20 @@
       "argv": [
         "/usr/lib/jvm/java-21-openjdk-amd64/bin/javac",
         "-d",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/classes",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/BehaviorControl.java"
+        "${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/classes",
+        "${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/ArrayCore.java",
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/controls/BehaviorControl.java"
       ],
       "actual_argv": [
         "/usr/bin/time",
         "-v",
         "/usr/lib/jvm/java-21-openjdk-amd64/bin/javac",
         "-d",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/classes",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/BehaviorControl.java"
+        "${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/classes",
+        "${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/ArrayCore.java",
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/controls/BehaviorControl.java"
       ],
-      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "cwd": "${REPO_ROOT}/work/verified-event-kernel-feasibility",
       "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
       "heap": "2g",
       "timeout_seconds": 300,
@@ -428,7 +428,7 @@
       "argv": [
         "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
         "-cp",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/classes",
+        "${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/classes",
         "vek.BehaviorControl",
         "preservation"
       ],
@@ -437,11 +437,11 @@
         "-v",
         "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
         "-cp",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/classes",
+        "${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/classes",
         "vek.BehaviorControl",
         "preservation"
       ],
-      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "cwd": "${REPO_ROOT}/work/verified-event-kernel-feasibility",
       "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
       "heap": "2g",
       "timeout_seconds": 300,
@@ -464,32 +464,32 @@
       "id": "control-inconsistent",
       "attempt": 2,
       "argv": [
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml",
         "--esc",
         "--progress",
         "--code-math=safe",
         "--spec-math=bigint",
         "--prover=z3",
-        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--exec=${REPO_ROOT}/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
         "--timeout=60",
         "--check-feasibility=all",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java"
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java"
       ],
       "actual_argv": [
         "/usr/bin/time",
         "-v",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml",
         "--esc",
         "--progress",
         "--code-math=safe",
         "--spec-math=bigint",
         "--prover=z3",
-        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--exec=${REPO_ROOT}/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
         "--timeout=60",
         "--check-feasibility=all",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java"
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java"
       ],
-      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "cwd": "${REPO_ROOT}/work/verified-event-kernel-feasibility",
       "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
       "heap": "2g",
       "timeout_seconds": 300,
@@ -505,7 +505,7 @@
       "expected_failure": true,
       "peak_process_rss_kib": 227472,
       "diagnostics": [
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java:13: verify: Invariants+Preconditions appear to be contradictory in method vek.Inconsistent.impossible(int)",
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/controls/Inconsistent.java:13: verify: Invariants+Preconditions appear to be contradictory in method vek.Inconsistent.impossible(int)",
         "  Error:        0"
       ]
     }
@@ -515,30 +515,30 @@
       "id": "language-probe",
       "attempt": 1,
       "argv": [
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml",
         "--esc",
         "--progress",
         "--code-math=safe",
         "--spec-math=bigint",
         "--prover=z3",
-        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--exec=${REPO_ROOT}/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
         "--timeout=60",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/probes/LanguageProbe.java"
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/probes/LanguageProbe.java"
       ],
       "actual_argv": [
         "/usr/bin/time",
         "-v",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml",
         "--esc",
         "--progress",
         "--code-math=safe",
         "--spec-math=bigint",
         "--prover=z3",
-        "--exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
+        "--exec=${REPO_ROOT}/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0",
         "--timeout=60",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/probes/LanguageProbe.java"
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/probes/LanguageProbe.java"
       ],
-      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "cwd": "${REPO_ROOT}/work/verified-event-kernel-feasibility",
       "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
       "heap": "2g",
       "timeout_seconds": 300,
@@ -560,28 +560,28 @@
       "id": "rac-compile",
       "attempt": 1,
       "argv": [
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml",
         "--rac",
         "--show-not-executable",
         "--show-not-implemented",
         "-d",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/rac-classes",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/ArrayCore.java",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/BehaviorControl.java"
+        "${REPO_ROOT}/.opencode/tooling/vek/rac-classes",
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/src/ArrayCore.java",
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/controls/BehaviorControl.java"
       ],
       "actual_argv": [
         "/usr/bin/time",
         "-v",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml",
+        "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml",
         "--rac",
         "--show-not-executable",
         "--show-not-implemented",
         "-d",
-        "/home/paul/scratch/evoh/.opencode/tooling/vek/rac-classes",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/src/ArrayCore.java",
-        "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility/data/controls/BehaviorControl.java"
+        "${REPO_ROOT}/.opencode/tooling/vek/rac-classes",
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/src/ArrayCore.java",
+        "${REPO_ROOT}/work/verified-event-kernel-feasibility/data/controls/BehaviorControl.java"
       ],
-      "cwd": "/home/paul/scratch/evoh/work/verified-event-kernel-feasibility",
+      "cwd": "${REPO_ROOT}/work/verified-event-kernel-feasibility",
       "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
       "heap": "2g",
       "timeout_seconds": 300,

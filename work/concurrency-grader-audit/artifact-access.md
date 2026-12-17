@@ -12,7 +12,7 @@ Verify all archived bytes without modifying the workspace:
 python3 work/concurrency-grader-audit/archive_history.py verify
 ```
 
-For inspection, extract a selected archive into a fresh private directory under `/tmp/opencode`
+For inspection, extract a selected archive into a fresh private directory under `${TMP_ROOT}
 using Python `tarfile.extractall(..., filter='data')`, then check its directory identity against
 the catalog's `source_tree_sha256`. Expanded copies were removed only after archive verification
 and an actual byte-exact extraction round trip. The original pilot/frontier model runs, graders,

@@ -121,7 +121,7 @@ junit.framework.AssertionFailedError: Expected an exception with one of substrin
 [INFO] ------------------------------------------------------------------------
 [ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project replay: There are test failures.
 [ERROR] 
-[ERROR] See /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-JacksonCore-1-buggy/target/surefire-reports for the individual test results.
+[ERROR] See ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/replay-JacksonCore-1-buggy/target/surefire-reports for the individual test results.
 [ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
 [ERROR] -> [Help 1]
 [ERROR] 
@@ -131,7 +131,7 @@ junit.framework.AssertionFailedError: Expected an exception with one of substrin
 [ERROR] For more information about the errors and possible solutions, please read the following articles:
 [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
 Command exited with non-zero status 1
-	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-JacksonCore-1-buggy /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-JacksonCore-1-buggy --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection /home/paul/scratch/evoh/.opencode/tooling/domain-selection --chdir /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/replay-JacksonCore-1-buggy mvn -B -ntp -o -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 test -Dtest=com.fasterxml.jackson.core.json.TestParserNonStandard#testAllowNaN"
+	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/replay-JacksonCore-1-buggy ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/replay-JacksonCore-1-buggy --bind ${REPO_ROOT}/.opencode/tooling/domain-selection ${REPO_ROOT}/.opencode/tooling/domain-selection --chdir ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/replay-JacksonCore-1-buggy mvn -B -ntp -o -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2 test -Dtest=com.fasterxml.jackson.core.json.TestParserNonStandard#testAllowNaN"
 	User time (seconds): 15.23
 	System time (seconds): 0.68
 	Percent of CPU this job got: 605%

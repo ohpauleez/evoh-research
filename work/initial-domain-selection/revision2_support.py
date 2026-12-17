@@ -5,6 +5,7 @@ import os
 import re
 import signal
 import subprocess
+import sys
 import tarfile
 import time
 from pathlib import Path
@@ -14,7 +15,10 @@ WORK = ROOT / 'work/initial-domain-selection'
 DATA = WORK / 'data/revision2'
 TOOLS = ROOT / '.opencode/tooling/domain-selection'
 CACHE = TOOLS / 'm2'
-JAVA = Path('/usr/lib/jvm/java-21-openjdk-amd64')
+sys.path.insert(0, str(ROOT/'work/support'))
+from java_tools import jdk_home
+
+JAVA = jdk_home(21)
 PINS = {'gson': '2bc8b5ea5b4a229e07f7823325434c91219633ac',
         'jackson-core': '65af7eac00362fbf0ef400b6017f88e85e62afd2'}
 

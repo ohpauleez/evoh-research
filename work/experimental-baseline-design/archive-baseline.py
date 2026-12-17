@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import shutil
 import tempfile
+import os
 
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location('provenance', HERE.parent/'support/provenance.py')
@@ -20,7 +21,7 @@ def main():
     for name, digest in receipt['hashes'].items():
         provenance.require(provenance.sha(HERE/name) == digest, 'pre-archive drift: '+name)
     destination.parent.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='baseline-archive-', dir='/tmp/opencode') as temp:
+    with tempfile.TemporaryDirectory(prefix='baseline-archive-', dir=os.environ.get('EVOH_TMP_ROOT') or None) as temp:
         root = Path(temp)/'baseline-v1'
         for name in paths:
             target = root/name

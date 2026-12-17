@@ -2,7 +2,7 @@
   "schema_version": 1,
   "protocol_id": "pilot-v1",
   "observed_at": "2026-12-01T19:53:44.986643+00:00",
-  "location": "/tmp/opencode/pilot-registry-uinrmes0",
+  "location": "${TMP_ROOT}/pilot-registry-uinrmes0",
   "session_id": null,
   "sandboxed": false,
   "scope": "empty outside-project location on host service; no solver session/model call; does not close F1a/F1b/TRACE",
@@ -24,7 +24,7 @@
           "http://127.0.0.1:49374"
         ],
         "paths": {
-          "tmp": "/tmp/opencode"
+          "tmp": "${TMP_ROOT}"
         }
       }
     },
@@ -35,16 +35,16 @@
         "get",
         "/api/location",
         "--param",
-        "location={\"directory\":\"/tmp/opencode/pilot-registry-uinrmes0\"}"
+        "location={\"directory\":\"${TMP_ROOT}/pilot-registry-uinrmes0\"}"
       ],
       "exit_code": 0,
       "status": "observed",
       "value": {
-        "directory": "/home/paul",
+        "directory": "${HOME}",
         "project": {
           "id": "e4bda74dc57da2ef92156de13156cb49334fa12e",
-          "directory": "/home/paul",
-          "canonical": "/home/paul"
+          "directory": "${HOME}",
+          "canonical": "${HOME}"
         }
       }
     },
@@ -55,14 +55,14 @@
         "get",
         "/api/config",
         "--param",
-        "location={\"directory\":\"/tmp/opencode/pilot-registry-uinrmes0\"}"
+        "location={\"directory\":\"${TMP_ROOT}/pilot-registry-uinrmes0\"}"
       ],
       "exit_code": 0,
       "status": "observed",
       "value": [
         {
           "type": "document",
-          "path": "/home/paul/.config/opencode/opencode.json",
+          "path": "${HOME}/.config/opencode/opencode.json",
           "info": {
             "$schema": "https://opencode.ai/config.json",
             "default_agent": "plan",
@@ -79,7 +79,7 @@
             "lsp": {
               "alloy-lsp": {
                 "command": [
-                  "/home/paul/bin/alloy",
+                  "${HOME}/bin/alloy",
                   "lsp"
                 ],
                 "extensions": [
@@ -105,7 +105,7 @@
         },
         {
           "type": "directory",
-          "path": "/home/paul/.config/opencode"
+          "path": "${HOME}/.config/opencode"
         }
       ]
     },
@@ -116,13 +116,13 @@
         "get",
         "/api/agent/build",
         "--param",
-        "location={\"directory\":\"/tmp/opencode/pilot-registry-uinrmes0\"}"
+        "location={\"directory\":\"${TMP_ROOT}/pilot-registry-uinrmes0\"}"
       ],
       "exit_code": 0,
       "status": "observed",
       "value": {
         "location": {
-          "directory": "/home/paul"
+          "directory": "${HOME}"
         },
         "data": {
           "id": "build",
@@ -163,22 +163,22 @@
             },
             {
               "action": "external_directory",
-              "resource": "/home/paul/.local/share/opencode/shell/*/*",
+              "resource": "${HOME}/.local/share/opencode/shell/*/*",
               "effect": "allow"
             },
             {
               "action": "external_directory",
-              "resource": "/home/paul/.local/share/opencode/tool-output/*",
+              "resource": "${HOME}/.local/share/opencode/tool-output/*",
               "effect": "allow"
             },
             {
               "action": "external_directory",
-              "resource": "/tmp/opencode/*",
+              "resource": "${TMP_ROOT}/*",
               "effect": "allow"
             },
             {
               "action": "external_directory",
-              "resource": "/home/paul/.config/opencode/*",
+              "resource": "${HOME}/.config/opencode/*",
               "effect": "allow"
             },
             {
@@ -203,13 +203,13 @@
         "get",
         "/api/model/default",
         "--param",
-        "location={\"directory\":\"/tmp/opencode/pilot-registry-uinrmes0\"}"
+        "location={\"directory\":\"${TMP_ROOT}/pilot-registry-uinrmes0\"}"
       ],
       "exit_code": 0,
       "status": "observed",
       "value": {
         "location": {
-          "directory": "/home/paul"
+          "directory": "${HOME}"
         },
         "data": {
           "id": "seaglass-alpha-free",
@@ -302,13 +302,13 @@
         "get",
         "/api/skill",
         "--param",
-        "location={\"directory\":\"/tmp/opencode/pilot-registry-uinrmes0\"}"
+        "location={\"directory\":\"${TMP_ROOT}/pilot-registry-uinrmes0\"}"
       ],
       "exit_code": 0,
       "status": "observed",
       "value": {
         "location": {
-          "directory": "/home/paul"
+          "directory": "${HOME}"
         },
         "data": [
           {
@@ -344,13 +344,13 @@
         "get",
         "/api/plugin",
         "--param",
-        "location={\"directory\":\"/tmp/opencode/pilot-registry-uinrmes0\"}"
+        "location={\"directory\":\"${TMP_ROOT}/pilot-registry-uinrmes0\"}"
       ],
       "exit_code": 0,
       "status": "observed",
       "value": {
         "location": {
-          "directory": "/home/paul"
+          "directory": "${HOME}"
         },
         "data": [
           {
@@ -1396,13 +1396,13 @@
         "get",
         "/api/mcp",
         "--param",
-        "location={\"directory\":\"/tmp/opencode/pilot-registry-uinrmes0\"}"
+        "location={\"directory\":\"${TMP_ROOT}/pilot-registry-uinrmes0\"}"
       ],
       "exit_code": 0,
       "status": "observed",
       "value": {
         "location": {
-          "directory": "/home/paul"
+          "directory": "${HOME}"
         },
         "data": [
           {
@@ -1430,13 +1430,13 @@
         "get",
         "/api/reference",
         "--param",
-        "location={\"directory\":\"/tmp/opencode/pilot-registry-uinrmes0\"}"
+        "location={\"directory\":\"${TMP_ROOT}/pilot-registry-uinrmes0\"}"
       ],
       "exit_code": 0,
       "status": "observed",
       "value": {
         "location": {
-          "directory": "/home/paul"
+          "directory": "${HOME}"
         },
         "data": []
       },
@@ -1453,7 +1453,7 @@
       "status": "observed",
       "value": [
         {
-          "directory": "/home/paul"
+          "directory": "${HOME}"
         }
       ]
     },

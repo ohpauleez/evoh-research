@@ -92,9 +92,11 @@ def _within(path: Path, roots: Sequence[Path]) -> bool:
 
 def _jfr_text(path: Path) -> str:
     """`jfr summary` plus a hot-method histogram from execution samples (JFR is binary)."""
-    jfr = shutil.which("jfr") or str(Path(os.environ.get("JAVA_HOME", "/usr/lib/jvm/java-21-openjdk-amd64")) / "bin" / "jfr")
+    from .java_tools import java_tool
+
     out = [f"# JFR recording {path.name}"]
     try:
+        jfr = str(java_tool('jfr'))
         summary = subprocess.run([jfr, "summary", str(path)], capture_output=True, text=True, timeout=60)
         out.append(summary.stdout[:20_000])
         samples = subprocess.run([jfr, "print", "--events", "jdk.ExecutionSample", "--stack-depth", "3", str(path)],

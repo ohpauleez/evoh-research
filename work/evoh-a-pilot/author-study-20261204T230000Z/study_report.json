@@ -1,16 +1,16 @@
 {
   "started_at": "2026-12-04T23:00:01Z",
   "config": {
-    "study_root": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z",
+    "study_root": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z",
     "task_bundles": [
-      "/home/paul/scratch/evoh/work/evoh-a-pilot/tasks/gson-2bc8b5ea5b",
-      "/home/paul/scratch/evoh/work/evoh-a-pilot/tasks/gson-56283e3343",
-      "/home/paul/scratch/evoh/work/evoh-a-pilot/tasks/gson-6c06cbc679",
-      "/home/paul/scratch/evoh/work/evoh-a-pilot/tasks/gson-7dd3383124",
-      "/home/paul/scratch/evoh/work/evoh-a-pilot/tasks/gson-b8bc58254c",
-      "/home/paul/scratch/evoh/work/evoh-a-pilot/tasks/gson-c616243d1d",
-      "/home/paul/scratch/evoh/work/evoh-a-pilot/tasks/gson-e83ef91dc7",
-      "/home/paul/scratch/evoh/work/evoh-a-pilot/tasks/gson-fdb93ae603"
+      "${REPO_ROOT}/work/evoh-a-pilot/tasks/gson-2bc8b5ea5b",
+      "${REPO_ROOT}/work/evoh-a-pilot/tasks/gson-56283e3343",
+      "${REPO_ROOT}/work/evoh-a-pilot/tasks/gson-6c06cbc679",
+      "${REPO_ROOT}/work/evoh-a-pilot/tasks/gson-7dd3383124",
+      "${REPO_ROOT}/work/evoh-a-pilot/tasks/gson-b8bc58254c",
+      "${REPO_ROOT}/work/evoh-a-pilot/tasks/gson-c616243d1d",
+      "${REPO_ROOT}/work/evoh-a-pilot/tasks/gson-e83ef91dc7",
+      "${REPO_ROOT}/work/evoh-a-pilot/tasks/gson-fdb93ae603"
     ],
     "n_tasks": 3,
     "authors": {
@@ -32,7 +32,7 @@
     "step_cap": 128,
     "presentation": "hard",
     "workers": 4,
-    "repo_config": "/home/paul/scratch/evoh/prototypes/evoh-a/evoh.toml",
+    "repo_config": "${REPO_ROOT}/prototypes/evoh-a/evoh.toml",
     "dry_run": false,
     "only_tasks": [],
     "executor_variant": null,
@@ -4190,7 +4190,7 @@
       "hidden": {},
       "scaffolding_sha256": "",
       "provider_request": {},
-      "error": "FileNotFoundError: [Errno 2] No such file or directory: '/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/staging/cal-medium-4f53cda18c2b/guardrails.md'",
+      "error": "FileNotFoundError: [Errno 2] No such file or directory: '${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/staging/cal-medium-4f53cda18c2b/guardrails.md'",
       "replay_rules": null,
       "phase": "calibration",
       "arm": "stock",
@@ -4223,7 +4223,7 @@
       "hidden": {},
       "scaffolding_sha256": "",
       "provider_request": {},
-      "error": "OSError: [Errno 39] Directory not empty: '/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/staging/cal-xhigh-4f53cda18c2b'",
+      "error": "OSError: [Errno 39] Directory not empty: '${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/staging/cal-xhigh-4f53cda18c2b'",
       "replay_rules": null,
       "phase": "calibration",
       "arm": "stock",
@@ -4278,7 +4278,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-6c06cbc679/gson-6c06cbc679-cal-medium/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-6c06cbc679/gson-6c06cbc679-cal-medium/episode/replay_rules.json",
       "phase": "calibration",
       "arm": "stock",
       "condition": "stock",
@@ -4340,7 +4340,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-2bc8b5ea5b/gson-2bc8b5ea5b-cal-xhigh/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-2bc8b5ea5b/gson-2bc8b5ea5b-cal-xhigh/episode/replay_rules.json",
       "phase": "calibration",
       "arm": "stock",
       "condition": "stock",
@@ -4400,7 +4400,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-6c06cbc679/gson-6c06cbc679-cal-xhigh/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-6c06cbc679/gson-6c06cbc679-cal-xhigh/episode/replay_rules.json",
       "phase": "calibration",
       "arm": "stock",
       "condition": "stock",
@@ -4462,7 +4462,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-56283e3343/gson-56283e3343-cal-medium/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-56283e3343/gson-56283e3343-cal-medium/episode/replay_rules.json",
       "phase": "base",
       "arm": "stock",
       "condition": "stock",
@@ -4523,7 +4523,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-b8bc58254c/gson-b8bc58254c-cal-medium/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-b8bc58254c/gson-b8bc58254c-cal-medium/episode/replay_rules.json",
       "phase": "base",
       "arm": "stock",
       "condition": "stock",
@@ -4590,7 +4590,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-7dd3383124/gson-7dd3383124-cal-medium/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-7dd3383124/gson-7dd3383124-cal-medium/episode/replay_rules.json",
       "phase": "base",
       "arm": "stock",
       "condition": "stock",
@@ -4651,7 +4651,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-b8bc58254c/gson-b8bc58254c-cal-xhigh/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-b8bc58254c/gson-b8bc58254c-cal-xhigh/episode/replay_rules.json",
       "phase": "calibration",
       "arm": "stock",
       "condition": "stock",
@@ -4717,7 +4717,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-7dd3383124/gson-7dd3383124-cal-xhigh/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-7dd3383124/gson-7dd3383124-cal-xhigh/episode/replay_rules.json",
       "phase": "calibration",
       "arm": "stock",
       "condition": "stock",
@@ -4782,7 +4782,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-c616243d1d/gson-c616243d1d-cal-medium/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-c616243d1d/gson-c616243d1d-cal-medium/episode/replay_rules.json",
       "phase": "calibration",
       "arm": "stock",
       "condition": "stock",
@@ -4843,7 +4843,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-c616243d1d/gson-c616243d1d-cal-xhigh/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-c616243d1d/gson-c616243d1d-cal-xhigh/episode/replay_rules.json",
       "phase": "calibration",
       "arm": "stock",
       "condition": "stock",
@@ -4903,7 +4903,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-e83ef91dc7/gson-e83ef91dc7-cal-medium/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-e83ef91dc7/gson-e83ef91dc7-cal-medium/episode/replay_rules.json",
       "phase": "calibration",
       "arm": "stock",
       "condition": "stock",
@@ -4963,7 +4963,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-fdb93ae603/gson-fdb93ae603-cal-medium/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-fdb93ae603/gson-fdb93ae603-cal-medium/episode/replay_rules.json",
       "phase": "calibration",
       "arm": "stock",
       "condition": "stock",
@@ -5023,7 +5023,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-fdb93ae603/gson-fdb93ae603-cal-xhigh/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-fdb93ae603/gson-fdb93ae603-cal-xhigh/episode/replay_rules.json",
       "phase": "calibration",
       "arm": "stock",
       "condition": "stock",
@@ -5083,7 +5083,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-e83ef91dc7/gson-e83ef91dc7-cal-xhigh/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/calibration/gson-e83ef91dc7/gson-e83ef91dc7-cal-xhigh/episode/replay_rules.json",
       "phase": "calibration",
       "arm": "stock",
       "condition": "stock",
@@ -5143,7 +5143,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/base_runs/gson-b8bc58254c-stock2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/base_runs/gson-b8bc58254c-stock2/episode/replay_rules.json",
       "phase": "base",
       "arm": "stock",
       "condition": "stock",
@@ -5203,7 +5203,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/h2/runs/gson-b8bc58254c-sol-inv1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/h2/runs/gson-b8bc58254c-sol-inv1/episode/replay_rules.json",
       "phase": "arm",
       "arm": "sol",
       "condition": "inv1",
@@ -5268,7 +5268,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/h2/runs/gson-b8bc58254c-sol-dom1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/h2/runs/gson-b8bc58254c-sol-dom1/episode/replay_rules.json",
       "phase": "arm",
       "arm": "sol",
       "condition": "dom1",
@@ -5333,7 +5333,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/h2/runs/gson-b8bc58254c-sol-c1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/h2/runs/gson-b8bc58254c-sol-c1/episode/replay_rules.json",
       "phase": "arm",
       "arm": "sol",
       "condition": "c1",
@@ -5401,7 +5401,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/h2/runs/gson-b8bc58254c-opus-inv1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/h2/runs/gson-b8bc58254c-opus-inv1/episode/replay_rules.json",
       "phase": "arm",
       "arm": "opus",
       "condition": "inv1",
@@ -5466,7 +5466,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/h2/runs/gson-b8bc58254c-opus-dom1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/h2/runs/gson-b8bc58254c-opus-dom1/episode/replay_rules.json",
       "phase": "arm",
       "arm": "opus",
       "condition": "dom1",
@@ -5531,7 +5531,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/h2/runs/gson-b8bc58254c-opus-c1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/h2/runs/gson-b8bc58254c-opus-c1/episode/replay_rules.json",
       "phase": "arm",
       "arm": "opus",
       "condition": "c1",
@@ -5595,7 +5595,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-c1x2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-c1x2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "c1",
@@ -5662,7 +5662,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-c1x1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-c1x1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "c1",
@@ -5730,7 +5730,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-samefactsx2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-samefactsx2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "samefacts",
@@ -5791,7 +5791,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-samefactsx1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-samefactsx1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "samefacts",
@@ -5851,7 +5851,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-factsonlyx2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-factsonlyx2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "factsonly",
@@ -5911,7 +5911,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-proconlyx1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-proconlyx1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "proconly",
@@ -5979,7 +5979,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-factsonlyx1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-factsonlyx1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "factsonly",
@@ -6039,7 +6039,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-proconlyx2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/sol/extra_runs/gson-b8bc58254c-sol-proconlyx2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "proconly",
@@ -6107,7 +6107,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-c1x1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-c1x1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "c1",
@@ -6172,7 +6172,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-samefactsx1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-samefactsx1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "samefacts",
@@ -6233,7 +6233,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-c1x2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-c1x2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "c1",
@@ -6297,7 +6297,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-samefactsx2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-samefactsx2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "samefacts",
@@ -6358,7 +6358,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-factsonlyx1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-factsonlyx1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "factsonly",
@@ -6416,7 +6416,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-factsonlyx2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-factsonlyx2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "factsonly",
@@ -6477,7 +6477,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-proconlyx1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-proconlyx1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "proconly",
@@ -6543,7 +6543,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-proconlyx2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-b8bc58254c/opus/extra_runs/gson-b8bc58254c-opus-proconlyx2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "proconly",
@@ -6608,7 +6608,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/base_runs/gson-56283e3343-stock2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/base_runs/gson-56283e3343-stock2/episode/replay_rules.json",
       "phase": "base",
       "arm": "stock",
       "condition": "stock",
@@ -6668,7 +6668,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/h2/runs/gson-56283e3343-sol-inv1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/h2/runs/gson-56283e3343-sol-inv1/episode/replay_rules.json",
       "phase": "arm",
       "arm": "sol",
       "condition": "inv1",
@@ -6733,7 +6733,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/h2/runs/gson-56283e3343-sol-dom1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/h2/runs/gson-56283e3343-sol-dom1/episode/replay_rules.json",
       "phase": "arm",
       "arm": "sol",
       "condition": "dom1",
@@ -6797,7 +6797,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/h2/runs/gson-56283e3343-sol-c1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/h2/runs/gson-56283e3343-sol-c1/episode/replay_rules.json",
       "phase": "arm",
       "arm": "sol",
       "condition": "c1",
@@ -6861,7 +6861,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/h2/runs/gson-56283e3343-opus-inv1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/h2/runs/gson-56283e3343-opus-inv1/episode/replay_rules.json",
       "phase": "arm",
       "arm": "opus",
       "condition": "inv1",
@@ -6921,7 +6921,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/h2/runs/gson-56283e3343-opus-dom1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/h2/runs/gson-56283e3343-opus-dom1/episode/replay_rules.json",
       "phase": "arm",
       "arm": "opus",
       "condition": "dom1",
@@ -6985,7 +6985,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/h2/runs/gson-56283e3343-opus-c1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/h2/runs/gson-56283e3343-opus-c1/episode/replay_rules.json",
       "phase": "arm",
       "arm": "opus",
       "condition": "c1",
@@ -7050,7 +7050,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-samefactsx2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-samefactsx2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "samefacts",
@@ -7109,7 +7109,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-samefactsx1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-samefactsx1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "samefacts",
@@ -7168,7 +7168,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-c1x2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-c1x2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "c1",
@@ -7231,7 +7231,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-c1x1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-c1x1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "c1",
@@ -7294,7 +7294,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-factsonlyx2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-factsonlyx2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "factsonly",
@@ -7354,7 +7354,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-proconlyx1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-proconlyx1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "proconly",
@@ -7419,7 +7419,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-factsonlyx1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-factsonlyx1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "factsonly",
@@ -7479,7 +7479,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-proconlyx2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/sol/extra_runs/gson-56283e3343-sol-proconlyx2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "proconly",
@@ -7544,7 +7544,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-c1x1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-c1x1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "c1",
@@ -7607,7 +7607,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-c1x2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-c1x2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "c1",
@@ -7671,7 +7671,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-samefactsx1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-samefactsx1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "samefacts",
@@ -7731,7 +7731,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-samefactsx2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-samefactsx2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "samefacts",
@@ -7789,7 +7789,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-factsonlyx1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-factsonlyx1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "factsonly",
@@ -7847,7 +7847,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-factsonlyx2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-factsonlyx2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "factsonly",
@@ -7907,7 +7907,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-proconlyx1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-proconlyx1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "proconly",
@@ -7971,7 +7971,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-proconlyx2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-56283e3343/opus/extra_runs/gson-56283e3343-opus-proconlyx2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "proconly",
@@ -8042,7 +8042,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/base_runs/gson-7dd3383124-stock2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/base_runs/gson-7dd3383124-stock2/episode/replay_rules.json",
       "phase": "base",
       "arm": "stock",
       "condition": "stock",
@@ -8102,7 +8102,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/h2/runs/gson-7dd3383124-sol-inv1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/h2/runs/gson-7dd3383124-sol-inv1/episode/replay_rules.json",
       "phase": "arm",
       "arm": "sol",
       "condition": "inv1",
@@ -8167,7 +8167,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/h2/runs/gson-7dd3383124-sol-dom1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/h2/runs/gson-7dd3383124-sol-dom1/episode/replay_rules.json",
       "phase": "arm",
       "arm": "sol",
       "condition": "dom1",
@@ -8232,7 +8232,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/h2/runs/gson-7dd3383124-sol-c1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/h2/runs/gson-7dd3383124-sol-c1/episode/replay_rules.json",
       "phase": "arm",
       "arm": "sol",
       "condition": "c1",
@@ -8302,7 +8302,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/h2/runs/gson-7dd3383124-opus-inv1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/h2/runs/gson-7dd3383124-opus-inv1/episode/replay_rules.json",
       "phase": "arm",
       "arm": "opus",
       "condition": "inv1",
@@ -8368,7 +8368,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/h2/runs/gson-7dd3383124-opus-dom1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/h2/runs/gson-7dd3383124-opus-dom1/episode/replay_rules.json",
       "phase": "arm",
       "arm": "opus",
       "condition": "dom1",
@@ -8438,7 +8438,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/h2/runs/gson-7dd3383124-opus-c1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/h2/runs/gson-7dd3383124-opus-c1/episode/replay_rules.json",
       "phase": "arm",
       "arm": "opus",
       "condition": "c1",
@@ -8503,7 +8503,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-samefactsx2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-samefactsx2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "samefacts",
@@ -8568,7 +8568,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-samefactsx1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-samefactsx1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "samefacts",
@@ -8633,7 +8633,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-factsonlyx1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-factsonlyx1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "factsonly",
@@ -8698,7 +8698,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-c1x2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-c1x2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "c1",
@@ -8768,7 +8768,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-c1x1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-c1x1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "c1",
@@ -8839,7 +8839,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-factsonlyx2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-factsonlyx2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "factsonly",
@@ -8900,7 +8900,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-c1x1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-c1x1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "c1",
@@ -8965,7 +8965,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-c1x2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-c1x2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "c1",
@@ -9035,7 +9035,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-proconlyx1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-proconlyx1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "proconly",
@@ -9104,7 +9104,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-proconlyx2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/opus/extra_runs/gson-7dd3383124-opus-proconlyx2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "opus",
       "condition": "proconly",
@@ -9174,7 +9174,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-samefactsx1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-samefactsx1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "samefacts",
@@ -9239,7 +9239,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-samefactsx2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-samefactsx2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "samefacts",
@@ -9299,7 +9299,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-factsonlyx2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-factsonlyx2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "factsonly",
@@ -9358,7 +9358,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-factsonlyx1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-factsonlyx1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "factsonly",
@@ -9424,7 +9424,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-proconlyx1/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-proconlyx1/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "proconly",
@@ -9494,7 +9494,7 @@
         "body_truncated": false
       },
       "error": "",
-      "replay_rules": "/home/paul/scratch/evoh/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-proconlyx2/episode/replay_rules.json",
+      "replay_rules": "${REPO_ROOT}/work/evoh-a-pilot/author-study-20261204T230000Z/tasks/gson-7dd3383124/sol/extra_runs/gson-7dd3383124-sol-proconlyx2/episode/replay_rules.json",
       "phase": "extra",
       "arm": "sol",
       "condition": "proconly",

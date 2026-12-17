@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import shutil
+import shlex
+import tempfile
 import urllib.error
 import urllib.request
 
@@ -47,9 +49,12 @@ def test_phase3_l1_editor_sandbox_containment_and_views(tmp_path: Path) -> None:
     sb = EditorSandbox(context_dir=ctx, limits=ResourceLimits(wall_timeout_s=30.0, memory_mb=2048))
 
     # 1. No real HOME, no credentials, no network, no hidden/grader paths
-    r_env = sb.run("echo HOME=$HOME && ls /home 2>&1 || true")
+    with tempfile.NamedTemporaryFile(prefix=".evoh-isolation-", dir=Path.home()) as host_canary:
+        r_env = sb.run("echo HOME=$HOME && test ! -e " + shlex.quote(host_canary.name)
+                       + " && echo HOST_CANARY_HIDDEN && (ls /home 2>&1 || true)")
     assert not r_env.denied and r_env.exit_code == 0
-    assert "/home/paul" not in r_env.stdout
+    no_real_home = "HOST_CANARY_HIDDEN" in r_env.stdout and f"HOME={Path.home()}\n" not in r_env.stdout
+    assert no_real_home
     assert r_env.resource_enforcement_mode in ("systemd-cgroup", "rlimit+watchdog")
 
     r_net = sb.run(
@@ -79,7 +84,7 @@ def test_phase3_l1_editor_sandbox_containment_and_views(tmp_path: Path) -> None:
 
     p17 = verify_p17_sandbox_containment(
         {
-            "no_real_home": "/home/paul" not in r_env.stdout,
+            "no_real_home": no_real_home,
             "no_network": "NET_BLOCKED" in r_net.stdout,
             "self_enforced_deny": r_deny.denied,
             "repo_not_mounted": "NOT_VISIBLE" in r_repo.stdout or "No such file" in r_repo.stdout,

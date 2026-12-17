@@ -4,7 +4,7 @@
     "command": [
       "git",
       "apply",
-      "/home/paul/scratch/evoh/work/initial-domain-selection/data/fixtures/G01.patch"
+      "${REPO_ROOT}/work/initial-domain-selection/data/fixtures/G01.patch"
     ],
     "cwd": ".opencode/tooling/domain-selection/gson",
     "started_at": "2026-11-29T20:22:52.365847+00:00",
@@ -12,7 +12,7 @@
     "environment_overrides": {
       "MAVEN_OPTS": "-Xmx4g",
       "JAVA_TOOL_OPTIONS": "-Xmx4g",
-      "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+      "MAVEN_USER_HOME": "${REPO_ROOT}/.opencode/tooling/domain-selection/maven-home"
     },
     "log": "work/initial-domain-selection/data/logs/G01-apply.log",
     "exit_code": 0,
@@ -25,7 +25,7 @@
       "mvn",
       "-B",
       "-ntp",
-      "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2",
+      "-Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2",
       "-pl",
       "gson",
       "-am",
@@ -39,7 +39,7 @@
     "environment_overrides": {
       "MAVEN_OPTS": "-Xmx4g",
       "JAVA_TOOL_OPTIONS": "-Xmx4g",
-      "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+      "MAVEN_USER_HOME": "${REPO_ROOT}/.opencode/tooling/domain-selection/maven-home"
     },
     "log": "work/initial-domain-selection/data/logs/G01-visible-check.log",
     "exit_code": 1,
@@ -52,7 +52,7 @@
       "git",
       "apply",
       "-R",
-      "/home/paul/scratch/evoh/work/initial-domain-selection/data/fixtures/G01.patch"
+      "${REPO_ROOT}/work/initial-domain-selection/data/fixtures/G01.patch"
     ],
     "cwd": ".opencode/tooling/domain-selection/gson",
     "started_at": "2026-11-29T20:23:06.268639+00:00",
@@ -60,7 +60,7 @@
     "environment_overrides": {
       "MAVEN_OPTS": "-Xmx4g",
       "JAVA_TOOL_OPTIONS": "-Xmx4g",
-      "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+      "MAVEN_USER_HOME": "${REPO_ROOT}/.opencode/tooling/domain-selection/maven-home"
     },
     "log": "work/initial-domain-selection/data/logs/G01-restore.log",
     "exit_code": 0,

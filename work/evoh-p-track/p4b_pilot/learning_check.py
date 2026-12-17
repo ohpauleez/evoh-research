@@ -35,6 +35,7 @@ from core.p_studies import (  # noqa: E402
     RunResult, _live_distill_fn, _sidecar_session, active_exec_lessons, distill_run, failure_class, trace_events,
 )
 from core.projection import project_cli_file  # noqa: E402
+from core.paths import tmp_root  # noqa: E402
 from core.records import EvidenceClass  # noqa: E402
 from core.stream import latest_rows  # noqa: E402
 
@@ -55,7 +56,7 @@ def reconstruct(row: dict[str, Any]) -> RunResult:
 def replay(rows_by_block: dict[int, list[dict[str, Any]]], policy: AdmissionPolicy) -> dict[str, Any]:
     """Gate block by block into a scratch store; admitted candidates are consolidated before the next block."""
     out: dict[str, Any] = {"decisions": [], "admitted_lessons": []}
-    with tempfile.TemporaryDirectory(prefix="evoh-gate-", dir="/tmp/opencode") as td:
+    with tempfile.TemporaryDirectory(prefix="evoh-gate-", dir=tmp_root()) as td:
         b = ExplicitStoreBackend(Path(td) / "memory")
         for block in sorted(rows_by_block):
             rows = rows_by_block[block]

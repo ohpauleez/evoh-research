@@ -23,7 +23,7 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/ProjectBuildingException
 [ERROR] [Help 2] http://cwiki.apache.org/confluence/display/MAVEN/PluginManagerException
 Command exited with non-zero status 1
-	Command being timed: "bwrap --unshare-net --ro-bind /usr /usr --ro-bind /lib /lib --ro-bind-try /lib64 /lib64 --ro-bind /bin /bin --ro-bind /etc /etc --dev /dev --proc /proc --tmpfs /tmp --dir /tmp/home --bind /tmp/opencode/evoh-offline-royj7flp /work --ro-bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/m2-answer-free /cache --ro-bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home /maven-home --setenv HOME /tmp/home --setenv MAVEN_USER_HOME /maven-home --setenv JAVA_HOME /usr/lib/jvm/java-21-openjdk-amd64 --setenv PATH /usr/lib/jvm/java-21-openjdk-amd64/bin:/usr/bin:/bin --chdir /work ./mvnw -B -ntp -o -Dmaven.repo.local=/cache test -Dtest=Base64VariantTest"
+	Command being timed: "bwrap --unshare-net --ro-bind /usr /usr --ro-bind /lib /lib --ro-bind-try /lib64 /lib64 --ro-bind /bin /bin --ro-bind /etc /etc --dev /dev --proc /proc --tmpfs /tmp --dir ${TMP_ROOT} --bind ${TMP_ROOT}/evoh-offline-royj7flp /work --ro-bind ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/m2-answer-free /cache --ro-bind ${REPO_ROOT}/.opencode/tooling/domain-selection/maven-home /maven-home --setenv HOME ${TMP_ROOT} --setenv MAVEN_USER_HOME /maven-home --setenv JAVA_HOME /usr/lib/jvm/java-21-openjdk-amd64 --setenv PATH /usr/lib/jvm/java-21-openjdk-amd64/bin:/usr/bin:/bin --chdir /work ./mvnw -B -ntp -o -Dmaven.repo.local=/cache test -Dtest=Base64VariantTest"
 	User time (seconds): 4.95
 	System time (seconds): 0.38
 	Percent of CPU this job got: 419%

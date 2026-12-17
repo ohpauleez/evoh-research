@@ -63,7 +63,7 @@ def main():
         ['opencode', 'service', 'status']]]
     write(DATA/'discovery-commands.json', {'observed_at': now, 'commands': commands,
         'prior_failure': {'operation': 'search uv tool interpreters for jsonschema',
-            'error': "FileNotFoundError: [Errno 2] No such file or directory: '/home/paul/.local/share/uv/tools/asta-autodiscovery/bin/python'",
+            'error': 'FileNotFoundError: the recorded asta-autodiscovery uv tool interpreter symlink had a missing target (host path omitted)',
             'resolution': 'skip broken symlink; both live tool interpreters lacked jsonschema'},
         'interruption': 'User reported server restart during discovery; recipes rebound to subsequently observed server.'})
     config = {}

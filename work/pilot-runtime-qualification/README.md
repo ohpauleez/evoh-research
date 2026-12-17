@@ -68,7 +68,7 @@ copying a fourth general runner. Implementation adapters are scoped to this work
 3. **Implement the sandbox launcher and private service.** Create `runtime.py` and a documented
    `python3 work/pilot-runtime-qualification/qualify.py preflight` entry point. Use Bubblewrap with
    explicit runtime/library/config/cache mounts, fresh HOME/XDG directories/database, PID/proc view,
-   fresh tmpfs `/tmp`, and outside-repository workspaces under `/tmp/opencode` on the host. Map only
+   fresh tmpfs `/tmp`, and outside-repository workspaces under `${TMP_ROOT} on the host. Map only
    source/tools/public inputs and required credentials; do not mount host home, host `/tmp`, research
    tree, original Git/archive/cache answer paths or host service sockets. Audit mounted archives/
    binaries against the prior answer-marker inventory. OpenCode and every native tool share this
@@ -218,7 +218,7 @@ All original endpoints, judgments and costs are retained; affected versions are 
    bounded exact-state wait and a preserved failure artifact.
 2. Executed fresh filesystem/canary controls and nine grader controls. An initial missing JDK
    security-directory mount caused infrastructure failure; logs remain and the specific symlink
-   target directory was added read-only. No host root/home/tmp/run or research checkout is mounted.
+   target directory was added read-only. No host root${HOME}/run or research checkout is mounted.
 3. Ran task-major alternating solver order. CLI starts reconcile with private-store primary step
    counts; subagents are denied. G01 N endpoints were frozen before bounded fixed-review controls.
    No claim is made that step exhaustion/reset, automatic title or compaction were forced.

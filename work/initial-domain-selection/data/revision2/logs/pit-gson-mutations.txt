@@ -14,8 +14,8 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [INFO] --- templating-maven-plugin:3.1.1:filter-sources (filtering-java-templates) @ gson ---
 [INFO] Copying files with filtering to temporary directory.
 [INFO] Copying 1 resource from src/main/java-templates to target/templates-tmp1063972831
-[INFO] Copied 1 files to output directory: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson/target/generated-sources/java-templates
-[INFO] Source directory: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson/target/generated-sources/java-templates added.
+[INFO] Copied 1 files to output directory: ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-gson/gson/target/generated-sources/java-templates
+[INFO] Source directory: ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-gson/gson/target/generated-sources/java-templates added.
 [INFO] 
 [INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ gson ---
 [INFO] Copying 1 resource from src/main/resources to target/classes
@@ -25,7 +25,7 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [INFO] Compiling 87 source files with javac [debug deprecation release 8] to target/classes
 [INFO] 
 [INFO] --- bnd-maven-plugin:6.4.0:bnd-process (default) @ gson ---
-[WARNING] /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson/pom.xml [0:0]: Export com.google.gson,  has 1,  private references [com.google.gson.internal]
+[WARNING] ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-gson/gson/pom.xml [0:0]: Export com.google.gson,  has 1,  private references [com.google.gson.internal]
 [INFO] 
 [INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ gson ---
 [INFO] Copying 1 resource from src/test/resources to target/test-classes
@@ -38,7 +38,7 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [INFO] Copying 2 resources from target/test-classes/com/google/gson/functional to target/test-classes-obfuscated-injar/com/google/gson/functional
 [INFO] 
 [INFO] --- pitest-maven:1.30.2:mutationCoverage (default-cli) @ gson ---
-[INFO] Root dir is : /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson
+[INFO] Root dir is : ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-gson/gson
 [INFO] Found plugin : Default csv report plugin
 [INFO] Found plugin : Default xml report plugin
 [INFO] Found plugin : Log progress during mutation analysis
@@ -91,7 +91,7 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [INFO] Available mutators : EXPERIMENTAL_ARGUMENT_PROPAGATION,FALSE_RETURNS,TRUE_RETURNS,CONDITIONALS_BOUNDARY,CONSTRUCTOR_CALLS,EMPTY_RETURNS,INCREMENTS,INLINE_CONSTS,INVERT_NEGS,MATH,NEGATE_CONDITIONALS,NON_VOID_METHOD_CALLS,NULL_RETURNS,PRIMITIVE_RETURNS,REMOVE_CONDITIONALS_EQUAL_IF,REMOVE_CONDITIONALS_EQUAL_ELSE,REMOVE_CONDITIONALS_ORDER_IF,REMOVE_CONDITIONALS_ORDER_ELSE,VOID_METHOD_CALLS,EXPERIMENTAL_BIG_DECIMAL,EXPERIMENTAL_BIG_INTEGER,EXPERIMENTAL_MEMBER_VARIABLE,EXPERIMENTAL_NAKED_RECEIVER,REMOVE_INCREMENTS,EXPERIMENTAL_SWITCH
 [INFO] Adding org.pitest:pitest-junit5-plugin to SUT classpath
 [INFO] Adding org.pitest:pitest to SUT classpath
-[INFO] Mutating from /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson/target/classes
+[INFO] Mutating from ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-gson/gson/target/classes
 [INFO] Replacing properties in argLine --illegal-access=deny
 5:21:01 PM PIT >> INFO : Verbose logging is disabled. If you encounter a problem, please enable it before reporting an issue.
 5:21:01 PM PIT >> INFO : Created 6 mutation test units in pre scan
@@ -130,7 +130,7 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [ERROR]  14 : -Dclassworlds.conf=/usr/share/maven/bin/m2.conf
 [ERROR]  15 : -Dmaven.home=/usr/share/maven
 [ERROR]  16 : -Dlibrary.jansi.path=/usr/share/maven/lib/jansi-native
-[ERROR]  17 : -Dmaven.multiModuleProjectDirectory=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson
+[ERROR]  17 : -Dmaven.multiModuleProjectDirectory=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-gson
 [ERROR] BootClassPathSupported : false
 [ERROR] 
 [ERROR] 
@@ -156,7 +156,7 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [ERROR]  14 : -Dclassworlds.conf=/usr/share/maven/bin/m2.conf
 [ERROR]  15 : -Dmaven.home=/usr/share/maven
 [ERROR]  16 : -Dlibrary.jansi.path=/usr/share/maven/lib/jansi-native
-[ERROR]  17 : -Dmaven.multiModuleProjectDirectory=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson
+[ERROR]  17 : -Dmaven.multiModuleProjectDirectory=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-gson
 [ERROR] BootClassPathSupported : false
 [ERROR] -> [Help 1]
 [ERROR] 
@@ -166,7 +166,7 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [ERROR] For more information about the errors and possible solutions, please read the following articles:
 [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/PluginExecutionException
 Command exited with non-zero status 1
-	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection /home/paul/scratch/evoh/.opencode/tooling/domain-selection --chdir /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/pit-gson/gson mvn -B -ntp -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 -o test-compile org.pitest:pitest-maven:1.30.2:mutationCoverage -DtargetClasses=com.google.gson.stream.* -DtargetTests=com.google.gson.stream.*"
+	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-gson/gson ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-gson/gson --bind ${REPO_ROOT}/.opencode/tooling/domain-selection ${REPO_ROOT}/.opencode/tooling/domain-selection --chdir ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/pit-gson/gson mvn -B -ntp -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2 -o test-compile org.pitest:pitest-maven:1.30.2:mutationCoverage -DtargetClasses=com.google.gson.stream.* -DtargetTests=com.google.gson.stream.*"
 	User time (seconds): 60.30
 	System time (seconds): 1.60
 	Percent of CPU this job got: 461%

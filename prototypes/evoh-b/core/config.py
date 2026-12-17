@@ -383,7 +383,7 @@ def load_config(
     overlay: dict[str, Any] = {}
     scheduler_notes: list[str] = []
     for index, path in enumerate(layers):
-        layer = _anchor_paths(load_toml_layer(path), path.resolve().parent)
+        layer = _anchor_paths(load_toml_layer(path), path.resolve().parent, inherited=overlay)
         # Every explicit --config layer is last; only the discovered repository layer is restricted.
         explicit = (config_path is not None or bool(os.environ.get(CONFIG_ENV))) and index == len(layers) - 1
         if repo_layer is not None and not explicit and path.resolve() == repo_layer.resolve():
@@ -406,13 +406,22 @@ def load_config(
 PATH_SECTIONS = ("paths", "toolchain")
 
 
-def _anchor_paths(layer: dict[str, Any], base: Path) -> dict[str, Any]:
-    """Make the relative paths a config file sets in `[paths]` and `[toolchain]` relative to that file's directory."""
+def _anchor_paths(layer: dict[str, Any], base: Path, *, inherited: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Resolve path fields relative to their file, including explicitly supported published roots.
+
+    The logical-path resolver sees this layer and already anchored lower layers, without loading
+    config again. Non-path settings (including command text and container runtime names) are intact.
+    """
+    from .paths import resolve_published_path
+
+    settings = _merge_dict(dict(inherited or {}), layer)
 
     def anchor(v: Any) -> Any:
         if isinstance(v, str) and v:
-            q = Path(v).expanduser()
-            return str(q if q.is_absolute() else (base / q).resolve())
+            try:
+                return str(resolve_published_path(v, base=base, cfg=settings))
+            except ValueError as exc:
+                raise ConfigError(str(exc)) from exc
         if isinstance(v, list):
             return [anchor(x) for x in v]
         return v

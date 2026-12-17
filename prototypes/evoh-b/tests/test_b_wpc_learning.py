@@ -765,7 +765,11 @@ def test_change_model_on_rebuilt_author_study_workspaces(tmp_path: Path) -> None
         pytest.skip("author study / task workspaces not present")
     runs = [(arm, r) for arm in ("opus", "sol") for r in ("c1", "c1x1", "c1x2") if _run_dir("gson-56283e3343", arm, r)]
     assert len(runs) == 6  # every c1 run of both arms (c1 plus its two replicates)
-    with tempfile.TemporaryDirectory(dir="/tmp/opencode" if Path("/tmp/opencode").is_dir() else None) as td:
+    from core.paths import tmp_root
+
+    scratch = tmp_root()
+    scratch.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=scratch) as td:
         models = _rebuilt_models("gson-56283e3343", runs, Path(td))
         for m in models:
             body = [x for x in m.touched_methods if x.change_kind == "body" and x.method_name == "equals"]

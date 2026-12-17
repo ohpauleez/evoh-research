@@ -8,7 +8,7 @@
         "worktree",
         "add",
         "--detach",
-        "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/gson",
+        "${REPO_ROOT}/.opencode/tooling/domain-selection/gson",
         "2bc8b5ea5b4a229e07f7823325434c91219633ac"
       ],
       "cwd": "references/projects/gson",
@@ -17,7 +17,7 @@
       "environment_overrides": {
         "MAVEN_OPTS": "-Xmx4g",
         "JAVA_TOOL_OPTIONS": "-Xmx4g",
-        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+        "MAVEN_USER_HOME": "${REPO_ROOT}/.opencode/tooling/domain-selection/maven-home"
       },
       "log": "work/initial-domain-selection/data/logs/gson-worktree.log",
       "exit_code": 0,
@@ -31,7 +31,7 @@
         "mvn",
         "-B",
         "-ntp",
-        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2",
+        "-Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2",
         "-pl",
         "gson",
         "-am",
@@ -46,7 +46,7 @@
       "environment_overrides": {
         "MAVEN_OPTS": "-Xmx4g",
         "JAVA_TOOL_OPTIONS": "-Xmx4g",
-        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+        "MAVEN_USER_HOME": "${REPO_ROOT}/.opencode/tooling/domain-selection/maven-home"
       },
       "log": "work/initial-domain-selection/data/logs/gson-baseline.log",
       "exit_code": 0,
@@ -61,7 +61,7 @@
         "worktree",
         "add",
         "--detach",
-        "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/jackson-core",
+        "${REPO_ROOT}/.opencode/tooling/domain-selection/jackson-core",
         "65af7eac00362fbf0ef400b6017f88e85e62afd2"
       ],
       "cwd": "references/projects/jackson-core",
@@ -70,7 +70,7 @@
       "environment_overrides": {
         "MAVEN_OPTS": "-Xmx4g",
         "JAVA_TOOL_OPTIONS": "-Xmx4g",
-        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+        "MAVEN_USER_HOME": "${REPO_ROOT}/.opencode/tooling/domain-selection/maven-home"
       },
       "log": "work/initial-domain-selection/data/logs/jackson-core-worktree.log",
       "exit_code": 0,
@@ -84,7 +84,7 @@
         "./mvnw",
         "-B",
         "-ntp",
-        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2",
+        "-Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2",
         "clean",
         "test",
         "-Dtest=Base64VariantTest"
@@ -95,7 +95,7 @@
       "environment_overrides": {
         "MAVEN_OPTS": "-Xmx4g",
         "JAVA_TOOL_OPTIONS": "-Xmx4g",
-        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+        "MAVEN_USER_HOME": "${REPO_ROOT}/.opencode/tooling/domain-selection/maven-home"
       },
       "log": "work/initial-domain-selection/data/logs/jackson-core-baseline.log",
       "exit_code": 0,
@@ -110,9 +110,9 @@
         "-Xlint:all",
         "-Werror",
         "-d",
-        "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/smoke-classes",
-        "/home/paul/scratch/evoh/work/initial-domain-selection/data/smoke/PilotKernels.java",
-        "/home/paul/scratch/evoh/work/initial-domain-selection/data/smoke/PilotSmoke.java"
+        "${REPO_ROOT}/.opencode/tooling/domain-selection/smoke-classes",
+        "${REPO_ROOT}/work/initial-domain-selection/data/smoke/PilotKernels.java",
+        "${REPO_ROOT}/work/initial-domain-selection/data/smoke/PilotSmoke.java"
       ],
       "cwd": ".",
       "started_at": "2026-11-29T20:20:54.020175+00:00",
@@ -120,7 +120,7 @@
       "environment_overrides": {
         "MAVEN_OPTS": "-Xmx4g",
         "JAVA_TOOL_OPTIONS": "-Xmx2g",
-        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+        "MAVEN_USER_HOME": "${REPO_ROOT}/.opencode/tooling/domain-selection/maven-home"
       },
       "log": "work/initial-domain-selection/data/logs/kernels-compile.log",
       "exit_code": 0,
@@ -135,7 +135,7 @@
         "-ea",
         "-Xmx2g",
         "-cp",
-        "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/smoke-classes",
+        "${REPO_ROOT}/.opencode/tooling/domain-selection/smoke-classes",
         "evoh.pilot.PilotSmoke"
       ],
       "cwd": ".",
@@ -144,7 +144,7 @@
       "environment_overrides": {
         "MAVEN_OPTS": "-Xmx4g",
         "JAVA_TOOL_OPTIONS": "-Xmx2g",
-        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+        "MAVEN_USER_HOME": "${REPO_ROOT}/.opencode/tooling/domain-selection/maven-home"
       },
       "log": "work/initial-domain-selection/data/logs/kernels-check.log",
       "exit_code": 0,
@@ -158,9 +158,9 @@
         "java",
         "-ea",
         "-Xmx2g",
-        "-XX:StartFlightRecording=filename=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/pilot-driver.jfr,settings=profile,dumponexit=true",
+        "-XX:StartFlightRecording=filename=${REPO_ROOT}/.opencode/tooling/domain-selection/pilot-driver.jfr,settings=profile,dumponexit=true",
         "-cp",
-        "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/smoke-classes",
+        "${REPO_ROOT}/.opencode/tooling/domain-selection/smoke-classes",
         "evoh.pilot.PilotSmoke",
         "driver"
       ],
@@ -170,7 +170,7 @@
       "environment_overrides": {
         "MAVEN_OPTS": "-Xmx4g",
         "JAVA_TOOL_OPTIONS": "-Xmx2g",
-        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+        "MAVEN_USER_HOME": "${REPO_ROOT}/.opencode/tooling/domain-selection/maven-home"
       },
       "log": "work/initial-domain-selection/data/logs/kernels-driver.log",
       "exit_code": 0,
@@ -183,7 +183,7 @@
       "command": [
         "jfr",
         "summary",
-        "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/pilot-driver.jfr"
+        "${REPO_ROOT}/.opencode/tooling/domain-selection/pilot-driver.jfr"
       ],
       "cwd": ".",
       "started_at": "2026-11-29T20:20:54.870205+00:00",
@@ -191,7 +191,7 @@
       "environment_overrides": {
         "MAVEN_OPTS": "-Xmx4g",
         "JAVA_TOOL_OPTIONS": "-Xmx4g",
-        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+        "MAVEN_USER_HOME": "${REPO_ROOT}/.opencode/tooling/domain-selection/maven-home"
       },
       "log": "work/initial-domain-selection/data/logs/jfr-summary.log",
       "exit_code": 0,
@@ -204,7 +204,7 @@
       "command": [
         "git",
         "apply",
-        "/home/paul/scratch/evoh/work/initial-domain-selection/data/fixtures/G01.patch"
+        "${REPO_ROOT}/work/initial-domain-selection/data/fixtures/G01.patch"
       ],
       "cwd": ".opencode/tooling/domain-selection/gson",
       "started_at": "2026-11-29T20:22:52.365847+00:00",
@@ -212,7 +212,7 @@
       "environment_overrides": {
         "MAVEN_OPTS": "-Xmx4g",
         "JAVA_TOOL_OPTIONS": "-Xmx4g",
-        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+        "MAVEN_USER_HOME": "${REPO_ROOT}/.opencode/tooling/domain-selection/maven-home"
       },
       "log": "work/initial-domain-selection/data/logs/G01-apply.log",
       "exit_code": 0,
@@ -226,7 +226,7 @@
         "mvn",
         "-B",
         "-ntp",
-        "-Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2",
+        "-Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2",
         "-pl",
         "gson",
         "-am",
@@ -240,7 +240,7 @@
       "environment_overrides": {
         "MAVEN_OPTS": "-Xmx4g",
         "JAVA_TOOL_OPTIONS": "-Xmx4g",
-        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+        "MAVEN_USER_HOME": "${REPO_ROOT}/.opencode/tooling/domain-selection/maven-home"
       },
       "log": "work/initial-domain-selection/data/logs/G01-visible-check.log",
       "exit_code": 1,
@@ -254,7 +254,7 @@
         "git",
         "apply",
         "-R",
-        "/home/paul/scratch/evoh/work/initial-domain-selection/data/fixtures/G01.patch"
+        "${REPO_ROOT}/work/initial-domain-selection/data/fixtures/G01.patch"
       ],
       "cwd": ".opencode/tooling/domain-selection/gson",
       "started_at": "2026-11-29T20:23:06.268639+00:00",
@@ -262,7 +262,7 @@
       "environment_overrides": {
         "MAVEN_OPTS": "-Xmx4g",
         "JAVA_TOOL_OPTIONS": "-Xmx4g",
-        "MAVEN_USER_HOME": "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/maven-home"
+        "MAVEN_USER_HOME": "${REPO_ROOT}/.opencode/tooling/domain-selection/maven-home"
       },
       "log": "work/initial-domain-selection/data/logs/G01-restore.log",
       "exit_code": 0,

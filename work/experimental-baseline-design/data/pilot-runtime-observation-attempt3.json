@@ -2,7 +2,7 @@
   "schema_version": 1,
   "protocol_id": "pilot-v1",
   "observed_at": "2026-12-01T20:03:44.145469+00:00",
-  "location": "/tmp/opencode/pilot-registry-0geblg1j",
+  "location": "${TMP_ROOT}/pilot-registry-0geblg1j",
   "session_id": null,
   "sandboxed": false,
   "scope": "requested empty outside-project location on host service; verify returned binding; no solver session/model call; does not close F1a/F1b/TRACE",
@@ -25,7 +25,7 @@
           "http://127.0.0.1:49374"
         ],
         "paths": {
-          "tmp": "/tmp/opencode"
+          "tmp": "${TMP_ROOT}"
         }
       }
     },
@@ -40,11 +40,11 @@
       "exit_code": 0,
       "status": "observed",
       "value": {
-        "directory": "/tmp/opencode/pilot-registry-0geblg1j",
+        "directory": "${TMP_ROOT}/pilot-registry-0geblg1j",
         "project": {
           "id": "08f45fa3dfe56b86199c0db36f137c2ab5757aac",
-          "directory": "/tmp/opencode/pilot-registry-0geblg1j",
-          "canonical": "/tmp/opencode/pilot-registry-0geblg1j"
+          "directory": "${TMP_ROOT}/pilot-registry-0geblg1j",
+          "canonical": "${TMP_ROOT}/pilot-registry-0geblg1j"
         }
       }
     },
@@ -61,7 +61,7 @@
       "value": [
         {
           "type": "document",
-          "path": "/home/paul/.config/opencode/opencode.json",
+          "path": "${HOME}/.config/opencode/opencode.json",
           "info": {
             "$schema": "https://opencode.ai/config.json",
             "default_agent": "plan",
@@ -78,7 +78,7 @@
             "lsp": {
               "alloy-lsp": {
                 "command": [
-                  "/home/paul/bin/alloy",
+                  "${HOME}/bin/alloy",
                   "lsp"
                 ],
                 "extensions": [
@@ -104,7 +104,7 @@
         },
         {
           "type": "directory",
-          "path": "/home/paul/.config/opencode"
+          "path": "${HOME}/.config/opencode"
         }
       ]
     },
@@ -120,7 +120,7 @@
       "status": "observed",
       "value": {
         "location": {
-          "directory": "/tmp/opencode/pilot-registry-0geblg1j"
+          "directory": "${TMP_ROOT}/pilot-registry-0geblg1j"
         },
         "data": [
           {
@@ -162,22 +162,22 @@
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.local/share/opencode/shell/*/*",
+                "resource": "${HOME}/.local/share/opencode/shell/*/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.local/share/opencode/tool-output/*",
+                "resource": "${HOME}/.local/share/opencode/tool-output/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/tmp/opencode/*",
+                "resource": "${TMP_ROOT}/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.config/opencode/*",
+                "resource": "${HOME}/.config/opencode/*",
                 "effect": "allow"
               },
               {
@@ -192,12 +192,12 @@
               },
               {
                 "action": "edit",
-                "resource": "/home/paul/.opencode/plan/*",
+                "resource": "${HOME}/.opencode/plan/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.opencode/plan/*",
+                "resource": "${HOME}/.opencode/plan/*",
                 "effect": "allow"
               },
               {
@@ -246,22 +246,22 @@
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.local/share/opencode/shell/*/*",
+                "resource": "${HOME}/.local/share/opencode/shell/*/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.local/share/opencode/tool-output/*",
+                "resource": "${HOME}/.local/share/opencode/tool-output/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/tmp/opencode/*",
+                "resource": "${TMP_ROOT}/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.config/opencode/*",
+                "resource": "${HOME}/.config/opencode/*",
                 "effect": "allow"
               },
               {
@@ -315,22 +315,22 @@
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.local/share/opencode/shell/*/*",
+                "resource": "${HOME}/.local/share/opencode/shell/*/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.local/share/opencode/tool-output/*",
+                "resource": "${HOME}/.local/share/opencode/tool-output/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/tmp/opencode/*",
+                "resource": "${TMP_ROOT}/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.config/opencode/*",
+                "resource": "${HOME}/.config/opencode/*",
                 "effect": "allow"
               },
               {
@@ -394,22 +394,22 @@
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.local/share/opencode/shell/*/*",
+                "resource": "${HOME}/.local/share/opencode/shell/*/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.local/share/opencode/tool-output/*",
+                "resource": "${HOME}/.local/share/opencode/tool-output/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/tmp/opencode/*",
+                "resource": "${TMP_ROOT}/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.config/opencode/*",
+                "resource": "${HOME}/.config/opencode/*",
                 "effect": "allow"
               },
               {
@@ -469,22 +469,22 @@
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.local/share/opencode/shell/*/*",
+                "resource": "${HOME}/.local/share/opencode/shell/*/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.local/share/opencode/tool-output/*",
+                "resource": "${HOME}/.local/share/opencode/tool-output/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/tmp/opencode/*",
+                "resource": "${TMP_ROOT}/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.config/opencode/*",
+                "resource": "${HOME}/.config/opencode/*",
                 "effect": "allow"
               },
               {
@@ -532,22 +532,22 @@
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.local/share/opencode/shell/*/*",
+                "resource": "${HOME}/.local/share/opencode/shell/*/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.local/share/opencode/tool-output/*",
+                "resource": "${HOME}/.local/share/opencode/tool-output/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/tmp/opencode/*",
+                "resource": "${TMP_ROOT}/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.config/opencode/*",
+                "resource": "${HOME}/.config/opencode/*",
                 "effect": "allow"
               },
               {
@@ -600,22 +600,22 @@
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.local/share/opencode/shell/*/*",
+                "resource": "${HOME}/.local/share/opencode/shell/*/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.local/share/opencode/tool-output/*",
+                "resource": "${HOME}/.local/share/opencode/tool-output/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/tmp/opencode/*",
+                "resource": "${TMP_ROOT}/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.config/opencode/*",
+                "resource": "${HOME}/.config/opencode/*",
                 "effect": "allow"
               },
               {
@@ -673,22 +673,22 @@
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.local/share/opencode/shell/*/*",
+                "resource": "${HOME}/.local/share/opencode/shell/*/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.local/share/opencode/tool-output/*",
+                "resource": "${HOME}/.local/share/opencode/tool-output/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/tmp/opencode/*",
+                "resource": "${TMP_ROOT}/*",
                 "effect": "allow"
               },
               {
                 "action": "external_directory",
-                "resource": "/home/paul/.config/opencode/*",
+                "resource": "${HOME}/.config/opencode/*",
                 "effect": "allow"
               },
               {
@@ -719,7 +719,7 @@
       "status": "observed",
       "value": {
         "location": {
-          "directory": "/tmp/opencode/pilot-registry-0geblg1j"
+          "directory": "${TMP_ROOT}/pilot-registry-0geblg1j"
         },
         "data": {
           "id": "build",
@@ -760,22 +760,22 @@
             },
             {
               "action": "external_directory",
-              "resource": "/home/paul/.local/share/opencode/shell/*/*",
+              "resource": "${HOME}/.local/share/opencode/shell/*/*",
               "effect": "allow"
             },
             {
               "action": "external_directory",
-              "resource": "/home/paul/.local/share/opencode/tool-output/*",
+              "resource": "${HOME}/.local/share/opencode/tool-output/*",
               "effect": "allow"
             },
             {
               "action": "external_directory",
-              "resource": "/tmp/opencode/*",
+              "resource": "${TMP_ROOT}/*",
               "effect": "allow"
             },
             {
               "action": "external_directory",
-              "resource": "/home/paul/.config/opencode/*",
+              "resource": "${HOME}/.config/opencode/*",
               "effect": "allow"
             },
             {
@@ -805,7 +805,7 @@
       "status": "observed",
       "value": {
         "location": {
-          "directory": "/tmp/opencode/pilot-registry-0geblg1j"
+          "directory": "${TMP_ROOT}/pilot-registry-0geblg1j"
         },
         "data": {
           "id": "seaglass-alpha-free",
@@ -903,7 +903,7 @@
       "status": "observed",
       "value": {
         "location": {
-          "directory": "/tmp/opencode/pilot-registry-0geblg1j"
+          "directory": "${TMP_ROOT}/pilot-registry-0geblg1j"
         },
         "data": [
           {
@@ -944,7 +944,7 @@
       "status": "observed",
       "value": {
         "location": {
-          "directory": "/tmp/opencode/pilot-registry-0geblg1j"
+          "directory": "${TMP_ROOT}/pilot-registry-0geblg1j"
         },
         "data": [
           {
@@ -1995,7 +1995,7 @@
       "status": "observed",
       "value": {
         "location": {
-          "directory": "/tmp/opencode/pilot-registry-0geblg1j"
+          "directory": "${TMP_ROOT}/pilot-registry-0geblg1j"
         },
         "data": [
           {
@@ -2028,7 +2028,7 @@
       "status": "observed",
       "value": {
         "location": {
-          "directory": "/tmp/opencode/pilot-registry-0geblg1j"
+          "directory": "${TMP_ROOT}/pilot-registry-0geblg1j"
         },
         "data": []
       },
@@ -2046,13 +2046,13 @@
       "status": "observed",
       "value": [
         {
-          "directory": "/home/paul"
+          "directory": "${HOME}"
         },
         {
-          "directory": "/tmp/opencode"
+          "directory": "${TMP_ROOT}"
         },
         {
-          "directory": "/tmp/opencode/pilot-registry-0geblg1j"
+          "directory": "${TMP_ROOT}/pilot-registry-0geblg1j"
         }
       ]
     },

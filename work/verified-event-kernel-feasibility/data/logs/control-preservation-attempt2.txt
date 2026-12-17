@@ -8,16 +8,16 @@ Method assertions are validated [0.06 secs]
 Completed proof of vek.ArrayCore.first(boolean[],long[],long[]) with prover z3 - no warnings [0.11 secs]
 Starting proof of vek.ArrayCore.remove(boolean[],int) with prover z3
 Method assertions are INVALID
-/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:48: verify: The prover cannot establish an assertion (Assignable: /home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:41:) in method remove: pending[(slot + 1) % pending.length]
+${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/ArrayCore.java:48: verify: The prover cannot establish an assertion (Assignable: ${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/ArrayCore.java:41:) in method remove: pending[(slot + 1) % pending.length]
         if (pending.length > 1) pending[(slot + 1) % pending.length] = false;
                                                                      ^
-/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:41: verify: Associated declaration: /home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:48:
+${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/ArrayCore.java:41: verify: Associated declaration: ${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/ArrayCore.java:48:
   @ assignable pending[slot];
     ^
-/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:46: verify: The prover cannot establish an assertion (Postcondition: /home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:43:) in method remove
+${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/ArrayCore.java:46: verify: The prover cannot establish an assertion (Postcondition: ${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/ArrayCore.java:43:) in method remove
   public static void remove(boolean[] pending, int slot) {
                      ^
-/home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:43: verify: Associated declaration: /home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java:46:
+${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/ArrayCore.java:43: verify: Associated declaration: ${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/ArrayCore.java:46:
   @ ensures (\forall int j; 0 <= j && j < pending.length && j != slot;
     ^
 Completed proof of vek.ArrayCore.remove(boolean[],int) with prover z3 - with warnings [0.99 secs]
@@ -35,7 +35,7 @@ Summary:
 
 4 verification failures
 Command exited with non-zero status 6
-	Command being timed: "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml --esc --progress --code-math=safe --spec-math=bigint --prover=z3 --exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0 --timeout=60 /home/paul/scratch/evoh/.opencode/tooling/vek/controls/preservation/ArrayCore.java"
+	Command being timed: "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml --esc --progress --code-math=safe --spec-math=bigint --prover=z3 --exec=${REPO_ROOT}/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0 --timeout=60 ${REPO_ROOT}/.opencode/tooling/vek/controls/preservation/ArrayCore.java"
 	User time (seconds): 10.49
 	System time (seconds): 0.47
 	Percent of CPU this job got: 361%

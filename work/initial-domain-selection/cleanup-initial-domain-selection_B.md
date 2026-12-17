@@ -103,7 +103,7 @@ The Defects4J trial stopped at the first accepted bug per project, so the pool h
 Every `visible_checks` entry in the task manifest and hard manifest includes:
 
 ```
--Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2
+-Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2
 ```
 
 That is the full shared cache inside the research repository. The isolation audit explicitly says it is not answer-free. The audit itself used a sanitized cache and a cleaned Maven installation outside the repository. If baseline design copies the manifest commands as written, a solver would use the wrong cache and touch the research repository.
@@ -160,7 +160,7 @@ J03, the large-exponent issue #1828, is still unaccepted and is excluded from sc
 
 ### Step 3. Replace the hard-coded cache path with variables
 
-- In the solver-facing `visible_checks` of the task manifest, hard manifest and historical pool, replace `-Dmaven.repo.local=/home/paul/scratch/evoh/...` with `$MAVEN_REPO`. Add `$MAVEN_HOME` for the cleaned Maven installation used by the isolation audit.
+- In the solver-facing `visible_checks` of the task manifest, hard manifest and historical pool, replace `-Dmaven.repo.local=${REPO_ROOT}/...` with `$MAVEN_REPO`. Add `$MAVEN_HOME` for the cleaned Maven installation used by the isolation audit.
 - In the isolation audit, record that during solver runs these variables must point to the sanitized cache and the cleaned Maven installation.
 - Leave the logs and records of commands already run unchanged.
 - Add a validator rule rejecting absolute paths into this research repository in any solver-facing command.

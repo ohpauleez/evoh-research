@@ -33,6 +33,7 @@ from urllib.request import Request, urlopen
 import uuid
 
 from .artifacts import read_artifact_text, resolve_artifact
+from .replay_privacy import public_response_headers
 from .config import ModelRef, ResolvedConfig
 from .ledger import BudgetLedger, ObservableUnits, ReservationState
 from .projection import ProjectedTrace, project_cli_file
@@ -1278,7 +1279,7 @@ def export_session_replay(
                     "ruleID": f"rec-{session_id[:8]}-{idx}",
                     "kind": c.get("requestKind"),
                     "status": int(c.get("status", 200)),
-                    "headers": dict(c.get("headers") or {}),
+                    "headers": public_response_headers(dict(c.get("headers") or {})),
                     "body": body,
                     "uses": 1,
                 }
@@ -1291,6 +1292,8 @@ def export_session_replay(
             return None
         truncated = sum(1 for c in caps if c.get("kind") == "http.response" and bool(c.get("bodyTruncated")))
         replayed = sum(1 for c in caps if c.get("kind") == "http.response" and bool(c.get("replayed")))
+    # The API fallback must obey the same persistence boundary as disk captures.
+    rules = [{**rule, "headers": public_response_headers(dict(rule.get("headers") or {}))} for rule in rules]
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(
         json.dumps(

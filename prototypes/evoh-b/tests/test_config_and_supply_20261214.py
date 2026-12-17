@@ -631,6 +631,7 @@ def test_config_from_stream_reproduces_the_recorded_v3_identity(tmp_path: Path, 
     recorded = json.loads(before)
     # The infrastructure epoch's configurable inputs (roles and toolchain) are the recorded ones.
     from core.infra_identity import infra_identity
+    from core.paths import resolve_published_path
     from core.tasks import toolchain_from_config
 
     cfg = load_config(out, isolated=True)
@@ -638,8 +639,11 @@ def test_config_from_stream_reproduces_the_recorded_v3_identity(tmp_path: Path, 
     parts = CLI.stream_identity_parts(_stream_args(seed_programs=True), cfg, toolchain=toolchain_from_config(cfg))
     infra = infra_identity(roles=parts.effective_roles, toolchain=toolchain_from_config(cfg))
     assert infra["roles"] == plan["infra_identity"]["roles"]
-    assert {k: infra["toolchain"][k] for k in ("maven_home", "m2_repo")} == {k: plan["infra_identity"]["toolchain"][k]
-                                                                           for k in ("maven_home", "m2_repo")}
+    # Published observations use logical roots; resolve only the expected filesystem descriptions,
+    # not the recorded stream identity, infrastructure stamp, or block membership.
+    expected_toolchain = {k: str(resolve_published_path(plan["infra_identity"]["toolchain"][k], cfg=cfg))
+                          for k in ("maven_home", "m2_repo")}
+    assert {k: infra["toolchain"][k] for k in ("maven_home", "m2_repo")} == expected_toolchain
 
     # A v3 stream resumes through its v3 identity: copy only its definition and request its recorded tasks.
     sdir = tmp_path / "resume"

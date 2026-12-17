@@ -34,6 +34,7 @@ from .artifacts import materialize_run_workspace
 from .bpe_se import VisibilityArm
 from .executor_state import EDIT_TOOLS, SHELL_TOOLS, ExecutorSession
 from .profiles import Profile, SessionSettings
+from .paths import tmp_root
 from .records import SignalStatus
 
 _SHELL_WRITES = re.compile(
@@ -356,8 +357,7 @@ def belief_check(run_dirs: Sequence[Path], tasks_root: Path, out_dir: Path, *, p
 
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    base_tmp = Path("/tmp/opencode") if Path("/tmp/opencode").is_dir() else None
-    scratch_root = Path(scratch) if scratch is not None else Path(tempfile.mkdtemp(prefix="evoh-belief-", dir=base_tmp))
+    scratch_root = Path(scratch) if scratch is not None else Path(tempfile.mkdtemp(prefix="evoh-belief-", dir=tmp_root()))
 
     def task_ws(run_dir: Path) -> tuple[Path, str | None]:
         tid = "-".join(Path(run_dir).name.split("-")[:2])

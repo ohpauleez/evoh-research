@@ -3,6 +3,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -109,6 +110,8 @@ if __name__ == '__main__':
     if args.directory:
         observation = capture(args.directory.resolve(), args.session, args.only, args.server, state_receipt)
     else:
-        with tempfile.TemporaryDirectory(prefix='pilot-registry-', dir='/tmp/opencode') as directory:
+        scratch = Path(os.environ.get('EVOH_TMP_ROOT') or tempfile.gettempdir()).expanduser()
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix='pilot-registry-', dir=scratch) as directory:
             observation = capture(Path(directory), args.session, args.only, args.server, state_receipt)
     args.output.write_text(json.dumps(observation, indent=2)+'\n')

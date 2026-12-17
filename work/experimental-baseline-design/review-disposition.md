@@ -11,7 +11,7 @@ supersedes conflicting pilot-v1 choices, with original source/reviews retained i
 | B13 | Primary steps-and-wall plus wall-only fallback; exact HTTP admission deferred. Unfiltered stats only for a demonstrated fresh private store, with helper coverage reconciliation. No repeated host time-window probing. |
 | B14 | All 27 selected-stratum N acquisitions at 45 minutes/256-step guard set comparative limits from latest policy checkpoints, not first oracle-correct states. Retain failures/censoring and fresh comparative N; source banks keep the larger declared acquisition envelope. |
 | B15 | Publish scores/pairings, skip redundant oracle cases, report J02 weak match, keep all documents for final/daily pool. Bind final mapping receipt without tuning on it. |
-| B16 | Fresh tmpfs `/tmp`, private `/tmp/opencode` and host canary across tool surfaces. Host permission allowance alone was not a demonstrated namespace leak. |
+| B16 | Fresh tmpfs `/tmp`, private `${TMP_ROOT} and host canary across tool surfaces. Host permission allowance alone was not a demonstrated namespace leak. |
 | B17 | Five sibling authoring task was already critical-path; now explicitly qualify each private grader with correct/fault/preserving candidates and seal grader/control/mapping evidence. |
 | B18 | Remove automatic external pass-stop. Offline serial checks on checkpoint copies, no live build race; observer time separately logged; earliest assessed pass is diagnostic only. |
 | B19 | PROTOTYPE requires a real reversible capture→normalize→distill→store→retrieve/prepare tool and eligible daily-session loop, with explicit command/acceptance contract in the next milestone. |

@@ -838,7 +838,7 @@ PYTEST_TIMEOUT_NAMED_FAIL = (
 
 PYTEST_TIMEOUT_NAMED_PASS = (
     '============================= test session starts ==============================\n'
-    'platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/paul/scratch/evoh-research/prototypes/evoh-b/.venv/bin/python\n'
+    'platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /opt/test-fixture/.venv/bin/python\n'
     "hypothesis profile 'default'\n"
     'rootdir: /tmp/opencode/p4/pyt\n'
     'plugins: hypothesis-6.170.34\n'

@@ -5,118 +5,118 @@
   "tag": "data-2026-12-07",
   "base_url": "https://github.com/ohpauleez/evoh-research/releases/download/data-2026-12-07/"
  },
- "compression": "zstd level 19, --long=27 (plain `zstd -d` and `tar --zstd` decompress it)",
+ "compression": "zstd; sanitized derivatives use level 10; plain zstd -d and tar --zstd decompress them",
  "release_assets": [
   {
    "name": "calibration-1.tar.zst",
    "path": "work/evoh-p-track/studies/calibration-1.tar.zst",
-   "bytes": 55227517,
-   "sha256": "a113765d5c8425c43520691be7dc294d45adc509ce5daf6dbb583b6f885f83de",
+   "bytes": 54907196,
+   "sha256": "a821607929513533b9d7b06aa8ff2bd7b6b25a92294cd063f196e80b0ac5021d",
    "description": "P-track calibration: 48 stock runs (reverse-applied fixes, log/profiling)"
   },
   {
    "name": "calibration-fault.tar.zst",
    "path": "work/evoh-p-track/studies/calibration-fault.tar.zst",
-   "bytes": 113942380,
-   "sha256": "4c883cefc54da0b12b554487eacfe7f418c9b1af5af049950bf374ba6d72bd39",
+   "bytes": 113429962,
+   "sha256": "6812d0cbe3fd77271b3bbd5f2c776559c7acc25d4ea34df940bf3aecd990d247",
    "description": "P-track calibration: 110 stock runs (fault-injected tasks)"
   },
   {
    "name": "calibration-logprof-low.tar.zst",
    "path": "work/evoh-p-track/studies/calibration-logprof-low.tar.zst",
-   "bytes": 6864791,
-   "sha256": "04f6f86213f8a95b8c1a90a1e164f6780f86a334488a310382276939b457480b",
+   "bytes": 6809730,
+   "sha256": "72854e02b8301e52a674f0144866824be0cd87a1f816d816e0d5595ab3cac03a",
    "description": "P-track calibration: 18 stock runs at Luna #low (log/profiling)"
   },
   {
    "name": "experience.tar.zst",
    "path": "work/evoh-p-track/studies/experience.tar.zst",
-   "bytes": 302419522,
-   "sha256": "b9d55a5994f1cd9a09a65e4a8a2ad59d63487501bb2c56b27256d5612c63e2eb",
+   "bytes": 302949855,
+   "sha256": "f94e35155f59fe38a74fc8644e0276ac80542a795ea5ea6670e7cd2f6edec394",
    "description": "P-track Phase 4 experience 2x2 (168 valid + 84 flawed first learning-arm runs)"
   },
   {
    "name": "rqa1.tar.zst",
    "path": "work/evoh-p-track/studies/rqa1.tar.zst",
-   "bytes": 197779081,
-   "sha256": "875757b7d723fb991282cd0c025fb330526747d412bf86e47e219b3ed0599ca1",
+   "bytes": 196775491,
+   "sha256": "fd5e5f253ea1745027475f4c085056951fcf5e104f2c326140e230167593ae72",
    "description": "P-track Phase 4 RQ-A1 visibility (105 runs)"
   },
   {
    "name": "rqa2.tar.zst",
    "path": "work/evoh-p-track/studies/rqa2.tar.zst",
-   "bytes": 48462583,
-   "sha256": "c5cdf48cc9bc4bb09f142facdc29a96903eac559402b55d4a0caee3ae6e580be",
+   "bytes": 48331891,
+   "sha256": "bedd78e144c6fa0f84494a16666d87a9eaeaaa9fed0633ecf641c2d6455eb0c9",
    "description": "P-track Phase 4 RQ-A2 rlm_query vs Code Mode (54 runs)"
   },
   {
    "name": "pilot-runs.tar.zst",
    "path": "work/evoh-p-track/p4b_pilot/pilot-runs.tar.zst",
-   "bytes": 90230793,
-   "sha256": "72bda91e908852fb2a6f024d44aa80b7ecdf1c70fa0764bc7d3804ac8dd90286",
+   "bytes": 89617593,
+   "sha256": "0e602771dbc131ece6de743c17d58e2bcc664b617b003e975ed4cc1816f0d1a9",
    "description": "P-track Phase 4b pilot (47 runs)"
   },
   {
    "name": "live-20261204T203721Z.tar.zst",
    "path": "work/evoh-a-pilot/live-20261204T203721Z.tar.zst",
-   "bytes": 24318503,
-   "sha256": "ce04924ff0c1cb159b2c7fff4cea35e5b73e7d4714fef13c9e99f575a9f0120b",
+   "bytes": 25730239,
+   "sha256": "7517cb728ccf9a3cae6fb8253ae42f1ab4e389ba65b25d86b6da475d4602a703",
    "description": "Prototype A live pilot run (2026-12-04)"
   },
   {
    "name": "author-study-20261204T230000Z.tar.zst",
    "path": "work/evoh-a-pilot/author-study-20261204T230000Z.tar.zst",
-   "bytes": 217030413,
-   "sha256": "9b62b4b39396dafba8cb5bbbcf47d65b0bbcd666a9144d001ba1390249149686",
+   "bytes": 230057818,
+   "sha256": "7682a8150d774697cf0e201a1eff4b891b48e41c99c120f811cff03e4cd21a56",
    "description": "Prototype A author study (raw run folders)"
   },
   {
    "name": "author-study-lean-20261205T112951Z.tar.zst",
    "path": "work/evoh-a-pilot/author-study-lean-20261205T112951Z.tar.zst",
-   "bytes": 83830692,
-   "sha256": "0da540aa7b02fd56ce0881e4bb19a82bdea1ae1cfb196df5624ba1e3e6e5de44",
+   "bytes": 92217730,
+   "sha256": "8dec08667812f5165c7433270ce4d2e060429f0429b2414640ac0ef510baf096",
    "description": "Prototype A lean author study (raw run folders)"
   },
   {
    "name": "live-qual-20261209.tar.zst",
    "path": "work/evoh-b/live-qual-20261209.tar.zst",
-   "bytes": 28782390,
-   "sha256": "0afb3379464add2db834b06ab286b38f22a921205642a745b1a55d70d9615320",
+   "bytes": 28099137,
+   "sha256": "2667b0bdf8e14cde7f90bcf149abfd22b2b27d8f234dace4575a06f9e8ae2512",
    "description": "evoh-b L2 live checks (2026-12-09): Phase 6 C10 runs and the Phase 8 two-block stream"
   },
   {
    "name": "live-lifecycle-20261210.tar.zst",
    "path": "work/evoh-b/live-lifecycle-20261210.tar.zst",
-   "bytes": 204594430,
-   "sha256": "544c8666ccaed082177ba94c90702620b0287614a0012e438c4e902fa6270dbd",
+   "bytes": 206206912,
+   "sha256": "f2fd28989a14126c67e39b7ce8dd3ef862d8101e26e1b5250d8cffdf7e09c6e5",
    "description": "evoh-b lifecycle evaluation (2026-12-10): C11 matrix, forced and B3-decided streams, improver check"
   },
   {
    "name": "b1-l3-20261211.tar.zst",
    "path": "work/evoh-b/b1-l3-20261211.tar.zst",
-   "bytes": 10136454,
-   "sha256": "f92de9dc6db3218ab1512f70e412f5be2b96efcefc62c9a108f08b11745b3e71",
+   "bytes": 9934138,
+   "sha256": "ee838bcbf270619a02433ebf2cfe48de9c5f5c23dd015bd460cc702020d30e10",
    "description": "evoh-b Step 7 (2026-12-11): B1 v2 on the 9 recorded author-study analyses, after the root output-limit fix"
   },
   {
    "name": "b1-l3-20261211-r2.tar.zst",
    "path": "work/evoh-b/b1-l3-20261211-r2.tar.zst",
-   "bytes": 7709888,
-   "sha256": "00dfab6ed87d2dee71b89d5c1cfefcebb6f91d65f1e9a9ca54a0a3858e510ab6",
+   "bytes": 7546072,
+   "sha256": "d4051b70d3d02dcfc05134a57c66aafa2275bd5f0275136480308a478063ac6d",
    "description": "evoh-b Step 7 second run (2026-12-11): B1 v2 on the 9 recorded analyses after the follow-ups (5 turns)"
   },
   {
    "name": "opus-replay-20261211.tar.zst",
    "path": "work/evoh-b/opus-replay-20261211.tar.zst",
-   "bytes": 49680142,
-   "sha256": "4f4033211a5fe5d867d8a7cafc41531082921186717c650d1c7a3bf63abd5212",
+   "bytes": 49000056,
+   "sha256": "1b307ad172b70fade998b2fe1d3f990ee30acfda031a20e2324ae16930e97236",
    "description": "evoh-b Step 8 (2026-12-11): paired stage replay of Opus #high against recorded #xhigh editor stages, with rolls"
   },
   {
    "name": "live-check-20261211.tar.zst",
    "path": "work/evoh-b/live-check-20261211.tar.zst",
-   "bytes": 94127779,
-   "sha256": "4aefa1c5d3b5b9c1e71df0c2f5afa35cc60a12c705d79e19114f78c144dfc8cf",
+   "bytes": 93950343,
+   "sha256": "167dde8d5a205607c2dbbae1f1ecd00874170b4c39ec7c1a02765f1cd04e0c20",
    "description": "evoh-b Step 9 live check (2026-12-11): the 2-block stream of Steps 2-5 (fixed ablations, add-one contrasts, first own lessons)"
   }
  ],
@@ -125,30 +125,36 @@
    "path": "work/evoh-p-track/tasks-dev.tar.zst",
    "description": "P-track task bundles except HOLDOUT/VAULT (70), with registry, screen and rejection logs, and every hidden-evaluation log of the DEV studies",
    "extract_into": "work/evoh-p-track",
-   "bytes": 1598511,
-   "sha256": "69947a8ed706be67b6709ecd1d2899cb8c090f2bb1d05fe3970b7f94e81c5784"
+   "bytes": 7136773,
+   "sha256": "896c5766ff58b9445608951b3caf4895742ba7ad0dce5592e2af08b1eb4f11bc"
   },
   {
    "path": "work/evoh-p-track/heldout.tar.zst",
    "description": "P-track HOLDOUT/VAULT task bundles (21) with complete registry/screen/rejection logs, and their fault-injection supply rows",
    "extract_into": "work/evoh-p-track",
    "heldout": true,
-   "bytes": 610911,
-   "sha256": "88d58c9cb23ad1855ab1155350aa5905a2edf5dd8ba67e7202f9421d60d28979"
+   "bytes": 1669862,
+   "sha256": "99c47bd0bc3b6d51c0e30ee3f4eb82dbd0970d30abdf5d93329d1ed6cde5a59e"
   },
   {
    "path": "work/evoh-a-pilot/tasks.tar.zst",
    "description": "Prototype A pilot task bundles",
    "extract_into": "work/evoh-a-pilot",
-   "bytes": 481203,
-   "sha256": "1e89c2cdb8b5c1227c23b39ac7bd38ae2dada3b327ad59f2648fa1965f60d752"
+   "bytes": 1161337,
+   "sha256": "7144fe2045e436f7d34d148c4081cabaa0583166e669c1969fa56392df838302"
   },
   {
    "path": "work/evoh-b/tasks.tar.zst",
    "description": "evoh-b Phase 1 task bundles: 2 composed Gson tasks (DEV constituents) and 6 VEK bundles",
    "extract_into": "work/evoh-b",
-   "bytes": 424927,
-   "sha256": "87e77ebb394ac1b018db26e873a86ea2cf8883096f6d7bd763aabd29e14d6c6d"
+   "bytes": 465252,
+   "sha256": "b3bd91d05e012cc9cadeaab96ce8d8be94a2a7c60fb26f42f9c378b321816e8d"
   }
- ]
+ ],
+ "public_data_revision": {
+  "date": "2026-12-17",
+  "policy": "evoh.publication/v1",
+  "original_measurements_preserved": true,
+  "history_rewritten": false
+ }
 }

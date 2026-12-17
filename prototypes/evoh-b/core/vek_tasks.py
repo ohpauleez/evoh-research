@@ -198,7 +198,21 @@ def _t02_brief(defn: Mapping[str, Any]) -> str:
 _CHECK_SH = r"""#!/bin/bash
 # Public checks: compile, then OpenJML ESC and feasibility on src/StateKernel.java (evaluator flags).
 set -uo pipefail
-JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-21-openjdk-amd64}"
+JAVA_HOME="${EVOH_JAVA21_HOME:-${JAVA_HOME:-}}"
+if [ -z "$JAVA_HOME" ]; then
+  JAVAC=$(command -v javac-21 || command -v javac21 || command -v javac) || {
+    echo "PUBLIC_CHECK_FAIL toolchain: set EVOH_JAVA21_HOME or JAVA_HOME to JDK 21"; exit 2;
+  }
+  JAVAC=$(readlink -f "$JAVAC") || exit 2
+  JAVA_HOME=$(dirname "$(dirname "$JAVAC")")
+fi
+if [ ! -x "$JAVA_HOME/bin/javac" ]; then
+  echo "PUBLIC_CHECK_FAIL toolchain: missing javac; set EVOH_JAVA21_HOME or JAVA_HOME"; exit 2
+fi
+JAVAC_VERSION=$("$JAVA_HOME/bin/javac" -version 2>&1) || exit 2
+if [[ ! "$JAVAC_VERSION" =~ ^javac[[:space:]]+21([.+-]|$) ]]; then
+  echo "PUBLIC_CHECK_FAIL toolchain: JDK 21 required, found $JAVAC_VERSION"; exit 2
+fi
 OPENJML_HOME="${OPENJML_HOME:-/opt/openjml}"
 METHODS=__N_METHODS__
 mkdir -p out/classes

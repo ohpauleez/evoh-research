@@ -53,7 +53,7 @@ def _sha(p: Path) -> str:
 
 def _copy_vek_source(tmp: Path) -> Path:
     """A private copy of the recorded VEK directory (and its shared `support/`), never written in place."""
-    shutil.copytree(VEK_ROOT, tmp / "vek" / VEK_ROOT.name, ignore=shutil.ignore_patterns("data", "target"))
+    shutil.copytree(VEK_ROOT, tmp / "vek" / VEK_ROOT.name, ignore=shutil.ignore_patterns("data", "target", "__pycache__"))
     shutil.copytree(VEK_ROOT.parent / "support", tmp / "vek" / "support", ignore=shutil.ignore_patterns("__pycache__"))
     return tmp / "vek" / VEK_ROOT.name
 

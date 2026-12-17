@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import tempfile
+import os
 
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location('provenance', HERE.parent/'support/provenance.py')
@@ -35,7 +36,7 @@ def main():
     for name, digest in receipt['hashes'].items():
         provenance.require(provenance.sha(HERE/name) == digest, 'pre-archive drift: '+name)
     transformed, files = {}, {}
-    with tempfile.TemporaryDirectory(prefix='pilot-history-', dir='/tmp/opencode') as temp:
+    with tempfile.TemporaryDirectory(prefix='pilot-history-', dir=os.environ.get('EVOH_TMP_ROOT') or None) as temp:
         root = Path(temp)/'pilot-v1'
         for name in paths:
             raw = (HERE/name).read_bytes()

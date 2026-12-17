@@ -31,6 +31,7 @@ from typing import Any, Callable, Iterable, Mapping, Sequence
 
 from .t1_base import BuildCache, T1Worker, WorkerKind
 from .t1_dispatch import DispatchPolicy, dispatch_t1
+from .paths import tmp_root
 
 REPORT_NAMES = ("study_report.json", "report.json")
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -218,7 +219,7 @@ def calibrate(corpus: Sequence[CalibRun], out_dir: Path, *, tasks_root: Path | S
     """Dispatch every worker on every run (all purchasables bought explicitly); resumable by run key.
 
     Rows go to `out_dir`; rebuilt workspaces and builds go to `scratch` (default: a temp dir under
-    /tmp/opencode), never inside the repository.
+    EVOH_TMP_ROOT or Python's temp directory). Configure scratch outside the repository.
     """
     import tempfile
     from .t1_java_eval import CorpusRun, recorded_run_context
@@ -229,8 +230,7 @@ def calibrate(corpus: Sequence[CalibRun], out_dir: Path, *, tasks_root: Path | S
     rows_path = repeats_path or (out_dir / "rows.jsonl")
     # Re-runs target an explicit list of runs: never skip one because an earlier re-run (another worker) exists.
     skip_done = repeats_path is None or not str(repeats_path).endswith("rows_rerun.jsonl")
-    base_tmp = Path("/tmp/opencode") if Path("/tmp/opencode").is_dir() else None
-    scratch_root = Path(scratch) if scratch is not None else Path(tempfile.mkdtemp(prefix="evoh-t1cal-", dir=base_tmp))
+    scratch_root = Path(scratch) if scratch is not None else Path(tempfile.mkdtemp(prefix="evoh-t1cal-", dir=tmp_root()))
     done = ({json.loads(l)["key"] for l in rows_path.read_text(encoding="utf-8").splitlines() if l.strip()}
             if rows_path.is_file() and skip_done else set())
     caches: dict[str, BuildCache] = {}

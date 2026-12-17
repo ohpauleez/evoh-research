@@ -16,7 +16,7 @@ Five lexical/integrity tests and two portable-shell tests pass. Read-only artifa
 
 The early `continue` for entries without overlays or with `excluded-hard-variant` skips their `visible_checks` validation. Consequently, J03 and G08-hard can carry absolute research-cache commands without either required Maven variable while revision-2 validation still reports PASS. This is an enforcement defect, not a defect in the current command strings.
 
-**Reproduced read-only:** substituted J03's `visible_checks` in memory with `mvn -o -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 test`, refreshed the corresponding evidence hash in memory, and ran the full validator with result writes suppressed. It returned PASS. Refreshing the virtual hash isolates the command rule from stale-hash detection; no artifacts were changed.
+**Reproduced read-only:** substituted J03's `visible_checks` in memory with `mvn -o -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2 test`, refreshed the corresponding evidence hash in memory, and ran the full validator with result writes suppressed. It returned PASS. Refreshing the virtual hash isolates the command rule from stale-hash detection; no artifacts were changed.
 
 **Required action:** validate solver-facing command fields before the calibration-specific early exit, including candidate/excluded entries. Apply the same command validation to the standalone hard manifest, or assert it equals `task-manifest.json`'s hard variants before validating them. Add a read-only negative check proving that an absolute research-cache command on J03 or G08-hard is rejected. Then rerun artifact validation and this focused check; the passing repository calibration evidence can be retained.
 

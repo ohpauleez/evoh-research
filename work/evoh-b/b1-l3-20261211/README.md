@@ -3,7 +3,7 @@
 **Command** (from `prototypes/evoh-b`):
 
 ```
-evoh live-check b1-l3 --out-dir ../../work/evoh-b/b1-l3-20261211 --workspaces-dir /tmp/opencode/b1-l3-ws \
+evoh live-check b1-l3 --out-dir ../../work/evoh-b/b1-l3-20261211 --workspaces-dir ${TMP_ROOT}/b1-l3-ws \
   --cap-usd 6 --margin-usd 0.5 --workers 3
 ```
 

@@ -25,8 +25,8 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [INFO] --- templating-maven-plugin:3.1.1:filter-sources (filtering-java-templates) @ gson ---
 [INFO] Copying files with filtering to temporary directory.
 [INFO] Copying 1 resource from src/main/java-templates to target/templates-tmp460365415
-[INFO] Copied 1 files to output directory: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/original-G01/gson/target/generated-sources/java-templates
-[INFO] Source directory: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/original-G01/gson/target/generated-sources/java-templates added.
+[INFO] Copied 1 files to output directory: ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/original-G01/gson/target/generated-sources/java-templates
+[INFO] Source directory: ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/original-G01/gson/target/generated-sources/java-templates added.
 [INFO] 
 [INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ gson ---
 [INFO] Copying 1 resource from src/main/resources to target/classes
@@ -36,7 +36,7 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [INFO] Compiling 87 source files with javac [debug deprecation release 8] to target/classes
 [INFO] 
 [INFO] --- bnd-maven-plugin:6.4.0:bnd-process (default) @ gson ---
-[WARNING] /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/original-G01/gson/pom.xml [0:0]: Export com.google.gson,  has 1,  private references [com.google.gson.internal]
+[WARNING] ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/original-G01/gson/pom.xml [0:0]: Export com.google.gson,  has 1,  private references [com.google.gson.internal]
 [INFO] 
 [INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ gson ---
 [INFO] Copying 1 resource from src/test/resources to target/test-classes
@@ -49,8 +49,8 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [INFO] Copying 2 resources from target/test-classes/com/google/gson/functional to target/test-classes-obfuscated-injar/com/google/gson/functional
 [INFO] 
 [INFO] --- proguard-maven-plugin:2.7.0:proguard (obfuscate-test-class) @ gson ---
-[INFO] execute ProGuard [-injars, '/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/original-G01/gson/target/test-classes-obfuscated-injar'(!META-INF/maven/**,**/*.class), -libraryjars, '/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2/com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar', -outjars, '/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/original-G01/gson/target/test-classes-obfuscated-outjar', -include, '/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/original-G01/gson/src/test/resources/testcases-proguard.conf', -libraryjars, '/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/original-G01/gson/target/classes', -libraryjars, '/usr/lib/jvm/java-21-openjdk-amd64/jmods/java.base.jmod', -printmapping, '/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/original-G01/gson/target/proguard_map.txt', -printseeds, '/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/original-G01/gson/target/proguard_seed.txt']
-[INFO] proguard jar: [/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2/com/guardsquare/proguard-base/7.10.0/proguard-base-7.10.0.jar, /home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2/com/guardsquare/proguard-core/9.4.0/proguard-core-9.4.0.jar]
+[INFO] execute ProGuard [-injars, '${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/original-G01/gson/target/test-classes-obfuscated-injar'(!META-INF/maven/**,**/*.class), -libraryjars, '${REPO_ROOT}/.opencode/tooling/domain-selection/m2/com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar', -outjars, '${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/original-G01/gson/target/test-classes-obfuscated-outjar', -include, '${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/original-G01/gson/src/test/resources/testcases-proguard.conf', -libraryjars, '${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/original-G01/gson/target/classes', -libraryjars, '/usr/lib/jvm/java-21-openjdk-amd64/jmods/java.base.jmod', -printmapping, '${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/original-G01/gson/target/proguard_map.txt', -printseeds, '${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/original-G01/gson/target/proguard_seed.txt']
+[INFO] proguard jar: [${REPO_ROOT}/.opencode/tooling/domain-selection/m2/com/guardsquare/proguard-base/7.10.0/proguard-base-7.10.0.jar, ${REPO_ROOT}/.opencode/tooling/domain-selection/m2/com/guardsquare/proguard-core/9.4.0/proguard-core-9.4.0.jar]
  [proguard] Picked up JAVA_TOOL_OPTIONS: -Xmx4g
  [proguard] ProGuard, version 7.10.0
 [INFO] 
@@ -104,7 +104,7 @@ but was : false
 [INFO] ------------------------------------------------------------------------
 [ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project gson: There are test failures.
 [ERROR] 
-[ERROR] See /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/original-G01/gson/target/surefire-reports for the individual test results.
+[ERROR] See ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/original-G01/gson/target/surefire-reports for the individual test results.
 [ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
 [ERROR] -> [Help 1]
 [ERROR] 
@@ -117,7 +117,7 @@ but was : false
 [ERROR] After correcting the problems, you can resume the build with the command
 [ERROR]   mvn <args> -rf :gson
 Command exited with non-zero status 1
-	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/original-G01 /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/original-G01 --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection /home/paul/scratch/evoh/.opencode/tooling/domain-selection --chdir /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/original-G01 mvn -B -ntp -o -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false"
+	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/original-G01 ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/original-G01 --bind ${REPO_ROOT}/.opencode/tooling/domain-selection ${REPO_ROOT}/.opencode/tooling/domain-selection --chdir ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/original-G01 mvn -B -ntp -o -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2 -pl gson -am test -Dtest=JsonWriterTest -Dsurefire.failIfNoSpecifiedTests=false"
 	User time (seconds): 60.86
 	System time (seconds): 1.72
 	Percent of CPU this job got: 398%

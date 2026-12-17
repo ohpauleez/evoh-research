@@ -16,7 +16,7 @@ import frontier as f
 
 DATA=HERE/'data'
 CHECKER=HERE/'graders/CON1-v2'
-PRIVATE=Path('/tmp/opencode/concurrency-grader-audit')
+PRIVATE=f.PRIVATE.parent/'concurrency-grader-audit'
 
 
 def initialize():
@@ -25,7 +25,7 @@ def initialize():
     if target.exists():return f.load(target)
     (HERE/'inputs').mkdir(exist_ok=True)
     shutil.copyfile(ROOT/'calibration-review.md',HERE/'inputs/calibration-review.md')
-    probe=Path('/tmp/opencode/con1-review-analysis-l3_ask1v')
+    probe=PRIVATE.parent/'con1-review-analysis-l3_ask1v'
     for path in probe.rglob('*'):
         if path.is_file() and 'out' not in path.relative_to(probe).parts:
             destination=DATA/'review-probe'/path.relative_to(probe)

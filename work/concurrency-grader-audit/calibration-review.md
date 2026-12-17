@@ -18,7 +18,7 @@ Inspected: both READMEs, reports and execution notes; the frontier `protocol.jso
 preserving controls; selected candidates; the preflight and baseline reviews; `frontier.py` and
 `rerun_openjml.py`; the pilot `summary.json` and judge results.
 
-Executed: read-only inspection plus one counterfactual grader probe on copies in `/tmp/opencode`
+Executed: read-only inspection plus one counterfactual grader probe on copies in `${TMP_ROOT}
 (see [CON1 reproduction](#reproduction)). No model, solver, judge or project build calls were made,
 and no recorded evidence changed.
 
@@ -161,12 +161,12 @@ thread resumes.
 
 #### Reproduction
 
-The grader was copied to `/tmp/opencode/con1-probe/`, and only line 37 was replaced with a
+The grader was copied to `${TMP_ROOT}/con1-probe/`, and only line 37 was replaced with a
 non-failing diagnostic. The replacement keeps `closing == false` on its original `else` branch:
 
 ```sh
 sed 's|if (closing) require(next.isCompletedExceptionally(), "close resolves queued waiter");|if (closing) { if (!next.isCompletedExceptionally()) { System.out.println("PROBE: queued waiter delivered before close"); AsyncPermits.Lease l0 = next.getNow(null); if (l0 != null) { l0.close(); l0.close(); } } }|' \
-  work/capability-frontier-calibration/graders/CON1/Check.java > /tmp/opencode/con1-probe/Check.java
+  work/capability-frontier-calibration/graders/CON1/Check.java > ${TMP_ROOT}/con1-probe/Check.java
 # For each candidate (and the reference): copy AsyncPermits.java beside Check.java, then
 /usr/lib/jvm/java-21-openjdk-amd64/bin/javac -d out AsyncPermits.java Check.java
 /usr/lib/jvm/java-21-openjdk-amd64/bin/java -ea -Xverify:all -cp out Check

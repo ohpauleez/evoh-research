@@ -1,9 +1,16 @@
 # Data: what is archived, where, and what was removed
 
-Everything raw that is useful is in zstd archives (level 19, `--long=27`, so plain `zstd -d` and `tar --zstd`
-read them). The task bundles are committed; the live studies' raw runs are GitHub Release assets, listed with
+The study data uses zstd archives (plain `zstd -d` and `tar --zstd` read them).
+The 2026-12-17 sanitized derivatives use level 10; the original exports used level 19, `--long=27`.
+The task bundles are committed; the live studies' runs are GitHub Release assets, listed with
 SHA-256 in [`scripts/data_manifest.json`](../../scripts/data_manifest.json). Each archive was verified by
 extracting it and comparing it file by file (SHA-256) with its source.
+
+**Public-data revision, 2026-12-17:** account/transport headers and host-specific paths are removed
+from public capture derivatives. Historical measurements are not re-measured. Exact revised sizes
+and hashes are in the current manifest; the size table below describes the original export.
+See [publication privacy](../../docs/publication-privacy.md). Existing extracted data must be
+replaced using a fresh destination, because extraction deliberately skips existing files.
 
 | Archive | Where | Contents | Size | Files |
 |---|---|---|---:|---:|
@@ -70,7 +77,7 @@ The tests that read recorded live data skip when the study archives are not extr
 | Full request bodies summarized and removed | 104 of 359 requests | 821 of 2,404 requests | 0 of 91 | 0 of 67 | 219 of 615 | 401 of 1,190 |
 | Secret-scan hits after cleanup | 0 | 0 | 0 | 0 | 0 | 0 |
 
-The 2026-12-11 studies were cleaned while their executor workspaces (under `/tmp/opencode/evoh-ws/`) still existed,
+The 2026-12-11 studies were cleaned while their executor workspaces (under `${TMP_ROOT}/evoh-ws/`) still existed,
 so every executor run has a verified `workspace.patch`.
 
 ## What a run keeps
@@ -92,7 +99,7 @@ archived forms through `core/artifacts.py`.
 | `source/` copies in editor, selector and probe-writer contexts (82) | Identical, file by file, to the task's start state | `SOURCE_REMOVED.json` (task, file count, tree digest) |
 | Maven `target/` directories (15) | Build output | — |
 
-**Not recoverable.** Executor workspaces and executor OpenCode state lived under `/tmp/opencode/evoh-ws/` (outside
+**Not recoverable.** Executor workspaces and executor OpenCode state lived under `${TMP_ROOT}/evoh-ws/` (outside
 the repository by design). They were lost for every run before the host-session crash of 2026-12-10, when `/tmp`
 was reset: the 23 runs of 2026-12-09 and 82 of 2026-12-10. Their `deliverable.diff`, event streams and sidecar
 data are kept. The 27 later runs keep a verified `workspace.patch` and their executor state.

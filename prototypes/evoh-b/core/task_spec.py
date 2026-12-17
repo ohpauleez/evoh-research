@@ -47,12 +47,14 @@ from typing import Any, Mapping, Protocol, Sequence
 from .kernel_sandbox import KernelLimits, KernelSandboxUnavailable, Mount, run_untrusted_mounts, sandbox_mode
 from .records import EvidenceClass, SignalStatus, SplitKind
 from .tasks import PreparedJavaTask, discover_java_toolchain
+from .java_tools import jdk_home
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 # Assessor defaults when a caller passes no tool location (research scripts); stream discovery uses only the
 # configured locations (`configured_tool_paths`).
 OPENJML_HOME = Path(os.environ.get("OPENJML_HOME", str(REPO_ROOT / ".opencode/tooling/vek/openjml")))
-JAVA21_HOME = Path(os.environ.get("EVOH_JAVA21_HOME", "/usr/lib/jvm/java-21-openjdk-amd64"))
+# An absent JDK is represented by the helper's home-relative configured-not-installed location.
+JAVA21_HOME = jdk_home(21)
 VEK_M2_CACHE = Path(os.environ.get("MAVEN_REPO", str(REPO_ROOT / ".opencode/tooling/vek/m2")))
 
 _HIDDEN_PATH_MARKERS = ("hidden", "grader", "reference", "answer", "secret", "vault")

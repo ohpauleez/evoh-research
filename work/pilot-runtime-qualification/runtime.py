@@ -1,8 +1,10 @@
 """Stock OpenCode and offline evaluator inside explicit Bubblewrap filesystem views."""
+from functools import lru_cache
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 import signal
 import socket
 import sqlite3
@@ -10,22 +12,92 @@ import subprocess
 import time
 
 from common import CACHE, DATA, HERE, JAVA, PRIVATE, ROOT, evidence, load, maven_install, write, redact
+from java_tools import validate_jdk
 from pilot_policy import sandbox_config
 
-OPENCODE = Path('/home/paul/.npm-packages/bin/opencode').resolve()
+
+def opencode_binary():
+    """Resolve the host executable; the sandbox destination remains /opt/opencode."""
+    return Path(os.environ.get('OPENCODE_BIN') or shutil.which('opencode')
+                or Path.home()/'.npm-packages/bin/opencode').expanduser().resolve()
+
+
+OPENCODE = opencode_binary()
+
+
+@lru_cache(maxsize=1)
+def system_python_config():
+    """Query the sandbox's system Python, not the caller's possibly different virtualenv."""
+    code = ('import json,sysconfig; print(json.dumps({'
+            '"stdlib":sysconfig.get_path("stdlib"),"platstdlib":sysconfig.get_path("platstdlib"),'
+            '"multiarch":sysconfig.get_config_var("MULTIARCH"),"libdir":sysconfig.get_config_var("LIBDIR")}))')
+    result = subprocess.run(['/usr/bin/python3', '-I', '-S', '-c', code], env=clean_host_env(),
+                            capture_output=True, text=True, timeout=10, check=True)
+    return json.loads(result.stdout)
+
+
+def python_runtime_paths(config):
+    """Only versioned stdlib and narrow system library roots; never widen to /usr/lib."""
+    paths = []
+    for key in ('stdlib', 'platstdlib'):
+        path = Path(config[key])
+        evidence.require(path.parent in map(Path, ('/usr/lib', '/usr/lib64', '/usr/local/lib', '/usr/local/lib64'))
+                         and re.fullmatch(r'python\d+\.\d+[a-z]*', path.name),
+                         'unsupported system Python stdlib location; refusing a broad runtime mount')
+        paths.append(path)
+    multiarch = config.get('multiarch')
+    if multiarch:
+        evidence.require(re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]*', multiarch), 'invalid Python MULTIARCH')
+        paths += [Path('/usr/lib')/multiarch, Path('/lib')/multiarch]
+    # Some non-multiarch distributions put their runtime libraries directly in lib64.
+    if config.get('libdir') in ('/usr/lib64', '/lib64'):
+        paths.append(Path(config['libdir']))
+    paths.append(Path('/lib64'))
+    return list(dict.fromkeys(paths))
+
+
+def java_config_mounts(java, *, config_root=Path('/etc')):
+    """Follow this JDK's external /etc file links, not an assumed distro-wide JDK directory.
+
+    Bind individual files at the link's absolute target. This also handles a target which is
+    itself a symlink, without requiring its parent directory or the rest of /etc. Unusual
+    external configuration directory/relative links fail closed rather than widening the view.
+    """
+    java = Path(java).resolve()
+    mounts = set()
+    for name in ('conf', 'lib'):
+        root = java/name
+        for path in [root, *root.rglob('*')]:
+            if not path.is_symlink():
+                continue
+            target = path.resolve()
+            if target.is_relative_to(java) or not target.is_relative_to(config_root):
+                continue
+            destination = Path(os.readlink(path))
+            evidence.require(target.is_file() and destination.is_absolute()
+                             and destination.is_relative_to(config_root) and '..' not in destination.parts,
+                             'unsupported external JDK configuration link; refusing a broad mount')
+            mounts.add((str(target), str(destination)))
+    return sorted(mounts)
 
 
 def base_view(folder, inputs=None, state=None, config=None, network=True, grader=None):
     """No host root/home/tmp/run mounts. OpenCode and all native tools share this view."""
+    validate_jdk(JAVA, 21)
     args = ['bwrap', '--unshare-pid', '--unshare-uts', '--unshare-ipc', '--new-session', '--die-with-parent']
     if not network:
         args += ['--unshare-net']
-    for path in ['/usr/bin', '/bin', '/usr/lib/python3.12', '/usr/lib/x86_64-linux-gnu', '/lib/x86_64-linux-gnu', '/lib64']:
+    paths = [Path('/usr/bin'), Path('/bin'), *python_runtime_paths(system_python_config())]
+    # Architectures such as arm64 keep the ELF loader directly in /lib, outside MULTIARCH.
+    paths += [p for root in ('/lib', '/usr/lib') for p in Path(root).glob('ld-*.so*') if p.is_file()]
+    for path in dict.fromkeys(paths):
+        if Path(path).exists():
+            args += ['--ro-bind', str(path), str(path)]
+    for path in ['/etc/ssl/certs', '/etc/resolv.conf', '/etc/hosts', '/etc/nsswitch.conf']:
         if Path(path).exists():
             args += ['--ro-bind', path, path]
-    for path in ['/etc/ssl/certs', '/etc/java-21-openjdk', '/etc/resolv.conf', '/etc/hosts', '/etc/nsswitch.conf']:
-        if Path(path).exists():
-            args += ['--ro-bind', path, path]
+    for source, destination in java_config_mounts(JAVA):
+        args += ['--ro-bind', source, destination]
     args += ['--proc', '/proc', '--dev', '/dev', '--tmpfs', '/tmp',
              '--ro-bind', str(JAVA), '/opt/jdk', '--ro-bind', str(maven_install()), '/maven',
              '--ro-bind', str(CACHE), '/cache', '--ro-bind', str(OPENCODE), '/opt/opencode',

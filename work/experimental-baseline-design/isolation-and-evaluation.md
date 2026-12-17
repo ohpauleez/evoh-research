@@ -1,9 +1,9 @@
 # Pilot filesystem boundary, network evidence and held-out assessment
 
 Active protocol is pilot-v2. Mount a **fresh tmpfs at `/tmp`**, including an empty private
-`/tmp/opencode`; never bind the host scratch tree. Plant a host `/tmp/opencode` canary and deny its
+`${TMP_ROOT}; never bind the host scratch tree. Plant a host `${TMP_ROOT} canary and deny its
 read through built-in read/glob/shell children and any host-service route. OpenCode's permission to
-access `/tmp/opencode/*` applies only to the mounted view and is not evidence that the host path is
+access `${TMP_ROOT}/*` applies only to the mounted view and is not evidence that the host path is
 visible. Qualify runtime temp/tool-output access inside the fresh view. Include temp mounts, state
 database identity, helper policy and non-interactive permission controls in F1a/F1b receipts.
 

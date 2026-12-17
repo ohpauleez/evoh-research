@@ -8,6 +8,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent/'support'))
 from provenance import archive_run, unpack_run, sha, write, require
 import tempfile
+import os
 
 
 def main():
@@ -22,7 +23,7 @@ def main():
         archive = destination/(run.name+'.zip')
         if not archive.exists():
             archive_run(run, archive)
-        with tempfile.TemporaryDirectory(prefix='vek-archive-', dir='/tmp/opencode') as directory:
+        with tempfile.TemporaryDirectory(prefix='vek-archive-', dir=os.environ.get('EVOH_TMP_ROOT') or None) as directory:
             unpacked = unpack_run(archive, directory)
             original = {str(p.relative_to(run)): sha(p) for p in run.rglob('*') if p.is_file()}
             copied = {str(p.relative_to(unpacked)): sha(p) for p in unpacked.rglob('*') if p.is_file()}

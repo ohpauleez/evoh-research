@@ -43,7 +43,7 @@ My main concern is not that anything is overclaimed. It's that the riskiest feas
 
 7. **Smaller housekeeping issues:**
    - `validate-artifacts.py:62-65` rebuilds `evidence-manifest.json` from whatever is on disk. The review statement that "all 93 entries match disk" is therefore automatically true; committing to git is what actually pins the files.
-   - 76 files contain absolute `/home/paul/...` paths.
+   - 76 files contain absolute `${HOME}/...` paths.
    - `esc-results.json` uses an older record format.
    - The JDK 25 path is hard-coded with no override (`run-checks.py:155`).
    - `LanguageProbe` lives in `data/probes/`, not `data/src/` as planned, and isn't formatted.
@@ -60,4 +60,4 @@ My main concern is not that anything is overclaimed. It's that the riskiest feas
 4. **What should comparisons treat as fixed behavior?** Should slot allocation and per-slot generations stay fixed parts of the compared state? Or should handles be opaque and compared only by which event they identify, which leaves room for T03/T04? Is a boolean `cancel` result acceptable, given that bounded storage makes "dispatched" and "cancelled" hard to tell apart?
 5. **Counter limits:** Should the generation and sequence limits be separated so generation exhaustion can actually be tested? Or should the state table drop the "skip exhausted slot" claim?
 6. **Independence:** The same session wrote the implementation, reference, tests and controls, and the fresh-context reviewer didn't rerun anything. Is that acceptable for a feasibility gate? Would you like an independent `make check` rerun once you switch out of plan mode?
-7. **Housekeeping:** Do the `/home/paul/...` paths count under the "never save private … paths" instruction? Is the `pasture/` line added to `.gitignore` yours and unrelated to VEK? And after your review, should the next step be committing and planning `experimental-baseline-design`, or creating a VEK follow-up item first?
+7. **Housekeeping:** Do the `${HOME}/...` paths count under the "never save private … paths" instruction? Is the `pasture/` line added to `.gitignore` yours and unrelated to VEK? And after your review, should the next step be committing and planning `experimental-baseline-design`, or creating a VEK follow-up item first?

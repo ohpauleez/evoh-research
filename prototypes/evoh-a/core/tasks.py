@@ -32,6 +32,7 @@ import time
 from typing import Any, Callable, Mapping, Sequence
 import xml.etree.ElementTree as ET
 
+from .java_tools import jdk_home
 from .mining import (  # `maven_module_for_files` / `test_file_to_class_name` are re-exported
     MinedCommit,
     build_task_brief,
@@ -53,7 +54,8 @@ from .signals import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_JAVA_HOME = Path("/usr/lib/jvm/java-21-openjdk-amd64")
+# Import-safe: an absent JDK has the documented home-relative configured-not-installed location.
+DEFAULT_JAVA_HOME = jdk_home(21)
 DEFAULT_M2_REPO = REPO_ROOT / ".opencode" / "tooling" / "domain-selection" / "revision2" / "m2-answer-free"
 DEFAULT_MAVEN_HOME_PARENT = (
     REPO_ROOT / ".opencode" / "tooling" / "domain-selection" / "revision2" / "maven-home-answer-free"
@@ -94,11 +96,7 @@ def discover_java_toolchain(
     m2_repo: Path | None = None,
 ) -> JavaToolchain:
     """Locate pinned JDK 21, Apache Maven 3.9.11, and the sanitized answer-free `.m2` cache."""
-    jh = Path(java_home) if java_home else DEFAULT_JAVA_HOME
-    if not (jh / "bin" / "javac").is_file():
-        fallback_java = shutil.which("javac")
-        if fallback_java:
-            jh = Path(fallback_java).resolve().parents[1]
+    jh = jdk_home(21, home=java_home, required=True)
 
     if mvn_bin is not None:
         mb = Path(mvn_bin)

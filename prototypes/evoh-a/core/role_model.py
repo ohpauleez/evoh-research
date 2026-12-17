@@ -13,6 +13,7 @@ import tempfile
 from typing import Any, Callable, Mapping
 
 from .config import ModelRef
+from .paths import tmp_root
 
 ModelFn = Callable[[str, str], tuple[str, float]]
 
@@ -23,7 +24,7 @@ def role_model_fn(model: ModelRef, role: str, *, timeout_s: float = 1500.0, seed
     from .gateway import OpenCodeGatewayService
 
     def fn(system: str, user: str) -> tuple[str, float]:
-        with tempfile.TemporaryDirectory(prefix=f"evoh-{role}-", dir="/tmp/opencode" if Path("/tmp/opencode").is_dir() else None) as td:
+        with tempfile.TemporaryDirectory(prefix=f"evoh-{role}-", dir=tmp_root()) as td:
             svc = OpenCodeGatewayService(workspace_dir=Path(td) / "ws", state_root=Path(td) / "state", model=model,
                                          plugin_mode="record", seed_copilot=seed_copilot, custom_providers=custom_providers)
             with svc as client:

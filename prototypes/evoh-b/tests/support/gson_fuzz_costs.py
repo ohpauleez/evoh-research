@@ -18,6 +18,7 @@ from typing import Any
 
 from core.gson_fuzz import FuzzConfig, GsonDiffFuzzWorker, groups_for_classes, recorded_run_context
 from core.recorded_runs import study_run_dirs
+from core.paths import tmp_root
 from core.t1_base import BuildCache
 from core.tasks import discover_java_toolchain
 
@@ -78,7 +79,9 @@ def alignment(runs: list[dict[str, Any]]) -> dict[str, Any]:
 def main(run_ids: list[str]) -> dict[str, Any]:
     tc = discover_java_toolchain()
     rows = _hidden_rows()
-    scratch = Path(tempfile.mkdtemp(prefix="evoh-gson-fuzz-costs-", dir="/tmp/opencode" if Path("/tmp/opencode").is_dir() else None))
+    base_tmp = tmp_root()
+    base_tmp.mkdir(parents=True, exist_ok=True)
+    scratch = Path(tempfile.mkdtemp(prefix="evoh-gson-fuzz-costs-", dir=base_tmp))
     cache = BuildCache(scratch / "builds", tc)
     cfg = FuzzConfig()
     worker = GsonDiffFuzzWorker(cache, cfg)

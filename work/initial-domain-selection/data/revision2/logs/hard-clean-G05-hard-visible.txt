@@ -25,8 +25,8 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [INFO] --- templating-maven-plugin:3.1.1:filter-sources (filtering-java-templates) @ gson ---
 [INFO] Copying files with filtering to temporary directory.
 [INFO] Copying 1 resource from src/main/java-templates to target/templates-tmp581676713
-[INFO] Copied 1 files to output directory: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-G05-hard/gson/target/generated-sources/java-templates
-[INFO] Source directory: /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-G05-hard/gson/target/generated-sources/java-templates added.
+[INFO] Copied 1 files to output directory: ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/hard-clean-G05-hard/gson/target/generated-sources/java-templates
+[INFO] Source directory: ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/hard-clean-G05-hard/gson/target/generated-sources/java-templates added.
 [INFO] 
 [INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ gson ---
 [INFO] Copying 1 resource from src/main/resources to target/classes
@@ -45,7 +45,7 @@ Picked up JAVA_TOOL_OPTIONS: -Xmx4g
 [INFO] Total time:  4.948 s
 [INFO] Finished at: 2026-11-29T18:01:29-05:00
 [INFO] ------------------------------------------------------------------------
-	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-G05-hard /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-G05-hard --bind /home/paul/scratch/evoh/.opencode/tooling/domain-selection /home/paul/scratch/evoh/.opencode/tooling/domain-selection --chdir /home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/hard-clean-G05-hard mvn -B -ntp -o -Dmaven.repo.local=/home/paul/scratch/evoh/.opencode/tooling/domain-selection/m2 -pl gson -am compile"
+	Command being timed: "bwrap --unshare-net --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/hard-clean-G05-hard ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/hard-clean-G05-hard --bind ${REPO_ROOT}/.opencode/tooling/domain-selection ${REPO_ROOT}/.opencode/tooling/domain-selection --chdir ${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/hard-clean-G05-hard mvn -B -ntp -o -Dmaven.repo.local=${REPO_ROOT}/.opencode/tooling/domain-selection/m2 -pl gson -am compile"
 	User time (seconds): 26.55
 	System time (seconds): 1.15
 	Percent of CPU this job got: 499%

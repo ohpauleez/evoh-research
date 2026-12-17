@@ -190,7 +190,7 @@
       "run_ref": "evoh-b-stream:main:block-000:gson-b8bc58254c-main-base1",
       "signals": {
         "bytecode_jdeps": {
-          "command": "/usr/lib/jvm/java-21-openjdk-amd64/bin/jdeps -s /tmp/evoh-t0-x3dsaa9r/regression/gson/target/classes",
+          "command": "/usr/lib/jvm/java-21-openjdk-amd64/bin/jdeps -s ${TMP_ROOT}/regression/gson/target/classes",
           "config_hash": "83b8c32ae0517fbf5a45f36365f4b2e11481d5549e97274f9fca6ac32e9be8e0",
           "coverage": "gson",
           "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
@@ -209,7 +209,7 @@
           "tag": "harness-added"
         },
         "candidate_tests": {
-          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-x3dsaa9r/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true -Dtest=com.google.gson.JsonElementTest -DskipJavaTimeTest=true test",
+          "command": "${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=${TMP_ROOT}/m2 -Dmaven.repo.local.tail=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true -Dtest=com.google.gson.JsonElementTest -DskipJavaTimeTest=true test",
           "config_hash": "914413f1692ca87db82c4665f9c11940202f548a58c80fbfd457760c96811ea5",
           "coverage": "com.google.gson.JsonElementTest",
           "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
@@ -217,7 +217,7 @@
           "findings": [],
           "producer": "maven-surefire",
           "producer_version": "evoh.assessment.v2",
-          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-base1/t0_logs/t0_candidate_tests.log",
+          "raw_log_path": "${REPO_ROOT}/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-base1/t0_logs/t0_candidate_tests.log",
           "recorded_at": 1796937022.943385,
           "run_id": "gson-b8bc58254c-main-base1",
           "signal_id": "sig:gson-b8bc58254c-main-base1:candidate_tests:e6038e96e9",
@@ -228,7 +228,7 @@
           "tag": "harness-added"
         },
         "compile_error_prone": {
-          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-x3dsaa9r/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "command": "${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=${TMP_ROOT}/m2 -Dmaven.repo.local.tail=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
           "config_hash": "881e41dfcd7d03cedbf9c86105983e9a103622166bb23f79fbf3014e80716eb2",
           "coverage": "gson",
           "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
@@ -236,7 +236,7 @@
           "findings": [],
           "producer": "maven-javac-errorprone",
           "producer_version": "evoh.assessment.v2",
-          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-base1/t0_logs/t0_compile.log",
+          "raw_log_path": "${REPO_ROOT}/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-base1/t0_logs/t0_compile.log",
           "recorded_at": 1796937004.3023047,
           "run_id": "gson-b8bc58254c-main-base1",
           "signal_id": "sig:gson-b8bc58254c-main-base1:compile_error_prone:e6038e96e9",
@@ -247,7 +247,7 @@
           "tag": "project-configured"
         },
         "error_prone_differential": {
-          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-x3dsaa9r/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "command": "${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=${TMP_ROOT}/m2 -Dmaven.repo.local.tail=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
           "config_hash": "b108dbfeb6db2b5da1055685e5030f82a0f7578eae50118518c8f6ea3e009b34",
           "coverage": "gson",
           "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
@@ -266,7 +266,7 @@
           "tag": "project-configured"
         },
         "regression_tests": {
-          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-x3dsaa9r/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true test",
+          "command": "${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=${TMP_ROOT}/m2 -Dmaven.repo.local.tail=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true test",
           "config_hash": "44aa343513a43e1894f72658a0e602f2144b2a5ed03b6010bbd1fc0c8c9fd758",
           "coverage": "gson:full-suite:pristine-tests",
           "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
@@ -274,7 +274,7 @@
           "findings": [],
           "producer": "maven-surefire",
           "producer_version": "evoh.assessment.v2",
-          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-base1/t0_logs/t0_regression_tests.log",
+          "raw_log_path": "${REPO_ROOT}/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-base1/t0_logs/t0_regression_tests.log",
           "recorded_at": 1796937009.37553,
           "run_id": "gson-b8bc58254c-main-base1",
           "signal_id": "sig:gson-b8bc58254c-main-base1:regression_tests:e6038e96e9",
@@ -338,7 +338,7 @@
       "run_ref": "evoh-b-stream:main:block-000:gson-b8bc58254c-main-base2",
       "signals": {
         "bytecode_jdeps": {
-          "command": "/usr/lib/jvm/java-21-openjdk-amd64/bin/jdeps -s /tmp/evoh-t0-sk74pl7w/regression/gson/target/classes",
+          "command": "/usr/lib/jvm/java-21-openjdk-amd64/bin/jdeps -s ${TMP_ROOT}/regression/gson/target/classes",
           "config_hash": "83b8c32ae0517fbf5a45f36365f4b2e11481d5549e97274f9fca6ac32e9be8e0",
           "coverage": "gson",
           "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
@@ -357,7 +357,7 @@
           "tag": "harness-added"
         },
         "candidate_tests": {
-          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-sk74pl7w/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true -Dtest=com.google.gson.JsonPrimitiveTest -DskipJavaTimeTest=true test",
+          "command": "${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=${TMP_ROOT}/m2 -Dmaven.repo.local.tail=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true -Dtest=com.google.gson.JsonPrimitiveTest -DskipJavaTimeTest=true test",
           "config_hash": "914413f1692ca87db82c4665f9c11940202f548a58c80fbfd457760c96811ea5",
           "coverage": "com.google.gson.JsonPrimitiveTest",
           "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
@@ -365,7 +365,7 @@
           "findings": [],
           "producer": "maven-surefire",
           "producer_version": "evoh.assessment.v2",
-          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-base2/t0_logs/t0_candidate_tests.log",
+          "raw_log_path": "${REPO_ROOT}/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-base2/t0_logs/t0_candidate_tests.log",
           "recorded_at": 1796937173.000581,
           "run_id": "gson-b8bc58254c-main-base2",
           "signal_id": "sig:gson-b8bc58254c-main-base2:candidate_tests:e0901387c1",
@@ -376,7 +376,7 @@
           "tag": "harness-added"
         },
         "compile_error_prone": {
-          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-sk74pl7w/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "command": "${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=${TMP_ROOT}/m2 -Dmaven.repo.local.tail=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
           "config_hash": "881e41dfcd7d03cedbf9c86105983e9a103622166bb23f79fbf3014e80716eb2",
           "coverage": "gson",
           "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
@@ -384,7 +384,7 @@
           "findings": [],
           "producer": "maven-javac-errorprone",
           "producer_version": "evoh.assessment.v2",
-          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-base2/t0_logs/t0_compile.log",
+          "raw_log_path": "${REPO_ROOT}/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-base2/t0_logs/t0_compile.log",
           "recorded_at": 1796937150.7043724,
           "run_id": "gson-b8bc58254c-main-base2",
           "signal_id": "sig:gson-b8bc58254c-main-base2:compile_error_prone:e0901387c1",
@@ -395,7 +395,7 @@
           "tag": "project-configured"
         },
         "error_prone_differential": {
-          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-sk74pl7w/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "command": "${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=${TMP_ROOT}/m2 -Dmaven.repo.local.tail=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
           "config_hash": "b108dbfeb6db2b5da1055685e5030f82a0f7578eae50118518c8f6ea3e009b34",
           "coverage": "gson",
           "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
@@ -414,7 +414,7 @@
           "tag": "project-configured"
         },
         "regression_tests": {
-          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-sk74pl7w/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true test",
+          "command": "${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=${TMP_ROOT}/m2 -Dmaven.repo.local.tail=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true test",
           "config_hash": "44aa343513a43e1894f72658a0e602f2144b2a5ed03b6010bbd1fc0c8c9fd758",
           "coverage": "gson:full-suite:pristine-tests",
           "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
@@ -422,7 +422,7 @@
           "findings": [],
           "producer": "maven-surefire",
           "producer_version": "evoh.assessment.v2",
-          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-base2/t0_logs/t0_regression_tests.log",
+          "raw_log_path": "${REPO_ROOT}/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-base2/t0_logs/t0_regression_tests.log",
           "recorded_at": 1796937155.6330264,
           "run_id": "gson-b8bc58254c-main-base2",
           "signal_id": "sig:gson-b8bc58254c-main-base2:regression_tests:e0901387c1",
@@ -486,7 +486,7 @@
       "run_ref": "evoh-b-stream:main:block-000:gson-b8bc58254c-main-inv1",
       "signals": {
         "bytecode_jdeps": {
-          "command": "/usr/lib/jvm/java-21-openjdk-amd64/bin/jdeps -s /tmp/evoh-t0-oysbwqh7/regression/gson/target/classes",
+          "command": "/usr/lib/jvm/java-21-openjdk-amd64/bin/jdeps -s ${TMP_ROOT}/regression/gson/target/classes",
           "config_hash": "83b8c32ae0517fbf5a45f36365f4b2e11481d5549e97274f9fca6ac32e9be8e0",
           "coverage": "gson",
           "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
@@ -505,7 +505,7 @@
           "tag": "harness-added"
         },
         "candidate_tests": {
-          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-oysbwqh7/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true -Dtest=com.google.gson.JsonElementStringBuilderTest -DskipJavaTimeTest=true test",
+          "command": "${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=${TMP_ROOT}/m2 -Dmaven.repo.local.tail=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true -Dtest=com.google.gson.JsonElementStringBuilderTest -DskipJavaTimeTest=true test",
           "config_hash": "914413f1692ca87db82c4665f9c11940202f548a58c80fbfd457760c96811ea5",
           "coverage": "com.google.gson.JsonElementStringBuilderTest",
           "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
@@ -513,7 +513,7 @@
           "findings": [],
           "producer": "maven-surefire",
           "producer_version": "evoh.assessment.v2",
-          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-inv1/t0_logs/t0_candidate_tests.log",
+          "raw_log_path": "${REPO_ROOT}/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-inv1/t0_logs/t0_candidate_tests.log",
           "recorded_at": 1796938481.7091966,
           "run_id": "gson-b8bc58254c-main-inv1",
           "signal_id": "sig:gson-b8bc58254c-main-inv1:candidate_tests:8502c4be57",
@@ -524,7 +524,7 @@
           "tag": "harness-added"
         },
         "compile_error_prone": {
-          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-oysbwqh7/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "command": "${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=${TMP_ROOT}/m2 -Dmaven.repo.local.tail=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
           "config_hash": "881e41dfcd7d03cedbf9c86105983e9a103622166bb23f79fbf3014e80716eb2",
           "coverage": "gson",
           "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
@@ -532,7 +532,7 @@
           "findings": [],
           "producer": "maven-javac-errorprone",
           "producer_version": "evoh.assessment.v2",
-          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-inv1/t0_logs/t0_compile.log",
+          "raw_log_path": "${REPO_ROOT}/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-inv1/t0_logs/t0_compile.log",
           "recorded_at": 1796938454.9594803,
           "run_id": "gson-b8bc58254c-main-inv1",
           "signal_id": "sig:gson-b8bc58254c-main-inv1:compile_error_prone:8502c4be57",
@@ -543,7 +543,7 @@
           "tag": "project-configured"
         },
         "error_prone_differential": {
-          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-oysbwqh7/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "command": "${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=${TMP_ROOT}/m2 -Dmaven.repo.local.tail=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
           "config_hash": "b108dbfeb6db2b5da1055685e5030f82a0f7578eae50118518c8f6ea3e009b34",
           "coverage": "gson",
           "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
@@ -562,7 +562,7 @@
           "tag": "project-configured"
         },
         "regression_tests": {
-          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-oysbwqh7/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true test",
+          "command": "${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=${TMP_ROOT}/m2 -Dmaven.repo.local.tail=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true test",
           "config_hash": "44aa343513a43e1894f72658a0e602f2144b2a5ed03b6010bbd1fc0c8c9fd758",
           "coverage": "gson:full-suite:pristine-tests",
           "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
@@ -570,7 +570,7 @@
           "findings": [],
           "producer": "maven-surefire",
           "producer_version": "evoh.assessment.v2",
-          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-inv1/t0_logs/t0_regression_tests.log",
+          "raw_log_path": "${REPO_ROOT}/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-inv1/t0_logs/t0_regression_tests.log",
           "recorded_at": 1796938461.9331682,
           "run_id": "gson-b8bc58254c-main-inv1",
           "signal_id": "sig:gson-b8bc58254c-main-inv1:regression_tests:8502c4be57",
@@ -634,7 +634,7 @@
       "run_ref": "evoh-b-stream:main:block-000:gson-b8bc58254c-main-dom1",
       "signals": {
         "bytecode_jdeps": {
-          "command": "/usr/lib/jvm/java-21-openjdk-amd64/bin/jdeps -s /tmp/evoh-t0-i2g3m_k9/regression/gson/target/classes",
+          "command": "/usr/lib/jvm/java-21-openjdk-amd64/bin/jdeps -s ${TMP_ROOT}/regression/gson/target/classes",
           "config_hash": "83b8c32ae0517fbf5a45f36365f4b2e11481d5549e97274f9fca6ac32e9be8e0",
           "coverage": "gson",
           "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
@@ -653,7 +653,7 @@
           "tag": "harness-added"
         },
         "candidate_tests": {
-          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-i2g3m_k9/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true -Dtest=com.google.gson.JsonElementTest -DskipJavaTimeTest=true test",
+          "command": "${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=${TMP_ROOT}/m2 -Dmaven.repo.local.tail=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true -Dtest=com.google.gson.JsonElementTest -DskipJavaTimeTest=true test",
           "config_hash": "914413f1692ca87db82c4665f9c11940202f548a58c80fbfd457760c96811ea5",
           "coverage": "com.google.gson.JsonElementTest",
           "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
@@ -661,7 +661,7 @@
           "findings": [],
           "producer": "maven-surefire",
           "producer_version": "evoh.assessment.v2",
-          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-dom1/t0_logs/t0_candidate_tests.log",
+          "raw_log_path": "${REPO_ROOT}/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-dom1/t0_logs/t0_candidate_tests.log",
           "recorded_at": 1796938157.8960738,
           "run_id": "gson-b8bc58254c-main-dom1",
           "signal_id": "sig:gson-b8bc58254c-main-dom1:candidate_tests:b019335b8a",
@@ -672,7 +672,7 @@
           "tag": "harness-added"
         },
         "compile_error_prone": {
-          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-i2g3m_k9/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "command": "${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=${TMP_ROOT}/m2 -Dmaven.repo.local.tail=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
           "config_hash": "881e41dfcd7d03cedbf9c86105983e9a103622166bb23f79fbf3014e80716eb2",
           "coverage": "gson",
           "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
@@ -680,7 +680,7 @@
           "findings": [],
           "producer": "maven-javac-errorprone",
           "producer_version": "evoh.assessment.v2",
-          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-dom1/t0_logs/t0_compile.log",
+          "raw_log_path": "${REPO_ROOT}/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-dom1/t0_logs/t0_compile.log",
           "recorded_at": 1796938127.613389,
           "run_id": "gson-b8bc58254c-main-dom1",
           "signal_id": "sig:gson-b8bc58254c-main-dom1:compile_error_prone:b019335b8a",
@@ -691,7 +691,7 @@
           "tag": "project-configured"
         },
         "error_prone_differential": {
-          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-i2g3m_k9/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
+          "command": "${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=${TMP_ROOT}/m2 -Dmaven.repo.local.tail=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am test-compile",
           "config_hash": "b108dbfeb6db2b5da1055685e5030f82a0f7578eae50118518c8f6ea3e009b34",
           "coverage": "gson",
           "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
@@ -710,7 +710,7 @@
           "tag": "project-configured"
         },
         "regression_tests": {
-          "command": "/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=/tmp/evoh-t0-i2g3m_k9/m2 -Dmaven.repo.local.tail=/home/paul/scratch/evoh-research/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true test",
+          "command": "${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn -B -ntp -o -Dmaven.repo.local=${TMP_ROOT}/m2 -Dmaven.repo.local.tail=${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/m2-answer-free -Dspotless.check.skip=true -Dcheckstyle.skip=true -Drat.skip=true -Denforcer.skip=true -pl gson -am -DskipITs=true -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true test",
           "config_hash": "44aa343513a43e1894f72658a0e602f2144b2a5ed03b6010bbd1fc0c8c9fd758",
           "coverage": "gson:full-suite:pristine-tests",
           "dependency_fingerprint": "ca9433fadfee399021f87718fe2527c1f9f8cf46b402b058d636ffc132a3ff75",
@@ -718,7 +718,7 @@
           "findings": [],
           "producer": "maven-surefire",
           "producer_version": "evoh.assessment.v2",
-          "raw_log_path": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-dom1/t0_logs/t0_regression_tests.log",
+          "raw_log_path": "${REPO_ROOT}/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-dom1/t0_logs/t0_regression_tests.log",
           "recorded_at": 1796938135.8071067,
           "run_id": "gson-b8bc58254c-main-dom1",
           "signal_id": "sig:gson-b8bc58254c-main-dom1:regression_tests:b019335b8a",
@@ -786,7 +786,7 @@
         "distill_model": "github-copilot/gpt-6.1-sol#high",
         "execScope": "evoh/exec/java",
         "execSnapshot": "",
-        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/state_view/experience_bank",
+        "execStore": "${REPO_ROOT}/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/state_view/experience_bank",
         "exec_readonly": true,
         "profile": "evoh-memory+programs",
         "program_sub_model": "github-copilot/gpt-6-luna#medium",
@@ -802,7 +802,7 @@
         "distill_model": "github-copilot/gpt-6.1-sol#high",
         "execScope": "evoh/exec/java",
         "execSnapshot": "",
-        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/state_view/experience_bank",
+        "execStore": "${REPO_ROOT}/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/state_view/experience_bank",
         "exec_readonly": true,
         "profile": "evoh-memory+programs",
         "program_sub_model": "github-copilot/gpt-6-luna#medium",
@@ -818,7 +818,7 @@
         "distill_model": "github-copilot/gpt-6.1-sol#high",
         "execScope": "evoh/exec/java",
         "execSnapshot": "",
-        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/state_view/experience_bank",
+        "execStore": "${REPO_ROOT}/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/state_view/experience_bank",
         "exec_readonly": true,
         "profile": "evoh-memory+programs",
         "program_sub_model": "github-copilot/gpt-6-luna#medium",
@@ -834,7 +834,7 @@
         "distill_model": "github-copilot/gpt-6.1-sol#high",
         "execScope": "evoh/exec/java",
         "execSnapshot": "",
-        "execStore": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/state_view/experience_bank",
+        "execStore": "${REPO_ROOT}/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/state_view/experience_bank",
         "exec_readonly": true,
         "profile": "evoh-memory+programs",
         "program_sub_model": "github-copilot/gpt-6-luna#medium",
@@ -1114,7 +1114,7 @@
     "sidecar_cost_usd": 0.0,
     "stock_cost_source": "registry:stock-runs(n=2)",
     "suite": {
-      "bundle_dir": "/home/paul/scratch/evoh-research/work/evoh-a-pilot/tasks/gson-b8bc58254c",
+      "bundle_dir": "${REPO_ROOT}/work/evoh-a-pilot/tasks/gson-b8bc58254c",
       "cost_usd": 0.194565,
       "entry_points": [],
       "named_api": {
@@ -1312,13 +1312,13 @@
       "gson-b8bc58254c-main-inv1": true
     },
     "trajectories": {
-      "gson-b8bc58254c-main-base1": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-base1/trajectory.md",
-      "gson-b8bc58254c-main-base2": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-base2/trajectory.md",
-      "gson-b8bc58254c-main-dom1": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-dom1/trajectory.md",
-      "gson-b8bc58254c-main-inv1": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-inv1/trajectory.md"
+      "gson-b8bc58254c-main-base1": "${REPO_ROOT}/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-base1/trajectory.md",
+      "gson-b8bc58254c-main-base2": "${REPO_ROOT}/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-base2/trajectory.md",
+      "gson-b8bc58254c-main-dom1": "${REPO_ROOT}/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-dom1/trajectory.md",
+      "gson-b8bc58254c-main-inv1": "${REPO_ROOT}/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1/h2/runs/gson-b8bc58254c-main-inv1/trajectory.md"
     },
     "unknown_cost_records": 0,
-    "work_dir": "/home/paul/scratch/evoh-research/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1"
+    "work_dir": "${REPO_ROOT}/work/evoh-b/live-lifecycle-20261210/improver-check/stream2/blocks/block-000/work/gson-b8bc58254c/attempt-1"
   },
   "visibility_decision": {
     "action": "lessons",

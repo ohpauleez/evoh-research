@@ -1069,7 +1069,7 @@ Success. Updated the following files:
 M FieldRewriter.java
 Success. Updated the following files:
 M FieldRewriter.java
-bash run.sh && "$JAVA_HOME/bin/javac" -cp out -d out /tmp/opencode/FieldRewriteCheck.java && "$JAVA_HOME/bin/java" -Xverify:all -cp out FieldRewriteCheck
+bash run.sh && "$JAVA_HOME/bin/javac" -cp out -d out ${TMP_ROOT}/FieldRewriteCheck.java && "$JAVA_HOME/bin/java" -Xverify:all -cp out FieldRewriteCheck
 PUBLIC_SMOKE_PASS
 AD_HOC_PASS
 

@@ -67,7 +67,7 @@ provider prompt or authoring-session export was issued.
 
 Both [first attempt](data/pilot-runtime-observation.json) (`location[directory]`) and
 [second attempt](data/pilot-runtime-observation-attempt2.json) (`location` JSON object) returned
-registry wrappers whose location was `/home/paul`, not the requested temporary directory. Successful
+registry wrappers whose location was `${HOME}, not the requested temporary directory. Successful
 HTTP/CLI responses therefore **do not qualify the requested location**. The
 [third attempt](data/pilot-runtime-observation-attempt3.json) encoded OpenAPI's deep-object location
 directly in the URL query; registry wrappers then echoed the requested temporary directory, including

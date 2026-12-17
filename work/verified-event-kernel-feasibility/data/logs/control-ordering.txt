@@ -5,7 +5,7 @@ Method assertions are validated [0.05 secs]
 Completed proof of vek.ArrayCore.ArrayCore() with prover z3 - no warnings [0.14 secs]
 Starting proof of vek.ArrayCore.first(boolean[],long[],long[]) with prover z3
 Method assertions are INVALID
-/home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/ArrayCore.java:23: verify: The prover cannot establish an assertion (LoopInvariant) in method first
+${REPO_ROOT}/.opencode/tooling/vek/controls/ordering/ArrayCore.java:23: verify: The prover cannot establish an assertion (LoopInvariant) in method first
     @ loop_invariant best >= 0 ==> (\forall int j; 0 <= j && j < i && pending[j];
       ^
 Completed proof of vek.ArrayCore.first(boolean[],long[],long[]) with prover z3 - with warnings [1.34 secs]
@@ -26,7 +26,7 @@ Summary:
 
 1 verification failure
 Command exited with non-zero status 6
-	Command being timed: "/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/openjml --esc --progress --code-math=safe --spec-math=bigint --prover=z3 --exec=/home/paul/scratch/evoh/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0 --timeout=60 /home/paul/scratch/evoh/.opencode/tooling/vek/controls/ordering/ArrayCore.java"
+	Command being timed: "${REPO_ROOT}/.opencode/tooling/vek/openjml/openjml --esc --progress --code-math=safe --spec-math=bigint --prover=z3 --exec=${REPO_ROOT}/.opencode/tooling/vek/openjml/Solvers-linux/z3-5.1.0 --timeout=60 ${REPO_ROOT}/.opencode/tooling/vek/controls/ordering/ArrayCore.java"
 	User time (seconds): 8.58
 	System time (seconds): 0.43
 	Percent of CPU this job got: 288%

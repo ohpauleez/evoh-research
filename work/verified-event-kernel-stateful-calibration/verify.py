@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 SUPPORT = HERE/'support' if (HERE/'support/provenance.py').is_file() else HERE.parent/'support'
 sys.path.insert(0, str(SUPPORT))
 from provenance import sha, require, verify_seal, input_files as current_inputs, check_edits, unpack_run
+from java_tools import jdk_home
 from task_guard import check_surface, expected_rejection
 
 
@@ -217,7 +218,9 @@ def main():
     args = parser.parse_args()
     if args.archive:
         require(not args.tools and not args.run, 'archive mode is artifact-only; choose run/tool verification separately')
-        with tempfile.TemporaryDirectory(prefix='vek-verify-', dir='/tmp/opencode') as directory:
+        scratch = Path(os.environ.get('EVOH_TMP_ROOT') or tempfile.gettempdir()).expanduser()
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix='vek-verify-', dir=scratch) as directory:
             run = unpack_run(args.archive, directory)
             print(json.dumps(verify_run(run), indent=2))
         return
@@ -229,8 +232,8 @@ def main():
     if args.tools:
         repo = HERE.parents[1]
         roots = dict(jml=Path(os.environ.get('OPENJML_HOME', str(repo/'.opencode/tooling/vek/openjml'))),
-                     java21=Path(os.environ.get('JAVA_HOME', '/usr/lib/jvm/java-21-openjdk-amd64')),
-                     java25=Path(os.environ.get('JAVA25_HOME', '/usr/lib/jvm/java-25-openjdk-amd64')),
+                     java21=jdk_home(21),
+                     java25=jdk_home(25, env_vars=('JAVA25_HOME',)),
                      cache=Path(os.environ.get('MAVEN_REPO', str(repo/'.opencode/tooling/vek/m2'))),
                      maven=Path(shutil.which('mvn')).resolve().parent.parent)
         roots.update(dict(value.split('=', 1) for value in args.tool_root))

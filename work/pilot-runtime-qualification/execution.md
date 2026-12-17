@@ -32,7 +32,7 @@ normal foreground-server authentication and resolved scoped model definitions. T
 definitions were copied from the approved **explicit research-project** model registry without
 changing provider/model IDs or endpoints. Global/default-location registries were not equivalent.
 The JDK's `/etc/java-21-openjdk` symlink targets are separately mounted read-only. The launcher
-does not reuse the provided wrappers' broad host state/home/run mounts.
+does not reuse the provided wrappers' broad host state${HOME} mounts.
 
 `solve` has a 45-minute outer watchdog and configured 256-primary-step guard. It exports the N
 endpoint before G01's additional fixed-review qualification control and grades independent copies.

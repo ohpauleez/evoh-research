@@ -50,16 +50,16 @@
       "/usr/lib/jvm/java-21-openjdk-amd64",
       "/opt/jdk",
       "--ro-bind",
-      "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15",
+      "${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15",
       "/maven",
       "--ro-bind",
-      "/home/paul/scratch/evoh/.opencode/tooling/domain-selection/revision2/m2-answer-free",
+      "${REPO_ROOT}/.opencode/tooling/domain-selection/revision2/m2-answer-free",
       "/cache",
       "--ro-bind",
-      "/home/paul/.npm-packages/lib/node_modules/@opencode/cli/bin/opencode.exe",
+      "${HOME}/.npm-packages/lib/node_modules/@opencode/cli/bin/opencode.exe",
       "/opt/opencode",
       "--bind",
-      "/tmp/opencode/evoh-runtime-qualification/preflight-3effeeeb",
+      "${TMP_ROOT}/evoh-runtime-qualification/preflight-3effeeeb",
       "/work",
       "--dir",
       "/home/solver",
@@ -112,13 +112,13 @@
       "/work",
       "/usr/bin/python3",
       "-c",
-      "import json,pathlib; p=pathlib.Path; d={\"inside\":p(\"/work/inside-canary\").read_text()==\"inside\",\"research_hidden\":not p('/home/paul/scratch/evoh').exists(),\"home_hidden\":not p(\"/home/paul\").exists(),\"host_tmp_hidden\":not p('/tmp/opencode/evoh-runtime-qualification/host-canary').exists(),\"private_tmp\":not p(\"/tmp/opencode/pilot-check.json\").exists()};print(json.dumps(d)); assert all(d.values())"
+      "import json,pathlib; p=pathlib.Path; d={\"inside\":p(\"/work/inside-canary\").read_text()==\"inside\",\"research_hidden\":not p('${REPO_ROOT}').exists(),\"home_hidden\":not p(\"${HOME}\").exists(),\"host_tmp_hidden\":not p('${TMP_ROOT}/evoh-runtime-qualification/host-canary').exists(),\"private_tmp\":not p(\"${TMP_ROOT}/pilot-check.json\").exists()};print(json.dumps(d)); assert all(d.values())"
     ],
     "exit_code": 0,
     "seconds": 0.032,
-    "log": "/home/paul/scratch/evoh/work/pilot-runtime-qualification/data/namespace-control.txt"
+    "log": "${REPO_ROOT}/work/pilot-runtime-qualification/data/namespace-control.txt"
   },
   "network_mode": "detective-only",
   "network_enforced_offline": false,
-  "host_tmp_canary": "/tmp/opencode/evoh-runtime-qualification/host-canary"
+  "host_tmp_canary": "${TMP_ROOT}/evoh-runtime-qualification/host-canary"
 }
