@@ -64,6 +64,7 @@ c12_call_budget = true
 parent_inheritance = true
 b3_allocator = true
 transfer_panel = false
+lesson_randomization = false   # P5: each retrieved lesson shown with probability [allocation] lesson_inclusion_p (main arm)
 
 [allocation]
 default_agg_k = 1
@@ -71,6 +72,7 @@ lambda_cost = 0.05
 visibility_lambda_cost = 0.05
 exploration_epsilon = 0.15
 stock_cost_usd = 0.04     # declared stock-run cost when no registry root measures it (labelled `declared`)
+lesson_inclusion_p = 0.5  # with lesson_randomization: the declared probability that a retrieved lesson is shown, in (0, 1)
 
 # `evoh stream` defaults; command-line flags override them, and the resolved values enter the stream identity.
 [stream]
@@ -94,6 +96,7 @@ faithful_k = 1
 faithful_schedule = "agg"
 outcome_delta = 0.10
 reexec_replicates = 2
+start_tree = "h0"         # main arm's start where it would start from H0: "h0" (empty) | "h0p" (H0 + the seed C11 programs as tree components)
 
 # Locations. Relative paths are relative to the file that sets them; empty means none or an XDG default.
 [paths]

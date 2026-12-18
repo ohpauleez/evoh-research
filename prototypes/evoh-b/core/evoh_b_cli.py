@@ -23,7 +23,7 @@ import tempfile
 from typing import Any, Callable, Iterator, Mapping, Sequence
 
 from .archive import HarnessArchive
-from .config import ConfigError, ResolvedConfig, activated_config, load_config
+from .config import STREAM_IDENTITY_DEFAULTS, STREAM_START_TREES, ConfigError, ResolvedConfig, activated_config, load_config
 from .fitness import build_registry_from_roots, build_selection_pools, fit_fitness_v2_on_registry, load_recorded_probe_results, task_time_index
 from .records import SplitKind
 
@@ -433,11 +433,14 @@ def discover_stream_tasks(task_roots: Sequence[Path], manifests: Sequence[Path],
     """
     from .block_stream import BlockTaskInput
     from .lang_profiles import profile_config, profile_for_task
+    from .heldout_pool import SKIP_WITHHELD, learning_ineligible_ids, stream_withheld_reason
     from .task_adapters import classify_bundle, task_profile_payload
     from .task_spec import configured_tool_paths
     from .user_manifest import load_split_index
 
     index = load_split_index(manifests)
+    # Composites and evaluation-only rows (lid-eval, C6) never enter a learning stream.
+    withheld_ids = learning_ineligible_ids(manifests)
     supply = TaskSupply(roots=[str(Path(r).resolve()) for r in task_roots], manifests=list(index.sources))
     wanted = set(only) if only else None
     first_root: dict[str, str] = {}
@@ -470,6 +473,10 @@ def discover_stream_tasks(task_roots: Sequence[Path], manifests: Sequence[Path],
                 continue
             if info.split != SplitKind.DEV:
                 skip(tid, SKIP_HELD_OUT, f"{info.split.value} (never opened)", root)
+                continue
+            withheld = stream_withheld_reason(info, learning_ineligible=withheld_ids)
+            if withheld:
+                skip(tid, SKIP_WITHHELD, f"{withheld} (never opened)", root)
                 continue
             if tid in ineligible:
                 skip(tid, SKIP_SCREEN, f"ineligible in {root / 'screen.jsonl'}", root)
@@ -680,11 +687,12 @@ STREAM_FLAGS: dict[str, str] = {
     "executor_variant": "executor_variant", "step_cap": "step_cap", "rollout_timeout": "rollout_timeout_s",
     "b3_mode": "b3_mode", "seed": "seed", "improver_cap": "improver_cap",
     "max_ablation_components": "max_ablation_components", "faithful_k": "faithful_k",
-    "faithful_schedule": "faithful_schedule",
+    "faithful_schedule": "faithful_schedule", "start_tree": "start_tree",
 }
 # How fast or how far a stream runs, never what it learns: outside the identity, so a resume may change them.
 OPERATIONAL_STREAM_KEYS = frozenset({"cap_usd", "margin_usd", "parallel"})
-_STREAM_CHOICES = {"k": (1, 2), "faithful_k": (1, 2), "faithful_schedule": ("agg", "seq"), "b3_mode": ("logged", "acting")}
+_STREAM_CHOICES = {"k": (1, 2), "faithful_k": (1, 2), "faithful_schedule": ("agg", "seq"), "b3_mode": ("logged", "acting"),
+                   "start_tree": STREAM_START_TREES}
 _STREAM_INTS = ("k", "base_runs", "refine_rounds", "parallel", "block_size", "warmup_blocks", "warmup_block_size", "step_cap",
                 "rollout_timeout_s", "seed", "improver_cap", "max_ablation_components", "faithful_k", "reexec_replicates")
 _STREAM_FLOATS = ("cap_usd", "margin_usd", "outcome_delta")
@@ -697,6 +705,7 @@ def resolve_stream_settings(args: argparse.Namespace, cfg: ResolvedConfig) -> tu
     `executor_variant = ""` keeps the executor role's own variant.
     """
     values = cfg.section("stream")
+    values.setdefault("start_tree", STREAM_IDENTITY_DEFAULTS["start_tree"])
     origin = {k: "config" for k in values}
     for dest, key in STREAM_FLAGS.items():
         v = getattr(args, dest, None)
@@ -724,6 +733,14 @@ def resolve_stream_settings(args: argparse.Namespace, cfg: ResolvedConfig) -> tu
     values["max_ablation_components"] = max(1, values["max_ablation_components"])
     values["executor_variant"] = str(values.get("executor_variant") or "")
     return values, origin
+
+
+def _start_tree_identity(start_tree: str) -> dict[str, Any]:
+    """Identity fields of a non-default start tree: its label and the content id of the tree it names."""
+    from . import harness_tree as HT
+    from .programs import seed_program_tree
+
+    return {"start_tree": start_tree, "start_tree_id": "tree:" + HT.tree_fingerprint(seed_program_tree())[:16]}
 
 
 def _mechanisms(args: argparse.Namespace, cfg: ResolvedConfig) -> dict[str, bool]:
@@ -784,12 +801,15 @@ def stream_identity_parts(args: argparse.Namespace, cfg: ResolvedConfig, *, tool
         "seed_programs": bool(args.seed_programs), "force_ablations": bool(args.force_ablations),
         "improver_active_cap": settings["improver_cap"], "max_ablation_components": settings["max_ablation_components"],
         "improver_seed": _improver_seed_digest(args.seed_improver),
+        # The H0p start tree (seed programs as tree components) and its content; absent at the default, as before it existed.
+        **(_start_tree_identity(settings["start_tree"]) if settings["start_tree"] != STREAM_IDENTITY_DEFAULTS["start_tree"] else {}),
     }
     from .infra_identity import NO_TOOLCHAIN_IDENTITY
 
     tc_ident = toolchain_identity(toolchain) if toolchain is not None else dict(NO_TOOLCHAIN_IDENTITY)
     behaviour = {
-        "stream": {k: v for k, v in sorted(settings.items()) if k not in OPERATIONAL_STREAM_KEYS},
+        "stream": {k: v for k, v in sorted(settings.items())
+                   if k not in OPERATIONAL_STREAM_KEYS and not (k in STREAM_IDENTITY_DEFAULTS and v == STREAM_IDENTITY_DEFAULTS[k])},
         "allocation": dict(sorted(cfg.allocation.items())),
         "runtime": dict(sorted(cfg.runtime.items())),
         "budget": {"defaults": dict(sorted(cfg.budget_defaults.items())), "stream": dict(sorted(cfg.budget_stream.items()))},
@@ -867,8 +887,18 @@ def _cmd_stream(args: argparse.Namespace, cfg: ResolvedConfig) -> int:
     roots = _require(_paths_or(args.tasks_dir, cfg, "task_roots"), "task roots", "--tasks-dir", "task_roots")
     manifests = _require(_paths_or(args.manifest, cfg, "manifests"), "split manifests", "--manifest", "manifests")
     manifests += [Path(a) for a in args.addendum or ()]
-    supply = discover_stream_tasks(roots, manifests, only=args.task or None, limit=args.limit, config=cfg)
+    given_order = getattr(args, "task_order", "time") == "given"
+    # With the given order, --limit takes the first N tasks of that order, so it applies after the reordering.
+    supply = discover_stream_tasks(roots, manifests, only=args.task or None, limit=None if given_order else args.limit, config=cfg)
     tasks = supply.tasks
+    if given_order:
+        # Operator-declared order (counterbalanced replicate streams): the order of the --task arguments. Blocks are
+        # formed from it once, and stream.json keeps the membership, so a resume or append is checked against it.
+        if not args.task:
+            raise SystemExit("--task-order given needs the task ids as --task arguments, in the order wanted")
+        position = {tid: i for i, tid in reversed(list(enumerate(args.task)))}
+        tasks = sorted(tasks, key=lambda t: position[t.task_id])[: args.limit or None]
+        supply.tasks = tasks
     # A stream of command tasks in other languages runs without a JDK or Maven; every other task kind needs them.
     java_required = any(t.task_type != "command" or getattr(supply.profiles.get(t.task_id), "language", "") == "java"
                         for t in tasks)
@@ -961,6 +991,7 @@ def _cmd_stream(args: argparse.Namespace, cfg: ResolvedConfig) -> int:
         improver_active_cap=st["improver_cap"], from_state=from_state_path,
         visibility_settings=visibility_settings, warmup_blocks=st["warmup_blocks"], warmup_block_size=st["warmup_block_size"],
         archive_settings=cfg.section("archive"),
+        task_order=getattr(args, "task_order", "time"),
     )
     stream_kw.update(profile_kw)
     from .gateway import ProviderAuthError
@@ -1057,7 +1088,7 @@ def _run_owned_stream(args: argparse.Namespace, stream: Any, tasks: list[Any], *
                 reexec_replicates=st["reexec_replicates"], outcome_delta=st["outcome_delta"],
                 step_cap=st["step_cap"], rollout_timeout_s=st["rollout_timeout_s"],
                 plugin_mode="record", seed_copilot=live, custom_providers=providers,
-                stream_seed=st["seed"], mechanisms=mechanisms, start_mode=args.start,
+                stream_seed=st["seed"], mechanisms=mechanisms, start_mode=args.start, start_tree=st["start_tree"],
                 editor_shell=not args.no_editor_shell,
                 ablations=bool(mechanisms.get("ablations", True)) and not args.no_ablations,
                 purchases=parts.purchases,
@@ -1065,6 +1096,7 @@ def _run_owned_stream(args: argparse.Namespace, stream: Any, tasks: list[Any], *
                 max_ablation_components=st["max_ablation_components"],
                 faithful_k=st["faithful_k"], faithful_schedule=st["faithful_schedule"], infra_epoch=epoch,
                 stock_cost_usd=float(cfg.allocation.get("stock_cost_usd", 0.04)),
+                lesson_inclusion_p=float(cfg.allocation.get("lesson_inclusion_p", 0.5)),
                 role_service=True, adaptive_b1=live, cit_live=live and mechanisms.get("fitness_v2", True),
             ),
             EvoRunnerDeps(
@@ -1480,6 +1512,8 @@ def add_evoh_b_commands(sub: argparse._SubParsersAction, *, live_checks: bool = 
     p_st.add_argument("--tasks-dir", action="append", default=None,
                       help="task root holding prepared task bundles (repeatable; default [paths] task_roots)")
     p_st.add_argument("--task", action="append", help="restrict to these task ids (repeatable)")
+    p_st.add_argument("--task-order", default="time", choices=["time", "given"],
+                      help="block order: task time (default) or the order of the --task arguments")
     p_st.add_argument("--limit", type=int, default=None)
     p_st.add_argument("--manifest", action="append", default=None,
                       help="split manifest: frozen manifest, forced-DEV addendum or user manifest (repeatable; default [paths] manifests)")
@@ -1513,7 +1547,11 @@ def add_evoh_b_commands(sub: argparse._SubParsersAction, *, live_checks: bool = 
     p_st.add_argument("--force-ablations", action="store_true",
                       help="legacy alias: fixed ablations are now default on the main arm")
     p_st.add_argument("--seed-programs", action="store_true",
-                      help="qualification: offer the seed C11 programs (policies/programs/) to executor runs whose tree has none")
+                      help="qualification: offer the qualification seed C11 program (policies/programs/locate_entry_points) "
+                           "to executor runs whose tree has none")
+    p_st.add_argument("--start-tree", default=None, choices=list(STREAM_START_TREES),
+                      help="[stream] start_tree: the main arm's tree wherever it would start from H0 (h0: empty; h0p: H0 plus "
+                           "the seed C11 programs as inheritable tree components)")
     p_st.add_argument("--improver-cap", type=int, default=None, help="active-lesson cap of the improver library ([stream] improver_cap)")
     p_st.add_argument("--seed-improver", default=None, metavar="FILE",
                       help="qualification: admit these improver lessons (staged-candidate format) through the stream's "

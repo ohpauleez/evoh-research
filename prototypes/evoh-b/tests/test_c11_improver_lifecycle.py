@@ -107,9 +107,12 @@ def test_seed_programs_are_offered_to_executor_runs_only_when_c11_is_on(tmp_path
 
 
 def test_a_refused_sub_call_is_not_an_oracle_checked_sub_call(tmp_path: Path) -> None:
-    """A sub-call the envelope refused returns no answer (`lm_relation: "error"`): it is not a failed oracle check
-    for LID condition (b); an answer outside the contract (`unparsed`) still is."""
-    from core.programs import oracle_java_entry_point
+    """A sub-call the envelope refused returns no answer: it is not a failed oracle check for LID condition (b); an
+    answer outside the contract (`unparsed`) still is. Only checks linked to a dispatched call that names the entry
+    count (M4, 2026-12-17): the program's own `lm_relation` without such a call is recorded unlinked, never counted."""
+    import hashlib
+
+    from core.programs import OracleEvidence, oracle_java_entry_point
 
     src = tmp_path / "src" / "main" / "java" / "p" / "A.java"
     src.parent.mkdir(parents=True)
@@ -117,15 +120,26 @@ def test_a_refused_sub_call_is_not_an_oracle_checked_sub_call(tmp_path: Path) ->
                    "  public void value(long y) {}\n}\n")
     rel = "src/main/java/p/A.java"
 
-    def entry(line: int, lm: str) -> dict[str, Any]:
+    def entry(line: int, lm: str, call: int) -> dict[str, Any]:
         return {"file": rel, "line": line, "class_name": "A", "method": "value", "modifiers": "public", "params": "",
-                "relation": "overload", "pointer": f"{rel}:{line}", "lm_relation": lm}
+                "relation": "overload", "pointer": f"{rel}:{line}", "lm_relation": lm, "lm_call": call}
 
-    out = {"abstained": False, "entry_points": [entry(4, "overload"), entry(5, "error"), entry(3, "unparsed")]}
+    out = {"abstained": False, "entry_points": [entry(4, "overload", 0), entry(5, "error", 1), entry(3, "unparsed", 2)]}
     out["pointers"] = [e["pointer"] for e in out["entry_points"]]
-    report = oracle_java_entry_point(tmp_path, {"class_name": "A", "method_name": "value"}, out, "h")
+    prompts = [f"Target method: A.value\nCandidate: value() declared in {rel}:{line}\n" for line in (4, 5, 3)]
+    replies = ["OVERLOAD", None, "maybe"]  # the second call was refused: no reply
+    digest = [hashlib.sha256(p.encode()).hexdigest()[:16] for p in prompts]
+    ev = OracleEvidence(
+        subcall_inputs=tuple({"call": i, "digest": d, "chars": len(p)} for i, (d, p) in enumerate(zip(digest, prompts))),
+        host_calls=tuple({"digest": d, "chars": len(p), "response": r, "outcome": "answered" if r else "refused"}
+                         for d, p, r in zip(digest, prompts, replies)),
+        prompts=dict(zip(digest, prompts)))
+    report = oracle_java_entry_point(tmp_path, {"class_name": "A", "method_name": "value"}, out, "h", evidence=ev)
     passed = sorted(c.oracle_passed for c in report.subcall_checks)
-    assert passed == [False, True], report.subcall_checks  # the "error" entry contributes no check
+    assert passed == [False, True], report.subcall_checks  # the refused call contributes no check
+    assert all(c.linked for c in report.subcall_checks)
+    unlinked = oracle_java_entry_point(tmp_path, {"class_name": "A", "method_name": "value"}, out, "h")  # no runtime evidence
+    assert [(c.linked, c.oracle_passed) for c in unlinked.subcall_checks] == [(False, None), (False, None)]
 
 
 @needs_tasks

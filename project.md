@@ -239,6 +239,25 @@ Identify critical properties before choosing formal tools. Keep claims connected
 
 # Pending Work
 
+**2026-12-17 final evoh-b evaluation (in progress):** [`work/evoh-b/lid-eval/`](work/evoh-b/lid-eval/README.md)
+tests whether the locally in-distribution (LID) hypothesis of harness-cg holds in evoh-b's adaptation (explicit,
+evolved C11 programs instead of trained orchestration), and measures causal contribution (L4), retained improvement on
+held-out tasks (L5) and compositional generalization. Operator decisions:
+- spend $100 first (Stage A), then review; plan for under $500 in total, with a slice of every evaluation (two DEV
+  streams, a faithful Harness² stream, recursion arms on held-out tasks);
+- a fresh, sealed held-out pool of single faults and composites (`PROSPECTIVE` split) for the primary tests; the
+  existing 12 HOLDOUT tasks as a secondary set; VAULT unused;
+- three more seed programs with ground-truth oracles, and seed programs as inheritable tree components;
+- add-ons: the faithful Harness² comparator stream and in-stream randomized lesson inclusion.
+
+The [evaluation literature](work/evoh-b/lid-eval/literature.md) records the Asta searches (2026-12-17) behind the
+design; its 2026 sources are abstract-level and not yet in the source register.
+
+Status (2026-12-18): Phase 0a built, reviewed twice and tested; Stage A complete at $70.22 with a feasibility-only
+[checkpoint](work/evoh-b/lid-eval/checkpoint.md). Four of five go criteria hold; the fifth fails because programs
+are rarely exercised in natural use (≈ 0.3 LM sub-calls per run, no program edited by any editor), so Condition 2 of
+the LID hypothesis needs a different test before Stage B. Stage B waits for the operator's decisions.
+
 **2026-12-16 harness gate redesign:** compared the daily harness gate with EvoHarness-RL, Harness2 and harness-cg,
 none of which has a promotion gate, and simulated the 12-16 gate, which proved miscalibrated. Per the
 [gate plan](improve-gate-plan.md), the gate now:

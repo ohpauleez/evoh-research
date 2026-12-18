@@ -4,7 +4,9 @@ Deterministically enumerates the entry points related to a named Java class (and
 method): the target, its overloads, methods in the same class that delegate to it, and name
 siblings. Aimed at the partial-fix failure class (one overload fixed, a sibling or delegate left
 broken). Optionally asks a sub-model to classify each candidate's relation; that answer is
-returned as `lm_relation` and checked by the kernel oracle, never trusted for the entry itself.
+returned as `lm_relation` (with its call index `lm_call`) and checked by the kernel oracle, never
+trusted for the entry itself. With `context["locality"] == "unbounded"` (the LID-5 ablation) each
+sub-call gets the candidate's whole source file instead of its body; the question is the same.
 
 Runs inside the sandboxed worker: only `context["files"]` (the workspace's Java sources) is read.
 """
@@ -240,23 +242,33 @@ def run(args, context, llm_query):
     if classify and method:
         budget = int(limits.get("max_sub_calls", 0))
         fan_out = max(1, int(limits.get("max_fan_out", 1)))
+        # Locality (LID-5): "bounded" sends the candidate's body (cut to 1500 chars); "unbounded" sends the
+        # candidate's whole source file instead, within the run's declared input bound. Same question.
+        unbounded = context.get("locality") == "unbounded"
+        bound = int(context.get("input_bound_chars") or limits.get("max_input_chars") or 12000)
         pending = [e for e in entries if e["relation"] != "target"][:budget]
         for start in range(0, len(pending), fan_out):
             batch = pending[start:start + fan_out]
-            prompts = [
-                "Target method: {}.{}\nCandidate: {}({}) declared in {}\nCandidate body:\n{}\n"
-                "Answer with exactly one word: OVERLOAD, DELEGATE, SIBLING or UNRELATED.".format(
-                    class_name, method, e["method"], e["params"], e["pointer"], e["_body"][:1500])
-                for e in batch
-            ]
+            prompts = []
+            for e in batch:
+                head = "Target method: {}.{}\nCandidate: {}({}) declared in {}\n".format(
+                    class_name, method, e["method"], e["params"], e["pointer"])
+                tail = "\nAnswer with exactly one word: OVERLOAD, DELEGATE, SIBLING or UNRELATED."
+                if unbounded:
+                    source = "Source file {} (whole file):\n".format(e["file"]) + files.get(e["file"], "")
+                    source = source[:max(0, bound - len(head) - len(tail))]
+                else:
+                    source = "Candidate body:\n" + e["_body"][:1500]
+                prompts.append(head + source + tail)
             replies = llm_query_batched(prompts) if len(prompts) > 1 else [llm_query(prompts[0])]
-            sub_calls += len(prompts)
             for e, reply in zip(batch, replies):
                 word = re.search(r"\b(OVERLOAD|DELEGATE|SIBLING|UNRELATED)\b", str(reply).upper())
                 # "error": the sub-call returned no answer (refused by the budget, failed); "unparsed": it
                 # answered outside the contract. Only answers are checked by the kernel oracle (LID b).
                 e["lm_relation"] = ("error" if str(reply).startswith("Error:")
                                     else word.group(1).lower() if word else "unparsed")
+                e["lm_call"] = sub_calls  # this sub-call's index in the program's call order
+                sub_calls += 1
 
     for e in entries:
         e.pop("_body", None)

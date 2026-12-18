@@ -85,6 +85,9 @@ class EvoRunnerConfig:
     stream_seed: int = 0
     mechanisms: Mapping[str, bool] = field(default_factory=lambda: dict(DEFAULT_MECHANISMS))
     start_mode: str = "parent"
+    # `[stream] start_tree`: "h0p" makes the main arm start from the seed-program tree (`programs.seed_program_tree`)
+    # wherever it would start from H0; the faithful and stock arms are unaffected.
+    start_tree: str = "h0"
     editor_shell: bool = True
     allow_subagents: bool = True
     thinking: bool = True
@@ -100,6 +103,8 @@ class EvoRunnerConfig:
     seed_programs: bool = False
     max_ablation_components: int = 4
     outcome_delta: float = 0.10  # declared margin δ for ablations, add-one contrasts and base-relative association
+    # P5 (`lesson_randomization`): the declared probability that a retrieved lesson is shown (`[allocation] lesson_inclusion_p`).
+    lesson_inclusion_p: float = 0.5
     faithful_schedule: str = "agg"  # "agg" | "seq"
     faithful_k: int = 1
     stock_cost_usd: float = 0.04  # declared fallback (`[allocation] stock_cost_usd`) when no measured same-task stock cost exists
@@ -117,9 +122,14 @@ class EvoRunnerConfig:
             raise ValueError("forced_k must be 0, 1 or 2")
         if self.faithful_k not in (1, 2):
             raise ValueError("faithful_k must be 1 or 2")
+        if self.start_tree not in ("h0", "h0p"):
+            raise ValueError(f"start_tree must be 'h0' or 'h0p', got {self.start_tree!r}")
         unknown = set(self.purchases) - {"extra_replicate"}
         if unknown:
             raise ValueError(f"the runner cannot execute purchases {sorted(unknown)}")
+        from .lesson_randomization import validate_inclusion_p
+
+        validate_inclusion_p(self.lesson_inclusion_p)
 
     def on(self, name: str) -> bool:
         return bool({**DEFAULT_MECHANISMS, **dict(self.mechanisms)}.get(name, False))
@@ -489,8 +499,20 @@ class EvoTaskRunner:
             pdec = archive.select_parent(start_mode="h0", failure_class=t.failure_class, seed=ctx.seed)
         if pdec.action.startswith("gen:") and pdec.action not in snap.archive_active_ids:
             raise RuntimeError(f"parent {pdec.action} is not in the block-start snapshot")
-        parent_tree = dict(snap.archive_trees.get(pdec.action, pdec.tree)) if pdec.action.startswith("gen:") else {}
-        pdec_d = {"kind": "parent", **pdec.to_dict(), "randomized": len(pdec.probabilities) > 1}
+        if pdec.action == "h0" and cfg.start_tree == "h0p":
+            # H0p: the seed programs as ordinary tree components (delivered, inherited, ablated and editable like any
+            # component); the decision row, identity stamps and registry rows name this start `h0p`.
+            from dataclasses import replace as _replace
+
+            from .programs import seed_program_tree
+
+            pdec = _replace(pdec, action="h0p", tree=seed_program_tree(),
+                            probabilities={("h0p" if k == "h0" else k): v for k, v in pdec.probabilities.items()})
+        parent_tree = (dict(snap.archive_trees.get(pdec.action, pdec.tree)) if pdec.action.startswith("gen:")
+                       else dict(pdec.tree) if pdec.action == "h0p" else {})
+        pdec_d = {"kind": "parent", **pdec.to_dict(), "randomized": len(pdec.probabilities) > 1,
+                  **({"start_tree": "h0p", "start_tree_id": "tree:" + HT.tree_fingerprint(parent_tree)[:16]}
+                     if pdec.action == "h0p" else {})}
         decisions.append(pdec_d)
         parent_entry = archive.entries.get(pdec.action)
 
@@ -546,6 +568,7 @@ class EvoTaskRunner:
                 # The sidecar reads the frozen bank view and never writes to it; exposures are staged per run.
                 out.update(execStore=str(ctx.bank_view.resolve()), execScope=snap.bank_scope,
                            execSnapshot=snap.bank_snapshot_id, exec_readonly=True)
+                out.update(self._exec_lesson_inclusion(ctx))  # P5: per-task lesson inclusion (nothing when off)
             settings_log[Path(run_dir).name] = {"action": vdec.action, **out}
             return out
 
@@ -702,6 +725,8 @@ class EvoTaskRunner:
         trees: dict[str, HT.Tree] = dict(outcome.trees) if outcome is not None else {}
         base_runs = {lbl: rv for lbl, rv in rollouts.items() if lbl.startswith("base")}
         base_outs = [q for rv in base_runs.values() if (q := graded_outcome(launcher, rv)) is not None]
+        if lessons_hook is not None:
+            decisions.extend(lessons_hook.staged_decisions(outcome))  # P5 improver inclusion rows (none unless randomized)
         sel = outcome.selection if outcome is not None else None
         # `outcome.selection` is the committed `SelectionRecord` of the last stopping point.
         chosen_lbl = sel.chosen_label if sel is not None and sel.chosen_label else (next(iter(base_runs), None))
@@ -781,6 +806,9 @@ class EvoTaskRunner:
         all_trees = {**trees, **ctx.extra_trees}
         run_roles = {rv.run_id: ctx.run_roles.get(rv.run_id, "selection") for rv in all_runs.values()}
         events = self._channel_events(launcher, rollouts)
+        # P5 executor inclusion rows (from every run's sidecar record); None unless lesson randomization is on.
+        inclusion_tele = self._lesson_inclusion(ctx, vdec_d, all_runs, len(lessons_hook.decisions) if lessons_hook else 0,
+                                                decisions)
         imp_cands, imp_ptrs, reflection = (self._improver_candidates(ctx, launcher, outcome, chosen, fit)
                                            if outcome is not None and not spend_capped else ([], [], {}))
         cost, by_role = self._task_cost(ctx)
@@ -893,6 +921,7 @@ class EvoTaskRunner:
                 "not_applicable": ctx.adapter.not_applicable(),
                 "fix_identifier_source": ctx.fix_source,
                 **({"candidate_independent_tests": ctx.cit_status} if ctx.cit_status else {}),
+                **({"lesson_randomization": inclusion_tele} if inclusion_tele is not None else {}),
             },
             spend_capped=spend_capped,
             error="; ".join(outcome.errors)[:2000] if outcome is not None and outcome.errors else "",
@@ -1354,6 +1383,41 @@ class EvoTaskRunner:
                 })
         return events
 
+    def _exec_lesson_inclusion(self, ctx: "_TaskCtx") -> dict[str, Any]:
+        """The forced sidecar setting that randomizes the task's executor lessons (P5), or nothing when the switch is
+        off. It is one setting per task, so every run of the task applies the same decision to each lesson."""
+        if not self.cfg.on("lesson_randomization"):
+            return {}
+        from .lesson_randomization import SETTING_KEY, executor_setting
+
+        return {SETTING_KEY: executor_setting(ctx.seed, self.cfg.lesson_inclusion_p)}
+
+    def _lesson_inclusion(self, ctx: "_TaskCtx", vdec_d: Mapping[str, Any], runs: Mapping[str, RunView],
+                          improver_rows: int, decisions: list[dict[str, Any]]) -> dict[str, Any] | None:
+        """P5: append the executor-scope decision rows (one per lesson the sidecar decided in any run of the task, read
+        from its session records) to `decisions`; return the telemetry, or None when the switch is off.
+
+        Conformance problems (an omitted lesson exposed, an exposed lesson without a decision, a decision applied
+        differently than the task's seed gives) are reported in the telemetry; the analysis drops such tasks' units."""
+        setting = self._exec_lesson_inclusion(ctx)
+        if not setting:
+            return None
+        from .lesson_randomization import SETTING_KEY, executor_decision_rows, session_lesson_records
+
+        cfg = self.cfg
+        out: dict[str, Any] = {"p": cfg.lesson_inclusion_p, "improver_decisions": improver_rows, "executor_setting": None,
+                               "executor_decisions": 0, "problems": []}
+        action = str(vdec_d.get("action"))
+        # The same condition under which `settings_fn` passes the experience store (and with it the setting).
+        if not (cfg.plugin_features and arm_to_executor_settings(action)["requires_exec_store"] and cfg.on("experience_bank")
+                and ctx.bank_view is not None):
+            return out
+        sessions = {rv.run_id: session_lesson_records(Path(rv.run_dir)) for rv in runs.values()}
+        rows, problems = executor_decision_rows(setting[SETTING_KEY], sessions,
+                                                given_visibility={"action": action, "propensity": vdec_d.get("propensity")})
+        decisions.extend(rows)
+        return {**out, "executor_setting": dict(setting[SETTING_KEY]), "executor_decisions": len(rows), "problems": problems}
+
     def _improver_candidates(self, ctx: "_TaskCtx", launcher: Any, outcome: R.RecursionOutcome, chosen: RunView | None,
                              fit: "_Fitness") -> tuple[list[dict[str, Any]], list[tuple[str, str, str]], dict[str, Any]]:
         """B-3: B2's component-level, evidence-gated reflection after selection (`reflect_on_task`).
@@ -1738,11 +1802,17 @@ class _B1:
 
 
 class _Lessons:
-    """B-3 improver-library retrieval from the block-start version: feature-built query, value-ranked."""
+    """B-3 improver-library retrieval from the block-start version: feature-built query, value-ranked.
+
+    With `lesson_randomization` (P5), each lesson retrieved for an editor stage is shown with the declared probability,
+    from a seed of the task, stage, round and lesson (`core.lesson_randomization`). An omitted lesson is not rendered;
+    the log entry then records `shown` (what the editors saw, the only lessons with exposures or citations) and
+    `omitted` beside `selected` (everything retrieved), and `decisions` holds one staged row per decision (P16)."""
 
     def __init__(self, runner: EvoTaskRunner, ctx: _TaskCtx) -> None:
         self.runner, self.ctx = runner, ctx
         self.log: list[dict[str, Any]] = []
+        self.decisions: list[dict[str, Any]] = []
 
     def lessons(self, stage: str, t: int) -> str | None:
         snap, ctx = self.ctx.snap, self.ctx
@@ -1768,12 +1838,15 @@ class _Lessons:
         self.log.append({"stage": stage, "t": t, "no_match": res.no_match, "selected": list(res.selected_ids), "query": res.query})
         if res.no_match or not res.selected_ids:
             return None
+        shown = self._include(stage, t, list(res.selected_ids))
+        if not shown:
+            return None  # every lesson omitted: the editors get no lessons file, as when nothing matched
         values = {str(r.get("lesson_id") or r.get("id") or ""): r for r in reports}
         cands_by_id = {c.record_id: c for c in res.candidates}
         lines = ["# Lessons from earlier tasks (improver library)", "",
                  "Ranked by outcome association: a heuristic value, not a causal estimate.",
                  "If you apply one of these lessons, cite it in your notes as `applied-lesson: <id>`.", ""]
-        for lid in res.selected_ids:
+        for lid in shown:
             les = store.get_lesson(lid)
             if les is not None:
                 c = cands_by_id.get(lid)
@@ -1783,6 +1856,34 @@ class _Lessons:
                     lines.append(f"- value: {json.dumps(values[lid], default=str)[:300]}")
                 lines.append("")
         return "\n".join(lines)
+
+    def _include(self, stage: str, t: int, retrieved: list[str]) -> list[str]:
+        """The retrieved lessons the stage's editors see: all of them, or (P5) those whose own decision shows them."""
+        cfg = self.runner.cfg
+        if not cfg.on("lesson_randomization"):
+            return retrieved
+        from .lesson_randomization import decision_row, improver_decision_seed
+
+        rows = [decision_row(scope="improver", stage=stage, round_index=t, lesson_id=lid, rank=rank,
+                             seed=improver_decision_seed(self.ctx.seed, stage, t, lid), p=cfg.lesson_inclusion_p)
+                for rank, lid in enumerate(retrieved)]
+        self.decisions.extend(rows)
+        shown = [r["lesson_id"] for r in rows if r["shown"]]
+        self.log[-1].update(shown=shown, omitted=[r["lesson_id"] for r in rows if not r["shown"]])
+        return shown
+
+    def staged_decisions(self, outcome: R.RecursionOutcome | None) -> list[dict[str, Any]]:
+        """The inclusion rows, each with the candidates its stage produced (label -> run id; None: not rolled out)."""
+        labels = sorted(st.label for st in outcome.stages) if outcome is not None else []
+        out = []
+        for d in self.decisions:
+            cands: dict[str, str | None] = {}
+            if outcome is not None:
+                for lbl in _stage_labels(str(d["stage"]), int(d["round"]), labels):
+                    rv = outcome.rollouts.get(lbl)
+                    cands[lbl] = rv.run_id if rv is not None else None
+            out.append({**d, "candidates": cands})
+        return out
 
 
 def cited_lessons(notes: str, shown: Sequence[str]) -> set[str]:
@@ -1826,8 +1927,10 @@ def improver_channel_events(
     """§2.3 events for improver lessons (Decision C: base-relative outcome association).
 
     Each lesson shown to an editor stage is an exposure; it is applied when that editor cites it
-    (`applied-lesson: <id>`). Outcome association compares the stage's settled candidate outcome `q`
-    against the task's settled base-run mean (`base_mean`) with declared margin `delta` (default 0.10):
+    (`applied-lesson: <id>`). Under lesson randomization (P5) a log entry's `shown` lists what the editors saw:
+    an omitted lesson records no event and cannot be cited. Outcome association compares the stage's settled
+    candidate outcome `q` against the task's settled base-run mean (`base_mean`) with declared margin `delta`
+    (default 0.10):
     - `q - base_mean >= delta` → positive (`outcome_passed=True`, `outcome_association="positive"`);
     - `q - base_mean <= -delta` → negative (`outcome_passed=False`, `outcome_association="negative"`);
     - `|q - base_mean| < delta` → neutral (`outcome_passed=None`, `outcome_association="neutral"`:
@@ -1847,7 +1950,7 @@ def improver_channel_events(
     stages = {st.label: st for st in outcome.stages}
     events: list[dict[str, Any]] = []
     for entry in log:
-        shown = [str(x) for x in entry.get("selected") or ()]
+        shown = [str(x) for x in (entry["shown"] if "shown" in entry else entry.get("selected")) or ()]
         if not shown:
             continue
         for lbl in _stage_labels(str(entry.get("stage")), int(entry.get("t") or 1), sorted(stages)):

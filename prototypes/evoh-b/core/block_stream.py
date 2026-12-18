@@ -48,7 +48,7 @@ from . import harness_tree as HT
 from . import h2_library as L
 from .archive import DerivedCandidate, HarnessArchive
 from .b3_allocator import DEFAULT_LAMBDA_COST, B3AllocationContext, EpsilonRandomizedB3Allocator
-from .config import DEFAULT_MECHANISMS
+from .config import DEFAULT_MECHANISMS, identity_mechanisms
 from .experience_bank import ManagedExperienceBank
 from .fitness import FitnessVersion, fit_fitness_v2_on_registry, task_time_index
 from .lang_profiles import DEFAULT_PROFILE, exec_scope, improve_scope, library_domain as profile_library_domain
@@ -816,9 +816,14 @@ class BlockFrozenStreamRunner:
         archive_settings: Mapping[str, Any] | None = None,
         rescreen_splitter_factory: Callable[[str], Any] | None = None,
         stop_event: threading.Event | None = None,
+        task_order: str = "time",
     ) -> None:
         self.out_dir = Path(out_dir).resolve()
         self.out_dir.mkdir(parents=True, exist_ok=True)
+        if task_order not in ("time", "given"):
+            raise ValueError(f"task_order must be 'time' or 'given', not {task_order!r}")
+        # Blocks follow task time by default; "given" keeps the caller's order (counterbalanced replicate streams).
+        self.task_order = task_order
         self.workspace_root = ensure_outside_repo_workspace_root(self.out_dir / "ws")
         self.arm_name = arm_name
         self.start_mode = start_mode
@@ -1739,11 +1744,13 @@ class BlockFrozenStreamRunner:
                                       dict(t.payload), t.task_type))
         return out
 
-    def _blocks_of(self, tasks: Sequence[BlockTaskInput], start: int) -> list[dict[str, Any]]:
-        """Blocks of `tasks` in task-time order, numbered from `start`. A new definition (`start == 0`) begins with the
-        warm-up blocks (`warmup_blocks` of `warmup_block_size` tasks, 0 meaning one wave of `parallel`); appended
-        blocks (`start > 0`) are all of the regular `block_size`."""
-        ordered = sorted(tasks, key=lambda t: (t.task_time, t.group_id, t.task_id))
+    def _blocks_of(self, tasks: Sequence[BlockTaskInput], start: int, *, order: str | None = None) -> list[dict[str, Any]]:
+        """Blocks of `tasks` in task-time order (or in the given order with `task_order="given"`), numbered from
+        `start`. A new definition (`start == 0`) begins with the warm-up blocks (`warmup_blocks` of
+        `warmup_block_size` tasks, 0 meaning one wave of `parallel`); appended blocks (`start > 0`) are all of the
+        regular `block_size`."""
+        given = (order or self.task_order) == "given"
+        ordered = list(tasks) if given else sorted(tasks, key=lambda t: (t.task_time, t.group_id, t.task_id))
         warmup = (self.warmup_blocks, self.warmup_block_size or self.parallel) if start == 0 else (0, 0)
         sizes = block_sizes(len(ordered), self.block_size, *warmup)
         out, i = [], 0
@@ -1786,7 +1793,8 @@ class BlockFrozenStreamRunner:
         if current is None:
             if append:
                 raise StreamDefinitionError("nothing to append to: this stream has no definition yet")
-            d = self._with_metadata({"identity": identity, "blocks": self._blocks_of(routed, 0)})
+            d = self._with_metadata({"identity": identity, "blocks": self._blocks_of(routed, 0),
+                                     **({"task_order": "given"} if self.task_order == "given" else {})})
             atomic_write_json(self.definition_path, d)
             return d
         if current["identity"] != identity:
@@ -1802,7 +1810,9 @@ class BlockFrozenStreamRunner:
             new = [t for t in routed if t.task_id not in known]
             if not new:
                 return self._refresh_metadata(current)
-            d = self._with_metadata({**current, "blocks": list(current["blocks"]) + self._blocks_of(new, len(current["blocks"]))})
+            # The stored definition decides the order of appended blocks, whatever this invocation's flag says.
+            blocks = self._blocks_of(new, len(current["blocks"]), order=str(current.get("task_order") or "time"))
+            d = self._with_metadata({**current, "blocks": list(current["blocks"]) + blocks})
             atomic_write_json(self.definition_path, d)
             return d
         # A resume names exactly the defined tasks with the same records; block membership comes from
@@ -2056,13 +2066,15 @@ LEGACY_STREAM_SCHEMAS = frozenset({"evoh-b.stream/v3"})
 def compose_stream_identity(*, schema: str, arm: str, start_mode: str, block_size: int, mechanisms: Mapping[str, bool],
                             infra_epoch: str, exec_scope: str, improver_scope: str, repository: str | None, b3_mode: str,
                             b3_epsilon: float, extra: Mapping[str, Any]) -> dict[str, Any]:
-    """The stream identity recorded in `stream.json` (without the `from_state` lineage, which the runner adds)."""
+    """The stream identity recorded in `stream.json` (without the `from_state` lineage, which the runner adds).
+
+    Opt-in switches that are off are left out of `mechanisms` (`config.identity_mechanisms`)."""
     return {
         "schema": schema,
         "arm": arm,
         "start_mode": start_mode,
         "block_size": block_size,
-        "mechanisms": dict(sorted(dict(mechanisms).items())),
+        "mechanisms": identity_mechanisms(mechanisms),
         "infra_epoch": infra_epoch,
         "exec_scope": exec_scope,
         "improver_scope": improver_scope,
@@ -2239,10 +2251,14 @@ def _apply_block(
                 measured_failure_class=a.measured_failure_class,
                 op_key=r.learning_task_key(a.task_id), epoch=r.infra_epoch,
             ))
-        elif parent in ("h0", "") and outs:
-            op(f"step4:h0:{a.task_id}", lambda a=a: st.archive.record_h0_outcomes(
+        elif parent in ("h0", "h0p", "") and outs:
+            # The stream's cold-start reference: H0, or H0p when `[stream] start_tree = "h0p"` (the seed-program
+            # tree). Stratum means pool every start's base runs, as they pool every parent's; the label keeps the
+            # two reference populations distinguishable.
+            op(f"step4:h0:{a.task_id}", lambda a=a, parent=parent: st.archive.record_h0_outcomes(
                 task_id=a.task_id, outcomes=list(a.base_run_outcomes), band=a.band, task_type=a.task_type,
-                op_key=r.learning_task_key(a.task_id), epoch=r.infra_epoch))
+                op_key=r.learning_task_key(a.task_id), epoch=r.infra_epoch,
+                start_tree="h0p" if parent == "h0p" else None))
         for j, row in enumerate(a.component_credits):
             det = {**({"estimand": row["estimand"]} if "estimand" in row else {}), **dict(row.get("detail") or {})}
             op(f"step4:component:{a.task_id}:{j}", lambda a=a, row=row, det=det: st.archive.credit_component(

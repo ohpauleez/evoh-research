@@ -25,7 +25,7 @@ A JSON object of at most 4,000 characters (the kernel drops entries from the end
 - `entry_points`: at most 40 entries `{file, line, class_name, method, modifiers, params, relation, pointer}`, with
   `relation` one of `target`, `overload`, `delegate`, `sibling`, `public_entry`, and an optional `lm_relation` (the sub-model's answer:
   one of the four words, `unparsed` when it answered outside the contract, or `error` when the sub-call returned no answer,
-  e.g. refused by the run's sub-call budget);
+  e.g. refused by the run's sub-call budget) with `lm_call`, that sub-call's index in the program's call order;
 - `pointers`: one `path:line` evidence pointer per entry, on the line of the method name.
 
 ## Correctness Check
@@ -39,8 +39,10 @@ methods are refused), and the claimed relation equals the relation the kernel re
 the whole result unverified. Completeness is a separate claim: the kernel compares the answer with its own index of
 the named type's declarations and reports `complete` (false when the output bound dropped entries). An incomplete
 answer whose entries all verify is still returned, with `complete: false`. A sub-model's `lm_relation` is compared
-with the kernel relation and recorded as a sub-call oracle check (LID condition b); `error` (no answer) is not a
-check, `unparsed` counts as a failed one.
+with the kernel relation and recorded as a sub-call oracle check (LID condition b); the kernel reads the answer from
+the reply the broker returned for the entry's `lm_call`, and the check counts only when that call's input names the
+entry (`Candidate: <method>(` and `declared in <path>:<line>`). A `lm_relation` with no dispatched call behind it is
+recorded unlinked and never counts. `error` (no answer) is not a check, `unparsed` counts as a failed one.
 
 ## Abstention and Fallback
 Abstains (`abstained: true`, empty `entry_points`, a `reason`) when `class_name` is missing, when no main source
@@ -54,6 +56,9 @@ protected methods. Fallback (returned in `fallback`): search the sources directl
 - `max_output_chars`: 4000
 - `max_tokens_per_call`: 64
 - `timeout_s`: 60
+
+Locality: in the `unbounded` mode (the LID-5 ablation, a run setting) each sub-call receives the candidate's whole
+source file instead of its body, within the kernel's declared ablation bound; the question is the same.
 
 ## Sub-call Contract
 You classify how one Java method relates to a target method in the same class. You see the target's name and the

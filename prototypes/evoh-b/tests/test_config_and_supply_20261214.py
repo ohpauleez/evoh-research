@@ -308,7 +308,10 @@ def test_research_manifests_reach_all_dev_maven_bundles_with_logprof_kind() -> N
                           if index.get(t).source in ("fault", "raf", "logprof") and not index.get(t).addendum}
     assert len(p_track_dev_groups) == 52  # the P-track DEV groups the stream could not reach before
     assert kinds[LOGPROF_DEV] == "logprof" and kinds["gson-56283e3343"] == "maven"
-    assert {k for k in kinds.values()} == {"maven", "logprof", "composed_maven"}
+    # Composites are evaluation-only (lid-eval, C6): discovery withholds them before any bundle is read.
+    assert {k for k in kinds.values()} == {"maven", "logprof"}
+    withheld = {s["task_id"] for s in supply.skipped if s["reason"] == "withheld-composite"}
+    assert withheld and all(index.get(t).split == SplitKind.DEV and index.get(t).cg_role == "unseen_combination" for t in withheld)
     held = {s["task_id"] for s in supply.skipped if s["reason"] == "held-out"}
     assert held and all(index.get(t).split != SplitKind.DEV for t in held)
     times = [(t.task_time, t.group_id, t.task_id) for t in supply.tasks]

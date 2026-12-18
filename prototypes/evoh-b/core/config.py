@@ -62,7 +62,20 @@ DEFAULT_MECHANISMS: dict[str, bool] = {
     "parent_inheritance": True,
     "b3_allocator": True,
     "transfer_panel": False,
+    # P5: randomized per-lesson inclusion in the main arm (`core/lesson_randomization.py`; B-4's causal arm).
+    "lesson_randomization": False,
 }
+
+# Switches added after streams were recorded. Off, they stay out of a stream's identity mechanism map
+# (`identity_mechanisms`), so the legacy (v3) identities recorded before them are reproduced unchanged; on, they enter
+# it like any other switch. The v4 `settings` block records the full resolved configuration (every mechanism and
+# `[allocation]` key), so its digest does change; any code change also changes the infrastructure epoch.
+OPT_IN_MECHANISMS: frozenset[str] = frozenset({"lesson_randomization"})
+
+
+def identity_mechanisms(mechanisms: Mapping[str, bool]) -> dict[str, bool]:
+    """The mechanism switches a stream identity records (sorted): every one except opt-in switches that are off."""
+    return {k: v for k, v in sorted(dict(mechanisms).items()) if v or k not in OPT_IN_MECHANISMS}
 
 DEFAULT_JUDGE_PANEL: tuple[str, ...] = (
     "github-copilot/kimi-k3#max",
@@ -97,6 +110,9 @@ DEFAULT_SECTIONS: dict[str, dict[str, Any]] = {
         "faithful_schedule": "agg",
         "outcome_delta": 0.10,
         "reexec_replicates": 2,
+        # The main arm's start tree wherever it would start from H0 (cold start, `--start h0`, parent inheritance off):
+        # "h0" (the empty tree) or "h0p" (H0 plus the seed C11 programs as tree components, `seed_program_tree`).
+        "start_tree": "h0",
     },
     # Where tasks, manifests and run data live. Empty values mean "none" or an XDG default (see `core/paths.py`).
     "paths": {
@@ -178,6 +194,12 @@ DEFAULT_SECTIONS: dict[str, dict[str, Any]] = {
                  "min_informative": 6, "timeout_s": 900, "step_cap": 64, "pool_qualification": True},
     },
 }
+
+# `[stream] start_tree` values. A `[stream]` key added after stream identities were recorded stays out of a stream's
+# identity at its default (`STREAM_IDENTITY_DEFAULTS`), so the identities recorded before it are reproduced unchanged
+# in that respect; any other value enters it like any other setting.
+STREAM_START_TREES: tuple[str, ...] = ("h0", "h0p")
+STREAM_IDENTITY_DEFAULTS: Mapping[str, Any] = {"start_tree": "h0"}
 
 _MODEL_REF_RE = re.compile(r"^[a-z0-9_-]+/[A-Za-z0-9._-]+(?:#[A-Za-z0-9._-]+)?$")
 
@@ -706,6 +728,8 @@ def resolve_config(
             "exploration_epsilon": 0.15,
             # Declared stock-run cost (USD) for C_norm when no registry roots give a measured same-task stock cost.
             "stock_cost_usd": 0.04,
+            # P5: the declared probability that a retrieved lesson is shown (`[mechanisms] lesson_randomization`).
+            "lesson_inclusion_p": 0.5,
         },
     }
 
@@ -754,6 +778,10 @@ def resolve_config(
         judge_panel=judge_panel,
         strict=experiment_mode,
     )
+
+    start_tree = (merged.get("stream") or {}).get("start_tree", "h0")
+    if start_tree not in STREAM_START_TREES:
+        raise ConfigError(f"[stream] start_tree = {start_tree!r}; expected one of {list(STREAM_START_TREES)}")
 
     return ResolvedConfig(
         roles=roles,

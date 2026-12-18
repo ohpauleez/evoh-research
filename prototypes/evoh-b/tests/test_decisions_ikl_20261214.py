@@ -581,7 +581,7 @@ def test_operator_rescreen_with_a_splitter_promotes_and_journals(tmp_path: Path)
 
 # Bump GENERICITY_SCREEN_VERSION whenever the screen changes (research entries are then re-screened), and record the
 # new digest here. Profile genericity data (`policies/profiles/*.toml`) changes need a bump too.
-SCREEN_SOURCE_DIGESTS = {"gscreen/v1": "7bc1f499d6cc6cd3"}
+SCREEN_SOURCE_DIGESTS = {"gscreen/v1": "7bc1f499d6cc6cd3", "gscreen/v2": "bc66a25ef812d28f"}
 
 
 def test_the_screen_version_is_bumped_when_the_screen_changes() -> None:

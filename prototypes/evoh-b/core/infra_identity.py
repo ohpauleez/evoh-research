@@ -26,8 +26,10 @@ def file_sha256(path: str) -> str:
     return h.hexdigest()
 
 
-def tree_sha256(root: Path, *, suffixes: tuple[str, ...] = (".ts", ".json", ".py", ".toml")) -> str:
-    """Content digest of the source files under `root` (sorted paths; build output excluded)."""
+def tree_sha256(root: Path, *, suffixes: tuple[str, ...] = (".ts", ".json", ".py", ".toml"),
+                exclude: frozenset[str] = frozenset()) -> str:
+    """Content digest of the source files under `root` (sorted paths; build output and `exclude`d relative paths
+    excluded)."""
     root = Path(root)
     h = hashlib.sha256()
     if not root.is_dir():
@@ -35,6 +37,8 @@ def tree_sha256(root: Path, *, suffixes: tuple[str, ...] = (".ts", ".json", ".py
     for p in sorted(root.rglob("*")):
         rel = p.relative_to(root).as_posix()
         if not p.is_file() or p.suffix not in suffixes or any(part in ("node_modules", "dist", ".git", "__pycache__") for part in p.parts):
+            continue
+        if rel in exclude:
             continue
         h.update(rel.encode())
         h.update(b"\0")
@@ -114,14 +118,33 @@ def infra_identity(*, roles: Mapping[str, Any], assessment_protocol: Path | None
 
 HARNESS_ROOT = Path(__file__).resolve().parents[1]
 
+# Evaluation- and analysis-only modules (the lid-eval frozen evaluation and its analysis). No stream, task or executor
+# sidecar imports them (tests/test_lid_eval_stream_order.py checks it), so they cannot change stream behaviour; they
+# carry their own digests (`frozen_eval.evaluation_code_sha256`, the analysis freeze hash). Kept out of the harness
+# digest so that a later evaluation or analysis fix does not end a running stream's infrastructure epoch.
+HARNESS_DIGEST_EXCLUDED: frozenset[str] = frozenset({
+    "eval_cli.py", "frozen_eval.py", "lid_eval.py", "lid_eval_analysis.py", "lid_eval_cli.py",
+})
+
 
 def harness_sha256(root: Path = HARNESS_ROOT) -> str:
-    """Digest of the Python harness (`core/`), its seed policies and programs (`policies/`) and `pyproject.toml`."""
+    """Digest of the Python harness (`core/`, without `HARNESS_DIGEST_EXCLUDED`), its seed policies and programs
+    (`policies/`) and `pyproject.toml`."""
     h = hashlib.sha256()
     for part in ("core", "policies"):
-        h.update(f"{part}:{tree_sha256(root / part, suffixes=('.py', '.json', '.toml', '.md', '.java', '.txt'))}".encode())
+        exclude = HARNESS_DIGEST_EXCLUDED if part == "core" else frozenset()
+        h.update(f"{part}:{tree_sha256(root / part, suffixes=('.py', '.json', '.toml', '.md', '.java', '.txt'), exclude=exclude)}".encode())
     pyproject = root / "pyproject.toml"
     h.update(pyproject.read_bytes() if pyproject.is_file() else b"missing")
+    return h.hexdigest()
+
+
+def evaluation_code_sha256(root: Path = HARNESS_ROOT) -> str:
+    """Digest of the evaluation- and analysis-only modules left out of `harness_sha256` (`HARNESS_DIGEST_EXCLUDED`)."""
+    h = hashlib.sha256()
+    for name in sorted(HARNESS_DIGEST_EXCLUDED):
+        p = root / "core" / name
+        h.update(name.encode() + b"\0" + (p.read_bytes() if p.is_file() else b"missing") + b"\0")
     return h.hexdigest()
 
 

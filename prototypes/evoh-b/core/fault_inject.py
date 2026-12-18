@@ -127,11 +127,13 @@ def select_target_methods(
     per_file: int = 2,
     coverage: Mapping[str, Mapping[str, Sequence[int]]] | None = None,
     min_coverage: float = 0.0,
+    exclude: Callable[["TargetMethod"], bool] | None = None,
 ) -> list[TargetMethod]:
     """Deterministic, seeded choice of production methods with a body of `min_lines..max_lines`.
 
     With `coverage` (HEAD line coverage), methods whose covered share of executable lines is below
-    `min_coverage` are skipped: a bug there rarely makes an existing test fail.
+    `min_coverage` are skipped: a bug there rarely makes an existing test fail. Methods for which
+    `exclude(target)` is true (e.g. methods other tasks already touch) are dropped before the per-file cap.
     """
     root = Path(tree)
     pool: list[TargetMethod] = []
@@ -149,6 +151,8 @@ def select_target_methods(
                 continue
             tm = TargetMethod(rel, _class_name(rel), jm.name, jm.signature, start, end)
             if coverage is not None and min_coverage > 0 and method_coverage(tm, coverage) < min_coverage:
+                continue
+            if exclude is not None and exclude(tm):
                 continue
             pool.append(tm)
     ranked = sorted(pool, key=lambda t: hashlib.sha256(f"{seed}|{t.target_id}".encode()).hexdigest())
@@ -809,11 +813,13 @@ def run_fault_injection(
     gen_parallel: int = 1,
     min_coverage: float = 0.0,
     per_file: int = 2,
+    exclude: Callable[[TargetMethod], bool] | None = None,
 ) -> dict[str, Any]:
     """Generate one bug per target (sequential model calls), then evaluate bugs in parallel.
 
     `repository` names the tasks (`<repository>-fault-<hash>`) and their bundles; `module` is the Maven module whose
-    production methods are targets; `library_name` is the library's name in the generator prompt."""
+    production methods are targets; `library_name` is the library's name in the generator prompt. `exclude` drops
+    targets (selected or given) before any model call; the summary then counts them (`excluded_targets`)."""
     t0 = time.monotonic()
     executor = ModelRef.parse(executor_model or default_executor_model())
     check_cross_family(generator.model, executor)
@@ -829,7 +835,15 @@ def run_fault_injection(
     rows: list[dict[str, Any]] = []
     generated: list[tuple[TargetMethod, ParsedFault, FaultReply]] = []
     chosen: list[TargetMethod] = []
+    excluded_count = 0
     stopped = ""
+
+    def _excluded(t: TargetMethod) -> bool:
+        nonlocal excluded_count
+        hit = bool(exclude is not None and exclude(t))
+        excluded_count += hit
+        return hit
+
     try:
         head_tree = root / "head"
         stripped = export_tree(repo, head_sha, head_tree)
@@ -839,7 +853,10 @@ def run_fault_injection(
             cov = head_line_coverage(head_tree, tc0, module, root / "cov", cache_path=supply_dir / "head_coverage.json", head_sha=head_sha)
         chosen = list(targets) if targets is not None else select_target_methods(head_tree, module=module, seed=seed, limit=limit,
                                                                                 coverage=cov, min_coverage=min_coverage,
-                                                                                per_file=per_file)
+                                                                                per_file=per_file,
+                                                                                exclude=_excluded if exclude is not None else None)
+        if targets is not None and exclude is not None:
+            chosen = [t for t in chosen if not _excluded(t)]
         if skip_done:
             # Scaling up re-selects the same seeded prefix: never pay twice for a target already evaluated.
             done = _done_targets(supply_dir / "fault_candidates.jsonl")
@@ -926,6 +943,8 @@ def run_fault_injection(
         "fault_version": FAULT_VERSION,
         "evaluated": evaluate,
     }
+    if exclude is not None:
+        summary["excluded_targets"] = excluded_count
     name = "fault_summary.json" if evaluate else "fault_dryrun_summary.json"
     (supply_dir / name).write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     return summary

@@ -17,7 +17,8 @@ than max(180 s, 4 x poll)) and LoongFlow (background start with a pid file, an e
 - Restart policy (`supervise`): exit 0 -> COMPLETE. Exit `EXIT_REFUSED` (2: refused resume, definition mismatch,
   corruption, locked), `EXIT_SPEND_CAP` (3) or `EXIT_PROVIDER_AUTH` (4) -> STOPPED, no restart. Any other exit is a
   crash: wait `restart_delay_s` (60 s), then resume (the stream resumes from `stream.json`); 3 consecutive crashes
-  with no new committed block -> STOPPED (`crash_loop`). A SIGTERM/SIGHUP to the supervisor (or `evoh runs stop`)
+  with no new committed block -> STOPPED (`crash_loop`). An evaluation (`evoh eval run --detach`, supervised with
+  `--progress eval_units`) counts newly finished units instead (`eval_units_done`). A SIGTERM/SIGHUP to the supervisor (or `evoh runs stop`)
   -> STOPPED. Re-running `--detach` on a COMPLETE directory exits at once; on a STOPPED one it starts a new
   supervisor (the earlier marker moves into `status.json` history); with a live supervisor it is refused.
 - The stream process itself (detached or not; `stream_process`) writes `heartbeat.json` atomically every 30 s from a
@@ -464,11 +465,47 @@ class _Log:
             fh.write(f"{_now_iso()} [supervisor {os.getpid()}] {msg}\n")
 
 
+def eval_units_done(out_dir: Path) -> int:
+    """Units of an evaluation directory (`evoh eval run`, `core.frozen_eval`) whose current state is a finished run: the
+    last `runs.jsonl` row of the unit has status `completed` or `infra_error` (refusals and spend-capped units ran
+    nothing). A torn final line is skipped."""
+    path = Path(out_dir) / "runs.jsonl"
+    if not path.is_file():
+        return 0
+    last: dict[str, str] = {}
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(row, dict) and row.get("unit_key"):
+            last[str(row["unit_key"])] = str(row.get("status") or "")
+    return sum(1 for s in last.values() if s in ("completed", "infra_error"))
+
+
+# What the restart policy counts as progress between attempts, and the name its records give the count.
+PROGRESS_KINDS: Mapping[str, str] = {"blocks": "blocks_committed", "eval_units": "eval_units_done"}
+
+
+def run_progress(out_dir: Path, kind: str = "blocks") -> int:
+    """Committed blocks of a stream (`blocks`), or the finished units of an evaluation directory (`eval_units`)."""
+    if kind not in PROGRESS_KINDS:
+        raise ValueError(f"unknown progress kind {kind!r}; expected one of {sorted(PROGRESS_KINDS)}")
+    return eval_units_done(out_dir) if kind == "eval_units" else int(observe_stream(out_dir)["blocks_committed"] or 0)
+
+
 def supervise(out_dir: Path, cmd: Sequence[str], *, restart_delay_s: float = RESTART_DELAY_S,
               max_crashes: int = MAX_CRASHES_WITHOUT_PROGRESS, cwd: Path | None = None,
-              env: Mapping[str, str] | None = None) -> int:
-    """Run `cmd` (the stream command without `--detach`) under the restart policy; returns 0 on COMPLETE, 1 on STOPPED."""
+              env: Mapping[str, str] | None = None, progress: str = "blocks") -> int:
+    """Run `cmd` (the stream command without `--detach`) under the restart policy; returns 0 on COMPLETE, 1 on STOPPED.
+
+    A crash is without progress unless `run_progress(out, progress)` grew during the attempt: committed blocks for a
+    stream, finished units for an evaluation (`progress="eval_units"`)."""
     out = Path(out_dir)
+    label = PROGRESS_KINDS[progress]
+    # Stream records keep their historical keys; evaluation records name their unit counts.
+    before_key, after_key = ("blocks_before", "blocks_after") if progress == "blocks" else ("units_before", "units_after")
+    unit = "blocks committed" if progress == "blocks" else "units finished"
     (out / "logs").mkdir(parents=True, exist_ok=True)
     log = _Log(out / "logs" / "supervisor.log")
     atomic_write_text(out / "run.pid", f"{os.getpid()}\n")
@@ -521,8 +558,8 @@ def supervise(out_dir: Path, cmd: Sequence[str], *, restart_delay_s: float = RES
             return finish(STOPPED, {**stop_reason, "detail": "stop requested before the attempt"})
         attempt += 1
         source_digest = write_code_identity(out)
-        before = observe_stream(out)["blocks_committed"]
-        rec: dict[str, Any] = {"attempt": attempt, "started_at": _now_iso(), "blocks_before": before, "source_digest": source_digest}
+        before = run_progress(out, progress)
+        rec: dict[str, Any] = {"attempt": attempt, "started_at": _now_iso(), before_key: before, "source_digest": source_digest}
         with (out / "logs" / "stream.log").open("a", encoding="utf-8") as fh:
             fh.write(f"\n=== {_now_iso()} attempt {attempt} (supervisor {os.getpid()}) ===\n")
             fh.flush()
@@ -532,32 +569,33 @@ def supervise(out_dir: Path, cmd: Sequence[str], *, restart_delay_s: float = RES
             rec["child_pid"] = proc.pid
             status["attempts"].append(rec)
             save("running", child_pid=proc.pid)
-            log(f"attempt {attempt}: started stream pid {proc.pid} ({before} blocks committed)")
+            log(f"attempt {attempt}: started stream pid {proc.pid} ({before} {unit})")
             if stop_reason:  # a signal that arrived while starting
                 proc.send_signal(signal.SIGTERM)
             rc = proc.wait()
             child["proc"] = None
-        after = observe_stream(out)["blocks_committed"]
-        rec.update(ended_at=_now_iso(), exit_code=rc, blocks_after=after)
-        log(f"attempt {attempt}: stream exited {rc} ({after} blocks committed)")
+        after = run_progress(out, progress)
+        rec.update({"ended_at": _now_iso(), "exit_code": rc, after_key: after})
+        log(f"attempt {attempt}: stream exited {rc} ({after} {unit})")
         if stop_reason:
             rec["classification"] = "stopped"
-            return finish(STOPPED, {**stop_reason, "exit_code": rc, "blocks_committed": after})
+            return finish(STOPPED, {**stop_reason, "exit_code": rc, label: after})
         if rc == EXIT_OK:
             rec["classification"] = "complete"
-            return finish(COMPLETE, {"exit_code": rc, "attempts": attempt, "blocks_committed": after})
+            return finish(COMPLETE, {"exit_code": rc, "attempts": attempt, label: after})
         if rc in STOP_EXIT_CODES:
             rec["classification"] = STOP_EXIT_CODES[rc]
-            return finish(STOPPED, {"reason": STOP_EXIT_CODES[rc], "exit_code": rc, "blocks_committed": after,
+            return finish(STOPPED, {"reason": STOP_EXIT_CODES[rc], "exit_code": rc, label: after,
                                     "last_log_line": last_log_line(out)})
         rec["classification"] = "crash"
         crashes = 0 if after > before else crashes + 1
         status["crashes_without_progress"] = crashes
         if crashes >= max_crashes:
             return finish(STOPPED, {"reason": "crash_loop", "exit_code": rc, "crashes_without_progress": crashes,
-                                    "blocks_committed": after, "last_log_line": last_log_line(out)})
+                                    label: after, "last_log_line": last_log_line(out)})
         save("waiting_restart", restart_at=_now_iso(time.time() + restart_delay_s))
-        log(f"crash ({crashes} without a new committed block); resuming in {restart_delay_s:.0f} s")
+        log(f"crash ({crashes} without {'a new committed block' if progress == 'blocks' else 'a newly finished unit'}); "
+            f"resuming in {restart_delay_s:.0f} s")
         deadline = time.monotonic() + restart_delay_s
         while time.monotonic() < deadline and not stop_reason:
             time.sleep(min(0.5, max(0.0, deadline - time.monotonic())))
@@ -593,8 +631,11 @@ def _running_supervisor(out_dir: Path) -> int | None:
 
 def start_supervisor(out_dir: Path, cmd: Sequence[str], *, cwd: Path | None = None, env: Mapping[str, str] | None = None,
                      restart_delay_s: float = RESTART_DELAY_S, max_crashes: int = MAX_CRASHES_WITHOUT_PROGRESS,
-                     wait_s: float = 15.0) -> dict[str, Any]:
-    """Start `python -m core.runs supervise` for `cmd` in its own session; returns once `run.pid` names it."""
+                     wait_s: float = 15.0, progress: str = "blocks") -> dict[str, Any]:
+    """Start `python -m core.runs supervise` for `cmd` in its own session; returns once `run.pid` names it. `progress`
+    is the restart policy's progress measure (`run_progress`; streams keep the default)."""
+    if progress not in PROGRESS_KINDS:
+        raise ValueError(f"unknown progress kind {progress!r}; expected one of {sorted(PROGRESS_KINDS)}")
     out = Path(out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
     (out / "logs").mkdir(exist_ok=True)
@@ -616,7 +657,8 @@ def start_supervisor(out_dir: Path, cmd: Sequence[str], *, cwd: Path | None = No
         pass
     run_env = python_child_env(env)
     sup = python_module_argv("core.runs", "supervise", "--out-dir", str(out), "--restart-delay", str(restart_delay_s),
-                             "--max-crashes", str(max_crashes), "--cwd", str(cwd or os.getcwd()), "--", *cmd)
+                             "--max-crashes", str(max_crashes), "--cwd", str(cwd or os.getcwd()),
+                             *(("--progress", progress) if progress != "blocks" else ()), "--", *cmd)
     with (out / "logs" / "supervisor.log").open("a", encoding="utf-8") as log:
         proc = subprocess.Popen(sup, cwd=str(PACKAGE_ROOT), env=run_env, stdin=subprocess.DEVNULL, stdout=log,
                                 stderr=subprocess.STDOUT, start_new_session=True)
@@ -894,6 +936,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     sp.add_argument("--restart-delay", type=float, default=RESTART_DELAY_S)
     sp.add_argument("--max-crashes", type=int, default=MAX_CRASHES_WITHOUT_PROGRESS)
     sp.add_argument("--cwd", default=None)
+    sp.add_argument("--progress", default="blocks", choices=sorted(PROGRESS_KINDS),
+                    help="what counts as progress between attempts: committed blocks (streams) or finished evaluation units")
     sp.add_argument("command", nargs=argparse.REMAINDER)
     add_runs_commands(sub)
     a = ap.parse_args(argv)
@@ -904,7 +948,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if not cmd:
             raise SystemExit("supervise: no command given (after --)")
         return supervise(Path(a.out_dir), cmd, restart_delay_s=a.restart_delay, max_crashes=a.max_crashes,
-                         cwd=Path(a.cwd) if a.cwd else None)
+                         cwd=Path(a.cwd) if a.cwd else None, progress=a.progress)
     return int(a.func(a))
 
 

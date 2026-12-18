@@ -631,6 +631,9 @@ def main(argv: list[str] | None = None) -> int:
     from .evoh_b_cli import add_evoh_b_commands
     from .p_studies import add_study_commands
     from .t1_calibration import add_calibration_commands
+    from .eval_cli import add_eval_commands
+    from .pool_cli import add_pool_commands
+    from .lid_eval_cli import add_lid_eval_commands
 
     add_daily_commands(sub)
     add_dispatch_commands(sub)
@@ -640,6 +643,9 @@ def main(argv: list[str] | None = None) -> int:
     add_evoh_b_commands(sub)
     add_study_commands(sub)
     add_calibration_commands(sub)
+    add_eval_commands(sub)
+    add_pool_commands(sub)
+    add_lid_eval_commands(sub)
 
     parsed = parser.parse_args(argv)
     return int(parsed.func(parsed))

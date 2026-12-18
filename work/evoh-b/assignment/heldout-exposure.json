@@ -13,6 +13,42 @@
    "propagated": "no: the subagent's report repeats none of the content, and no harness artifact was derived from it",
    "flag": "excluded_from_vault_use",
    "operator_decision": "record and flag; the extracted held-out bundles stay in place (2026-12-14)"
+  },
+  {
+   "date": "2026-12-17",
+   "group_id": "grp-ca0f283cf84e",
+   "task_id": "gson-fault-0d1976776e",
+   "split": "HOLDOUT",
+   "manifest": "work/evoh-p-track/assignment/manifest.json",
+   "who": "a general subagent of the coding agent building the lid-eval pool supply (work/evoh-b/lid-eval, package P2)",
+   "what": ["the target method name, in the committed work/evoh-p-track/supply/report.md (it lists target methods for every fault task, held-out ones included, and is in the public git history)"],
+   "propagated": "no: the subagent's code and report repeat none of the names; the pool's held-out exclusions are keyed hashes; no harness artifact was derived from it",
+   "flag": "",
+   "operator_decision": "pending (2026-12-17): recorded without a flag, so the task stays usable as a secondary HOLDOUT task; the exposed text is a method name already in the public history, read by a development agent, never by the harness under test"
+  },
+  {
+   "date": "2026-12-17",
+   "group_id": "grp-b09704ab3aa0",
+   "task_id": "gson-fault-2f4ed4d98c",
+   "split": "HOLDOUT",
+   "manifest": "work/evoh-p-track/assignment/manifest.json",
+   "who": "a general subagent of the coding agent building the lid-eval pool supply (work/evoh-b/lid-eval, package P2)",
+   "what": ["the target method name, in the committed work/evoh-p-track/supply/report.md"],
+   "propagated": "no: as for gson-fault-0d1976776e",
+   "flag": "",
+   "operator_decision": "pending (2026-12-17): recorded without a flag, as for gson-fault-0d1976776e"
+  },
+  {
+   "date": "2026-12-17",
+   "group_id": "grp-bef2bff3f1f9",
+   "task_id": "gson-fault-1dc9849c9b",
+   "split": "VAULT",
+   "manifest": "work/evoh-p-track/assignment/manifest.json",
+   "who": "a general subagent of the coding agent building the lid-eval pool supply (work/evoh-b/lid-eval, package P2)",
+   "what": ["the target method name, in the committed work/evoh-p-track/supply/report.md"],
+   "propagated": "no: as for gson-fault-0d1976776e",
+   "flag": "excluded_from_vault_use",
+   "operator_decision": "flagged by the 2026-12-14 rule for VAULT exposures; VAULT is not used by the lid-eval evaluation"
   }
  ]
 }

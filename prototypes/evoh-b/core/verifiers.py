@@ -494,9 +494,10 @@ def verify_p16_propensity_logged(
     propensity (missing, non-numeric, <= 0 or > 1) or without an action counts as a failure. When a
     decision records its action distribution (`probabilities`, or `arm_probabilities` for visibility
     decisions), the action must be one of its keys and the propensity must equal its probability
-    (tolerance 1e-6). Decisions marked `"randomized": False` are deterministic and exempt. With
-    `expected_count`, fewer supplied decisions than the number of randomized decisions taken is
-    itself a failure.
+    (tolerance 1e-6). A lesson-inclusion decision (`kind: lesson_inclusion`) must log its distribution
+    and a `shown` flag equal to `action == "show"`. Decisions marked `"randomized": False` are
+    deterministic and exempt. With `expected_count`, fewer supplied decisions than the number of
+    randomized decisions taken is itself a failure.
     """
     missing: list[int] = []
     invalid: list[int] = []
@@ -504,6 +505,7 @@ def verify_p16_propensity_logged(
     not_in_dist: list[int] = []
     mismatched: list[int] = []
     not_executed: list[int] = []
+    inclusion_mismatch: list[int] = []
     randomized = 0
     for idx, d in enumerate(decisions):
         if not isinstance(d, Mapping):
@@ -535,6 +537,9 @@ def verify_p16_propensity_logged(
         # A B3 width decision must execute the width it logs (a clipped width would bias every estimate).
         if "agg_k" in d and isinstance(action, str) and action.startswith("agg_k=") and action != f"agg_k={d.get('agg_k')}":
             not_executed.append(idx)
+        # A lesson-inclusion decision (P5) logs its distribution, and its `shown` flag is the logged action.
+        if d.get("kind") == "lesson_inclusion" and (not isinstance(dist, Mapping) or d.get("shown") is not (action == "show")):
+            inclusion_mismatch.append(idx)
     problems = []
     if missing:
         problems.append(f"{len(missing)} decision(s) lack a propensity {missing[:5]}")
@@ -549,6 +554,9 @@ def verify_p16_propensity_logged(
                         f"{mismatched[:5]}")
     if not_executed:
         problems.append(f"{len(not_executed)} width decision(s) executed a width other than the logged action {not_executed[:5]}")
+    if inclusion_mismatch:
+        problems.append(f"{len(inclusion_mismatch)} lesson-inclusion decision(s) lack their probabilities or log a `shown` flag "
+                        f"other than the action {inclusion_mismatch[:5]}")
     if expected_count is not None and randomized < expected_count:
         problems.append(f"only {randomized} of {expected_count} randomized decisions were logged")
     if problems:

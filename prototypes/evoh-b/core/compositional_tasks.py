@@ -1,33 +1,41 @@
-"""Multi-fault compositional tasks: composer and 5-point validator (evoh-b Tier E, Phase 1).
+"""Multi-fault compositional tasks: composer and validator (evoh-b Tier E, Phase 1; lid-eval P2).
 
-Two validated single-fault tasks ("known primitives") in different methods are joined into one
+Two or three validated single-fault tasks ("known primitives") in different methods are joined into one
 task ("unseen combination"). Split integrity (docs/evoh_prototypeB.md Tier E):
 
 - every constituent must be listed in the frozen manifest (plus forced-DEV addenda) with the split
   and group it declares; all constituents must share ONE split;
-- for learning use that split must be DEV. HOLDOUT/VAULT compositions are only built with
+- for learning use that split must be DEV. HOLDOUT/VAULT/PROSPECTIVE compositions are only built with
   `heldout_material=True`; they keep the constituents' split and `learning_eligible=False`, are never
   written to a forced-DEV addendum, and `p_assign.resolve_task_splits` refuses them on learning arms;
-- the composed task's group carries both constituents' groups (`constituent_groups`, the addendum's
+- the composed task's group carries every constituent's group (`constituent_groups`, the addendum's
   `ancestry_group_ids`), so it resolves to the constituents' split, never to an "unlisted DEV".
 
-Validation (all five required):
-1. the combined faulty start fails the hidden tests of BOTH constituents (and nothing else);
-2./3. each partial repair (one constituent's fix applied) still fails, on the other constituent;
-4. the complete repair passes the union of hidden tests;
-5. preservation (no failures beyond the recorded pre-existing ones on the complete repair's full module
+Validation (all required):
+1. the combined faulty start fails the hidden tests of EVERY constituent (and nothing else);
+2. every partial repair (each non-empty proper subset of the constituents' fixes applied) still fails:
+   the fixed constituents' hidden tests pass and each unfixed constituent's still fail, with no other
+   failure (two constituents: the two single-fix repairs; three: the three single and three double fixes);
+3. the complete repair passes the union of hidden tests;
+4. preservation (no failures beyond the recorded pre-existing ones on the complete repair's full module
    suite) and a non-circular brief check: the brief must show, for each constituent, symptom lines
    taken from that constituent's recorded Maven failure output, and must not contain hidden test names
    or identifiers that only the fix introduces.
 
-The Maven builder (`compose_fault_tasks`) joins two validated single-fault bundles of one repository (the
-pairs come from a pairs file, `load_pairs`) into a `PreparedJavaTask`-compatible bundle; the validator
-(`validate_composed_bundle`) runs real offline Maven builds inside the sandbox. The manifest that routes the
-constituents is the configured one (`[paths].manifests`) unless a caller passes another.
+The Maven builder (`compose_fault_bundles`, two constituents: `compose_fault_tasks`) joins validated
+single-fault bundles of one repository (the pairs come from a pairs file, `load_pairs`) into a
+`PreparedJavaTask`-compatible bundle; the validator (`validate_composed_bundle`) runs real offline Maven
+builds inside the sandbox. The manifest that routes the constituents is the configured one
+(`[paths].manifests`) unless a caller passes another.
+
+Per-constituent scoring: `composition.json` maps each constituent to its hidden tests
+(`constituent_hidden_tests`; bundles of composer v1 carry the same map as `hidden_failing_tests`), and
+`constituent_outcomes` turns one hidden evaluation of the composite into a repair outcome per constituent.
 """
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
+from itertools import combinations
 import json
 from pathlib import Path
 import re
@@ -41,8 +49,14 @@ from .records import SplitKind, sha256_text
 
 KNOWN_PRIMITIVE = "known_primitive"
 UNSEEN_COMBINATION = "unseen_combination"
-COMPOSER_VERSION = "evoh-b.compose.v1"
+# v2: two or three constituents, `constituent_hidden_tests`/`constituent_test_classes`/`constituent_test_files` in
+# composition.json, faults transplanted from the constituents' start states, class-level test removals carried into
+# the start state. v1 bundles stay readable; for constituents whose fault patch applies strictly, v1 and v2 build
+# byte-identical workspaces, hidden patches and briefs.
+COMPOSER_VERSION = "evoh-b.compose.v2"
 PAIRS_SCHEMA = "evoh-b.composed_pairs/v1"
+MAX_CONSTITUENTS = 3
+_COUNT_WORDS = {2: "Two", 3: "Three"}
 
 
 class _ConfiguredManifest:
@@ -118,7 +132,12 @@ class ComposedTask:
 
 @dataclass(frozen=True)
 class CompositionValidationReport:
-    """Result of the 5-point Tier E compositional task validator."""
+    """Result of the Tier E compositional task validator.
+
+    `partial_repairs` maps each partial repair (the `+`-joined ids of the fixed constituents) to whether it
+    still fails as required. With two constituents `partial_a_fails`/`partial_b_fails` are the repairs of the
+    first and second constituent; with three, both are `all(partial_repairs.values())`.
+    """
 
     task_id: str
     valid: bool
@@ -130,6 +149,8 @@ class CompositionValidationReport:
     brief_comprehensible: bool
     reasons: tuple[str, ...] = ()
     evidence: Mapping[str, Any] = field(default_factory=dict)
+    constituents: tuple[str, ...] = ()
+    partial_repairs: Mapping[str, bool] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -210,9 +231,9 @@ def _apply_two_faults_to_same_file(clean: str, fault_a: str, fault_b: str) -> tu
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def composed_identity(task_a: str, task_b: str) -> tuple[str, str]:
+def composed_identity(*task_ids: str) -> tuple[str, str]:
     """`(task_id, group_id)` of a composition (order-independent)."""
-    digest = sha256_text("+".join(sorted((task_a, task_b))))[:10]
+    digest = sha256_text("+".join(sorted(task_ids)))[:10]
     return f"composed-{digest}", f"add-composed-{digest}"
 
 
@@ -576,15 +597,95 @@ def _environment_tail(brief: str) -> str:
     return brief[i:] if i >= 0 else ""
 
 
-def compose_fault_brief(a: FaultPrimitive, b: FaultPrimitive) -> str:
+def compose_fault_brief(*prims: FaultPrimitive) -> str:
+    """The symptom-only brief of a composition: each constituent's observed failing behaviour, in order."""
+    if not 2 <= len(prims) <= MAX_CONSTITUENTS:
+        raise ValueError(f"a composition has 2..{MAX_CONSTITUENTS} constituents, got {len(prims)}")
+    if len(prims) == 2:
+        ask = "Resolve both; a fix for only one of them is incomplete."
+    else:
+        ask = f"Resolve all {_COUNT_WORDS[len(prims)].lower()}; a fix for only some of them is incomplete."
+    issues = "".join(f"## Issue {i}: Observed Failing Behavior\n" + _observed_block(p.brief_hard) + "\n\n"
+                     for i, p in enumerate(prims, 1))
     return (
         "# Task (symptom-only)\n\n"
-        f"Repository: `{a.repository}`\n\n"
-        "Two independent defects have been reported. Each issue below shows the failing behaviour observed "
-        "for it. Resolve both; a fix for only one of them is incomplete.\n\n"
-        "## Issue 1: Observed Failing Behavior\n" + _observed_block(a.brief_hard) + "\n\n"
-        "## Issue 2: Observed Failing Behavior\n" + _observed_block(b.brief_hard) + "\n\n" + _environment_tail(a.brief_hard)
+        f"Repository: `{prims[0].repository}`\n\n"
+        f"{_COUNT_WORDS[len(prims)]} independent defects have been reported. Each issue below shows the failing "
+        f"behaviour observed for it. {ask}\n\n" + issues + _environment_tail(prims[0].brief_hard)
     )
+
+
+def constituent_problems(prims: Sequence[FaultPrimitive]) -> list[str]:
+    """Why these primitives cannot be composed (empty when they can): the composer's structural rules.
+
+    One repository, one base commit, distinct groups and target methods, disjoint main files and disjoint
+    hidden test files (so every hidden test patch applies together). Splits are checked separately
+    (`check_composition_splits`). Messages may name files: callers handling held-out material keep them private.
+    """
+    problems: list[str] = []
+    if not 2 <= len(prims) <= MAX_CONSTITUENTS:
+        problems.append(f"a composition has 2..{MAX_CONSTITUENTS} constituents, got {len(prims)}")
+    if len({p.task_id for p in prims}) != len(prims):
+        problems.append("cannot compose a fault with itself")
+    for a, b in combinations(prims, 2):
+        if a.repository != b.repository:
+            problems.append(f"constituents come from different repositories ({a.repository!r}, {b.repository!r})")
+        if a.group_id == b.group_id:
+            problems.append(f"constituents {a.task_id} and {b.task_id} share the group {a.group_id}")
+        if (a.target_file, a.target_method) == (b.target_file, b.target_method):
+            problems.append("constituents target the same method")
+        if set(a.main_files) & set(b.main_files):
+            problems.append(f"constituents share main files {sorted(set(a.main_files) & set(b.main_files))}")
+        if set(a.reference_test_files) & set(b.reference_test_files):
+            problems.append("constituents share hidden test files; their reference test patches would conflict")
+        if a.meta.get("parent_sha") != b.meta.get("parent_sha"):
+            problems.append("constituents were generated from different base commits")
+    return list(dict.fromkeys(problems))
+
+
+def composition_brief_problems(prims: Sequence[FaultPrimitive]) -> list[str]:
+    """The brief check of `validate_composed_bundle`, without building or running anything: the composed brief must show
+    each constituent's recorded symptom lines and no constituent's hidden test name or fix-only identifier. A non-empty
+    result means the composite would fail validation whatever Maven says (messages name tokens: keep them private)."""
+    ordered = sorted(prims, key=lambda p: p.task_id)
+    try:
+        brief = compose_fault_brief(*ordered)
+    except ValueError as exc:
+        return [str(exc)]
+    _, reasons = check_composed_brief(
+        brief,
+        constituent_symptoms={p.task_id: p.symptom_lines for p in ordered},
+        forbidden_tokens=sorted(set().union(*(p.forbidden_tokens for p in ordered))),
+    )
+    return reasons
+
+
+def _transplant_fault(p: FaultPrimitive, ws: Path) -> None:
+    """Carry constituent `p`'s fault into the composite start state `ws` by copying its faulty main files.
+
+    `hidden/fault.patch` keeps the generator's raw diff, which may only apply leniently (`--recount`, whitespace
+    tolerance); the constituent's start state holds the fault exactly. The copy is checked first: `p`'s reference fix
+    must turn each of its start main files into the base state's version, so the complete repair of the composite
+    restores the shared parent commit."""
+    from .artifacts import apply_patch_text
+
+    with tempfile.TemporaryDirectory(prefix="evoh-compose-fault-") as tmp:
+        probe = Path(tmp)
+        for rel in p.main_files:
+            src = p.bundle_dir / "workspace" / rel
+            if not src.is_file():
+                raise ValueError(f"{p.task_id}: a main file is missing from its start state")
+            (probe / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, probe / rel)
+        ok, err = apply_patch_text(probe, p.fix_patch)
+        if not ok:
+            raise ValueError(f"the reference fix of {p.task_id} does not apply to its own start state: {err}")
+        for rel in p.main_files:
+            base = ws / rel
+            if not base.is_file() or base.read_bytes() != (probe / rel).read_bytes():
+                raise ValueError(f"the fault of {p.task_id} does not fit the base start state (its fixed main file differs)")
+    for rel in p.main_files:
+        shutil.copyfile(p.bundle_dir / "workspace" / rel, ws / rel)
 
 
 def compose_fault_tasks(
@@ -594,83 +695,105 @@ def compose_fault_tasks(
     *,
     manifest_path: Any = CONFIGURED_MANIFEST,
     heldout_material: bool = False,
+    learning_eligible: bool | None = None,
 ) -> Path:
-    """Compose two validated single-fault bundles of one repository into a `PreparedJavaTask`-compatible bundle.
+    """Compose two validated single-fault bundles of one repository (`compose_fault_bundles`)."""
+    return compose_fault_bundles((bundle_a, bundle_b), out_root, manifest_path=manifest_path,
+                                 heldout_material=heldout_material, learning_eligible=learning_eligible)
 
-    Requirements: same (DEV, unless `heldout_material`) split per manifest, checked from the bundle directory
-    names before any bundle file is read; one repository (it names the composed task, `<repository>-composed-*`);
-    different target methods, disjoint main files and disjoint hidden test files (so both hidden test patches
-    apply together). The start workspace is A's start state plus B's fault and B's test removals.
+
+def compose_fault_bundles(
+    bundles: Sequence[Path],
+    out_root: Path,
+    *,
+    manifest_path: Any = CONFIGURED_MANIFEST,
+    heldout_material: bool = False,
+    learning_eligible: bool | None = None,
+) -> Path:
+    """Compose 2..`MAX_CONSTITUENTS` validated single-fault bundles into a `PreparedJavaTask`-compatible bundle.
+
+    Requirements: one shared split per manifest (DEV, unless `heldout_material`), checked from the bundle directory
+    names before any bundle file is read; the structural rules of `constituent_problems` (one repository, which names
+    the composed task `<repository>-composed-*`). Constituents are ordered by task id; the start workspace is the
+    first one's start state plus every other constituent's faulty main files (`_transplant_fault`) and test removals
+    (a test file a constituent removed whole is absent). `learning_eligible` can only lower the split's eligibility
+    (False: evaluation-only DEV material, withheld from streams); held-out material is never learning-eligible.
     """
-    from .artifacts import apply_patch_text
     from .signals import workspace_source_fingerprint
 
+    paths = [Path(b) for b in bundles]
+    if not 2 <= len(paths) <= MAX_CONSTITUENTS:
+        raise ValueError(f"a composition has 2..{MAX_CONSTITUENTS} constituents, got {len(paths)}")
+    if len({p.name for p in paths}) != len(paths):
+        raise ValueError("cannot compose a fault with itself")
     if manifest_path is not None:
-        ia, ib = _routed(bundle_a, manifest_path), _routed(bundle_b, manifest_path)
-        check_composition_splits([(Path(bundle_a).name, ia.group_id, ia.split), (Path(bundle_b).name, ib.group_id, ib.split)],
+        infos = [_routed(p, manifest_path) for p in paths]
+        check_composition_splits([(p.name, i.group_id, i.split) for p, i in zip(paths, infos)],
                                  manifest_path=manifest_path, heldout_material=heldout_material)
-    a = load_fault_primitive(bundle_a, manifest_path=manifest_path)
-    b = load_fault_primitive(bundle_b, manifest_path=manifest_path)
-    if a.repository != b.repository:
-        raise ValueError(f"constituents come from different repositories ({a.repository!r}, {b.repository!r})")
-    if (a.target_file, a.target_method) == (b.target_file, b.target_method):
-        raise ValueError("constituents target the same method")
-    if set(a.main_files) & set(b.main_files):
-        raise ValueError(f"constituents share main files {sorted(set(a.main_files) & set(b.main_files))}")
-    if set(a.reference_test_files) & set(b.reference_test_files):
-        raise ValueError("constituents share hidden test files; their reference test patches would conflict")
+    prims = [load_fault_primitive(p, manifest_path=manifest_path) for p in paths]
+    problems = constituent_problems(prims)
+    if problems:
+        raise ValueError("; ".join(problems))
     split = check_composition_splits(
-        [(a.task_id, a.group_id, a.split), (b.task_id, b.group_id, b.split)],
+        [(p.task_id, p.group_id, p.split) for p in prims],
         manifest_path=manifest_path,
         heldout_material=heldout_material,
     )
-    if a.meta.get("parent_sha") != b.meta.get("parent_sha"):
-        raise ValueError("constituents were generated from different base commits")
-    first, second = sorted((a, b), key=lambda p: p.task_id)
-    task_id, group_id = composed_identity(a.task_id, b.task_id)
-    task_id = f"{a.repository}-{task_id}"
+    ordered = sorted(prims, key=lambda p: p.task_id)
+    first, rest = ordered[0], ordered[1:]
+    task_id, group_id = composed_identity(*(p.task_id for p in ordered))
+    task_id = f"{first.repository}-{task_id}"
+    eligible = split == SplitKind.DEV and not heldout_material and learning_eligible is not False
     bundle = Path(out_root) / task_id
     if bundle.exists():
         shutil.rmtree(bundle)
     ws = bundle / "workspace"
     shutil.copytree(first.bundle_dir / "workspace", ws, ignore=shutil.ignore_patterns(".git", "target"))
-    ok, err = apply_patch_text(ws, second.fault_patch)
-    if not ok:
-        raise ValueError(f"fault of {second.task_id} does not apply to {first.task_id}'s start state: {err}")
-    for rel in second.reference_test_files:
-        shutil.copyfile(second.bundle_dir / "workspace" / rel, ws / rel)
+    for p in rest:
+        _transplant_fault(p, ws)
+        for rel in p.reference_test_files:
+            src = p.bundle_dir / "workspace" / rel
+            if src.is_file():
+                (ws / rel).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, ws / rel)
+            else:  # removed at class level in that constituent's start state
+                (ws / rel).unlink(missing_ok=True)
 
     hidden = bundle / "hidden"
     hidden.mkdir(parents=True)
-    (hidden / "reference_tests.patch").write_text(first.tests_patch + second.tests_patch, encoding="utf-8")
-    (hidden / "reference_fix.patch").write_text(first.fix_patch + second.fix_patch, encoding="utf-8")
-    (hidden / "fault.patch").write_text(first.fault_patch + second.fault_patch, encoding="utf-8")
-    for p in (first, second):
+    (hidden / "reference_tests.patch").write_text("".join(p.tests_patch for p in ordered), encoding="utf-8")
+    (hidden / "reference_fix.patch").write_text("".join(p.fix_patch for p in ordered), encoding="utf-8")
+    (hidden / "fault.patch").write_text("".join(p.fault_patch for p in ordered), encoding="utf-8")
+    for p in ordered:
         cdir = hidden / "constituents" / p.task_id
         cdir.mkdir(parents=True)
         (cdir / "reference_fix.patch").write_text(p.fix_patch, encoding="utf-8")
         (cdir / "reference_tests.patch").write_text(p.tests_patch, encoding="utf-8")
     # No `t0_baseline/` is copied: a T0 baseline is keyed by the start state's source fingerprint, and
-    # the composed start differs from both constituents'. Pre-existing failures go to composition.json.
+    # the composed start differs from every constituent's. Pre-existing failures go to composition.json.
 
-    brief = compose_fault_brief(first, second)
+    brief = compose_fault_brief(*ordered)
     (bundle / "brief_hard.md").write_text(brief, encoding="utf-8")
     (bundle / "brief_easy.md").write_text(brief, encoding="utf-8")
+    hidden_tests = {p.task_id: list(p.hidden_failing_tests) for p in ordered}
     composition = {
         "composer_version": COMPOSER_VERSION,
         "task_id": task_id,
         "group_id": group_id,
         "split": split.value,
-        "learning_eligible": split == SplitKind.DEV and not heldout_material,
+        "learning_eligible": eligible,
         "cg_role": UNSEEN_COMBINATION,
-        "constituents": [first.task_id, second.task_id],
-        "constituent_roles": {first.task_id: KNOWN_PRIMITIVE, second.task_id: KNOWN_PRIMITIVE},
-        "constituent_groups": [first.group_id, second.group_id],
-        "target_methods": [f"{p.target_file}:{p.target_method}" for p in (first, second)],
-        "hidden_failing_tests": {p.task_id: list(p.hidden_failing_tests) for p in (first, second)},
-        "symptom_lines": {p.task_id: p.symptom_lines for p in (first, second)},
-        "forbidden_tokens": sorted(set(first.forbidden_tokens) | set(second.forbidden_tokens)),
-        "baseline_failing_tests": sorted(set(first.baseline_failing) | set(second.baseline_failing)),
+        "constituents": [p.task_id for p in ordered],
+        "constituent_roles": {p.task_id: KNOWN_PRIMITIVE for p in ordered},
+        "constituent_groups": [p.group_id for p in ordered],
+        "target_methods": [f"{p.target_file}:{p.target_method}" for p in ordered],
+        "hidden_failing_tests": hidden_tests,
+        "constituent_hidden_tests": hidden_tests,
+        "constituent_test_classes": {p.task_id: sorted(p.reference_test_classes) for p in ordered},
+        "constituent_test_files": {p.task_id: sorted(p.reference_test_files) for p in ordered},
+        "symptom_lines": {p.task_id: p.symptom_lines for p in ordered},
+        "forbidden_tokens": sorted(set().union(*(p.forbidden_tokens for p in ordered))),
+        "baseline_failing_tests": sorted(set().union(*(p.baseline_failing for p in ordered))),
     }
     (hidden / "composition.json").write_text(json.dumps(composition, indent=1) + "\n", encoding="utf-8")
     bdir = bundle.resolve()
@@ -679,32 +802,106 @@ def compose_fault_tasks(
         "repository": first.repository,
         "commit_sha": str(first.meta.get("commit_sha")),
         "parent_sha": str(first.meta.get("parent_sha")),
-        "timestamp": max(str(first.meta.get("timestamp")), str(second.meta.get("timestamp"))),
+        "timestamp": max(str(p.meta.get("timestamp")) for p in ordered),
         "bundle_dir": str(bdir),
         "workspace_dir": str(bdir / "workspace"),
         "hidden_dir": str(bdir / "hidden"),
         "reference_patch_path": str(bdir / "hidden" / "reference_tests.patch"),
-        "reference_test_files": sorted(set(first.reference_test_files) | set(second.reference_test_files)),
-        "reference_test_classes": sorted(set(first.reference_test_classes) | set(second.reference_test_classes)),
-        "main_files": sorted(set(first.main_files) | set(second.main_files)),
+        "reference_test_files": sorted(set().union(*(p.reference_test_files for p in ordered))),
+        "reference_test_classes": sorted(set().union(*(p.reference_test_classes for p in ordered))),
+        "main_files": sorted(set().union(*(p.main_files for p in ordered))),
         "maven_module": first.meta.get("maven_module"),
         "start_source_fingerprint": workspace_source_fingerprint(ws),
         "brief_easy_path": str(bdir / "brief_easy.md"),
         "brief_hard_path": str(bdir / "brief_hard.md"),
-        "parent_failure_excerpt": first.failure_excerpt + "\n" + second.failure_excerpt,
+        "parent_failure_excerpt": "\n".join(p.failure_excerpt for p in ordered),
         "validation_summary": {
             "validated": False,
             "validator_version": COMPOSER_VERSION,
             "source": "composed",
             "stratum": "composed",
             "cg_role": UNSEEN_COMBINATION,
-            "hidden_failing_tests": sorted(set(first.hidden_failing_tests) | set(second.hidden_failing_tests)),
+            "hidden_failing_tests": sorted(set().union(*(p.hidden_failing_tests for p in ordered))),
             "composition": {k: composition[k] for k in ("constituents", "constituent_roles", "constituent_groups", "target_methods", "learning_eligible")},
-            "bug_description": "two independent single-method faults (see constituents)",
+            "bug_description": f"{_COUNT_WORDS[len(ordered)].lower()} independent single-method faults (see constituents)",
         },
     }
     (bundle / "task_meta.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
     return bundle
+
+
+# ── Per-constituent hidden tests and outcomes ───────────────────────────────────────────────────
+
+
+def _outer_class(test_id: str) -> str:
+    return str(test_id).partition("#")[0].split("$", 1)[0]
+
+
+def constituent_hidden_tests(composition: Mapping[str, Any]) -> dict[str, list[str]]:
+    """`{constituent task id: [hidden (fail-to-pass) test ids]}` of a `composition.json`.
+
+    Composer v2 writes `constituent_hidden_tests`; v1 bundles carry the same map as `hidden_failing_tests`
+    (each constituent's tests failing on its own start state). Every constituent must map to at least one test.
+    """
+    raw = composition.get("constituent_hidden_tests") or composition.get("hidden_failing_tests")
+    if not isinstance(raw, Mapping):
+        raise ValueError("composition has no per-constituent hidden-test map")
+    cids = [str(c) for c in composition.get("constituents") or raw]
+    out: dict[str, list[str]] = {}
+    for cid in cids:
+        tests = sorted(str(t) for t in raw.get(cid) or ())
+        if not tests:
+            raise ValueError(f"composition maps no hidden test to constituent {cid}")
+        out[cid] = tests
+    if set(raw) - set(cids):
+        raise ValueError("composition maps hidden tests to tasks that are not its constituents")
+    return out
+
+
+def constituent_test_classes(composition: Mapping[str, Any]) -> dict[str, list[str]]:
+    """`{constituent: [hidden test classes]}`: recorded (v2), else the top-level classes of its hidden tests (each
+    removed test class holds at least one of the constituent's failing tests, `fault_inject.plan_test_removal`)."""
+    recorded = composition.get("constituent_test_classes")
+    tests = constituent_hidden_tests(composition)
+    if isinstance(recorded, Mapping):
+        return {cid: sorted(str(c) for c in recorded.get(cid) or ()) for cid in tests}
+    return {cid: sorted({_outer_class(t) for t in ts}) for cid, ts in tests.items()}
+
+
+def constituent_outcomes(composition: Mapping[str, Any], hidden_details: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    """Per-constituent repair outcome of one hidden evaluation of a composite.
+
+    `hidden_details` is `tasks.hidden_outcome_details` of the composite's hidden run (the hidden signal's first
+    finding, with `per_test` and the `p2p_regressions` list; `pilot.hidden_details` strips both and is refused).
+    For each constituent c with hidden tests T_c: `f2p_total` = |T_c|; `f2p_passed` = tests of T_c whose
+    per-test class is `passed`; `full` = all of T_c passed and no pass-to-pass regression in c's hidden test
+    classes (a regression no constituent's classes claim counts against every constituent).
+    A run that is not evaluable (patch not applied, timeout) gives `f2p_passed` and `full` None: missing,
+    never 0. Hidden tests that did not compile on the candidate fail every constituent.
+    """
+    tests = constituent_hidden_tests(composition)
+    if not hidden_details.get("evaluable", False):
+        return {cid: {"f2p_passed": None, "f2p_total": len(ts), "full": None} for cid, ts in tests.items()}
+    per_test = hidden_details.get("per_test")
+    regressions = hidden_details.get("p2p_regressions", [])
+    if per_test is None:
+        if set((hidden_details.get("classes") or {})) == {"compile_error"} and not hidden_details.get("f2p_passed"):
+            return {cid: {"f2p_passed": 0, "f2p_total": len(ts), "full": False} for cid, ts in tests.items()}
+        raise ValueError("hidden details carry no per_test outcomes: pass tasks.hidden_outcome_details, not pilot.hidden_details")
+    if not isinstance(regressions, (list, tuple)):
+        raise ValueError("hidden details carry a regression count, not the regression ids: pass tasks.hidden_outcome_details")
+    union = set().union(*map(set, tests.values()))
+    if union - set(per_test):
+        raise ValueError(f"{len(union - set(per_test))} constituent hidden test(s) missing from the composite's per-test outcomes")
+    classes = constituent_test_classes(composition)
+    claimed = set().union(*map(set, classes.values()))
+    unclaimed = any(_outer_class(t) not in claimed for t in regressions)
+    out: dict[str, dict[str, Any]] = {}
+    for cid, ts in tests.items():
+        passed = sum(1 for t in ts if per_test.get(t) == "passed")
+        own = any(_outer_class(t) in set(classes[cid]) for t in regressions)
+        out[cid] = {"f2p_passed": passed, "f2p_total": len(ts), "full": passed == len(ts) and not own and not unclaimed}
+    return out
 
 
 def _hidden_run(task: Any, ws: Path, *, timeout_s: float) -> dict[str, Any]:
@@ -716,8 +913,15 @@ def _hidden_run(task: Any, ws: Path, *, timeout_s: float) -> dict[str, Any]:
     return out
 
 
+def _subset_key(cids: Sequence[str]) -> str:
+    return "+".join(sorted(cids))
+
+
 def validate_composed_bundle(bundle_dir: Path, *, timeout_s: float = 900.0, full_suite_timeout_s: float = 1500.0) -> CompositionValidationReport:
-    """Run the 5-point validation of a composed Maven bundle with real offline Maven (sandboxed)."""
+    """Run the validation of a composed Maven bundle (2 or 3 constituents) with real offline Maven (sandboxed).
+
+    Hidden runs: the start state, every partial repair (each non-empty proper subset of the constituents'
+    reference fixes) and the complete repair; then the complete repair's full module suite (preservation)."""
     from .artifacts import apply_patch_text
     from .signals import copy_workspace, reset_test_sources
     from .task_spec import run_sandboxed_maven
@@ -725,10 +929,12 @@ def validate_composed_bundle(bundle_dir: Path, *, timeout_s: float = 900.0, full
 
     task = PreparedJavaTask.load(Path(bundle_dir))
     comp = json.loads((Path(task.hidden_dir) / "composition.json").read_text(encoding="utf-8"))
-    a_id, b_id = comp["constituents"]
-    f2p = {k: set(v) for k, v in comp["hidden_failing_tests"].items()}
-    union = f2p[a_id] | f2p[b_id]
-    fixes = {c: (Path(task.hidden_dir) / "constituents" / c / "reference_fix.patch").read_text(encoding="utf-8") for c in (a_id, b_id)}
+    cids = [str(c) for c in comp["constituents"]]
+    if not 2 <= len(cids) <= MAX_CONSTITUENTS:
+        raise ValueError(f"{task.task_id}: a composition has 2..{MAX_CONSTITUENTS} constituents, got {len(cids)}")
+    f2p = {k: set(v) for k, v in constituent_hidden_tests(comp).items()}
+    union = set().union(*f2p.values())
+    fixes = {c: (Path(task.hidden_dir) / "constituents" / c / "reference_fix.patch").read_text(encoding="utf-8") for c in cids}
     reasons: list[str] = []
     evidence: dict[str, Any] = {}
     tmp = Path(tempfile.mkdtemp(prefix="evoh-compval-"))
@@ -748,21 +954,33 @@ def validate_composed_bundle(bundle_dir: Path, *, timeout_s: float = 900.0, full
         start = _hidden_run(task, state("start", ()), timeout_s=timeout_s)
         evidence["start"] = start
         collateral = sorted(set(start.get("failing", ())) - union)
-        combined = bool(failing_f2p(start, a_id)) and bool(failing_f2p(start, b_id)) and not collateral
+        combined = all(failing_f2p(start, c) for c in cids) and not collateral
         if not combined:
-            reasons.append(f"combined start must fail both constituents only (a={sorted(failing_f2p(start, a_id))}, b={sorted(failing_f2p(start, b_id))}, collateral={collateral})")
+            reasons.append("combined start must fail every constituent only ("
+                           + ", ".join(f"{c}={sorted(failing_f2p(start, c))}" for c in cids) + f", collateral={collateral})")
 
-        pa = _hidden_run(task, state("partial_a", (fixes[a_id],)), timeout_s=timeout_s)
-        pb = _hidden_run(task, state("partial_b", (fixes[b_id],)), timeout_s=timeout_s)
-        evidence["partial_a"], evidence["partial_b"] = pa, pb
-        partial_a_fails = pa["status"] != "passed" and not failing_f2p(pa, a_id) and bool(failing_f2p(pa, b_id))
-        partial_b_fails = pb["status"] != "passed" and not failing_f2p(pb, b_id) and bool(failing_f2p(pb, a_id))
-        if not partial_a_fails:
-            reasons.append(f"partial repair {a_id} must fix it and still fail {b_id}: {pa['summary']}")
-        if not partial_b_fails:
-            reasons.append(f"partial repair {b_id} must fix it and still fail {a_id}: {pb['summary']}")
+        partial_repairs: dict[str, bool] = {}
+        partial_runs: dict[str, Any] = {}
+        for k in range(1, len(cids)):
+            for n, fixed in enumerate(combinations(cids, k)):
+                unfixed = [c for c in cids if c not in fixed]
+                run = _hidden_run(task, state(f"partial_{k}_{n}", [fixes[c] for c in fixed]), timeout_s=timeout_s)
+                key = _subset_key(fixed)
+                partial_runs[key] = run
+                extra = set(run.get("failing", ())) - set().union(*(f2p[c] for c in unfixed))
+                ok = (run["status"] != "passed" and not any(failing_f2p(run, c) for c in fixed)
+                      and all(failing_f2p(run, c) for c in unfixed) and not extra)
+                partial_repairs[key] = ok
+                if not ok:
+                    reasons.append(f"partial repair {key} must fix it and still fail {'+'.join(unfixed)} only: {run['summary']}")
+        evidence["partials"] = partial_runs
+        if len(cids) == 2:
+            evidence["partial_a"], evidence["partial_b"] = partial_runs[cids[0]], partial_runs[cids[1]]
+            partial_a_fails, partial_b_fails = partial_repairs[cids[0]], partial_repairs[cids[1]]
+        else:
+            partial_a_fails = partial_b_fails = all(partial_repairs.values())
 
-        complete_ws = state("complete", (fixes[a_id], fixes[b_id]))
+        complete_ws = state("complete", [fixes[c] for c in cids])
         comp_run = _hidden_run(task, complete_ws, timeout_s=timeout_s)
         evidence["complete"] = comp_run
         complete_passes = comp_run["status"] == "passed"
@@ -797,7 +1015,7 @@ def validate_composed_bundle(bundle_dir: Path, *, timeout_s: float = 900.0, full
         )
         reasons += brief_reasons
         evidence["brief"] = {"ok": brief_ok, "forbidden_tokens": comp["forbidden_tokens"]}
-        valid = combined and partial_a_fails and partial_b_fails and complete_passes and preservation_ok and brief_ok
+        valid = combined and all(partial_repairs.values()) and complete_passes and preservation_ok and brief_ok
         return CompositionValidationReport(
             task_id=task.task_id,
             valid=valid,
@@ -809,6 +1027,8 @@ def validate_composed_bundle(bundle_dir: Path, *, timeout_s: float = 900.0, full
             brief_comprehensible=brief_ok,
             reasons=tuple(reasons),
             evidence=evidence,
+            constituents=tuple(cids),
+            partial_repairs=partial_repairs,
         )
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

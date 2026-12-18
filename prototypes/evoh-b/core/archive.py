@@ -81,7 +81,9 @@ MAX_EVICTIONS_BEFORE_RETIRE = 2
 # version are re-screened automatically (decision L; `[archive] rescreen_classes`). History:
 #   gscreen/v1 (2026-12-14): the first versioned screen (tag-marker echoes, tolerant span matching, frontmatter and
 #                            trigger-line redaction, the strict verdict). Entries screened earlier are `unversioned`.
-GENERICITY_SCREEN_VERSION = "gscreen/v1"
+#   gscreen/v2 (2026-12-17): files byte-identical to the kernel's seed C11 programs (`seed_program_tree`, the H0p
+#                            start tree) are neither sent to the splitter nor screened; edited copies are screened.
+GENERICITY_SCREEN_VERSION = "gscreen/v2"
 UNVERSIONED_SCREEN = "gscreen/unversioned"
 # Why an entry waits in `research` (decision L): a defect of the screen itself (the splitter or the identifier check
 # did not run, a flagged span could not be applied), a screen that ran and left task facts, too little or too weak
@@ -278,6 +280,9 @@ class ScreeningOutcome:
     kept_flagged_spans: tuple[dict[str, Any], ...] = ()  # flagged spans still present after screening
     identifier_check_ran: bool = False
     fix_identifiers_checked: int = 0
+    # Files byte-identical to the kernel's seed C11 programs: operator-authored before any task, so never task facts;
+    # they are not screened and enter the generic tree unchanged (`seed_program_files`).
+    seed_program_files: tuple[str, ...] = ()
 
     def report(self) -> dict[str, Any]:
         by_layer: dict[str, int] = {}
@@ -298,6 +303,7 @@ class ScreeningOutcome:
             "kept_flagged_spans": [dict(s) for s in self.kept_flagged_spans],
             "identifier_check_ran": self.identifier_check_ran,
             "fix_identifiers_checked": self.fix_identifiers_checked,
+            **({"seed_program_files": list(self.seed_program_files)} if self.seed_program_files else {}),
             "screen_version": GENERICITY_SCREEN_VERSION,
         }
         verified, problems = genericity_verdict(rep)
@@ -404,13 +410,14 @@ def _screen_tree(
     layers_hit: set[str] = set()
     unmatched: list[dict[str, str]] = []
     code_hits: list[dict[str, str]] = []
+    seed_files = _seed_program_files(source_tree)
 
     spans_by_file: dict[str, list[str]] = {}
     flagged: list[tuple[str, str]] = []  # (file, text) of every non-empty task-instance-fact span
     splitter_ran = False
     splitter_error: str | None = None
     if splitter_fn is not None and "splitter" in layers:
-        text_files = {k: v for k, v in source_tree.items() if k.endswith(_TEXT_SUFFIXES) and v.strip()}
+        text_files = {k: v for k, v in source_tree.items() if k.endswith(_TEXT_SUFFIXES) and v.strip() and k not in seed_files}
         raw_spans: Sequence[Any] = ()
         try:
             result = splitter_fn(text_files)
@@ -460,6 +467,9 @@ def _screen_tree(
         )
 
     for rel, body in sorted(source_tree.items()):
+        if rel in seed_files:
+            generic[rel] = body
+            continue
         text = body
         is_text = rel.endswith(_TEXT_SUFFIXES)
         if is_text:
@@ -538,14 +548,14 @@ def _screen_tree(
     residual: list[dict[str, str]] = []
     if "identifiers" in layers:
         for rel, body in generic.items():
-            if not rel.endswith(_TEXT_SUFFIXES):
+            if not rel.endswith(_TEXT_SUFFIXES) or rel in seed_files:
                 continue
             hit = _ident_hit(body)
             if hit:
                 residual.append({"file": rel, "hit": hit})
     # A flagged task-fact span is KEPT when its (whitespace-normalized) text survives anywhere in the
-    # screened tree, whichever file the splitter attributed it to.
-    screened_norm = {rel: _norm_ws(_TASK_FACT_TAG_RE.sub("", body)) for rel, body in generic.items()}
+    # screened tree, whichever file the splitter attributed it to (seed program files predate the task).
+    screened_norm = {rel: _norm_ws(_TASK_FACT_TAG_RE.sub("", body)) for rel, body in generic.items() if rel not in seed_files}
     kept_flagged: list[dict[str, Any]] = []
     for f, t in flagged:
         nt = _norm_ws(t)
@@ -567,7 +577,23 @@ def _screen_tree(
         kept_flagged_spans=tuple(kept_flagged),
         identifier_check_ran="identifiers" in layers,
         fix_identifiers_checked=len(fix_ids),
+        seed_program_files=tuple(sorted(seed_files)),
     )
+
+
+def _seed_program_files(tree: Mapping[str, str]) -> frozenset[str]:
+    """Paths of `tree` whose content is byte-identical to the kernel's seed C11 program at that path
+    (`programs.seed_program_tree`, the H0p start tree). They were authored by the operator before any task, so
+    they carry no task facts; an edited copy is screened like any other file."""
+    if not any(rel.startswith("programs/") for rel in tree):
+        return frozenset()
+    from .programs import seed_program_tree
+
+    try:
+        seeds = seed_program_tree()
+    except (OSError, KeyError):
+        return frozenset()
+    return frozenset(rel for rel, body in tree.items() if seeds.get(rel) == body)
 
 
 def derive_generic_tree(
@@ -2018,12 +2044,14 @@ class HarnessArchive:
     # ── D-4 credit ──────────────────────────────────────────────────────────────────────────
 
     def record_h0_outcomes(self, *, task_id: str, outcomes: Sequence[float | None], band: str = "unknown", task_type: str = "unknown",
-                           op_key: str | None = None, epoch: str | None = None) -> None:
+                           op_key: str | None = None, epoch: str | None = None, start_tree: str | None = None) -> None:
         """H0 base runs (reference population for stratum means and incremental value).
 
         Runs without a valid label (None) are excluded and counted (`missing`), never scored 0. Idempotent
         per `op_key` (the task id unless the stream namespaces its operations): a continued stream that
         re-runs a source stream's task adds a new record instead of being mistaken for a replay.
+        `start_tree` labels a cold start other than the empty H0 (`"h0p"`, the seed-program tree); the record of
+        an H0 start is unchanged.
         """
         key = op_key or task_id
         if any(r.get("op_key", r.get("task_id")) == key for r in self.h0_outcomes):
@@ -2034,6 +2062,8 @@ class HarnessArchive:
             rec["op_key"] = key
         if epoch:
             rec["epoch"] = epoch
+        if start_tree and start_tree != "h0":
+            rec["start_tree"] = start_tree
         if missing:
             rec["missing"] = missing
         self.h0_outcomes.append(rec)

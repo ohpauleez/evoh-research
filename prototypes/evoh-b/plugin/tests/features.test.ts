@@ -304,6 +304,10 @@ describe("output limits and forced settings", () => {
     expect(FORCED_SETTING_KEYS).toContain("c12");
   });
 
+  it("whitelists the C11 locality ablation setting (program_locality, LID-5)", () => {
+    expect(FORCED_SETTING_KEYS).toContain("program_locality");
+  });
+
   it("reverse generate carries the sidecar's output limit to the role request and keeps unknown cost null", async () => {
     const gw = new GatewayState("observe", true);
     const applied: Record<string, unknown>[] = [];

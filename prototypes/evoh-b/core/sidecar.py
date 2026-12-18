@@ -62,6 +62,13 @@ R3/R5 (accounting and retrieval):
   `heuristic_values.json`, the Beta(1, 1) prior when absent), with the arm's frozen snapshot
   (`--exec-snapshot`) and the same query construction for both paths (first user text for the
   block, the model's query for `evoh_recall`).
+- **Randomized lesson inclusion** (P5; forced setting `exec_lesson_inclusion: {"seed": int, "p": number}`,
+  `core/lesson_randomization.py`). Every lesson a retrieval returns (block and `evoh_recall`) is shown only if
+  its own decision, seeded by the task-level seed and the lesson id, shows it (probability `p`), so every run
+  of the task sees the same lesson set. An omitted lesson is dropped before rendering (nothing takes its
+  place), so it is never shown, injected or recorded as an exposure. Each applied decision is recorded once
+  per lesson and path in the session record: `lesson_inclusion: [{"item_id", "via": "block" | "recall",
+  "rank", "shown", "seed", "p"}]`.
 - **C12 off switch** (`c12: false`). No caps are applied; the render reply, the telemetry row and the
   session record say "c12 disabled" (`c12.enabled: false`).
 - **Sub-call cost journal.** Every model call the sidecar makes through the plugin (C11 program
@@ -433,6 +440,12 @@ class SidecarApp:
         # Interactive use must never append channels to a stream's authoritative bank.
         self.exec_readonly = not self.forced or bool(self.forced.get("exec_readonly", False))
         self.c12_enabled = bool(self.forced.get("c12", True))
+        # P5: the task's executor-lesson inclusion (`exec_lesson_inclusion`), applied to every exec-bank retrieval.
+        self.lesson_inclusion: Any = None
+        if self.forced.get("exec_lesson_inclusion") is not None:
+            from .lesson_randomization import ExecutorInclusion
+
+            self.lesson_inclusion = ExecutorInclusion.from_setting(self.forced["exec_lesson_inclusion"])
         self.profile_error: str | None = None
         if lang_profile is None:
             try:
@@ -520,7 +533,7 @@ class SidecarApp:
     def _load_delivered(self, policies_path: Path | None) -> None:
         """Pin the delivered C9/C12 policies and C11 programs (read once; later edits are ignored)."""
         from .bpe_se import DEFAULT_C9_C12_TOML
-        from .programs import load_delivered_programs
+        from .programs import DEFAULT_LOCALITY, LOCALITY_MODES, load_delivered_programs
         from .visibility_control import load_c9_coordination
 
         c9 = load_c9_coordination(self.directory)
@@ -535,6 +548,10 @@ class SidecarApp:
             )
         self.c12, self.c12_provenance = load_c12_policy(self.directory, defaults_toml=Path(policies_path) if policies_path else DEFAULT_C9_C12_TOML)
         self.programs, self.program_errors = load_delivered_programs(self.directory, allow_seed=bool(self.forced.get("seed_programs")))
+        # LID-5 locality ablation (controlled runs only); an unknown mode is refused at startup.
+        self.program_locality = str(self.forced.get("program_locality") or DEFAULT_LOCALITY)
+        if self.program_locality not in LOCALITY_MODES:
+            raise ValueError(f"program_locality must be one of {list(LOCALITY_MODES)}, got {self.program_locality!r}")
 
     def lock_for(self, session_id: str) -> threading.Lock:
         with self._guard:
@@ -791,7 +808,7 @@ class SidecarApp:
             **({} if self.forced else {"harness": self._harness_provenance(),
                                       "capabilities": self._capabilities(sess.settings if sess else None)}),
         }
-        for key in ("overrides", "restore_error"):
+        for key in ("overrides", "restore_error", "lesson_inclusion"):  # lesson_inclusion: P5 decisions (controlled runs)
             if m.get(key) is not None:
                 record[key] = m[key]
         record = _normalized(record)
@@ -1002,7 +1019,7 @@ class SidecarApp:
         }
 
     def _new_session(self, sid: str, settings: SessionSettings, opened: float, since_ns: int) -> ExecutorSession:
-        recall = self._make_recall(as_of_time=opened) if (settings.features.views or settings.features.memory) else None
+        recall = self._make_recall(as_of_time=opened, sid=sid) if (settings.features.views or settings.features.memory) else None
         return ExecutorSession(
             session_id=sid, root=self._session_root(), settings=settings, policies=self.policies, recall_fn=recall,
             profile=self.lang_profile, clock=self.clock, state_fn=self._state_fn(since_ns),
@@ -1063,6 +1080,9 @@ class SidecarApp:
             rlm_calls = prior.get("rlm_calls")
             self.meta[sid] = {
                 **{k: prior[k] for k in ("programs_listed", "codemode_source_calls") if k in prior},
+                # P5 decisions survive a sidecar restart (the record keeps every one applied in this session).
+                **({"lesson_inclusion": [dict(e) for e in prior["lesson_inclusion"] if isinstance(e, Mapping)]}
+                   if isinstance(prior.get("lesson_inclusion"), list) else {}),
                 "overrides": overrides,
                 "restore_error": restore_error or prior.get("restore_error"),
                 "harness_generation": self.harness_generation,
@@ -1247,15 +1267,36 @@ class SidecarApp:
             index[event_id] = event
         return {"beliefIds": ids, "verification": checks, "event": event, "harnessGeneration": self.harness_generation}
 
-    def _exec_retrieve(self, query: str, *, top_k: int, as_of_time: float) -> list[MemoryItem]:
+    def _exec_retrieve(self, query: str, *, top_k: int, as_of_time: float, sid: str | None = None,
+                       via: str | None = None) -> list[MemoryItem]:
         """Executor-experience lessons: the bank's two-phase retrieval (BM25 shortlist, value rerank)
-        over the frozen exec store and snapshot. Raises when the store could not be opened."""
+        over the frozen exec store and snapshot. Raises when the store could not be opened.
+
+        With `exec_lesson_inclusion` (P5), each retrieved lesson passes its own task-level decision: an omitted lesson
+        is dropped (the rest keep their order and nothing takes its place), and every decision is recorded once per
+        lesson and path (`via`: `block` or `recall`) in session `sid`'s record (`lesson_inclusion`)."""
         if self.exec_bank is None:
             raise RuntimeError(f"experience store unavailable ({self.exec_store_error or 'not configured'})")
-        return self.exec_bank.retrieve_two_phase(query, as_of_time=as_of_time, snapshot_id=self.exec_snapshot,
-                                                 shortlist_k=max(12, int(top_k)), top_k=int(top_k))
+        items = self.exec_bank.retrieve_two_phase(query, as_of_time=as_of_time, snapshot_id=self.exec_snapshot,
+                                                  shortlist_k=max(12, int(top_k)), top_k=int(top_k))
+        if self.lesson_inclusion is None:
+            return items
+        m = self.meta.get(sid) if sid else None
+        log = m.setdefault("lesson_inclusion", []) if m is not None else None
+        logged = {(e.get("item_id"), e.get("via")) for e in log or ()}
+        kept: list[MemoryItem] = []
+        for rank, it in enumerate(items):
+            shown, seed = self.lesson_inclusion.decide(it.item_id)
+            if log is not None and (it.item_id, via) not in logged:
+                logged.add((it.item_id, via))
+                log.append({"item_id": it.item_id, "via": via, "rank": rank, "shown": shown, "seed": seed,
+                            "p": self.lesson_inclusion.p})
+            if shown:
+                kept.append(it)
+        return kept
 
-    def _make_recall(self, *, as_of_time: float | None = None) -> Callable[[str, int], list[ExperienceItem]] | None:
+    def _make_recall(self, *, as_of_time: float | None = None,
+                     sid: str | None = None) -> Callable[[str, int], list[ExperienceItem]] | None:
         """`recall` searches the session's memory source as of session start: the experience store in
         controlled runs (managed two-phase retrieval, same as the injected block), else (daily use
         only) this repository's own lessons. Controlled runs without an experience store never read
@@ -1264,7 +1305,7 @@ class SidecarApp:
         if self.has_exec_store and self.forced:
             def _recall(query: str, top_k: int) -> list[ExperienceItem]:
                 try:
-                    items = self._exec_retrieve(query, top_k=top_k, as_of_time=as_of)
+                    items = self._exec_retrieve(query, top_k=top_k, as_of_time=as_of, sid=sid, via="recall")
                 except RuntimeError as exc:
                     raise VerbError(str(exc)) from None
                 return [ExperienceItem(i.item_id, i.cue, i.procedure, i.score, scope=i.scope) for i in items]
@@ -1442,12 +1483,12 @@ class SidecarApp:
                 if self.has_exec_store and not experience:
                     # Controlled runs read the arm's frozen block snapshot (P11) through the bank's two-phase
                     # retrieval; its order is kept, daily lessons (empty in controlled runs) fill the rest.
-                    exec_items = self._exec_retrieve(query, top_k=5, as_of_time=as_of)
+                    exec_items = self._exec_retrieve(query, top_k=5, as_of_time=as_of, sid=sid, via="block")
                     ids = {i.item_id for i in exec_items}
                     mem_items = [*exec_items, *[d for d in mem_items if d.item_id not in ids]][:5]
                 out["evoh.memory"] = list(mem_items)
             if experience and self.has_exec_store:
-                exp_items = self._exec_retrieve(query, top_k=3, as_of_time=as_of)
+                exp_items = self._exec_retrieve(query, top_k=3, as_of_time=as_of, sid=sid, via="block")
                 seen = {x.item_id for x in out.get("evoh.memory", [])}
                 out["evoh.experience"] = [i for i in exp_items if i.item_id not in seen]
         except Exception as exc:  # fail visibly: the session continues without memory
@@ -1852,9 +1893,16 @@ class SidecarApp:
         else the daily `program_sub` model (`profiles.daily_model`). Output reaches the executor only when accepted
         (abstention or oracle-verified); records spend, content hash, result digest and an
         observed-application event.
+
+        Locality (LID-5): the forced setting `program_locality` (`bounded`, the default, or `unbounded`) reaches
+        the program as `context["locality"]` and sets the per-sub-call input bound (`locality_input_bound`: the
+        program's `max_input_chars`, or the declared ablation bound when unbounded). Each record carries
+        `locality`, `input_bound_chars`, every sub-call input's digest and size (`subcall_inputs`), the counts of
+        sub-calls dispatched, answered and refused and of linked / unlinked checks (`subcalls_dispatched`, ...),
+        and the sub-call checks with their ground-truth labels. A `path` input may name this session's saved tool output.
         """
         from .ledger import ObservableUnits, ReportedUsageLedger
-        from .programs import CHARS_PER_TOKEN, ProgramRuntime, program_provider_output_limit
+        from .programs import CHARS_PER_TOKEN, ProgramRuntime, locality_input_bound, program_provider_output_limit
         from .rlm_runtime import GatewaySubCallBridge
 
         sess = self._session(params)
@@ -1869,6 +1917,8 @@ class SidecarApp:
         prog_args = params.get("args") if isinstance(params.get("args"), Mapping) else {}
         lim = spec.limits
         provider_limit = program_provider_output_limit(lim)
+        locality = self.program_locality
+        input_bound = locality_input_bound(lim, locality)
         model = self.model_setting("program_sub_model", lambda: daily_model("program_sub", repo_config=self.config))
         cap_usd = float(self.forced.get("program_cap_usd", 0.25))
         spent_before = self.data.spend_for_session(sid)
@@ -1899,7 +1949,7 @@ class SidecarApp:
                 res = self.plugin_call(
                     "generate",
                     {"role": "program_sub", "model": m.canonical, "system": [system_prompt],
-                     "messages": [{"role": "user", "text": prompt[: lim.max_input_chars]}], "sessionID": sid,
+                     "messages": [{"role": "user", "text": prompt[:input_bound]}], "sessionID": sid,
                      "maxOutputTokens": provider_limit},
                     min(120.0, max(5.0, float(lim.timeout_s))),
                 )
@@ -1948,7 +1998,8 @@ class SidecarApp:
         )
         call_no = len(self.meta[sid]["program_calls"]) + 1
         res = ProgramRuntime().execute(spec, args=prog_args, workspace_root=sess.root,
-                                       bridge=bridge, rollout_id=f"prog-{hashlib.sha256(sid.encode()).hexdigest()[:8]}-{call_no}")
+                                       bridge=bridge, rollout_id=f"prog-{hashlib.sha256(sid.encode()).hexdigest()[:8]}-{call_no}",
+                                       locality=locality, saved_outputs=list(self.meta[sid].get("saved_outputs") or ()))
         self.data.ensure()
         self.data.record_spend("program", spend["usd"], session_id=sid, program=spec.name, program_hash=spec.content_hash,
                                cost_unknown_calls=spend["unknown"], unknown_cost_charged=True)
@@ -1967,6 +2018,12 @@ class SidecarApp:
             "verified_pointers": len(res.verified_pointers), "invalid_pointers": len(res.invalid_pointers),
             "subcall_checks": [dict(c) for c in res.subcall_checks], "error": res.error[:300], "sandboxed": res.sandboxed,
             "args_digest": hashlib.sha256(json.dumps(prog_args, sort_keys=True, default=str).encode()).hexdigest()[:16],
+            "locality": res.locality, "input_bound_chars": res.input_bound_chars,
+            "subcall_inputs": [dict(s) for s in res.subcall_inputs],
+            # From the host broker: dispatched (to the model), answered and refused sub-calls; linked / unlinked checks.
+            **{k: int(res.subcall_counts.get(k, 0)) for k in ("subcalls_dispatched", "subcalls_answered", "subcalls_refused",
+                                                              "checks_linked", "checks_unlinked")},
+            "artifacts": dict((res.sources or {}).get("artifacts") or {}),
         }
         m = self.meta[sid]
         if len(m["program_calls"]) < MAX_PROGRAM_RECORDS:

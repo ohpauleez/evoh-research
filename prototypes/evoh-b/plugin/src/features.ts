@@ -39,7 +39,9 @@ export const EVOH_TOOLS: readonly string[] = [DISPATCH_DRAFT_TOOL, ...VERB_TOOLS
  * `exec_readonly` keeps the experience store untouched (exposures stay in the session record);
  * `c12: false` is the C12 off switch. `subcall_envelope` (an object) is the run's executor-side
  * sub-call budget, reserved by the stream before the run; the `*_model` keys are the models the
- * stream resolved for sidecar sub-calls (`provider/model#variant`). Values are forwarded unchanged.
+ * stream resolved for sidecar sub-calls (`provider/model#variant`). `exec_lesson_inclusion` (an object
+ * `{seed, p}`) randomizes which retrieved executor lessons are shown (P5). `program_locality`
+ * (`bounded` | `unbounded`) is the C11 locality ablation (LID-5). Values are forwarded unchanged.
  */
 export const FORCED_SETTING_KEYS = [
   "profile",
@@ -52,7 +54,9 @@ export const FORCED_SETTING_KEYS = [
   "programs",
   "seed_programs",
   "program_cap_usd",
+  "program_locality",
   "exec_readonly",
+  "exec_lesson_inclusion",
   "c12",
   "subcall_envelope",
   "program_sub_model",
