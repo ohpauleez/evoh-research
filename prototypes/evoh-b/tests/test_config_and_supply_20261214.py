@@ -295,6 +295,39 @@ def test_manifest_merge_refuses_conflicts_and_orphan_addenda(tmp_path: Path) -> 
         load_split_index([])
 
 
+def test_a_later_document_never_relabels_a_task(tmp_path: Path) -> None:
+    """Review H2: two documents listing one task must agree on split, group, composite role, ancestry, source and
+    `learning_eligible`; any difference is refused (before, only split and group were compared and the later listing
+    won, so a copy of the frozen manifest plus an addendum could turn a protected DEV composite into
+    `pilot_development`). An agreeing duplicate merges and records every document."""
+    def manifest(sha: str) -> dict:
+        return {"manifest_sha256": sha, "assignments": [
+            {"group_id": "g1", "split": "DEV", "task_ids": ["p1"], "source": "x"},
+            {"group_id": "g2", "split": "DEV", "task_ids": ["p2"], "source": "x"}]}
+
+    def addendum(sha: str, **row: object) -> dict:
+        base = {"group_id": "gc", "split": "DEV", "source": "composed", "task_ids": ["c1"], "ancestry_group_ids": ["g1", "g2"],
+                "cg_role": "unseen_combination", "learning_eligible": False}
+        return {"kind": "evoh.assignment_addendum/v1", "base_manifest_sha256": sha, "assignments": [{**base, **row}]}
+
+    def write(name: str, doc: dict) -> Path:
+        (tmp_path / name).write_text(json.dumps(doc), encoding="utf-8")
+        return tmp_path / name
+
+    m, a1 = write("M.json", manifest("a" * 64)), write("A1.json", addendum("a" * 64))
+    m2 = write("M2.json", manifest("b" * 64))
+    for field, change in (("cg_role", {"cg_role": "pilot_development"}), ("learning_eligible", {"learning_eligible": True}),
+                          ("ancestry_group_ids", {"ancestry_group_ids": ["g1"]}), ("source", {"source": "vek"}),
+                          ("group_id", {"group_id": "gc2"})):
+        a2 = write("A2.json", addendum("b" * 64, **change))
+        with pytest.raises(ManifestConflictError, match=f"c1 is listed differently by .*A1.json and .*A2.json \\({field}"):
+            load_split_index([m, a1, m2, a2])
+    a2 = write("A2.json", addendum("b" * 64))  # the same listing twice merges
+    index = load_split_index([m, a1, m2, a2])
+    assert index.get("c1").cg_role == "unseen_combination" and index.learning_eligible["c1"] is False
+    assert index.origins["c1"] == (str(a1), str(a2)) and index.origins["p1"] == (str(m), str(m2))
+
+
 def test_research_manifests_reach_all_dev_maven_bundles_with_logprof_kind() -> None:
     cfg = load_config(RESEARCH, isolated=True)
     paths = cfg.section("paths")

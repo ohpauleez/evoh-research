@@ -1,0 +1,38 @@
+# Configuration for the evoh-b LID evaluation streams (S1, S2, F) and frozen evaluations (work/evoh-b/lid-eval/).
+# It is work/evoh-b/evoh-research.toml with three changes:
+#   - the composed task roots are left out, so no stream can run a composite (DEV composites are confirmatory-only);
+#   - [stream] start_tree = "h0p": the main arm's H0 fallback is the seed-program tree (inheritable C11 programs);
+#   - [mechanisms] lesson_randomization = true: randomized per-lesson inclusion (B-4 causal arm).
+# The faithful arm forces its own settings (H0 start, C11 off) and ignores the last two.
+# Relative paths are relative to this file. Pass it explicitly:
+#   evoh stream --config work/evoh-b/lid-eval/evoh-lid-eval.toml ...
+
+[paths]
+task_roots = [
+  "../../evoh-a-pilot/tasks",   # the 7 Gson pilot DEV groups (Maven bundles)
+  "../../evoh-p-track/tasks",   # P-track fault, logprof and raf bundles (DEV, HOLDOUT, VAULT: routed by the manifests)
+]
+manifests = [
+  "../../evoh-p-track/assignment/manifest.json",
+  "../../evoh-p-track/assignment/addendum-2026-12-07-logprof.json",
+  "../assignment/addendum-2026-12-08-evoh-b.json",
+]
+initial_fitness_version = "../fitness/fitness_version.json"
+registry_roots = ["../../evoh-a-pilot", "../../evoh-p-track"]
+probe_evals = [
+  "../../evoh-a-pilot/author-study-20261204T230000Z/probe_eval/probe_eval.json",
+  "../../evoh-a-pilot/author-study-20261204T230000Z/probe_eval_v2/probe_eval.json",
+  "../../evoh-a-pilot/author-study-lean-20261205T112951Z/probe_eval/probe_eval.json",
+]
+heldout_exposure = "../assignment/heldout-exposure.json"
+
+[toolchain]
+java_home = "/usr/lib/jvm/java-21-openjdk-amd64"
+mvn = "../../../.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn"
+m2_repo = "../../../.opencode/tooling/domain-selection/revision2/m2-answer-free"
+
+[stream]
+start_tree = "h0p"
+
+[mechanisms]
+lesson_randomization = true

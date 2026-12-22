@@ -8,9 +8,9 @@
  */
 import type { Plugin } from "@opencode/plugin";
 import {
-  EDITOR_SHELL_DESCRIPTION,
   EDITOR_SHELL_INPUT,
   EDITOR_SHELL_TOOL,
+  editorShellDescription,
   runEditorShell,
   type ParsedShellOptions,
 } from "./editor-shell.js";
@@ -114,7 +114,7 @@ export const TOOL_DEFS: readonly ToolDef[] = [
   {
     name: PROGRAM_TOOL,
     description:
-      "Run a bounded C11 LM program delivered with this harness in a sandboxed worker. Returns structured output or abstention. Inspect oracle_claims: file_line verifies only pointer existence, not answer correctness; java_entry_point checks declaration relations, public modifiers and completeness against a bounded source index. A successful process or abstention is not a verified answer.",
+      "Run a bounded C11 LM program delivered with this harness in a sandboxed worker. Returns structured output with path:line pointers, or an abstention. Before anything is returned the kernel checks the answer against the program's declared oracle and withholds an answer that fails. The check covers only what that oracle states: file_line, only pointer existence; java_entry_point, each declaration and its relation. It never promises that a list is complete, and a run that ended or abstained is not a verified answer.",
     input: {
       type: "object",
       properties: {
@@ -156,7 +156,7 @@ export async function registerEditorShell(ctx: Plugin.Context, parsed: ParsedShe
   return await ctx.tool.transform((editor) => {
     editor.add({
       name: EDITOR_SHELL_TOOL,
-      description: EDITOR_SHELL_DESCRIPTION,
+      description: editorShellDescription(opts),
       input: EDITOR_SHELL_INPUT,
       options: { codemode: false },
       execute: async (input, context) => ({

@@ -398,7 +398,10 @@ def test_incomplete_seed_output_is_returned_with_complete_false_by_the_real_prog
     # The bounded program shortens its output; every entry it returns is verified, so the answer is returned (S2).
     assert result.oracle_verified is True and result.accepted
     view = result.executor_view()
-    assert not view.get("abstained") and view["oracle_claims"]["complete"] is False and view["entry_points"]
+    # `complete` stays private (the session record and the lifecycle report read it); the executor gets the verified
+    # entries and the count of entries the output bound dropped (decision 2c).
+    assert not view.get("abstained") and "complete" not in view["oracle_claims"] and view["entry_points"]
+    assert view["omitted_entries"] > 0
 
 
 def test_lifecycle_report_does_not_conflate_pointer_and_answer_verification() -> None:

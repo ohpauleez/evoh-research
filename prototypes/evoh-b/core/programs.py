@@ -42,7 +42,8 @@ abstention with an `unverified: oracle rejected` diagnostic listing the rejected
 type (a nested type is its own named type; anonymous-class members belong to no named type), that a
 `public_entry` is public or protected (or an implicitly public interface member), and that the relation
 is the one it recomputes. It reports completeness against its own bounded declaration index as the
-separate `complete` claim, which does not withhold a correct partial answer. `oracle_claims` separates
+separate `complete` claim, which does not withhold a correct partial answer, and requires the answer's counts (the
+summary's `<shown> of <total>` and `omitted_entries`, when stated) to match that index. `oracle_claims` separates
 `pointers_valid`, `relations_valid`, `complete` and `answer_verified` (relations valid and complete).
 Completeness is relative to this syntactic index, not a proof of Java dispatch, reflection or behavioral
 correctness. `build_log_triage`, `diagnostic_fields` and `profile_hotspot` re-parse the program's input
@@ -66,21 +67,55 @@ model's answer, the input digest and size, the locality mode and `linked`. A cal
 sub-calls dispatched to the model, answered and refused, and the linked and unlinked checks (the primary
 accuracy is correct linked checks over dispatched sub-calls).
 
+**Semantic checks (Q1).** Some sub-calls ask questions whose answer is not knowable at run time: which listed
+production frame is a failing test's fault site (`triage_fault_site`), and whether an entry point needs the same
+change as the method being changed (`locate_same_change`). Their rows carry `semantic: true`, a `semantic_kind`
+(`fault_site`, `same_change`), no verdict (`oracle_passed = None`) and no ground truth, plus the private fields
+the later analysis labels them with (`model_answer`, `rule_answer` = the rule-only answer to the same question,
+`test_id`, `target`; for fault sites also `rule_answer_frame`, the first-frame rule, and `options`, the listed
+candidates with their provenance, so a NONE answer can be labelled). The oracles still verify the program's use of
+these answers (a listed candidate and its pointer, the deterministic defect grouping, the reply's same-change answer).
+The fault-site candidates (`fault_site_candidates`) are recomputed by the kernel: the stack's production frames, then
+the production methods the failing test statements and the failing test method call (the `failing_tests` context),
+then one call hop, resolved by name and filtered by the classes the calling file names, at most 8. Like every row,
+they are kept in the program record (the sidecar's session record), never in the executor's view.
+
 **Locality (LID-5 ablation).** `ProgramRuntime.execute(locality=...)`: in `bounded` mode (default) each
-sub-call input is bounded by the program's declared `max_input_chars`; in `unbounded` mode programs send
-the whole relevant file or log, bounded by the declared ablation bound `UNBOUNDED_MAX_INPUT_CHARS`
-(enforced by the same broker). Programs read the mode from `context["locality"]` and the bound from
-`context["input_bound_chars"]`.
+sub-call input is bounded by the program's declared `max_input_chars`; in `unbounded` mode the seed programs send
+their bounded input and then the whole relevant files or log (a strict superset), bounded by the declared ablation
+bound `UNBOUNDED_MAX_INPUT_CHARS` (enforced by the same broker). Programs read the mode from `context["locality"]` and
+the bound from `context["input_bound_chars"]`. Every check row records, from its dispatched input, whether it held the
+bounded input's sections, a windowed log and every whole source (`prompt_superset`, `prompt_log_windowed`,
+`prompt_sources_included`).
+
+**Executor-facing reasons.** An oracle reason about a sub-model's answer is a fixed text (`_Why`); the claimed and
+replied answers are kept in the detail row's `detail`, which `ProgramResult.executor_view` never shows.
+
+**Executor view of entry points (decision 2c, 2026-12-19).** Of a `java_entry_point` answer (and of any
+`locate_entry_points` answer) the executor sees only what the kernel itself checked: `_entry_point_view` writes the view
+from the oracle's `kernel_view` (per verified entry the declaration the kernel parsed: file, line, class, method, erased
+parameter types, modifiers, the kernel's relation and pointer; a summary and `omitted_entries` from the kernel's own
+shown and total counts), never from the program's text, so the sub-model's answers (`lm_same_change`, `lm_relation`,
+`lm_call`), the same-change notes and any completeness wording stay out; an abstention shows only its bounded `reason`
+and `fallback`, a failed run a fixed error category. `EXECUTOR_HIDDEN_CLAIMS` drops the oracle's `complete` and
+`answer_verified` (relations valid and complete) claims, and a rejection reason about a sub-call answer becomes one
+fixed text. The same-change and relation sub-calls still run for measurement: the full output, its oracle verdict and
+claims and the sub-call checks stay in the private result (`ProgramResult.output`, `oracle_claims`, `subcall_checks`).
 
 **Context.** `context["files"]` holds the Java sources the contract's `Context sources` declare
 (`java_main`, the default, or `java_main+test`); `context["index"]` maps every Java source path (main
 and test) to its line count; `context["artifacts"][<input>]` holds each `path`-typed input the kernel
 loaded (confined to the workspace and this session's saved tool output; JFR recordings are converted
-to execution-sample stacks).
+to execution-sample stacks). With `+failing_tests` (`java_main+failing_tests`), `context["failing_tests"]` holds,
+per failing test of the build-log input, the code of that test (`failing_tests_context`): the kernel reads only the
+test methods the log's frames name, from the run workspace's test roots, bounded; the program never names a path.
+In natural use that is the executor's workspace (its visible and own tests); in probe mode, the workspace the probe
+runs (the start state with the evaluation's tests applied).
 
 **Seed programs.** `SEED_PROGRAM_NAMES` under `policies/programs/`; `seed_program_tree()` is the H0p
-start tree (the seeds as ordinary tree components). The sidecar's legacy `seed_programs` fallback serves
-only the qualification seed (`QUALIFICATION_SEED_PROGRAMS`), as before.
+start tree (the seeds as ordinary tree components, plus the seed C11 hooks policy `policies/c11_hooks.json`). The
+sidecar's legacy `seed_programs` fallback serves only the qualification seed (`QUALIFICATION_SEED_PROGRAMS`), as
+before.
 
 LID (D-7) lives in `lid_telemetry`; `measure_lid_status` and `render_lid_telemetry_md` here are thin
 wrappers kept for existing callers.
@@ -132,12 +167,24 @@ __all__ = [
     "SubCallOracleCheck",
     "UNBOUNDED_MAX_INPUT_CHARS",
     "collect_java_sources",
+    "call_names",
+    "diagnostic_labels",
+    "failing_tests_context",
+    "fault_site_answer",
+    "fault_site_candidates",
+    "group_defects",
     "java_source_index",
+    "listed_production_frames",
+    "MainDeclarationIndex",
+    "named_types",
+    "program_log_text",
+    "site_identity",
     "load_delivered_programs",
     "load_program_artifacts",
     "load_program_from_dir",
     "load_program_from_tree",
     "locality_input_bound",
+    "locate_target_args",
     "measure_lid_status",
     "parse_build_log",
     "parse_diagnostic",
@@ -146,6 +193,8 @@ __all__ = [
     "program_provider_output_limit",
     "render_lid_telemetry_md",
     "run_program_contract_tests",
+    "same_change_answer",
+    "same_change_target",
     "seed_program_tree",
     "validate_program_contract",
     "validate_program_source",
@@ -168,8 +217,10 @@ QUALIFICATION_SEED_PROGRAMS: tuple[str, ...] = ("locate_entry_points",)
 LOCALITY_MODES: tuple[str, ...] = ("bounded", "unbounded")
 DEFAULT_LOCALITY = "bounded"
 UNBOUNDED_MAX_INPUT_CHARS = 120_000
-# `Context sources` a contract may declare (what `context["files"]` holds).
-CONTEXT_SOURCES: tuple[str, ...] = ("java_main", "java_main+test")
+# `Context sources` a contract may declare: what `context["files"]` holds (`java_main`, plus the test sources with
+# `+test`), and with `+failing_tests` the kernel-derived `context["failing_tests"]` (`failing_tests_context`: only the
+# failing test methods a build-log input names, read from the run workspace's test roots).
+CONTEXT_SOURCES: tuple[str, ...] = ("java_main", "java_main+test", "java_main+failing_tests", "java_main+test+failing_tests")
 
 # Section keys, in the order they are reported, with the heading keywords that select them.
 CONTRACT_SECTIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
@@ -577,9 +628,11 @@ def load_program_from_tree(tree: Mapping[str, str], name: str) -> ProgramSpec:
     return ProgramSpec.from_texts(name, py, md, source="tree")
 
 
-def seed_program_tree(names: Sequence[str] | None = None) -> dict[str, str]:
+def seed_program_tree(names: Sequence[str] | None = None, *, hooks: bool | None = None) -> dict[str, str]:
     """The H0p start tree: `{"programs/<name>/program.py": text, "programs/<name>/PROGRAM.md": text}` for the
-    seed programs `names` (default: all of `SEED_PROGRAM_NAMES`), read from `policies/programs/`.
+    seed programs `names` (default: all of `SEED_PROGRAM_NAMES`), read from `policies/programs/`, plus the seed
+    C11 hooks policy `policies/c11_hooks.json` (`core.c11_hooks`; the triage hook only, pre-Stage-B decision 2b) when
+    `hooks` is true (default: only for the full seed set, so H0p = the seed programs + the hooks policy).
 
     Only those two files per program (never caches or other files). Raises `KeyError` for a name that is
     not a seed program and `FileNotFoundError` when a seed file is missing.
@@ -595,6 +648,10 @@ def seed_program_tree(names: Sequence[str] | None = None) -> dict[str, str]:
             if not path.is_file() or path.is_symlink():
                 raise FileNotFoundError(f"seed program file missing: {path}")
             tree[f"programs/{name}/{fname}"] = path.read_text(encoding="utf-8")
+    if (names is None) if hooks is None else hooks:
+        from .c11_hooks import TREE_C11_HOOKS_REL, seed_c11_hooks_text
+
+        tree[TREE_C11_HOOKS_REL] = seed_c11_hooks_text()
     return tree
 
 
@@ -1132,6 +1189,12 @@ class OracleReport:
     relations_valid: bool | None = None
     complete: bool | None = None
     answer_verified: bool = False
+    # A non-pointer claim the kernel verified (decode's extracted fields): with it an answer may pass without any
+    # pointer, the pointer being a separate claim.
+    fields_verified: bool = False
+    # What the executor's view of an accepted answer is written from, by the kernel alone (`java_entry_point`: the
+    # target, the index's total and files, and the declarations it verified; `_entry_point_view`).
+    kernel_view: Mapping[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         """Pointer summaries are ordered sets; details retain every individual claim/check."""
@@ -1142,7 +1205,7 @@ class OracleReport:
     def passed(self) -> bool:
         """Every claimed entry verified. Completeness is the separate `complete` claim; it never withholds a
         correct partial answer (a bounded program may shorten its output)."""
-        return not self.invalid and bool(self.verified)
+        return not self.invalid and (bool(self.verified) or self.fields_verified)
 
     def claims(self) -> dict[str, Any]:
         """Explicitly separate pointer existence from semantic correctness and completeness."""
@@ -1171,6 +1234,26 @@ class ProgramSubCallCheck(SubCallOracleCheck):
     locality: str = DEFAULT_LOCALITY
     linked: bool = False
     link_reason: str = ""
+    # Semantic checks (Q1, 2026-12-18): correctness is not knowable at run time (`oracle_passed` None); the analysis
+    # labels them later against reference fixes and composition maps. `rule_answer` is the rule-only baseline's answer
+    # to the same question, `test_id` the failing test, `target` the method the question compares with. Like `item`
+    # and `model_answer`, these live in private records only (the sidecar's program record), never in executor views.
+    semantic: bool = False
+    semantic_kind: str = ""  # "fault_site" | "same_change"
+    rule_answer: str | None = None
+    test_id: str = ""
+    target: str = ""
+    # Fault-site checks (Q1b): the rule-only answer of the pre-Q1b rule (the first production frame) and the listed
+    # candidates in order (`{site, pointer, via}`), so the analysis can label a NONE answer.
+    rule_answer_frame: str | None = None
+    options: tuple[Mapping[str, Any], ...] = ()
+    # The locality manipulation, per check (content-free, from the dispatched input): in `unbounded` mode, whether the
+    # input holds everything the bounded input holds (`prompt_superset`), whether the build log had to be windowed to
+    # fit (`prompt_log_windowed`) and whether every whole source the mode promises is in it (`prompt_sources_included`).
+    # All False in `bounded` mode.
+    prompt_superset: bool = False
+    prompt_log_windowed: bool = False
+    prompt_sources_included: bool = False
 
 
 # How the kernel ties a check to the sub-call input it was asked in (the declared item must be NAMED in the dispatched
@@ -1178,13 +1261,17 @@ class ProgramSubCallCheck(SubCallOracleCheck):
 SUBCALL_LINK_RULES: Mapping[str, str] = {
     "java_relation": "the input contains `Candidate: <method>(` and `declared in <path>:<line>` (not followed by a digit) "
                      "for the entry's method and pointer",
+    "locate_same_change": "as java_relation, and the input contains `Target method (being changed): <class>.<method>(` "
+                          "followed on its line by `declared in <target pointer>` (not followed by a digit); semantic",
     "build_failure_category": "the item is a record of the log and the input contains `the failure <id>.`, where <id> is "
                               "`<class>#<method>` (test record) or `<path as printed>:[<line>,<col>]` (compiler record)",
-    "build_fault_frame": "as build_failure_category",
+    "build_fault_frame": "as build_failure_category (records before Q1)",
+    "triage_fault_site": "as build_failure_category; semantic",
     "diagnostic_expected_actual": "the item is `message` and the input contains the first 200 characters of the "
                                   "whitespace-stripped `message` argument",
     "diagnostic_symbol": "as diagnostic_expected_actual",
-    "diagnostic_fields": "as diagnostic_expected_actual",
+    "diagnostic_exception": "as diagnostic_expected_actual",
+    "diagnostic_fields": "as diagnostic_expected_actual (records before Q1)",
     "hotspot_declaration": "the item is a project method of the profile and the input contains `Hot frame: <item>` "
                            "followed by a newline",
 }
@@ -1221,6 +1308,10 @@ class OracleEvidence:
     subcall_inputs: tuple[Mapping[str, Any], ...] = ()
     host_calls: tuple[Mapping[str, Any], ...] = ()
     prompts: Mapping[str, str] = field(default_factory=dict, repr=False)
+    # The kernel-derived context the program received (None: the oracle derives its own): the `failing_tests`
+    # context (`{}` when the contract does not declare it) and the Java sources of `context["files"]`.
+    failing_tests: Mapping[str, Any] | None = field(default=None, repr=False)
+    main_files: Mapping[str, str] | None = field(default=None, repr=False)
 
     def artifact_text(self, name: str) -> str | None:
         art = self.artifacts.get(name)
@@ -1267,13 +1358,16 @@ def _program_calls(output: Mapping[str, Any]) -> list[tuple[int, str]]:
 
 
 def _check_row(program_hash: str, evidence: OracleEvidence, link: SubCallLink, kind: str, item: str,
-               truth: str | None, answer: str, correct: bool | None, link_reason: str) -> ProgramSubCallCheck:
-    """A check row; `link_reason` empty means linked (an unlinked check never counts: `oracle_passed` None)."""
+               truth: str | None, answer: str, correct: bool | None, link_reason: str, **semantic: Any) -> ProgramSubCallCheck:
+    """A check row; `link_reason` empty means linked (an unlinked check never counts: `oracle_passed` None). A semantic
+    check (`semantic_kind=...`, with `rule_answer`, `test_id`, `target`) has no run-time label: `oracle_passed` None."""
+    is_semantic = bool(semantic.get("semantic_kind"))
     return ProgramSubCallCheck(
         call_id=f"{program_hash}:{kind}:{link.call}", program_hash=program_hash, oracle_kind=kind,
-        oracle_passed=None if truth is None or link_reason else correct, program_name=evidence.program_name,
-        sub_call=link.call, item=item[:300], ground_truth=truth, model_answer=answer[:300], input_digest=link.digest,
-        input_chars=link.chars, locality=evidence.locality, linked=not link_reason, link_reason=link_reason,
+        oracle_passed=None if truth is None or link_reason or is_semantic else correct, program_name=evidence.program_name,
+        sub_call=link.call, item=item[:300], ground_truth=None if is_semantic else truth, model_answer=answer[:300],
+        input_digest=link.digest, input_chars=link.chars, locality=evidence.locality, linked=not link_reason,
+        link_reason=link_reason, semantic=is_semantic, **semantic,
     )
 
 
@@ -1282,6 +1376,44 @@ def _unnamed(link: SubCallLink, named: bool) -> str:
     if link.prompt is None:
         return "dispatched input unavailable"
     return "" if named else "item not named in the dispatched input"
+
+
+def _prompt_flags(link: SubCallLink | None, locality: str, markers: Sequence[str], wholes: Sequence[str],
+                  log_text: str | None = None) -> dict[str, bool]:
+    """The per-check locality flags (`ProgramSubCallCheck.prompt_*`), read from the dispatched input: in `unbounded`
+    mode, `prompt_superset` when every marker of the bounded input's sections is in it, `prompt_log_windowed` when a
+    build log was given and is not in it whole, `prompt_sources_included` when every whole source of the mode is."""
+    prompt = link.prompt if link is not None else None
+    if locality != "unbounded" or prompt is None:
+        return {"prompt_superset": False, "prompt_log_windowed": False, "prompt_sources_included": False}
+    return {"prompt_superset": all(m in prompt for m in markers),
+            "prompt_log_windowed": bool(log_text) and str(log_text) not in prompt,
+            "prompt_sources_included": all(w in prompt for w in wholes)}
+
+
+DECODE_HEAD_CHARS = 1500  # the message head of decode's bounded input (its program's HEAD_CHARS)
+
+
+def _read_workspace_text(root: Path, rel: str, files: Mapping[str, str] | None = None) -> str | None:
+    """A workspace file's text as the program received it: from `files` (the evidence's copy of `context["files"]`)
+    when it holds the file, else read as `collect_java_sources` reads it (raw bytes, so line ends are kept; confined:
+    no symlink, inside the root)."""
+    if files is not None and isinstance(files.get(rel), str):
+        return files[rel]
+    p = Path(root) / rel
+    try:
+        real = p.resolve()
+        if p.is_symlink() or not real.is_relative_to(Path(root).resolve()) or not real.is_file():
+            return None
+        return real.read_bytes()[:400_000].decode("utf-8", errors="replace")
+    except OSError:
+        return None
+
+
+def _numbered_whole(rel: str, text: str) -> list[str]:
+    """What a whole numbered source file in an input must show (its header and last numbered line)."""
+    lines = text.splitlines()
+    return [f"Source file {rel} (whole file):\n"] + ([f"{len(lines)}: {lines[-1]}"] if lines else [])
 
 
 def _reply_field(reply: str, name: str) -> str | None:
@@ -1305,33 +1437,115 @@ def _output_pointers(output: Mapping[str, Any]) -> list[str]:
     return [str(p) for p in raw]
 
 
-def _entry_point_index(root: Path, class_name: str, method: str) -> tuple[set[tuple[str, str, int, str]], bool]:
-    """Independent bounded declaration index; incompletely indexed sources cannot certify completeness."""
+def locate_target_args(args: Mapping[str, Any]) -> tuple[str, str, tuple[str, ...] | None]:
+    """(class name, method name, erased simple parameter types or None) of a `locate_entry_points` call:
+    `class_name` may carry the method as `Class#method`, and a method may carry its parameter types as
+    `value(long)` (types with or without parameter names)."""
+    cls = str(args.get("class_name") or "").strip()
+    method = str(args.get("method_name") or "").strip()
+    if "#" in cls:
+        cls, _, rest = cls.partition("#")
+        cls = cls.strip()
+        method = method or rest.strip()
+    params: tuple[str, ...] | None = None
+    m = re.fullmatch(r"([A-Za-z_$][\w$]*)\s*\((.*)\)", method, re.S)
+    if m:
+        method = m.group(1)
+        out: list[str] = []
+        for part in _strip_generics(m.group(2)).split(","):
+            toks = [t for t in re.sub(r"@[\w.$]+", " ", part).replace("...", "[] ").split() if t != "final"]
+            if toks:
+                out.append(_simple_type("".join(toks[:-1]) if len(toks) > 1 and not toks[-1].startswith("[") else "".join(toks)))
+        params = tuple(out)
+    return cls, method, params
+
+
+def _declares_chain(file_name: str, text: str, chain: Sequence[str]) -> bool:
+    """Whether a source file holds the type at the end of a nesting chain (`["Outer", "Inner"]` for `Outer$Inner`): it
+    declares every type of the chain (a one-type chain may instead be the file's own name, `<Type>.java`)."""
+    if len(chain) == 1 and file_name == f"{chain[0]}.java":
+        return True
+    return bool(chain) and all(_declares_type(text, part) for part in chain)
+
+
+def _type_declarations(root: Path, class_name: str) -> tuple[list[tuple[str, JavaMethodDecl]], bool]:
+    """Direct-member declarations of the named type, in (path, line) order, from an independent bounded index;
+    with whether the sources were fully indexed. Only files that hold the whole nesting chain count: `Outer$Inner` is
+    the `Inner` declared beside `Outer`, never another file's `Inner`. A one-type name (`Inner`, `p.Inner`) is the
+    type's own file `<Type>.java` when there is one, else the one file that declares the type; several such files (the
+    same-named nested types of a package) are ambiguous and match none, never merged."""
     files, report = collect_java_sources(root)
     simple = _simple_class(class_name)
-    expected: set[tuple[str, str, int, str]] = set()
-    for rel, text in files.items():
-        if "." in class_name:
+    q = class_name.strip()
+    chained: list[tuple[str, str]] = []  # files holding a nesting chain of two or more types
+    own: list[tuple[str, str]] = []  # a one-type name: the file `<Type>.java`
+    other: list[tuple[str, str]] = []  # a one-type name: another file declaring the type (a nested type, mostly)
+    for rel, text in sorted(files.items()):
+        if "." in q:
             package = re.search(r"\bpackage\s+([\w.]+)\s*;", _mask_java(text))
-            if not package or not class_name.startswith(package.group(1) + "."):
+            if not package or not q.startswith(package.group(1) + "."):
                 continue
-            # `pkg.Type`, or `pkg.Outer.Inner` for a nested type: every part after the package is a type here.
-            if not all(_declares_type(text, part) for part in class_name[len(package.group(1)) + 1:].split(".")):
-                continue
-        decls = [d for d in java_method_declarations(text) if d.owner == simple]
-        same = sum(d.name == method for d in decls)
-        for decl in decls:
-            relation = kernel_relation(decl, method, same)
-            if relation != "unrelated":
-                expected.add((rel, decl.name, decl.name_line, relation))
+            # `pkg.Type`, or `pkg.Outer.Inner` / `pkg.Outer$Inner` for a nested type: every part after the package.
+            chain = re.split(r"[.$]", q[len(package.group(1)) + 1:])
+        else:
+            chain = q.split("$")
+        name = rel.rsplit("/", 1)[-1]
+        if not _declares_chain(name, text, chain):
+            continue
+        (chained if len(chain) > 1 else own if name == f"{chain[0]}.java" else other).append((rel, text))
+    out: list[tuple[str, JavaMethodDecl]] = []
+    for rel, text in sorted(chained + (own or (other if len(other) == 1 else []))):
+        out.extend((rel, d) for d in sorted(java_method_declarations(text), key=lambda d: d.name_line) if d.owner == simple)
     indexed = bool(simple) and not any(report[k] for k in ("omitted_for_budget", "truncated_files", "unreadable_files", "omitted_for_safety"))
+    return out, indexed
+
+
+def _entry_point_index(root: Path, class_name: str, method: str) -> tuple[set[tuple[str, str, int, str]], bool]:
+    """Independent bounded declaration index; incompletely indexed sources cannot certify completeness."""
+    decls, indexed = _type_declarations(root, class_name)
+    expected: set[tuple[str, str, int, str]] = set()
+    same_by_file = Counter(rel for rel, d in decls if d.name == method)
+    for rel, decl in decls:
+        relation = kernel_relation(decl, method, same_by_file[rel])
+        if relation != "unrelated":
+            expected.add((rel, decl.name, decl.name_line, relation))
     return expected, indexed
+
+
+def same_change_target(root: Path, class_name: str, method: str, params: tuple[str, ...] | None) -> str | None:
+    """The pointer (`path:line` of the method name) of the declaration a same-change question compares with: among
+    the named type's direct-member declarations of `method` in (path, line) order, the first whose erased parameter
+    types match `params` (any, without `params`). None when there is none."""
+    if not method:
+        return None
+    for rel, d in _type_declarations(root, class_name)[0]:
+        if d.name == method and (params is None or _params_match(_decl_param_types(d.params), params)):
+            return f"{rel}:{d.name_line}"
+    return None
+
+
+SAME_CHANGE_ANSWERS = ("yes", "no")
+
+
+def same_change_answer(reply: str | None) -> str:
+    """A sub-model's same-change answer: `yes`, `no`, `unparsed`, or `error` without an answer. Read from a
+    `SAME_CHANGE:` line, else from the reply's first word."""
+    if reply is None or reply.startswith("Error:"):
+        return "error"
+    v = _reply_field(reply, "SAME_CHANGE")
+    word = re.match(r"^[^A-Za-z]*([A-Za-z]+)", v if v is not None else reply)
+    w = word.group(1).lower() if word else ""
+    return w if w in SAME_CHANGE_ANSWERS else "unparsed"
+
+
+_RELATION_QUESTION = "OVERLOAD, DELEGATE, SIBLING or UNRELATED"
 
 
 def oracle_java_entry_point(workspace_root: Path, args: Mapping[str, Any], output: Mapping[str, Any],
                             program_hash: str, *, evidence: OracleEvidence | None = None) -> OracleReport:
     """Every entry must be a real method declaration of the requested type, with the right relation.
 
+    - The class and method come from `locate_target_args` (`Class#method`, `method(types)` accepted).
     - The file must resolve inside the workspace and be `<Class>.java` (or declare the class).
     - The pointer line must fall on the signature of a declaration of `entry["method"]` that is a direct
       member of the named type (kernel parser); members of nested or anonymous classes are refused.
@@ -1339,15 +1553,25 @@ def oracle_java_entry_point(workspace_root: Path, args: Mapping[str, Any], outpu
       `public_entry` entries must be public or protected. The claimed relation must equal the relation
       the kernel recomputes.
     - `complete` (reported, not required): the answer equals the kernel's index of the named type.
+    - Counts (a non-abstaining answer that states them): a summary beginning `<shown>[ of <total>] entry point` must
+      give the entries listed and the kernel's index of the named type's related entry points, and
+      `omitted_entries` must be `total - shown` (`_entry_count_reasons`).
     - An optional `lm_relation` (a sub-call's classification) is checked against the kernel relation
       and recorded as a sub-call oracle check (D-7 condition b). With runtime `evidence` and the entry's
       `lm_call`, the answer is parsed from the reply the broker returned and the check is linked when that
       call's dispatched input names the entry (`SUBCALL_LINK_RULES["java_relation"]`); without a dispatched
-      call behind it the program's `lm_relation` is recorded unlinked and never counts.
+      call behind it the program's `lm_relation` is recorded unlinked and never counts. A call whose input does
+      not ask the relation question (`OVERLOAD, DELEGATE, SIBLING or UNRELATED`) gives no relation check.
+    - Same change (Q1): `same_change_target.pointer` must be `same_change_target(...)`; an entry's
+      `lm_same_change` needs that target, is not the target itself and, with runtime evidence, must be the answer of
+      its `lm_call` (`same_change_answer`) to an input that names the entry. Each answered call whose input asks `SAME_CHANGE` gives a
+      semantic `locate_same_change` row (no run-time label; private `model_answer`, `rule_answer` = `yes` for an
+      overload else `no`, `target`), linked when the input also names the target
+      (`SUBCALL_LINK_RULES["locate_same_change"]`).
     """
     root = Path(workspace_root).resolve()
-    simple = _simple_class(str(args.get("class_name") or ""))
-    method = str(args.get("method_name") or "").strip()
+    class_name, method, params = locate_target_args(args)
+    simple = _simple_class(class_name)
     verified: list[str] = []
     invalid: list[str] = []
     details: list[dict[str, Any]] = []
@@ -1355,13 +1579,21 @@ def oracle_java_entry_point(workspace_root: Path, args: Mapping[str, Any], outpu
     links = evidence.links() if evidence is not None else {}
     ev = evidence or OracleEvidence()
     cache: dict[str, tuple[str, list[JavaMethodDecl]] | None] = {}
-    expected, indexed = _entry_point_index(root, str(args.get("class_name") or ""), method)
+    expected, indexed = _entry_point_index(root, class_name, method)
     found: set[tuple[str, str, int, str]] = set()
     entry_pointers: list[str] = []
+    shown: dict[str, dict[str, Any]] = {}  # kernel pointer -> the kernel's fields of a verified entry, in answer order
     entries = output.get("entry_points") or ()
     if not isinstance(entries, (list, tuple)):
         invalid.append("malformed entry_points array")
         entries = ()
+    claimed_target = output.get("same_change_target")
+    target_ptr = same_change_target(root, class_name, method, params) if claimed_target is not None else None
+    target_ok = isinstance(claimed_target, Mapping) and target_ptr is not None and claimed_target.get("pointer") == target_ptr
+    if claimed_target is not None and not target_ok:
+        invalid.append("same_change_target")
+        details.append({"entry": "same_change_target", "ok": False,
+                        "reason": f"same_change_target {claimed_target!r} is not the kernel's {target_ptr!r}"})
     for idx, entry in enumerate(entries):
         if not isinstance(entry, Mapping):
             invalid.append(f"entry[{idx}]")
@@ -1371,6 +1603,7 @@ def oracle_java_entry_point(workspace_root: Path, args: Mapping[str, Any], outpu
         ptr = str(entry.get("pointer") or f"{entry.get('file')}:{entry.get('line')}")
         entry_pointers.append(ptr)
         reason = ""
+        declared: dict[str, Any] | None = None  # the kernel's own fields of the declaration the entry names
         m = re.match(r"^([^:]+):(\d+)$", ptr)
         if not m:
             reason = "pointer is not path:line"
@@ -1389,7 +1622,7 @@ def oracle_java_entry_point(workspace_root: Path, args: Mapping[str, Any], outpu
                     text = fpath.read_text(encoding="utf-8", errors="replace")
                     cache[rel] = (text, java_method_declarations(text))
                 text, decls = cache[rel]  # type: ignore[misc]
-                if simple and fpath.name != f"{simple}.java" and not _declares_type(text, simple):
+                if simple and not _declares_chain(fpath.name, text, class_name.strip().split(".")[-1].split("$")):
                     reason = f"not in class {simple}"
                 else:
                     name = str(entry.get("method") or "")
@@ -1412,22 +1645,34 @@ def oracle_java_entry_point(workspace_root: Path, args: Mapping[str, Any], outpu
                                 reason = "declaration is outside the requested class index"
                             else:
                                 found.add(key)
+                                declared = {"file": rel, "line": hit.name_line, "class_name": hit.owner, "method": hit.name,
+                                            "param_types": list(_decl_param_types(hit.params)),
+                                            "modifiers": " ".join(hit.modifiers), "relation": rel_k,
+                                            "pointer": f"{rel}:{hit.name_line}"}
                         lm_rel = entry.get("lm_relation")
                         lm_call = entry.get("lm_call")
                         link = links.get(lm_call) if isinstance(lm_call, int) and not isinstance(lm_call, bool) else None
+                        prompt = (link.prompt or "") if link is not None and link.seen else ""
+                        candidate_named = f"Candidate: {name}(" in prompt and re.search(
+                            r"declared in " + re.escape(ptr) + r"(?!\d)", prompt) is not None
+                        asked_relation = "lm_relation" in entry or _RELATION_QUESTION in prompt
                         if link is not None and link.seen:
                             # The broker's reply decides, not the program's report; no reply is no check.
                             word = re.search(r"\b(OVERLOAD|DELEGATE|SIBLING|UNRELATED)\b", link.reply.upper()) if link.reply else None
                             lm_rel = ("error" if link.reply is None or link.reply.startswith("Error:")
                                       else word.group(1).lower() if word else "unparsed")
-                            prompt = link.prompt or ""
-                            link_reason = _unnamed(link, f"Candidate: {name}(" in prompt and re.search(
-                                r"declared in " + re.escape(ptr) + r"(?!\d)", prompt) is not None)
+                            link_reason = _unnamed(link, candidate_named)
                         else:
                             # The program's own report, with no dispatched input behind it: recorded, never counted.
                             link_reason = "no linked sub-call" if link is None else "sub-call not seen by the broker"
                         # "error": the sub-call returned no answer (e.g. refused by the budget): nothing to check.
-                        if isinstance(lm_rel, str) and lm_rel and lm_rel.strip().lower() != "error":
+                        same = "SAME_CHANGE" in prompt
+                        wholes = [_read_workspace_text(root, rel, ev.main_files) or "\0"]
+                        if same and target_ptr is not None and target_ptr.rpartition(":")[0] != rel:
+                            wholes.append(_read_workspace_text(root, target_ptr.rpartition(":")[0], ev.main_files) or "\0")
+                        flags = _prompt_flags(link if link is not None and link.seen else None, ev.locality,
+                                              ["\nTarget:\n", "\n\nCandidate:\n"] if same else ["Candidate body:\n"], wholes)
+                        if asked_relation and isinstance(lm_rel, str) and lm_rel and lm_rel.strip().lower() != "error":
                             answer = lm_rel.strip().lower()
                             checks.append(ProgramSubCallCheck(
                                 call_id=f"{program_hash}:entry{idx}", program_hash=program_hash,
@@ -1436,11 +1681,28 @@ def oracle_java_entry_point(workspace_root: Path, args: Mapping[str, Any], outpu
                                 item=f"{name}@{ptr}", ground_truth=rel_k, model_answer=answer,
                                 input_digest=link.digest if link is not None and link.seen else "",
                                 input_chars=link.chars if link is not None and link.seen else None, locality=ev.locality,
-                                linked=not link_reason, link_reason=link_reason,
+                                linked=not link_reason, link_reason=link_reason, **flags,
                             ))
+                        if not reason and "lm_same_change" in entry:
+                            reason = _same_change_claim_reason(entry, ptr, target_ok, target_ptr, link, evidence is not None,
+                                                               candidate_named)
+                        if link is not None and _answered(link) and "SAME_CHANGE" in prompt and target_ptr is not None:
+                            target_named = re.search(rf"Target method \(being changed\): {re.escape(simple)}\.{re.escape(method)}\("
+                                                     rf"[^\n]* declared in {re.escape(target_ptr)}(?!\d)", prompt) is not None
+                            checks.append(_check_row(
+                                program_hash, ev, link, "locate_same_change", f"{name}@{ptr}", None,
+                                same_change_answer(link.reply), None, _unnamed(link, candidate_named and target_named),
+                                semantic_kind="same_change", rule_answer="yes" if rel_k == "overload" else "no",
+                                target=f"{simple}.{method}@{target_ptr}", **flags))
         ok = not reason
         (verified if ok else invalid).append(ptr)
-        details.append({"entry": idx, "pointer": ptr, "ok": ok, **({"reason": reason} if reason else {})})
+        details.append({"entry": idx, "pointer": ptr, "ok": ok, **_reason_fields(reason)})
+        if ok and declared is not None:
+            shown.setdefault(declared["pointer"], declared)
+    if not output.get("abstained"):
+        for why in _entry_count_reasons(output, len(entries), len(expected)):
+            invalid.append("entry_count")
+            details.append({"entry": "entry_count", "ok": False, "reason": why})
     complete = indexed and found == expected and bool(expected) and not output.get("truncated", False)
     for rel, name, line, relation in sorted(expected - found)[:40]:
         details.append({"pointer": f"{rel}:{line}", "method": name, "relation": relation, "ok": False,
@@ -1449,9 +1711,76 @@ def oracle_java_entry_point(workspace_root: Path, args: Mapping[str, Any], outpu
     good_pointers, bad_pointers = verify_path_line_pointers([*raw_pointers, *entry_pointers], root)
     invalid.extend(bad_pointers)
     valid = not invalid and bool(verified)
+    target = class_name + (f".{method}" if method else "") + (f"({', '.join(params)})" if params is not None else "")
+    kernel_view = {"target": target[:200], "total": len(expected), "files": sorted({k[0] for k in expected}),
+                   "entries": list(shown.values())}
     return OracleReport("java_entry_point", tuple(verified), tuple(invalid), tuple(details), tuple(checks),
                         pointers_valid=bool(good_pointers) and not bad_pointers, relations_valid=valid, complete=complete,
-                        answer_verified=valid and complete)
+                        answer_verified=valid and complete, kernel_view=kernel_view)
+
+
+_ENTRY_COUNT_RE = re.compile(r"\s*(\d+)(?: of (\d+))? entry point")
+
+
+def _entry_count_reasons(output: Mapping[str, Any], shown: int, total: int) -> list[str]:
+    """Why the counts a `java_entry_point` answer states are not the kernel's ([] when they are, or when it states
+    none): a summary that begins `<shown>[ of <total>] entry point` must give the number of entries listed and the
+    kernel's own count of the named type's related entry points, and `omitted_entries`, when present, their
+    difference. (The seed states both; an answer that states no count makes no claim to check.)"""
+    why: list[str] = []
+    m = _ENTRY_COUNT_RE.match(str(output.get("summary") or ""))
+    if m is not None:
+        if int(m.group(1)) != shown:
+            why.append(f"the summary shows {m.group(1)} entry points, the answer lists {shown}")
+        if m.group(2) is not None and int(m.group(2)) != total:
+            why.append(f"the summary's total {m.group(2)} != kernel {total}")
+    if "omitted_entries" in output:
+        omitted = output["omitted_entries"]
+        if omitted != total - shown or isinstance(omitted, bool):
+            why.append(f"omitted_entries {omitted if isinstance(omitted, int) else str(omitted)[:20]!r} != kernel "
+                       f"{total - shown}")
+    return why
+
+
+class _Why(str):
+    """An oracle reason as the executor may see it (`executor_view().rejected`): fixed text and record keys, never a
+    sub-model's answer. `detail` (the claimed and the replied answer) goes only to `oracle_details[*].detail`."""
+
+    detail: str
+
+    def __new__(cls, reason: str, detail: str = "") -> "_Why":
+        obj = super().__new__(cls, reason)
+        obj.detail = detail
+        return obj
+
+
+def _reason_fields(reason: str) -> dict[str, str]:
+    """`{reason, detail?}` of an oracle detail row (`detail` private: never in `executor_view`)."""
+    if not reason:
+        return {}
+    detail = getattr(reason, "detail", "")
+    return {"reason": str(reason), **({"detail": detail} if detail else {})}
+
+
+def _same_change_claim_reason(entry: Mapping[str, Any], ptr: str, target_ok: bool, target_ptr: str | None,
+                              link: SubCallLink | None, with_evidence: bool, candidate_named: bool) -> str:
+    """Why an entry's `lm_same_change` claim is invalid ("" when valid): it needs a verified same-change target, is
+    never the target itself and, with runtime evidence, is the answer the reply of the entry's `lm_call` gives to a
+    dispatched input that names the entry."""
+    if not target_ok:
+        return _Why("lm_same_change without a verified same_change_target")
+    if ptr == target_ptr:
+        return _Why("the same-change target is not its own candidate")
+    claimed = entry.get("lm_same_change")
+    if claimed not in (*SAME_CHANGE_ANSWERS, "unparsed", "error"):
+        return _Why("lm_same_change is not yes, no, unparsed or error", f"claimed {str(claimed)[:40]!r}")
+    if with_evidence:
+        got = same_change_answer(link.reply) if link is not None and link.seen else None
+        if got is None or claimed != got:
+            return _Why("lm_same_change is not the sub-call's answer", f"claimed {claimed!r}, the reply gives {got!r}")
+        if link is not None and link.prompt is not None and not candidate_named:
+            return _Why("lm_same_change's sub-call does not name this entry")
+    return ""
 
 
 OracleFn = Callable[..., OracleReport]  # (workspace_root, args, output, program_hash, *, evidence=None)
@@ -1645,20 +1974,442 @@ def _answered(link: SubCallLink | None) -> bool:
     return link is not None and link.reply is not None and not link.reply.startswith("Error:")
 
 
+MAX_LISTED_FRAMES = 8  # production frames listed per failure record: the options of the fault-site question
+_NONE_ANSWERS = frozenset({"NONE", "N/A", "NULL", "-"})
+
+
+def listed_production_frames(rec: BuildFailureRecord, index: Mapping[str, int],
+                             packages: Mapping[str, list[tuple[str, str]]]) -> list[tuple[str, str]]:
+    """The fault-site question's options for a test record: `(Class.method, pointer)` of its frames that resolve to a
+    production source line, unique by `Class.method` (the first occurrence's pointer), in trace order (the exception's
+    frames, then each `Caused by` section's), at most `MAX_LISTED_FRAMES`. The rule-only fault site is the first."""
+    out: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for f in rec.frames:
+        hit = _frame_pointer(f, index, packages)
+        if hit is None or hit[1] != "main" or f.label in seen:
+            continue
+        seen.add(f.label)
+        out.append((f.label, hit[0]))
+        if len(out) >= MAX_LISTED_FRAMES:
+            break
+    return out
+
+
+def fault_site_answer(value: str | None, listed: Sequence[str]) -> str:
+    """A sub-model's FAULT_SITE answer: a listed `Class.method`, `NONE`, `unlisted:<answer>` or `unparsed`. A list
+    number (`2`, `2.`) names the listed frame with that number; a qualified name, a `(file:line)` suffix or any text
+    after the first word is dropped, reducing the answer to `Class.method`."""
+    if value is None:
+        return "unparsed"
+    v = re.sub(r"^at\s+", "", value.strip().strip("`*_").strip(), flags=re.I)
+    num = re.fullmatch(r"(\d+)[.)]?", v)
+    if num:
+        n = int(num.group(1))
+        return listed[n - 1] if 1 <= n <= len(listed) else f"unlisted:{v}"
+    v = re.sub(r"^\d+[.)]\s*", "", v).split("(")[0].strip()
+    v = (v.split() or [""])[0].rstrip(".")
+    if v.upper() in _NONE_ANSWERS:
+        return "NONE"
+    parts = [p for p in v.rsplit("/", 1)[-1].split(".") if p]
+    label = ".".join(parts[-2:]) if len(parts) >= 2 else v
+    if not label:
+        return "unparsed"
+    return label if label in listed else f"unlisted:{label[:100]}"
+
+
+def site_identity(label: str, pointer: str | None) -> str:
+    """The method a fault-site candidate names, independent of how it was found: `<file>#<owner>.<method>`, with
+    the owner the innermost named type (`Outer$Inner` -> `Inner`; an anonymous class `$7` or `$anon` -> "") and a
+    lambda `lambda$m$0` reduced to its method `m`. A frame and a declaration of the same method share it."""
+    cls, _, meth = str(label).rpartition(".")
+    seg = cls.split("$")[-1]
+    owner = "" if seg.isdigit() or seg == "anon" else seg
+    lam = re.fullmatch(r"lambda\$([\w]+?)\$\d+", meth)
+    return f"{str(pointer or '').rpartition(':')[0]}#{owner}.{lam.group(1) if lam else meth}"
+
+
+def group_defects(sites: Sequence[tuple[str, str | None, str | None]]) -> list[dict[str, Any]]:
+    """Failure records grouped into defects by fault site, deterministically. `sites` holds `(record key, Class.method
+    or None, pointer)` in record order: records whose sites name the same method (`site_identity`) form one defect (its
+    fault site is the first record's), and a record without a site (`NONE`, no answer, an unlisted candidate) is a
+    defect of its own. Ids `D1`, `D2`, ... follow each defect's first record."""
+    out: list[dict[str, Any]] = []
+    by_site: dict[str, dict[str, Any]] = {}
+    for key, frame, ptr in sites:
+        named = bool(frame) and frame != "NONE"
+        ident = site_identity(str(frame), ptr) if named else ""
+        if named and ident in by_site:
+            by_site[ident]["records"].append(key)
+            continue
+        d = {"id": f"D{len(out) + 1}", "records": [key],
+             "fault_site": {"frame": frame if named else "NONE", "pointer": ptr if named else None}}
+        if named:
+            by_site[ident] = d
+        out.append(d)
+    return out
+
+
+# ---- the `failing_tests` context source and the fault-site candidates (Q1b) ---------------------------------------
+
+# What the kernel reads of the failing tests a build log names (`Context sources: java_main+failing_tests`), per test
+# record: the statements at its test-source frames and its test method, from the run workspace's test roots only.
+FAILING_TESTS_MAX_RECORDS = 16
+FAILING_TEST_MAX_STATEMENTS = 4
+FAILING_TEST_STATEMENT_LINES = 4
+FAILING_TEST_STATEMENT_CHARS = 400
+FAILING_TEST_METHOD_CHARS = 3_000
+FAILING_TEST_NAMED_TYPES = 1_000
+FAILING_TEST_FILE_BYTES = 400_000
+FAULT_SITE_CANDIDATES = 8  # the fault-site question's options: at most this many, in rank order
+FAULT_SITE_VIAS: tuple[str, ...] = ("frame", "line_call", "body_call", "hop")
+_UPPER_IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+_CALL_NAME_RE = re.compile(r"(?<![\w$])([A-Za-z_$][\w$]*)\s*\(")
+
+
+def named_types(masked: str) -> list[str]:
+    """Type-like names of masked Java text: its identifiers (`$` separates them) that start with an upper-case letter."""
+    return sorted({t for t in _UPPER_IDENT_RE.findall(masked) if t[0].isupper()})
+
+
+def call_names(code: str) -> list[str]:
+    """Names called in Java code, in order of first occurrence (comments and literals masked; keywords, constructor
+    calls `new X(` and annotations `@X(` skipped). A name is not resolved here: `x.add(` and `add(` both give `add`."""
+    masked = _mask_java(code)
+    out: list[str] = []
+    for m in _CALL_NAME_RE.finditer(masked):
+        name = m.group(1)
+        if name in _JAVA_KEYWORDS or name in out:
+            continue
+        before = masked[max(0, m.start() - 24):m.start()]
+        if re.search(r"(?:^|[^\w$])new\s*$", before) or before.endswith("@"):
+            continue
+        out.append(name)
+    return out
+
+
+def _test_role_source(cls: str, file_name: str | None, packages: Mapping[str, list[tuple[str, str]]]) -> str | None:
+    src = _frame_source(cls, file_name, packages)
+    return src[0] if src is not None and src[1] == "test" else None
+
+
+def triage_group(rec: BuildFailureRecord) -> str:
+    """The group a failure record is served by in turn: its test class (a test record), its file (a compiler record)."""
+    return f"test:{rec.test.partition('#')[0]}" if rec.kind == "test" else f"compile:{rec.path}"
+
+
+def triage_round_robin(records: Sequence[BuildFailureRecord]) -> list[BuildFailureRecord]:
+    """The records in the order triage lists and asks them: round robin across groups (`triage_group`, in order of
+    first appearance), each group's records in log order; so a group whose failures come late in a long log (a later
+    test class, another constituent of a composite) is served before an earlier group gets its next record."""
+    groups: dict[str, list[BuildFailureRecord]] = {}
+    for r in records:
+        groups.setdefault(triage_group(r), []).append(r)
+    lists = list(groups.values())
+    out: list[BuildFailureRecord] = []
+    for i in range(max((len(g) for g in lists), default=0)):
+        out.extend(g[i] for g in lists if i < len(g))
+    return out
+
+
+def program_log_text(args: Mapping[str, Any], artifacts: Mapping[str, Mapping[str, Any]]) -> str:
+    """The build-log input of a program call: the kernel-loaded `log_path` artifact, else `args["log_text"]`."""
+    art = artifacts.get("log_path") if isinstance(artifacts, Mapping) else None
+    text = art.get("text") if isinstance(art, Mapping) else None
+    if isinstance(text, str):
+        return text
+    return args.get("log_text") if isinstance(args.get("log_text"), str) else ""
+
+
+def failing_tests_context(log_text: str, workspace_root: Path, *, index: Mapping[str, int] | None = None,
+                          locality: str = DEFAULT_LOCALITY) -> dict[str, dict[str, Any]]:
+    """The `failing_tests` context: per test record of the log (`parse_build_log`, at most
+    `FAILING_TESTS_MAX_RECORDS`, taken in `triage_round_robin` order so that every test class is served before any
+    gets a second record), the failing test's code, read by the kernel from the run workspace's test sources.
+
+    A record's test file is the source of its test class (package path and file name under a `src/test/java` root
+    of the workspace index, `java_source_index`), else of its first frame in test code; nothing else is read. A
+    class that resolves to no test source (a production class, a missing file, a path outside the test roots, a
+    symlink) is ignored. Per record: `test_file`; `statements`, the source at each test-source frame of the record
+    (`{file, line, text}`: the frame line and its continuation lines up to the statement's end, at most
+    `FAILING_TEST_STATEMENT_LINES` lines and `FAILING_TEST_STATEMENT_CHARS` characters; at most
+    `FAILING_TEST_MAX_STATEMENTS`); `method`, the failing test method (`{start_line, text, truncated}`, at most
+    `FAILING_TEST_METHOD_CHARS`) or null; `named_types`, the type-like names of the test file (`named_types`); and in
+    `unbounded` locality `file_text`, the whole test file (at most `UNBOUNDED_MAX_INPUT_CHARS`)."""
+    root = Path(workspace_root).resolve()
+    index = java_source_index(root) if index is None else index
+    packages = _java_package_paths(index)
+    cache: dict[str, tuple[str, str] | None] = {}
+
+    def read(rel: str) -> tuple[str, str] | None:
+        if rel not in cache:
+            cache[rel] = None
+            p = root / rel
+            if "/src/test/java/" in f"/{rel}" and rel in index and not p.is_symlink():
+                try:
+                    real = p.resolve()
+                    if real.is_relative_to(root) and real.is_file():
+                        text = real.read_bytes()[:FAILING_TEST_FILE_BYTES].decode("utf-8", errors="replace")
+                        cache[rel] = (text, _mask_java(text))
+                except OSError:
+                    cache[rel] = None
+        return cache[rel]
+
+    out: dict[str, dict[str, Any]] = {}
+    for rec in triage_round_robin(parse_build_log(log_text or "")):
+        if rec.kind != "test" or rec.key in out:
+            continue
+        if len(out) >= FAILING_TESTS_MAX_RECORDS:
+            break
+        cls, _, meth = rec.test.partition("#")
+        meth = re.split(r"[\[(]", meth, maxsplit=1)[0]
+        test_file = _test_role_source(cls, None, packages)
+        statements: list[dict[str, Any]] = []
+        seen: set[tuple[str, int]] = set()
+        for f in rec.frames:
+            rel = _test_role_source(f.cls, f.file, packages)
+            got = read(rel) if rel is not None else None
+            if got is None or f.line is None or (rel, f.line) in seen:
+                continue
+            lines, mlines = got[0].splitlines(), got[1].splitlines()
+            if not 1 <= f.line <= len(lines):
+                continue
+            seen.add((rel, f.line))
+            test_file = test_file or rel
+            if len(statements) < FAILING_TEST_MAX_STATEMENTS:
+                part: list[str] = []
+                for i in range(f.line - 1, min(len(lines), f.line - 1 + FAILING_TEST_STATEMENT_LINES)):
+                    part.append(lines[i])
+                    if re.search(r"[;{}]", mlines[i]):
+                        break
+                statements.append({"file": rel, "line": f.line, "text": "\n".join(part)[:FAILING_TEST_STATEMENT_CHARS]})
+        got = read(test_file) if test_file is not None else None
+        if got is None:
+            continue
+        text, masked = got
+        owner = cls.rpartition(".")[2].split("$")[-1]
+        decl = next((d for d in java_method_declarations(text) if d.name == meth and d.owner == owner), None)
+        method = None
+        if decl is not None:
+            body = "\n".join(text.splitlines()[decl.start_line - 1:decl.end_line])
+            method = {"start_line": decl.start_line, "text": body[:FAILING_TEST_METHOD_CHARS],
+                      "truncated": len(body) > FAILING_TEST_METHOD_CHARS}
+        entry: dict[str, Any] = {"test_file": test_file, "statements": statements, "method": method,
+                                 "named_types": named_types(masked)[:FAILING_TEST_NAMED_TYPES]}
+        if locality == "unbounded":
+            entry["file_text"] = text[:UNBOUNDED_MAX_INPUT_CHARS]
+        out[rec.key] = entry
+    return out
+
+
+@dataclass(frozen=True)
+class MainDeclarationIndex:
+    """Production (`src/main/java`) method declarations by name, for the fault-site candidates: identities
+    `(file, owner, name)` (overloads collapsed), each with its first overload's declaration line, its bodies (masked,
+    in line order) and its file's type-like names."""
+
+    by_name: Mapping[str, tuple[tuple[str, str, str], ...]]
+    line: Mapping[tuple[str, str, str], int]
+    bodies: Mapping[tuple[str, str, str], tuple[str, ...]]
+    file_types: Mapping[str, frozenset[str]]
+
+    @staticmethod
+    def build(files: Mapping[str, str]) -> "MainDeclarationIndex":
+        by_name: dict[str, list[tuple[str, str, str]]] = {}
+        line: dict[tuple[str, str, str], int] = {}
+        bodies: dict[tuple[str, str, str], list[str]] = {}
+        file_types: dict[str, frozenset[str]] = {}
+        for rel in sorted(files):
+            if "/src/main/java/" not in f"/{rel}":
+                continue
+            file_types[rel] = frozenset(named_types(_mask_java(files[rel])))
+            for d in sorted(java_method_declarations(files[rel]), key=lambda d: d.name_line):
+                ident = (rel, d.owner, d.name)
+                if ident not in line:
+                    line[ident] = d.name_line
+                    by_name.setdefault(d.name, []).append(ident)
+                bodies.setdefault(ident, []).append(d.body)
+        return MainDeclarationIndex({k: tuple(sorted(v)) for k, v in by_name.items()}, line,
+                                    {k: tuple(v) for k, v in bodies.items()}, file_types)
+
+    @staticmethod
+    def label(ident: tuple[str, str, str]) -> str:
+        rel, owner, name = ident
+        return f"{owner}.{name}" if owner else f"{rel.rsplit('/', 1)[-1].removesuffix('.java')}$anon.{name}"
+
+
+def _named_in(ident: tuple[str, str, str], names: frozenset[str] | set[str]) -> bool:
+    return ident[1] in names or ident[0].rsplit("/", 1)[-1].removesuffix(".java") in names
+
+
+def fault_site_candidates(rec: BuildFailureRecord, index: Mapping[str, int], packages: Mapping[str, list[tuple[str, str]]],
+                          main: MainDeclarationIndex, test: Mapping[str, Any] | None,
+                          cap: int = FAULT_SITE_CANDIDATES) -> list[dict[str, str]]:
+    """The fault-site question's options for a test record, in rank order, unique by method (`site_identity`), at
+    most `cap`: `{site, pointer, via}`.
+
+    1. `frame`: its production stack frames (`listed_production_frames`; pointer = the frame line);
+    2. `line_call`: production methods called in its failing statements (the `failing_tests` context's
+       `statements`), in call order;
+    3. `body_call`: production methods called in its failing test method (`method`), in call order;
+    4. `hop`: production methods called in the bodies of the methods of 2 and 3 (in their order).
+    A called name resolves to every production declaration with that name (`MainDeclarationIndex`, overloads
+    collapsed; pointer = the first overload's declaration line), kept only when its class is named in the test file
+    (2, 3: `named_types`) or in the calling method's file (4); a name's declarations are taken in path order. The rule
+    fault site is the first option."""
+    out: list[dict[str, str]] = []
+    seen: set[str] = set()
+
+    def add(site: str, pointer: str, via: str) -> None:
+        ident = site_identity(site, pointer)
+        if ident not in seen and len(out) < cap:
+            seen.add(ident)
+            out.append({"site": site, "pointer": pointer, "via": via})
+
+    for label, ptr in listed_production_frames(rec, index, packages):
+        add(label, ptr, "frame")
+    ctx = test if isinstance(test, Mapping) else {}
+    names = frozenset(str(t) for t in ctx.get("named_types") or ())
+    method = ctx.get("method") if isinstance(ctx.get("method"), Mapping) else {}
+    called: list[tuple[str, str, str]] = []
+    for via, fragments in (("line_call", [str(s.get("text") or "") for s in ctx.get("statements") or () if isinstance(s, Mapping)]),
+                           ("body_call", [str(method.get("text") or "")])):
+        for name in call_names("\n".join(fragments)):
+            for ident in main.by_name.get(name, ()):
+                if _named_in(ident, names):
+                    add(main.label(ident), f"{ident[0]}:{main.line[ident]}", via)
+                    if ident not in called:
+                        called.append(ident)
+    for caller in called:
+        if len(out) >= cap:
+            break
+        local = main.file_types.get(caller[0], frozenset())
+        for body in main.bodies.get(caller, ()):
+            for name in call_names(body):
+                for ident in main.by_name.get(name, ()):
+                    if _named_in(ident, local):
+                        add(main.label(ident), f"{ident[0]}:{main.line[ident]}", "hop")
+    return out
+
+
+def _first_by_site(cands: Sequence[Mapping[str, Any]]) -> dict[str, Mapping[str, Any]]:
+    out: dict[str, Mapping[str, Any]] = {}
+    for c in cands:
+        out.setdefault(str(c.get("site")), c)
+    return out
+
+
+def _lm_site_reason(lm: Any, cands: Sequence[Mapping[str, Any]], links: Mapping[int, SubCallLink] | None,
+                    ident: str = "") -> str:
+    """Why a record's claimed `lm_fault_site` is invalid ("" when valid). It names a listed candidate (with that
+    candidate's pointer and, when stated, its `via`), `NONE` (no pointer) or is an abstention; with runtime evidence it
+    must be what the linked sub-call's reply says (`fault_site_answer`: an unlisted or unparsed answer, or no answer, is
+    an abstention for the record), and that sub-call's input must name the record (`the failure <ident>.`)."""
+    if lm is None:
+        return ""
+    if not isinstance(lm, Mapping):
+        return _Why("lm_fault_site is not an object")
+    first = _first_by_site(cands)
+    frame = lm.get("frame")
+    if frame is not None:
+        if frame != "NONE" and frame not in first:
+            return _Why("lm_fault_site names no listed candidate", f"named {str(frame)[:80]!r}")
+        if lm.get("pointer") != (None if frame == "NONE" else first[frame].get("pointer")):
+            return _Why("lm_fault_site pointer is not the listed candidate's", f"pointer {lm.get('pointer')!r} for {frame!r}")
+        if frame != "NONE" and "via" in lm and lm.get("via") != first[frame].get("via"):
+            return _Why("lm_fault_site via is not the listed candidate's", f"via {lm.get('via')!r} for {frame!r}")
+    elif not lm.get("abstained"):
+        return _Why("lm_fault_site has neither a frame nor an abstention")
+    if links is None:
+        return ""
+    call = lm.get("lm_call")
+    link = links.get(call) if isinstance(call, int) and not isinstance(call, bool) else None
+    got = (fault_site_answer(_reply_field(link.reply, "FAULT_SITE"), [str(c.get("site")) for c in cands])
+           if link is not None and _answered(link) else None)
+    claimed = frame if frame is not None else "(abstained)"
+    expected = got if got is not None and (got == "NONE" or got in first) else "(abstained)"
+    if claimed != expected:
+        return _Why("lm_fault_site is not the sub-call's answer", f"claimed {claimed!r}, the reply gives {expected!r}")
+    if link is not None and link.prompt is not None and f"the failure {ident}." not in link.prompt:
+        return _Why("lm_fault_site's sub-call is not about this failure")
+    return ""
+
+
+def _triage_selection_reasons(output: Mapping[str, Any], records: Mapping[str, BuildFailureRecord],
+                              options: Mapping[str, Sequence[Mapping[str, Any]]], listed: Sequence[str]) -> list[str]:
+    """Why a triage answer's record selection, sub-call order or counts are not the kernel's ([] when they are)."""
+    order = triage_round_robin(list(records.values()))
+    why: list[str] = []
+    chosen = [r.key for r in order[:len(listed)]]
+    if set(listed) != set(chosen) or len(set(listed)) != len(listed):
+        why.append("the listed records are not the first ones in round-robin order across test classes")
+    items = [item for _call, item in _program_calls(output)]
+    askable = [r.key for r in order if r.kind == "test" and options.get(r.key)]  # asked before any record was dropped
+    if items != askable[:len(items)]:
+        why.append("the sub-calls do not follow the round-robin order across test classes")
+    cls = {k: records[k].test.partition("#")[0] for k in records if records[k].kind == "test"}
+    want = {"records_total": len(records), "records_asked": len(set(items)),
+            "omitted_failures": len(records) - len(listed), "test_classes_total": len(set(cls.values())),
+            "test_classes_asked": len({cls[k] for k in items if k in cls})}
+    for name, value in want.items():
+        got = output.get(name, 0 if name == "omitted_failures" else None)
+        if got != value:
+            why.append(f"{name} {got!r} != kernel {value!r}")
+    return why
+
+
+def _triage_prompt_flags(link: SubCallLink | None, ev: OracleEvidence, rec: BuildFailureRecord | None,
+                         cands: Sequence[Mapping[str, Any]], ctx: Mapping[str, Any] | None,
+                         files: Mapping[str, str], log_text: str) -> dict[str, bool]:
+    if rec is None or rec.kind != "test":
+        return _prompt_flags(link, ev.locality, (), (), log_text)
+    ctx = ctx if isinstance(ctx, Mapping) else {}
+    markers = [f"Failure record:\nFailing test: {rec.test} "]
+    if ctx.get("statements"):
+        markers.append("Failing test statements:\n")
+    if ctx.get("method"):
+        markers.append("Failing test method (")
+    if cands:
+        markers.append("Candidate code:\n1. ")
+    wholes = [str(ctx["file_text"])] if ctx.get("file_text") else []
+    wholes += [str(files.get(rel, "")) for rel in dict.fromkeys(str(c["pointer"]).rpartition(":")[0] for c in cands)]
+    return _prompt_flags(link, ev.locality, markers, wholes, log_text)
+
+
 def oracle_build_log_triage(workspace_root: Path, args: Mapping[str, Any], output: Mapping[str, Any], program_hash: str,
                             *, evidence: OracleEvidence | None = None) -> OracleReport:
     """Re-parse the log (`parse_build_log`) and check every claim and pointer of a triage answer.
 
-    - Each listed failure's `key` must be a record of the log, its `category` the rule-based category,
-      and its `fault_frame` / `test_frame` / `location` pointers exactly the kernel's (the first frame in
-      production code, the first frame in test code, the compiler location), or absent when the kernel
-      has none.
-    - Every output pointer must be a real workspace line AND a location the log names.
+    - Each listed failure's `key` must be a record of the log, its `category` the rule-based category, its
+      `test_frame` / `location` pointers exactly the kernel's (the first frame in test code, the compiler
+      location), or absent when the kernel has none.
+    - Each test record's `candidates` must be the kernel's fault-site options (`fault_site_candidates`, from the
+      kernel's own `failing_tests` context and production declaration index), its `listed_frames` the labels of
+      its production frames, its `rule_fault_site` the first candidate (else `NONE`) and its
+      `rule_fault_site_frame` the first production frame (the pre-Q1b rule, else `NONE`); its `lm_fault_site` must
+      be a listed candidate, `NONE` or an abstention that, with runtime evidence, matches the linked sub-call's reply
+      (`_lm_site_reason`). The true fault site is not knowable at run time.
+      Its `candidates` may be shortened to fit the output bound: they must then be the first ones, with
+      `candidates_omitted` counting the rest.
+    - `defects` and `rule_defects`, when present, must be `group_defects` of the per-record sub-model and rule fault
+      sites (the decomposition is computed deterministically from the per-record answers).
+    - With `records_total` (the selection contract): the listed records must be the first ones in
+      `triage_round_robin` order (as many as listed), the sub-calls (`lm_calls` items, in call order) the first test
+      records of that selection with candidates in the same order, and `records_total`, `records_asked`,
+      `omitted_failures`, `test_classes_total` and `test_classes_asked` the kernel's counts.
+    - Every output pointer must be a real workspace line AND a location the log names or a listed candidate's
+      declaration line.
     - `complete`: every record of the log is listed.
-    - Sub-calls (`lm_calls`, item = a record key): `build_failure_category` against the rule-based category
-      and, for test records, `build_fault_frame` against the first production frame (`Class.method` or
-      `NONE`), both parsed from the reply the broker returned.
-    The log is the kernel-loaded `log_path` input, else `args["log_text"]`.
+    - Sub-calls (`lm_calls`, item = a record key): `build_failure_category` against the rule-based category (a
+      micro check), and for test records the semantic `triage_fault_site` (no run-time label; private
+      `model_answer`, `rule_answer` (the first candidate), `rule_answer_frame` (the first production frame), `options`
+      (the candidates, in order) and `test_id` for the analysis), parsed from the reply the broker returned. Every
+      row carries the locality flags (`_prompt_flags`: the bounded sections are the failure head, its failing
+      statements and test method when it has them, and the candidate code; the whole sources are the log, the test
+      file and each candidate's file).
+    Reasons that concern a sub-model's answer are fixed texts (`_Why`); the answers go to `detail` only.
+    The log is the kernel-loaded `log_path` input, else `args["log_text"]`; the failing tests' code is the context the
+    runtime gave the program (`evidence.failing_tests`), else the kernel's own `failing_tests_context`.
     """
     root = Path(workspace_root).resolve()
     ev = evidence or OracleEvidence()
@@ -1669,12 +2420,22 @@ def oracle_build_log_triage(workspace_root: Path, args: Mapping[str, Any], outpu
     packages = _java_package_paths(index)
     records = {r.key: r for r in parse_build_log(text)}
     resolved = {k: _record_resolution(r, index, packages) for k, r in records.items()}
+    frames_of = {k: listed_production_frames(r, index, packages) for k, r in records.items() if r.kind == "test"}
+    tests_ctx = ev.failing_tests if ev.failing_tests is not None else failing_tests_context(text, root, index=index,
+                                                                                            locality=ev.locality)
+    src_files = ev.main_files if ev.main_files is not None else collect_java_sources(root)[0]
+    main = MainDeclarationIndex.build(src_files)
+    options = {k: fault_site_candidates(records[k], index, packages, main, tests_ctx.get(k)) for k in frames_of}
     trace: set[str] = set().union(*(r["trace"] for r in resolved.values())) if resolved else set()
+    trace |= {c["pointer"] for cands in options.values() for c in cands}
+    links = ev.links()
     verified: list[str] = []
     invalid: list[str] = []
     details: list[dict[str, Any]] = []
     claims_ok = True
     listed: set[str] = set()
+    lm_sites: list[tuple[str, str | None, str | None]] = []
+    rule_sites: list[tuple[str, str | None, str | None]] = []
     failures = output.get("failures") or ()
     if not isinstance(failures, (list, tuple)):
         invalid.append("malformed failures array")
@@ -1696,17 +2457,53 @@ def oracle_build_log_triage(workspace_root: Path, args: Mapping[str, Any], outpu
             cat = build_failure_category(rec)
             if f.get("category") != cat:
                 reason = f"category {f.get('category')!r} != kernel {cat!r}"
-            for fld, want in (("fault_frame", res["fault"]), ("test_frame", res["test"])):
+            fields = (("fault_frame", res["fault"]), ("test_frame", res["test"])) if "fault_frame" in f else (("test_frame", res["test"]),)
+            for fld, want in fields:
                 got = f.get(fld)
                 got_ptr = got.get("pointer") if isinstance(got, Mapping) else None
                 if not reason and (got_ptr or None) != (want[1] if want else None):
                     reason = f"{fld} {got_ptr!r} != kernel {want[1] if want else None!r}"
             if not reason and (f.get("location") or None) != res["location"]:
                 reason = f"location {f.get('location')!r} != kernel {res['location']!r}"
+            if rec.kind == "test":
+                cands = options[key]
+                first = _first_by_site(cands)
+                frames = frames_of[key]
+                rule = ({"frame": cands[0]["site"], "pointer": cands[0]["pointer"], "via": cands[0]["via"]} if cands
+                        else {"frame": "NONE", "pointer": None})
+                rule_frame = {"frame": frames[0][0], "pointer": frames[0][1]} if frames else {"frame": "NONE", "pointer": None}
+                for fld, want in (("rule_fault_site", rule), ("rule_fault_site_frame", rule_frame),
+                                  ("listed_frames", [label for label, _ in frames])):
+                    if not reason and fld in f and f.get(fld) != want:
+                        reason = f"{fld} are not the kernel's" if fld == "listed_frames" else (
+                            f"{fld} {f.get(fld)!r} != kernel {want!r}")
+                if not reason and "candidates" in f:
+                    shown = f.get("candidates")
+                    omitted = f.get("candidates_omitted", 0)
+                    if (not isinstance(shown, list) or shown != cands[:len(shown)] or not isinstance(omitted, int)
+                            or len(shown) + omitted != len(cands)):
+                        reason = "candidates are not the kernel's"
+                lm = f.get("lm_fault_site")
+                if not reason:
+                    reason = _lm_site_reason(lm, cands, links if evidence is not None else None, rec.test)
+                lm_frame = lm.get("frame") if isinstance(lm, Mapping) else None
+                rule_sites.append((key, rule["frame"], rule["pointer"]))
+                lm_sites.append((key, lm_frame if lm_frame in first else None,
+                                 first[lm_frame].get("pointer") if lm_frame in first else None))
         if reason:
             invalid.append(key or f"failure[{idx}]")
             claims_ok = False
-        details.append({"entry": idx, "pointer": key, "ok": not reason, **({"reason": reason} if reason else {})})
+        details.append({"entry": idx, "pointer": key, "ok": not reason, **_reason_fields(reason)})
+    if "records_total" in output:
+        for why in _triage_selection_reasons(output, records, options, [k for k in listed]):
+            invalid.append("selection")
+            details.append({"entry": "selection", "ok": False, "reason": why})
+            claims_ok = False
+    for name, sites in (("defects", lm_sites), ("rule_defects", rule_sites)):
+        if name in output and output.get(name) != group_defects(sites):
+            invalid.append(name)
+            details.append({"entry": name, "ok": False, "reason": f"{name} do not follow from the per-record fault sites"})
+            claims_ok = False
     raw = _output_pointers(output)
     good, _bad = verify_path_line_pointers(raw, root)
     for p in raw:
@@ -1716,7 +2513,6 @@ def oracle_build_log_triage(workspace_root: Path, args: Mapping[str, Any], outpu
             invalid.append(p)
             details.append({"pointer": p, "ok": False,
                             "reason": "not a location this log names" if p in good else "not a workspace file:line"})
-    links = ev.links()
     checks: list[SubCallOracleCheck] = []
     for call, item in _program_calls(output):
         link = links.get(call)
@@ -1731,13 +2527,17 @@ def oracle_build_log_triage(workspace_root: Path, args: Mapping[str, Any], outpu
             ident = rec.test if rec.kind == "test" else f"{rec.path}:[{rec.line},{rec.col}]"
             link_reason = _unnamed(link, f"the failure {ident}." in (link.prompt or ""))
         answer = _label_answer(_reply_field(link.reply, "CATEGORY"), BUILD_FAILURE_CATEGORIES)
-        checks.append(_check_row(program_hash, ev, link, "build_failure_category", item, truth, answer, answer == truth, link_reason))
-        if rec is None or rec.kind == "test":
-            fault = resolved[item]["fault"] if rec is not None else None
-            ftruth = (fault[0] if fault else "NONE") if rec is not None else None
-            fanswer = _frame_answer(_reply_field(link.reply, "FRAME"))
-            checks.append(_check_row(program_hash, ev, link, "build_fault_frame", item, ftruth, fanswer, fanswer == ftruth,
-                                     link_reason))
+        flags = _triage_prompt_flags(link, ev, rec, options.get(item, []), tests_ctx.get(item), src_files, text)
+        checks.append(_check_row(program_hash, ev, link, "build_failure_category", item, truth, answer, answer == truth, link_reason,
+                                 **flags))
+        if rec is not None and rec.kind == "test":
+            cands = options[item]
+            frames = frames_of[item]
+            site = fault_site_answer(_reply_field(link.reply, "FAULT_SITE"), [c["site"] for c in cands])
+            checks.append(_check_row(program_hash, ev, link, "triage_fault_site", item, None, site, None, link_reason,
+                                     semantic_kind="fault_site", rule_answer=cands[0]["site"] if cands else "NONE",
+                                     rule_answer_frame=frames[0][0] if frames else "NONE",
+                                     options=tuple(dict(c) for c in cands), test_id=rec.test, **flags))
     complete = bool(records) and listed == set(records)
     valid = not invalid and bool(verified)
     return OracleReport("build_log_triage", tuple(verified), tuple(invalid), tuple(details), tuple(checks),
@@ -1759,38 +2559,87 @@ class Diagnostic:
     frames: tuple[LogFrame, ...] = ()
 
 
+# Compiler lines; the path may be a placeholder such as `<hidden test>` (then it resolves to no workspace line).
+_DIAG_COMPILE_RES = (
+    re.compile(r"^(?:\[ERROR\]\s+)?(?P<path>[^\s\[\]:<][^\[\]:]*?\.java|<[^<>\n]+>):\[(?P<line>\d+),(?P<col>\d+)\]\s*(?P<msg>.*)$"),
+    re.compile(r"^(?P<path>[^\s\[\]:][^\[\]:]*?\.java):(?P<line>\d+):\s*error:\s*(?P<msg>.*)$"),
+)
+# A stack frame anywhere in a line (executors often paste traces joined into one line).
+_INLINE_FRAME_RE = re.compile(r"(?:^|\s)at\s+(?P<target>[^\s(]+)\((?P<src>[^)]*)\)")
+# The exception type in exception position: at a line start, after a Surefire result marker, or after `Caused by:`;
+# a qualified Java type name (lower-case package parts, an upper-case simple name), followed by `:`, ` at ` or the end.
+_EXCEPTION_AT_RE = re.compile(r"(?:^|<<<\s*(?:FAILURE|ERROR)!\s*|Caused by:\s*)"
+                              r"(?P<type>(?:[a-z_$][\w$]*\.)+[A-Z][\w$]*)(?=:|\s+at\s|\s*$)")
+# Expected/actual formats, earliest in the message first (ties: this order). Each gives (expected, actual).
 _EXPECTED_ACTUAL_RES = (
-    re.compile(r"expected:<(.*?)> but was:<(.*?)>(?=\s*$)", re.S | re.M),  # JUnit 4
-    re.compile(r"expected: <(.*?)> but was: <(.*?)>(?=\s*$)", re.S | re.M),  # JUnit 5 / opentest4j
+    re.compile(r"expected:<(?P<e>.*?)> but was:<(?P<a>.*?)>(?=\s*$)", re.S | re.M),  # JUnit 4
+    re.compile(r"expected: <(?P<e>.*?)> but was: <(?P<a>.*?)>(?=\s*$)", re.S | re.M),  # JUnit 5 / opentest4j
+    re.compile(r"expected(?: to contain)?\s*: (?P<e>.+?)\s+but was\s*: (?P<a>.*?)\s*$", re.M),  # Truth / AssertJ, one line
+    re.compile(r"expected (?P<e>[\w$.]+) to be thrown, but (?P<a>nothing was thrown)"),  # JUnit assertThrows
 )
 
 
 def _expected_actual(text: str) -> tuple[str, str] | None:
-    for rx in _EXPECTED_ACTUAL_RES:
+    """The first expected/actual pair of the message (`_EXPECTED_ACTUAL_RES`, or a Truth `expected: X` line followed
+    by a `but was: Y` line), by position in the message."""
+    found: list[tuple[int, int, str, str]] = []
+    for rank, rx in enumerate(_EXPECTED_ACTUAL_RES):
         m = rx.search(text)
         if m:
-            return m.group(1), m.group(2)
-    e = re.search(r"(?im)^\s*expected\s*:\s?(.*?)\s*$", text)  # Truth / AssertJ: one line each
-    a = re.search(r"(?im)^\s*but was\s*:\s?(.*?)\s*$", text)
-    if e and a and a.start() > e.start():
-        return e.group(1), a.group(1)
-    return None
+            found.append((m.start(), rank, m.group("e"), m.group("a")))
+    e = re.search(r"(?im)^\s*expected(?: to contain)?\s*:\s?(.*?)\s*$", text)  # Truth / AssertJ: one line each
+    a = re.search(r"(?im)^\s*but was\s*:\s?(.*?)\s*$", text[e.end():]) if e else None
+    if e and a:
+        found.append((e.start(), len(_EXPECTED_ACTUAL_RES), e.group(1), a.group(1)))
+    if not found:
+        return None
+    _, _, exp, act = min(found)
+    return exp, act
+
+
+def _diag_frames(lines: Sequence[str]) -> tuple[LogFrame, ...]:
+    out: list[LogFrame] = []
+    for ln in lines:
+        for m in _INLINE_FRAME_RE.finditer(ln):
+            fr = _parse_log_frame("at " + m.group("target") + "(" + m.group("src") + ")")
+            if fr is not None:
+                out.append(fr)
+    return tuple(out)
+
+
+_RESULT_MARKER_RE = re.compile(r"<<<\s*(?:FAILURE|ERROR)!")
+
+
+def _first_failure(lines: Sequence[str]) -> list[str]:
+    """The lines of the message's first failure: a message holding several Surefire results (`<<< FAILURE!` /
+    `<<< ERROR!` lines) is cut before the second one."""
+    marks = [i for i, ln in enumerate(lines) if _RESULT_MARKER_RE.search(ln)]
+    return list(lines[:marks[1]]) if len(marks) > 1 else list(lines)
+
+
+def _without_frames(line: str) -> str:
+    """A message line without its stack frames: `at a.b.C.m(F.java:1)` lines are dropped, and a line holding a
+    flattened trace is cut before its first frame."""
+    m = _INLINE_FRAME_RE.search(line)
+    return line if m is None else line[:m.start()].rstrip()
 
 
 def parse_diagnostic(message: str) -> Diagnostic:
     """Kernel parser of one diagnostic (independent of any program's code).
 
-    Compiler: the first `<path>.java:[line,col] msg` / `<path>.java:<line>: error: msg` line; `symbol:` gives
-    `symbol` (the name) and `symbol_kind`, `location:` gives `location`; `incompatible types: A cannot be
-    converted to B` gives `actual` A and `expected` B. Otherwise the first `<qualified type>[: msg]` line
-    gives `exception`; `expected:<X> but was:<Y>` (JUnit 4), `expected: <X> but was: <Y>` (JUnit 5) or an
-    `expected: X` line followed by a `but was: Y` line (Truth, AssertJ) give `expected` and `actual`. The
-    kind is `assertion` when expected/actual were found or the exception is an assertion type.
+    Compiler: the first `<path>.java:[line,col] msg` / `<path>.java:<line>: error: msg` line (the path may be a
+    `<placeholder>`); `symbol:` gives `symbol` (the name) and `symbol_kind`, `location:` gives `location`;
+    `incompatible types: A cannot be converted to B` gives `actual` A and `expected` B. Otherwise the first type in
+    exception position (`_EXCEPTION_AT_RE`) gives `exception`, and the first expected/actual pair
+    (`_expected_actual`: JUnit 4 and 5, Truth and AssertJ on one or two lines, `assertThrows`) gives `expected` and
+    `actual`. Frames are read anywhere in a line. A message with several Surefire results is read for its first
+    failure only (`_first_failure`). The kind is `assertion` when expected/actual were found or the exception is an
+    assertion type, `exception` with an exception, else `unknown`.
     """
-    lines = str(message or "").splitlines()
-    frames = tuple(f for ln in lines if (f := _parse_log_frame(ln)) is not None)
+    lines = _first_failure(str(message or "").splitlines())
+    frames = _diag_frames(lines)
     for i, ln in enumerate(lines):
-        cm = next((m for rx in _COMPILE_RES if (m := rx.match(ln.strip()))), None)
+        cm = next((m for rx in _DIAG_COMPILE_RES if (m := rx.match(ln.strip()))), None)
         if cm is None:
             continue
         fields: dict[str, str] = {"message": cm.group("msg").strip()}
@@ -1809,16 +2658,29 @@ def parse_diagnostic(message: str) -> Diagnostic:
         if it:
             fields["actual"], fields["expected"] = it.group(1), it.group(2)
         return Diagnostic("compiler", fields, path=cm.group("path").strip(), line=int(cm.group("line")), frames=frames)
-    body = [ln for ln in lines if _parse_log_frame(ln) is None and _test_header(ln) is None
-            and not re.match(r"^\s*\.\.\. \d+ more", ln)]
-    em = next((m for ln in body if (m := _EXCEPTION_RE.match(ln.strip()))), None)
+    em = next((m for ln in lines if (m := _EXCEPTION_AT_RE.search(ln.strip()))), None)
     fields = {"exception": em.group("type")} if em else {}
-    ea = _expected_actual("\n".join(body))
+    ea = _expected_actual("\n".join(_without_frames(ln) for ln in lines))
     if ea:
         fields["expected"], fields["actual"] = ea
     simple = re.split(r"[.$]", fields.get("exception", ""))[-1]
     kind = "assertion" if ea or simple in _ASSERTION_TYPES else ("exception" if em else "unknown")
     return Diagnostic(kind, fields, frames=frames)
+
+
+def diagnostic_labels(diag: Diagnostic) -> dict[str, str | None]:
+    """The run-time ground truth of decode's sub-call questions; `None` means no label (the check is counted and
+    excluded from accuracy). `exception`: the type in exception position, else `NONE`, for any recognized
+    diagnostic. `expected_actual`: the extracted pair, or `NONE`/`NONE` for a compiler diagnostic without one
+    (exception messages may state expectations in prose: no label). `symbol`: for a compiler diagnostic, the missing
+    symbol's name, else `NONE`."""
+    f = diag.fields
+    if "expected" in f and "actual" in f:
+        ea: str | None = json.dumps({"expected": f["expected"], "actual": f["actual"]})
+    else:
+        ea = json.dumps({"expected": "NONE", "actual": "NONE"}) if diag.kind == "compiler" else None
+    return {"exception": f.get("exception", "NONE") if diag.kind != "unknown" else None, "expected_actual": ea,
+            "symbol": f.get("symbol", "NONE") if diag.kind == "compiler" else None}
 
 
 def _value_variants(value: str, *, diff_markers: bool = False) -> set[str]:
@@ -1853,17 +2715,34 @@ def _diagnostic_location(diag: Diagnostic, index: Mapping[str, int],
     return loc, trace
 
 
+_DIAG_FIELD_CLAIMS = ("exception", "expected", "actual", "symbol")
+
+
+def _simple_exception(value: str | None) -> str:
+    """`NONE`, `unparsed` or the simple name of an exception type answer (`java.lang.X: msg` -> `X`)."""
+    v = (value or "").strip().strip("`*_'\"").strip()
+    if not v:
+        return "unparsed"
+    if v.upper() in _NONE_ANSWERS:
+        return "NONE"
+    m = re.match(r"^((?:[A-Za-z_$][\w$]*\.)*[A-Za-z_$][\w$]*)", v)
+    return re.split(r"[.$]", m.group(1))[-1] if m else "unparsed"
+
+
 def oracle_diagnostic_fields(workspace_root: Path, args: Mapping[str, Any], output: Mapping[str, Any], program_hash: str,
                              *, evidence: OracleEvidence | None = None) -> OracleReport:
-    """Re-parse `args["message"]` (`parse_diagnostic`) and check the decoded fields and pointers.
+    """Re-parse `args["message"]` (`parse_diagnostic`) and check a decode answer's two claims separately.
 
-    - `kind` must equal the kernel's; every field the answer states among `exception`, `expected`,
-      `actual`, `symbol` must equal the kernel's value exactly (unstated fields are not claims).
-    - `location` and every pointer must be workspace lines the diagnostic names (`location`: the compiler
-      location, else the first frame in a workspace source).
-    - Sub-calls (item `message`): `diagnostic_expected_actual` (both values, as printed or without enclosing
-      quotes) when the kernel extracted them, `diagnostic_symbol` for a missing symbol; otherwise one
-      unscored `diagnostic_fields` row.
+    - Fields: `kind` must equal the kernel's, and every field the answer states among `exception`, `expected`,
+      `actual`, `symbol` (and, for a compiler diagnostic, its `message`) must equal the kernel's value exactly
+      (unstated fields are not claims). The fields are verified (`fields_verified`) when all match and one is stated.
+    - Pointer: `pointer` (or the earlier `location`) must be the workspace line the diagnostic names (the compiler
+      location, else the first frame in a workspace source), and null exactly when the kernel resolves none;
+      `pointer_resolved`, when stated, must say which. Every `pointers` entry must be a workspace line the diagnostic
+      names. A null pointer is a claim, not an abstention: verified fields pass without any pointer.
+    - Sub-calls (item `message`), one row per question for each answered call: `diagnostic_exception`,
+      `diagnostic_expected_actual` and `diagnostic_symbol`, against `diagnostic_labels` (no label: the row has no
+      ground truth and is excluded from accuracy).
     """
     root = Path(workspace_root).resolve()
     ev = evidence or OracleEvidence()
@@ -1874,18 +2753,25 @@ def oracle_diagnostic_fields(workspace_root: Path, args: Mapping[str, Any], outp
     verified: list[str] = []
     invalid: list[str] = []
     details: list[dict[str, Any]] = []
-    reasons: list[str] = []
+    field_reasons: list[str] = []
+    pointer_reasons: list[str] = []
     if output.get("kind") is not None and output.get("kind") != diag.kind:
-        reasons.append(f"kind {output.get('kind')!r} != kernel {diag.kind!r}")
+        field_reasons.append(f"kind {output.get('kind')!r} != kernel {diag.kind!r}")
     claimed = output.get("fields") if isinstance(output.get("fields"), Mapping) else {}
-    for key in ("exception", "expected", "actual", "symbol"):
-        if claimed.get(key) is not None and claimed.get(key) != diag.fields.get(key):
-            reasons.append(f"{key} {str(claimed.get(key))[:80]!r} != kernel {str(diag.fields.get(key))[:80]!r}")
-    if (output.get("location") or None) != loc and not (output.get("abstained") and not output.get("location")):
-        reasons.append(f"location {output.get('location')!r} != kernel {loc!r}")
-    for r in reasons:
-        invalid.append("fields")
-        details.append({"entry": "fields", "ok": False, "reason": r})
+    keys = (*_DIAG_FIELD_CLAIMS, "message") if diag.kind == "compiler" else _DIAG_FIELD_CLAIMS
+    stated = [k for k in keys if claimed.get(k) is not None]
+    for key in stated:
+        if claimed.get(key) != diag.fields.get(key):
+            field_reasons.append(f"{key} {str(claimed.get(key))[:80]!r} != kernel {str(diag.fields.get(key))[:80]!r}")
+    pointer = output.get("pointer", output.get("location"))
+    if (pointer or None) != loc and not (output.get("abstained") and not pointer):
+        pointer_reasons.append(f"pointer {pointer!r} != kernel {loc!r}")
+    if "pointer_resolved" in output and output.get("pointer_resolved") is not (loc is not None and pointer == loc):
+        pointer_reasons.append(f"pointer_resolved {output.get('pointer_resolved')!r} but the kernel resolves {loc!r}")
+    for entry, reasons in (("fields", field_reasons), ("pointer", pointer_reasons)):
+        for r in reasons:
+            invalid.append(entry)
+            details.append({"entry": entry, "ok": False, "reason": r})
     raw = _output_pointers(output)
     good, _bad = verify_path_line_pointers(raw, root)
     for p in raw:
@@ -1898,6 +2784,7 @@ def oracle_diagnostic_fields(workspace_root: Path, args: Mapping[str, Any], outp
     links = ev.links()
     checks: list[SubCallOracleCheck] = []
     comparison = re.split(r"[.$]", diag.fields.get("exception", ""))[-1] == "ComparisonFailure"
+    labels = diagnostic_labels(diag)
     head = message.strip()[:200]
     for call, item in _program_calls(output):
         link = links.get(call)
@@ -1906,31 +2793,40 @@ def oracle_diagnostic_fields(workspace_root: Path, args: Mapping[str, Any], outp
         assert link is not None and link.reply is not None
         link_reason = ("item is not the message" if item != "message" or not head
                        else _unnamed(link, head in (link.prompt or "")))
-        scored = False
-        if "expected" in diag.fields and "actual" in diag.fields:
-            e, a = _reply_field(link.reply, "EXPECTED"), _reply_field(link.reply, "ACTUAL")
-            ok = all(v is not None and v.upper() != "NONE"
-                     and _value_variants(v) & _value_variants(t, diff_markers=comparison)
-                     for v, t in ((e, diag.fields["expected"]), (a, diag.fields["actual"])))
-            checks.append(_check_row(program_hash, ev, link, "diagnostic_expected_actual", item,
-                                     json.dumps({"expected": diag.fields["expected"], "actual": diag.fields["actual"]}),
-                                     json.dumps({"expected": e, "actual": a}), ok, link_reason))
-            scored = True
-        if "symbol" in diag.fields:
-            s = _reply_field(link.reply, "SYMBOL")
-            sm = re.match(r"^[`'\"]?([A-Za-z_$][\w$.]*)", s or "")
-            answer = sm.group(1) if sm else "unparsed"
-            checks.append(_check_row(program_hash, ev, link, "diagnostic_symbol", item, diag.fields["symbol"], answer,
-                                     answer == diag.fields["symbol"], link_reason))
-            scored = True
-        if not scored:
-            checks.append(_check_row(program_hash, ev, link, "diagnostic_fields", item, None, link.reply.strip()[:200], None,
-                                     link_reason))
-    claims_ok = not reasons
-    valid = not invalid and bool(verified)
+        flags = _prompt_flags(link, ev.locality, [f"Diagnostic:\n{message[:DECODE_HEAD_CHARS]}",
+                                                  *([f"Source around {loc}:\n"] if loc else [])],
+                              ([message] if len(message) > DECODE_HEAD_CHARS else [])
+                              + (_numbered_whole(loc.rpartition(":")[0], _read_workspace_text(root, loc.rpartition(":")[0], ev.main_files) or "")
+                                 if loc else []))
+        exc = _simple_exception(_reply_field(link.reply, "EXCEPTION"))
+        truth = labels["exception"]
+        checks.append(_check_row(program_hash, ev, link, "diagnostic_exception", item, truth, exc,
+                                 truth is not None and exc == _simple_exception(truth), link_reason, **flags))
+        e, a = _reply_field(link.reply, "EXPECTED"), _reply_field(link.reply, "ACTUAL")
+        truth = labels["expected_actual"]
+        ok = None
+        if truth is not None:
+            want = json.loads(truth)
+            if want == {"expected": "NONE", "actual": "NONE"}:
+                ok = all(v is not None and v.upper() in _NONE_ANSWERS for v in (e, a))
+            else:
+                ok = all(v is not None and v.upper() != "NONE"
+                         and bool(_value_variants(v) & _value_variants(t, diff_markers=comparison))
+                         for v, t in ((e, want["expected"]), (a, want["actual"])))
+        checks.append(_check_row(program_hash, ev, link, "diagnostic_expected_actual", item, truth,
+                                 json.dumps({"expected": e, "actual": a}), ok, link_reason, **flags))
+        raw_sym = (_reply_field(link.reply, "SYMBOL") or "").strip().strip("`'\"").strip()
+        sm = re.match(r"^([A-Za-z_$][\w$.]*)", raw_sym)
+        sym = "NONE" if raw_sym.upper() in _NONE_ANSWERS else sm.group(1) if sm else "unparsed"
+        truth = labels["symbol"]
+        checks.append(_check_row(program_hash, ev, link, "diagnostic_symbol", item, truth, sym, sym == truth, link_reason, **flags))
+    fields_ok = not field_reasons
+    fields_verified = fields_ok and bool(stated)
+    valid = not invalid and (bool(verified) or fields_verified)
     return OracleReport("diagnostic_fields", tuple(verified), tuple(invalid), tuple(details), tuple(checks),
-                        pointers_valid=bool(verified) and len(verified) == len(raw), relations_valid=claims_ok,
-                        complete=claims_ok and (loc is None or loc in verified), answer_verified=valid and claims_ok)
+                        pointers_valid=bool(verified) and len(verified) == len(raw), relations_valid=fields_ok,
+                        complete=fields_ok and not pointer_reasons and (loc is None or loc in verified),
+                        answer_verified=valid and fields_ok, fields_verified=fields_verified)
 
 
 # ---- profiles: `profile_hotspot` ----------------------------------------------------------------------
@@ -2205,7 +3101,12 @@ def oracle_profile_hotspot(workspace_root: Path, args: Mapping[str, Any], output
         raw_ans = (_reply_field(link.reply, "LINE") or "").strip()
         lm = re.match(r"^(\d+|NONE)\b", raw_ans, re.I)
         answer = lm.group(1).upper() if lm else "unparsed"
-        checks.append(_check_row(program_hash, ev, link, "hotspot_declaration", item, truth, answer, answer == truth, link_reason))
+        src = _frame_source(h.cls, None, packages) if h is not None else None
+        src_text = _read_workspace_text(root, src[0], ev.main_files) if src is not None else None
+        flags = _prompt_flags(link, ev.locality, ["Declarations named "],
+                              _numbered_whole(src[0], src_text) if src is not None and src_text is not None else ["\0"])
+        checks.append(_check_row(program_hash, ev, link, "hotspot_declaration", item, truth, answer, answer == truth, link_reason,
+                                 **flags))
     complete = bool(listed) and listed == [h.key for h in project[:len(listed)]]
     valid = not invalid and bool(verified)
     return OracleReport("profile_hotspot", tuple(verified), tuple(invalid), tuple(details), tuple(checks),
@@ -2259,6 +3160,8 @@ class ProgramResult:
     subcall_inputs: tuple[Mapping[str, Any], ...] = ()
     # From the host broker: subcalls_dispatched / _answered / _refused, checks_linked / _unlinked (`_subcall_counts`).
     subcall_counts: Mapping[str, int] = field(default_factory=dict)
+    # The oracle's kernel-written data the executor's view is built from (`OracleReport.kernel_view`).
+    kernel_view: Mapping[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         """Keep output/telemetry pointer lists unique without discarding oracle diagnostics."""
@@ -2276,30 +3179,111 @@ class ProgramResult:
     def result_digest(self) -> str:
         return hashlib.sha256(json.dumps(self.output, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
 
+    def _view_kind(self) -> str:
+        """The oracle whose executor view applies (`locate_entry_points` keeps the entry-point view under any oracle)."""
+        return "java_entry_point" if self.program_name == "locate_entry_points" else self.oracle_kind
+
     def executor_view(self) -> dict[str, Any]:
         """What the executor may see: the output when accepted, else an abstention with a diagnostic.
 
         An oracle-rejected answer is never returned as results: only the rejected pointers and the
-        kernel's reasons are listed (bounded), under `unverified: oracle rejected`.
+        kernel's reasons are listed (bounded), under `unverified: oracle rejected`. A `java_entry_point` view is written
+        by the kernel (`_entry_point_view`; a failed run shows a fixed error category), and `EXECUTOR_HIDDEN_CLAIMS`
+        drops claims per oracle (decision 2c).
         """
+        kind = self._view_kind()
+        claims = {k: v for k, v in self.oracle_claims.items() if k not in EXECUTOR_HIDDEN_CLAIMS.get(kind, ())}
+        if self.accepted and kind == "java_entry_point":
+            output = self.output if isinstance(self.output, Mapping) else {}
+            return _entry_point_view(output, self.kernel_view) | {"oracle_claims": claims}
         if self.accepted and isinstance(self.output, Mapping):
-            return {k: v for k, v in self.output.items() if k != "lm_calls"} | {"oracle_claims": dict(self.oracle_claims)}
+            return _executor_output(kind, self.output) | {"oracle_claims": claims}
         if self.accepted:
             return {"result": self.output}
         if not self.ok:
-            return {"error": self.error, "abstained": True}
-        reasons = [{"pointer": str(d.get("pointer") or d.get("entry")), "reason": str(d.get("reason") or "not verified")}
+            return {"error": _error_category(self.error) if kind == "java_entry_point" else self.error, "abstained": True}
+        reasons = [{"pointer": _executor_reason(kind, str(d.get("pointer") or d.get("entry")), SUBCALL_ANSWER_ENTRY),
+                    "reason": _executor_reason(kind, str(d.get("reason") or "not verified"))}
                    for d in self.oracle_details if not d.get("ok")][:20]
         return {
             "abstained": True,
             "unverified": "oracle rejected",
             "oracle": self.oracle_kind,
-            "oracle_claims": dict(self.oracle_claims),
-            "rejected_pointers": list(self.invalid_pointers)[:20],
+            "oracle_claims": claims,
+            "rejected_pointers": list(dict.fromkeys(_executor_reason(kind, p, SUBCALL_ANSWER_ENTRY)
+                                                    for p in self.invalid_pointers))[:20],
             "rejected": reasons,
             "note": "The program's answer failed the kernel correctness check and is withheld; "
                     "use the fallback in its PROGRAM.md (read the code directly).",
         }
+
+
+# What the executor sees of an accepted answer, per oracle: `(view keys, keys of each entry point)`. An oracle without
+# a row shows its output minus `lm_calls`. `java_entry_point` (decision 2c, 2026-12-19; review M2): the view is written
+# by the kernel (`_entry_point_view`) from its own index and the declarations it verified (`OracleReport.kernel_view`),
+# never from the program's text: the oracle checks entries and counts, not prose, and an edited program could otherwise
+# show the sub-model's same-change and relation answers (near chance; once backed a wrong fix target) or a completeness
+# claim in a summary, a reason or an entry field. Only an abstention's `reason` and `fallback` are the program's
+# (bounded, `_executor_reason`). The full output stays private (`ProgramResult.output`), checked as before.
+EXECUTOR_VIEW_FIELDS: Mapping[str, tuple[frozenset[str], frozenset[str]]] = {
+    "java_entry_point": (
+        frozenset({"abstained", "summary", "entry_points", "pointers", "omitted_entries", "reason", "fallback"}),
+        frozenset({"file", "line", "class_name", "method", "param_types", "modifiers", "relation", "pointer"})),
+}
+# Oracle claims the executor does not see, per oracle (they stay in `ProgramResult.oracle_claims`). `complete` of a
+# `java_entry_point` answer covers the named type's own declarations only, and once read as "nothing else to fix";
+# `answer_verified` is `relations_valid and complete`, so it would show `complete` as well.
+EXECUTOR_HIDDEN_CLAIMS: Mapping[str, frozenset[str]] = {"java_entry_point": frozenset({"complete", "answer_verified"})}
+_SUBCALL_ANSWER_REASON = "a sub-call answer is not reported as the kernel reads it"
+SUBCALL_ANSWER_ENTRY = "sub-call answer"  # a rejected entry the narrowed view does not name (e.g. `same_change_target`)
+VIEW_MAX_ENTRIES = 40  # entry points in a `java_entry_point` view; the rest are counted in `omitted_entries`
+VIEW_ABSTENTION_CHARS = 300  # an abstention's `reason` and `fallback` in a `java_entry_point` view
+# A failed run of a `java_entry_point` program as the executor sees it: one fixed category per error prefix (the
+# error text may quote the program's own exception message).
+_VIEW_ERROR_CATEGORIES = (
+    ("contract validation failed", "contract validation failed"), ("sandbox unavailable", "sandbox unavailable"),
+    ("program args must be", "invalid program args"), ("program_locality must be", "invalid locality setting"),
+    ("wall ", "time limit exceeded"), ("program result", "malformed program result"), ("no kernel oracle", "no kernel oracle"),
+)
+
+
+def _error_category(error: str) -> str:
+    return next((cat for prefix, cat in _VIEW_ERROR_CATEGORIES if str(error).startswith(prefix)), "program failed")
+
+
+def _entry_point_view(output: Mapping[str, Any], kernel: Mapping[str, Any]) -> dict[str, Any]:
+    """An accepted `java_entry_point` answer as the executor sees it, written by the kernel: per verified entry the
+    declaration the kernel parsed (file, line, class, method, erased parameter types, modifiers, the kernel's relation
+    and pointer), a summary and `omitted_entries` from the kernel's shown and total counts. An abstention shows its
+    bounded `reason` and `fallback` only."""
+    if output.get("abstained"):
+        return {"abstained": True, "entry_points": [], "pointers": [],
+                **{k: _executor_reason("java_entry_point", str(output[k]))[:VIEW_ABSTENTION_CHARS]
+                   for k in ("reason", "fallback") if output.get(k)}}
+    entry_keys = EXECUTOR_VIEW_FIELDS["java_entry_point"][1]
+    entries = [{k: v for k, v in e.items() if k in entry_keys} for e in kernel.get("entries") or () if isinstance(e, Mapping)]
+    entries = entries[:VIEW_MAX_ENTRIES]
+    total = kernel.get("total")
+    if not entries or not isinstance(total, int) or isinstance(total, bool):
+        return {"abstained": True, "entry_points": [], "pointers": [], "reason": "no entry point the kernel verified"}
+    files = [str(f) for f in kernel.get("files") or ()]
+    where = f" in {', '.join(files[:3])}{', ...' if len(files) > 3 else ''}" if files else ""
+    return {"abstained": False,
+            "summary": f"{len(entries)} of {total} entry point(s) shown for {kernel.get('target')}{where}.",
+            "entry_points": entries, "pointers": [e["pointer"] for e in entries], "omitted_entries": total - len(entries)}
+
+
+def _executor_output(kind: str, output: Mapping[str, Any]) -> dict[str, Any]:
+    """An accepted answer as shown under an oracle without a kernel-written view: its output minus `lm_calls`."""
+    return {k: v for k, v in output.items() if k != "lm_calls"}
+
+
+def _executor_reason(kind: str, text: str, fixed: str = _SUBCALL_ANSWER_REASON) -> str:
+    """A rejection reason (or rejected entry name) as shown: under an oracle with a narrowed view, one fixed text for
+    any that concerns a sub-call answer or field the view hides (`lm_*`; same change spelt with `_`, `-` or a space)."""
+    if kind in EXECUTOR_VIEW_FIELDS and re.search(r"\blm_|same[\s_-]*change", text, re.IGNORECASE):
+        return fixed
+    return text
 
 
 def _failed(spec: ProgramSpec, t0: float, error: str, *, sub_calls: int = 0, sandboxed: bool = True,
@@ -2324,6 +3308,12 @@ def _bound_output(parsed: Mapping[str, Any], cap: int) -> tuple[dict[str, Any], 
         if pointers:
             pointers.pop()
         out["entry_points"], out["pointers"] = entries, pointers
+        # Keep an entry-point answer's counts true: one more entry is not shown.
+        if isinstance(out.get("omitted_entries"), int) and not isinstance(out.get("omitted_entries"), bool):
+            out["omitted_entries"] += 1
+        m = _ENTRY_COUNT_RE.match(out["summary"]) if isinstance(out.get("summary"), str) else None
+        if m is not None:
+            out["summary"] = out["summary"][:m.start(1)] + str(len(entries)) + out["summary"][m.end(1):]
     out["truncated"] = True
     if len(json.dumps(out, default=str)) > cap:
         out = {"abstained": bool(parsed.get("abstained", False)), "truncated": True,
@@ -2486,15 +3476,22 @@ class ProgramRuntime:
         lim = contract.limits
         if not isinstance(args, Mapping) or len(json.dumps(dict(args), default=str)) > lim.max_input_chars:
             return _failed(spec, t0, f"program args must be an object of at most {lim.max_input_chars} JSON chars")
+        sources = set(contract.context_sources.split("+"))
         if files is None:
             files, src_report = collect_java_sources(workspace_root, max_total_bytes=self.max_source_bytes,
-                                                     include_tests=contract.context_sources == "java_main+test")
+                                                     include_tests="test" in sources)
         else:
             src_report = {"files": len(files), "bytes": sum(len(v) for v in files.values()), "supplied": True}
         index = java_source_index(workspace_root)
         artifacts = load_program_artifacts(spec, args, workspace_root, saved_outputs=saved_outputs)
+        failing = (failing_tests_context(program_log_text(args, artifacts), workspace_root, index=index, locality=locality)
+                   if "failing_tests" in sources and locality in LOCALITY_MODES else {})
         src_report = {**src_report, "context_sources": contract.context_sources, "index_files": len(index),
                       "artifacts": {k: {kk: vv for kk, vv in a.items() if kk != "text"} for k, a in artifacts.items()}}
+        if "failing_tests" in sources:
+            src_report["failing_tests"] = {"records": len(failing), "test_files": len({e["test_file"] for e in failing.values()}),
+                                           "methods": sum(1 for e in failing.values() if e.get("method")),
+                                           "statements": sum(len(e["statements"]) for e in failing.values())}
         # The declared time limit covers the program, not the kernel's loading of its inputs (a JFR conversion).
         t_run = time.monotonic()
         deadline = t_run + lim.timeout_s
@@ -2516,6 +3513,8 @@ class ProgramRuntime:
 
         context = {"args": dict(args), "files": dict(files), "limits": lim.to_dict(), "locality": locality,
                    "input_bound_chars": bound, "index": index, "artifacts": artifacts}
+        if "failing_tests" in sources:
+            context["failing_tests"] = failing
         rid = rollout_id or f"prog-{spec.name}-{spec.content_hash[:8]}"
         driver_code = f"{_DRIVER_PRELUDE}{spec.program_py}\n{_DRIVER_EPILOGUE}"
         broker_stats: dict[str, Any] = {}
@@ -2567,7 +3566,8 @@ class ProgramRuntime:
             return failed(f"no kernel oracle {contract.oracle!r}")
         evidence = OracleEvidence(program_name=spec.name, locality=locality, artifacts=artifacts,
                                   subcall_inputs=_subcall_inputs(envelope.get("subcall_inputs")),
-                                  host_calls=tuple(recorder.records), prompts=recorder.dispatched_prompts())
+                                  host_calls=tuple(recorder.records), prompts=recorder.dispatched_prompts(),
+                                  failing_tests=failing, main_files=files)
         report = oracle_fn(Path(workspace_root), args, bounded, spec.content_hash, evidence=evidence)
         if abstained:
             oracle_ok: bool | None = None if not report.invalid else False
@@ -2597,6 +3597,7 @@ class ProgramRuntime:
             subcall_inputs=tuple({"call": k.call, "digest": k.digest, "chars": k.chars, "dispatched": k.dispatched,
                                   "answered": _answered(k), "refused": k.refused} for k in evidence.links().values()),
             subcall_counts=_subcall_counts(recorder.records, report.subcall_checks),
+            kernel_view=report.kernel_view,
         )
 
 
@@ -2614,7 +3615,10 @@ def run_program_contract_tests(
     `expect` keys: `entries_key` (the output list the entry checks read, default `entry_points`), `file`
     (exact path of every entry), `file_suffix`, `min_entries`, `relations` (each must occur),
     `pointer_contains` (some verified pointer contains it), `abstained`, `oracle_verified` (default true
-    unless abstaining).
+    unless abstaining), `min_sub_calls` (at least that many sub-calls made), `same_change_target` (the output's
+    same-change target pointer contains it), `defects` (exactly that many `defects`) and `distinct_fault_sites`
+    (that many distinct named fault sites among the `defects`: a semantic expectation, met only when the
+    sub-model answers correctly, as the contract tests' fake does).
     """
     rt = runtime or ProgramRuntime()
     assert spec.contract is not None
@@ -2651,6 +3655,17 @@ def run_program_contract_tests(
                 for r in exp.get("relations") or ():
                     if not any(e.get("relation") == r for e in entries):
                         fails.append(f"no {r} entry")
+                if "min_sub_calls" in exp and res.sub_calls_used < int(exp["min_sub_calls"]):
+                    fails.append(f"{res.sub_calls_used} sub-calls < {exp['min_sub_calls']}")
+                target = out.get("same_change_target") if isinstance(out.get("same_change_target"), Mapping) else {}
+                if exp.get("same_change_target") and str(exp["same_change_target"]) not in str(target.get("pointer") or ""):
+                    fails.append(f"same-change target {target.get('pointer')!r} does not contain {exp['same_change_target']}")
+                defects = [d for d in out.get("defects") or () if isinstance(d, Mapping)]
+                if "defects" in exp and len(defects) != int(exp["defects"]):
+                    fails.append(f"{len(defects)} defects != {exp['defects']}")
+                sites = {str((d.get("fault_site") or {}).get("frame")) for d in defects} - {"NONE", "None"}
+                if "distinct_fault_sites" in exp and len(sites) != int(exp["distinct_fault_sites"]):
+                    fails.append(f"{len(sites)} distinct fault sites != {exp['distinct_fault_sites']}")
             rows.append({"kind": case.kind, "task_ref": case.task_ref, "call": i, "status": "fail" if fails else "pass",
                          "failures": fails, "entries": len(entries), "oracle_verified": res.oracle_verified})
     return rows

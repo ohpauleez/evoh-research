@@ -1,0 +1,140 @@
+{
+ "confirmatory_unchanged": {
+  "LID-2_p": 0.88706,
+  "LID-5_p": 0.990967
+ },
+ "fault_site_profile_holdout": {
+  "always_none_accuracy": 0.735294,
+  "attainable_ceiling": 0.264706,
+  "listed_rate": 1.0,
+  "lm_accuracy": 0.411765,
+  "lm_minus_rule": 0.294118,
+  "lm_none_rate": 0.147059,
+  "rule_accuracy": 0.117647,
+  "subcalls": 68
+ },
+ "label": "EXPLORATORY (added after slice 1's results; not a confirmatory test). HOLDOUT probe stageb-x-holdout-probe (12 HOLDOUT tasks: 6 synthetic faults by DEV's generator, 6 real bugs; hidden-test inputs; bounded and whole-file; r = 2) analysed with the frozen code beside stageb-s1-probe; the probe id was added to the declared ids in memory only. Raw accuracies are unstandardized, bounded locality, hidden-test inputs.",
+ "raw": {
+  "micro": {
+   "dev_single": {
+    "accuracy": 0.7193,
+    "by_program": {
+     "decode_diagnostic": 0.9535,
+     "triage_build_log": 0.5595
+    },
+    "subcalls": 424,
+    "tasks": 40
+   },
+   "heldout_single": {
+    "accuracy": 0.5265,
+    "by_program": {
+     "decode_diagnostic": 0.9024,
+     "triage_build_log": 0.3028
+    },
+    "subcalls": 906,
+    "tasks": 85
+   },
+   "holdout_real_bug": {
+    "accuracy": 0.6923,
+    "by_program": {
+     "decode_diagnostic": 1.0,
+     "triage_build_log": 0.3846
+    },
+    "subcalls": 52,
+    "tasks": 6
+   },
+   "holdout_synthetic_fault": {
+    "accuracy": 0.8333,
+    "by_program": {
+     "decode_diagnostic": 1.0,
+     "triage_build_log": 0.7143
+    },
+    "subcalls": 72,
+    "tasks": 6
+   }
+  },
+  "semantic": {
+   "dev_single": {
+    "accuracy": 0.5952,
+    "accuracy_listed": 0.9259,
+    "accuracy_not_listed": 0.3472,
+    "by_program": {
+     "triage_build_log": 0.5952
+    },
+    "listed_share": 0.4286,
+    "subcalls": 252,
+    "tasks": 40
+   },
+   "heldout_single": {
+    "accuracy": 0.507,
+    "accuracy_listed": 0.8919,
+    "accuracy_not_listed": 0.2601,
+    "by_program": {
+     "triage_build_log": 0.507
+    },
+    "listed_share": 0.3908,
+    "subcalls": 568,
+    "tasks": 85
+   },
+   "holdout_real_bug": {
+    "accuracy": 0.8846,
+    "accuracy_listed": 1.0,
+    "accuracy_not_listed": 0.625,
+    "by_program": {
+     "triage_build_log": 0.8846
+    },
+    "listed_share": 0.6923,
+    "subcalls": 26,
+    "tasks": 5
+   },
+   "holdout_synthetic_fault": {
+    "accuracy": 0.119,
+    "accuracy_listed": null,
+    "accuracy_not_listed": 0.119,
+    "by_program": {
+     "triage_build_log": 0.119
+    },
+    "listed_share": 0.0,
+    "subcalls": 42,
+    "tasks": 6
+   }
+  }
+ },
+ "same_change_holdout": {
+  "accuracy": 0.909091,
+  "balanced_accuracy": 0.5,
+  "labelled": 44,
+  "no": 40,
+  "rule_accuracy": 0.954545,
+  "rule_balanced_accuracy": 0.75,
+  "tasks": 6,
+  "tnr": 1.0,
+  "tpr": 0.0,
+  "yes": 4,
+  "yes_prevalence": 0.090909
+ },
+ "same_generator_stratum": {
+  "micro": {
+   "available": true,
+   "ci90": [
+    -0.143194,
+    0.303723
+   ],
+   "estimate": 0.109658,
+   "heldout_subcalls": 72,
+   "heldout_tasks": 6,
+   "label": "HOLDOUT synthetic faults (DEV's generator) minus DEV (descriptive)"
+  },
+  "semantic": {
+   "available": true,
+   "ci90": [
+    -0.409091,
+    -0.007197
+   ],
+   "estimate": -0.228175,
+   "heldout_subcalls": 42,
+   "heldout_tasks": 6,
+   "label": "HOLDOUT synthetic faults (DEV's generator) minus DEV (descriptive)"
+  }
+ }
+}

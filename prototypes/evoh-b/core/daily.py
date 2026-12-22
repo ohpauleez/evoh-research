@@ -164,11 +164,16 @@ def _read_jsonl(path: Path) -> list[dict[str, Any]]:
 
 
 class RepoData:
-    def __init__(self, repo_root: Path, data_root: Path | None = None, *, migrate: bool = True) -> None:
+    def __init__(self, repo_root: Path, data_root: Path | None = None, *, migrate: bool = True,
+                 clock: Callable[[], float] | None = None) -> None:
         from .repo_memory import repository_data_layout
 
         self.repo_root = Path(repo_root).resolve()
         self.data_root = Path(data_root or DEFAULT_DATA_ROOT)
+        # The ledger's wall clock: the time of a `record_spend` row without an explicit `at`, and "today" for
+        # `spend_on_day` without a `day` (UTC). Default: `time.time()` at each call. Tests pin it so a run crossing
+        # UTC midnight between writing rows and checking a daily cap stays consistent.
+        self.clock: Callable[[], float] = clock if clock is not None else (lambda: time.time())
         layout = repository_data_layout(self.repo_root, self.data_root, migrate=migrate)
         self.key = layout.key
         self.root = layout.root
@@ -201,12 +206,12 @@ class RepoData:
         known = isinstance(usd, (int, float)) and not isinstance(usd, bool) and math.isfinite(usd) and usd >= 0
         charged = float(usd) if known else UNKNOWN_COST_ALLOWANCE_USD
         _append_jsonl(self.root / "ledger.jsonl", {"kind": kind, "usd": round(charged, 6),
-                      "cost_known": known, "at": time.time(), **meta})
+                      "cost_known": known, "at": self.clock(), **meta})
 
     def spend_on_day(self, kind: str, *, day: dt.date | None = None) -> float:
         from .ledger import UNKNOWN_COST_ALLOWANCE_USD
 
-        day = day or dt.datetime.now(tz=dt.timezone.utc).date()
+        day = day or dt.datetime.fromtimestamp(self.clock(), tz=dt.timezone.utc).date()
         total = 0.0
         for r in _read_jsonl(self.root / "ledger.jsonl"):
             if r.get("kind") == kind and dt.datetime.fromtimestamp(float(r["at"]), tz=dt.timezone.utc).date() == day:

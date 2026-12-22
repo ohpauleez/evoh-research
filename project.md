@@ -258,6 +258,39 @@ Status (2026-12-18): Phase 0a built, reviewed twice and tested; Stage A complete
 are rarely exercised in natural use (≈ 0.3 LM sub-calls per run, no program edited by any editor), so Condition 2 of
 the LID hypothesis needs a different test before Stage B. Stage B waits for the operator's decisions.
 
+Status (2026-12-19): the pre-Stage-B round adjusted the program integration (semantic sub-tasks, harness-driven
+program hooks, editor program authoring; new stream epoch) and added program probe mode as the primary Condition-2
+measurement ([plan](work/evoh-b/lid-eval/pre-stage-b-plan.md)); two reviews, all findings fixed. Stage A′ ($14.62;
+[checkpoint](work/evoh-b/lid-eval/checkpoint-a-prime.md)): Condition 2 is now measurable but not powered (LID-2
+expected inconclusive unless effects are small); LID-1 AUC 0.757; stream task cost $1.83. Stage B waits for the
+operator.
+
+Status (2026-12-19, later): pilot B ($9.13; [analysis](work/evoh-b/lid-eval/pilot-b/analysis.md)) ran 21 much harder
+tasks: harnesses separate there, but `h0p` (programs plus hooks) never beat `h0` and lost on 4 tasks; whole-file
+sub-call inputs beat bounded ones (against LID-5); composing independent faults adds no difficulty; hard-task streams
+are slow (2+ hours per block). Stage B waits for the operator's decisions on the fixes and design changes listed
+there.
+
+Status (2026-12-20): the pre-Stage-B decisions are carried out ([record](work/evoh-b/lid-eval/pre-stage-b-decisions.md)):
+the `h0p` loss did not replicate; the harness fixes and their review fixes define the final epoch; the probe-only
+panel is sealed; re-qualification holds (LID-1 0.734; Condition 2 measurable, not powered). Stage B waits for the
+operator's go and the open items in the [Stage B runbook](work/evoh-b/lid-eval/stage-b-runbook.md).
+
+Status (2026-12-20): Stage B runs in slices after the freeze. Slice 1 ($18.14;
+[report](work/evoh-b/lid-eval/results/stage-b/slice-1.md)): **Condition 2 of the LID hypothesis is falsified** in
+evoh-b's adaptation (program sub-calls are materially less reliable on new tasks), and **locality is not the active
+ingredient** (whole-file context helps); composition itself costs the sub-calls little. The executor-run tests
+(Condition 1, programs induce LID, CG-1) and the evolution tests (streams) are not yet run. Slice 2 ($16.39; [report](work/evoh-b/lid-eval/results/stage-b/slice-2.md);
+total $138.56): best-of-4, prep, paused recursion and the `stock`/`h0p-nohooks` arms dropped; the seed-arm evaluation
+that decides Condition 1 is 10% done; an exploratory HOLDOUT probe points to a generator shift behind the Condition-2
+drop. Slice 3a (2026-12-22): **Condition 1 and transfer hold** (the executor stays in distribution on
+new tasks), while programs plus hooks do not induce LID (LID-4) and sub-call error does not explain the reward drop
+(LID-3b); the LID verdict will be Falsified (Condition 2, micro family). S1′ is complete. Slice 3b: retained improvement (RET-1:s1, +0.025) and causal
+contribution (CAUS-1) are not shown. Spend $231.40 of $500. **Stage B closed (2026-12-22; S2 dropped):** the final
+pre-registered verdict is **Falsified (Condition 2, micro family)**, with Condition 1 and transfer holding and no
+mechanism, composition, causal or retention claim shown ([final report](work/evoh-b/lid-eval/results/stage-b/final.md)). Only the tasks are kept (re-sealed for publication); the result data were deleted, and the committed task
+archives that an earlier path-normalization had altered were repaired ([data record](work/evoh-b/DATA.md)).
+
 **2026-12-16 harness gate redesign:** compared the daily harness gate with EvoHarness-RL, Harness2 and harness-cg,
 none of which has a promotion gate, and simulated the 12-16 gate, which proved miscalibrated. Per the
 [gate plan](improve-gate-plan.md), the gate now:

@@ -1,0 +1,1479 @@
+{
+ "calibration": {
+  "candidates": [
+   "prefix_surface",
+   "prefix_abstract"
+  ],
+  "condition1_margin": {
+   "id_minus_ood": 0.0459,
+   "margin": 0.0229,
+   "rule": "m_C1 = half the arm-weighted mean difference between DEV in-distribution (leave-one-task-out) and DEV out-of-distribution (a1) similarity in the primary representation; 0.05 when that difference is not positive"
+  },
+  "id_families": [
+   "fault"
+  ],
+  "length_controls": {
+   "prefix_abstract": {
+    "len_calls_knn_success": {
+     "arms": [
+      "calibration:stock",
+      "phase4:always_on",
+      "phase4:hybrid",
+      "phase4:memory_exp",
+      "phase4:no_views",
+      "phase4:plain_summary",
+      "phase4:selective_tools",
+      "phase4:stock",
+      "phase4:views",
+      "phase4:views_exp"
+     ],
+     "auc": 0.5017,
+     "available": true,
+     "bootstrap_iters": 2000,
+     "by_arm": {
+      "calibration:stock": {
+       "auc": 0.4613,
+       "mean_id": 0.9917087499999999,
+       "mean_ood": 0.9973833333333333,
+       "n_id_runs": 80,
+       "n_ood_runs": 36,
+       "youden": {
+        "sensitivity": 1.0,
+        "specificity": 0.0,
+        "threshold": 0.8333,
+        "youden_j": 0.0
+       }
+      },
+      "phase4:always_on": {
+       "auc": 0.5102,
+       "mean_id": 0.9800285714285714,
+       "mean_ood": 0.9500285714285714,
+       "n_id_runs": 14,
+       "n_ood_runs": 7,
+       "youden": {
+        "sensitivity": 1.0,
+        "specificity": 0.1429,
+        "threshold": 0.7955,
+        "youden_j": 0.1429
+       }
+      },
+      "phase4:hybrid": {
+       "auc": 0.5969,
+       "mean_id": 0.9577071428571429,
+       "mean_ood": 0.9371428571428572,
+       "n_id_runs": 14,
+       "n_ood_runs": 7,
+       "youden": {
+        "sensitivity": 0.7857,
+        "specificity": 0.4286,
+        "threshold": 0.94735,
+        "youden_j": 0.2143
+       }
+      },
+      "phase4:memory_exp": {
+       "auc": 0.5115,
+       "mean_id": 0.980625,
+       "mean_ood": 0.9618214285714286,
+       "n_id_runs": 28,
+       "n_ood_runs": 14,
+       "youden": {
+        "sensitivity": 0.8929,
+        "specificity": 0.2143,
+        "threshold": 0.95135,
+        "youden_j": 0.1071
+       }
+      },
+      "phase4:no_views": {
+       "auc": 0.5918,
+       "mean_id": 0.958542857142857,
+       "mean_ood": 0.9186857142857142,
+       "n_id_runs": 14,
+       "n_ood_runs": 7,
+       "youden": {
+        "sensitivity": 0.7857,
+        "specificity": 0.4286,
+        "threshold": 0.9737,
+        "youden_j": 0.2143
+       }
+      },
+      "phase4:plain_summary": {
+       "auc": 0.4694,
+       "mean_id": 0.9487857142857142,
+       "mean_ood": 0.9298142857142857,
+       "n_id_runs": 14,
+       "n_ood_runs": 7,
+       "youden": {
+        "sensitivity": 0.7857,
+        "specificity": 0.4286,
+        "threshold": 0.9188,
+        "youden_j": 0.2143
+       }
+      },
+      "phase4:selective_tools": {
+       "auc": 0.5612,
+       "mean_id": 0.94825,
+       "mean_ood": 0.9692714285714287,
+       "n_id_runs": 14,
+       "n_ood_runs": 7,
+       "youden": {
+        "sensitivity": 0.7857,
+        "specificity": 0.4286,
+        "threshold": 0.9737,
+        "youden_j": 0.2143
+       }
+      },
+      "phase4:stock": {
+       "auc": 0.639,
+       "mean_id": 0.9666392857142857,
+       "mean_ood": 0.9227,
+       "n_id_runs": 28,
+       "n_ood_runs": 14,
+       "youden": {
+        "sensitivity": 0.9643,
+        "specificity": 0.3571,
+        "threshold": 0.8869,
+        "youden_j": 0.3214
+       }
+      },
+      "phase4:views": {
+       "auc": 0.5753,
+       "mean_id": 0.9839,
+       "mean_ood": 0.9795714285714286,
+       "n_id_runs": 28,
+       "n_ood_runs": 14,
+       "youden": {
+        "sensitivity": 0.8214,
+        "specificity": 0.3571,
+        "threshold": 0.98015,
+        "youden_j": 0.1786
+       }
+      },
+      "phase4:views_exp": {
+       "auc": 0.523,
+       "mean_id": 0.9701535714285715,
+       "mean_ood": 0.9705071428571428,
+       "n_id_runs": 28,
+       "n_ood_runs": 14,
+       "youden": {
+        "sensitivity": 0.9286,
+        "specificity": 0.2143,
+        "threshold": 0.9378,
+        "youden_j": 0.1429
+       }
+      }
+     },
+     "ci95": [
+      0.4193,
+      0.5764
+     ],
+     "n_id_clusters": 37,
+     "n_id_runs": 262,
+     "n_id_tasks": 40,
+     "n_ood_clusters": 17,
+     "n_ood_runs": 127,
+     "n_ood_tasks": 18,
+     "p_mc_se": 0.007068,
+     "p_perm_one_sided": 0.484,
+     "permutations": 4999,
+     "youden_pooled": {
+      "sensitivity": 0.855,
+      "specificity": 0.2362,
+      "threshold": 0.9499,
+      "youden_j": 0.0912
+     }
+    },
+    "len_tokens_knn_success": {
+     "arms": [
+      "calibration:stock",
+      "phase4:always_on",
+      "phase4:hybrid",
+      "phase4:memory_exp",
+      "phase4:no_views",
+      "phase4:plain_summary",
+      "phase4:selective_tools",
+      "phase4:stock",
+      "phase4:views",
+      "phase4:views_exp"
+     ],
+     "auc": 0.4727,
+     "available": true,
+     "bootstrap_iters": 2000,
+     "by_arm": {
+      "calibration:stock": {
+       "auc": 0.4109,
+       "mean_id": 0.9730437500000001,
+       "mean_ood": 0.9854166666666667,
+       "n_id_runs": 80,
+       "n_ood_runs": 36,
+       "youden": {
+        "sensitivity": 1.0,
+        "specificity": 0.0,
+        "threshold": 0.6442,
+        "youden_j": 0.0
+       }
+      },
+      "phase4:always_on": {
+       "auc": 0.2347,
+       "mean_id": 0.9572928571428572,
+       "mean_ood": 0.9477714285714285,
+       "n_id_runs": 14,
+       "n_ood_runs": 7,
+       "youden": {
+        "sensitivity": 1.0,
+        "specificity": 0.1429,
+        "threshold": 0.8579,
+        "youden_j": 0.1429
+       }
+      },
+      "phase4:hybrid": {
+       "auc": 0.4031,
+       "mean_id": 0.9428714285714286,
+       "mean_ood": 0.9443285714285715,
+       "n_id_runs": 14,
+       "n_ood_runs": 7,
+       "youden": {
+        "sensitivity": 0.7857,
+        "specificity": 0.4286,
+        "threshold": 0.9334,
+        "youden_j": 0.2143
+       }
+      },
+      "phase4:memory_exp": {
+       "auc": 0.6403,
+       "mean_id": 0.9639357142857143,
+       "mean_ood": 0.9367214285714286,
+       "n_id_runs": 28,
+       "n_ood_runs": 14,
+       "youden": {
+        "sensitivity": 0.6786,
+        "specificity": 0.6429,
+        "threshold": 0.9659,
+        "youden_j": 0.3214
+       }
+      },
+      "phase4:no_views": {
+       "auc": 0.4796,
+       "mean_id": 0.9266928571428572,
+       "mean_ood": 0.8989428571428572,
+       "n_id_runs": 14,
+       "n_ood_runs": 7,
+       "youden": {
+        "sensitivity": 0.3571,
+        "specificity": 0.8571,
+        "threshold": 0.97515,
+        "youden_j": 0.2143
+       }
+      },
+      "phase4:plain_summary": {
+       "auc": 0.6071,
+       "mean_id": 0.9443214285714285,
+       "mean_ood": 0.9031571428571429,
+       "n_id_runs": 14,
+       "n_ood_runs": 7,
+       "youden": {
+        "sensitivity": 0.7857,
+        "specificity": 0.5714,
+        "threshold": 0.9284,
+        "youden_j": 0.3571
+       }
+      },
+      "phase4:selective_tools": {
+       "auc": 0.2857,
+       "mean_id": 0.90855,
+       "mean_ood": 0.9585857142857143,
+       "n_id_runs": 14,
+       "n_ood_runs": 7,
+       "youden": {
+        "sensitivity": 1.0,
+        "specificity": 0.0,
+        "threshold": 0.5609,
+        "youden_j": 0.0
+       }
+      },
+      "phase4:stock": {
+       "auc": 0.662,
+       "mean_id": 0.9378035714285715,
+       "mean_ood": 0.9182142857142858,
+       "n_id_runs": 28,
+       "n_ood_runs": 14,
+       "youden": {
+        "sensitivity": 0.5,
+        "specificity": 0.8571,
+        "threshold": 0.9562,
+        "youden_j": 0.3571
+       }
+      },
+      "phase4:views": {
+       "auc": 0.6122,
+       "mean_id": 0.966225,
+       "mean_ood": 0.9452071428571429,
+       "n_id_runs": 28,
+       "n_ood_runs": 14,
+       "youden": {
+        "sensitivity": 0.7857,
+        "specificity": 0.5,
+        "threshold": 0.9465,
+        "youden_j": 0.2857
+       }
+      },
+      "phase4:views_exp": {
+       "auc": 0.5191,
+       "mean_id": 0.9501392857142857,
+       "mean_ood": 0.9509285714285715,
+       "n_id_runs": 28,
+       "n_ood_runs": 14,
+       "youden": {
+        "sensitivity": 0.75,
+        "specificity": 0.4286,
+        "threshold": 0.96695,
+        "youden_j": 0.1786
+       }
+      }
+     },
+     "ci95": [
+      0.3574,
+      0.5607
+     ],
+     "n_id_clusters": 37,
+     "n_id_runs": 262,
+     "n_id_tasks": 40,
+     "n_ood_clusters": 17,
+     "n_ood_runs": 127,
+     "n_ood_tasks": 18,
+     "p_mc_se": 0.006273,
+     "p_perm_one_sided": 0.7308,
+     "permutations": 4999,
+     "youden_pooled": {
+      "sensitivity": 0.8473,
+      "specificity": 0.2441,
+      "threshold": 0.92855,
+      "youden_j": 0.0914
+     }
+    }
+   },
+   "prefix_surface": {
+    "len_calls_knn_success": {
+     "arms": [
+      "calibration:stock",
+      "phase4:always_on",
+      "phase4:hybrid",
+      "phase4:memory_exp",
+      "phase4:no_views",
+      "phase4:plain_summary",
+      "phase4:selective_tools",
+      "phase4:stock",
+      "phase4:views",
+      "phase4:views_exp"
+     ],
+     "auc": 0.5017,
+     "available": true,
+     "bootstrap_iters": 2000,
+     "by_arm": {
+      "calibration:stock": {
+       "auc": 0.4613,
+       "mean_id": 0.9917087499999999,
+       "mean_ood": 0.9973833333333333,
+       "n_id_runs": 80,
+       "n_ood_runs": 36,
+       "youden": {
+        "sensitivity": 1.0,
+        "specificity": 0.0,
+        "threshold": 0.8333,
+        "youden_j": 0.0
+       }
+      },
+      "phase4:always_on": {
+       "auc": 0.5102,
+       "mean_id": 0.9800285714285714,
+       "mean_ood": 0.9500285714285714,
+       "n_id_runs": 14,
+       "n_ood_runs": 7,
+       "youden": {
+        "sensitivity": 1.0,
+        "specificity": 0.1429,
+        "threshold": 0.7955,
+        "youden_j": 0.1429
+       }
+      },
+      "phase4:hybrid": {
+       "auc": 0.5969,
+       "mean_id": 0.9577071428571429,
+       "mean_ood": 0.9371428571428572,
+       "n_id_runs": 14,
+       "n_ood_runs": 7,
+       "youden": {
+        "sensitivity": 0.7857,
+        "specificity": 0.4286,
+        "threshold": 0.94735,
+        "youden_j": 0.2143
+       }
+      },
+      "phase4:memory_exp": {
+       "auc": 0.5115,
+       "mean_id": 0.980625,
+       "mean_ood": 0.9618214285714286,
+       "n_id_runs": 28,
+       "n_ood_runs": 14,
+       "youden": {
+        "sensitivity": 0.8929,
+        "specificity": 0.2143,
+        "threshold": 0.95135,
+        "youden_j": 0.1071
+       }
+      },
+      "phase4:no_views": {
+       "auc": 0.5918,
+       "mean_id": 0.958542857142857,
+       "mean_ood": 0.9186857142857142,
+       "n_id_runs": 14,
+       "n_ood_runs": 7,
+       "youden": {
+        "sensitivity": 0.7857,
+        "specificity": 0.4286,
+        "threshold": 0.9737,
+        "youden_j": 0.2143
+       }
+      },
+      "phase4:plain_summary": {
+       "auc": 0.4694,
+       "mean_id": 0.9487857142857142,
+       "mean_ood": 0.9298142857142857,
+       "n_id_runs": 14,
+       "n_ood_runs": 7,
+       "youden": {
+        "sensitivity": 0.7857,
+        "specificity": 0.4286,
+        "threshold": 0.9188,
+        "youden_j": 0.2143
+       }
+      },
+      "phase4:selective_tools": {
+       "auc": 0.5612,
+       "mean_id": 0.94825,
+       "mean_ood": 0.9692714285714287,
+       "n_id_runs": 14,
+       "n_ood_runs": 7,
+       "youden": {
+        "sensitivity": 0.7857,
+        "specificity": 0.4286,
+        "threshold": 0.9737,
+        "youden_j": 0.2143
+       }
+      },
+      "phase4:stock": {
+       "auc": 0.639,
+       "mean_id": 0.9666392857142857,
+       "mean_ood": 0.9227,
+       "n_id_runs": 28,
+       "n_ood_runs": 14,
+       "youden": {
+        "sensitivity": 0.9643,
+        "specificity": 0.3571,
+        "threshold": 0.8869,
+        "youden_j": 0.3214
+       }
+      },
+      "phase4:views": {
+       "auc": 0.5753,
+       "mean_id": 0.9839,
+       "mean_ood": 0.9795714285714286,
+       "n_id_runs": 28,
+       "n_ood_runs": 14,
+       "youden": {
+        "sensitivity": 0.8214,
+        "specificity": 0.3571,
+        "threshold": 0.98015,
+        "youden_j": 0.1786
+       }
+      },
+      "phase4:views_exp": {
+       "auc": 0.523,
+       "mean_id": 0.9701535714285715,
+       "mean_ood": 0.9705071428571428,
+       "n_id_runs": 28,
+       "n_ood_runs": 14,
+       "youden": {
+        "sensitivity": 0.9286,
+        "specificity": 0.2143,
+        "threshold": 0.9378,
+        "youden_j": 0.1429
+       }
+      }
+     },
+     "ci95": [
+      0.4193,
+      0.5764
+     ],
+     "n_id_clusters": 37,
+     "n_id_runs": 262,
+     "n_id_tasks": 40,
+     "n_ood_clusters": 17,
+     "n_ood_runs": 127,
+     "n_ood_tasks": 18,
+     "p_mc_se": 0.007068,
+     "p_perm_one_sided": 0.484,
+     "permutations": 4999,
+     "youden_pooled": {
+      "sensitivity": 0.855,
+      "specificity": 0.2362,
+      "threshold": 0.9499,
+      "youden_j": 0.0912
+     }
+    },
+    "len_tokens_knn_success": {
+     "arms": [
+      "calibration:stock",
+      "phase4:always_on",
+      "phase4:hybrid",
+      "phase4:memory_exp",
+      "phase4:no_views",
+      "phase4:plain_summary",
+      "phase4:selective_tools",
+      "phase4:stock",
+      "phase4:views",
+      "phase4:views_exp"
+     ],
+     "auc": 0.3766,
+     "available": true,
+     "bootstrap_iters": 2000,
+     "by_arm": {
+      "calibration:stock": {
+       "auc": 0.329,
+       "mean_id": 0.9545175,
+       "mean_ood": 0.973288888888889,
+       "n_id_runs": 80,
+       "n_ood_runs": 36,
+       "youden": {
+        "sensitivity": 1.0,
+        "specificity": 0.0,
+        "threshold": 0.7637,
+        "youden_j": 0.0
+       }
+      },
+      "phase4:always_on": {
+       "auc": 0.3316,
+       "mean_id": 0.9131,
+       "mean_ood": 0.9154142857142856,
+       "n_id_runs": 14,
+       "n_ood_runs": 7,
+       "youden": {
+        "sensitivity": 0.9286,
+        "specificity": 0.1429,
+        "threshold": 0.77055,
+        "youden_j": 0.0714
+       }
+      },
+      "phase4:hybrid": {
+       "auc": 0.7551,
+       "mean_id": 0.923707142857143,
+       "mean_ood": 0.8823428571428572,
+       "n_id_runs": 14,
+       "n_ood_runs": 7,
+       "youden": {
+        "sensitivity": 0.6429,
+        "specificity": 0.8571,
+        "threshold": 0.941,
+        "youden_j": 0.5
+       }
+      },
+      "phase4:memory_exp": {
+       "auc": 0.3099,
+       "mean_id": 0.9268428571428571,
+       "mean_ood": 0.9302571428571429,
+       "n_id_runs": 28,
+       "n_ood_runs": 14,
+       "youden": {
+        "sensitivity": 1.0,
+        "specificity": 0.0714,
+        "threshold": 0.63715,
+        "youden_j": 0.0714
+       }
+      },
+      "phase4:no_views": {
+       "auc": 0.4694,
+       "mean_id": 0.8880714285714285,
+       "mean_ood": 0.8507285714285714,
+       "n_id_runs": 14,
+       "n_ood_runs": 7,
+       "youden": {
+        "sensitivity": 1.0,
+        "specificity": 0.1429,
+        "threshold": 0.47755,
+        "youden_j": 0.1429
+       }
+      },
+      "phase4:plain_summary": {
+       "auc": 0.4796,
+       "mean_id": 0.9019357142857143,
+       "mean_ood": 0.8795285714285714,
+       "n_id_runs": 14,
+       "n_ood_runs": 7,
+       "youden": {
+        "sensitivity": 1.0,
+        "specificity": 0.1429,
+        "threshold": 0.74875,
+        "youden_j": 0.1429
+       }
+      },
+      "phase4:selective_tools": {
+       "auc": 0.5306,
+       "mean_id": 0.9094142857142857,
+       "mean_ood": 0.9368285714285715,
+       "n_id_runs": 14,
+       "n_ood_runs": 7,
+       "youden": {
+        "sensitivity": 0.3571,
+        "specificity": 0.8571,
+        "threshold": 0.96685,
+        "youden_j": 0.2143
+       }
+      },
+      "phase4:stock": {
+       "auc": 0.5,
+       "mean_id": 0.8730321428571429,
+       "mean_ood": 0.8657214285714286,
+       "n_id_runs": 28,
+       "n_ood_runs": 14,
+       "youden": {
+        "sensitivity": 1.0,
+        "specificity": 0.1429,
+        "threshold": 0.6241,
+        "youden_j": 0.1429
+       }
+      },
+      "phase4:views": {
+       "auc": 0.4834,
+       "mean_id": 0.9339964285714286,
+       "mean_ood": 0.9499785714285714,
+       "n_id_runs": 28,
+       "n_ood_runs": 14,
+       "youden": {
+        "sensitivity": 0.4643,
+        "specificity": 0.7143,
+        "threshold": 0.97545,
+        "youden_j": 0.1786
+       }
+      },
+      "phase4:views_exp": {
+       "auc": 0.3916,
+       "mean_id": 0.8984035714285714,
+       "mean_ood": 0.9523428571428572,
+       "n_id_runs": 28,
+       "n_ood_runs": 14,
+       "youden": {
+        "sensitivity": 0.1071,
+        "specificity": 0.9286,
+        "threshold": 0.985,
+        "youden_j": 0.0357
+       }
+      }
+     },
+     "ci95": [
+      0.2755,
+      0.4751
+     ],
+     "n_id_clusters": 37,
+     "n_id_runs": 262,
+     "n_id_tasks": 40,
+     "n_ood_clusters": 17,
+     "n_ood_runs": 127,
+     "n_ood_tasks": 18,
+     "p_mc_se": 0.001074,
+     "p_perm_one_sided": 0.9942,
+     "permutations": 4999,
+     "youden_pooled": {
+      "sensitivity": 1.0,
+      "specificity": 0.0236,
+      "threshold": 0.53345,
+      "youden_j": 0.0236
+     }
+    }
+   }
+  },
+  "lid1_auc_at_least_min": true,
+  "measure": "sim_knn_success",
+  "min_auc": 0.6,
+  "ood_families": [
+   "raf",
+   "logprof"
+  ],
+  "primary_representation": "prefix_surface",
+  "representations": {
+   "abstract": {
+    "arms": [
+     "calibration:stock",
+     "phase4:always_on",
+     "phase4:hybrid",
+     "phase4:memory_exp",
+     "phase4:no_views",
+     "phase4:plain_summary",
+     "phase4:selective_tools",
+     "phase4:stock",
+     "phase4:views",
+     "phase4:views_exp"
+    ],
+    "auc": 0.7036,
+    "available": true,
+    "bootstrap_iters": 2000,
+    "by_arm": {
+     "calibration:stock": {
+      "auc": 0.7632,
+      "mean_id": 0.726145,
+      "mean_ood": 0.6612083333333333,
+      "n_id_runs": 80,
+      "n_ood_runs": 36,
+      "youden": {
+       "sensitivity": 0.8375,
+       "specificity": 0.6111,
+       "threshold": 0.68385,
+       "youden_j": 0.4486
+      }
+     },
+     "phase4:always_on": {
+      "auc": 0.602,
+      "mean_id": 0.6306857142857142,
+      "mean_ood": 0.5823999999999999,
+      "n_id_runs": 14,
+      "n_ood_runs": 7,
+      "youden": {
+       "sensitivity": 1.0,
+       "specificity": 0.4286,
+       "threshold": 0.52765,
+       "youden_j": 0.4286
+      }
+     },
+     "phase4:hybrid": {
+      "auc": 0.6837,
+      "mean_id": 0.6641142857142857,
+      "mean_ood": 0.6088428571428571,
+      "n_id_runs": 14,
+      "n_ood_runs": 7,
+      "youden": {
+       "sensitivity": 0.4286,
+       "specificity": 1.0,
+       "threshold": 0.70395,
+       "youden_j": 0.4286
+      }
+     },
+     "phase4:memory_exp": {
+      "auc": 0.5995,
+      "mean_id": 0.6973571428571429,
+      "mean_ood": 0.6556071428571428,
+      "n_id_runs": 28,
+      "n_ood_runs": 14,
+      "youden": {
+       "sensitivity": 0.7143,
+       "specificity": 0.5714,
+       "threshold": 0.66745,
+       "youden_j": 0.2857
+      }
+     },
+     "phase4:no_views": {
+      "auc": 0.6837,
+      "mean_id": 0.6442928571428571,
+      "mean_ood": 0.6061428571428572,
+      "n_id_runs": 14,
+      "n_ood_runs": 7,
+      "youden": {
+       "sensitivity": 0.3571,
+       "specificity": 1.0,
+       "threshold": 0.6607,
+       "youden_j": 0.3571
+      }
+     },
+     "phase4:plain_summary": {
+      "auc": 0.7347,
+      "mean_id": 0.6577571428571429,
+      "mean_ood": 0.5965714285714286,
+      "n_id_runs": 14,
+      "n_ood_runs": 7,
+      "youden": {
+       "sensitivity": 0.8571,
+       "specificity": 0.5714,
+       "threshold": 0.60225,
+       "youden_j": 0.4286
+      }
+     },
+     "phase4:selective_tools": {
+      "auc": 0.5204,
+      "mean_id": 0.6271000000000001,
+      "mean_ood": 0.6227571428571429,
+      "n_id_runs": 14,
+      "n_ood_runs": 7,
+      "youden": {
+       "sensitivity": 0.3571,
+       "specificity": 0.8571,
+       "threshold": 0.68305,
+       "youden_j": 0.2143
+      }
+     },
+     "phase4:stock": {
+      "auc": 0.5765,
+      "mean_id": 0.6500035714285713,
+      "mean_ood": 0.6316714285714287,
+      "n_id_runs": 28,
+      "n_ood_runs": 14,
+      "youden": {
+       "sensitivity": 0.7857,
+       "specificity": 0.4286,
+       "threshold": 0.6178,
+       "youden_j": 0.2143
+      }
+     },
+     "phase4:views": {
+      "auc": 0.6543,
+      "mean_id": 0.6954892857142857,
+      "mean_ood": 0.6500928571428571,
+      "n_id_runs": 28,
+      "n_ood_runs": 14,
+      "youden": {
+       "sensitivity": 0.8214,
+       "specificity": 0.5,
+       "threshold": 0.6722,
+       "youden_j": 0.3214
+      }
+     },
+     "phase4:views_exp": {
+      "auc": 0.6199,
+      "mean_id": 0.6685785714285714,
+      "mean_ood": 0.6388571428571429,
+      "n_id_runs": 28,
+      "n_ood_runs": 14,
+      "youden": {
+       "sensitivity": 0.3929,
+       "specificity": 0.8571,
+       "threshold": 0.7104,
+       "youden_j": 0.25
+      }
+     }
+    },
+    "ci95": [
+     0.5951,
+     0.8221
+    ],
+    "n_id_clusters": 37,
+    "n_id_runs": 262,
+    "n_id_tasks": 40,
+    "n_ood_clusters": 17,
+    "n_ood_runs": 127,
+    "n_ood_tasks": 18,
+    "p_mc_se": 0.0002,
+    "p_perm_one_sided": 0.0002,
+    "permutations": 4999,
+    "youden_pooled": {
+     "sensitivity": 0.5763,
+     "specificity": 0.685,
+     "threshold": 0.6858,
+     "youden_j": 0.2614
+    }
+   },
+   "prefix_abstract": {
+    "arms": [
+     "calibration:stock",
+     "phase4:always_on",
+     "phase4:hybrid",
+     "phase4:memory_exp",
+     "phase4:no_views",
+     "phase4:plain_summary",
+     "phase4:selective_tools",
+     "phase4:stock",
+     "phase4:views",
+     "phase4:views_exp"
+    ],
+    "auc": 0.6571,
+    "available": true,
+    "bootstrap_iters": 2000,
+    "by_arm": {
+     "calibration:stock": {
+      "auc": 0.6868,
+      "mean_id": 0.67589125,
+      "mean_ood": 0.6132527777777779,
+      "n_id_runs": 80,
+      "n_ood_runs": 36,
+      "youden": {
+       "sensitivity": 0.7625,
+       "specificity": 0.6389,
+       "threshold": 0.639,
+       "youden_j": 0.4014
+      }
+     },
+     "phase4:always_on": {
+      "auc": 0.5714,
+      "mean_id": 0.6500285714285715,
+      "mean_ood": 0.6065857142857143,
+      "n_id_runs": 14,
+      "n_ood_runs": 7,
+      "youden": {
+       "sensitivity": 0.7857,
+       "specificity": 0.5714,
+       "threshold": 0.649,
+       "youden_j": 0.3571
+      }
+     },
+     "phase4:hybrid": {
+      "auc": 0.6735,
+      "mean_id": 0.6538857142857143,
+      "mean_ood": 0.6014571428571429,
+      "n_id_runs": 14,
+      "n_ood_runs": 7,
+      "youden": {
+       "sensitivity": 0.8571,
+       "specificity": 0.7143,
+       "threshold": 0.60945,
+       "youden_j": 0.5714
+      }
+     },
+     "phase4:memory_exp": {
+      "auc": 0.6582,
+      "mean_id": 0.6850892857142857,
+      "mean_ood": 0.6279071428571428,
+      "n_id_runs": 28,
+      "n_ood_runs": 14,
+      "youden": {
+       "sensitivity": 0.9286,
+       "specificity": 0.4286,
+       "threshold": 0.60345,
+       "youden_j": 0.3571
+      }
+     },
+     "phase4:no_views": {
+      "auc": 0.551,
+      "mean_id": 0.6308714285714286,
+      "mean_ood": 0.5932285714285713,
+      "n_id_runs": 14,
+      "n_ood_runs": 7,
+      "youden": {
+       "sensitivity": 0.7143,
+       "specificity": 0.5714,
+       "threshold": 0.6008,
+       "youden_j": 0.2857
+      }
+     },
+     "phase4:plain_summary": {
+      "auc": 0.6122,
+      "mean_id": 0.6447857142857142,
+      "mean_ood": 0.6022571428571428,
+      "n_id_runs": 14,
+      "n_ood_runs": 7,
+      "youden": {
+       "sensitivity": 0.7143,
+       "specificity": 0.5714,
+       "threshold": 0.634,
+       "youden_j": 0.2857
+      }
+     },
+     "phase4:selective_tools": {
+      "auc": 0.4694,
+      "mean_id": 0.6416357142857143,
+      "mean_ood": 0.6504,
+      "n_id_runs": 14,
+      "n_ood_runs": 7,
+      "youden": {
+       "sensitivity": 0.4286,
+       "specificity": 0.7143,
+       "threshold": 0.6885,
+       "youden_j": 0.1429
+      }
+     },
+     "phase4:stock": {
+      "auc": 0.5969,
+      "mean_id": 0.6461535714285714,
+      "mean_ood": 0.6021571428571428,
+      "n_id_runs": 28,
+      "n_ood_runs": 14,
+      "youden": {
+       "sensitivity": 0.9643,
+       "specificity": 0.3571,
+       "threshold": 0.54605,
+       "youden_j": 0.3214
+      }
+     },
+     "phase4:views": {
+      "auc": 0.75,
+      "mean_id": 0.7134892857142857,
+      "mean_ood": 0.6433857142857143,
+      "n_id_runs": 28,
+      "n_ood_runs": 14,
+      "youden": {
+       "sensitivity": 0.7857,
+       "specificity": 0.7857,
+       "threshold": 0.6746,
+       "youden_j": 0.5714
+      }
+     },
+     "phase4:views_exp": {
+      "auc": 0.5077,
+      "mean_id": 0.6640178571428572,
+      "mean_ood": 0.6520571428571429,
+      "n_id_runs": 28,
+      "n_ood_runs": 14,
+      "youden": {
+       "sensitivity": 0.9286,
+       "specificity": 0.2143,
+       "threshold": 0.58245,
+       "youden_j": 0.1429
+      }
+     }
+    },
+    "ci95": [
+     0.5151,
+     0.8038
+    ],
+    "n_id_clusters": 37,
+    "n_id_runs": 262,
+    "n_id_tasks": 40,
+    "n_ood_clusters": 17,
+    "n_ood_runs": 127,
+    "n_ood_tasks": 18,
+    "p_mc_se": 0.001196,
+    "p_perm_one_sided": 0.0072,
+    "permutations": 4999,
+    "youden_pooled": {
+     "sensitivity": 0.8359,
+     "specificity": 0.4331,
+     "threshold": 0.6105,
+     "youden_j": 0.2689
+    }
+   },
+   "prefix_surface": {
+    "arms": [
+     "calibration:stock",
+     "phase4:always_on",
+     "phase4:hybrid",
+     "phase4:memory_exp",
+     "phase4:no_views",
+     "phase4:plain_summary",
+     "phase4:selective_tools",
+     "phase4:stock",
+     "phase4:views",
+     "phase4:views_exp"
+    ],
+    "auc": 0.6922,
+    "available": true,
+    "bootstrap_iters": 2000,
+    "by_arm": {
+     "calibration:stock": {
+      "auc": 0.7332,
+      "mean_id": 0.6628525,
+      "mean_ood": 0.605111111111111,
+      "n_id_runs": 80,
+      "n_ood_runs": 36,
+      "youden": {
+       "sensitivity": 0.875,
+       "specificity": 0.5556,
+       "threshold": 0.60815,
+       "youden_j": 0.4306
+      }
+     },
+     "phase4:always_on": {
+      "auc": 0.6735,
+      "mean_id": 0.6120928571428571,
+      "mean_ood": 0.5612,
+      "n_id_runs": 14,
+      "n_ood_runs": 7,
+      "youden": {
+       "sensitivity": 0.8571,
+       "specificity": 0.5714,
+       "threshold": 0.60625,
+       "youden_j": 0.4286
+      }
+     },
+     "phase4:hybrid": {
+      "auc": 0.7857,
+      "mean_id": 0.6239071428571429,
+      "mean_ood": 0.5564571428571429,
+      "n_id_runs": 14,
+      "n_ood_runs": 7,
+      "youden": {
+       "sensitivity": 0.7143,
+       "specificity": 0.8571,
+       "threshold": 0.6115,
+       "youden_j": 0.5714
+      }
+     },
+     "phase4:memory_exp": {
+      "auc": 0.6429,
+      "mean_id": 0.6635464285714285,
+      "mean_ood": 0.6046928571428571,
+      "n_id_runs": 28,
+      "n_ood_runs": 14,
+      "youden": {
+       "sensitivity": 1.0,
+       "specificity": 0.3571,
+       "threshold": 0.53635,
+       "youden_j": 0.3571
+      }
+     },
+     "phase4:no_views": {
+      "auc": 0.6327,
+      "mean_id": 0.6321,
+      "mean_ood": 0.5851428571428572,
+      "n_id_runs": 14,
+      "n_ood_runs": 7,
+      "youden": {
+       "sensitivity": 0.7857,
+       "specificity": 0.5714,
+       "threshold": 0.6085,
+       "youden_j": 0.3571
+      }
+     },
+     "phase4:plain_summary": {
+      "auc": 0.7041,
+      "mean_id": 0.6251857142857142,
+      "mean_ood": 0.5884,
+      "n_id_runs": 14,
+      "n_ood_runs": 7,
+      "youden": {
+       "sensitivity": 0.5714,
+       "specificity": 0.8571,
+       "threshold": 0.6421,
+       "youden_j": 0.4286
+      }
+     },
+     "phase4:selective_tools": {
+      "auc": 0.551,
+      "mean_id": 0.6144285714285714,
+      "mean_ood": 0.6177571428571429,
+      "n_id_runs": 14,
+      "n_ood_runs": 7,
+      "youden": {
+       "sensitivity": 0.5714,
+       "specificity": 0.7143,
+       "threshold": 0.64825,
+       "youden_j": 0.2857
+      }
+     },
+     "phase4:stock": {
+      "auc": 0.6977,
+      "mean_id": 0.6243714285714285,
+      "mean_ood": 0.5662214285714285,
+      "n_id_runs": 28,
+      "n_ood_runs": 14,
+      "youden": {
+       "sensitivity": 0.5714,
+       "specificity": 0.8571,
+       "threshold": 0.6448,
+       "youden_j": 0.4286
+      }
+     },
+     "phase4:views": {
+      "auc": 0.6301,
+      "mean_id": 0.6239035714285714,
+      "mean_ood": 0.5882428571428572,
+      "n_id_runs": 28,
+      "n_ood_runs": 14,
+      "youden": {
+       "sensitivity": 0.7857,
+       "specificity": 0.5714,
+       "threshold": 0.6016,
+       "youden_j": 0.3571
+      }
+     },
+     "phase4:views_exp": {
+      "auc": 0.5255,
+      "mean_id": 0.5836607142857143,
+      "mean_ood": 0.5702142857142857,
+      "n_id_runs": 28,
+      "n_ood_runs": 14,
+      "youden": {
+       "sensitivity": 0.7857,
+       "specificity": 0.4286,
+       "threshold": 0.5618,
+       "youden_j": 0.2143
+      }
+     }
+    },
+    "ci95": [
+     0.556,
+     0.829
+    ],
+    "n_id_clusters": 37,
+    "n_id_runs": 262,
+    "n_id_tasks": 40,
+    "n_ood_clusters": 17,
+    "n_ood_runs": 127,
+    "n_ood_tasks": 18,
+    "p_mc_se": 0.00049,
+    "p_perm_one_sided": 0.0012,
+    "permutations": 4999,
+    "youden_pooled": {
+     "sensitivity": 0.7595,
+     "specificity": 0.5354,
+     "threshold": 0.6081,
+     "youden_j": 0.295
+    }
+   },
+   "surface": {
+    "arms": [
+     "calibration:stock",
+     "phase4:always_on",
+     "phase4:hybrid",
+     "phase4:memory_exp",
+     "phase4:no_views",
+     "phase4:plain_summary",
+     "phase4:selective_tools",
+     "phase4:stock",
+     "phase4:views",
+     "phase4:views_exp"
+    ],
+    "auc": 0.6552,
+    "available": true,
+    "bootstrap_iters": 2000,
+    "by_arm": {
+     "calibration:stock": {
+      "auc": 0.7441,
+      "mean_id": 0.70062125,
+      "mean_ood": 0.6311944444444444,
+      "n_id_runs": 80,
+      "n_ood_runs": 36,
+      "youden": {
+       "sensitivity": 0.675,
+       "specificity": 0.75,
+       "threshold": 0.68405,
+       "youden_j": 0.425
+      }
+     },
+     "phase4:always_on": {
+      "auc": 0.6327,
+      "mean_id": 0.5804714285714285,
+      "mean_ood": 0.5261142857142856,
+      "n_id_runs": 14,
+      "n_ood_runs": 7,
+      "youden": {
+       "sensitivity": 0.7143,
+       "specificity": 0.7143,
+       "threshold": 0.5697,
+       "youden_j": 0.4286
+      }
+     },
+     "phase4:hybrid": {
+      "auc": 0.7143,
+      "mean_id": 0.5940428571428571,
+      "mean_ood": 0.5518571428571428,
+      "n_id_runs": 14,
+      "n_ood_runs": 7,
+      "youden": {
+       "sensitivity": 0.5,
+       "specificity": 1.0,
+       "threshold": 0.63755,
+       "youden_j": 0.5
+      }
+     },
+     "phase4:memory_exp": {
+      "auc": 0.5077,
+      "mean_id": 0.6332535714285715,
+      "mean_ood": 0.6142714285714286,
+      "n_id_runs": 28,
+      "n_ood_runs": 14,
+      "youden": {
+       "sensitivity": 0.8929,
+       "specificity": 0.3571,
+       "threshold": 0.5468,
+       "youden_j": 0.25
+      }
+     },
+     "phase4:no_views": {
+      "auc": 0.4694,
+      "mean_id": 0.62985,
+      "mean_ood": 0.6243285714285715,
+      "n_id_runs": 14,
+      "n_ood_runs": 7,
+      "youden": {
+       "sensitivity": 0.7143,
+       "specificity": 0.4286,
+       "threshold": 0.63025,
+       "youden_j": 0.1429
+      }
+     },
+     "phase4:plain_summary": {
+      "auc": 0.6224,
+      "mean_id": 0.6173857142857143,
+      "mean_ood": 0.5977285714285714,
+      "n_id_runs": 14,
+      "n_ood_runs": 7,
+      "youden": {
+       "sensitivity": 0.4286,
+       "specificity": 0.8571,
+       "threshold": 0.6585,
+       "youden_j": 0.2857
+      }
+     },
+     "phase4:selective_tools": {
+      "auc": 0.3878,
+      "mean_id": 0.56145,
+      "mean_ood": 0.5776714285714286,
+      "n_id_runs": 14,
+      "n_ood_runs": 7,
+      "youden": {
+       "sensitivity": 0.1429,
+       "specificity": 1.0,
+       "threshold": 0.6207,
+       "youden_j": 0.1429
+      }
+     },
+     "phase4:stock": {
+      "auc": 0.5561,
+      "mean_id": 0.6032428571428571,
+      "mean_ood": 0.5960142857142857,
+      "n_id_runs": 28,
+      "n_ood_runs": 14,
+      "youden": {
+       "sensitivity": 0.3571,
+       "specificity": 0.9286,
+       "threshold": 0.6832,
+       "youden_j": 0.2857
+      }
+     },
+     "phase4:views": {
+      "auc": 0.486,
+      "mean_id": 0.5861999999999999,
+      "mean_ood": 0.5873785714285714,
+      "n_id_runs": 28,
+      "n_ood_runs": 14,
+      "youden": {
+       "sensitivity": 0.8214,
+       "specificity": 0.2857,
+       "threshold": 0.5498,
+       "youden_j": 0.1071
+      }
+     },
+     "phase4:views_exp": {
+      "auc": 0.5306,
+      "mean_id": 0.5606714285714286,
+      "mean_ood": 0.5497500000000001,
+      "n_id_runs": 28,
+      "n_ood_runs": 14,
+      "youden": {
+       "sensitivity": 0.4286,
+       "specificity": 0.7143,
+       "threshold": 0.59245,
+       "youden_j": 0.1429
+      }
+     }
+    },
+    "ci95": [
+     0.5465,
+     0.7813
+    ],
+    "n_id_clusters": 37,
+    "n_id_runs": 262,
+    "n_id_tasks": 40,
+    "n_ood_clusters": 17,
+    "n_ood_runs": 127,
+    "n_ood_tasks": 18,
+    "p_mc_se": 0.00072,
+    "p_perm_one_sided": 0.0026,
+    "permutations": 4999,
+    "youden_pooled": {
+     "sensitivity": 0.6069,
+     "specificity": 0.5669,
+     "threshold": 0.61695,
+     "youden_j": 0.1738
+    }
+   }
+  },
+  "rule": "primary representation = the prefix candidate with the highest arm-stratified LID-1 AUC on DEV data (ties: prefix_abstract); LID-1 needs that AUC >= 0.6; length controls and full-trajectory representations are reported, never chosen"
+ },
+ "kind": "LID-1 on recorded P-track DEV runs (development evidence)",
+ "n_runs": 443,
+ "n_tasks": 58,
+ "not_a_predictor": "lid_telemetry's three-valued LID status embeds the run's own reward (neighbour-reward gap); it is never used as a predictor",
+ "outcome_leakage": {
+  "own_full_pass_auc": {
+   "abstract": {
+    "len_tokens_knn_success": 0.726,
+    "neighbor_reward": 0.7122,
+    "neighbor_reward_len": 0.6543,
+    "sim_knn_success": 0.7517
+   },
+   "prefix_abstract": {
+    "len_tokens_knn_success": 0.4838,
+    "neighbor_reward": 0.5517,
+    "neighbor_reward_len": 0.5879,
+    "sim_knn_success": 0.4332
+   },
+   "prefix_abstract_noprog": {
+    "len_tokens_knn_success": 0.4838,
+    "neighbor_reward": 0.5517,
+    "neighbor_reward_len": 0.5879,
+    "sim_knn_success": 0.4332
+   },
+   "prefix_surface": {
+    "len_tokens_knn_success": 0.4127,
+    "neighbor_reward": 0.5548,
+    "neighbor_reward_len": 0.5193,
+    "sim_knn_success": 0.4188
+   },
+   "prefix_surface_noprog": {
+    "len_tokens_knn_success": 0.4127,
+    "neighbor_reward": 0.5548,
+    "neighbor_reward_len": 0.5193,
+    "sim_knn_success": 0.4188
+   },
+   "surface": {
+    "len_tokens_knn_success": 0.6277,
+    "neighbor_reward": 0.6647,
+    "neighbor_reward_len": 0.5355,
+    "sim_knn_success": 0.6858
+   }
+  },
+  "runs": 262
+ },
+ "prefix": {
+  "k": 19,
+  "median_pre_edit_calls": 19.0,
+  "n_runs": 262,
+  "quartiles": [
+   13.25,
+   26.0
+  ],
+  "rule": "k = the median number of tool calls before the first edit over completed DEV single-fault runs of all arms (rounded up, at least 3), fitted on DEV/pilot data before the freeze",
+  "share_never_editing": 0.03816793893129771
+ },
+ "runs_by_arm_family_success": {
+  "calibration:stock|fault|fail": 10,
+  "calibration:stock|fault|pass": 70,
+  "calibration:stock|logprof|pass": 18,
+  "calibration:stock|raf|fail": 10,
+  "calibration:stock|raf|pass": 8,
+  "phase4:always_on|fault|fail": 5,
+  "phase4:always_on|fault|pass": 9,
+  "phase4:always_on|raf|fail": 4,
+  "phase4:always_on|raf|pass": 3,
+  "phase4:codemode|logprof|pass": 18,
+  "phase4:hybrid|fault|fail": 4,
+  "phase4:hybrid|fault|pass": 10,
+  "phase4:hybrid|raf|fail": 6,
+  "phase4:hybrid|raf|pass": 1,
+  "phase4:memory_exp|fault|fail": 10,
+  "phase4:memory_exp|fault|pass": 18,
+  "phase4:memory_exp|raf|fail": 10,
+  "phase4:memory_exp|raf|pass": 4,
+  "phase4:no_views|fault|fail": 4,
+  "phase4:no_views|fault|pass": 10,
+  "phase4:no_views|raf|fail": 5,
+  "phase4:no_views|raf|pass": 2,
+  "phase4:none|logprof|pass": 18,
+  "phase4:plain_summary|fault|fail": 6,
+  "phase4:plain_summary|fault|pass": 8,
+  "phase4:plain_summary|raf|fail": 5,
+  "phase4:plain_summary|raf|pass": 2,
+  "phase4:rlm|logprof|pass": 18,
+  "phase4:selective_tools|fault|fail": 5,
+  "phase4:selective_tools|fault|pass": 9,
+  "phase4:selective_tools|raf|fail": 5,
+  "phase4:selective_tools|raf|pass": 2,
+  "phase4:stock|fault|fail": 13,
+  "phase4:stock|fault|pass": 15,
+  "phase4:stock|raf|fail": 10,
+  "phase4:stock|raf|pass": 4,
+  "phase4:views_exp|fault|fail": 10,
+  "phase4:views_exp|fault|pass": 18,
+  "phase4:views_exp|raf|fail": 10,
+  "phase4:views_exp|raf|pass": 4,
+  "phase4:views|fault|fail": 8,
+  "phase4:views|fault|pass": 20,
+  "phase4:views|raf|fail": 8,
+  "phase4:views|raf|pass": 6
+ }
+}

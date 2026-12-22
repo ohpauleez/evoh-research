@@ -23,7 +23,7 @@ def test_config_layering_freezing_and_family_independence() -> None:
     assert resolved.role("executor").canonical == "github-copilot/gpt-6-luna#xhigh"
     assert resolved.role("improver_author").family == "anthropic"
     assert resolved.role("selector").family == "openai"
-    assert resolved.role("reviewer").family == "moonshot"
+    assert resolved.role("reviewer").family == "google"
     assert resolved.warnings == ()
 
     with pytest.raises(ConfigError, match="session overrides are rejected"):

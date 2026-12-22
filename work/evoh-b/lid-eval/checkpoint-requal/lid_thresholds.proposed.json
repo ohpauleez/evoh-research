@@ -1,0 +1,225 @@
+{
+ "condition1_margin": {
+  "id_minus_ood": 0.0869,
+  "margin": 0.0434,
+  "rule": "m_C1 = half the arm-weighted mean difference between DEV in-distribution (leave-one-task-out) and DEV out-of-distribution (a1) similarity in the primary representation; 0.05 when that difference is not positive"
+ },
+ "created": "2026-12-19",
+ "digest": "439bb10db49fb6144916fa16ed45ccc9e7c252b321ae0ff1b7c212b580d673f1",
+ "fit_data": {
+  "sources": [
+   "/tmp/evoh-lid-eval-private/requal/a3-dev"
+  ],
+  "splits": [
+   "DEV"
+  ]
+ },
+ "fit_rule": "youden (sensitivity + specificity - 1), midpoint between adjacent DEV scores",
+ "id_families": [
+  "fault"
+ ],
+ "k": 3,
+ "length_controls": {
+  "prefix_abstract": {
+   "len_calls_knn_success": {
+    "auc": 0.4773,
+    "ci95": [
+     0.4069,
+     0.557
+    ]
+   },
+   "len_tokens_knn_success": {
+    "auc": 0.408,
+    "ci95": [
+     0.3169,
+     0.5056
+    ]
+   }
+  },
+  "prefix_surface": {
+   "len_calls_knn_success": {
+    "auc": 0.4773,
+    "ci95": [
+     0.4069,
+     0.557
+    ]
+   },
+   "len_tokens_knn_success": {
+    "auc": 0.4439,
+    "ci95": [
+     0.3474,
+     0.5441
+    ]
+   }
+  }
+ },
+ "lid1_auc_at_least_min": true,
+ "measure": "sim_knn_success",
+ "min_auc": 0.6,
+ "note": "Re-qualification refit (A'3 DEV reference on the final pre-Stage-B epoch)",
+ "ood_families": [
+  "raf",
+  "logprof"
+ ],
+ "prefix": {
+  "k": 11,
+  "median_pre_edit_calls": 11.0,
+  "n_runs": 160,
+  "quartiles": [
+   8.0,
+   16.0
+  ],
+  "rule": "k = the median number of tool calls before the first edit over completed DEV single-fault runs of all arms (rounded up, at least 3), fitted on DEV/pilot data before the freeze",
+  "share_never_editing": 0.025
+ },
+ "prefix_k": 11,
+ "primary_representation": "prefix_abstract",
+ "primary_rule": "primary representation = the prefix candidate with the highest arm-stratified LID-1 AUC on DEV data (ties: prefix_abstract); LID-1 needs that AUC >= 0.6; length controls and full-trajectory representations are reported, never chosen",
+ "provisional": false,
+ "reference_families": [
+  "fault"
+ ],
+ "schema": "evoh.lid_thresholds/v1",
+ "thresholds": {
+  "abstract": {
+   "auc": 0.7423,
+   "available": true,
+   "by_arm": {
+    "h0": {
+     "sensitivity": 0.85,
+     "specificity": 0.8,
+     "threshold": 0.6988,
+     "youden_j": 0.65
+    },
+    "h0p": {
+     "sensitivity": 0.7625,
+     "specificity": 0.775,
+     "threshold": 0.6534,
+     "youden_j": 0.5375
+    },
+    "h0p-nohooks": {
+     "sensitivity": 0.725,
+     "specificity": 0.6,
+     "threshold": 0.6615,
+     "youden_j": 0.325
+    }
+   },
+   "ci95": [
+    0.6276,
+    0.8439
+   ],
+   "p_perm_one_sided": 0.001499,
+   "pooled": {
+    "sensitivity": 0.7562,
+    "specificity": 0.6875,
+    "threshold": 0.6617,
+    "youden_j": 0.4438
+   }
+  },
+  "prefix_abstract": {
+   "auc": 0.7337,
+   "available": true,
+   "by_arm": {
+    "h0": {
+     "sensitivity": 0.75,
+     "specificity": 0.85,
+     "threshold": 0.6815,
+     "youden_j": 0.6
+    },
+    "h0p": {
+     "sensitivity": 0.775,
+     "specificity": 0.675,
+     "threshold": 0.5675,
+     "youden_j": 0.45
+    },
+    "h0p-nohooks": {
+     "sensitivity": 0.875,
+     "specificity": 0.55,
+     "threshold": 0.5532,
+     "youden_j": 0.425
+    }
+   },
+   "ci95": [
+    0.6295,
+    0.8329
+   ],
+   "p_perm_one_sided": 0.0005,
+   "pooled": {
+    "sensitivity": 0.825,
+    "specificity": 0.5875,
+    "threshold": 0.5675,
+    "youden_j": 0.4125
+   }
+  },
+  "prefix_surface": {
+   "auc": 0.6991,
+   "available": true,
+   "by_arm": {
+    "h0": {
+     "sensitivity": 0.875,
+     "specificity": 0.8,
+     "threshold": 0.6152,
+     "youden_j": 0.675
+    },
+    "h0p": {
+     "sensitivity": 0.75,
+     "specificity": 0.55,
+     "threshold": 0.57685,
+     "youden_j": 0.3
+    },
+    "h0p-nohooks": {
+     "sensitivity": 0.875,
+     "specificity": 0.45,
+     "threshold": 0.5602,
+     "youden_j": 0.325
+    }
+   },
+   "ci95": [
+    0.592,
+    0.7979
+   ],
+   "p_perm_one_sided": 0.0005,
+   "pooled": {
+    "sensitivity": 0.6937,
+    "specificity": 0.675,
+    "threshold": 0.6029,
+    "youden_j": 0.3687
+   }
+  },
+  "surface": {
+   "auc": 0.6818,
+   "available": true,
+   "by_arm": {
+    "h0": {
+     "sensitivity": 0.8,
+     "specificity": 0.8,
+     "threshold": 0.6636,
+     "youden_j": 0.6
+    },
+    "h0p": {
+     "sensitivity": 0.6375,
+     "specificity": 0.7,
+     "threshold": 0.63545,
+     "youden_j": 0.3375
+    },
+    "h0p-nohooks": {
+     "sensitivity": 0.5,
+     "specificity": 0.75,
+     "threshold": 0.6809,
+     "youden_j": 0.25
+    }
+   },
+   "ci95": [
+    0.5614,
+    0.7995
+   ],
+   "p_perm_one_sided": 0.002999,
+   "pooled": {
+    "sensitivity": 0.5312,
+    "specificity": 0.7875,
+    "threshold": 0.6706,
+    "youden_j": 0.3188
+   }
+  }
+ }
+}

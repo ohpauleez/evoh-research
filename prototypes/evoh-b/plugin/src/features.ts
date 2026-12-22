@@ -11,6 +11,11 @@
  * - Capture-enabled sessions forward shell/edit tool results to the sidecar and are captured after
  *   `idleMinutes` without activity, or when the plugin unloads (only sessions with a pending capture or
  *   activity since their last capture, newest first).
+ * - Sessions with C11 programs also forward shell results (their saved outputs are program inputs), with or without
+ *   hooks; in sessions with C11 hooks (`hookTriggers`, controlled runs only) a failed test or
+ *   build command runs its hook (`session.hooks`) before the next model request, and the idle hook runs the
+ *   finish hook before the session goes idle. The hook result reaches the model as part of the per-turn block
+ *   after the history.
  * - The sidecar client sends `hello` (protocol `PLUGIN_PROTOCOL`) to every new sidecar process first; a
  *   mismatch on either side refuses the features visibly and is counted (`protocolRefusals`).
  *
@@ -41,7 +46,12 @@ export const EVOH_TOOLS: readonly string[] = [DISPATCH_DRAFT_TOOL, ...VERB_TOOLS
  * sub-call budget, reserved by the stream before the run; the `*_model` keys are the models the
  * stream resolved for sidecar sub-calls (`provider/model#variant`). `exec_lesson_inclusion` (an object
  * `{seed, p}`) randomizes which retrieved executor lessons are shown (P5). `program_locality`
- * (`bounded` | `unbounded`) is the C11 locality ablation (LID-5). Values are forwarded unchanged.
+ * (`bounded` | `unbounded`) is the C11 locality ablation (LID-5). `c11_hooks: false` disables the harness-driven C11
+ * program hooks of a run (programs stay listed: the `h0p-nohooks` arm); `c10_active: true` (set by the launcher when C10
+ * runs with the tree's frozen policy) lets the finish hook run; `c11_hooks_sha256` (the digest of the validated tree's
+ * hooks policy), `run_wall_s` (each episode's wall time, bounding hook runs) and `baseline_failing_tests` (the start
+ * state's failing visible tests: the triage hook shows only new failures) are set by the launcher. Values are
+ * forwarded unchanged.
  */
 export const FORCED_SETTING_KEYS = [
   "profile",
@@ -55,6 +65,11 @@ export const FORCED_SETTING_KEYS = [
   "seed_programs",
   "program_cap_usd",
   "program_locality",
+  "c11_hooks",
+  "c10_active",
+  "c11_hooks_sha256",
+  "run_wall_s",
+  "baseline_failing_tests",
   "exec_readonly",
   "exec_lesson_inclusion",
   "c12",
@@ -76,6 +91,15 @@ const RENDER_TIMEOUT_MS = 2_000;
 const CAPTURE_TIMEOUT_MS = 60_000;
 const VERB_TIMEOUT_MS = 10_000;
 const RLM_TIMEOUT_MS = 15 * 60_000;
+/**
+ * A hook runs one program per invocation, each bounded by the kernel's hook wall bound (core/c11_hooks.py
+ * `HOOK_MAX_WALL_S`, 120 s, and the episode's remaining wall time); a finish request runs at most 2 (its
+ * `max_per_run` bound), plus loading. This wait is only the plugin's dead-man bound.
+ */
+const HOOK_TIMEOUT_MS = 2 * (120 + 60) * 1_000;
+/** Kernel-defined C11 hook triggers the plugin drives (core/c11_hooks.py). */
+const TRIGGER_TEST_FAILED = "test_command_failed";
+const TRIGGER_FINISH = "finish_requested";
 const DISPOSE_CAPTURE_LIMIT = 10;
 const DEGRADED_MS = 60_000;
 const OBSERVED_TOOLS: ReadonlySet<string> = new Set(["shell", "bash", "edit", "write", "patch", "multiedit", "apply_patch"]);
@@ -86,7 +110,7 @@ const RELOADING_ACTIONS: ReadonlySet<string> = new Set(["harness.reload", "recom
 
 /** Sidecar protocol this plugin speaks; both sides refuse any other version (core/sidecar.py PROTOCOL_VERSION). */
 export const PLUGIN_PROTOCOL = 3;
-export const PLUGIN_VERSION = "evoh-plugin-0.7";
+export const PLUGIN_VERSION = "evoh-plugin-0.8";
 /** The first line this plugin sends to every new sidecar process. */
 export const HELLO_PARAMS: Readonly<Record<string, unknown>> = {
   protocol: PLUGIN_PROTOCOL,
@@ -126,6 +150,8 @@ interface SessionCache {
   capturedAt: number;
   /** The sidecar harness generation these settings came from (re-opened when it changes). */
   generation: number;
+  /** C11 hook triggers active for this session (`hookTriggers` of `session.open`; empty: no hooks). */
+  hookTriggers: ReadonlySet<string>;
 }
 
 /** One tool call as kept for capture (the sidecar's observed copy is authoritative; this is the cache). */
@@ -158,6 +184,9 @@ export interface FeatureHealth {
   /** Feature calls refused because the sidecar protocol was not (yet) negotiated; qualification requires 0. */
   readonly protocolRefusals: number;
   readonly protocolState: "unknown" | "ok" | "mismatch";
+  /** `session.hooks` calls (C11 hooks) and the ones that failed or timed out. */
+  readonly hookRuns: number;
+  readonly hookFailures: number;
 }
 
 /**
@@ -391,6 +420,8 @@ export class EvohFeatures {
   private observeFailures = 0;
   private captureCount = 0;
   private captureFailures = 0;
+  private hookRuns = 0;
+  private hookFailures = 0;
   private idleMinutes = 30;
   private degradedUntil = 0;
   private protocolMismatch = false;
@@ -447,6 +478,8 @@ export class EvohFeatures {
       dailyProtocolError: this.dailyProtocolError,
       protocolRefusals: this.protocolRefusals,
       protocolState: this.protocolMismatch ? "mismatch" : this.protocolOk ? "ok" : "unknown",
+      hookRuns: this.hookRuns,
+      hookFailures: this.hookFailures,
     };
   }
 
@@ -532,6 +565,7 @@ export class EvohFeatures {
     const prior = this.sessions.get(sessionID);
     const tools = Array.isArray(settings["tools"]) ? settings["tools"].filter((t): t is string => typeof t === "string") : [];
     const features = isRecord(settings["features"]) ? settings["features"] : {};
+    const triggers = settings["hookTriggers"];
     this.sessions.set(sessionID, {
       profile: String(settings["profile"] ?? "stock"),
       tools: new Set(tools),
@@ -546,6 +580,10 @@ export class EvohFeatures {
       activityAt: prior?.activityAt ?? 0,
       capturedAt: prior?.capturedAt ?? 0,
       generation: this.settingsGeneration,
+      // Only `session.open` reports the triggers; other settings replies (e.g. `session.set`) keep them.
+      hookTriggers: Array.isArray(triggers)
+        ? new Set(triggers.filter((t): t is string => typeof t === "string"))
+        : (prior?.hookTriggers ?? new Set<string>()),
     });
   }
 
@@ -663,7 +701,10 @@ export class EvohFeatures {
       return;
     }
     const s = this.sessions.get(sessionID) ?? (await this.session(sessionID));
-    if (s === undefined || (!s.capture && s.features["views"] !== true)) {
+    // Observed: capture sessions, views sessions, and every session with C11 programs (its saved outputs are inputs
+    // its programs may read, with or without hooks, so `h0p` and `h0p-nohooks` differ only in the hooks).
+    if (s === undefined || (!s.capture && s.features["views"] !== true && s.features["programs"] !== true
+        && !s.tools.has(PROGRAM_TOOL) && !s.hookTriggers.has(TRIGGER_TEST_FAILED))) {
       return;
     }
     this.markActive(sessionID, s);
@@ -693,6 +734,11 @@ export class EvohFeatures {
       if (res.ok && isRecord(res.value) && Array.isArray(res.value["verification"])) {
         verification = res.value["verification"].filter(isRecord);
         this.noteGeneration(res.value);
+        // A failed test or build command queued a C11 hook: run it before the next model request sees the result.
+        const pending = res.value["hooksPending"];
+        if (typeof pending === "number" && pending > 0) {
+          await this.runHooks(sessionID, s, "observed");
+        }
       } else if (!res.ok) {
         this.observeFailures += 1;
         this.noteFailure(res.error.code);
@@ -715,6 +761,28 @@ export class EvohFeatures {
     }
   }
 
+  /**
+   * Run this session's C11 hooks in the sidecar (`session.hooks`) and wait for them, so their verified result is in
+   * the next model request: queued test-failure triggers (`observed`), or the finish trigger (`finish_requested`,
+   * from the idle hook, before the session goes idle and so before a runner's C10 decision). A failure or timeout
+   * is counted, never thrown, and never opens the degraded window (a long hook is not a dead sidecar).
+   */
+  private async runHooks(sessionID: string, s: SessionCache, event: "observed" | "finish_requested"): Promise<void> {
+    if (!(await this.ensureDailyProtocol())) {
+      this.omit(s, this.dailyProtocolError);
+      return;
+    }
+    this.hookRuns += 1;
+    const res = await this.sidecar.request("session.hooks", { sessionID, event }, HOOK_TIMEOUT_MS);
+    if (!res.ok) {
+      this.hookFailures += 1;
+      this.omit(s, `c11 hooks (${event}): ${res.error.message}`);
+      if (res.error.code !== "timeout") this.noteFailure(res.error.code);
+      return;
+    }
+    if (isRecord(res.value)) this.noteGeneration(res.value);
+  }
+
   /** Any activity cancels a pending idle capture; the next idle restarts the clock. An empty `sessionID`
    * only clears the clock (capture bookkeeping), it is not activity. */
   public markActive(sessionID: string, s?: SessionCache): void {
@@ -731,7 +799,11 @@ export class EvohFeatures {
     }
   }
 
-  /** `experimental.idle` hook body: start the idle-capture clock for capture-enabled sessions. */
+  /**
+   * `experimental.idle` hook body: OpenCode runs it when the session finished its model work, just before the session
+   * goes idle. A session with a C11 `finish_requested` hook runs it here first (awaited, so it completes before
+   * the session is idle); then the idle-capture clock starts for capture-enabled sessions.
+   */
   public async onIdle(sessionID: string): Promise<void> {
     if (this.ownSessions.has(sessionID)) {
       return;
@@ -739,6 +811,9 @@ export class EvohFeatures {
     const s = await this.session(sessionID);
     if (s === undefined) {
       return;
+    }
+    if (s.hookTriggers.has(TRIGGER_FINISH)) {
+      await this.runHooks(sessionID, s, "finish_requested");
     }
     const res = await this.sidecar.request("session.activity", { sessionID }, RENDER_TIMEOUT_MS);
     if (res.ok && isRecord(res.value) && typeof res.value["idleMinutes"] === "number" && this.opts.idleMinutesOverride === undefined) {

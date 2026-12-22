@@ -30,8 +30,14 @@ Critical properties (each has a test in `tests/test_frozen_eval.py` that fails w
 - **Freeze.** HOLDOUT tasks, the `confirmatory` PROSPECTIVE panel and evaluation-only DEV tasks open only for a
   confirmatory spec whose `analysis_code_sha256` equals the hash frozen in `protocol/freeze.json` (`analysis_code_check`
   before planning, `exposure_decision` again at every admission); without a freeze record they are refused.
+- **Pilot development.** A DEV composite whose manifest row has `cg_role: pilot_development` (pilot B's triples) is
+  development material, not evaluation material: it is not evaluation-only and runs only under purpose `pilot` or
+  `reference` (never in a confirmatory spec), with every run an exposure row and a private output directory, as for a
+  held-out task. Streams keep withholding it (`learning_eligible: false`, `composed`; `heldout_pool`); rows mark it
+  `pilot_development` so no confirmatory analysis counts it.
 - **Custody.** With held-out or evaluation-only tasks the output directory must be private (outside the repository
-  and every git work tree, never under a stream task root) and PROSPECTIVE bundles never lie in a git work tree
+  and every git work tree, or in a persistent private directory of one (`persistent_private_dir_ok`); never under a
+  stream task root) and PROSPECTIVE bundles never lie in a git work tree
   (`check_custody`). Rows keep no held-out content: sub-call checks are reduced to `SUBCALL_CHECK_KEYS`.
 - **E4 schedule.** The (task, arm, replicate) order is a seeded randomized complete-block design (blocks of one
   task and replicate in random order, arms shuffled within each block), reproducible from the seed and written
@@ -49,7 +55,15 @@ Critical properties (each has a test in `tests/test_frozen_eval.py` that fails w
   keys aside), mode (live or mock), executor configuration, configuration digest, schedule and arms as first resolved
   (frozen in `eval.json`); the first invocation's code and infra identity stay the record's, and a changed infra
   epoch is listed (each row carries its own). A confirmatory evaluation refuses a resume under another infra epoch or
-  analysis-code hash.
+  analysis-code hash. A free-disk preflight (`[runtime] min_free_disk_gb`, default 4 GiB) before every dispatch stops
+  the evaluation cleanly (`disk_low`, the unit stays pending) when the evaluation, workspace or temporary filesystem
+  runs low.
+
+Hooks and coverage: an arm's `hooks` (default `[mechanisms] c11_hooks`, on) runs the harness-driven program hooks when
+programs are on and its tree delivers `policies/c11_hooks.json` (package Q2a; part of H0p); `hooks: false` sets the
+forced setting `c11_hooks: false` as the stream's main arm does with the mechanism off (arm `h0p-nohooks`). Each row
+keeps who invoked each program call (`invoked_by`: `executor` or `hook:<name>`) and the counts
+`program_calls_executor` / `program_calls_hook` (descriptive LID coverage).
 
 Executor settings equal the stream main arm's for the same inputs (differential tests against
 `evo_runner.EvoTaskRunner`), with one intended difference: a frozen evaluation shows every retrieved lesson (the
@@ -106,7 +120,16 @@ STATUSES = ("completed", "infra_error", "refused", "spend_capped")
 TERMINAL_STATUSES = frozenset({"completed", "infra_error", "refused"})
 MAX_HOLDOUT_EVALUATIONS = 3  # ExposureLedger: a HOLDOUT group serves at most 3 decisions
 CONFIRMATORY_PANEL = "confirmatory"
+PILOT_PANEL = "pilot"
+# A sealed pool panel measured by probe mode only (`evoh eval probe`): opened like the confirmatory panel (a confirmatory
+# spec with the frozen analysis hash), never by an executor arm.
+PROBE_ONLY_PANEL = "probe_only"
+PROBE_ARM_PREFIX = "probe:"  # exposure-row arms of probe mode (`lid_probe`); reserved: no evaluation arm is named so
 UNSEEN_COMBINATION = "unseen_combination"  # the composer's `cg_role` of a composite (`compositional_tasks`; pinned by a test)
+# `cg_role` of a DEV composite built as pilot development material (pilot B): not evaluation-only, runs only under these
+# purposes (never confirmatory), every run logged as an exposure, outputs private.
+PILOT_DEVELOPMENT = "pilot_development"
+PILOT_DEVELOPMENT_PURPOSES = ("pilot", "reference")
 DEFAULT_MARGIN_USD = 0.25  # one unknown-cost allowance: in-flight runs are already charged by the guard
 DEFAULT_MOCK_CAP_USD = 25.0
 # Research defaults (the plan's evidence directory); `[paths] eval_exposure_log` overrides the log (a spec may only name
@@ -126,10 +149,17 @@ PROGRAM_ROLE_KEYS = (("program_sub_model", "program_sub"), ("rlm_root_model", "r
 PROGRAM_CALL_KEYS = ("call", "program", "program_hash", "source", "accepted", "abstained", "oracle_rejected",
                      "oracle_verified", "oracle_kind", "sub_calls", "cost_usd", "cost_unknown_calls",
                      "refused_sub_calls", "sub_call_model", "wall_s", "limit_violations", "locality", "program_locality",
-                     "sandboxed")
-# What a row keeps of one sub-call check: never the item, the ground truth, the model's answer or the input digest.
+                     "sandboxed", "invoked_by")
+# Who invoked a program call (package Q2a): the executor's own `evoh_program` call or a harness hook (`hook:<name>`).
+INVOKED_BY_EXECUTOR = "executor"
+_INVOKED_BY_RE = re.compile(r"^(executor|hook:[A-Za-z0-9][A-Za-z0-9_.:+-]{0,58})$")
+# What a row keeps of one sub-call check: never the item, the ground truth, the model's answer, the input digest or a
+# semantic check's private fields (`rule_answer`, `test_id`, `target`). `semantic` / `semantic_kind` (Q1: `fault_site`,
+# `same_change`) mark the checks labelled at analysis time; the `prompt_*` flags (Q1) say what the sub-call's prompt
+# held: a superset of the bounded prompt, a windowed log, whole sources (booleans, for the locality contrast).
+SUBCALL_PROMPT_FLAGS = ("prompt_superset", "prompt_log_windowed", "prompt_sources_included")
 SUBCALL_CHECK_KEYS = ("program_name", "sub_call", "oracle_kind", "oracle_passed", "passed", "linked", "input_chars",
-                      "locality")
+                      "locality", "semantic", "semantic_kind", *SUBCALL_PROMPT_FLAGS)
 _LABEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:+-]{0,63}$")
 _KIND_RE = re.compile(r"^(single|composite([2-9]))$")
 _NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:+-]{0,63}$")
@@ -146,12 +176,14 @@ RUN_ROW_FIELDS = (
     "p2p_regressions", "hidden_status", "hidden_evidence_class", "constituent_outcomes", "constituent_outcomes_note",
     # cost and effort
     "cost_usd", "cost_unknown_calls", "executor_cost_usd", "wall_s", "steps", "delivered", "episode_error",
-    # artifacts LID reads, program calls and executor settings
-    "trajectory_path", "episode_stream_path", "program_calls", "executor_settings", "c10_decision",
+    # artifacts LID reads, program calls (with their coverage: executor-chosen vs hook-driven) and executor settings
+    "trajectory_path", "episode_stream_path", "program_calls", "program_calls_executor", "program_calls_hook",
+    "executor_settings", "c10_decision",
     # the arm as run
-    "visibility_arm", "stock", "programs", "program_locality", "bank", "bank_view_written", "tree_id",
+    "visibility_arm", "stock", "programs", "program_locality", "hooks", "bank", "bank_view_written", "tree_id",
     "tree_fingerprint", "tree_source", "state_version", "identity_stamp", "infra_epoch", "bundle_digest",
-    "learning_eligible", "started_at", "finished_at", "recorded_at",
+    # pilot-development material (rows the analysis excludes by `cg_role`, whatever their purpose)
+    "learning_eligible", "pilot_development", "cg_role", "started_at", "finished_at", "recorded_at",
 )
 
 
@@ -315,6 +347,15 @@ class EvalTask:
     # A DEV task that is evaluation material, never learning material: its manifest row says `learning_eligible: false`,
     # or it is a composite (declared constituents, an `unseen_combination`, constituent ancestry or a `composed` source).
     evaluation_only: bool = False
+    # A DEV row with `cg_role: pilot_development`: development material (purposes `PILOT_DEVELOPMENT_PURPOSES` only),
+    # logged as an exposure, never evaluation-only and never in a confirmatory spec.
+    pilot_development: bool = False
+    cg_role: str = ""  # the split manifests' composite role (`unseen_combination`, `pilot_development`, ...), "" if none
+
+    @property
+    def logged(self) -> bool:
+        """Whether a run of this task is an exposure row (non-DEV, evaluation-only or pilot-development)."""
+        return self.split != SplitKind.DEV or self.evaluation_only or self.pilot_development
 
 
 @dataclass(frozen=True)
@@ -348,6 +389,10 @@ class EvalArm:
     strip_programs: bool = False
     c10: bool | None = None  # None: `[mechanisms] c10_required_checks`
     c12: bool | None = None  # None: `[mechanisms] c12_call_budget`
+    # Harness-driven program hooks (`HOOKS_POLICY_PATH`, package Q2a). None: `[mechanisms] c11_hooks` (default on); they
+    # run when programs are on and the tree delivers the hooks policy. False: the executor gets `c11_hooks: false`.
+    hooks: bool | None = None
+    replicates: int | None = None  # None: the spec's `replicates`
 
 
 @dataclass(frozen=True)
@@ -423,8 +468,10 @@ def _parse_arm(raw: Any, base: Path, errs: list[str], i: int) -> EvalArm | None:
     where = f"arm {name or i!r}"
     if not _NAME_RE.fullmatch(name):
         errs.append(f"arms[{i}]: name {name!r} must match {_NAME_RE.pattern}")
+    elif name.startswith(PROBE_ARM_PREFIX):
+        errs.append(f"arms[{i}]: name {name!r}: the prefix {PROBE_ARM_PREFIX!r} is reserved for probe mode")
     known = {"name", "mode", "tree", "stock", "programs", "program_locality", "visibility_arm", "bank", "strip_programs",
-             "c10", "c12", "note"}
+             "c10", "c12", "hooks", "replicates", "note"}
     for key in sorted(set(raw) - known):
         errs.append(f"{where}: unknown field {key!r}")
     mode = str(raw.get("mode") or "executor")
@@ -437,15 +484,20 @@ def _parse_arm(raw: Any, base: Path, errs: list[str], i: int) -> EvalArm | None:
     vis = str(raw.get("visibility_arm") or "none")
     if vis not in VISIBILITY_ARMS:
         errs.append(f"{where}: visibility_arm must be one of {list(VISIBILITY_ARMS)}, got {vis!r}")
+    reps = raw.get("replicates")
+    if reps is not None and (isinstance(reps, bool) or not isinstance(reps, int) or reps < 1):
+        errs.append(f"{where}: replicates must be an integer >= 1")
+        reps = None
     arm = EvalArm(
         name=name, tree=tree, mode=mode, stock=bool(_bool(raw, "stock", False, errs, where)),
         programs=_bool(raw, "programs", None, errs, where), program_locality=locality, visibility_arm=vis,
         bank=bool(_bool(raw, "bank", False, errs, where)), strip_programs=bool(_bool(raw, "strip_programs", False, errs, where)),
         c10=_bool(raw, "c10", None, errs, where), c12=_bool(raw, "c12", None, errs, where),
+        hooks=_bool(raw, "hooks", None, errs, where), replicates=reps,
     )
     if arm.stock and (tree.kind != "h0" or arm.programs or arm.bank or vis != "none" or arm.strip_programs
-                      or locality != "bounded" or arm.c10 or arm.c12):
-        errs.append(f"{where}: a stock arm runs stock OpenCode on H0 (tree h0, no programs, bank or visibility arm)")
+                      or locality != "bounded" or arm.c10 or arm.c12 or arm.hooks):
+        errs.append(f"{where}: a stock arm runs stock OpenCode on H0 (tree h0, no programs, hooks, bank or visibility arm)")
     if arm.bank and tree.kind != "state":
         errs.append(f"{where}: bank: true needs a state-version tree (the bank is the version's frozen bank)")
     lessons = vis in ("lessons", "view+lessons")
@@ -694,6 +746,7 @@ def route_tasks(tasks: Sequence[EvalTask], *, manifests: Sequence[Path], pool_ma
         except (ValueError, OSError) as exc:
             raise EvalSpecError(f"split manifests: {exc}") from None
     ineligible = learning_ineligible_ids(manifests)
+    own_splits = index.own_group_splits() if index is not None else {}
     pool: dict[str, PoolRow] = {}
     for pm in pool_manifests:
         for tid, row in load_pool_manifest(pm).items():
@@ -757,14 +810,24 @@ def route_tasks(tasks: Sequence[EvalTask], *, manifests: Sequence[Path], pool_ma
         if m is None or (m.group(2) and len(cons) != int(m.group(2))):
             errs.append(f"{t.task_id}: kind {kind} does not match its {len(cons)} constituents")
             continue
+        # A DEV row the manifests mark pilot development (`cg_role: pilot_development`): development material, not
+        # evaluation material (its purposes are restricted at planning and admission; streams still withhold it). Only
+        # when every document listing the task agrees (`load_split_index` refuses any disagreement), its rows say
+        # `learning_eligible: false`, it is a composite, and every lineage group is a DEV group of the manifests (none
+        # held out, none unknown). Otherwise the role fails closed: evaluation material.
+        pilot_development = (split == SplitKind.DEV and info is not None and info.cg_role == PILOT_DEVELOPMENT
+                             and prow is None and index is not None and index.learning_eligible.get(t.task_id) is False
+                             and t.task_id in ineligible and bool(cons) and kind.startswith("composite")
+                             and all(own_splits.get(g) == SplitKind.DEV for g in lineage))
         # P2's stream rule (`heldout_pool.stream_withheld_reason`) plus any declared composite: evaluation material only.
-        evaluation_only = split == SplitKind.DEV and (
+        evaluation_only = split == SplitKind.DEV and not pilot_development and (
             t.task_id in ineligible or bool(cons)
-            or (info is not None and (info.cg_role == UNSEEN_COMBINATION or bool(info.ancestry_group_ids)
+            or (info is not None and (info.cg_role in (UNSEEN_COMBINATION, PILOT_DEVELOPMENT) or bool(info.ancestry_group_ids)
                                       or info.source == "composed")))
         out.append(EvalTask(task_id=t.task_id, bundle=t.bundle, split=split, group_id=group, panel=panel, kind=kind,
                             constituents=tuple(cons), purpose=t.purpose, lineage_group_ids=lineage,
-                            sealed_digest=prow.content_digest if prow is not None else None, evaluation_only=evaluation_only))
+                            sealed_digest=prow.content_digest if prow is not None else None, evaluation_only=evaluation_only,
+                            pilot_development=pilot_development, cg_role=str(info.cg_role or "") if info is not None else ""))
     if errs:
         raise EvalSpecError("task routing refused:\n- " + "\n- ".join(errs))
     return out
@@ -797,20 +860,28 @@ def unit_key(task_id: str, arm: str, replicate: int) -> str:
     return f"{task_id}|{arm}|r{replicate}"
 
 
-def build_schedule(task_ids: Sequence[str], arms: Sequence[str], replicates: int, seed: int) -> list[ScheduleUnit]:
+def build_schedule(task_ids: Sequence[str], arms: Sequence[str], replicates: int, seed: int,
+                   arm_replicates: Mapping[str, int] | None = None) -> list[ScheduleUnit]:
     """The evaluation order: a randomized complete-block design, reproducible from `seed` and the unit set.
 
     A block is one (task, replicate); blocks run in a seeded random order and the arms are shuffled within each
     block, so every arm meets the same tasks at nearly the same time (provider drift hits all arms alike). Every
-    unit is run (complete crossover), so each unit's assignment probability is 1."""
+    unit is run (complete crossover), so each unit's assignment probability is 1. `arm_replicates` gives an arm its own
+    replicate count (an arm's own `replicates`): replicate block r holds the arms with at least r replicates. With
+    every arm at `replicates` the schedule is the plain design (unchanged)."""
     tasks, names = sorted(set(task_ids)), sorted(set(arms))
-    rng = random.Random(int(_digest({"design": DESIGN, "seed": int(seed), "tasks": tasks, "arms": names,
-                                     "replicates": int(replicates)})[:16], 16))
-    blocks = [(t, r) for t in tasks for r in range(1, int(replicates) + 1)]
+    reps = {a: int((arm_replicates or {}).get(a) or replicates) for a in names}
+    uniform = all(r == int(replicates) for r in reps.values())
+    key: dict[str, Any] = {"design": DESIGN, "seed": int(seed), "tasks": tasks, "arms": names, "replicates": int(replicates)}
+    if not uniform:
+        key["arm_replicates"] = dict(sorted(reps.items()))
+    rng = random.Random(int(_digest(key)[:16], 16))
+    top = max(reps.values(), default=int(replicates))
+    blocks = [(t, r) for t in tasks for r in range(1, top + 1)]
     rng.shuffle(blocks)
     out: list[ScheduleUnit] = []
     for b, (tid, rep) in enumerate(blocks):
-        order = list(names)
+        order = [a for a in names if reps[a] >= rep]
         rng.shuffle(order)
         for pos, arm in enumerate(order):
             out.append(ScheduleUnit(len(out), tid, arm, rep, b, pos))
@@ -839,11 +910,13 @@ class ExposureRequest:
     evaluation_only: bool = False  # a DEV composite or `learning_eligible: false` row: logged like held-out tasks
     out_dir: str = ""  # the evaluation's output directory: an evaluation id runs in one directory
     kind: str = "single"  # `single` or `composite<k>` (the analysis excludes DEV composites exposed before the freeze)
+    pilot_development: bool = False  # a `cg_role: pilot_development` DEV row: logged; purposes pilot/reference only
 
     @property
     def logged(self) -> bool:
-        """Whether the run is an exposure: every non-DEV run, and every run of an evaluation-only DEV task."""
-        return self.split != SplitKind.DEV or self.evaluation_only
+        """Whether the run is an exposure: every non-DEV run, and every run of an evaluation-only or pilot-development
+        DEV task."""
+        return self.split != SplitKind.DEV or self.evaluation_only or self.pilot_development
 
     @property
     def protected(self) -> str | None:
@@ -856,7 +929,7 @@ class ExposureRequest:
                 "purpose": self.purpose, "confirmatory": self.confirmatory, "analysis_code_sha256": self.analysis_code_sha256,
                 "task_id": self.task_id, "group_id": self.group_id, "lineage_group_ids": list(self.lineage_group_ids),
                 "split": self.split.value, "panel": self.panel, "kind": self.kind, "evaluation_only": self.evaluation_only,
-                "arm": self.arm, "replicate": self.replicate, "unit_key": self.unit_key, "run_id": self.run_id,
+                "pilot_development": self.pilot_development, "arm": self.arm, "replicate": self.replicate, "unit_key": self.unit_key, "run_id": self.run_id,
                 "spec_digest": self.spec_digest, "out_dir": self.out_dir, "host": socket.gethostname(), "pid": os.getpid()}
 
 
@@ -902,8 +975,13 @@ def exposure_decision(req: ExposureRequest, prior: Sequence[Mapping[str, Any]], 
             return f"{req.protected} opens only after the analysis freeze (no freeze record)"
         if not (req.confirmatory and req.analysis_code_sha256 == frozen_sha256):
             return f"{req.protected} opens only for a confirmatory spec whose analysis_code_sha256 equals the frozen hash"
+    if req.pilot_development and (req.confirmatory or req.purpose not in PILOT_DEVELOPMENT_PURPOSES):
+        return (f"a pilot-development task runs only under purpose {' or '.join(PILOT_DEVELOPMENT_PURPOSES)} "
+                "(never in a confirmatory evaluation)")
     if req.split == SplitKind.PROSPECTIVE and not req.panel:
         return "a PROSPECTIVE task needs a panel"
+    if req.panel == PROBE_ONLY_PANEL and not req.arm.startswith(PROBE_ARM_PREFIX):
+        return "a probe-only-panel task is measured by probe mode only (no executor arm runs it)"
     if req.split == SplitKind.HOLDOUT:
         for gid in req.lineage_group_ids:
             ids = {str(r.get("eval_id")) for r in prior
@@ -975,13 +1053,15 @@ class BankView:
 
 def executor_forced_settings(*, visibility_arm: str, programs: bool, c12: bool, roles: Mapping[str, ModelRef],
                              seed_programs: bool = False, bank: BankView | None = None,
-                             program_locality: str = "bounded") -> dict[str, Any]:
+                             program_locality: str = "bounded", hooks_off: bool = False) -> dict[str, Any]:
     """The sidecar's forced settings of one executor run, as the stream's main arm builds them (`settings_fn` in
     `evo_runner.EvoTaskRunner._main_body`; equivalence is tested): the visibility arm's profile (`+programs` when
     programs are on), C12, the seed-program fallback, executor-side sub-call models from the role map, and the
     frozen bank read-only when the arm shows lessons. `program_locality` is set only for the ablation
-    (`unbounded`); the stream runs the bounded default. A frozen evaluation never randomizes lesson inclusion
-    (`[mechanisms] lesson_randomization` is a learning-stream design): every retrieved lesson is shown."""
+    (`unbounded`); the stream runs the bounded default. `hooks_off` (a tree that delivers the hooks policy run with
+    hooks disabled, the `h0p-nohooks` arm) sets `c11_hooks: false`; hooks on is the sidecar's default and sets
+    nothing. A frozen evaluation never randomizes lesson inclusion (`[mechanisms] lesson_randomization` is a
+    learning-stream design): every retrieved lesson is shown."""
     if program_locality not in PROGRAM_LOCALITIES:
         raise ValueError(f"program_locality must be one of {PROGRAM_LOCALITIES}")
     s = arm_to_executor_settings(visibility_arm, programs=programs)
@@ -997,6 +1077,8 @@ def executor_forced_settings(*, visibility_arm: str, programs: bool, c12: bool, 
                    exec_readonly=True)
     if program_locality != "bounded":
         out["program_locality"] = program_locality
+    if hooks_off:
+        out["c11_hooks"] = False
     return out
 
 
@@ -1076,6 +1158,53 @@ def program_locality_supported() -> bool:
     except OSError:
         return False
     return "unbounded" in LOCALITY_MODES and "program_locality" in sidecar
+
+
+# The C11 hooks policy a tree delivers (package Q2a: harness-driven program hooks, part of H0p).
+HOOKS_POLICY_PATH = "policies/c11_hooks.json"
+HOOKS_SETTING = "c11_hooks"
+
+
+def hooks_supported() -> bool:
+    """Whether the executor sidecar honours the forced setting `c11_hooks: false` (package Q2a), checked by behaviour
+    (fail closed): a throwaway controlled-run sidecar on a private directory that delivers the seed programs and hooks
+    policy, with the forced settings a launcher passes (`c11_hooks_sha256`, the validated policy's digest), reports its
+    hooks `disabled` with the setting and loads the policy without it, and the run's sub-call envelope
+    (`sidecar.plan_subcall_envelope`) leaves the hooks' demand out with the setting. Without this, `hooks: false`
+    would silently leave hooks on, so such an arm is refused."""
+    import tempfile
+
+    try:
+        from .c11_hooks import DELIVERED_C11_HOOKS_REL, policy_sha256
+        from .sidecar import SidecarApp, plan_subcall_envelope
+
+        tree = seed_program_tree()
+        if HOOKS_POLICY_PATH not in tree or Path(".evoh", HOOKS_POLICY_PATH) != Path(DELIVERED_C11_HOOKS_REL):
+            return False
+        base: dict[str, Any] = {"profile": "stock+programs",
+                                "c11_hooks_sha256": policy_sha256(json.loads(tree[HOOKS_POLICY_PATH]))}
+
+        def provenance(forced: Mapping[str, Any]) -> str:
+            with tempfile.TemporaryDirectory(prefix="evoh-hooks-check-") as d:
+                ws = Path(d) / "ws"
+                for rel, text in tree.items():
+                    f = ws / ".evoh" / rel
+                    f.parent.mkdir(parents=True, exist_ok=True)
+                    f.write_text(text, encoding="utf-8")
+                app = SidecarApp(directory=ws, data_root=Path(d) / "data", secret_path=Path(d) / "secret",
+                                 forced=dict(forced))
+                try:
+                    return str((app.hooks_provenance or {}).get("source"))
+                finally:
+                    app.close()
+
+        if provenance({**base, HOOKS_SETTING: False}) != "disabled" or provenance(base) != "delivered":
+            return False
+        off = plan_subcall_envelope({**base, HOOKS_SETTING: False}, hook_sub_calls=7)["requests"]
+        on = plan_subcall_envelope(base, hook_sub_calls=7)["requests"]
+        return off == plan_subcall_envelope(base)["requests"] and on > off
+    except Exception:  # noqa: BLE001 - any failure of the check: unsupported (fail closed)
+        return False
 
 
 # ── frozen state versions (E1, E2) ───────────────────────────────────────────────────────────
@@ -1182,6 +1311,14 @@ class ResolvedArm:
     bank: BankView | None = None  # the view's bank (copied per run)
     parent_selection_version: str = "eval:none"
     entry_status: str | None = None
+    hooks: bool = False  # harness-driven program hooks run (programs on, the policy delivered, hooks requested)
+    hooks_delivered: bool = False  # the tree delivers `HOOKS_POLICY_PATH`
+    hooks_requested: bool = True  # the arm's `hooks`, else `[mechanisms] c11_hooks`
+
+    @property
+    def hooks_off(self) -> bool:
+        """The executor gets `c11_hooks: false`: programs on and hooks not requested (the stream's rule)."""
+        return self.programs and not self.hooks_requested and not self.arm.stock
 
     @property
     def features(self) -> bool:
@@ -1198,7 +1335,9 @@ class ResolvedArm:
             "tree_fingerprint": self.fingerprint, "stock": self.arm.stock, "programs": self.programs,
             "program_locality": self.arm.program_locality, "visibility_arm": self.arm.visibility_arm, "bank": self.bank is not None,
             "bank_snapshot_id": self.bank.snapshot_id if self.bank is not None else None, "strip_programs": self.arm.strip_programs,
-            "c10": self.c10, "c12": self.c12, "state_version": str(st.source) if st is not None else None,
+            "c10": self.c10, "c12": self.c12, "hooks": self.hooks, "hooks_delivered": self.hooks_delivered,
+            "hooks_requested": self.hooks_requested,
+            "replicates": self.arm.replicates, "state_version": str(st.source) if st is not None else None,
             "state_infra_epoch": st.infra_epoch if st is not None else None, "parent_selection_version": self.parent_selection_version,
             "archive_entry_status": self.entry_status,
         }
@@ -1255,7 +1394,8 @@ def resolve_arm(arm: EvalArm, *, views: _StateViews, mechanisms: Mapping[str, bo
             tree, tree_id, entry_status = dict(entry.tree), src.select, entry.status
             tree_source = f"state:{state.source.name}:{src.select}"
     if arm.strip_programs:
-        tree = {k: v for k, v in tree.items() if not k.startswith("programs/")}
+        # A tree without programs cannot keep a hooks policy (its hooks name the stripped programs).
+        tree = {k: v for k, v in tree.items() if not k.startswith("programs/") and k != HOOKS_POLICY_PATH}
         tree_source += "+strip_programs"
     delivered = any(k.startswith("programs/") for k in tree)
     if arm.programs is True and not delivered:
@@ -1269,6 +1409,18 @@ def resolve_arm(arm: EvalArm, *, views: _StateViews, mechanisms: Mapping[str, bo
                                 "the locality ablation would silently run bounded programs")
     if arm.stock and tree:
         raise EvalSpecError(f"arm {arm.name}: a stock arm runs H0")
+    hooks_delivered = HOOKS_POLICY_PATH in tree and not arm.stock
+    # Requested as the stream requests them (`[mechanisms] c11_hooks`, default on) unless the arm says otherwise. The
+    # sidecar runs hooks only with programs on and a delivered policy; with programs on and hooks not requested the
+    # executor gets `c11_hooks: false`, as the stream's main arm does (`evo_runner`, `--off c11_hooks`).
+    hooks_requested = bool(on.get("c11_hooks", True)) if arm.hooks is None else bool(arm.hooks)
+    if arm.hooks is True and not (hooks_delivered and programs):
+        raise EvalSpecError(f"arm {arm.name}: hooks: true needs programs on and a tree that delivers {HOOKS_POLICY_PATH} "
+                            f"(tree {tree_id}: policy {'present' if hooks_delivered else 'absent'}, programs {programs})")
+    hooks = programs and hooks_delivered and hooks_requested
+    if programs and not hooks_requested and not hooks_supported():
+        raise EvalSpecError(f"arm {arm.name}: the executor sidecar does not interpret {HOOKS_SETTING} (package Q2a); "
+                            "an arm without hooks would silently run them")
     bank = None
     if arm.bank:
         assert state is not None
@@ -1286,7 +1438,8 @@ def resolve_arm(arm: EvalArm, *, views: _StateViews, mechanisms: Mapping[str, bo
         arm=arm, tree=tree, tree_id=tree_id, tree_source=tree_source, fingerprint=HT.tree_fingerprint(dict(tree)),
         programs=programs, c10=False if arm.stock else bool(on.get("c10_required_checks", True) if arm.c10 is None else arm.c10),
         c12=False if arm.stock else bool(on.get("c12_call_budget", True) if arm.c12 is None else arm.c12),
-        state=state, bank=bank, parent_selection_version=psv, entry_status=entry_status,
+        state=state, bank=bank, parent_selection_version=psv, entry_status=entry_status, hooks=hooks,
+        hooks_delivered=hooks_delivered, hooks_requested=hooks_requested,
     )
 
 
@@ -1317,7 +1470,8 @@ class EvalPlan:
                                analysis_code_sha256=s.analysis_code_sha256, task_id=t.task_id, group_id=t.group_id,
                                lineage_group_ids=t.lineage_group_ids or (t.group_id,), split=t.split, panel=t.panel,
                                arm=unit.arm, replicate=unit.replicate, unit_key=unit.key, run_id=run_id, spec_digest=s.digest,
-                               evaluation_only=t.evaluation_only, out_dir=str(self.out_dir), kind=t.kind)
+                               evaluation_only=t.evaluation_only, out_dir=str(self.out_dir), kind=t.kind,
+                               pilot_development=t.pilot_development)
 
     def preview_refusals(self) -> dict[str, str]:
         """`unit_key -> reason` for the units the exposure rules would refuse now (nothing is written)."""
@@ -1340,7 +1494,8 @@ class EvalPlan:
             "tasks": {"total": len(self.tasks), "by_split": dict(Counter(t.split.value for t in self.tasks.values())),
                       "by_panel": dict(Counter(str(t.panel) for t in self.tasks.values())),
                       "by_kind": dict(Counter(t.kind for t in self.tasks.values())),
-                      "evaluation_only": sum(1 for t in self.tasks.values() if t.evaluation_only)},
+                      "evaluation_only": sum(1 for t in self.tasks.values() if t.evaluation_only),
+                      "pilot_development": sum(1 for t in self.tasks.values() if t.pilot_development)},
             "arms": {n: a.to_dict() for n, a in self.arms.items()},
             "executor": self.executor.to_dict(), "exposure_log": str(self.exposure.path),
             "flagged_group_sources": list(self.flagged_sources),
@@ -1355,11 +1510,23 @@ def task_protection(split: SplitKind, panel: str | None, evaluation_only: bool) 
     or None. Such a task runs only in a confirmatory evaluation whose analysis-code hash equals the frozen one."""
     if split == SplitKind.HOLDOUT:
         return "a HOLDOUT task"
-    if split == SplitKind.PROSPECTIVE and panel == CONFIRMATORY_PANEL:
-        return "a confirmatory-panel task"
+    if panel == PROBE_ONLY_PANEL:
+        return "a probe-only-panel task"
+    if split == SplitKind.PROSPECTIVE and panel != PILOT_PANEL:  # fail closed: only the pilot panel opens before
+        return "a confirmatory-panel task" if panel == CONFIRMATORY_PANEL else "a PROSPECTIVE task outside the pilot panel"
     if split == SplitKind.DEV and evaluation_only:
         return "an evaluation-only DEV task"
     return None
+
+
+def pilot_development_check(purpose: str, confirmatory: bool, tasks: Sequence[EvalTask]) -> None:
+    """Pilot-development DEV tasks (`cg_role: pilot_development`) run only under purpose `pilot` or `reference`, never in
+    a confirmatory evaluation; raises `EvalSpecError` otherwise (also checked at every admission)."""
+    dev = sorted(t.task_id for t in tasks if t.pilot_development)
+    if dev and (confirmatory or purpose not in PILOT_DEVELOPMENT_PURPOSES):
+        raise EvalSpecError(f"{len(dev)} pilot-development task(s) run only under purpose "
+                            f"{' or '.join(PILOT_DEVELOPMENT_PURPOSES)}, never in a confirmatory evaluation "
+                            f"(purpose {purpose!r}): {dev[:10]}")
 
 
 def analysis_code_check(spec: EvalSpec, tasks: Sequence[EvalTask], freeze_path: Path) -> dict[str, Any] | None:
@@ -1401,34 +1568,125 @@ def git_work_tree(path: Path) -> Path | None:
     return next((q for q in (p, *p.parents) if (q / ".git").exists()), None)
 
 
+def _git_in(tree: Path, *args: str, literal: bool = False, stdin: str | None = None,
+            ) -> subprocess.CompletedProcess[str] | None:
+    try:
+        return subprocess.run(["git", *(["--literal-pathspecs"] if literal else []), "-C", str(tree), *args],
+                              input=stdin, capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def _not_ignored_by_committed_rule(tree: Path, rel: str) -> str | None:
+    """Why `rel` (relative to the work tree `tree`) is not ignored by a rule of a `.gitignore` committed in HEAD, or
+    None when it is."""
+    r = _git_in(tree, "check-ignore", "--no-index", "-v", "-z", "--stdin", stdin=rel + "\0")
+    fields = r.stdout.split("\0") if r is not None and r.returncode == 0 else []
+    if len(fields) < 4 or fields[2].startswith("!"):
+        return f"{rel} is not git-ignored"
+    source, pattern = fields[0], fields[2]
+    if Path(source).is_absolute() or Path(source).name != ".gitignore":
+        return f"{rel} is ignored only by {source}, not by a committed .gitignore rule"
+    head = _git_in(tree, "show", f"HEAD:{source}")
+    if head is None or head.returncode != 0 or pattern not in {ln.strip() for ln in head.stdout.splitlines()}:
+        return f"{rel} is ignored by the uncommitted rule {pattern!r} of {source}; commit it first"
+    return None
+
+
+def persistent_private_dir_ok(path: Path) -> tuple[bool, str]:
+    """Whether `path` (a directory, perhaps not yet made) lies in a persistent private directory of a git work tree:
+    the outermost git-ignored directory on its way down from the work tree root, which must exist, be owner-only
+    (0700, owned by this user) and hold no tracked file; that directory, `path` and a would-be file in `path` must be
+    ignored by a rule of a `.gitignore` committed in HEAD (`.git/info/exclude` or a global excludes file is not
+    enough); no directory between the work tree root and `path` may be a symlink. Returns (ok, reason)."""
+    p = Path(os.path.abspath(Path(path).expanduser()))
+    tree = git_work_tree(p)
+    if tree is None:
+        return False, "not inside a git work tree"
+    top = next((q for q in (p, *p.parents) if q.exists() and q.resolve() == tree), None)
+    if top is None or (top.is_symlink() and _within(top.parent, tree)):
+        return False, f"a symlink leads into the work tree {tree}"
+    rel = p.relative_to(top)
+    if not rel.parts:
+        return False, f"{p} is the work tree root"
+    chain = [top.joinpath(*rel.parts[:i]) for i in range(1, len(rel.parts) + 1)]
+    link = next((q for q in chain if q.is_symlink()), None)
+    if link is not None:
+        return False, f"{link} is a symlink"
+    anchor = None
+    for q in chain:
+        r = _git_in(tree, "check-ignore", "--no-index", "-q", "--", q.relative_to(top).as_posix())
+        if r is None or r.returncode not in (0, 1):
+            return False, "git check-ignore failed"
+        if r.returncode == 0:
+            anchor = q
+            break
+    if anchor is None:
+        return False, f"{rel.as_posix()} is not git-ignored"
+    anchor_rel = anchor.relative_to(top).as_posix()
+    tracked = _git_in(tree, "ls-files", "--", anchor_rel, literal=True)
+    if tracked is None or tracked.returncode != 0:
+        return False, "git ls-files failed"
+    if tracked.stdout.strip():
+        return False, f"{anchor_rel} holds tracked files"
+    for q in dict.fromkeys((anchor_rel, rel.as_posix(), f"{rel.as_posix()}/.evoh-custody-probe")):
+        why = _not_ignored_by_committed_rule(tree, q)
+        if why is not None:
+            return False, why
+    try:
+        st = os.lstat(anchor)
+    except OSError:
+        return False, f"{anchor} does not exist (make it with mkdir -m 700)"
+    if not stat.S_ISDIR(st.st_mode):
+        return False, f"{anchor} is not a directory"
+    if stat.S_IMODE(st.st_mode) != 0o700:
+        return False, f"{anchor} has mode {stat.S_IMODE(st.st_mode):o}, not 700 (owner-only)"
+    if hasattr(os, "getuid") and st.st_uid != os.getuid():
+        return False, f"{anchor} is not owned by this user"
+    if p.exists() and not p.is_dir():
+        return False, f"{p} is not a directory"
+    return True, f"in the persistent private directory {anchor}"
+
+
 def _within(path: Path, root: Path) -> bool:
     p, r = Path(path).resolve(), Path(root).resolve()
     return p == r or r in p.parents
 
 
-def check_custody(out: Path, tasks: Sequence[EvalTask], *, task_roots: Sequence[Path]) -> None:
+def check_custody(out: Path, tasks: Sequence[EvalTask], *, task_roots: Sequence[Path], require_private: bool = False) -> None:
     """Where outputs and bundles may live. An output directory is never under a stream task root; with any non-DEV or
-    evaluation-only task it must be private: outside the repository and every git work tree, with executor workspaces
-    inside it (no enclosing `.opencode/` that would relocate them). PROSPECTIVE bundles never lie in a git work tree
-    (extracted HOLDOUT bundles may stay where the operator keeps them)."""
+    evaluation-only task (or `require_private`: probe mode keeps hidden-test logs) it must be private: outside the
+    repository and every git work tree, with executor workspaces inside it (no enclosing `.opencode/` that would
+    relocate them); or in a persistent private directory of a git work tree (`persistent_private_dir_ok`), whose
+    executor workspaces may be relocated only to a place that is itself outside the repository, every git work tree
+    and every stream task root. PROSPECTIVE bundles never lie in a git work tree (extracted HOLDOUT bundles may stay
+    where the operator keeps them)."""
     from .launcher import ensure_outside_repo_workspace_root
 
     for root in task_roots:
         if _within(out, root):
             raise EvalSpecError(f"output directory {out} lies under the stream task root {root}; refusing")
-    sensitive = sorted(t.task_id for t in tasks if t.split != SplitKind.DEV or t.evaluation_only)
-    if sensitive:
-        why = f"the spec has held-out or evaluation-only tasks ({len(sensitive)}): outputs must live in a private directory"
-        if _within(out, REPO_ROOT):
-            raise EvalSpecError(f"output directory {out} lies in the repository; {why}")
-        tree = git_work_tree(out)
-        if tree is not None:
-            raise EvalSpecError(f"output directory {out} lies in the git work tree {tree}; {why}")
+    sensitive = sorted(t.task_id for t in tasks if t.logged)
+    if sensitive or require_private:
+        why = (f"the spec has held-out, evaluation-only or pilot-development tasks ({len(sensitive)})" if sensitive else
+               "probe mode keeps hidden-test logs and sub-call answers") + ": outputs must live in a private directory"
+        in_repo, tree = _within(out, REPO_ROOT), git_work_tree(out)
+        persistent = False
+        if in_repo or tree is not None:
+            persistent, reason = persistent_private_dir_ok(out)
+            if not persistent and in_repo:
+                raise EvalSpecError(f"output directory {out} lies in the repository; {why} (not a persistent private "
+                                    f"directory: {reason})")
+            if not persistent:
+                raise EvalSpecError(f"output directory {out} lies in the git work tree {tree}; {why} (not a persistent "
+                                    f"private directory: {reason})")
         try:
-            relocated = ensure_outside_repo_workspace_root(out / "ws") != (out / "ws").resolve()
+            ws = ensure_outside_repo_workspace_root(out / "ws")
+            relocated = ws != (out / "ws").resolve()
         except ValueError:
-            relocated = True
-        if relocated:
+            ws, relocated = None, True
+        if relocated and not (persistent and ws is not None and not _within(ws, REPO_ROOT) and git_work_tree(ws) is None
+                              and not any(_within(ws, root) for root in task_roots)):
             raise EvalSpecError(f"output directory {out} has an enclosing .opencode/ directory, so executor workspaces "
                                 f"would move outside it; {why}")
     for t in tasks:
@@ -1449,6 +1707,33 @@ def configured_exposure_log(config: ResolvedConfig) -> Path:
     """The one exposure log: `[paths] eval_exposure_log`, else the research default (`DEFAULT_EXPOSURE_LOG`)."""
     raw = config.section("paths").get("eval_exposure_log")
     return Path(raw).resolve() if raw else DEFAULT_EXPOSURE_LOG.resolve()
+
+
+# ── free-disk preflight ──────────────────────────────────────────────────────────────────────
+
+DEFAULT_MIN_FREE_DISK_GB = 4.0  # `config.DEFAULT_MIN_FREE_DISK_GB` (`[runtime] min_free_disk_gb`, the streams' key)
+
+
+def configured_min_free_disk_gb(config: ResolvedConfig) -> float:
+    """The free-disk floor in GiB: `[runtime] min_free_disk_gb` as the streams read it (`config.min_free_disk_gb`,
+    default 4; 0 turns the preflight off)."""
+    from .config import ConfigError, min_free_disk_gb
+
+    try:
+        return float(min_free_disk_gb(config))
+    except ConfigError as exc:
+        raise EvalSpecError(str(exc)) from None
+
+
+def low_disk(paths: Sequence[Path], floor_gb: float | None) -> str | None:
+    """Why no new unit may start (a filesystem holding `paths` has less than `floor_gb` GiB free), else None: the
+    streams' own check (`block_stream.disk_check`, each filesystem once)."""
+    if not floor_gb:
+        return None
+    from .block_stream import disk_check
+
+    check = disk_check(list(paths), float(floor_gb))
+    return None if check["ok"] else str(check["reason"]).replace("no task is dispatched", "no unit is dispatched")
 
 
 def plan_evaluation(spec: EvalSpec, out_dir: Path, *, config: ResolvedConfig, views_root: Path,
@@ -1472,10 +1757,15 @@ def plan_evaluation(spec: EvalSpec, out_dir: Path, *, config: ResolvedConfig, vi
         if not Path(p).is_file():
             raise EvalSpecError(f"pool manifest {p} does not exist")
     tasks = route_tasks(spec.tasks, manifests=manifests, pool_manifests=pools)
+    probe_only = sorted(t.task_id for t in tasks if t.panel == PROBE_ONLY_PANEL)
+    if probe_only:
+        raise EvalSpecError(f"{len(probe_only)} probe-only-panel task(s) are measured by probe mode only (`evoh eval "
+                            f"probe`); no executor arm runs them: {probe_only[:10]}")
     if mock:
-        held = sorted(t.task_id for t in tasks if t.split != SplitKind.DEV or t.evaluation_only)
+        held = sorted(t.task_id for t in tasks if t.logged)
         if held:
             raise EvalSpecError(f"--mock rehearses ordinary DEV tasks only; these would spend exposures: {held}")
+    pilot_development_check(spec.purpose, spec.confirmatory, tasks)
     analysis_check = analysis_code_check(spec, tasks, freeze_path)
     missing = sorted(t.task_id for t in tasks if not t.bundle.is_dir())
     if missing:
@@ -1483,13 +1773,14 @@ def plan_evaluation(spec: EvalSpec, out_dir: Path, *, config: ResolvedConfig, vi
     for t in tasks:
         if _within(out, t.bundle):
             raise EvalSpecError(f"output directory {out} lies inside the task bundle of {t.task_id}")
-    check_custody(out, tasks, task_roots=[Path(r) for r in paths.get("task_roots") or ()])
+    check_custody(Path(out_dir).expanduser(), tasks, task_roots=[Path(r) for r in paths.get("task_roots") or ()])
     flag_files = [Path(paths["heldout_exposure"])] if paths.get("heldout_exposure") else []
     flag_files += [p for p in spec.heldout_exposure if p not in flag_files]
     flagged = load_flagged_groups(flag_files)
     views = _StateViews(views_root)
     arms = {a.name: resolve_arm(a, views=views, mechanisms=config.mechanisms) for a in spec.arms}
-    schedule = build_schedule([t.task_id for t in tasks], list(arms), spec.replicates, spec.seed)
+    schedule = build_schedule([t.task_id for t in tasks], list(arms), spec.replicates, spec.seed,
+                              arm_replicates={a.name: a.replicates for a in spec.arms if a.replicates is not None})
     return EvalPlan(spec=spec, out_dir=out, tasks={t.task_id: t for t in tasks}, arms=arms, schedule=schedule,
                     exposure=ExposureLog(log_path, flagged_groups=flagged, freeze_path=freeze_path),
                     flagged_sources=tuple(str(p) for p in flag_files), executor=executor, views=views,
@@ -1651,9 +1942,11 @@ def _count(value: Any) -> int | None:
 def reduce_subcall_check(check: Mapping[str, Any], *, locality: str | None) -> dict[str, Any]:
     """One sub-call check as a row keeps it (`SUBCALL_CHECK_KEYS`): who asked (`program_name`, `sub_call`), the check
     kind and its verdict (`oracle_passed`, `passed`), whether it is tied to a sub-call input (`linked`: the kernel's
-    own `linked` when recorded, else a non-empty input digest), the input size and the locality. Never the item, the
-    ground truth, the model's answer or the input digest."""
+    own `linked` when recorded, else a non-empty input digest), the input size, the locality and whether it is a
+    semantic check (`semantic`, `semantic_kind`). Never the item, the ground truth, the model's or the rule's answer,
+    the test id, the target or the input digest."""
     linked = check.get("linked")
+    semantic = check.get("semantic")
     return {
         "program_name": _label(check.get("program_name")),
         "sub_call": _count(check.get("sub_call")),
@@ -1663,6 +1956,9 @@ def reduce_subcall_check(check: Mapping[str, Any], *, locality: str | None) -> d
         "linked": linked if isinstance(linked, bool) else bool(check.get("input_digest")),
         "input_chars": _count(check.get("input_chars")),
         "locality": _label(check.get("locality")) or locality,
+        "semantic": semantic if isinstance(semantic, bool) else None,
+        "semantic_kind": _label(check.get("semantic_kind")),
+        **{k: check.get(k) if isinstance(check.get(k), bool) else None for k in SUBCALL_PROMPT_FLAGS},
     }
 
 
@@ -1678,8 +1974,9 @@ def _subcall_tally(call: Mapping[str, Any], key: str, flag: str) -> int | None:
 
 
 def program_calls_of(run_dir: Path, *, locality: str) -> list[dict[str, Any]]:
-    """The run's C11 program calls from its sidecar session record: `PROGRAM_CALL_KEYS`, `failed`, the sub-calls
-    dispatched and answered, and each sub-call check reduced to `SUBCALL_CHECK_KEYS`."""
+    """The run's C11 program calls from its sidecar session record: `PROGRAM_CALL_KEYS` (`invoked_by` only as
+    `executor` or `hook:<name>`, else null), `failed`, the sub-calls dispatched and answered, and each sub-call check
+    reduced to `SUBCALL_CHECK_KEYS`."""
     from .p_studies import _sidecar_session
 
     out = []
@@ -1687,6 +1984,9 @@ def program_calls_of(run_dir: Path, *, locality: str) -> list[dict[str, Any]]:
         if not isinstance(call, Mapping):
             continue
         row = {k: call[k] for k in PROGRAM_CALL_KEYS if k in call}
+        if "invoked_by" in row:
+            row["invoked_by"] = row["invoked_by"] if isinstance(row["invoked_by"], str) and _INVOKED_BY_RE.fullmatch(
+                row["invoked_by"]) else None
         row.setdefault("locality", locality)
         row["failed"] = bool(call.get("error"))
         row["subcalls_dispatched"] = _subcall_tally(call, "subcalls_dispatched", "dispatched")
@@ -1695,6 +1995,26 @@ def program_calls_of(run_dir: Path, *, locality: str) -> list[dict[str, Any]]:
                                  for c in call.get("subcall_checks") or () if isinstance(c, Mapping)]
         out.append(row)
     return out
+
+
+def program_call_coverage(calls: Sequence[Mapping[str, Any]], *, hooks: bool) -> tuple[int | None, int | None]:
+    """`(executor-chosen, hook-driven)` program calls of one run (LID coverage, descriptive).
+
+    A call is hook-driven when its `invoked_by` is `hook:<name>` and executor-chosen when it is `executor`. A call
+    without a valid `invoked_by` is executor-chosen only when the arm runs no hooks (then nothing else can invoke a
+    program); with hooks on it cannot be attributed, and both counts are null rather than a guess."""
+    executor = hook = 0
+    for c in calls:
+        by = c.get("invoked_by")
+        if by == INVOKED_BY_EXECUTOR:
+            executor += 1
+        elif isinstance(by, str) and by.startswith("hook:"):
+            hook += 1
+        elif hooks:
+            return None, None
+        else:
+            executor += 1
+    return executor, hook
 
 
 def run_cost(ledger: Any, run_id: str) -> tuple[float | None, int]:
@@ -1739,12 +2059,13 @@ class EvalDeps:
     cap_usd: float | None = None
     margin_usd: float | None = None
     progress: Callable[[Mapping[str, Any]], None] | None = None
+    min_free_disk_gb: float | None = None  # the free-disk preflight before every dispatch (None or 0: off)
 
 
 @dataclass
 class EvalResult:
     # "complete" | "incomplete" | "spend_capped" | "budget_exhausted" | "interrupted" | "provider_auth" |
-    # "sandbox_unavailable" | "crashed" | "state_modified"
+    # "sandbox_unavailable" | "crashed" | "state_modified" | "disk_low"
     status: str
     exit_code: int
     totals: dict[str, Any]
@@ -1796,6 +2117,13 @@ class FrozenEvaluation:
 
     def _schedule_rows(self) -> list[dict[str, Any]]:
         return [u.to_row(eval_id=self.plan.spec.eval_id, seed=self.plan.spec.seed) for u in self.plan.schedule]
+
+    def disk_paths(self) -> list[Path]:
+        """The filesystems a unit writes to: the evaluation directory, the executor workspaces and the temporary
+        directory (Maven and sandbox scratch)."""
+        import tempfile
+
+        return [self.out, self.ws_root, Path(tempfile.gettempdir())]
 
     def _prepare(self) -> dict[str, Any]:
         """Check a resume against the first invocation (spec, mode, executor, schedule, trees, state digests); write the
@@ -1904,7 +2232,9 @@ class FrozenEvaluation:
                          "digest": sched_digest, "path": str(self.schedule_path)},
             "arms": dict(arms), "workspace_root": str(self.ws_root),
             "tasks": {t.task_id: {"split": t.split.value, "group_id": t.group_id, "panel": t.panel, "kind": t.kind,
-                                  "constituents": list(t.constituents)} for t in plan.tasks.values()},
+                                  "constituents": list(t.constituents),
+                                  **({"pilot_development": True} if t.pilot_development else {})}
+                      for t in plan.tasks.values()},
         }
 
     def _write_row(self, row: Mapping[str, Any]) -> None:
@@ -1935,6 +2265,11 @@ class FrozenEvaluation:
                     if self.deps.stop_event is not None and self.deps.stop_event.is_set():
                         slots.release()
                         stop_reason = "interrupted"
+                        break
+                    disk = low_disk(self.disk_paths(), self.deps.min_free_disk_gb)
+                    if disk is not None:  # stop cleanly: the unit stays pending, a resume continues it
+                        slots.release()
+                        stop_reason, self._fatal = "disk_low", self._fatal or ("disk_low", disk)
                         break
                     try:
                         self.deps.guard("eval_unit", unit.key)  # E6: before every dispatch
@@ -2045,7 +2380,8 @@ class FrozenEvaluation:
         def settings_fn(run_dir: Path, install: Install) -> Mapping[str, Any]:
             delivered = any(p.startswith("programs/") for p in install.tree)
             return executor_forced_settings(visibility_arm=arm.arm.visibility_arm, programs=arm.programs and delivered,
-                                            c12=arm.c12, roles=roles, bank=bank, program_locality=arm.arm.program_locality)
+                                            c12=arm.c12, roles=roles, bank=bank, program_locality=arm.arm.program_locality,
+                                            hooks_off=arm.hooks_off)
 
         return settings_fn
 
@@ -2166,6 +2502,8 @@ class FrozenEvaluation:
         stamp = self._stamp(arm, unit)
         cost, unknown = run_cost(self.deps.ledger, run_id)
         stream_path = Path(rv.run_dir) / "episode" / "stdout.jsonl"
+        calls = program_calls_of(self.runs_root / run_id, locality=arm.arm.program_locality)
+        by_executor, by_hook = program_call_coverage(calls, hooks=arm.hooks)
         row.update(
             graded_outcome=outcome.graded_outcome, full_pass=outcome.full_pass, label_settled=outcome.label_settled,
             t0_passed=outcome.t0_passed, f2p_fraction=outcome.f2p_fraction, p2p_regressions=outcome.p2p_regressions,
@@ -2177,7 +2515,7 @@ class FrozenEvaluation:
             steps=None if raised else rv.steps, delivered=rv.delivered, episode_error=safe_error(rv.error),
             trajectory_path=str(rv.trajectory_path) if rv.trajectory_path else None,
             episode_stream_path=str(stream_path) if stream_path.is_file() else None,
-            program_calls=program_calls_of(self.runs_root / run_id, locality=arm.arm.program_locality),
+            program_calls=calls, program_calls_executor=by_executor, program_calls_hook=by_hook,
             executor_settings=dict(rv.executor_settings), c10_decision=(rv.c10 or {}).get("decision"),
             bank_view_written=bank_written, identity_stamp=stamp, bundle_digest=self._digests.get(task.task_id),
             started_at=_now_iso(started), finished_at=_now_iso(),
@@ -2235,14 +2573,16 @@ class FrozenEvaluation:
             "status": status, "status_detail": detail, "label_settled": False, "cost_unknown_calls": 0,
             "program_calls": [], "executor_settings": {},
             "visibility_arm": arm.arm.visibility_arm if arm.features else None, "stock": arm.arm.stock,
-            "programs": arm.programs, "program_locality": arm.arm.program_locality, "bank": arm.bank is not None,
+            "programs": arm.programs, "program_locality": arm.arm.program_locality, "hooks": arm.hooks,
+            "bank": arm.bank is not None,
             "tree_id": arm.tree_id, "tree_fingerprint": arm.fingerprint, "tree_source": arm.tree_source,
             "state_version": str(arm.state.source) if arm.state is not None else None,
-            "infra_epoch": self.deps.infra_epoch, "learning_eligible": False, "recorded_at": _now_iso(),
+            "infra_epoch": self.deps.infra_epoch, "learning_eligible": False,
+            "pilot_development": task.pilot_development, "cg_role": _label(task.cg_role), "recorded_at": _now_iso(),
         }
 
     def _finish(self, record: dict[str, Any], stop_reason: str | None) -> EvalResult:
-        from .runs import EXIT_FAILED, EXIT_OK, EXIT_PROVIDER_AUTH, EXIT_REFUSED, EXIT_SPEND_CAP
+        from .runs import EXIT_DISK_LOW, EXIT_FAILED, EXIT_OK, EXIT_PROVIDER_AUTH, EXIT_REFUSED, EXIT_SPEND_CAP
 
         # E2: every referenced version is still byte-identical.
         modified: list[str] = []
@@ -2262,7 +2602,7 @@ class FrozenEvaluation:
                      "budget_exhausted": EXIT_SPEND_CAP, "provider_auth": EXIT_PROVIDER_AUTH,
                      "interrupted": 128 + int(getattr(self.deps.stop_event, "signum", 0) or 15),
                      "incomplete": EXIT_FAILED, "crashed": EXIT_FAILED, "sandbox_unavailable": EXIT_FAILED,
-                     "state_modified": EXIT_FAILED}[status]
+                     "state_modified": EXIT_FAILED, "disk_low": EXIT_DISK_LOW}[status]
         spent = None
         if hasattr(self.deps.guard, "spent"):
             try:
@@ -2348,15 +2688,20 @@ def render_summary(record: Mapping[str, Any], rows: Mapping[str, Mapping[str, An
 _BASE_ARMS: Mapping[str, Mapping[str, Any]] = {
     "stock": {"name": "stock", "tree": "h0", "stock": True},
     "h0": {"name": "h0", "tree": "h0", "programs": False, "visibility_arm": "none"},
-    "h0p": {"name": "h0p", "tree": "h0p", "programs": True, "visibility_arm": "none"},
-    "h0p-unbounded": {"name": "h0p-unbounded", "tree": "h0p", "programs": True, "program_locality": "unbounded",
-                      "visibility_arm": "none"},
+    # H0p: the seed programs plus the harness-driven hooks policy (both part of `seed_program_tree`, packages P3/Q2a).
+    "h0p": {"name": "h0p", "tree": "h0p", "programs": True, "hooks": True, "visibility_arm": "none"},
+    "h0p-nohooks": {"name": "h0p-nohooks", "tree": "h0p", "programs": True, "hooks": False, "visibility_arm": "none"},
+    "h0p-unbounded": {"name": "h0p-unbounded", "tree": "h0p", "programs": True, "hooks": True,
+                      "program_locality": "unbounded", "visibility_arm": "none"},
 }
-# Stage A: A3 screening (stock), A4 DEV reference runs (h0, h0p, h0p-unbounded), A5 LID pilot (all four).
+# Stage A: A3 screening (stock), A4 DEV reference runs (h0, h0p, h0p-unbounded), A5 LID pilot (all four). Stage A':
+# A'3 DEV reference runs on the new epoch (`dev-reference-v2`: h0p r = 2, h0p-nohooks r = 1, h0 r = 1).
 ARM_PRESETS: Mapping[str, tuple[Mapping[str, Any], ...]] = {
     **{name: (arm,) for name, arm in _BASE_ARMS.items()},
     "screening": (_BASE_ARMS["stock"],),
     "dev-reference": (_BASE_ARMS["h0"], _BASE_ARMS["h0p"], _BASE_ARMS["h0p-unbounded"]),
+    "dev-reference-v2": ({**_BASE_ARMS["h0p"], "replicates": 2}, {**_BASE_ARMS["h0p-nohooks"], "replicates": 1},
+                         {**_BASE_ARMS["h0"], "replicates": 1}),
     "lid-pilot": (_BASE_ARMS["stock"], _BASE_ARMS["h0"], _BASE_ARMS["h0p"], _BASE_ARMS["h0p-unbounded"]),
 }
 
@@ -2389,12 +2734,13 @@ def build_spec(*, task_ids: Sequence[str] | None, source: str, manifests: Sequen
                task_roots: Sequence[Path], arms: Sequence[Mapping[str, Any]], purpose: str, replicates: int, seed: int,
                splits: Sequence[str] = (), panels: Sequence[str] = (), kinds: Sequence[str] = (),
                confirmatory: bool = False, analysis_code_sha256: str | None = None, eval_id: str | None = None,
-               exposure_log: str | None = None, limit: int | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+               exposure_log: str | None = None, limit: int | None = None,
+               probe_mode: bool = False) -> tuple[dict[str, Any], dict[str, Any]]:
     """A spec from manifest rows (`source="manifests"`), pool rows (`"pool"`) or an explicit id list (`"tasks"`),
     filtered by split, panel and kind. Bundles are located under `task_roots` by a pool row's `bundle_relpath` (the
     extracted pool archive), else by directory name; only DEV bundles are read (a composed bundle's constituents).
-    VAULT rows never enter a spec. Returns `(spec, report)`; the report names skipped tasks with reasons (ids and
-    counts only)."""
+    VAULT rows never enter a spec; `probe_only` panel rows only a probe spec (`probe_mode`). Returns `(spec, report)`;
+    the report names skipped tasks with reasons (ids and counts only)."""
     from .user_manifest import load_split_index
 
     index = load_split_index(manifests) if manifests else None
@@ -2427,6 +2773,9 @@ def build_spec(*, task_ids: Sequence[str] | None, source: str, manifests: Sequen
             continue
         group = info.group_id if info is not None else prow.group_id  # type: ignore[union-attr]
         panel = prow.panel if prow is not None else None
+        if panel == PROBE_ONLY_PANEL and not probe_mode:
+            skipped[tid] = "probe-only panel (measured by probe mode only)"
+            continue
         rels = [prow.bundle_relpath] if prow is not None and prow.bundle_relpath else []
         bundle = next((Path(r) / rel for r in task_roots for rel in (*rels, tid) if (Path(r) / rel).is_dir()), None)
         if bundle is None:

@@ -1,4 +1,4 @@
-"""Seed C11 LM program: `profile_hotspots` (evoh-b D-6).
+"""Seed C11 LM program: `profile_hotspots`.
 
 Deterministically ranks the project's methods in a CPU profile by project self time (each sample
 credited to its topmost frame in the production sources: the method's own code and the library code it
@@ -7,8 +7,8 @@ stacks or a hot-method table) and points at each hot method's declaration and it
 the production sources. A sub-model maps each hot frame to its declaration from a bounded slice (the numbered
 signatures of the same-named methods of its class); its answer is returned as `lm_declaration` and
 checked by the kernel against its own Java re-parse, never trusted for the pointer. With
-`context["locality"] == "unbounded"` (the LID-5 ablation) the sub-call gets the whole numbered source
-file instead; the question is the same.
+`context["locality"] == "unbounded"` (a run setting) the sub-call gets the bounded input and then the whole
+numbered source file; the question is the same.
 
 Runs inside the sandboxed worker: reads only `args`, `context["artifacts"]`, `context["files"]` and
 `context["index"]`.
@@ -386,11 +386,11 @@ def run(args, context, llm_query):
                 h = e["_frame"]
                 src_lines = str(files.get(e["file"], "")).splitlines()
                 head = "Hot frame: {}\nMost sampled line: {}\n".format(h["key"], h["hot_line"] if h["hot_line"] is not None else "unknown")
-                if unbounded:
-                    body = "Source file {} (whole file):\n".format(e["file"]) + _numbered(src_lines, 1, len(src_lines))
-                else:
-                    body = "Declarations named {} in {}:\n".format(h["method"], e["file"]) + "\n...\n".join(
-                        _numbered(src_lines, d["start"], max(d["line"], d["start"]) + 1) for d in e["_candidates"][:MAX_CANDIDATES])
+                body = "Declarations named {} in {}:\n".format(h["method"], e["file"]) + "\n...\n".join(
+                    _numbered(src_lines, d["start"], max(d["line"], d["start"]) + 1) for d in e["_candidates"][:MAX_CANDIDATES])
+                if unbounded:  # the bounded input, then the whole numbered source file
+                    rest = "\n\nSource file {} (whole file):\n".format(e["file"]) + _numbered(src_lines, 1, len(src_lines))
+                    body += rest[:max(0, bound - len(tail) - len(head) - len(body))]
                 prompts.append((head + body)[:max(0, bound - len(tail))] + tail)
             replies = llm_query_batched(prompts) if len(prompts) > 1 else [llm_query(prompts[0])]
             for e, reply in zip(batch, replies):

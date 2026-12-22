@@ -173,6 +173,29 @@ def python_snapshot(text: str) -> str:
     return result
 
 
+# Task bundles (a directory holding `task_meta.json`) carry task content beside their metadata: the start workspace
+# (upstream source and tests), the hidden tests, fault and reference patches, and the briefs. Task content is never
+# path-normalized (its string escapes and upstream examples are not host paths); only metadata and logs are.
+_TASK_CONTENT_DIRS = frozenset({"workspace", "hidden"})
+_TASK_CONTENT_FILES = frozenset({"brief_easy.md", "brief_hard.md"})
+
+
+def task_content_members(names) -> set[str]:
+    """The archive members that are task content of a bundle in the same archive."""
+    names = list(names)
+    roots = {n.rsplit("/", 1)[0] if "/" in n else "" for n in names if n.rsplit("/", 1)[-1] == "task_meta.json"}
+    content = set()
+    for name in names:
+        parts = name.split("/")
+        for i in range(len(parts)):
+            if "/".join(parts[:i]) in roots:
+                rest = parts[i:]
+                if (rest[0] in _TASK_CONTENT_DIRS and len(rest) > 1) or (len(rest) == 1 and rest[0] in _TASK_CONTENT_FILES):
+                    content.add(name)
+                break
+    return content
+
+
 def normalize_bytes(raw: bytes, name: str, depth: int = 0) -> bytes:
     if len(raw) > MAX_BYTES or depth > MAX_DEPTH:
         raise PublicationError("evidence expansion limit")
@@ -194,6 +217,7 @@ def normalize_bytes(raw: bytes, name: str, depth: int = 0) -> bytes:
         out = io.BytesIO()
         with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as source, tarfile.open(fileobj=out, mode="w") as dest:
             names = set()
+            content = task_content_members(source.getnames())
             for member in source:
                 safe_member_name(member.name)
                 if member.name in names:
@@ -201,7 +225,7 @@ def normalize_bytes(raw: bytes, name: str, depth: int = 0) -> bytes:
                 names.add(member.name)
                 if member.isfile():
                     body = source.extractfile(member).read()
-                    clean = normalize_bytes(body, member.name, depth + 1)
+                    clean = body if member.name in content else normalize_bytes(body, member.name, depth + 1)
                     changed |= clean != body
                     member.size = len(clean)
                     dest.addfile(member, io.BytesIO(clean))

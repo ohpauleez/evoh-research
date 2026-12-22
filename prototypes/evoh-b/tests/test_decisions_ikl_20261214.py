@@ -581,7 +581,8 @@ def test_operator_rescreen_with_a_splitter_promotes_and_journals(tmp_path: Path)
 
 # Bump GENERICITY_SCREEN_VERSION whenever the screen changes (research entries are then re-screened), and record the
 # new digest here. Profile genericity data (`policies/profiles/*.toml`) changes need a bump too.
-SCREEN_SOURCE_DIGESTS = {"gscreen/v1": "7bc1f499d6cc6cd3", "gscreen/v2": "bc66a25ef812d28f"}
+SCREEN_SOURCE_DIGESTS = {"gscreen/v1": "7bc1f499d6cc6cd3", "gscreen/v2": "bc66a25ef812d28f", "gscreen/v3": "66234e6c84cd8185",
+                         "gscreen/v4": "2a6b05d7e089c7fe"}
 
 
 def test_the_screen_version_is_bumped_when_the_screen_changes() -> None:
@@ -589,6 +590,9 @@ def test_the_screen_version_is_bumped_when_the_screen_changes() -> None:
 
     parts = (A._screen_tree, A.genericity_verdict, A.ScreeningOutcome, A._find_commit_or_issue, A._tidy_redacted, A._soft,
              A._without_tag_markers, A.normalize_split_category)
+    if GENERICITY_SCREEN_VERSION not in ("gscreen/v1", "gscreen/v2", "gscreen/v3"):
+        # gscreen/v4: the delta screening of program files and the hooks policy is part of the screen.
+        parts += (A._delta_prose, A._delta_screened, A._delta_bases, A._seed_program_files)
     src = "".join(inspect.getsource(f) for f in parts) + repr([p.pattern for p in A._COMMIT_OR_ISSUE_RES])
     digest = hashlib.sha256(src.encode()).hexdigest()[:16]
     assert GENERICITY_SCREEN_VERSION in SCREEN_SOURCE_DIGESTS, "record the new screen version's digest here"
@@ -825,7 +829,7 @@ def test_exit_codes_and_auth_classification() -> None:
     assert R.exit_code_for_report({"errors": ["t: RuntimeError: OpenCode API POST /x failed (401): Unauthorized"]}) == 4
     assert R.exit_code_for_report({"errors": ["x"]}, signum=signal.SIGTERM) == 143
     assert R.exit_code_for_report({"errors": []}, signum=signal.SIGHUP) == 129
-    assert R.STOP_EXIT_CODES == {2: "refused", 3: "spend_cap", 4: "provider_auth"}
+    assert R.STOP_EXIT_CODES == {2: "refused", 3: "spend_cap", 4: "provider_auth", 5: "disk_low"}
     from core.gateway import ProviderAuthError, seed_provider_credentials
 
     with pytest.raises(ProviderAuthError):

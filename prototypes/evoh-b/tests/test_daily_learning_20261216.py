@@ -29,12 +29,14 @@ NOW = time.time()
 SECRET = b"daily-learning-zero-cost"
 
 
-def repo_data(tmp_path: Path) -> RepoData:
+def repo_data(tmp_path: Path, *, clock=lambda: NOW + 1) -> RepoData:
+    """The repository data under test. Its ledger clock is pinned to `learn`'s dispatch time (`NOW + 1`, not the wall
+    clock), so ledger rows and "today's" spend agree even when the suite runs across a UTC midnight."""
     repo = tmp_path / "repo"
     repo.mkdir()
     (repo / ".evoh").mkdir()
     (repo / ".evoh/config.toml").write_text('[daily]\nprofile="evoh-full"\ncapture=true\ndistill_cap_usd_per_day=0.0\n')
-    return RepoData(repo, tmp_path / "data").ensure()
+    return RepoData(repo, tmp_path / "data", clock=clock).ensure()
 
 
 def dev_sid(data: RepoData, offset: int = 0) -> str:
@@ -69,7 +71,7 @@ def learn(data: RepoData, sid: str, lessons: list[dict], *, cap: float = 10, cos
         calls.append(user)
         return json.dumps({"lessons": lessons}), cost
 
-    report = distill_pending(data, model, cap_usd_per_day=cap, now=NOW + 1)
+    report = distill_pending(data, model, cap_usd_per_day=cap, now=NOW + 1, clock=lambda: NOW + 1)
     return report, calls
 
 
@@ -196,10 +198,42 @@ def test_timeouts_are_charged_and_retry_bound_survives_reopen(tmp_path):
         raise TimeoutError("not persisted raw")
 
     for _ in range(5):
-        distill_pending(RepoData(data.repo_root, data.root.parent.parent), timeout, cap_usd_per_day=10, now=NOW)
+        distill_pending(RepoData(data.repo_root, data.root.parent.parent), timeout, cap_usd_per_day=10, now=NOW + 1,
+                        clock=lambda: NOW + 1)
     assert len(calls) == 2
     assert data.spend_on_day("distill") == pytest.approx(.1)
     assert len([r for r in _read_jsonl(data.root / "distill_attempts.jsonl") if r["phase"] == "dispatch"]) == 2
+
+
+def test_daily_spend_follows_the_repository_clock_across_utc_midnight(tmp_path):
+    """A charge stays on its dispatch's UTC day, the daily cap reopens at UTC midnight, and "today" is the repository
+    clock's day, so a pass that writes rows before midnight and checks them after (a long run) stays consistent."""
+    before = dt.datetime(2026, 12, 17, 23, 59, 58, tzinfo=dt.timezone.utc).timestamp()
+    t = [before]
+    data = repo_data(tmp_path, clock=lambda: t[0])
+    for offset in (0, 1000):
+        sid = dev_sid(data, offset)
+        capture_session(data, sid, payload(sid), reason="idle", secret=SECRET, now=before - 60)
+    calls = []
+
+    def model(system, user):
+        calls.append(user)
+        return '{"lessons": []}', None  # unknown cost: charged at the allowance
+
+    first = distill_pending(data, model, cap_usd_per_day=.05, now=t[0], clock=lambda: t[0])
+    assert len(calls) == 1 and first["skipped_cap"] == 1
+    assert data.spend_on_day("distill") == pytest.approx(.05)
+    data.record_spend("rlm", .02)  # a row without an explicit time takes the repository clock
+    t[0] = before + 4  # 00:00:02 UTC on the next day
+    assert data.spend_on_day("distill") == 0.0 and data.spend_on_day("rlm") == 0.0
+    assert data.spend_on_day("distill", day=dt.date(2026, 12, 17)) == pytest.approx(.05)
+    assert data.spend_on_day("rlm", day=dt.date(2026, 12, 17)) == pytest.approx(.02)
+    second = distill_pending(data, model, cap_usd_per_day=.05, now=t[0], clock=lambda: t[0])
+    assert len(calls) == 2 and second["skipped_cap"] == 0  # the new day's cap admits the skipped session
+    assert data.spend_on_day("distill") == pytest.approx(.05)
+    assert data.spend_on_day("distill", day=dt.date(2026, 12, 17)) == pytest.approx(.05)
+    # The default clock is the wall clock, read at each call.
+    assert abs(RepoData(data.repo_root, data.root.parent.parent).clock() - time.time()) < 5
 
 
 def test_concurrent_distills_process_revision_once(tmp_path):
@@ -408,7 +442,7 @@ def test_daily_rlm_cap_blocks_next_session_without_provider(tmp_path, monkeypatc
 
 def test_orphaned_rlm_call_and_legacy_unknown_cost_are_not_free(tmp_path):
     data = repo_data(tmp_path)
-    _append_jsonl(data.root / "subcalls.jsonl", {"call_id": "crash", "phase": "dispatch", "kind": "rlm", "session_id": "s", "at": NOW})
+    _append_jsonl(data.root / "subcalls.jsonl", {"call_id": "crash", "phase": "dispatch", "kind": "rlm", "session_id": "s", "at": NOW + 1})
     assert data.spend_for_session("s") == UNKNOWN_COST_ALLOWANCE_USD
     assert data.spend_on_day("rlm") == UNKNOWN_COST_ALLOWANCE_USD
     data.record_spend("program", 0, session_id="p", cost_unknown_calls=2)

@@ -199,6 +199,18 @@ class PolicyTests(unittest.TestCase):
         # Source-code escapes are not UNC paths; preserve Java/JSON semantics.
         for value in (r'\\u0020\\u00ff', r'\\n\"]', r'\\t\\n'):
             self.assertEqual(normalize_paths(value), value)
+        # Gson's JsonReaderTest escapes, which the 2026-12-17 revision rewrote as share paths.
+        for value in (r'{"\\u123\u0664", "Malformed Unicode escape \\u123\u0664 "},',
+                      r'"\\u\u0661\u0662\u0663\u0664", "Malformed Unicode escape \\u\u0661\u0662\u0663\u0664 "',
+                      r'{"\\uD834\uDD1E", "\uD834\uDD1E", "Expected Unicode escape for low surrogate char "},',
+                      r'testFailWithPosition("Expected value at line 5 column 3 path $[1]", "[\n\n\"\\\n\n\",}");'):
+            self.assertEqual(normalize_paths(value), value)
+        for value in (r"\\fileserver01\builds\app", r"\\unc-host\share\x", r"\\ux9\share"):
+            self.assertNotEqual(normalize_paths(value), value)
+        # Markdown code spans: the closing backtick ends the path and survives.
+        self.assertEqual(normalize_paths("`/tmp/opencode` and `/home/solver` and `/home/example/x`"),
+                         "`${TMP_ROOT}` and `/home/solver` and `${HOME}/x`")
+        self.assertEqual(normalize_paths("`/home/example/scratch/evoh/work/a.md`"), "`${REPO_ROOT}/work/a.md`")
 
     def test_raw_http_and_json_inside_prose(self):
         for raw in [b'HTTP/1.1 200 OK\nX-New-Private: value\nContent-Type: text/plain\n\nbody',

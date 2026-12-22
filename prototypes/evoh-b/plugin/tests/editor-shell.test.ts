@@ -6,10 +6,13 @@ import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
 import { describe, expect, it } from "vitest";
 import {
+  EDITOR_SHELL_DESCRIPTION,
+  EDITOR_SHELL_DESCRIPTION_PROGRAM_SERVICE,
   EDITOR_SHELL_INPUT,
   EDITOR_SHELL_TOOL,
   MAX_COMMAND_CHARS,
   boundOutput,
+  editorShellDescription,
   formatShellResult,
   parseEditorShellOptions,
   runEditorShell,
@@ -18,6 +21,7 @@ import {
   type ShellChild,
   type ShellSpawn,
 } from "../src/editor-shell.js";
+import { registerEditorShell } from "../src/register.js";
 
 const OPTS: EditorShellOptions = {
   contextDir: "/tmp/evoh-prop-abc",
@@ -26,6 +30,7 @@ const OPTS: EditorShellOptions = {
   packageRoot: "/opt/evoh-b",
   timeoutMs: 5_000,
   maxOutputChars: 2_000,
+  programService: false,
 };
 
 interface FakeChild extends ShellChild {
@@ -83,8 +88,42 @@ describe("parseEditorShellOptions", () => {
     const parsed = parseEditorShellOptions({ contextDir: "/w", configPath: "/a/c.json", python: "/p", packageRoot: "/pkg", timeoutMs: 10, maxOutputChars: 5_000 });
     expect(parsed).toEqual({
       ok: true,
-      value: { contextDir: "/w", configPath: "/a/c.json", python: "/p", packageRoot: "/pkg", timeoutMs: 11 * 60_000, maxOutputChars: 5_000 },
+      value: { contextDir: "/w", configPath: "/a/c.json", python: "/p", packageRoot: "/pkg", timeoutMs: 11 * 60_000, maxOutputChars: 5_000,
+        programService: false },
     });
+  });
+
+  it("describes run-program as the session has it: the kernel service (main-arm authoring) or offline", () => {
+    const base = { contextDir: "/w", configPath: "/a/c.json", python: "/p" };
+    const service = parseEditorShellOptions({ ...base, programService: true });
+    const offline = parseEditorShellOptions({ ...base, programService: "yes" }); // only `true` turns it on
+    expect(service?.ok && service.value.programService).toBe(true);
+    expect(offline?.ok && offline.value.programService).toBe(false);
+    const withService = editorShellDescription(service?.ok ? service.value : undefined);
+    expect(withService).toContain("`run-program <name> [--args JSON]` (runs through the kernel with budgeted sub-calls and the kernel oracle)");
+    expect(withService).not.toContain("sub-calls disabled");
+    // Without the service (the faithful arm, non-authoring sessions, a misconfigured tool) the text is unchanged.
+    for (const o of [offline?.ok ? offline.value : undefined, undefined]) {
+      expect(editorShellDescription(o)).toBe(EDITOR_SHELL_DESCRIPTION);
+    }
+    expect(EDITOR_SHELL_DESCRIPTION).toMatch(/`run-program <name> \[--args JSON\]` \(offline; sub-calls disabled\)\. See context\/bin\/README\.md\.$/);
+    expect(EDITOR_SHELL_DESCRIPTION_PROGRAM_SERVICE.replace("(runs through the kernel with budgeted sub-calls and the kernel oracle)",
+      "(offline; sub-calls disabled)")).toBe(EDITOR_SHELL_DESCRIPTION);
+  });
+
+  it("registers evoh_shell with the description of its session's options", async () => {
+    const registered: { name: string; description: string }[] = [];
+    const ctx = { tool: { transform: async (fn: (editor: { add: (t: { name: string; description: string }) => void }) => void) => {
+      fn({ add: (t) => registered.push(t) });
+      return { dispose: async () => undefined };
+    } } };
+    const base = { contextDir: "/w", configPath: "/a/c.json", python: "/p" };
+    for (const raw of [{ ...base, programService: true }, base]) {
+      const parsed = parseEditorShellOptions(raw);
+      if (parsed !== undefined) await registerEditorShell(ctx as never, parsed);
+    }
+    expect(registered.map((t) => [t.name, t.description])).toEqual([
+      [EDITOR_SHELL_TOOL, EDITOR_SHELL_DESCRIPTION_PROGRAM_SERVICE], [EDITOR_SHELL_TOOL, EDITOR_SHELL_DESCRIPTION]]);
   });
 });
 

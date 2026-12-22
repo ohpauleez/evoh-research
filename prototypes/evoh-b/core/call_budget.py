@@ -10,7 +10,9 @@ This is the ONE implementation of C12 enforcement. The sidecar applies it in its
 - C11 program listing: `max_programs_chars`, whole lines;
 - always-on harness text (everything evoh places in the system prompt): `max_always_on_chars`
   (24,000 as in Harness2; the delivered AGENTS.md body is validated against the same cap at tree
-  validation, elsewhere).
+  validation, elsewhere);
+- the C11 hooks block (`core.c11_hooks`, section `hooks`, after the history): the hooks policy's
+  `max_injected_chars`, passed as an extra kernel section (`extra_caps`), whole lines.
 
 Every cut is returned as an `OmissionRecord` (section, block key, chars and items cut) so the caller
 can log it; nothing is truncated silently. Session-constant blocks (memory, experience, programs)
@@ -298,22 +300,31 @@ def enforce_block_budget(
     policy: C12BudgetPolicy | None = None,
     *,
     history_chars: int = 0,
+    extra_caps: Mapping[str, int] | None = None,
 ) -> BudgetedBlocks:
     """Apply section caps, then the always-on cap over everything placed in the system prompt.
 
     Section caps are shared by all blocks of a section (in order). The always-on pass trims system
     blocks from the last one backwards (state and program listings before lessons before always-on
-    text), so the earliest, most stable system text is kept.
+    text), so the earliest, most stable system text is kept. `extra_caps` adds kernel sections beyond the
+    C12 schema with their caps (the C11 hooks block: section `hooks`, capped by the hooks policy's
+    `max_injected_chars`); each reports `<section>_chars` in the composition and its cuts as omissions.
     """
     pol = policy or C12BudgetPolicy()
+    extra = {str(k): int(v) for k, v in (extra_caps or {}).items() if k not in SECTIONS}
+    sections = (*SECTIONS, *extra)
+
+    def cap(section: str) -> int:
+        return extra[section] if section in extra else pol.cap(section)
+
     omissions: list[OmissionRecord] = []
     texts: list[str] = []
     kept_items: dict[str, tuple[str, ...]] = {}
-    used: dict[str, int] = {s: 0 for s in SECTIONS}
+    used: dict[str, int] = {s: 0 for s in sections}
     for b in blocks:
-        if b.section not in SECTIONS:
+        if b.section not in sections:
             raise ValueError(f"unknown C12 section {b.section!r}")
-        remaining = max(0, pol.cap(b.section) - used[b.section])
+        remaining = max(0, cap(b.section) - used[b.section])
         if b.items:
             its, om = _fit_items(b, remaining)
             text = b.render(its)
@@ -321,7 +332,7 @@ def enforce_block_budget(
         else:
             if b.text and remaining == 0:
                 text, om = "", OmissionRecord(b.section, len(b.text), 0, len(b.text),
-                                              f"{b.section} cap ({pol.cap(b.section)} chars) already used", b.key)
+                                              f"{b.section} cap ({cap(b.section)} chars) already used", b.key)
             else:
                 text, om = _trim_text(b.text, remaining, b.section, b.key)
         if om is not None:
@@ -356,7 +367,7 @@ def enforce_block_budget(
             texts[i] = new_t
 
     out = tuple({"key": b.key, "text": t, "placement": b.placement} for b, t in zip(blocks, texts) if t)
-    by_section = {s: sum(len(t) for b, t in zip(blocks, texts) if b.section == s) for s in SECTIONS}
+    by_section = {s: sum(len(t) for b, t in zip(blocks, texts) if b.section == s) for s in sections}
     system_chars = sum(len(t) for b, t in zip(blocks, texts) if b.placement == "system")
     tail_chars = sum(len(t) for b, t in zip(blocks, texts) if b.placement != "system")
     comp = {
@@ -364,13 +375,14 @@ def enforce_block_budget(
         "state_chars": by_section["state"],
         "lessons_chars": by_section["lessons"],
         "programs_chars": by_section["programs"],
+        **{f"{s}_chars": by_section[s] for s in extra},
         "tail_chars": tail_chars,
         "history_chars": int(history_chars),
         "total_injected_chars": system_chars + tail_chars,
         "compaction_recommended": int(history_chars) >= pol.compaction_trigger_chars,
         "omission_count": len(omissions),
         "omitted_chars": sum(o.omitted_chars for o in omissions),
-        "caps": pol.to_dict(),
+        "caps": {**pol.to_dict(), **{f"max_{s}_chars": c for s, c in extra.items()}},
     }
     return BudgetedBlocks(out, tuple(omissions), comp, kept_items)
 

@@ -1,0 +1,240 @@
+{
+ "costs_total_usd": 9.6137,
+ "costs_usd": {
+  "eval-2c45d189c60c|h0p": 0.7217,
+  "eval-2c45d189c60c|s1": 0.9485,
+  "eval-35f4a3c3fb4f|h0": 1.1798,
+  "eval-35f4a3c3fb4f|h0p-unbounded": 1.3218,
+  "eval-5bc00e4319b9|h0": 0.8059,
+  "eval-5bc00e4319b9|h0p": 0.7011,
+  "eval-5bc00e4319b9|h0p-unbounded": 0.78,
+  "eval-5bc00e4319b9|stock": 0.8377,
+  "eval-662586f82662|stock": 0.6214,
+  "eval-f63ab6e8ebe0|h0p": 1.6957
+ },
+ "created": "2026-12-18T15:23:34+00:00",
+ "criteria": {
+  "1_runner": {
+   "all_complete": true,
+   "blinded_rows_present": 0,
+   "evaluation_records": 5,
+   "holds": true,
+   "learning_eligible_rows": 0,
+   "state_versions_verified": true
+  },
+  "2_lid1": {
+   "auc": {
+    "abstract": 0.753,
+    "prefix_abstract": 0.6883,
+    "prefix_surface": 0.6768,
+    "surface": 0.7173
+   },
+   "holds": true,
+   "prefix": {
+    "k": 11,
+    "median_pre_edit_calls": 11.0,
+    "n_runs": 320,
+    "quartiles": [
+     8.0,
+     15.0
+    ],
+    "rule": "k = the median number of tool calls before the first edit over completed DEV single-fault runs of all arms (rounded up, at least 3), fitted on DEV/pilot data before the freeze",
+    "share_never_editing": 0.009375
+   },
+   "primary_representation": "prefix_abstract"
+  },
+  "3_programs": {
+   "applicable_runs": 452,
+   "determinable_subcalls": 24,
+   "holds": false,
+   "lid2_power_holm_stage2": 0.03,
+   "observed": {
+    "applicable_runs": 452,
+    "call_accuracy": 0.875,
+    "call_icc": 0.109489,
+    "determinable_subcalls": 24,
+    "pairs": 605,
+    "pairs_agree": 0.93719,
+    "pairs_both_pass": 0.791736,
+    "single_pass_mean": 0.842373,
+    "subcalls_per_applicable_run": 0.079646
+   },
+   "program_call_share": 0.236726
+  },
+  "4_stream_cost": {
+   "holds": true,
+   "streams": {
+    "../../work/evoh-b/lid-eval/streams/f": {
+     "max_cost_usd": 5.032141,
+     "mean_cost_usd": 3.006249,
+     "tasks": 6
+    },
+    "../../work/evoh-b/lid-eval/streams/s1": {
+     "max_cost_usd": 3.961859,
+     "mean_cost_usd": 2.835905,
+     "tasks": 10
+    }
+   }
+  },
+  "5_infra": {
+   "dispatched": 858,
+   "holds": true,
+   "infra_errors": 0,
+   "share": 0.0
+  }
+ },
+ "go": false,
+ "icc": {
+  "h0": {
+   "DEV": {
+    "groups": 60,
+    "icc": 0.82948,
+    "n": 120,
+    "var_between": 0.12161,
+    "var_within": 0.025
+   },
+   "heldout": {
+    "groups": 21,
+    "icc": 0.839572,
+    "n": 63,
+    "var_between": 0.166138,
+    "var_within": 0.031746
+   }
+  },
+  "h0p": {
+   "DEV": {
+    "groups": 60,
+    "icc": 0.763369,
+    "n": 180,
+    "var_between": 0.107533,
+    "var_within": 0.033333
+   },
+   "heldout": {
+    "groups": 21,
+    "icc": 0.747368,
+    "n": 126,
+    "var_between": 0.140873,
+    "var_within": 0.047619
+   }
+  },
+  "h0p-unbounded": {
+   "DEV": {
+    "groups": 60,
+    "icc": 0.763527,
+    "n": 120,
+    "var_between": 0.107627,
+    "var_within": 0.033333
+   },
+   "heldout": {
+    "groups": 21,
+    "icc": 0.758713,
+    "n": 63,
+    "var_between": 0.149735,
+    "var_within": 0.047619
+   }
+  },
+  "s1": {
+   "heldout": {
+    "groups": 21,
+    "icc": 1.0,
+    "n": 63,
+    "var_between": 0.161905,
+    "var_within": 0.0
+   }
+  },
+  "stock": {
+   "DEV": {
+    "groups": 60,
+    "icc": null,
+    "n": 60
+   },
+   "heldout": {
+    "groups": 21,
+    "icc": 0.832402,
+    "n": 63,
+    "var_between": 0.157672,
+    "var_within": 0.031746
+   }
+  }
+ },
+ "note": "feasibility and variance only; no arm contrast or effect estimate is computed here",
+ "program_rates": {
+  "h0p": {
+   "accuracy": 0.743902,
+   "accuracy_answered": 0.743902,
+   "answer_rate": 1.0,
+   "program_call_rate": 0.303922,
+   "runs": 306,
+   "runs_with_program_calls": 93,
+   "subcalls": 92,
+   "unlinked_checks": 0
+  },
+  "h0p-unbounded": {
+   "accuracy": 0.711538,
+   "accuracy_answered": 0.711538,
+   "answer_rate": 1.0,
+   "program_call_rate": 0.213115,
+   "runs": 183,
+   "runs_with_program_calls": 39,
+   "subcalls": 57,
+   "unlinked_checks": 0
+  },
+  "s1": {
+   "accuracy": null,
+   "accuracy_answered": null,
+   "answer_rate": null,
+   "program_call_rate": 0.126984,
+   "runs": 63,
+   "runs_with_program_calls": 8,
+   "subcalls": 0,
+   "unlinked_checks": 0
+  }
+ },
+ "recomputed_power": {
+  "assumptions": {
+   "call_accuracy": 0.875,
+   "call_icc": 0.109489,
+   "calls_per_run": 0.079646,
+   "singles_target": {
+    "mean": 0.842373,
+    "two_of_two": 0.791736
+   }
+  },
+  "design": {
+   "arms": 8,
+   "composition": "confirmatory pairs first, then triples, from the confirmatory singles; each primitive in at most one composite; a composite and its constituents form one cluster (P2, P1 lineage)",
+   "dev_composites": 10,
+   "dev_reference_tasks": 40,
+   "dev_replicates_control": 2,
+   "dev_replicates_treatment": 4,
+   "holdout": 12,
+   "pairs": 14,
+   "pilot_share": 0.25,
+   "pool_singles": 60,
+   "pool_singles_grid": [
+    40,
+    50,
+    60
+   ],
+   "replicates": 3,
+   "triples": 4
+  },
+  "lid2_power": 0.03,
+  "summary": {
+   "CG-1 relative-gap MDE (nominal / stage-3 Holm worst)": [
+    null,
+    null
+   ],
+   "LID-2 margin with 80% power (stage-2 Holm worst)": 0.4648,
+   "LID-2 power at margin 0.10 (nominal / stage-2 Holm worst)": [
+    0.03,
+    0.03
+   ],
+   "RET-1 MDE (nominal / secondary Holm worst)": [
+    0.1132,
+    0.1735
+   ]
+  }
+ },
+ "schema": "evoh.lid_eval_checkpoint/v1"
+}

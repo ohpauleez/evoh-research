@@ -1,0 +1,2587 @@
+{
+  "query": "Evaluating compositional generalization of LLM agents or program-synthesis systems: held-out novel combinations of primitives seen during training, conditioning on primitive (component) competence, compositionality gap, maximum compound divergence splits",
+  "results": [
+    {
+      "corpusId": 269294106,
+      "title": "Towards Compositionally Generalizable Semantic Parsing in Large Language Models: A Survey",
+      "abstract": "Compositional generalization is the ability of a model to generalize to complex, previously unseen types of combinations of entities from just having seen the primitives. This type of generalization is particularly relevant to the semantic parsing community for applications such as task-oriented dialogue, text-to-SQL parsing, and information retrieval, as they can harbor infinite complexity. Despite the success of large language models (LLMs) in a wide range of NLP tasks, unlocking perfect compositional generalization still remains one of the few last unsolved frontiers. The past few years has seen a surge of interest in works that explore the limitations of, methods to improve, and evaluation metrics for compositional generalization capabilities of LLMs for semantic parsing tasks. In this work, we present a literature survey geared at synthesizing recent advances in analysis, methods, and evaluation schemes to offer a starting point for both practitioners and researchers in this area.",
+      "year": 2024,
+      "authors": [
+        {
+          "name": "Amogh Mannekote",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2404.13074.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.9695304796504213,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 290095507,
+      "title": "Neuro-Symbolic pathways to AGI: compositional reasoning and trustworthy deployment",
+      "abstract": "Large-scale neural architectures exhibit systematic failures in compositional generalization and formal verifiability despite remarkable pattern recognition capabilities. This paper introduces the Neural-Symbolic-Verification (NSV) Loop\u2013a functional decomposition framework\u2013and uses it to systematically survey neuro-symbolic integration as a principled pathway toward artificial general intelligence. The NSV Loop organizes hybrid architectures through four computational stages structuring perception, symbolic execution, verification, and feedback. We operationalize the Grounding-Instructibility-Alignment (G-I-A) framework for production assessment and demonstrate quantifiable advantages: perfect compositional accuracy on SCAN (100% vs 13.8% neural baseline, length split), sample efficiency gains exceeding 10\u00d7\\documentclass[12pt]{minimal} \\usepackage{amsmath} \\usepackage{wasysym} \\usepackage{amsfonts} \\usepackage{amssymb} \\usepackage{amsbsy} \\usepackage{mathrsfs} \\usepackage{upgreek} \\setlength{\\oddsidemargin}{-69pt} \\begin{document}$$\\times $$\\end{document} on visual reasoning tasks, and formal verification achieving certification rates above 95% with sub-100ms latency in autonomous systems. Analysis documents critical bottlenecks\u2013grounding complexity scaling exponentially with entity count, cross-domain transfer exhibiting near-zero retention, and adversarial robustness evaluation remaining absent. The NSV+G-I-A framework enables systematic comparison manifesting when hybrid integration justifies complexity: safety-critical applications requiring formal guarantees, data-scarce environments, and compositional reasoning tasks. We establish clear capability boundaries distinguishing reliable improvements from speculative claims while proposing testable research directions with explicit validation protocols.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Safayat Bin Hakim",
+          "id": ""
+        },
+        {
+          "name": "Kanchon Gharami",
+          "id": ""
+        },
+        {
+          "name": "H. Wang",
+          "id": ""
+        },
+        {
+          "name": "Muhammad Adil",
+          "id": ""
+        },
+        {
+          "name": "Alvaro Velasquez",
+          "id": ""
+        },
+        {
+          "name": "H. Song",
+          "id": ""
+        }
+      ],
+      "venue": "Progress in Artificial Intelligence",
+      "journal": null,
+      "url": "https://doi.org/10.1007/s13748-026-00463-7",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.9583244776654761,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 222379786,
+      "title": "Hierarchical Poset Decoding for Compositional Generalization in Language",
+      "abstract": "We formalize human language understanding as a structured prediction task where the output is a partially ordered set (poset). Current encoder-decoder architectures do not take the poset structure of semantics into account properly, thus suffering from poor compositional generalization ability. In this paper, we propose a novel hierarchical poset decoding paradigm for compositional generalization in language. Intuitively: (1) the proposed paradigm enforces partial permutation invariance in semantics, thus avoiding overfitting to bias ordering information; (2) the hierarchical mechanism allows to capture high-level structures of posets. We evaluate our proposed decoder on Compositional Freebase Questions (CFQ), a large and realistic natural language question answering dataset that is specifically designed to measure compositional generalization. Results show that it outperforms current decoders.",
+      "year": 2020,
+      "authors": [
+        {
+          "name": "Yi-Nuo Guo",
+          "id": ""
+        },
+        {
+          "name": "Zeqi Lin",
+          "id": ""
+        },
+        {
+          "name": "Jian-Guang Lou",
+          "id": ""
+        },
+        {
+          "name": "Dong-Mei Zhang",
+          "id": ""
+        }
+      ],
+      "venue": "Neural Information Processing Systems",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2010.07792.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.956937824947621,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 238227171,
+      "title": "Inducing Transformer\u2019s Compositional Generalization Ability via Auxiliary Sequence Prediction Tasks",
+      "abstract": "Systematic compositionality is an essential mechanism in human language, allowing the recombination of known parts to create novel expressions. However, existing neural models have been shown to lack this basic ability in learning symbolic structures. Motivated by the failure of a Transformer model on the SCAN compositionality challenge (Lake and Baroni, 2018), which requires parsing a command into actions, we propose two auxiliary sequence prediction tasks as additional training supervision. These automatically-generated sequences are more representative of the underlying compositional symbolic structures of the input data. During inference, the model jointly predicts the next action and the next tokens in the auxiliary sequences at each step. Experiments on the SCAN dataset show that our method encourages the Transformer to understand compositional structures of the command, improving its accuracy on multiple challenging splits from \u2264 10% to 100%. With only 418 (5%) training instances, our approach still achieves 97.8% accuracy on the MCD1 split. Therefore, we argue that compositionality can be induced in Transformers given minimal but proper guidance. We also show that a better result is achieved using less contextualized vectors as the attention\u2019s query, providing insights into architecture choices in achieving systematic compositionality. Finally, we show positive generalization results on the grounded-SCAN task (Ruis et al., 2020).",
+      "year": 2021,
+      "authors": [
+        {
+          "name": "Yichen Jiang",
+          "id": ""
+        },
+        {
+          "name": "Mohit Bansal",
+          "id": ""
+        }
+      ],
+      "venue": "Conference on Empirical Methods in Natural Language Processing",
+      "journal": null,
+      "url": "https://www.aclanthology.org/2021.emnlp-main.505.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.9362522896482639,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 243832674,
+      "title": "Grounded Graph Decoding Improves Compositional Generalization in Question Answering",
+      "abstract": "Question answering models struggle to generalize to novel compositions of training patterns, such to longer sequences or more complex test structures. Current end-to-end models learn a flat input embedding which can lose input syntax context. Prior approaches improve generalization by learning permutation invariant models, but these methods do not scale to more complex train-test splits. We propose Grounded Graph Decoding, a method to improve compositional generalization of language representations by grounding structured predictions with an attention mechanism. Grounding enables the model to retain syntax information from the input in thereby significantly improving generalization over complex inputs. By predicting a structured graph containing conjunctions of query clauses, we learn a group invariant representation without making assumptions on the target domain. Our model significantly outperforms state-of-the-art baselines on the Compositional Freebase Questions (CFQ) dataset, a challenging benchmark for compositional generalization in question answering. Moreover, we effectively solve the MCD1 split with 98% accuracy.",
+      "year": 2021,
+      "authors": [
+        {
+          "name": "Yu Gai",
+          "id": ""
+        },
+        {
+          "name": "Paras Jain",
+          "id": ""
+        },
+        {
+          "name": "Wen-Di Zhang",
+          "id": ""
+        },
+        {
+          "name": "Joseph E. Gonzalez",
+          "id": ""
+        },
+        {
+          "name": "D. Song",
+          "id": ""
+        },
+        {
+          "name": "I. Stoica",
+          "id": ""
+        }
+      ],
+      "venue": "Conference on Empirical Methods in Natural Language Processing",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2111.03642.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.9157489313789188,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 225066984,
+      "title": "Compositional Generalization and Natural Language Variation: Can a Semantic Parsing Approach Handle Both?",
+      "abstract": "Sequence-to-sequence models excel at handling natural language variation, but have been shown to struggle with out-of-distribution compositional generalization. This has motivated new specialized architectures with stronger compositional biases, but most of these approaches have only been evaluated on synthetically-generated datasets, which are not representative of natural language variation. In this work we ask: can we develop a semantic parsing approach that handles both natural language variation and compositional generalization? To better assess this capability, we propose new train and test splits of non-synthetic datasets. We demonstrate that strong existing approaches do not perform well across a broad set of evaluations. We also propose NQG-T5, a hybrid model that combines a high-precision grammar-based approach with a pre-trained sequence-to-sequence model. It outperforms existing approaches across several compositional generalization challenges on non-synthetic data, while also being competitive with the state-of-the-art on standard evaluations. While still far from solving this problem, our study highlights the importance of diverse evaluations and the open challenge of handling both compositional generalization and natural language variation in semantic parsing.",
+      "year": 2020,
+      "authors": [
+        {
+          "name": "Peter Shaw",
+          "id": ""
+        },
+        {
+          "name": "Ming-Wei Chang",
+          "id": ""
+        },
+        {
+          "name": "Panupong Pasupat",
+          "id": ""
+        },
+        {
+          "name": "K. Toutanova",
+          "id": ""
+        }
+      ],
+      "venue": "Annual Meeting of the Association for Computational Linguistics",
+      "journal": null,
+      "url": "https://www.aclanthology.org/2021.acl-long.75.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.8466999954308125,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 209439843,
+      "title": "Measuring Compositional Generalization: A Comprehensive Method on Realistic Data",
+      "abstract": "State-of-the-art machine learning methods exhibit limited compositional generalization. At the same time, there is a lack of realistic benchmarks that comprehensively measure this ability, which makes it challenging to find and evaluate improvements. We introduce a novel method to systematically construct such benchmarks by maximizing compound divergence while guaranteeing a small atom divergence between train and test sets, and we quantitatively compare this method to other approaches for creating compositional generalization benchmarks. We present a large and realistic natural language question answering dataset that is constructed according to this method, and we use it to analyze the compositional generalization ability of three machine learning architectures. We find that they fail to generalize compositionally and that there is a surprisingly strong negative correlation between compound divergence and accuracy. We also demonstrate how our method can be used to create new compositionality benchmarks on top of the existing SCAN dataset, which confirms these findings.",
+      "year": 2019,
+      "authors": [
+        {
+          "name": "Daniel Keysers",
+          "id": ""
+        },
+        {
+          "name": "Nathanael Sch\u00e4rli",
+          "id": ""
+        },
+        {
+          "name": "Nathan Scales",
+          "id": ""
+        },
+        {
+          "name": "Hylke Buisman",
+          "id": ""
+        },
+        {
+          "name": "Daniel Furrer",
+          "id": ""
+        },
+        {
+          "name": "Sergii Kashubin",
+          "id": ""
+        },
+        {
+          "name": "Nikola Momchev",
+          "id": ""
+        },
+        {
+          "name": "Danila Sinopalnikov",
+          "id": ""
+        },
+        {
+          "name": "Lukasz Stafiniak",
+          "id": ""
+        },
+        {
+          "name": "Tibor Tihon",
+          "id": ""
+        },
+        {
+          "name": "D. Tsarkov",
+          "id": ""
+        },
+        {
+          "name": "Xiao Wang",
+          "id": ""
+        },
+        {
+          "name": "Marc van Zee",
+          "id": ""
+        },
+        {
+          "name": "O. Bousquet",
+          "id": ""
+        }
+      ],
+      "venue": "International Conference on Learning Representations",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/1912.09713.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.8444460200411351,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 245131376,
+      "title": "Improving Compositional Generalization with Latent Structure and Data Augmentation",
+      "abstract": "Generic unstructured neural networks have been shown to struggle on out-of-distribution compositional generalization. Compositional data augmentation via example recombination has transferred some prior knowledge about compositionality to such black-box neural models for several semantic parsing tasks, but this often required task-specific engineering or provided limited gains. We present a more powerful data recombination method using a model called Compositional Structure Learner (CSL). CSL is a generative model with a quasi-synchronous context-free grammar backbone, which we induce from the training data. We sample recombined examples from CSL and add them to the fine-tuning data of a pre-trained sequence-to-sequence model (T5). This procedure effectively transfers most of CSL\u2019s compositional bias to T5 for diagnostic tasks, and results in a model even stronger than a T5-CSL ensemble on two real world compositional generalization tasks. This results in new state-of-the-art performance for these challenging semantic parsing tasks requiring generalization to both natural language variation and novel compositions of elements.",
+      "year": 2021,
+      "authors": [
+        {
+          "name": "Linlu Qiu",
+          "id": ""
+        },
+        {
+          "name": "Peter Shaw",
+          "id": ""
+        },
+        {
+          "name": "Panupong Pasupat",
+          "id": ""
+        },
+        {
+          "name": "Pawel Krzysztof Nowak",
+          "id": ""
+        },
+        {
+          "name": "Tal Linzen",
+          "id": ""
+        },
+        {
+          "name": "F. Sha",
+          "id": ""
+        },
+        {
+          "name": "K. Toutanova",
+          "id": ""
+        }
+      ],
+      "venue": "North American Chapter of the Association for Computational Linguistics",
+      "journal": null,
+      "url": "https://www.aclanthology.org/2022.naacl-main.323.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.8416031026307752,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 219792319,
+      "title": "Compositional Generalization by Learning Analytical Expressions",
+      "abstract": "Compositional generalization is a basic but essential intellective capability of human beings, which allows us to recombine known parts readily. However, existing neural network based models have been proven to be extremely deficient in such a capability. Inspired by work in cognition which argues compositionality can be captured by variable slots with symbolic functions, we present a refreshing view that connects a memory-augmented neural model with analytical expressions, to achieve compositional generalization. Our model consists of two cooperative neural modules Composer and Solver, fitting well with the cognitive argument while still being trained in an end-to-end manner via a hierarchical reinforcement learning algorithm. Experiments on a well-known benchmark SCAN demonstrate that our model seizes a great ability of compositional generalization, solving all challenges addressed by previous works with 100% accuracies.",
+      "year": 2020,
+      "authors": [
+        {
+          "name": "Qian Liu",
+          "id": ""
+        },
+        {
+          "name": "Shengnan An",
+          "id": ""
+        },
+        {
+          "name": "Jian-Guang Lou",
+          "id": ""
+        },
+        {
+          "name": "B. Chen",
+          "id": ""
+        },
+        {
+          "name": "Zeqi Lin",
+          "id": ""
+        },
+        {
+          "name": "Yan Gao",
+          "id": ""
+        },
+        {
+          "name": "Bin Zhou",
+          "id": ""
+        },
+        {
+          "name": "Nanning Zheng",
+          "id": ""
+        },
+        {
+          "name": "Dong-Mei Zhang",
+          "id": ""
+        }
+      ],
+      "venue": "Neural Information Processing Systems",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2006.10627.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.828818853671611,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 270357407,
+      "title": "DiNeR: A Large Realistic Dataset for Evaluating Compositional Generalization",
+      "abstract": "Most of the existing compositional generalization datasets are synthetically-generated, resulting in a lack of natural language variation. While there have been recent attempts to introduce non-synthetic datasets for compositional generalization, they suffer from either limited data scale or a lack of diversity in the forms of combinations. To better investigate compositional generalization with more linguistic phenomena and compositional diversity, we propose the DIsh NamE Recognition (DiNeR) task and create a large realistic Chinese dataset. Given a recipe instruction, models are required to recognize the dish name composed of diverse combinations of food, actions, and flavors. Our dataset consists of 3,811 dishes and 228,114 recipes, and involves plenty of linguistic phenomena such as anaphora, omission and ambiguity. We provide two strong baselines based on T5 and large language models (LLMs). This work contributes a challenging task, baseline methods to tackle the task, and insights into compositional generalization in the context of dish name recognition. Code and data are available at https://github.com/Jumpy-pku/DiNeR.",
+      "year": 2024,
+      "authors": [
+        {
+          "name": "ChenGang Hu",
+          "id": ""
+        },
+        {
+          "name": "Xiao Liu",
+          "id": ""
+        },
+        {
+          "name": "Yansong Feng",
+          "id": ""
+        }
+      ],
+      "venue": "Conference on Empirical Methods in Natural Language Processing",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2406.04669.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.8203498885859954,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 238744116,
+      "title": "Compositional Generalization in Dependency Parsing",
+      "abstract": "Compositionality\u2014 the ability to combine familiar units like words into novel phrases and sentences\u2014 has been the focus of intense interest in artificial intelligence in recent years. To test compositional generalization in semantic parsing, Keysers et al. (2020) introduced Compositional Freebase Queries (CFQ). This dataset maximizes the similarity between the test and train distributions over primitive units, like words, while maximizing the compound divergence: the dissimilarity between test and train distributions over larger structures, like phrases. Dependency parsing, however, lacks a compositional generalization benchmark. In this work, we introduce a gold-standard set of dependency parses for CFQ, and use this to analyze the behaviour of a state-of-the art dependency parser (Qi et al., 2020) on the CFQ dataset. We find that increasing compound divergence degrades dependency parsing performance, although not as dramatically as semantic parsing performance. Additionally, we find the performance of the dependency parser does not uniformly degrade relative to compound divergence, and the parser performs differently on different splits with the same compound divergence. We explore a number of hypotheses for what causes the non-uniform degradation in dependency parsing performance, and identify a number of syntactic structures that drive the dependency parser\u2019s lower performance on the most challenging splits.",
+      "year": 2021,
+      "authors": [
+        {
+          "name": "Emily Goodwin",
+          "id": ""
+        },
+        {
+          "name": "Siva Reddy",
+          "id": ""
+        },
+        {
+          "name": "Timothy J. O'Donnell",
+          "id": ""
+        },
+        {
+          "name": "D. Bahdanau",
+          "id": ""
+        }
+      ],
+      "venue": "Annual Meeting of the Association for Computational Linguistics",
+      "journal": null,
+      "url": "https://www.aclanthology.org/2022.acl-long.448.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.8017721894100128,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 273228235,
+      "title": "The Mystery of Compositional Generalization in Graph-based Generative Commonsense Reasoning",
+      "abstract": "While LLMs have emerged as performant architectures for reasoning tasks, their compositional generalization capabilities have been questioned. In this work, we introduce a Compositional Generalization Challenge for Graph-based Commonsense Reasoning (CGGC) that goes beyond previous evaluations that are based on sequences or tree structures - and instead involves a reasoning graph: It requires models to generate a natural sentence based on given concepts and a corresponding reasoning graph, where the presented graph involves a previously unseen combination of relation types. To master this challenge, models need to learn how to reason over relation tupels within the graph, and how to compose them when conceptualizing a verbalization. We evaluate seven well-known LLMs using in-context learning and find that performant LLMs still struggle in compositional generalization. We investigate potential causes of this gap by analyzing the structures of reasoning graphs, and find that different structures present varying levels of difficulty for compositional generalization. Arranging the order of demonstrations according to the structures' difficulty shows that organizing samples in an easy-to-hard schema enhances the compositional generalization ability of LLMs.",
+      "year": 2024,
+      "authors": [
+        {
+          "name": "Xiyan Fu",
+          "id": ""
+        },
+        {
+          "name": "A. Frank",
+          "id": ""
+        }
+      ],
+      "venue": "Conference on Empirical Methods in Natural Language Processing",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2410.06272.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.7591029690298138,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 272525123,
+      "title": "How Does Code Pretraining Affect Language Model Task Performance?",
+      "abstract": "Large language models are increasingly trained on corpora containing both natural language and non-linguistic data like source code. Aside from aiding programming-related tasks, anecdotal evidence suggests that including code in pretraining corpora may improve performance on other, unrelated tasks, yet to date no work has been able to establish a causal connection by controlling between language and code data. Here we do just this. We pretrain language models on datasets which interleave natural language and code in two different settings: additive, in which the total volume of data seen during pretraining is held constant; and competitive, in which the volume of language data is held constant. We study how the pretraining mixture affects performance on (a) a diverse collection of tasks included in the BigBench benchmark, and (b) compositionality, measured by generalization accuracy on semantic parsing and syntactic transformations. We find that pretraining on higher proportions of code improves performance on compositional tasks involving structured output (like semantic parsing), and mathematics. Conversely, increase code mixture can harm performance on other tasks, including on tasks that requires sensitivity to linguistic structure such as syntax or morphology, and tasks measuring real-world knowledge.",
+      "year": 2024,
+      "authors": [
+        {
+          "name": "Jackson Petty",
+          "id": ""
+        },
+        {
+          "name": "Sjoerd van Steenkiste",
+          "id": ""
+        },
+        {
+          "name": "Tal Linzen",
+          "id": ""
+        }
+      ],
+      "venue": "Trans. Mach. Learn. Res.",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2409.04556.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.757535252641068,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 275906897,
+      "title": "Investigating the (De)Composition Capabilities of Large Language Models in Natural-to-Formal Language Conversion",
+      "abstract": "To achieve generalized and robust natural-to-formal language conversion (N2F), large language models (LLMs) need to have strong capabilities of decomposition and composition in N2F when faced with an unfamiliar formal language and be able to cope with compositional gaps and counter-intuitive symbolic names. To investigate whether LLMs have this set of basic capabilities in N2F, we propose the DEDC framework. This framework semi-automatically performs sample and task construction, allowing decoupled evaluation of the set of decomposition and composition capabilities of LLMs in N2F. Based on this framework, we evaluate and analyze the most advanced LLMs, and the main findings include that: (1) the LLMs are deficient in both decomposition and composition; (2) the LLMs show a wide coverage of error types that can be attributed to deficiencies in natural language understanding and the learning and use of symbolic systems; (3) compositional gaps and counter-intuitive symbolic names both affect the decomposition and composition of the LLMs. Our work provides a new perspective for investigating the basic capabilities of decomposition and composition of LLMs in N2F. The detailed analysis of deficiencies and attributions can help subsequent improvements of LLMs.",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "Ziyao Xu",
+          "id": ""
+        },
+        {
+          "name": "Houfeng Wang",
+          "id": ""
+        }
+      ],
+      "venue": "North American Chapter of the Association for Computational Linguistics",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2501.14649.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.7560171016125702,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 287915945,
+      "title": "Investigating More Explainable and Partition-Free Compositionality Estimation for LLMs: A Rule-Generation Perspective",
+      "abstract": "Compositional generalization tests are often used to estimate the compositionality of LLMs. However, such tests have the following limitations: (1) they only focus on the output results without considering LLMs'understanding of sample compositionality, resulting in explainability defects; (2) they rely on dataset partition to form the test set with combinations unseen in the training set, suffering from combination leakage issues. In this work, we propose a novel rule-generation perspective for compositionality estimation for LLMs. It requires LLMs to generate a program as rules for dataset mapping and provides estimates of the compositionality of LLMs using complexity-based theory. The perspective addresses the limitations of compositional generalization tests and provides a new way to analyze the compositionality characterization of LLMs. We conduct experiments and analysis of existing advanced LLMs based on this perspective on a string-to-grid task, and find various compositionality characterizations and compositionality deficiencies exhibited by LLMs.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Ziyao Xu",
+          "id": ""
+        },
+        {
+          "name": "Cong Wang",
+          "id": ""
+        },
+        {
+          "name": "Houfeng Wang",
+          "id": ""
+        }
+      ],
+      "venue": "Annual Meeting of the Association for Computational Linguistics",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2604.27340.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.755747463879902,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 268264317,
+      "title": "Exploring Continual Learning of Compositional Generalization in NLI",
+      "abstract": "Abstract Compositional Natural Language Inference (NLI) has been explored to assess the true abilities of neural models to perform NLI. Yet, current evaluations assume models to have full access to all primitive inferences in advance, in contrast to humans that continuously acquire inference knowledge. In this paper, we introduce the Continual Compositional Generalization in Inference (C2Gen NLI) challenge, where a model continuously acquires knowledge of constituting primitive inference tasks as a basis for compositional inferences. We explore how continual learning affects compositional generalization in NLI, by designing a continual learning setup for compositional NLI inference tasks. Our experiments demonstrate that models fail to compositionally generalize in a continual scenario. To address this problem, we first benchmark various continual learning algorithms and verify their efficacy. We then further analyze C2Gen, focusing on how to order primitives and compositional inference types, and examining correlations between subtasks. Our analyses show that by learning subtasks continuously while observing their dependencies and increasing degrees of difficulty, continual learning can enhance composition generalization ability.1",
+      "year": 2024,
+      "authors": [
+        {
+          "name": "Xiyan Fu",
+          "id": ""
+        },
+        {
+          "name": "A. Frank",
+          "id": ""
+        }
+      ],
+      "venue": "Transactions of the Association for Computational Linguistics",
+      "journal": null,
+      "url": "https://doi.org/10.1162/tacl_a_00680",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.7501533798635914,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 291531025,
+      "title": "Learning Simple Test-Time Environments for LLM Web Agents",
+      "abstract": "Large language model (LLM) agents have demonstrated remarkable proficiency in manually constructed environments, yet their performance frequently collapses when transitioned to complex real-world settings. Existing research largely attribute this degradation to the compositional generalization gaps in LLMs on combinations of multiple simple, well-structured environments. In this work, we propose that LLM web agents can learn simple environment observations at test time. Specifically, we introduce trial steps for agents to decompose a complex environment observation into sub-modules, and implement a label-free learning method, Test-Time Environment Decomposition (TTED), to adapt agent behaviors with experience during inference. Our empirical evaluations demonstrate the framework's efficacy across both synthetic and realistic benchmarks, showing (1) experience gains acquired within simpler sub-environments can be effectively composed to improve performance in the full one, and (2) test-time training on sub-environments can significantly enhance the compositional generalization of agents in real-world web automation tasks. We also provide key insights in the design of the label-free learning algorithm. As more complex environments are accessed by LLM agents, we believe learning environment decomposition skills at test time will be critical for robust real-world deployment.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Jun-Xuan Li",
+          "id": ""
+        },
+        {
+          "name": "Zijun Liu",
+          "id": ""
+        },
+        {
+          "name": "Zi-Yi Huang",
+          "id": ""
+        },
+        {
+          "name": "Peng Li",
+          "id": ""
+        },
+        {
+          "name": "Yu-Zhou Liu",
+          "id": ""
+        },
+        {
+          "name": "Ming Yan",
+          "id": ""
+        },
+        {
+          "name": "Yang Liu",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2608.29305.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.7490478633154761,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 280338149,
+      "title": "CompoST: A Benchmark for Analyzing the Ability of LLMs To Compositionally Interpret Questions in a QALD Setting",
+      "abstract": "Language interpretation is a compositional process, in which the meaning of more complex linguistic structures is inferred from the meaning of their parts. Large language models possess remarkable language interpretation capabilities and have been successfully applied to interpret questions by mapping them to SPARQL queries. An open question is how systematic this interpretation process is. Toward this question, in this paper, we propose a benchmark for investigating to what extent the abilities of LLMs to interpret questions are actually compositional. For this, we generate three datasets of varying difficulty based on graph patterns in DBpedia, relying on Lemon lexica for verbalization. Our datasets are created in a very controlled fashion in order to test the ability of LLMs to interpret structurally complex questions, given that they have seen the atomic building blocks. This allows us to evaluate to what degree LLMs are able to interpret complex questions for which they\"understand\"the atomic parts. We conduct experiments with models of different sizes using both various prompt and few-shot optimization techniques as well as fine-tuning. Our results show that performance in terms of macro $F_1$ degrades from $0.45$ over $0.26$ down to $0.09$ with increasing deviation from the samples optimized on. Even when all necessary information was provided to the model in the input, the $F_1$ scores do not exceed $0.57$ for the dataset of lowest complexity. We thus conclude that LLMs struggle to systematically and compositionally interpret questions and map them into SPARQL queries.",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "D. M. Schmidt",
+          "id": ""
+        },
+        {
+          "name": "Raoul Schubert",
+          "id": ""
+        },
+        {
+          "name": "P. Cimiano",
+          "id": ""
+        }
+      ],
+      "venue": "International Workshop on the Semantic Web",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2507.21257.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.7456825279827747,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 275544761,
+      "title": "Complexity Control Facilitates Reasoning-Based Compositional Generalization in Transformers",
+      "abstract": "Transformers have demonstrated impressive capabilities across various tasks, yet their performance on compositional problems remains a subject of debate. In this study, we investigate the internal mechanisms underlying Transformers\u2019 behavior in compositional tasks. We find that complexity control strategies\u2014particularly the choice of parameter initialization scale and weight decay\u2014significantly influence whether the model learns primitive-level rules that generalize out-of-distribution (reasoning-based solutions) or relies solely on memorized mappings (memory-based solutions). By applying masking strategies to the model\u2019s information circuits and employing multiple complexity metrics, we reveal distinct internal working mechanisms associated with different solution types. Further analysis reveals that reasoning-based solutions exhibit a lower complexity bias, which aligns with the well-studied neuron condensation phenomenon. This lower complexity bias is hypothesized to be the key factor enabling these solutions to learn reasoning rules. We validate these conclusions across multiple real-world datasets, including image generation and natural language processing tasks, confirming the broad applicability of our findings.",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "Zhongwang Zhang",
+          "id": ""
+        },
+        {
+          "name": "Peng-Xiao Lin",
+          "id": ""
+        },
+        {
+          "name": "Zhiwei Wang",
+          "id": ""
+        },
+        {
+          "name": "Yaoyu Zhang",
+          "id": ""
+        },
+        {
+          "name": "Zhi-Qin John Xu",
+          "id": ""
+        }
+      ],
+      "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+      "journal": null,
+      "url": "http://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=11304601",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.7155943234290422,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 281724785,
+      "title": "How Do Language Models Compose Functions?",
+      "abstract": "While large language models (LLMs) appear to be increasingly capable of solving compositional tasks, it is an open question whether they do so using compositional mechanisms. In this work, we investigate how feedforward LLMs solve two-hop factual recall tasks, which can be expressed compositionally as $g(f(x))$. We first confirm that modern LLMs continue to suffer from the\"compositionality gap\", i.e. their ability to compute both $z = f(x)$ and $y = g(z)$ does not entail their ability to compute the composition $y = g(f(x))$. We then decode residual stream representations and identify two processing mechanisms: one which solves tasks $\\textit{compositionally}$, computing $f(x)$ along the way to $g(f(x))$, and one which solves them $\\textit{directly}$, without any detectable signature of the intermediate variable $f(x)$. Finally, we find that embedding space geometry is strongly related to which mechanism is employed, where the idiomatic mechanism is dominant when tasks are represented by translations from $x$ to $g(f(x))$ in the embedding spaces. We fully release our data and code at: https://github.com/apoorvkh/composing-functions.",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "Apoorv Khandelwal",
+          "id": ""
+        },
+        {
+          "name": "Ellie Pavlick",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2510.01685.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6996441519661851,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 258865799,
+      "title": "SETI: Systematicity Evaluation of Textual Inference",
+      "abstract": "We propose SETI (Systematicity Evaluation of Textual Inference), a novel and comprehensive benchmark designed for evaluating pre-trained language models (PLMs) for their systematicity capabilities in the domain of textual inference. Specifically, SETI offers three different NLI tasks and corresponding datasets to evaluate various types of systematicity in reasoning processes. In order to solve these tasks, models are required to perform compositional inference based on known primitive constituents. We conduct experiments of SETI on six widely used PLMs. Results show that various PLMs are able to solve unseen compositional inferences when having encountered the knowledge of how to combine primitives, with good performance. However, they are considerably limited when this knowledge is unknown to the model (40-100% points decrease). Furthermore, we find that PLMs can improve drastically once exposed to crucial compositional knowledge in minimalistic shots. These findings position SETI as the first benchmark for measuring the future progress of PLMs in achieving systematicity generalization in the textual inference.",
+      "year": 2023,
+      "authors": [
+        {
+          "name": "Xiyan Fu",
+          "id": ""
+        },
+        {
+          "name": "A. Frank",
+          "id": ""
+        }
+      ],
+      "venue": "Annual Meeting of the Association for Computational Linguistics",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2305.15045.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6937760112335821,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 283449120,
+      "title": "How Does RL Post-training Induce Skill Composition? A Case Study on Countdown",
+      "abstract": "While reinforcement learning (RL) successfully enhances reasoning in large language models, its role in fostering compositional generalization (the ability to synthesize novel skills from known components) is often conflated with mere length generalization. To this end, we study what RL post-training teaches about skill composition and how the composition structure affects the skill transfer. We focus on the Countdown task (given n numbers and a target, form an expression that evaluates to the target) and analyze model solutions as expression trees, where each subtree corresponds to a reusable subtask and thus can be viewed as a\"skill.\"Tracking tree shapes and their success rates over training, we find: (i) out-of-distribution (OOD) generalization to larger n and to unseen tree shapes, indicating compositional reuse of subtasks; (ii) the order of skill acquisition depends upon the composition structure---models master shallow balanced trees (workload is balanced between subtasks) before deep unbalanced ones, with persistent fragility on right-heavy structures for a fixed composition depth. Our diagnostic reveals what is learned, in what order, and where generalization fails, clarifying how RL-only post-training induces OOD generalization beyond what standard metrics such as pass@k reveal. To study the implications of our findings for real-world tasks, we present a preliminary study on formal theorem proving.",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "Simon Park",
+          "id": ""
+        },
+        {
+          "name": "Simran Kaur",
+          "id": ""
+        },
+        {
+          "name": "Sanjeev Arora",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2512.01775.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6816394460380311,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 283250721,
+      "title": "In-Context Compositional Learning via Sparse Coding Transformer",
+      "abstract": "Transformer architectures have achieved remarkable success across language, vision, and multimodal tasks, and there is growing demand for them to address in-context compositional learning tasks. In these tasks, models solve the target problems by inferring compositional rules from context examples, which are composed of basic components structured by underlying rules. However, some of these tasks remain challenging for Transformers, which are not inherently designed to handle compositional tasks and offer limited structural inductive bias. In this work, inspired by the principle of sparse coding, we propose a reformulation of the attention to enhance its capability for compositional tasks. In sparse coding, data are represented as sparse combinations of dictionary atoms with coefficients that capture their compositional rules. Specifically, we reinterpret the attention block as a mapping of inputs into outputs through projections onto two sets of learned dictionary atoms: an encoding dictionary and a decoding dictionary. The encoding dictionary decomposes the input into a set of coefficients, which represent the compositional structure of the input. To enhance structured representations, we impose sparsity on these coefficients. The sparse coefficients are then used to linearly combine the decoding dictionary atoms to generate the output. Furthermore, to assist compositional generalization tasks, we propose estimating the coefficients of the target problem as a linear combination of the coefficients obtained from the context examples. We demonstrate the effectiveness of our approach on the S-RAVEN and RAVEN datasets. For certain compositional generalization tasks, our method maintains performance even when standard Transformers fail, owing to its ability to learn and apply compositional rules.",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "Wei Chen",
+          "id": ""
+        },
+        {
+          "name": "Jing Yu",
+          "id": ""
+        },
+        {
+          "name": "Zi-Chen Miao",
+          "id": ""
+        },
+        {
+          "name": "Qiang Qiu",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2511.20194.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6802241033868944,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 286230144,
+      "title": "Gradient-Based Program Synthesis with Neurally Interpreted Languages",
+      "abstract": "A central challenge in program induction has long been the trade-off between symbolic and neural approaches. Symbolic methods offer compositional generalisation and data efficiency, yet their scalability is constrained by formalisms such as domain-specific languages (DSLs), which are labour-intensive to create and may not transfer to new domains. In contrast, neural networks flexibly learn from data but tend to generalise poorly in compositional and out-of-distribution settings. We bridge this divide with an instance of a Latent Adaptation Network architecture named Neural Language Interpreter (NLI), which learns its own discrete, symbolic-like programming language end-to-end. NLI autonomously discovers a vocabulary of primitive operations and uses a novel differentiable neural executor to interpret variable-length sequences of these primitives. This allows NLI to represent programs that are not bound to a constant number of computation steps, enabling it to solve more complex problems than those seen during training. To make these discrete, compositional program structures amenable to gradient-based optimisation, we employ the Gumbel-Softmax relaxation, enabling the entire model to be trained end-to-end. Crucially, this same differentiability enables powerful test-time adaptation. At inference, NLI's program inductor provides an initial program guess. This guess is then refined via gradient descent through the neural executor, enabling efficient search for the neural program that best explains the given data. We demonstrate that NLI outperforms in-context learning, test-time training, and continuous latent program networks on tasks that require combinatorial generalisation and rapid adaptation to unseen tasks. Our results establish a new path toward models that combine the compositionality of discrete languages with the gradient-based search and end-to-end learning of neural networks.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Matthew V. Macfarlane",
+          "id": ""
+        },
+        {
+          "name": "Cl\u00e9ment Bonnet",
+          "id": ""
+        },
+        {
+          "name": "Herke van Hoof",
+          "id": ""
+        },
+        {
+          "name": "Levi H. S. Lelis",
+          "id": ""
+        }
+      ],
+      "venue": "International Conference on Learning Representations",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2604.18907.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6780572797875548,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 252762102,
+      "title": "Measuring and Narrowing the Compositionality Gap in Language Models",
+      "abstract": "We investigate the ability of language models to perform compositional reasoning tasks where the overall solution depends on correctly composing the answers to sub-problems. We measure how often models can correctly answer all sub-problems but not generate the overall solution, a ratio we call the compositionality gap. We evaluate this ratio by asking multi-hop questions with answers that require composing multiple facts unlikely to have been observed together during pretraining. In the GPT-3 family of models, as model size increases we show that the single-hop question answering performance improves faster than the multi-hop performance does, therefore the compositionality gap does not decrease. This surprising result suggests that while more powerful models memorize and recall more factual knowledge, they show no corresponding improvement in their ability to perform this kind of compositional reasoning. We then demonstrate how elicitive prompting (such as chain of thought) narrows the compositionality gap by reasoning explicitly. We present a new method, self-ask, that further improves on chain of thought. In our method, the model explicitly asks itself (and answers) follow-up questions before answering the initial question. We finally show that self-ask's structured prompting lets us easily plug in a search engine to answer the follow-up questions, which additionally improves accuracy.",
+      "year": 2022,
+      "authors": [
+        {
+          "name": "Ofir Press",
+          "id": ""
+        },
+        {
+          "name": "Muru Zhang",
+          "id": ""
+        },
+        {
+          "name": "Sewon Min",
+          "id": ""
+        },
+        {
+          "name": "Ludwig Schmidt",
+          "id": ""
+        },
+        {
+          "name": "Noah A. Smith",
+          "id": ""
+        },
+        {
+          "name": "M. Lewis",
+          "id": ""
+        }
+      ],
+      "venue": "Conference on Empirical Methods in Natural Language Processing",
+      "journal": null,
+      "url": "https://api.semanticscholar.org/CorpusId:252762102",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6487784495782773,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 258558112,
+      "title": "How Do In-Context Examples Affect Compositional Generalization?",
+      "abstract": "Compositional generalization\u2013understanding unseen combinations of seen primitives\u2013is an essential reasoning capability in human intelligence.The AI community mainly studies this capability by fine-tuning neural networks on lots of training samples, while it is still unclear whether and how in-context learning\u2013the prevailing few-shot paradigm based on large language models\u2013exhibits compositional generalization.In this paper, we present CoFe, a test suite to investigate in-context compositional generalization.We find that the compositional generalization performance can be easily affected by the selection of in-context examples, thus raising the research question what the key factors are to make good in-context examples for compositional generalization.We study three potential factors: similarity, diversity and complexity. Our systematic experiments indicate that in-context examples should be structurally similar to the test case, diverse from each other, and individually simple.Furthermore, two strong limitations are observed: in-context compositional generalization on fictional words is much weaker than that on commonly used ones; it is still critical that the in-context examples should cover required linguistic structures, even though the backbone model has been pre-trained on large corpus.We hope our analysis would facilitate the understanding and utilization of in-context learning paradigm.",
+      "year": 2023,
+      "authors": [
+        {
+          "name": "Shengnan An",
+          "id": ""
+        },
+        {
+          "name": "Zeqi Lin",
+          "id": ""
+        },
+        {
+          "name": "Qiang Fu",
+          "id": ""
+        },
+        {
+          "name": "B. Chen",
+          "id": ""
+        },
+        {
+          "name": "Nanning Zheng",
+          "id": ""
+        },
+        {
+          "name": "Jian-Guang Lou",
+          "id": ""
+        },
+        {
+          "name": "D. Zhang",
+          "id": ""
+        }
+      ],
+      "venue": "Annual Meeting of the Association for Computational Linguistics",
+      "journal": null,
+      "url": "https://www.aclanthology.org/2023.acl-long.618.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6336703180423685,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 264490642,
+      "title": "Skill-Mix: a Flexible and Expandable Family of Evaluations for AI models",
+      "abstract": "With LLMs shifting their role from statistical modeling of language to serving as general-purpose AI agents, how should LLM evaluations change? Arguably, a key ability of an AI agent is to flexibly combine, as needed, the basic skills it has learned. The capability to combine skills plays an important role in (human) pedagogy and also in a paper on emergence phenomena (Arora&Goyal, 2023). This work introduces Skill-Mix, a new evaluation to measure ability to combine skills. Using a list of $N$ skills the evaluator repeatedly picks random subsets of $k$ skills and asks the LLM to produce text combining that subset of skills. Since the number of subsets grows like $N^k$, for even modest $k$ this evaluation will, with high probability, require the LLM to produce text significantly different from any text in the training set. The paper develops a methodology for (a) designing and administering such an evaluation, and (b) automatic grading (plus spot-checking by humans) of the results using GPT-4 as well as the open LLaMA-2 70B model. Administering a version of to popular chatbots gave results that, while generally in line with prior expectations, contained surprises. Sizeable differences exist among model capabilities that are not captured by their ranking on popular LLM leaderboards (\"cramming for the leaderboard\"). Furthermore, simple probability calculations indicate that GPT-4's reasonable performance on $k=5$ is suggestive of going beyond\"stochastic parrot\"behavior (Bender et al., 2021), i.e., it combines skills in ways that it had not seen during training. We sketch how the methodology can lead to a Skill-Mix based eco-system of open evaluations for AI capabilities of future models.",
+      "year": 2023,
+      "authors": [
+        {
+          "name": "Ding-Li Yu",
+          "id": ""
+        },
+        {
+          "name": "Simran Kaur",
+          "id": ""
+        },
+        {
+          "name": "Arushi Gupta",
+          "id": ""
+        },
+        {
+          "name": "Jonah Brown-Cohen",
+          "id": ""
+        },
+        {
+          "name": "Anirudh Goyal",
+          "id": ""
+        },
+        {
+          "name": "Sanjeev Arora",
+          "id": ""
+        }
+      ],
+      "venue": "International Conference on Learning Representations",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2310.17567.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6297286953301007,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 273374867,
+      "title": "Evaluating Morphological Compositional Generalization in Large Language Models",
+      "abstract": "Large language models (LLMs) have demonstrated significant progress in various natural language generation and understanding tasks. However, their linguistic generalization capabilities remain questionable, raising doubts about whether these models learn language similarly to humans. While humans exhibit compositional generalization and linguistic creativity in language use, the extent to which LLMs replicate these abilities, particularly in morphology, is under-explored. In this work, we systematically investigate the morphological generalization abilities of LLMs through the lens of compositionality. We define morphemes as compositional primitives and design a novel suite of generative and discriminative tasks to assess morphological productivity and systematicity. Focusing on agglutinative languages such as Turkish and Finnish, we evaluate several state-of-the-art instruction-finetuned multilingual models, including GPT-4 and Gemini. Our analysis shows that LLMs struggle with morphological compositional generalization particularly when applied to novel word roots, with performance declining sharply as morphological complexity increases. While models can identify individual morphological combinations better than chance, their performance lacks systematicity, leading to significant accuracy gaps compared to humans.",
+      "year": 2024,
+      "authors": [
+        {
+          "name": "Mete Ismayilzada",
+          "id": ""
+        },
+        {
+          "name": "Defne \u00c7irci",
+          "id": ""
+        },
+        {
+          "name": "Jonne Saleva",
+          "id": ""
+        },
+        {
+          "name": "Hale Sirin",
+          "id": ""
+        },
+        {
+          "name": "Abdullatif K\u00f6ksal",
+          "id": ""
+        },
+        {
+          "name": "Bhuwan Dhingra",
+          "id": ""
+        },
+        {
+          "name": "Antoine Bosselut",
+          "id": ""
+        },
+        {
+          "name": "Duygu Ataman",
+          "id": ""
+        },
+        {
+          "name": "L. van der Plas",
+          "id": ""
+        }
+      ],
+      "venue": "North American Chapter of the Association for Computational Linguistics",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2410.12656.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6286720408882811,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 222290851,
+      "title": "COGS: A Compositional Generalization Challenge Based on Semantic Interpretation",
+      "abstract": "Natural language is characterized by compositionality: the meaning of a complex expression is constructed from the meanings of its constituent parts. To facilitate the evaluation of the compositional abilities of language processing architectures, we introduce COGS, a semantic parsing dataset based on a fragment of English. The evaluation portion of COGS contains multiple systematic gaps that can only be addressed by compositional generalization; these include new combinations of familiar syntactic structures, or new combinations of familiar words and familiar structures. In experiments with Transformers and LSTMs, we found that in-distribution accuracy on the COGS test set was near-perfect (96--99%), but generalization accuracy was substantially lower (16--35%) and showed high sensitivity to random seed ($\\pm$6--8%). These findings indicate that contemporary standard NLP models are limited in their compositional generalization capacity, and position COGS as a good way to measure progress.",
+      "year": 2020,
+      "authors": [
+        {
+          "name": "Najoung Kim",
+          "id": ""
+        },
+        {
+          "name": "Tal Linzen",
+          "id": ""
+        }
+      ],
+      "venue": "Conference on Empirical Methods in Natural Language Processing",
+      "journal": null,
+      "url": "https://www.aclweb.org/anthology/2020.emnlp-main.731.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6266854034241922,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 292059293,
+      "title": "Compositional Reasoning in Language Models under Reinforcement Learning Post-Training",
+      "abstract": "Compositional reasoning is critical for real-world problem solving: since training data is necessarily limited, models must generalize by composing learned skills in new ways. While post-training methods such as reinforcement learning (RL) have substantially improved the reasoning abilities of language models (LMs), their effects on compositional reasoning remain less well understood. We propose a dependency-graph framework to formalize compositional reasoning, yielding three levels of compositionality with increasing complexity. Empirically, we instantiate this framework with data-structure tasks, which provide deterministic reward computation and clear compositional structure. We find a consistent decomposed-to-composed asymmetry: decomposed-skill training does not reliably transfer to composed tasks, whereas composed-task training transfers more readily back to decomposed tasks. We provide theoretical explanation for this asymmetry, and further evaluate compositional generalization under length extrapolation, structural distribution shift, and transfer to tasks requiring unseen skills. Finally, we present a pilot study on real-world tool-calling benchmarks, showing preliminary evidence that the decomposed-to-composed asymmetry can extend to practical settings.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Yu He",
+          "id": ""
+        },
+        {
+          "name": "Ying-Xi Li",
+          "id": ""
+        },
+        {
+          "name": "Yi-Fei Wang",
+          "id": ""
+        },
+        {
+          "name": "Ellen Vitercik",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2609.19465.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6251207497907885,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 287874515,
+      "title": "AGEL-Comp: A Neuro-Symbolic Framework for Compositional Generalization in Interactive Agents",
+      "abstract": "Large Language Model (LLM)-based agents exhibit systemic failures in compositional generalization, limiting their robustness in interactive environments. This work introduces AGEL-Comp, a neuro-symbolic AI agent architecture designed to address this challenge by grounding actions of the agent. AGEL-Comp integrates three core innovations: (1) a dynamic Causal Program Graph (CPG) as a world model, representing procedural and causal knowledge as a directed hypergraph; (2) an Inductive Logic Programming (ILP) engine that synthesizes new Horn clauses from experiential feedback, grounding symbolic knowledge through interaction; and (3) a hybrid reasoning core where an LLM proposes a set of candidate sub-goals that are verified for logical consistency by a Neural Theorem Prover (NTP). Together, these components operationalize a deduction--abduction learning cycle: enabling the agent to deduce plans and abductively expand its symbolic world model, while a neural adaptation phase keeps its reasoning engine aligned with new knowledge. We propose an evaluation protocol within the \\texttt{Retro Quest} simulation environment to probe for compositional generalization scenarios to evaluate our AGEL agent. Our findings clearly indicate the better performance of our AGEL model over pure LLM-based models. Our framework presents a principled path toward agents that build an explicit, interpretable, and compositionally structured understanding of their world.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Mahnoor Shahid",
+          "id": ""
+        },
+        {
+          "name": "H. Rothe",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2604.26522.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.624049989879902,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 46761158,
+      "title": "Generalization without Systematicity: On the Compositional Skills of Sequence-to-Sequence Recurrent Networks",
+      "abstract": "Humans can understand and produce new utterances effortlessly, thanks to their compositional skills. Once a person learns the meaning of a new verb \"dax,\" he or she can immediately understand the meaning of \"dax twice\" or \"sing and dax.\" In this paper, we introduce the SCAN domain, consisting of a set of simple compositional navigation commands paired with the corresponding action sequences. We then test the zero-shot generalization capabilities of a variety of recurrent neural networks (RNNs) trained on SCAN with sequence-to-sequence methods. We find that RNNs can make successful zero-shot generalizations when the differences between training and test commands are small, so that they can apply \"mix-and-match\" strategies to solve the task. However, when generalization requires systematic compositional skills (as in the \"dax\" example above), RNNs fail spectacularly. We conclude with a proof-of-concept experiment in neural machine translation, suggesting that lack of systematicity might be partially responsible for neural networks' notorious training data thirst.",
+      "year": 2017,
+      "authors": [
+        {
+          "name": "B. Lake",
+          "id": ""
+        },
+        {
+          "name": "M. Baroni",
+          "id": ""
+        }
+      ],
+      "venue": "International Conference on Machine Learning",
+      "journal": null,
+      "url": "http://proceedings.mlr.press/v80/lake18a.html",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6228244283590014,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 253553137,
+      "title": "On the Compositional Generalization Gap of In-Context Learning",
+      "abstract": "Pretrained large generative language models have shown great performance on many tasks, but exhibit low compositional generalization abilities. Scaling such models has been shown to improve their performance on various NLP tasks even just by conditioning them on a few examples to solve the task without any fine-tuning (also known as in-context learning). In this work, we look at the gap between the in-distribution (ID) and out-of-distribution (OOD) performance of such models in semantic parsing tasks with in-context learning. In the ID settings, the demonstrations are from the same split (\\textit{test} or \\textit{train}) that the model is being evaluated on, and in the OOD settings, they are from the other split. We look at how the relative generalization gap of in-context learning evolves as models are scaled up. We evaluate four model families, OPT, BLOOM, CodeGen and Codex on three semantic parsing datasets, CFQ, SCAN and GeoQuery with different number of exemplars, and observe a trend of decreasing relative generalization gap as models are scaled up.",
+      "year": 2022,
+      "authors": [
+        {
+          "name": "Arian Hosseini",
+          "id": ""
+        },
+        {
+          "name": "Ankit Vani",
+          "id": ""
+        },
+        {
+          "name": "D. Bahdanau",
+          "id": ""
+        },
+        {
+          "name": "A. Sordoni",
+          "id": ""
+        },
+        {
+          "name": "Aaron C. Courville",
+          "id": ""
+        }
+      ],
+      "venue": "BlackboxNLP Workshop on Analyzing and Interpreting Neural Networks for NLP",
+      "journal": null,
+      "url": "https://www.aclanthology.org/2022.blackboxnlp-1.22.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6214827499635265,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 272987805,
+      "title": "Can Models Learn Skill Composition from Examples?",
+      "abstract": "As large language models (LLMs) become increasingly advanced, their ability to exhibit compositional generalization -- the capacity to combine learned skills in novel ways not encountered during training -- has garnered significant attention. This type of generalization, particularly in scenarios beyond training data, is also of great interest in the study of AI safety and alignment. A recent study introduced the SKILL-MIX evaluation, where models are tasked with composing a short paragraph demonstrating the use of a specified $k$-tuple of language skills. While small models struggled with composing even with $k=3$, larger models like GPT-4 performed reasonably well with $k=5$ and $6$. In this paper, we employ a setup akin to SKILL-MIX to evaluate the capacity of smaller models to learn compositional generalization from examples. Utilizing a diverse set of language skills -- including rhetorical, literary, reasoning, theory of mind, and common sense -- GPT-4 was used to generate text samples that exhibit random subsets of $k$ skills. Subsequent fine-tuning of 7B and 13B parameter models on these combined skill texts, for increasing values of $k$, revealed the following findings: (1) Training on combinations of $k=2$ and $3$ skills results in noticeable improvements in the ability to compose texts with $k=4$ and $5$ skills, despite models never having seen such examples during training. (2) When skill categories are split into training and held-out groups, models significantly improve at composing texts with held-out skills during testing despite having only seen training skills during fine-tuning, illustrating the efficacy of the training approach even with previously unseen skills. This study also suggests that incorporating skill-rich (potentially synthetic) text into training can substantially enhance the compositional capabilities of models.",
+      "year": 2024,
+      "authors": [
+        {
+          "name": "Hao-Yu Zhao",
+          "id": ""
+        },
+        {
+          "name": "Simran Kaur",
+          "id": ""
+        },
+        {
+          "name": "Ding-Li Yu",
+          "id": ""
+        },
+        {
+          "name": "Anirudh Goyal",
+          "id": ""
+        },
+        {
+          "name": "Sanjeev Arora",
+          "id": ""
+        }
+      ],
+      "venue": "Neural Information Processing Systems",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2409.19808.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6214731523022545,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 260164542,
+      "title": "ExeDec: Execution Decomposition for Compositional Generalization in Neural Program Synthesis",
+      "abstract": "When writing programs, people have the ability to tackle a new complex task by decomposing it into smaller and more familiar subtasks. While it is difficult to measure whether neural program synthesis methods have similar capabilities, we can measure whether they compositionally generalize, that is, whether a model that has been trained on the simpler subtasks is subsequently able to solve more complex tasks. In this paper, we characterize several different forms of compositional generalization that are desirable in program synthesis, forming a meta-benchmark which we use to create generalization tasks for two popular datasets, RobustFill and DeepCoder. We then propose ExeDec, a novel decomposition-based synthesis strategy that predicts execution subgoals to solve problems step-by-step informed by program execution at each step. When used with Transformer models trained from scratch, ExeDec has better synthesis performance and greatly improved compositional generalization ability compared to baselines. Finally, we use our benchmarks to demonstrate that LLMs struggle to compositionally generalize when asked to do programming-by-example in a few-shot setting, but an ExeDec-style prompting approach can improve the generalization ability and overall performance.",
+      "year": 2023,
+      "authors": [
+        {
+          "name": "Ken-Sen Shi",
+          "id": ""
+        },
+        {
+          "name": "Joey Hong",
+          "id": ""
+        },
+        {
+          "name": "Yin-Lin Deng",
+          "id": ""
+        },
+        {
+          "name": "Pengcheng Yin",
+          "id": ""
+        },
+        {
+          "name": "M. Zaheer",
+          "id": ""
+        },
+        {
+          "name": "Charles Sutton",
+          "id": ""
+        }
+      ],
+      "venue": "International Conference on Learning Representations",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2307.13883.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6207148755495031,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 284532011,
+      "title": "Towards Compositional Generalization of LLMs via Skill Taxonomy Guided Data Synthesis",
+      "abstract": "Large Language Models (LLMs) and agent-based systems often struggle with compositional generalization due to a data bottleneck in which complex skill combinations follow a long-tailed, power-law distribution, limiting both instruction-following performance and generalization in agent-centric tasks. To address this challenge, we propose STEPS, a Skill Taxonomy guided Entropy-based Post-training data Synthesis framework for generating compositionally challenging data. STEPS explicitly targets compositional generalization by uncovering latent relationships among skills and organizing them into an interpretable, hierarchical skill taxonomy using structural information theory. Building on this taxonomy, we formulate data synthesis as a constrained information maximization problem, selecting skill combinations that maximize marginal structural information within the hierarchy while preserving semantic coherence. Experiments on challenging instruction-following benchmarks show that STEPS outperforms existing data synthesis baselines, while also yielding improved compositional generalization in downstream agent-based evaluations.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Yi-Fan Wei",
+          "id": ""
+        },
+        {
+          "name": "Li Du",
+          "id": ""
+        },
+        {
+          "name": "Xiao-Yan Yu",
+          "id": ""
+        },
+        {
+          "name": "Yang Feng",
+          "id": ""
+        },
+        {
+          "name": "Angsheng Li",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2601.03676.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6176845001081898,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 287988503,
+      "title": "Reinforcement Learning for Compositional Generalization with Outcome-Level Optimization",
+      "abstract": "Compositional generalization refers to correctly interpret novel combinations of known primitives, which remains a major challenge. Existing approaches often rely on supervised fine-tuning, which encourages models to imitate target outputs. This token-level training paradigm fails to capture the global compositional structure required for generalizing to unseen combinations. In this work, we investigate whether compositional generalization can instead be improved through outcome-level reinforcement learning. We adopt Group Relative Policy Optimization to optimize models based on feedback on their final outputs. Within this framework, we explore both a simple binary outcome reward and a composite reward that provides additional composition feedback. Experiments on multiple compositional benchmarks show that reinforcement learning improves compositional generalization compared to supervised fine-tuning. Further analysis reveals that supervised models tend to overfit frequent training compositions, whereas reinforcement learning improves compositional generalization by reshaping the output distribution, particularly for more complex composition types.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Xiyan Fu",
+          "id": ""
+        },
+        {
+          "name": "Wei Liu",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2605.04920.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6175614015707414,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 292894181,
+      "title": "Generalizable Model Editing Could Be More Than Direct Generalization",
+      "abstract": "A central desideratum in model editing is generalization to complex tasks, which prior work formalizes under a direct generalization paradigm: treating and evaluating LLM behavior as an input-output mapping and expecting a factual update to alter outputs on reasoning tasks. Yet despite substantial empirical effort, the field consensus remains that such generalization is highly challenging and elusive. However, when we deploy the latest models in an in-the-wild chatbot-user setting, we surprisingly find that even classical editing methods exhibit remarkably fluent generalization behavior. This motivates us to revisit the obstacles to generalization and the limitations of the prevailing paradigm. We find that direct generalization is fundamentally constrained both theoretically and practically: theoretically, it suffers from an identifiability issue; and practically, existing approaches attempting to circumvent this are further hindered by the ambiguity of their constructed biases and by vulnerability to being overridden by other factors such as optimization dynamics. We instead identify compositional generalization, empowered by the increasingly strong reasoning and composition abilities of modern LLMs, as a theoretically grounded and empirically validated alternative. We validate this phenomenon across multiple models and editing methods, showing that such generalization behavior is widespread. Overall, we argue that generalizable model editing could be more than direct generalization, and call for a paradigm shift toward more generalizable and practically deployable knowledge update techniques.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Xiaotian Ye",
+          "id": ""
+        },
+        {
+          "name": "Chun-Yao Yang",
+          "id": ""
+        },
+        {
+          "name": "Xiao-Han Wang",
+          "id": ""
+        },
+        {
+          "name": "Junkai Chen",
+          "id": ""
+        },
+        {
+          "name": "Yong Duan",
+          "id": ""
+        },
+        {
+          "name": "Mengqi Zhang",
+          "id": ""
+        },
+        {
+          "name": "Shu Wu",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2610.15707.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6166917614404762,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 212658007,
+      "title": "A Benchmark for Systematic Generalization in Grounded Language Understanding",
+      "abstract": "Human language users easily interpret expressions that describe unfamiliar situations composed from familiar parts (\"greet the pink brontosaurus by the ferris wheel\"). Modern neural networks, by contrast, struggle to interpret compositions unseen in training. In this paper, we introduce a new benchmark, gSCAN, for evaluating compositional generalization in models of situated language understanding. We take inspiration from standard models of meaning composition in formal linguistics. Going beyond an earlier related benchmark that focused on syntactic aspects of generalization, gSCAN defines a language grounded in the states of a grid world. This allows us to build novel generalization tasks that probe the acquisition of linguistically motivated rules. For example, agents must understand how adjectives such as 'small' are interpreted relative to the current world state or how adverbs such as 'cautiously' combine with new verbs. We test a strong multi-modal baseline model and a state-of-the-art compositional method finding that, in most cases, they fail dramatically when generalization requires systematic compositional rules.",
+      "year": 2020,
+      "authors": [
+        {
+          "name": "L. Ruis",
+          "id": ""
+        },
+        {
+          "name": "Jacob Andreas",
+          "id": ""
+        },
+        {
+          "name": "M. Baroni",
+          "id": ""
+        },
+        {
+          "name": "D. Bouchacourt",
+          "id": ""
+        },
+        {
+          "name": "B. Lake",
+          "id": ""
+        }
+      ],
+      "venue": "Neural Information Processing Systems",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2003.05161.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6162630163054752,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 277501774,
+      "title": "Compositional-ARC: Assessing Systematic Generalization in Abstract Spatial Reasoning",
+      "abstract": "Systematic generalization refers to the capacity to understand and generate novel combinations from known components. Despite recent progress by large language models (LLMs) across various domains, these models often fail to extend their knowledge to novel compositional scenarios, revealing notable limitations in systematic generalization. There has been an ongoing debate about whether neural networks possess the capacity for systematic generalization, with recent studies suggesting that meta-learning approaches designed for compositionality can significantly enhance this ability. However, these insights have largely been confined to linguistic problems, leaving their applicability to other tasks an open question. In this study, we extend meta-learning for compositionality to the domain of abstract spatial reasoning. To this end, we introduce $\\textit{Compositional-ARC}\\unicode{x2014}$a dataset designed to evaluate the capacity of models to systematically generalize from known geometric transformations (e.g., translation, rotation) of abstract two-dimensional objects to novel combinations of these transformations (e.g., translation+rotation). Our results show that a small transformer-based encoder-decoder model, trained via meta-learning for compositionality, can systematically generalize to previously unseen transformation compositions. Notably, despite having only 5.7M parameters, this model significantly outperforms state-of-the-art LLMs$\\unicode{x2014}$including o3-mini, GPT-4o, and Gemini 2.0 Flash, which fail to exhibit similar systematic behavior$\\unicode{x2014}$and performs on par with the winning model of the ARC prize 2024, an 8B-parameter LLM trained via test-time training. Our findings highlight the effectiveness of meta-learning in promoting systematicity beyond linguistic tasks, suggesting a promising direction toward more robust and generalizable models.",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "Philipp Mondorf",
+          "id": ""
+        },
+        {
+          "name": "Shi-Jia Zhou",
+          "id": ""
+        },
+        {
+          "name": "Monica Riedler",
+          "id": ""
+        },
+        {
+          "name": "Barbara Plank",
+          "id": ""
+        }
+      ],
+      "venue": "International Conference on Learning Representations",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2504.01445.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6138731224431422,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 282906883,
+      "title": "MC\u00b2: A Minimum-Coverage and Dataset-Agnostic Framework for Compositional Generalization of LLMs on Semantic Parsing",
+      "abstract": ",",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "Ziyao Xu",
+          "id": ""
+        },
+        {
+          "name": "Zhe Yang",
+          "id": ""
+        },
+        {
+          "name": "Houfeng Wang",
+          "id": ""
+        }
+      ],
+      "venue": "Conference on Empirical Methods in Natural Language Processing",
+      "journal": null,
+      "url": "https://pdfs.semanticscholar.org/2669/935558842fe6fbd36cf6db9c457bb8860c09.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6136482044625702,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 266191301,
+      "title": "Can LLM Find the Green Circle? Investigation and Human-Guided Tool Manipulation for Compositional Generalization",
+      "abstract": "The meaning of complex phrases in natural language is composed of their individual components. The task of compositional generalization evaluates a model\u2019s ability to understand new combinations of components. Previous studies trained smaller, task-specific models, which exhibited poor generalization. While large language models (LLMs) exhibit impressive generalization abilities on many tasks through in-context learning (ICL), their potential for compositional generalization remains unexplored. In this paper, we first empirically investigate prevailing ICL methods in compositional generalization. We find that they struggle with complex compositional questions due to cumulative errors in long reasoning steps and intricate logic required for tool-making. Consequently, we propose a human-guided tool manipulation framework (HTM) that generates tools for sub-questions and integrates multiple tools. Our method enhances the effectiveness of tool creation and usage with minimal human effort. Experiments show that our method achieves state-of-the-art performance on two compositional generalization benchmarks and outperforms existing methods on the most challenging test split by nearly 70%.",
+      "year": 2023,
+      "authors": [
+        {
+          "name": "Min Zhang",
+          "id": ""
+        },
+        {
+          "name": "Jian-Feng He",
+          "id": ""
+        },
+        {
+          "name": "Shuo Lei",
+          "id": ""
+        },
+        {
+          "name": "Murong Yue",
+          "id": ""
+        },
+        {
+          "name": "Lin-Han Wang",
+          "id": ""
+        },
+        {
+          "name": "Chang-Tien Lu",
+          "id": ""
+        }
+      ],
+      "venue": "IEEE International Conference on Acoustics, Speech, and Signal Processing",
+      "journal": null,
+      "url": "http://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=10446355",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6126714227824294,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 248069409,
+      "title": "Compositional Generalization and Decomposition in Neural Program Synthesis",
+      "abstract": "When writing programs, people have the ability to tackle a new complex task by decomposing it into smaller and more familiar subtasks. While it is difficult to measure whether neural program synthesis methods have similar capabilities, what we can measure is whether they compositionally generalize, that is, whether a model that has been trained on the simpler subtasks is subsequently able to solve more complex tasks. In this paper, we focus on measuring the ability of learned program synthesizers to compositionally generalize. We first characterize several different axes along which program synthesis methods would be desired to generalize, e.g., length generalization, or the ability to combine known subroutines in new ways that do not occur in the training data. Based on this characterization, we introduce a benchmark suite of tasks to assess these abilities based on two popular existing datasets, SCAN and RobustFill. Finally, we make first attempts to improve the compositional generalization ability of Transformer models along these axes through novel attention mechanisms that draw inspiration from a human-like decomposition strategy. Empirically, we find our modified Transformer models generally perform better than natural baselines, but the tasks remain challenging.",
+      "year": 2022,
+      "authors": [
+        {
+          "name": "Ken-Sen Shi",
+          "id": ""
+        },
+        {
+          "name": "Joey Hong",
+          "id": ""
+        },
+        {
+          "name": "M. Zaheer",
+          "id": ""
+        },
+        {
+          "name": "Pengcheng Yin",
+          "id": ""
+        },
+        {
+          "name": "Charles Sutton",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2204.03758.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6103907404324544,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 292043291,
+      "title": "What You Can't See Is Still What You Learn: A Preregistered Sixty-Society Confirmation That Evidence Masking Drives Compositional Generalization",
+      "abstract": "Restricting what a module can read may improve what a system learns to compute. We test this in a preregistered confirmation with sixty four-cell systems sharing a frozen language-model backbone and communicating through learned continuous packets. Five conditions vary evidence masking, ownership markers, and replacement of foreign evidence with neutral filler (task-irrelevant text of the same token length), across six initialization clusters, each with two data orders, on one fresh task world. With markers available in both regimes, masking improved accuracy on held-out two- and three-operation compositions by median paired differences of 0.846 and 0.859; all twelve pairs cleared the required margins, and the full preregistered behavioral criterion passed. The unmarked replication also passed. No marked global-visibility (G+) system passed the marker-following check, so the effect of usable role information remains unresolved. The filler condition yielded seven full generalizers, but its decomposition criteria were inconclusive. Packet interventions in all eighteen audited masked systems followed the predicted intermediate-value changes on eligible cases; these finite, success-conditioned audits do not establish mediation. The results confirm a large advantage of the tested masking regime, while leaving its finer attribution and generality open. Protocols, results, and checkpoints are public.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Narcis Marincat",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2609.17637.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6017355385654761,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 282720701,
+      "title": "Generative World Models of Tasks: LLM-Driven Hierarchical Scaffolding for Embodied Agents",
+      "abstract": "Recent advances in agent development have focused on scaling model size and raw interaction data, mirroring successes in large language models. However, for complex, long-horizon multi-agent tasks such as robotic soccer, this end-to-end approach often fails due to intractable exploration spaces and sparse rewards. We propose that an effective world model for decision-making must model the world's physics and also its task semantics. A systematic review of 2024 research in low-resource multi-agent soccer reveals a clear trend towards integrating symbolic and hierarchical methods, such as Hierarchical Task Networks (HTNs) and Bayesian Strategy Networks (BSNs), with multi-agent reinforcement learning (MARL). These methods decompose complex goals into manageable subgoals, creating an intrinsic curriculum that shapes agent learning. We formalize this trend into a framework for Hierarchical Task Environments (HTEs), which are essential for bridging the gap between simple, reactive behaviors and sophisticated, strategic team play. Our framework incorporates the use of Large Language Models (LLMs) as generative world models of tasks, capable of dynamically generating this scaffolding. We argue that HTEs provide a mechanism to guide exploration, generate meaningful learning signals, and train agents to internalize hierarchical structure, enabling the development of more capable and general-purpose agents with greater sample efficiency than purely end-to-end approaches.",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "Brennen A. Hill",
+          "id": ""
+        }
+      ],
+      "venue": null,
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2509.04731.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.5939061854124476,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 285973418,
+      "title": "Beyond Mimicry: Toward Lifelong Adaptability in Imitation Learning",
+      "abstract": "Imitation learning stands at a crossroads: despite decades of progress, current imitation learning agents remain sophisticated memorisation machines, excelling at replay but failing when contexts shift or goals evolve. This paper argues that this failure is not technical but foundational: imitation learning has been optimised for the wrong objective. We propose a research agenda that redefines success from perfect replay to compositional adaptability. Such adaptability hinges on learning behavioural primitives once and recombining them through novel contexts without retraining. We establish metrics for compositional generalisation, propose hybrid architectures, and outline interdisciplinary research directions drawing on cognitive science and cultural evolution. Agents that embed adaptability at the core of imitation learning thus have an essential capability for operating in an open-ended world.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Nathan Gavenski",
+          "id": ""
+        },
+        {
+          "name": "Felipe Meneguzzi",
+          "id": ""
+        },
+        {
+          "name": "O. Rodrigues",
+          "id": ""
+        }
+      ],
+      "venue": "Adaptive Agents and Multi-Agent Systems",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2602.19930.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.5928694891264853,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 220059592,
+      "title": "Compositional Generalization by Factorizing Alignment and Translation",
+      "abstract": "Standard methods in deep learning for natural language processing fail to capture the compositional structure of human language that allows for systematic generalization outside of the training distribution. However, human learners readily generalize in this way, e.g. by applying known grammatical rules to novel words. Inspired by work in cognitive science suggesting a functional distinction between systems for syntactic and semantic processing, we implement a modification to an existing approach in neural machine translation, imposing an analogous separation between alignment and translation. The resulting architecture substantially outperforms standard recurrent networks on the SCAN dataset, a compositional generalization task, without any additional supervision. Our work suggests that learning to align and to translate in separate modules may be a useful heuristic for capturing compositional structure.",
+      "year": 2020,
+      "authors": [
+        {
+          "name": "Jacob Russin",
+          "id": ""
+        },
+        {
+          "name": "Jason Jo",
+          "id": ""
+        },
+        {
+          "name": "R. O'Reilly",
+          "id": ""
+        },
+        {
+          "name": "Yoshua Bengio",
+          "id": ""
+        }
+      ],
+      "venue": "Annual Meeting of the Association for Computational Linguistics",
+      "journal": null,
+      "url": "https://www.aclweb.org/anthology/2020.acl-srw.42.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.5866728748640423,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 278960265,
+      "title": "Learning Composable Chains-of-Thought",
+      "abstract": "A common approach for teaching large language models (LLMs) to reason is to train on chain-of-thought (CoT) traces of in-distribution reasoning problems, but such annotated data is costly to obtain for every problem of interest. We want reasoning models to generalize beyond their training distribution, and ideally to generalize compositionally: combine atomic reasoning skills to solve harder, unseen reasoning tasks. We take a step towards compositional generalization of reasoning skills when addressing a target compositional task that has no labeled CoT data. We find that simply training models on CoT data of atomic tasks leads to limited generalization, but minimally modifying CoT formats of constituent atomic tasks to be composable can lead to improvements. We can train\"atomic CoT\"models on the atomic tasks with Composable CoT data and combine them with multitask learning or model merging for better zero-shot performance on the target compositional task. Such a combined model can be further bootstrapped on a small amount of compositional data using rejection sampling fine-tuning (RFT). Results on string operations and natural language skill compositions show that training LLMs on Composable CoT outperforms multitask learning and continued fine-tuning baselines within a given training data budget.",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "Fangcong Yin",
+          "id": ""
+        },
+        {
+          "name": "Z. Liu",
+          "id": ""
+        },
+        {
+          "name": "Liu Leqi",
+          "id": ""
+        },
+        {
+          "name": "Xi Ye",
+          "id": ""
+        },
+        {
+          "name": "Greg Durrett",
+          "id": ""
+        }
+      ],
+      "venue": "Conference on Empirical Methods in Natural Language Processing",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2505.22635.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.585064121007723,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 282209507,
+      "title": "AlgoTrace: Algorithmic Primitives and Compositional Geometry of Reasoning in Language Models",
+      "abstract": "How do inference time and latent computations enable large language models (LLMs) to solve multi-step reasoning problems? We introduce AlgoTrace, a framework for tracing and steering algorithmic operations in the model latent space for multi-step reasoning. We operationalize primitives by clustering latent activations of the model when solving four benchmarks: Traveling Salesperson Problem (TSP), 3SAT, AIME, and Graph Navigation. We annotate the clusters using their corresponding tokens in the reasoning trace. We then apply function vector methods to extract primitive vectors as reusable compositional building blocks of reasoning. We find that a) injecting a primitive vector into models (Phi, Qwen, Llama) elicits the associated algorithmic operation in the reasoning trace, b) injecting primitives can steer behavior across tasks, c) primitive vectors can be composed through algebraic operations, revealing a geometric logic in activation space, and d) a fine-tuned model exhibits improved composition of primitives (Phi-4-Reasoning vs. Phi-4). These findings demonstrate that LLM reasoning can be understood as a walk through algorithmic primitives in the latent space governed by compositional geometry. These primitives transfer across tasks, and reasoning finetuning strengthens algorithmic generalization and composition across domains.",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "Samuel Lippl",
+          "id": ""
+        },
+        {
+          "name": "Thomas McGee",
+          "id": ""
+        },
+        {
+          "name": "Kimberly Lopez",
+          "id": ""
+        },
+        {
+          "name": "Zi-Wen Pan",
+          "id": ""
+        },
+        {
+          "name": "P.-S. Zhang",
+          "id": ""
+        },
+        {
+          "name": "Salma Ziadi",
+          "id": ""
+        },
+        {
+          "name": "Oliver Eberle",
+          "id": ""
+        },
+        {
+          "name": "Ida Momennejad",
+          "id": ""
+        }
+      ],
+      "venue": null,
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2510.15987.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.5752885052731432,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 215827766,
+      "title": "Compositionality and Generalization In Emergent Languages",
+      "abstract": "Natural language allows us to refer to novel composite concepts by combining expressions denoting their parts according to systematic rules, a property known as compositionality. In this paper, we study whether the language emerging in deep multi-agent simulations possesses a similar ability to refer to novel primitive combinations, and whether it accomplishes this feat by strategies akin to human-language compositionality. Equipped with new ways to measure compositionality in emergent languages inspired by disentanglement in representation learning, we establish three main results: First, given sufficiently large input spaces, the emergent language will naturally develop the ability to refer to novel composite concepts. Second, there is no correlation between the degree of compositionality of an emergent language and its ability to generalize. Third, while compositionality is not necessary for generalization, it provides an advantage in terms of language transmission: The more compositional a language is, the more easily it will be picked up by new learners, even when the latter differ in architecture from the original agents. We conclude that compositionality does not arise from simple generalization pressure, but if an emergent language does chance upon it, it will be more likely to survive and thrive.",
+      "year": 2020,
+      "authors": [
+        {
+          "name": "Rahma Chaabouni",
+          "id": ""
+        },
+        {
+          "name": "Eugene Kharitonov",
+          "id": ""
+        },
+        {
+          "name": "D. Bouchacourt",
+          "id": ""
+        },
+        {
+          "name": "Emmanuel Dupoux",
+          "id": ""
+        },
+        {
+          "name": "M. Baroni",
+          "id": ""
+        }
+      ],
+      "venue": "Annual Meeting of the Association for Computational Linguistics",
+      "journal": null,
+      "url": "https://www.aclweb.org/anthology/2020.acl-main.407.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.5604637613301154,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 278904679,
+      "title": "Unveiling the Compositional Ability Gap in Vision-Language Reasoning Model",
+      "abstract": "While large language models (LLMs) demonstrate strong reasoning capabilities utilizing reinforcement learning (RL) with verifiable reward, whether large vision-language models (VLMs) can directly inherit such capabilities through similar post-training strategies remains underexplored. In this work, we conduct a systematic compositional probing study to evaluate whether current VLMs trained with RL or other post-training strategies can compose capabilities across modalities or tasks under out-of-distribution conditions. We design a suite of diagnostic tasks that train models on unimodal tasks or isolated reasoning skills, and evaluate them on multimodal, compositional variants requiring skill integration. Through comparisons between supervised fine-tuning (SFT) and RL-trained models, we identify three key findings: (1) RL-trained models consistently outperform SFT on compositional generalization, demonstrating better integration of learned skills; (2) although VLMs achieve strong performance on individual tasks, they struggle to generalize compositionally under cross-modal and cross-task scenario, revealing a significant gap in current training strategies; (3) enforcing models to explicitly describe visual content before reasoning (e.g., caption-before-thinking), along with rewarding progressive vision-to-text grounding, yields notable gains. It highlights two essential ingredients for improving compositionality in VLMs: visual-to-text alignment and accurate visual grounding. Our findings shed light on the current limitations of RL-based reasoning VLM training and provide actionable insights toward building models that reason compositionally across modalities and tasks.",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "Tian-Le Li",
+          "id": ""
+        },
+        {
+          "name": "Ji-Hai Zhang",
+          "id": ""
+        },
+        {
+          "name": "Yongming Rao",
+          "id": ""
+        },
+        {
+          "name": "Yu Cheng",
+          "id": ""
+        }
+      ],
+      "venue": "Neural Information Processing Systems",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2505.19406.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.5599613112472497,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 236965823,
+      "title": "Making Transformers Solve Compositional Tasks",
+      "abstract": "Several studies have reported the inability of Transformer models to generalize compositionally, a key type of generalization in many NLP tasks such as semantic parsing. In this paper we explore the design space of Transformer models showing that the inductive biases given to the model by several design decisions significantly impact compositional generalization. We identified Transformer configurations that generalize compositionally significantly better than previously reported in the literature in many compositional tasks. We achieve state-of-the-art results in a semantic parsing compositional generalization benchmark (COGS), and a string edit operation composition benchmark (PCFG).",
+      "year": 2021,
+      "authors": [
+        {
+          "name": "Santiago Onta\u00f1\u00f3n",
+          "id": ""
+        },
+        {
+          "name": "Joshua Ainslie",
+          "id": ""
+        },
+        {
+          "name": "Vaclav Cvicek",
+          "id": ""
+        },
+        {
+          "name": "Zachary Kenneth Fisher",
+          "id": ""
+        }
+      ],
+      "venue": "Annual Meeting of the Association for Computational Linguistics",
+      "journal": null,
+      "url": "https://www.aclanthology.org/2022.acl-long.251.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.5539020769977234,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 238531699,
+      "title": "Iterative Decoding for Compositional Generalization in Transformers",
+      "abstract": "Deep learning models generalize well to in-distribution data but struggle to generalize compositionally, i.e., to combine a set of learned primitives to solve more complex tasks. In sequence-to-sequence (seq2seq) learning, transformers are often unable to predict correct outputs for longer examples than those seen at training. This paper introduces iterative decoding, an alternative to seq2seq that (i) improves transformer compositional generalization in the PCFG and Cartesian product datasets and (ii) evidences that, in these datasets, seq2seq transformers do not learn iterations that are not unrolled. In iterative decoding, training examples are broken down into a sequence of intermediate steps that the transformer learns iteratively. At inference time, the intermediate outputs are fed back to the transformer as intermediate inputs until an end-of-iteration token is predicted. We conclude by illustrating some limitations of iterative decoding in the CFQ dataset.",
+      "year": 2021,
+      "authors": [
+        {
+          "name": "Luana Ruiz",
+          "id": ""
+        },
+        {
+          "name": "Joshua Ainslie",
+          "id": ""
+        },
+        {
+          "name": "Santiago Onta\u00f1\u00f3n",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2110.04169.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.5519122752063655,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 286517743,
+      "title": "HCP-DCNet: A Hierarchical Causal Primitive Dynamic Composition Network for Self-Improving Causal Understanding",
+      "abstract": "The ability to understand and reason about cause and effect -- encompassing interventions, counterfactuals, and underlying mechanisms -- is a cornerstone of robust artificial intelligence. While deep learning excels at pattern recognition, it fundamentally lacks a model of causality, making systems brittle under distribution shifts and unable to answer ``what-if''questions. This paper introduces the \\emph{Hierarchical Causal Primitive Dynamic Composition Network (HCP-DCNet)}, a unified framework that bridges continuous physical dynamics with discrete symbolic causal inference. Departing from monolithic representations, HCP-DCNet decomposes causal scenes into reusable, typed \\emph{causal primitives} organized into four abstraction layers: physical, functional, event, and rule. A dual-channel routing network dynamically composes these primitives into task-specific, fully differentiable \\emph{Causal Execution Graphs (CEGs)}. Crucially, the system employs a \\emph{causal-intervention-driven meta-evolution} strategy, enabling autonomous self-improvement through a constrained Markov decision process. We establish rigorous theoretical guarantees, including type-safe composition, routing convergence, and universal approximation of causal dynamics. Extensive experiments across simulated physical and social environments demonstrate that HCP-DCNet significantly outperforms state-of-the-art baselines in causal discovery, counterfactual reasoning, and compositional generalization. This work provides a principled, scalable, and interpretable architecture for building AI systems with human-like causal abstraction and continual self-refinement capabilities.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Mingcong Lei",
+          "id": ""
+        },
+        {
+          "name": "Shufan Wu",
+          "id": ""
+        },
+        {
+          "name": "C. Baehr",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2603.12305.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.5512666393547795,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 270371271,
+      "title": "Attention as a Hypernetwork",
+      "abstract": "Transformers can under some circumstances generalize to novel problem instances whose constituent parts might have been encountered during training, but whose compositions have not. What mechanisms underlie this ability for compositional generalization? By reformulating multi-head attention as a hypernetwork, we reveal that a composable, low-dimensional latent code specifies key-query specific operations. We find empirically that this latent code is predictive of the subtasks the network performs on unseen task compositions, revealing that latent codes acquired during training are reused to solve unseen problem instances. To further examine the hypothesis that the intrinsic hypernetwork of multi-head attention supports compositional generalization, we ablate whether making the hypernetwork-generated linear value network nonlinear strengthens compositionality. We find that this modification improves compositional generalization on abstract reasoning tasks. In particular, we introduce a symbolic version of the Raven's Progressive Matrices human intelligence test, which gives us precise control over the problem compositions encountered during training and evaluation. We demonstrate on this task how scaling model size and data enables compositional generalization in transformers and gives rise to a functionally structured latent space.",
+      "year": 2024,
+      "authors": [
+        {
+          "name": "Simon Schug",
+          "id": ""
+        },
+        {
+          "name": "Seijin Kobayashi",
+          "id": ""
+        },
+        {
+          "name": "Yassir Akram",
+          "id": ""
+        },
+        {
+          "name": "Jo\u00e3o Sacramento",
+          "id": ""
+        },
+        {
+          "name": "Razvan Pascanu",
+          "id": ""
+        }
+      ],
+      "venue": "International Conference on Learning Representations",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2406.05816.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.5428368446923739,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 253018602,
+      "title": "Counterfactual Recipe Generation: Exploring Compositional Generalization in a Realistic Scenario",
+      "abstract": "People can acquire knowledge in an unsupervised manner by reading, and compose the knowledge to make novel combinations. In this paper, we investigate whether pretrained language models can perform compositional generalization in a realistic setting: recipe generation. We design the counterfactual recipe generation task, which asks models to modify a base recipe according to the change of an ingredient. This task requires compositional generalization at two levels: the surface level of incorporating the new ingredient into the base recipe, and the deeper level of adjusting actions related to the changing ingredient. We collect a large-scale recipe dataset in Chinese for models to learn culinary knowledge, and a subset of action-level fine-grained annotations for evaluation.We finetune pretrained language models on the recipe corpus, and use unsupervised counterfactual generation methods to generate modified recipes.Results show that existing models have difficulties in modifying the ingredients while preserving the original text style, and often miss actions that need to be adjusted. Although pretrained language models can generate fluent recipe texts, they fail to truly learn and use the culinary knowledge in a compositional way. Code and data are available at https://github.com/xxxiaol/counterfactual-recipe-generation.",
+      "year": 2022,
+      "authors": [
+        {
+          "name": "Xiao Liu",
+          "id": ""
+        },
+        {
+          "name": "Yan-Song Feng",
+          "id": ""
+        },
+        {
+          "name": "Ji-Zhi Tang",
+          "id": ""
+        },
+        {
+          "name": "ChenGang Hu",
+          "id": ""
+        },
+        {
+          "name": "Dongyan Zhao",
+          "id": ""
+        }
+      ],
+      "venue": "Conference on Empirical Methods in Natural Language Processing",
+      "journal": null,
+      "url": "https://www.aclanthology.org/2022.emnlp-main.497.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.5423841000781325,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 270514502,
+      "title": "Exploring Compositional Generalization of Large Language Models",
+      "abstract": "In this paper, we study the generalization ability of large language models (LLMs) with respect to compositional instructions, which are instructions that can be decomposed into several sub-instructions. We argue that the ability to generalize from simple instructions to more intricate compositional instructions represents a key aspect of the out-of-distribution generalization for LLMs. Since there are no specialized datasets for studying this phenomenon, we first construct a dataset with the help of ChatGPT, guided by the self-instruct technique. Then, we fine-tune and evaluate LLMs on these datasets. Interestingly, our experimental results indicate that training LLMs on higher-order compositional instructions enhances their performance on lower-order ones, but the reverse does not hold true.",
+      "year": 2024,
+      "authors": [
+        {
+          "name": "Haoran Yang",
+          "id": ""
+        },
+        {
+          "name": "H. Lu",
+          "id": ""
+        },
+        {
+          "name": "Wai Lam",
+          "id": ""
+        },
+        {
+          "name": "Deng Cai",
+          "id": ""
+        }
+      ],
+      "venue": "North American Chapter of the Association for Computational Linguistics",
+      "journal": null,
+      "url": "https://www.aclanthology.org/2024.naacl-srw.3.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.4871869577261859,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 258967391,
+      "title": "Faith and Fate: Limits of Transformers on Compositionality",
+      "abstract": "Transformer large language models (LLMs) have sparked admiration for their exceptional performance on tasks that demand intricate multi-step reasoning. Yet, these models simultaneously show failures on surprisingly trivial problems. This begs the question: Are these errors incidental, or do they signal more substantial limitations? In an attempt to demystify transformer LLMs, we investigate the limits of these models across three representative compositional tasks -- multi-digit multiplication, logic grid puzzles, and a classic dynamic programming problem. These tasks require breaking problems down into sub-steps and synthesizing these steps into a precise answer. We formulate compositional tasks as computation graphs to systematically quantify the level of complexity, and break down reasoning steps into intermediate sub-procedures. Our empirical findings suggest that transformer LLMs solve compositional tasks by reducing multi-step compositional reasoning into linearized subgraph matching, without necessarily developing systematic problem-solving skills. To round off our empirical study, we provide theoretical arguments on abstract multi-step reasoning problems that highlight how autoregressive generations' performance can rapidly decay with\\,increased\\,task\\,complexity.",
+      "year": 2023,
+      "authors": [
+        {
+          "name": "Nouha Dziri",
+          "id": ""
+        },
+        {
+          "name": "Ximing Lu",
+          "id": ""
+        },
+        {
+          "name": "Melanie Sclar",
+          "id": ""
+        },
+        {
+          "name": "Xiang Lorraine Li",
+          "id": ""
+        },
+        {
+          "name": "Liwei Jiang",
+          "id": ""
+        },
+        {
+          "name": "Bill Yuchen Lin",
+          "id": ""
+        },
+        {
+          "name": "Peter West",
+          "id": ""
+        },
+        {
+          "name": "Chandra Bhagavatula",
+          "id": ""
+        },
+        {
+          "name": "Ronan Le Bras",
+          "id": ""
+        },
+        {
+          "name": "Jena D. Hwang",
+          "id": ""
+        },
+        {
+          "name": "Soumya Sanyal",
+          "id": ""
+        },
+        {
+          "name": "S. Welleck",
+          "id": ""
+        },
+        {
+          "name": "Xiang Ren",
+          "id": ""
+        },
+        {
+          "name": "Allyson Ettinger",
+          "id": ""
+        },
+        {
+          "name": "Z. Harchaoui",
+          "id": ""
+        },
+        {
+          "name": "Yejin Choi",
+          "id": ""
+        }
+      ],
+      "venue": "Neural Information Processing Systems",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2305.18654.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.48553564544511685,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 279447751,
+      "title": "Revisiting Compositional Generalization Capability of Large Language Models Considering Instruction Following Ability",
+      "abstract": "In generative commonsense reasoning tasks such as CommonGen, generative large language models (LLMs) compose sentences that include all given concepts. However, when focusing on instruction-following capabilities, if a prompt specifies a concept order, LLMs must generate sentences that adhere to the specified order. To address this, we propose Ordered CommonGen, a benchmark designed to evaluate the compositional generalization and instruction-following abilities of LLMs. This benchmark measures ordered coverage to assess whether concepts are generated in the specified order, enabling a simultaneous evaluation of both abilities. We conducted a comprehensive analysis using 36 LLMs and found that, while LLMs generally understand the intent of instructions, biases toward specific concept order patterns often lead to low-diversity outputs or identical results even when the concept order is altered. Moreover, even the most instruction-compliant LLM achieved only about 75% ordered coverage, highlighting the need for improvements in both instruction-following and compositional generalization capabilities.",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "Yusuke Sakai",
+          "id": ""
+        },
+        {
+          "name": "Hidetaka Kamigaito",
+          "id": ""
+        },
+        {
+          "name": "Taro Watanabe",
+          "id": ""
+        }
+      ],
+      "venue": "Annual Meeting of the Association for Computational Linguistics",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2506.15629.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.4590706670925761,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 264146105,
+      "title": "Compositional Abilities Emerge Multiplicatively: Exploring Diffusion Models on a Synthetic Task",
+      "abstract": "Modern generative models exhibit unprecedented capabilities to generate extremely realistic data. However, given the inherent compositionality of the real world, reliable use of these models in practical applications requires that they exhibit the capability to compose a novel set of concepts to generate outputs not seen in the training data set. Prior work demonstrates that recent diffusion models do exhibit intriguing compositional generalization abilities, but also fail unpredictably. Motivated by this, we perform a controlled study for understanding compositional generalization in conditional diffusion models in a synthetic setting, varying different attributes of the training data and measuring the model's ability to generate samples out-of-distribution. Our results show: (i) the order in which the ability to generate samples from a concept and compose them emerges is governed by the structure of the underlying data-generating process; (ii) performance on compositional tasks exhibits a sudden\"emergence\"due to multiplicative reliance on the performance of constituent tasks, partially explaining emergent phenomena seen in generative models; and (iii) composing concepts with lower frequency in the training data to generate out-of-distribution samples requires considerably more optimization steps compared to generating in-distribution samples. Overall, our study lays a foundation for understanding capabilities and compositionality in generative models from a data-centric perspective.",
+      "year": 2023,
+      "authors": [
+        {
+          "name": "Maya Okawa",
+          "id": ""
+        },
+        {
+          "name": "E. Lubana",
+          "id": ""
+        },
+        {
+          "name": "R. Dick",
+          "id": ""
+        },
+        {
+          "name": "Hidenori Tanaka",
+          "id": ""
+        }
+      ],
+      "venue": "Neural Information Processing Systems",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2310.09336.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.44980349625057303,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 273482258,
+      "title": "Sparse Mixture-of-Experts for Compositional Generalization: Empirical Evidence and Theoretical Foundations of Optimal Sparsity",
+      "abstract": "Sparse Mixture-of-Experts (SMoE) architectures have gained prominence for their ability to scale neural networks, particularly transformers, without a proportional increase in computational cost. Despite their success, their role in compositional generalization, i.e., adapting to novel combinations of known components, remains under-explored. This study challenges the assumption that minimal expert activation suffices for task generalization and investigates the relationship between task complexity and optimal sparsity in SMoE models. Through empirical evaluations on the SRAVEN symbolic reasoning task and the SKILL-MIX benchmark, we demonstrate that (i) the number of activated experts consistently increases with the perceived task difficulty to maintain performance; and (ii) the optimal number of activated experts scales proportionally with task complexity. Our theoretical analysis derives a scaling law for optimal sparsity by balancing approximation and estimation errors, revealing alignment with empirical observations. We formally show that the optimal sparsity lies between minimal activation (1-2 experts) and full activation, with the exact number scaling proportionally to task complexity and further influenced by the size of the training data and the complexity of the model. These findings offer practical insights for designing SMoE models that achieve computational efficiency while enabling robust compositional generalization.",
+      "year": 2024,
+      "authors": [
+        {
+          "name": "Jin-Ze Zhao",
+          "id": ""
+        },
+        {
+          "name": "Pei-Hao Wang",
+          "id": ""
+        },
+        {
+          "name": "Junjie Yang",
+          "id": ""
+        },
+        {
+          "name": "Rui-Si Cai",
+          "id": ""
+        },
+        {
+          "name": "Gao-Wen Liu",
+          "id": ""
+        },
+        {
+          "name": "Jayanth Srinivasa",
+          "id": ""
+        },
+        {
+          "name": "R. Kompella",
+          "id": ""
+        },
+        {
+          "name": "Yingbin Liang",
+          "id": ""
+        },
+        {
+          "name": "Zhangyang Wang",
+          "id": ""
+        }
+      ],
+      "venue": null,
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2410.13964.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.44634244491877095,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 235254420,
+      "title": "On Compositional Generalization of Neural Machine Translation",
+      "abstract": "Modern neural machine translation (NMT) models have achieved competitive performance in standard benchmarks such as WMT. However, there still exist significant issues such as robustness, domain generalization, etc. In this paper, we study NMT models from the perspective of compositional generalization by building a benchmark dataset, CoGnition, consisting of 216k clean and consistent sentence pairs. We quantitatively analyze effects of various factors using compound translation error rate, then demonstrate that the NMT model fails badly on compositional generalization, although it performs remarkably well under traditional metrics.",
+      "year": 2021,
+      "authors": [
+        {
+          "name": "Yafu Li",
+          "id": ""
+        },
+        {
+          "name": "Yong-Jing Yin",
+          "id": ""
+        },
+        {
+          "name": "Yulong Chen",
+          "id": ""
+        },
+        {
+          "name": "Yue Zhang",
+          "id": ""
+        }
+      ],
+      "venue": "Annual Meeting of the Association for Computational Linguistics",
+      "journal": null,
+      "url": "https://www.aclanthology.org/2021.acl-long.368.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.43045847910518376,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 266053291,
+      "title": "Inductive Bias Is in the Eye of the Beholder",
+      "abstract": "Due to the finite nature of any evidence used in learning, systematic generalization is crucially reliant on the presence of inductive bias (Mitchell, 1980). We examine inductive biases in different types of sequence-to-sequence neural network models, including CNNs, LSTMs (with and without attention), and transformers, inspired by Kharitonov and Chaabouni (2021). Crucially, however, we consider a wider range of possible inductive biases than their study did. Investigating preferences for hierarchical generalization compared to other types of generalization, we find that, contrary to their results, transformers display no preference for hierarchical generalization, but instead prefer a counting strategy. We also investigate biases toward different types of compositionality. By controlling for a confound in Kharitonov and Chaabouni (2021)\u2019s test set, we find much less consistent generalization overall, and find that a large number of responses were among types other than the two types of generalization they had considered. Nevertheless, we observe consistent compositional generalization to held out combinations of primitives and functions on a SCAN task (Lake and Baroni, 2017) by models of all types, but only when primitives occur with other functions in the training set. The pattern of success indicates generalization in models of these types is highly sensitive to distributional properties of their training data.",
+      "year": 2023,
+      "authors": [
+        {
+          "name": "Michael Wilson",
+          "id": ""
+        },
+        {
+          "name": "Robert Frank",
+          "id": ""
+        }
+      ],
+      "venue": "GENBENCH",
+      "journal": null,
+      "url": "https://www.aclanthology.org/2023.genbench-1.12.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.4224687870935481,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 255545845,
+      "title": "A Divide-Align-Conquer Strategy for Program Synthesis",
+      "abstract": "A major bottleneck in search-based program synthesis is the exponentially growing search space which makes learning large programs intractable. Humans mitigate this problem by leveraging the compositional nature of the real world: In structured domains, a logical specification can often be decomposed into smaller, complementary solution programs. We show that compositional segmentation can be applied in the programming by examples setting to divide the search for large programs across multiple smaller program synthesis problems. For each example, we search for a decomposition into smaller units which maximizes the reconstruction accuracy in the output under a latent task program. A structural alignment of the constituent parts in the input and output leads to pairwise correspondences used to guide the program synthesis search. In order to align the input/output structures, we make use of the Structure-Mapping Theory (SMT), a formal model of human analogical reasoning which originated in the cognitive sciences. We show that decomposition-driven program synthesis with structural alignment outperforms Inductive Logic Programming (ILP) baselines on string transformation tasks even with minimal knowledge priors. Unlike existing methods, the predictive accuracy of our agent monotonically increases for additional examples and achieves an average time complexity of $\\mathcal{O}(m)$ in the number $m$ of partial programs for highly structured domains such as strings. We extend this method to the complex setting of visual reasoning in the Abstraction and Reasoning Corpus (ARC) for which ILP methods were previously infeasible.",
+      "year": 2023,
+      "authors": [
+        {
+          "name": "Jonas T. Witt",
+          "id": ""
+        },
+        {
+          "name": "Stef Rasing",
+          "id": ""
+        },
+        {
+          "name": "Sebastijan Dumancic",
+          "id": ""
+        },
+        {
+          "name": "Tias Guns",
+          "id": ""
+        },
+        {
+          "name": "C. Carbon",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2301.03094.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.40783368467429937,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 277535795,
+      "title": "A Divide, Align and Conquer Strategy For Program Synthesis",
+      "abstract": "A major bottleneck in search-based program synthesis, which learns programs from input/output examples, is the synthesis of large programs. As the size of the target program increases, so does the search depth, which leads to an exponentially growing number of candidate programs. Humans mitigate the combinatorial explosion that arises from deep program search: they build complex programs from smaller parts. We introduce a new strategy for program synthesis called Divide, Align & Conquer (DA&C) that exploits the compositionality of real-world domains to guide the synthesis towards useful subprograms. Divide decomposes each example using a segmentation procedure that is synthesized as part of the learning problem. Align matches the components in the decomposed input/output examples to steer the search toward combinations that lead to the synthesis of useful subprograms, and Conquer then solves a standalone synthesis problem on each pair of aligned input/output components. We show how replacing a deep program search with a linear number of much smaller synthesis tasks leads us to efficiently discover useful subprograms that are then combined into a solution program. Our agent outperforms current Inductive Logic Programming (ILP) methods on string transformation tasks even with minimal knowledge priors. Unlike existing methods, the predictive accuracy of our agent monotonically increases for additional examples. It approximates an average time complexity of O(m) in the size m of subprograms for highly structured and, hence, decomposable domains such as strings. Finally, we demonstrate the scalability of our technique on highdimensional abstract visual reasoning tasks from the Abstract Reasoning Corpus (ARC) for which ILP methods were previously infeasible. We are competitive with state-of-the-art agents outside of ILP, despite generating only 0.2% as many candidate programs from a knowledge prior of only 11 generic geometric primitives.",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "Jonas T. Witt",
+          "id": ""
+        },
+        {
+          "name": "Sebastijan Dumancic",
+          "id": ""
+        },
+        {
+          "name": "Tias Guns",
+          "id": ""
+        },
+        {
+          "name": "C. Carbon",
+          "id": ""
+        }
+      ],
+      "venue": "Journal of Artificial Intelligence Research",
+      "journal": null,
+      "url": "https://pdfs.semanticscholar.org/7d51/a0117d9b22ddfa24af77eac384399cb060ae.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.4066526504952746,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 221995908,
+      "title": "Think before you act: A simple baseline for compositional generalization",
+      "abstract": "Contrarily to humans who have the ability to recombine familiar expressions to create novel ones, modern neural networks struggle to do so. This has been emphasized recently with the introduction of the benchmark dataset \"gSCAN\" (Ruis et al. 2020), aiming to evaluate models' performance at compositional generalization in grounded language understanding. In this work, we challenge the gSCAN benchmark by proposing a simple model that achieves surprisingly good performance on two of the gSCAN test splits. Our model is based on the observation that, to succeed on gSCAN tasks, the agent must (i) identify the target object (think) before (ii) navigating to it successfully (act). Concretely, we propose an attention-inspired modification of the baseline model from (Ruis et al. 2020), together with an auxiliary loss, that takes into account the sequential nature of steps (i) and (ii). While two compositional tasks are trivially solved with our approach, we also find that the other tasks remain unsolved, validating the relevance of gSCAN as a benchmark for evaluating models' compositional abilities.",
+      "year": 2020,
+      "authors": [
+        {
+          "name": "C. Heinze-Deml",
+          "id": ""
+        },
+        {
+          "name": "D. Bouchacourt",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://api.semanticscholar.org/CorpusId:221995908",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.4052494636260391,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 288859623,
+      "title": "Deep Learning Agents and the Emergence of Compositional Languages: Approaches, Inductive Biases and Measurement",
+      "abstract": "Background: Compositional symbol-forming and symbol-relating behaviors in deep learning or neuro-symbolic systems have been repeatedly recommended as part of a solution to the shortcomings of current state-of-the-art artificial intelligence. Studying how compositional languages can emerge between tabula rasa deep learning agents may help us understand how to make artificial neural networks represent unstructured, continuous input data in terms of combinations of discrete symbols.\nObjectives: We aim present a comprehensive overview of recent research into compositional languages emerging between deep learning agents, in a manner that will be accessible to machine learning researchers who are not already aware of emergent communication and emergent languages.\nMethods: We review roughly ten years of emergent language research, particularly focusing on contributions after 2019 that pertain to measuring or eliciting compositionality in emergent languages.\nResults: Systematic generalization and topographic similarity (topsim) are the most dominant measures of compositionality in recent literature. \u201cProductivity pressure\u201d, forcing agents to use vocabularies smaller than the number of meanings they need to communicate, is clearly necessary for compositionality to emerge. Regularizing or periodically resetting receiver/listener agents is an effective way of encouraging more compositional languages, perhaps because it creates a pressure for the speaker to create languages that can be learned more efficiently. The relative benefits of various neural network architectures, particularly the Transformer architecture dominant in other areas of deep learning, remains an underexplored topic. As other authors have noted, the field relies heavily on small-scale models and simple, often symbolic environments, which may hinder the generality of current conclusions.\nConclusions: Emergent language research provides a testbed for encouraging emergent compositionality in deep learning models, which may in future contribute to the development of safer, more interpretable, and more sample-efficient neuro-symbolic foundational models. We advocate that future research converges on topsim and generalization as the standard approaches to measuring compositionality, but also works to expand topsim into a family of metrics that can detect compositionality in languages displaying forms of linguistic variation such as free word order and synonymy. We also call upon researchers to test promising techniques at larger scales, with a greater range of agent architectures, and with more complex, multi-modal referents.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "N. Bailey",
+          "id": ""
+        },
+        {
+          "name": "Chris Child",
+          "id": ""
+        },
+        {
+          "name": "Tillman Weyde",
+          "id": ""
+        }
+      ],
+      "venue": "Journal of Artificial Intelligence Research",
+      "journal": null,
+      "url": "https://pdfs.semanticscholar.org/13f7/e23b23d0ddf3c23842474725e47c43fe89a4.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.39751697026547617,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 267301023,
+      "title": "On the generalization capacity of neural networks during generic multimodal reasoning",
+      "abstract": "The advent of the Transformer has led to the development of large language models (LLM), which appear to demonstrate human-like capabilities. To assess the generality of this class of models and a variety of other base neural network architectures to multimodal domains, we evaluated and compared their capacity for multimodal generalization. We introduce a multimodal question-answer benchmark to evaluate three specific types of out-of-distribution (OOD) generalization performance: distractor generalization (generalization in the presence of distractors), systematic compositional generalization (generalization to new task permutations), and productive compositional generalization (generalization to more complex tasks structures). We found that across model architectures (e.g., RNNs, Transformers, Perceivers, etc.), models with multiple attention layers, or models that leveraged cross-attention mechanisms between input domains, fared better. Our positive results demonstrate that for multimodal distractor and systematic generalization, either cross-modal attention or models with deeper attention layers are key architectural features required to integrate multimodal inputs. On the other hand, neither of these architectural features led to productive generalization, suggesting fundamental limitations of existing architectures for specific types of multimodal generalization. These results demonstrate the strengths and limitations of specific architectural components underlying modern neural models for multimodal reasoning. Finally, we provide Generic COG (gCOG), a configurable benchmark with several multimodal generalization splits, for future studies to explore.",
+      "year": 2024,
+      "authors": [
+        {
+          "name": "Takuya Ito",
+          "id": ""
+        },
+        {
+          "name": "Soham Dan",
+          "id": ""
+        },
+        {
+          "name": "Mattia Rigotti",
+          "id": ""
+        },
+        {
+          "name": "J. Kozloski",
+          "id": ""
+        },
+        {
+          "name": "Murray Campbell",
+          "id": ""
+        }
+      ],
+      "venue": "International Conference on Learning Representations",
+      "journal": null,
+      "url": "https://api.semanticscholar.org/CorpusId:267301023",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.3863810789547359,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    }
+  ],
+  "thread_id": null,
+  "narrative": null
+}

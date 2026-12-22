@@ -34,13 +34,16 @@ SENSITIVE_HEADER = re.compile(
     r"(?i)^(?:authorization|proxy-authorization|cookie|set-cookie|user-agent|host|server|"
     r"x-[\w-]+|traceparent|tracestate|baggage|forwarded|location|link|etag|api-key|apikey|access-token|private-token)$"
 )
-_HOME = re.compile(r"/(?:home|Users)/([^/\s\"'<>\\:;,()\[\]{}]+)")
-_REPO = re.compile(r"/(?:home|Users)/[^/\s\"'<>\\]+/(?:[^/\s\"'<>\\]+/)*?evoh(?:-research)?(?=/|[\s\"'<>\\:;,()\[\]{}]|$)")
-_ROOT_HOME = re.compile(r"/root(?=/|[\s\"'<>:;,()\[\]{}]|$)")
-_HOST_TEMP = re.compile(r"/(?:tmp|var/tmp|run/user/\d+)/(?!maven-home(?:/|\b))[^/\s\"'<>\\:;,()\[\]{}]+(?=/|[\s\"'<>\\:;,()\[\]{}]|$)")
-_HOST_MOUNT = re.compile(r"/(?:mnt|media|Volumes)/[^\s\"'<>\\:;,()\[\]{}]+")
-_WINDOWS = re.compile(r"(?<!\w)[A-Za-z]:[\\/][^\s\"'<>|;,\r\n]+")
-_UNC = re.compile(r"\\\\[A-Za-z0-9][A-Za-z0-9._-]*\\(?!\\)[A-Za-z0-9$][^\s\"'<>|;,\r\n]*")
+# A backtick ends a path: Markdown code spans quote paths.
+_HOME = re.compile(r"/(?:home|Users)/([^/\s\"'`<>\\:;,()\[\]{}]+)")
+_REPO = re.compile(r"/(?:home|Users)/[^/\s\"'`<>\\]+/(?:[^/\s\"'`<>\\]+/)*?evoh(?:-research)?(?=/|[\s\"'`<>\\:;,()\[\]{}]|$)")
+_ROOT_HOME = re.compile(r"/root(?=/|[\s\"'`<>:;,()\[\]{}]|$)")
+_HOST_TEMP = re.compile(r"/(?:tmp|var/tmp|run/user/\d+)/(?!maven-home(?:/|\b))[^/\s\"'`<>\\:;,()\[\]{}]+(?=/|[\s\"'`<>\\:;,()\[\]{}]|$)")
+_HOST_MOUNT = re.compile(r"/(?:mnt|media|Volumes)/[^\s\"'`<>\\:;,()\[\]{}]+")
+_WINDOWS = re.compile(r"(?<!\w)[A-Za-z]:[\\/][^\s\"'`<>|;,\r\n]+")
+# A share path is \\server\share. Escaped source text has the same shape ("\\u123\u0664", "\\n\n" in Java and JSON
+# strings), so a server that is a single character or a Unicode escape (u + hex digits) is not a share.
+_UNC = re.compile(r"\\\\(?!(?:u[0-9A-Fa-f]*|[A-Za-z0-9])\\)[A-Za-z0-9][A-Za-z0-9._-]*\\(?!\\)[A-Za-z0-9$][^\s\"'`<>|;,\r\n]*")
 _HEADER_OBJECT = re.compile(r'''(?i)(["'])(?:headers|request_?headers|response_?headers)\1\s*:\s*''')
 PRIVATE_CAPTURE_KEY = re.compile(
     r"(?i)^(?:x-(?:quota-snapshot|copilot|github|opencode|session|interaction)[\w-]*|"

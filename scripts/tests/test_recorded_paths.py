@@ -4,11 +4,12 @@ import io
 import json
 from pathlib import Path
 import sys
+import tarfile
 import unittest
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from normalize_recorded_paths import normalize_bytes
+from normalize_recorded_paths import normalize_bytes, task_content_members
 from publication_privacy import PublicationError
 
 
@@ -69,6 +70,38 @@ class RecordedPathTests(unittest.TestCase):
         exec(compile(clean, 'synthetic snapshot', 'exec'), scope)
         self.assertTrue(scope['ROOT'].is_absolute())
         self.assertEqual(scope['s'], str(Path.home() / 'app/42'))
+
+    def test_task_bundle_content_is_never_rewritten(self):
+        java = (b'{"\\\\u123\\u0664", "Malformed Unicode escape \\\\u123\\u0664 "},\n'
+                b'testFailWithPosition("x", "[\\n\\n\\"\\\\\\n\\n\\",}");\n')
+        content = {
+            "tasks/t1/workspace/gson/src/test/java/JsonReaderTest.java": java,
+            "tasks/t1/workspace/ReleaseProcess.md": b"cat > /tmp/gson-manifest.json <<EOF\n",
+            "tasks/t1/hidden/reference_tests.patch": b"+" + java,
+            "tasks/t1/brief_hard.md": b"See /tmp/notes for the symptom.\n",
+        }
+        metadata = {
+            "tasks/t1/task_meta.json": b'{"bundle_dir": "/home/example/scratch/evoh/work/tasks/t1"}\n',
+            "tasks/t1/hidden_eval_logs/run.log": b"[INFO] /home/example/scratch/evoh/work/tasks/t1/workspace\n",
+            "tasks/registry.jsonl": b'{"bundle": "/home/example/scratch/evoh/work/tasks/t1"}\n',
+        }
+        source = io.BytesIO()
+        with tarfile.open(fileobj=source, mode="w") as archive:
+            for name, body in {**content, **metadata}.items():
+                info = tarfile.TarInfo(name)
+                info.size = len(body)
+                archive.addfile(info, io.BytesIO(body))
+        clean = normalize_bytes(source.getvalue(), "tasks.tar")
+        with tarfile.open(fileobj=io.BytesIO(clean)) as archive:
+            out = {m.name: archive.extractfile(m).read() for m in archive.getmembers() if m.isfile()}
+        for name, body in content.items():
+            self.assertEqual(out[name], body, name)
+        for name, body in metadata.items():
+            self.assertNotEqual(out[name], body, name)
+            self.assertNotIn(b"/home/example", out[name], name)
+        self.assertEqual(json.loads(out["tasks/t1/task_meta.json"])["bundle_dir"], "${REPO_ROOT}/work/tasks/t1")
+        self.assertEqual(normalize_bytes(clean, "tasks.tar"), clean)
+        self.assertEqual(task_content_members(out), set(content))
 
 
 if __name__ == '__main__':

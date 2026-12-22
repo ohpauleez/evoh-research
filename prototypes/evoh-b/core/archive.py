@@ -48,11 +48,13 @@ Enforces:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import io
 import json
 import math
 from pathlib import Path
 import random
 import re
+import tokenize
 from typing import Any, Callable, Mapping, Sequence
 
 from . import harness_tree as HT
@@ -83,7 +85,13 @@ MAX_EVICTIONS_BEFORE_RETIRE = 2
 #                            trigger-line redaction, the strict verdict). Entries screened earlier are `unversioned`.
 #   gscreen/v2 (2026-12-17): files byte-identical to the kernel's seed C11 programs (`seed_program_tree`, the H0p
 #                            start tree) are neither sent to the splitter nor screened; edited copies are screened.
-GENERICITY_SCREEN_VERSION = "gscreen/v2"
+#   gscreen/v3 (2026-12-18): program files and the hooks policy (`_delta_screened`) are screened on their delta only:
+#                            lines unchanged from the parent tree's version (else the seed's) are not re-screened, and
+#                            a hit in a changed line rejects the candidate instead of stripping a line of the file.
+#   gscreen/v4 (2026-12-18): the fact splitter also reads a program's changed comments and string literals and the hooks
+#                            policy's changed string values, and a span it flags anywhere that survives in a changed
+#                            line of a program or hook file rejects the candidate (review fix: such facts got through).
+GENERICITY_SCREEN_VERSION = "gscreen/v4"
 UNVERSIONED_SCREEN = "gscreen/unversioned"
 # Why an entry waits in `research` (decision L): a defect of the screen itself (the splitter or the identifier check
 # did not run, a flagged span could not be applied), a screen that ran and left task facts, too little or too weak
@@ -283,6 +291,12 @@ class ScreeningOutcome:
     # Files byte-identical to the kernel's seed C11 programs: operator-authored before any task, so never task facts;
     # they are not screened and enter the generic tree unchanged (`seed_program_files`).
     seed_program_files: tuple[str, ...] = ()
+    # Program files and the hooks policy that differ from their seed (`_delta_screened`): screened on their delta
+    # against the parent tree's version (else the seed's; a new file whole), never stripped: `{file, base, delta_lines}`.
+    # A hit in a changed line rejects the candidate: `protected_delta_hits` for a PROGRAM.md, `code_identifier_hits`
+    # (as for every code file) for a program.py or the hooks JSON.
+    delta_screened_files: tuple[dict[str, Any], ...] = ()
+    protected_delta_hits: tuple[dict[str, str], ...] = ()
 
     def report(self) -> dict[str, Any]:
         by_layer: dict[str, int] = {}
@@ -304,6 +318,8 @@ class ScreeningOutcome:
             "identifier_check_ran": self.identifier_check_ran,
             "fix_identifiers_checked": self.fix_identifiers_checked,
             **({"seed_program_files": list(self.seed_program_files)} if self.seed_program_files else {}),
+            **({"delta_screened_files": [dict(s) for s in self.delta_screened_files]} if self.delta_screened_files else {}),
+            **({"protected_delta_hits": [dict(s) for s in self.protected_delta_hits]} if self.protected_delta_hits else {}),
             "screen_version": GENERICITY_SCREEN_VERSION,
         }
         verified, problems = genericity_verdict(rep)
@@ -337,6 +353,10 @@ def genericity_verdict(screening: Mapping[str, Any]) -> tuple[bool, list[str]]:
     if residual:
         names = sorted({str(h.get("hit")) for h in residual if isinstance(h, Mapping)})
         problems.append(f"{len(residual)} fix identifier(s) remain in prose {names[:5]}")
+    protected = list(screening.get("protected_delta_hits") or ())
+    if protected:
+        names = sorted({str(h.get("hit")) for h in protected if isinstance(h, Mapping)})
+        problems.append(f"{len(protected)} hit(s) in changed lines of program or hook files {names[:5]}")
     kept = list(screening.get("kept_flagged_spans") or ())
     if kept:
         problems.append(f"{len(kept)} span(s) the splitter flagged as task facts were kept")
@@ -357,6 +377,7 @@ def _screen_tree(
     reusable_domain_allowlist: Sequence[str],
     splitter_fn: SplitterFn | None,
     layers: frozenset[str] = frozenset({"tags", "splitter", "identifiers"}),
+    parent_tree: Mapping[str, str] | None = None,
 ) -> ScreeningOutcome:
     allow = {a.lower() for a in reusable_domain_allowlist}
     fix_ids = sorted(
@@ -411,13 +432,28 @@ def _screen_tree(
     unmatched: list[dict[str, str]] = []
     code_hits: list[dict[str, str]] = []
     seed_files = _seed_program_files(source_tree)
+    # Program files and the hooks policy: only the lines not in their base (the parent's version, else the seed's)
+    # are screened; a new file is screened whole. A hit rejects the candidate; such a file is never stripped.
+    bases = _delta_bases(source_tree, parent_tree, seed_files)
+    deltas: dict[str, list[tuple[int, str]]] = {}
+    for rel, (_kind, base) in bases.items():
+        known = set(base.splitlines()) if base is not None else set()
+        deltas[rel] = [(n, ln) for n, ln in enumerate(source_tree[rel].splitlines(), start=1) if base is None or ln not in known]
+    protected_hits: list[dict[str, str]] = []
 
     spans_by_file: dict[str, list[str]] = {}
     flagged: list[tuple[str, str]] = []  # (file, text) of every non-empty task-instance-fact span
     splitter_ran = False
     splitter_error: str | None = None
     if splitter_fn is not None and "splitter" in layers:
-        text_files = {k: v for k, v in source_tree.items() if k.endswith(_TEXT_SUFFIXES) and v.strip() and k not in seed_files}
+        text_files = {k: v for k, v in source_tree.items()
+                      if k.endswith(_TEXT_SUFFIXES) and v.strip() and k not in seed_files and k not in bases}
+        # Changed lines of program and hook files: a contract's lines; a program's comments and string literals; the
+        # hooks policy's string values.
+        for k in bases:
+            prose = _delta_prose(k, source_tree[k], deltas[k])
+            if prose.strip():
+                text_files[k] = prose
         raw_spans: Sequence[Any] = ()
         try:
             result = splitter_fn(text_files)
@@ -444,6 +480,8 @@ def _screen_tree(
                 continue
             spans_by_file.setdefault(f, []).append(t)
         for f in spans_by_file:
+            if f in bases:
+                continue  # a span in a changed line of a program or hook file rejects the candidate (below)
             if f not in source_tree or not f.endswith(_TEXT_SUFFIXES):
                 reason = "file not in tree" if f not in source_tree else "not a text file (code is never edited)"
                 for t in spans_by_file[f]:
@@ -468,6 +506,25 @@ def _screen_tree(
 
     for rel, body in sorted(source_tree.items()):
         if rel in seed_files:
+            generic[rel] = body
+            continue
+        if rel in bases:
+            # A program file or the hooks policy: screen its changed lines only, keep it whole; a hit rejects. Code and
+            # structured files (program.py, the hooks JSON) report hits as code hits, as before (code is never edited).
+            delta = deltas[rel]
+            delta_text = "\n".join(ln for _n, ln in delta)
+            is_text = rel.endswith(_TEXT_SUFFIXES)
+            sink = protected_hits if is_text else code_hits
+            if is_text and "tags" in layers and (_TASK_FACT_TAG_RE.search(delta_text) or _TASK_FACT_MARKER_RE.search(delta_text)):
+                sink.append({"file": rel, "line": "", "hit": "task-fact tag", "text": delta_text.strip()[:200]})
+            if "identifiers" in layers:
+                for n, ln in delta:
+                    hit = _ident_hit(ln) or _find_commit_or_issue(ln)
+                    if hit and ln.strip():
+                        sink.append({"file": rel, "line": str(n), "hit": hit, "text": ln.strip()[:200]})
+            for sp_txt in spans_by_file.get(rel, ()):
+                if sp_txt.strip():
+                    sink.append({"file": rel, "line": "", "hit": "task fact (splitter)", "text": sp_txt.strip()[:200]})
             generic[rel] = body
             continue
         text = body
@@ -548,26 +605,34 @@ def _screen_tree(
     residual: list[dict[str, str]] = []
     if "identifiers" in layers:
         for rel, body in generic.items():
-            if not rel.endswith(_TEXT_SUFFIXES) or rel in seed_files:
+            if not rel.endswith(_TEXT_SUFFIXES) or rel in seed_files or rel in bases:
                 continue
             hit = _ident_hit(body)
             if hit:
                 residual.append({"file": rel, "hit": hit})
     # A flagged task-fact span is KEPT when its (whitespace-normalized) text survives anywhere in the
-    # screened tree, whichever file the splitter attributed it to (seed program files predate the task).
-    screened_norm = {rel: _norm_ws(_TASK_FACT_TAG_RE.sub("", body)) for rel, body in generic.items() if rel not in seed_files}
+    # screened tree, whichever file the splitter attributed it to (seed program files predate the task). Of a program
+    # or hook file only the changed lines count (its base's lines passed when they entered a tree); a flagged span in a
+    # changed line also rejects the candidate, since such a file is never stripped.
+    screened_norm = {rel: _norm_ws(_TASK_FACT_TAG_RE.sub("", body)) for rel, body in generic.items()
+                     if rel not in seed_files and rel not in bases}
+    screened_norm.update({rel: _norm_ws("\n".join(ln for _n, ln in deltas[rel])) for rel in bases})
     kept_flagged: list[dict[str, Any]] = []
     for f, t in flagged:
         nt = _norm_ws(t)
         where = sorted(rel for rel, body in screened_norm.items() if nt and nt in body)
         if where:
             kept_flagged.append({"file": f, "text": t[:500], "kept_in": where})
+        for rel in where:
+            if rel in bases and rel != f:  # a span attributed to this file is already a hit
+                (protected_hits if rel.endswith(_TEXT_SUFFIXES) else code_hits).append(
+                    {"file": rel, "line": "", "hit": "task fact (splitter)", "text": t.strip()[:200]})
     return ScreeningOutcome(
         generic_tree=generic,
         extracted_facts=tuple(facts),
         stripped_spans=tuple(stripped),
         layers_triggered=tuple(sorted(layers_hit)),
-        clean_of_fix_identifiers=not residual and not code_hits,
+        clean_of_fix_identifiers=not residual and not code_hits and not protected_hits,
         unmatched_splitter_spans=tuple(unmatched),
         code_identifier_hits=tuple(code_hits),
         residual_identifiers=tuple(residual),
@@ -578,14 +643,78 @@ def _screen_tree(
         identifier_check_ran="identifiers" in layers,
         fix_identifiers_checked=len(fix_ids),
         seed_program_files=tuple(sorted(seed_files)),
+        delta_screened_files=tuple({"file": rel, "base": kind, "delta_lines": len(deltas[rel])} for rel, (kind, _b) in sorted(bases.items())),
+        protected_delta_hits=tuple(protected_hits),
     )
 
 
+_JSON_STRING_RE = re.compile(r'"((?:[^"\\]|\\.)*)"')
+
+
+def _delta_prose(rel: str, body: str, delta: Sequence[tuple[int, str]]) -> str:
+    """What the fact splitter reads of the changed lines of a program or hook file: a contract's changed lines; the
+    comments and string literals (docstrings included) on a program's changed lines; the string values on the hooks
+    policy's changed lines. A program that does not tokenize is read whole on its changed lines."""
+    if rel.endswith(_TEXT_SUFFIXES):
+        return "\n".join(ln for _n, ln in delta)
+    if rel.endswith(".json"):
+        return "\n".join(m.group(1) for _n, ln in delta for m in _JSON_STRING_RE.finditer(ln) if m.group(1).strip())
+    rows = {n for n, _ln in delta}
+    kinds = {tokenize.COMMENT, tokenize.STRING} | {t for t in (getattr(tokenize, "FSTRING_MIDDLE", None),) if t is not None}
+    out: list[str] = []
+    try:
+        for tok in tokenize.generate_tokens(io.StringIO(body).readline):
+            if tok.type not in kinds:
+                continue
+            for k, part in enumerate(tok.string.splitlines() or [tok.string]):
+                if tok.start[0] + k in rows and part.strip():
+                    out.append(part)
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+        return "\n".join(ln for _n, ln in delta)
+    return "\n".join(out)
+
+
+def _delta_screened(rel: str) -> bool:
+    """Files screened on their delta (gscreen/v3): C11 program files (`programs/<name>/...`) and the hooks policy."""
+    from .c11_hooks import TREE_C11_HOOKS_REL
+
+    return rel.startswith("programs/") or rel == TREE_C11_HOOKS_REL
+
+
+def _delta_bases(tree: Mapping[str, str], parent_tree: Mapping[str, str] | None,
+                 seed_files: frozenset[str]) -> dict[str, tuple[str, str | None]]:
+    """For each delta-screened file of `tree` that is not seed-identical: `(base kind, base text)`, the base being the
+    same file in the parent tree the editor started from (`parent`), else the seed's version of that path (`seed`),
+    else none (`new`: screened whole). Lines of the file that occur in its base passed the screen when they entered a
+    tree, so they are not screened again."""
+    from .programs import seed_program_tree
+
+    rels = [rel for rel in tree if _delta_screened(rel) and rel not in seed_files]
+    if not rels:
+        return {}
+    try:
+        seeds = seed_program_tree()
+    except (OSError, KeyError):
+        seeds = {}
+    out: dict[str, tuple[str, str | None]] = {}
+    for rel in rels:
+        if parent_tree is not None and isinstance(parent_tree.get(rel), str):
+            out[rel] = ("parent", parent_tree[rel])
+        elif rel in seeds:
+            out[rel] = ("seed", seeds[rel])
+        else:
+            out[rel] = ("new", None)
+    return out
+
+
 def _seed_program_files(tree: Mapping[str, str]) -> frozenset[str]:
-    """Paths of `tree` whose content is byte-identical to the kernel's seed C11 program at that path
-    (`programs.seed_program_tree`, the H0p start tree). They were authored by the operator before any task, so
-    they carry no task facts; an edited copy is screened like any other file."""
-    if not any(rel.startswith("programs/") for rel in tree):
+    """Paths of `tree` whose content is byte-identical to the kernel's seed C11 program or seed C11 hooks policy at
+    that path (`programs.seed_program_tree`, the H0p start tree). They were authored by the operator before any task,
+    so they carry no task facts; an edited copy is screened like any other file. (gscreen/v2 already named
+    `seed_program_tree`; the seed hooks policy joined it with Q2a, and no tree screened before held that file.)"""
+    from .c11_hooks import TREE_C11_HOOKS_REL
+
+    if not any(rel.startswith("programs/") or rel == TREE_C11_HOOKS_REL for rel in tree):
         return frozenset()
     from .programs import seed_program_tree
 
@@ -840,6 +969,8 @@ def validate_generic_candidate_tree(
             errors.extend(f"{rel}: {e}" for e in _validate_c9(doc))
         elif rel.endswith("c12_budget.json"):
             errors.extend(f"{rel}: {e}" for e in _validate_c12(doc))
+        elif rel == HT.TREE_C11_HOOKS_REL:
+            errors.extend(f"{rel}: {e}" for e in HT.validate_c11_hooks_in_tree(tree))
 
     # C11 programs (D-6 contract)
     errors.extend(_validate_programs(tree))
@@ -853,6 +984,8 @@ def strip_harmful_components(
     tree: Mapping[str, str],
     parent_tree: Mapping[str, str],
     harmful_components: Sequence[str],
+    *,
+    repairs: list[dict[str, Any]] | None = None,
 ) -> tuple[HT.Tree, list[str]]:
     """Revert every component with negative intervention-supported evidence back to `parent_tree` (D-1/D-4).
 
@@ -861,6 +994,9 @@ def strip_harmful_components(
     so no trigger or instruction points at it. Inside another file's leading YAML frontmatter the mention is
     redacted instead and the field kept: dropping a `description:` line would invalidate that skill (review,
     2026-12-11). A field that redaction would empty keeps its original text (a mention is not a trigger).
+    A C11 hook entry left naming a removed or reverted program that no longer serves its trigger is reverted to
+    the parent's entry for that trigger, else dropped (`c11_hooks.repair_hooks_for_programs`); each such repair is
+    appended to `repairs` when given.
     Returns `(stripped_tree, stripped_components)` where `stripped_components` lists the components that
     actually changed.
     """
@@ -931,6 +1067,13 @@ def strip_harmful_components(
                     out[rel] = parent_tree[rel]
                 else:
                     out.pop(rel, None)
+    # A program and its hook entries are one component (Q2a): an entry left naming a stripped program goes back to the
+    # parent's entry for its trigger, else is dropped, so the stripped tree stays valid (recorded in `repairs`).
+    from .c11_hooks import repair_hooks_for_programs
+
+    notes = repair_hooks_for_programs(out, fallback=parent_tree)
+    if repairs is not None:
+        repairs.extend(notes)
     return out, stripped
 
 
@@ -1015,11 +1158,16 @@ def derive_generic_candidate(
     task_id: str = "unknown",
     reusable_domain_allowlist: Sequence[str] = (),
     allow_subagents: bool = True,
+    parent_tree: Mapping[str, str] | None = None,
 ) -> DerivedCandidate:
     """Pure D-1/D-2 derivation: screen, re-identify and validate a generic candidate.
 
     No archive state is read or written, so a task can derive, then re-execute the derived tree as
     its last budgeted step, and register both at block end.
+
+    `parent_tree` is the tree the editor started from: program files and the hooks policy are screened only on the
+    lines they do not share with its version of the file (else the seed's); a hit in such a line rejects the
+    candidate as a whole (the archive's semantics for code files), and those files are never stripped.
     """
     src_id = source_tree_id(source_tree)
     screened = _screen_tree(
@@ -1030,6 +1178,7 @@ def derive_generic_candidate(
         fix_constants=fix_constants,
         reusable_domain_allowlist=reusable_domain_allowlist,
         splitter_fn=splitter_fn,
+        parent_tree=parent_tree,
     )
     gen = dict(screened.generic_tree)
     gid = generic_tree_id(gen)
@@ -1039,9 +1188,15 @@ def derive_generic_candidate(
     val = validate_generic_candidate_tree(gen, surface=surface, allow_subagents=allow_subagents)
     reasons: list[str] = []
     for hit in screened.code_identifier_hits:
-        reasons.append(f"P15 hygiene: fix identifier `{hit['hit']}` in code file {hit['file']}:{hit['line']} (code is never edited)")
+        loc = f"{hit['file']}:{hit['line']}" if hit.get("line") else hit["file"]
+        what = "a task fact (splitter)" if hit["hit"] == "task fact (splitter)" else f"fix identifier `{hit['hit']}`"
+        reasons.append(f"P15 hygiene: {what} in code file {loc} (code is never edited)")
     for hit in screened.residual_identifiers:
         reasons.append(f"P15 hygiene: residual fix identifier `{hit['hit']}` in {hit['file']}")
+    for hit in screened.protected_delta_hits:
+        where = f"{hit['file']}:{hit['line']}" if hit.get("line") else hit["file"]
+        reasons.append(f"P15 hygiene: `{hit['hit']}` in a changed line of {where} (program and hook files are never "
+                       "stripped; the change is rejected)")
     return DerivedCandidate(
         tree_id=gid,
         derived_from=src_id,
@@ -1533,6 +1688,7 @@ class HarnessArchive:
         if candidate is None:
             if source_tree is None:
                 raise ValueError("submit_derived_candidate needs a DerivedCandidate or a source_tree")
+            parent = self.entries.get(parent_tree_id) if parent_tree_id else None
             candidate = derive_generic_candidate(
                 source_tree,
                 fix_identifiers=fix_identifiers,
@@ -1541,6 +1697,7 @@ class HarnessArchive:
                 task_id=origin_task_id,
                 reusable_domain_allowlist=reusable_domain_allowlist,
                 allow_subagents=allow_subagents,
+                parent_tree=dict(parent.tree) if parent is not None else None,
             )
         src_id = candidate.derived_from
         derived_id = candidate.tree_id

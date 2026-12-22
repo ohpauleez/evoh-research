@@ -30,6 +30,16 @@ every result (`resource_enforcement_mode`).
 CLI (used by the plugin tool `evoh_shell`):
     python -m core.editor_sandbox exec --config <file.json> [--root <dir>] [--cwd <rel>] -- <command>
 prints one JSON line (`SandboxExecResult.to_dict()`).
+
+Program authoring (decision H, option 2; `EditorShellConfig(program_authoring=True)`, the main arm's authoring
+sessions): `context/templates/program/` holds a valid program skeleton (`policies/templates/program/`), and
+`run-program` runs a program of the editor's harness through the session's `EditorProgramService`: a Unix socket
+bind-mounted into the sandbox (`EDITOR_PROGRAM_SOCKET`) through which the kernel, outside the sandbox, runs the program
+exactly as the executor's `evoh_program` does (`programs.ProgramRuntime`: contract validation, the Bubblewrap worker,
+`llm_query` sub-calls through the §2.5 broker to the `program_sub` model, the contract's kernel oracle, the executor
+view) on a no-follow copy of a sandbox directory, under a per-session sub-call cap (`EDITOR_PROGRAM_SUBCALL_CAP`) drawn
+from one envelope reserved from the stream ledger. Without the socket `run-program` runs offline in the sandbox, with
+`llm_query` answering an abstention marker and pointer checks only.
 """
 from __future__ import annotations
 
@@ -37,23 +47,28 @@ import argparse
 from dataclasses import asdict, dataclass, field, fields
 import fcntl
 import hashlib
+from http.server import BaseHTTPRequestHandler
 import json
+import math
 import os
 from pathlib import Path
 import re
+import secrets
 import shutil
 import signal
+import socketserver
 import stat
 import subprocess
 import sys
 import tempfile
 import threading
 import time
-from typing import Any, Iterator, Mapping, Sequence
+from typing import Any, Callable, Iterator, Mapping, Sequence
 import uuid
 import weakref
 
 from . import harness_tree as HT
+from .ledger import UNKNOWN_COST_ALLOWANCE_USD
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
@@ -67,13 +82,34 @@ _JDK = "/opt/jdk"
 
 VIEW_DIRS: tuple[str, ...] = (
     "fitness", "probes", "tests", "archive", "telemetry", "source", "bin", "checks", "signals",
-    "analysis", "rollouts", "pool", "library",
+    "analysis", "rollouts", "pool", "library", "templates",
 )
 WRITABLE_TOP = frozenset({"harness", "output", "scratch"})
 HELPER_NAMES: tuple[str, ...] = ("apply-candidate", "run-tests", "run-probes", "fitness", "lid", "run-program")
 SUBCALL_ABSTAIN_MARKER = (
     "[evoh:sub-call-disabled] llm_query is unavailable in the offline editor sandbox; treat this as an abstention."
 )
+
+# ── Program authoring (decision H, option 2) ──
+# Sub-calls per editor (authoring) session, all `run-program` runs together.
+EDITOR_PROGRAM_SUBCALL_CAP = 20
+# Declared per-sub-call reservation bound: no broker states a per-call maximum cost, so a sub-call is bounded by what
+# the stream's spend guard charges any call whose cost it cannot observe (`ledger.UNKNOWN_COST_ALLOWANCE_USD`), which is
+# also what a failed or cost-less reply settles at. Stage A's DEV program sub-calls (Luna) cost at most $0.0035 each.
+EDITOR_PROGRAM_CALL_BOUND_USD = UNKNOWN_COST_ALLOWANCE_USD
+# The session envelope's dollar cap, never exceeded: a sub-call is admitted only while at least one bound remains, so
+# the session spends up to cap - bound ($0.25) before the bound stops it, and the last admitted call fits in the rest.
+EDITOR_PROGRAM_CAP_USD = 0.25 + EDITOR_PROGRAM_CALL_BOUND_USD
+# Per-call wall bound of a program sub-call (as the sidecar's program lane: min(120, max(5, timeout_s))).
+EDITOR_PROGRAM_CALL_WALL_S = 120.0
+EDITOR_PROGRAM_SOCKET = "/run/evoh-program/program.sock"  # inside the editor sandbox
+EDITOR_PROGRAM_MAX_BODY_BYTES = 2_500_000  # the two program files (each at most MAX_HARVEST_FILE_BYTES) and the args
+EDITOR_PROGRAM_MAX_WORKSPACE_BYTES = 256_000_000  # the no-follow copy a run reads (Java sources, logs, reports)
+EDITOR_PROGRAM_MAX_WORKSPACE_FILE_BYTES = 16_000_000
+EDITOR_PROGRAM_MAX_REPLY_CHARS = 20_000
+_PROGRAM_COPY_SKIP = frozenset({".git", "hidden", "hidden_eval_logs", ".opencode", "node_modules", "__pycache__", ".idea"})
+PROGRAM_TEMPLATE_DIR = PACKAGE_ROOT / "policies" / "templates" / "program"
+PROGRAM_TEMPLATE_FILES: tuple[str, ...] = ("PROGRAM.md", "program.py")
 
 MAX_HARVEST_FILE_BYTES = 512_000
 MAX_HARVEST_TOTAL_BYTES = 8_000_000
@@ -582,6 +618,8 @@ class EditorSandbox:
         systemd_env: Mapping[str, str] | None = None,
         check_commands: Sequence[str] = (),
         probes_applicable: bool = True,
+        program_socket: Path | None = None,
+        program_rollout: str = "",
     ) -> None:
         self.root = Path(context_dir).resolve()
         if not self.root.is_dir():
@@ -590,6 +628,11 @@ class EditorSandbox:
         if not re.fullmatch(r"/[A-Za-z0-9_-]+", mount_point) or mount_point in ("/usr", "/bin", "/lib", "/etc", "/proc", "/dev", "/tmp", "/opt"):
             raise ValueError(f"bad sandbox mount point {mount_point!r}")
         self.mount_point = mount_point
+        # `run-program`'s kernel capability (`EditorProgramService`): bound into the sandbox only while it is a live socket.
+        if program_socket is not None and not re.fullmatch(r"[0-9a-f]{16}", str(program_rollout)):
+            raise ValueError("a program service socket needs its 16-hex rollout id")
+        self.program_socket = Path(program_socket) if program_socket is not None else None
+        self.program_rollout = str(program_rollout) if program_socket is not None else ""
         flat = (self.root / "harness").is_dir() or not (self.root / "context").is_dir()
         self.ctx_rel = "" if flat else "context"
         self.writable_rels: tuple[str, ...] = ("harness" if flat else "context/harness", "output")
@@ -653,6 +696,7 @@ class EditorSandbox:
             systemd_env=(
                 {str(k): str(v) for k, v in dict(cfg["systemd_env"]).items()} if isinstance(cfg.get("systemd_env"), Mapping) else None
             ),
+            **_program_service_kwargs(cfg.get("program_service")),
         )
 
     # ── permission checks ──
@@ -774,6 +818,18 @@ class EditorSandbox:
             out.append((f"{self.mount_point}/{tgt.relative_to(self.root).as_posix()}", host_tmp))
         return out
 
+    def _live_program_socket(self) -> Path | None:
+        """The program service socket when configured and live (a Unix socket owned by this user), else None."""
+        if self.program_socket is None:
+            return None
+        try:
+            st = os.lstat(self.program_socket)
+        except OSError:
+            return None
+        if not stat.S_ISSOCK(st.st_mode) or st.st_uid != os.getuid():
+            return None
+        return self.program_socket
+
     def _write_etc(self, run_tmp: Path) -> Path:
         etc = run_tmp / "etc"
         etc.mkdir()
@@ -863,6 +919,10 @@ class EditorSandbox:
             argv.extend(["--bind", str(host_tmp), inside])
         argv.extend(["--bind", str(m2_local), _M2_RW])
         argv.extend(["--bind", str(started_dir), "/run/evoh"])
+        program_sock = self._live_program_socket()
+        if program_sock is not None:
+            # The one capability the sandbox gets beyond its files: this session's `run-program` service (no network).
+            argv.extend(["--bind", str(program_sock), EDITOR_PROGRAM_SOCKET])
         argv.extend(["--chdir", cwd_in])
 
         ctx_in = f"{M}/{self.ctx_rel}" if self.ctx_rel else M
@@ -898,6 +958,9 @@ class EditorSandbox:
             "EVOH_CHECK_COMMANDS": json.dumps(list(self.check_commands)) if self.check_commands else "",
             "EVOH_PROBES": "1" if self.probes_applicable else "0",
         }
+        if program_sock is not None:
+            env_map["EVOH_PROGRAM_SOCK"] = EDITOR_PROGRAM_SOCKET
+            env_map["EVOH_PROGRAM_ROLLOUT"] = self.program_rollout
         if self.openjml_home is not None:
             env_map["OPENJML_HOME"] = "/opt/openjml"
         for k, v in sorted(env_map.items()):
@@ -1099,8 +1162,14 @@ class EditorShellConfig:
     readonly_roles: bool = False  # also give the shell to selector/reflector/reader sessions
     check_commands: tuple[str, ...] = ()  # the task's public checks (non-Maven tasks): `run-tests` runs these
     probes_applicable: bool = True  # False: candidate-independent probes do not exist for the task kind
+    # Program authoring (decision H, option 2): authoring sessions get `context/templates/program/` and a kernel
+    # `run-program` service (`EditorProgramService`) with at most `program_subcall_cap` sub-calls per session. Off: the
+    # helper runs programs offline (no sub-calls), as before; the faithful arm keeps it off.
+    program_authoring: bool = False
+    program_subcall_cap: int = EDITOR_PROGRAM_SUBCALL_CAP
+    program_cap_usd: float = EDITOR_PROGRAM_CAP_USD
 
-    def sandbox_config(self, *, root: Path, state_dir: Path) -> dict[str, Any]:
+    def sandbox_config(self, *, root: Path, state_dir: Path, program_service: "EditorProgramService | None" = None) -> dict[str, Any]:
         java_home, m2_repo, mvn_bin = self.java_home, self.m2_repo, self.mvn_bin
         if java_home is None or m2_repo is None or mvn_bin is None:
             from .tasks import discover_java_toolchain
@@ -1128,20 +1197,26 @@ class EditorShellConfig:
             # Tasks without a Maven build only (Maven sandbox configs stay as they were).
             **({"check_commands": list(self.check_commands)} if self.check_commands else {}),
             **({"probes_applicable": False} if not self.probes_applicable else {}),
+            # Authoring sessions with a running program service only (other configs stay as they were).
+            **({"program_service": program_service.sandbox_capability()} if program_service is not None else {}),
         }
 
-    def write_sandbox_config(self, path: Path, *, root: Path, state_dir: Path) -> Path:
+    def write_sandbox_config(self, path: Path, *, root: Path, state_dir: Path,
+                             program_service: "EditorProgramService | None" = None) -> Path:
         """Write the CLI config OUTSIDE the sandbox root (the editor must not be able to change it)."""
         path = Path(path).resolve()
         root_r = Path(root).resolve()
         if path == root_r or root_r in path.parents:
             raise ValueError("the editor shell config must live outside the sandbox root")
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(self.sandbox_config(root=root, state_dir=state_dir), indent=2) + "\n", encoding="utf-8")
+        cfg = self.sandbox_config(root=root, state_dir=state_dir, program_service=program_service)
+        path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
         return path
 
-    def plugin_options(self, *, root: Path, config_path: Path) -> dict[str, Any]:
-        """`plugin_options_extra` for `OpenCodeGatewayService` (registers the `evoh_shell` tool)."""
+    def plugin_options(self, *, root: Path, config_path: Path, program_service: bool = False) -> dict[str, Any]:
+        """`plugin_options_extra` for `OpenCodeGatewayService` (registers the `evoh_shell` tool). `program_service`: the
+        session has a running `run-program` service, so the tool describes `run-program` as running through the kernel
+        (without it the description is the offline one, unchanged)."""
         return {
             "editorShell": {
                 "contextDir": str(Path(root).resolve()),
@@ -1150,18 +1225,573 @@ class EditorShellConfig:
                 "packageRoot": str(Path(self.package_root).resolve()),
                 "timeoutMs": int((2 * self.limits.wall_timeout_s + 60) * 1000),
                 "maxOutputChars": int(self.max_output_chars),
+                **({"programService": True} if program_service else {}),
             }
         }
 
-    def prepare_workspace(self, root: Path) -> None:
-        """Install `context/bin/` helpers, the `scratch/` mount point and read-only view modes."""
+    def prepare_workspace(self, root: Path, *, authoring: bool = True) -> None:
+        """Install `context/bin/` helpers, the `scratch/` mount point and read-only view modes; for an authoring
+        session with `program_authoring`, also the program template (`context/templates/program/`)."""
         root = Path(root)
         ctx = root / "context"
         ctx.mkdir(exist_ok=True)
         install_editor_bin(ctx)
+        if self.program_authoring and authoring:
+            install_program_template(ctx)
         (root / "scratch").mkdir(exist_ok=True)
         (root / "output").mkdir(exist_ok=True)
         mark_views_read_only(ctx)
+
+    def program_service(
+        self,
+        *,
+        root: Path,
+        state_dir: Path,
+        ledger: Any,
+        model: Any,
+        task_id: str,
+        label: str,
+        round_index: int | None = None,
+        replayed: bool = False,
+        before_call: Callable[[str, str], None] | None = None,
+    ) -> tuple["EditorProgramService | None", str]:
+        """Start the `run-program` service of one authoring session (`(service, "")`), or `(None, reason)` when program
+        authoring is off, no `program_sub` model is configured, or the stream ledger refuses the session's envelope."""
+        if not self.program_authoring:
+            return None, "program authoring is off"
+        if model is None:
+            return None, "no program_sub model"
+        svc = EditorProgramService(
+            harness_dir=Path(root) / "context" / "harness", sandbox_root=Path(root), scratch_dir=Path(state_dir) / "scratch",
+            model=model, task_id=task_id, label=label, ledger=ledger, cap=self.program_subcall_cap,
+            cap_usd=self.program_cap_usd, round_index=round_index, replayed=replayed, before_call=before_call,
+        )
+        try:
+            svc.start()
+        except Exception as exc:  # e.g. BudgetExceededError: the session runs programs offline
+            svc.close()
+            return None, f"{type(exc).__name__}: {exc}"[:300]
+        return svc, ""
+
+
+# ── Program authoring: the kernel side of `run-program` (decision H, option 2; §2.5) ─────────────────
+
+
+def _program_service_kwargs(raw: Any) -> dict[str, Any]:
+    """`EditorSandbox` keyword arguments from a sandbox config's `program_service` entry (absent: none)."""
+    if not isinstance(raw, Mapping):
+        return {}
+    sock, rollout = raw.get("socket"), raw.get("rollout")
+    if not sock or not isinstance(rollout, str):
+        return {}
+    return {"program_socket": Path(str(sock)), "program_rollout": rollout}
+
+
+def install_program_template(context_dir: Path) -> Path:
+    """Write the program template (`policies/templates/`) to `context/templates/` (a read-only view): the guide
+    `README.md` and the valid example program `program/{PROGRAM.md,program.py}` to copy into `harness/programs/<name>/`."""
+    ctx = Path(context_dir)
+    top = _ensure_real_dirs(ctx, ["templates"], create=True)
+    if top is None:
+        raise ValueError(f"{context_dir}/templates is not a plain directory")
+    dest = top / "program"
+    if dest.is_symlink() or dest.is_file():
+        dest.unlink()
+    elif dest.is_dir():
+        shutil.rmtree(dest)
+    dest.mkdir()
+    for src, out in ((PROGRAM_TEMPLATE_DIR.parent / "README.md", top / "README.md"),
+                     *((PROGRAM_TEMPLATE_DIR / n, dest / n) for n in PROGRAM_TEMPLATE_FILES)):
+        if out.is_symlink() or out.exists():
+            out.unlink()
+        out.write_bytes(src.read_bytes())
+        os.chmod(out, 0o444)
+    return dest
+
+
+DispatchFn = Callable[[str, str, int, float], Mapping[str, Any]]
+
+
+def gateway_subcall_dispatch(client: Any, *, model: Any, task_id: str, label: str, replayed: bool = False) -> DispatchFn:
+    """A `program_sub` dispatcher over the session's gateway (`GatewayClient.generate_exact`).
+
+    It uses its own client for the same server WITHOUT a ledger: the session's envelope already holds the budget, so
+    no call is reserved twice. `(system, prompt, max_output_tokens, timeout_s) -> {"text", "cost", "tokens", "replayed"}`.
+    """
+    from .gateway import GatewayClient
+
+    state: dict[str, Any] = {"key": None, "client": None}
+    lock = threading.Lock()
+
+    def dispatch(system: str, prompt: str, max_output_tokens: int, timeout_s: float) -> Mapping[str, Any]:
+        with lock:
+            key = (client.base_url, client.password, client.directory)  # a revived server gets a fresh client
+            if state["key"] != key:
+                state["client"] = GatewayClient(client.base_url, password=client.password, directory=client.directory)
+                state["key"] = key
+            sub = state["client"]
+        res = sub.generate_exact(role="program_sub", model=model, system=[system], messages=[{"role": "user", "text": prompt}],
+                                 options={"evohNoTools": True}, task_id=task_id, purpose=f"editor_program:{label}",
+                                 max_output_tokens=int(max_output_tokens), replayed=replayed, timeout_s=float(timeout_s))
+        return {"text": res.text, "cost": res.cost, "tokens": dict(res.tokens or {}), "replayed": res.replayed}
+
+    return dispatch
+
+
+class _UnixHTTPServer(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
+    daemon_threads = True
+
+
+class EditorProgramService:
+    """The kernel side of `run-program` for ONE editor (authoring) session (decision H, option 2; §2.5).
+
+    A Unix-socket HTTP endpoint (`POST /rollout/<rollout>/program_run`), bind-mounted into that session's editor sandbox
+    as `EDITOR_PROGRAM_SOCKET`. For each request the kernel, outside the sandbox:
+
+    1. takes `programs/<name>/{program.py,PROGRAM.md}` as the sandbox sees them (the helper sends both; without them
+       the session's harness is read on the host without following links) and validates the whole D-6 contract
+       (`validate_program_contract`; all errors are returned, nothing runs on an invalid one);
+    2. copies the requested sandbox directory (`context/...` or `scratch/...`; no link followed, hidden-test and VCS
+       directories skipped, size-capped) to a private temporary workspace;
+    3. runs the program there exactly as the executor's `evoh_program` does: `programs.ProgramRuntime` (the Bubblewrap
+       harness-cg worker, `llm_query` through the §2.5 broker), then the contract's kernel oracle; the reply carries the
+       executor's view (`executor_view()`), the oracle's claims and reasons, the program's raw output, and the sub-call
+       counts and kernel sub-call checks (runtime ground truth only).
+
+    The socket is a capability for this session, one role and one model: requests must name the session's random
+    rollout id; the socket lives in a private directory outside the sandbox root; runs are serialized (a concurrent
+    request is refused with 429). Budget: `start()` reserves one sub-call envelope from the stream ledger (role
+    `sidecar_envelope`, purpose `editor_program:<label>`, `cap_usd`): at most `cap` sub-calls for the session, all runs
+    together (a session ledger refuses the next). Dispatch is serialized; before each one the stream's spend guard is
+    consulted and the envelope must keep at least `EDITOR_PROGRAM_CALL_BOUND_USD` (the declared per-call bound) above the
+    dollars already charged (known costs, and the bound for each failed or cost-less call). So the envelope's cap is
+    never exceeded while every reply costs at most the bound; a reply reported above it is recorded
+    (`bound_exceeded`) and stops the session's sub-calls. A call refused at admission still counts toward the session
+    cap (the bridge reserves before it asks). `close()` settles the envelope from the calls' reported usage.
+    Sub-calls dispatch through `bind_gateway`.
+    """
+
+    def __init__(
+        self,
+        *,
+        harness_dir: Path,
+        sandbox_root: Path,
+        scratch_dir: Path,
+        model: Any,
+        task_id: str,
+        label: str,
+        ledger: Any = None,
+        cap: int = EDITOR_PROGRAM_SUBCALL_CAP,
+        cap_usd: float = EDITOR_PROGRAM_CAP_USD,
+        round_index: int | None = None,
+        replayed: bool = False,
+        before_call: Callable[[str, str], None] | None = None,
+        dispatch: DispatchFn | None = None,
+    ) -> None:
+        from .ledger import ObservableUnits, ReportedUsageLedger
+        from .programs import LIMIT_BOUNDS, PROGRAM_SUB_MIN_OUTPUT_TOKENS
+
+        if int(cap) < 0 or not (isinstance(cap_usd, (int, float)) and cap_usd >= 0):
+            raise ValueError("the program sub-call cap and its dollar cap must be >= 0")
+        self.harness_dir = Path(harness_dir)
+        self.sandbox_root = Path(sandbox_root)
+        self.scratch_dir = Path(scratch_dir)
+        self.model = model
+        self.task_id = str(task_id)
+        self.label = str(label)
+        self.ledger = ledger
+        self.cap = int(cap)
+        self.cap_usd = float(cap_usd)
+        self.round_index = round_index
+        self.replayed = bool(replayed)
+        self.before_call = before_call
+        self._dispatch = dispatch
+        self.rollout = secrets.token_hex(8)
+        self.per_call_tokens = max(int(LIMIT_BOUNDS["max_tokens_per_call"][1]), PROGRAM_SUB_MIN_OUTPUT_TOKENS)
+        self.per_call_wall_s = float(LIMIT_BOUNDS["timeout_s"][1])
+        self.units = ObservableUnits(requests=self.cap, max_output_tokens=max(1, self.cap * self.per_call_tokens),
+                                     wall_seconds=max(1.0, self.cap * self.per_call_wall_s))
+        # Session cap on sub-calls (requests), all runs together; settled per call with the provider's reported usage.
+        self._session_ledger = ReportedUsageLedger(self.units)
+        self._lock = threading.Lock()
+        self._run_lock = threading.Lock()
+        self._dispatch_lock = threading.Lock()
+        self._sock_dir: Path | None = None
+        self.socket_path: Path | None = None
+        self._server: _UnixHTTPServer | None = None
+        self._thread: threading.Thread | None = None
+        self.envelope_id: str | None = None
+        self.settlement: dict[str, Any] | None = None
+        self._closed = False
+        self.calls = 0  # sub-calls dispatched to the model
+        self.unknown_cost_calls = 0
+        self.refused = 0  # refused before dispatch by this service (dollar cap, spend guard, no gateway)
+        self.known_usd = 0.0
+        self.charged_usd = 0.0  # known dollars plus the allowance of each call of unknown cost
+        self.output_tokens = 0
+        self.latency_s = 0.0
+        self.bound_exceeded = 0  # replies whose reported cost exceeded EDITOR_PROGRAM_CALL_BOUND_USD
+        self.runs: list[dict[str, Any]] = []
+        self.rejected_requests: list[dict[str, Any]] = []
+
+    # ── lifecycle ──
+
+    def sandbox_capability(self) -> dict[str, Any]:
+        """The sandbox config entry: the host socket and the session's rollout id (written outside the sandbox root)."""
+        if self.socket_path is None:
+            raise RuntimeError("the program service is not started")
+        return {"socket": str(self.socket_path), "rollout": self.rollout}
+
+    def start(self) -> "EditorProgramService":
+        """Reserve the session's envelope from the stream ledger (may raise `BudgetExceededError`), then listen."""
+        from .ledger import SIDECAR_ENVELOPE_ROLE
+
+        if self.ledger is not None:
+            res = self.ledger.reserve(self.units, role=SIDECAR_ENVELOPE_ROLE, purpose=f"editor_program:{self.label}",
+                                      task_id=self.task_id, round_index=self.round_index, run_id=f"editor:{self.label}",
+                                      replayed=self.replayed, cap_usd=self.cap_usd)
+            self.envelope_id = res.reservation_id
+            self.ledger.dispatch(res.reservation_id, model="editor-program-service", variant=None)
+        self._sock_dir = Path(tempfile.mkdtemp(prefix="evoh-edprog-"))
+        os.chmod(self._sock_dir, 0o700)
+        self.socket_path = self._sock_dir / "program.sock"
+        service = self
+
+        class _Handler(BaseHTTPRequestHandler):
+            def address_string(self) -> str:
+                return "editor-sandbox"
+
+            def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+                return
+
+            def do_POST(self) -> None:  # noqa: N802
+                raw_len = self.headers.get("Content-Length")
+                try:
+                    length = int(raw_len) if raw_len is not None else -1
+                except ValueError:
+                    length = -1
+                if length < 0 or length > EDITOR_PROGRAM_MAX_BODY_BYTES:
+                    self.close_connection = True
+                    service._reject(411 if raw_len is None else 413, "Content-Length missing or too large", self.path)
+                    self._reply(411 if raw_len is None else 413, {"error": "Content-Length missing or too large"})
+                    return
+                raw = self.rfile.read(length)
+                parts = [p for p in self.path.split("/") if p]
+                if len(parts) != 3 or parts[0] != "rollout" or parts[2] != "program_run":
+                    self._reply(404, {"error": f"unknown path {self.path[:100]}"})
+                    return
+                if not secrets.compare_digest(parts[1], service.rollout):
+                    service._reject(403, "rollout mismatch", self.path)
+                    self._reply(403, {"error": "this socket serves another session"})
+                    return
+                try:
+                    body = json.loads(raw.decode("utf-8")) if raw else {}
+                except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                    self._reply(400, {"error": f"bad json: {exc}"})
+                    return
+                if not isinstance(body, dict):
+                    self._reply(400, {"error": "the body must be a JSON object"})
+                    return
+                code, reply = service.run_program(body)
+                self._reply(code, reply)
+
+            def _reply(self, status: int, payload: Mapping[str, Any]) -> None:
+                data = json.dumps(payload, default=str).encode("utf-8")
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+        self._server = _UnixHTTPServer(str(self.socket_path), _Handler)
+        os.chmod(self.socket_path, 0o600)
+        self._thread = threading.Thread(target=self._server.serve_forever, name="evoh-editor-programs", daemon=True)
+        self._thread.start()
+        return self
+
+    def bind_gateway(self, client: Any) -> None:
+        """Dispatch sub-calls through the session's gateway (`gateway_subcall_dispatch`)."""
+        self._dispatch = gateway_subcall_dispatch(client, model=self.model, task_id=self.task_id, label=self.label,
+                                                  replayed=self.replayed)
+
+    def close(self, *, audit_path: Path | None = None) -> dict[str, Any]:
+        """Stop listening, settle the envelope from the calls' usage and return (and optionally write) the summary.
+        Never raises."""
+        from .ledger import BudgetExceededError, ObservableUnits, ReservationState
+
+        with self._lock:
+            already, self._closed = self._closed, True
+        if not already:
+            try:
+                if self._server is not None:
+                    self._server.shutdown()
+                    self._server.server_close()
+                if self._thread is not None:
+                    self._thread.join(timeout=5.0)
+            except Exception:  # noqa: BLE001 - closing is best-effort
+                pass
+            if self._sock_dir is not None:
+                shutil.rmtree(self._sock_dir, ignore_errors=True)
+            # A run still in flight (its sub-calls are refused from now on) finishes before the envelope is settled.
+            in_flight_done = self._run_lock.acquire(timeout=60.0)
+            if self.ledger is not None and self.envelope_id is not None:
+                out: dict[str, Any] = {"reservation_id": self.envelope_id}
+                if not in_flight_done:
+                    out["note"] = "a run was still in flight after 60 s; its later usage is not in this settlement"
+                with self._lock:
+                    calls, tokens, latency = self.calls, self.output_tokens, self.latency_s
+                    known, unknown = self.known_usd, self.unknown_cost_calls
+                try:
+                    self.ledger.finish(self.envelope_id, outcome=ReservationState.SETTLED,
+                                       actual=ObservableUnits(requests=calls, max_output_tokens=min(tokens, self.units.max_output_tokens),
+                                                              wall_seconds=round(latency, 3)),
+                                       output_tokens=tokens, copilot_cost_usd=round(known, 6), unknown_cost_calls=unknown,
+                                       latency_s=round(latency, 3))
+                    out["state"] = "settled"
+                except BudgetExceededError as exc:  # closed with `overrun=True`
+                    out.update(state="settled", overrun=str(exc)[:300])
+                except Exception as exc:  # noqa: BLE001 - stays open: the spend guard keeps charging its cap
+                    out.update(state="open", settle_error=f"{type(exc).__name__}: {exc}"[:300])
+                self.settlement = out
+            if in_flight_done:
+                self._run_lock.release()
+        summary = self.summary()
+        if audit_path is not None:
+            try:
+                Path(audit_path).parent.mkdir(parents=True, exist_ok=True)
+                Path(audit_path).write_text(json.dumps(summary, indent=2, sort_keys=True, default=str) + "\n", encoding="utf-8")
+            except OSError:
+                pass
+        return summary
+
+    def summary(self) -> dict[str, Any]:
+        with self._lock:
+            return {
+                "label": self.label, "task_id": self.task_id, "model": getattr(self.model, "canonical", str(self.model)),
+                "sub_call_cap": self.cap, "cap_usd": self.cap_usd, "call_bound_usd": EDITOR_PROGRAM_CALL_BOUND_USD,
+                "sub_calls": self.calls, "refused": self.refused, "bound_exceeded": self.bound_exceeded,
+                "unknown_cost_calls": self.unknown_cost_calls, "known_usd": round(self.known_usd, 6),
+                "charged_usd": round(self.charged_usd, 6), "output_tokens": self.output_tokens,
+                "latency_s": round(self.latency_s, 3), "envelope_id": self.envelope_id, "settlement": self.settlement,
+                "runs": [dict(r) for r in self.runs], "rejected_requests": [dict(r) for r in self.rejected_requests][:50],
+            }
+
+    def _reject(self, code: int, reason: str, path: str) -> None:
+        with self._lock:
+            if len(self.rejected_requests) < 200:
+                self.rejected_requests.append({"code": code, "reason": reason, "path": path[:120]})
+
+    # ── one run ──
+
+    def _load_program(self, name: str, body: Mapping[str, Any] | None = None) -> tuple[Any, str]:
+        """The program as the sandbox sees it: the two files the helper sent (`program_py`, `program_md`; the harness
+        is synced back only when a command ends), else the session's harness on the host, read without following links."""
+        from .programs import ProgramSpec
+
+        sent = body or {}
+        if isinstance(sent.get("program_py"), str) and isinstance(sent.get("program_md"), str):
+            py, md = sent["program_py"], sent["program_md"]
+            if max(len(py.encode("utf-8", "replace")), len(md.encode("utf-8", "replace"))) > MAX_HARVEST_FILE_BYTES:
+                return None, f"programs/{name}/: a file is over {MAX_HARVEST_FILE_BYTES} bytes (the harvest would refuse it)"
+            return ProgramSpec.from_texts(name, py, md, source="editor-sandbox"), ""
+        pdir = plain_subdir(self.harness_dir, f"programs/{name}")
+        texts: dict[str, str] = {}
+        for fname in ("program.py", "PROGRAM.md"):
+            p = (pdir / fname) if pdir is not None else None
+            try:
+                st = os.lstat(p) if p is not None else None
+            except OSError:
+                st = None
+            data = _read_nofollow(p, st, MAX_HARVEST_FILE_BYTES) if (p is not None and st is not None and stat.S_ISREG(st.st_mode)) else None
+            if data is None:
+                progs = plain_subdir(self.harness_dir, "programs")
+                avail = sorted(d.name for d in progs.iterdir() if d.is_dir() and not d.is_symlink()) if progs is not None else []
+                return None, (f"no program {name!r} (programs/{name}/{fname} is missing, not a regular file or over "
+                              f"{MAX_HARVEST_FILE_BYTES} bytes); programs in the harness: {', '.join(avail) or 'none'}")
+            texts[fname] = data.decode("utf-8", errors="replace")
+        return ProgramSpec.from_texts(name, texts["program.py"], texts["PROGRAM.md"], source="editor"), ""
+
+    def _host_dir(self, rel: str) -> tuple[Path | None, str]:
+        """The host directory of a sandbox-root-relative path (`scratch/...` is the session's scratch), never via a link."""
+        raw = str(rel or "").replace("\\", "/")
+        parts = [p for p in raw.split("/") if p not in ("", ".")]
+        if not parts or raw.startswith("/") or ".." in parts or "\x00" in raw:
+            return None, f"dir {rel!r} must be a relative path inside the sandbox root"
+        if parts[0] == "scratch":
+            base, rest = self.scratch_dir, parts[1:]
+        elif parts[0] == "output":
+            return None, "dir must be under context/ (views, harness) or scratch/"
+        else:
+            base, rest = self.sandbox_root, parts
+        d = plain_subdir(base, "/".join(rest)) if rest else (base if base.is_dir() and not base.is_symlink() else None)
+        if d is None or not d.is_dir():
+            return None, f"dir {rel!r} is not a plain directory in the sandbox"
+        return d, ""
+
+    def run_program(self, body: Mapping[str, Any]) -> tuple[int, dict[str, Any]]:
+        """Handle one `program_run` request: `{"name", "args", "dir", "locality"}` -> `(status, reply)`."""
+        from .programs import LOCALITY_MODES, PROGRAM_NAME_RE, ProgramRuntime, validate_program_contract
+
+        name = str(body.get("name") or "")
+        args = body.get("args") if body.get("args") is not None else {}
+        rel = str(body.get("dir") or "context/source")
+        locality = str(body.get("locality") or "bounded")
+        if not PROGRAM_NAME_RE.match(name):
+            return 400, {"error": f"bad program name {name!r} (expected {PROGRAM_NAME_RE.pattern})"}
+        if not isinstance(args, Mapping):
+            return 400, {"error": "args must be a JSON object"}
+        if locality not in LOCALITY_MODES:
+            return 400, {"error": f"locality must be one of {list(LOCALITY_MODES)}"}
+        if self._closed:
+            return 503, {"error": "the program service of this session is closed"}
+        if not self._run_lock.acquire(blocking=False):
+            return 429, {"error": "another run-program is in progress in this session; run them one at a time"}
+        try:
+            spec, err = self._load_program(name, body)
+            if spec is None:
+                return 404, {"error": err}
+            errs = validate_program_contract(spec)
+            base: dict[str, Any] = {"program": name, "program_hash": spec.content_hash, "mode": "kernel"}
+            if errs:
+                self._record_run(base | {"ok": False, "ran": False, "contract_errors": len(errs)})
+                return 200, base | {"ok": False, "ran": False, "contract_errors": errs[:40],
+                                    "note": "the executor would never receive this program: harvest rejects it"}
+            host, err = self._host_dir(rel)
+            if host is None:
+                return 400, base | {"error": err}
+            with tempfile.TemporaryDirectory(prefix="evoh-edprog-ws-") as tmp:
+                ws = Path(tmp) / "ws"
+                skipped = copy_tree_nofollow(host, ws, skip_names=sorted(_PROGRAM_COPY_SKIP),
+                                             max_file_bytes=EDITOR_PROGRAM_MAX_WORKSPACE_FILE_BYTES,
+                                             max_total_bytes=EDITOR_PROGRAM_MAX_WORKSPACE_BYTES)
+                res = ProgramRuntime().execute(spec, args=dict(args), workspace_root=ws, bridge=self._run_bridge(spec),
+                                               rollout_id=f"edprog-{self.rollout[:8]}-{len(self.runs) + 1}", locality=locality)
+            checks = [c for c in res.subcall_checks if isinstance(c, Mapping)]
+            linked = [c for c in checks if c.get("linked")]
+            reasons = [{"pointer": str(d.get("pointer") or d.get("entry")), "reason": str(d.get("reason") or "not verified")}
+                       for d in res.oracle_details if isinstance(d, Mapping) and not d.get("ok")][:20]
+            reply = base | {
+                "ok": res.ok, "ran": True, "accepted": res.accepted, "abstained": res.abstained,
+                "oracle_rejected": res.oracle_rejected, "error": res.error,
+                "oracle": {"kind": res.oracle_kind, "verified": res.oracle_verified, "claims": dict(res.oracle_claims),
+                           "verified_pointers": list(res.verified_pointers)[:40], "invalid_pointers": list(res.invalid_pointers)[:40],
+                           "rejected": reasons},
+                # What `evoh_program` would return to the executor for this call; the raw output only when it is withheld.
+                "executor_view": res.executor_view(),
+                **({} if res.accepted else {"output": res.output}),
+                "sub_calls": {"used": res.sub_calls_used, **{k: int(v) for k, v in dict(res.subcall_counts).items()}},
+                # Kernel checks of the sub-call answers (runtime ground truth from the workspace, never hidden labels;
+                # a semantic check has no run-time label and is only counted).
+                "subcall_checks": {"linked": len(linked), "correct": sum(1 for c in linked if c.get("oracle_passed") is True),
+                                   "incorrect": sum(1 for c in linked if c.get("oracle_passed") is False),
+                                   "unscored": sum(1 for c in linked if c.get("oracle_passed") is None),
+                                   "semantic_unlabelled": sum(1 for c in linked if c.get("semantic")),
+                                   "unlinked": len(checks) - len(linked)},
+                "limit_violations": list(res.limit_violations), "locality": res.locality, "wall_s": res.wall_s,
+                "workspace": {"dir": rel, "not_copied": [r.label() for r in skipped][:10],
+                              "java_files": (res.sources or {}).get("files"), "index_files": (res.sources or {}).get("index_files")},
+            }
+            self._record_run({k: reply[k] for k in ("program", "program_hash", "ok", "accepted", "abstained", "oracle_rejected")}
+                             | {"ran": True, "sub_calls": reply["sub_calls"], "subcall_checks": reply["subcall_checks"]})
+            reply["session"] = self._session_view()
+            if len(json.dumps(reply, default=str)) > EDITOR_PROGRAM_MAX_REPLY_CHARS and "output" in reply:
+                reply["output"] = {"truncated": True, "chars": len(json.dumps(res.output, default=str))}
+            return 200, reply
+        except Exception as exc:  # noqa: BLE001 - reported to the editor; the session goes on
+            return 500, {"program": name, "mode": "kernel", "ok": False, "error": f"{type(exc).__name__}: {exc}"[:500]}
+        finally:
+            self._run_lock.release()
+
+    def _record_run(self, row: Mapping[str, Any]) -> None:
+        with self._lock:
+            if len(self.runs) < 200:
+                self.runs.append({"at": time.time(), **dict(row)})
+
+    def _session_view(self) -> dict[str, Any]:
+        with self._lock:
+            return {"sub_calls_used": self.calls, "sub_call_cap": self.cap, "refused": self.refused,
+                    "charged_usd": round(self.charged_usd, 4), "cap_usd": self.cap_usd}
+
+    def _run_bridge(self, spec: Any) -> Any:
+        """The per-run bridge: the program's own limits, the session ledger (the session cap) and this service's
+        admission and dispatch (`_subcall`), as the sidecar builds one per `evoh_program` call."""
+        from .programs import CHARS_PER_TOKEN, program_provider_output_limit
+        from .rlm_runtime import GatewaySubCallBridge
+
+        lim = spec.limits
+        provider_limit = program_provider_output_limit(lim)
+        system_prompt = (spec.contract.sub_call_contract.strip() if spec.contract else "") or "C11 program sub-call."
+        timeout_s = min(EDITOR_PROGRAM_CALL_WALL_S, max(5.0, float(lim.timeout_s)))
+        answer_chars = int(lim.max_tokens_per_call) * CHARS_PER_TOKEN
+
+        def handler(prompt: str, role: str, model: Any) -> str:
+            return self._subcall(prompt, system=system_prompt, provider_limit=provider_limit, timeout_s=timeout_s)[:answer_chars]
+
+        return GatewaySubCallBridge(ledger=self._session_ledger, model=self.model, role="program_sub", task_id=self.task_id,
+                                    max_sub_calls=lim.max_sub_calls, max_output_tokens_per_call=provider_limit,
+                                    per_call_timeout_s=float(lim.timeout_s), custom_handler=handler,
+                                    system_prompt=system_prompt, replayed=self.replayed)
+
+    def _subcall(self, prompt: str, *, system: str, provider_limit: int, timeout_s: float) -> str:
+        """Admit one sub-call, dispatch it and settle its cost. One call at a time: admission requires the declared
+        per-call bound to fit in what the envelope has left, so settling any reply within the bound cannot pass the cap."""
+        from .programs import SUBCALL_REFUSED_MARK
+
+        bound = EDITOR_PROGRAM_CALL_BOUND_USD
+        with self._dispatch_lock:  # serialized: never two calls admitted against the same remaining dollars
+            with self._lock:
+                remaining = self.cap_usd - self.charged_usd
+                refusal = ("the program service of this session is closed" if self._closed
+                           else "no model gateway is bound to this session" if self._dispatch is None
+                           else (f"an earlier reply cost more than the declared per-call bound ${bound:.2f}"
+                                 if self.bound_exceeded
+                                 else (f"the editor session's program sub-call envelope ${self.cap_usd:.2f} has "
+                                       f"${max(0.0, remaining):.4f} left, less than the per-call bound ${bound:.2f}")
+                                 if remaining + 1e-9 < bound else ""))
+                if refusal:
+                    self.refused += 1
+                    raise RuntimeError(f"{SUBCALL_REFUSED_MARK}: {refusal}")
+            if self.before_call is not None:
+                try:
+                    self.before_call("program_sub", f"editor_program:{self.label}")
+                except Exception as exc:  # the spend guard (`SpendCapReached`) or a stop request: refused, never dispatched
+                    with self._lock:
+                        self.refused += 1
+                    raise RuntimeError(f"{SUBCALL_REFUSED_MARK}: {type(exc).__name__}: {exc}") from None
+            t0 = time.monotonic()
+            dispatch = self._dispatch
+            assert dispatch is not None
+            try:
+                res = dispatch(system, prompt, provider_limit, timeout_s)
+            except BaseException:
+                with self._lock:  # a failed or timed-out call may still have been billed: charged the bound
+                    self.calls += 1
+                    self.unknown_cost_calls += 1
+                    self.charged_usd += bound
+                    self.latency_s += time.monotonic() - t0
+                raise
+            cost = res.get("cost")
+            known = isinstance(cost, (int, float)) and not isinstance(cost, bool) and math.isfinite(float(cost)) and cost >= 0
+            tokens = res.get("tokens") if isinstance(res.get("tokens"), Mapping) else {}
+
+            def num(v: Any) -> int:
+                return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0 else 0
+
+            used = min(provider_limit, num(tokens.get("output")) + num(tokens.get("reasoning")))
+            with self._lock:  # settle the actual cost (the bound when none was reported)
+                self.calls += 1
+                self.output_tokens += used
+                self.latency_s += time.monotonic() - t0
+                if known:
+                    self.known_usd += float(cost)
+                    self.charged_usd += float(cost)
+                    self.bound_exceeded += int(float(cost) > bound + 1e-9)
+                else:
+                    self.unknown_cost_calls += 1
+                    self.charged_usd += bound
+            self._session_ledger.report_usage(output_tokens=tokens.get("output"), reasoning_tokens=tokens.get("reasoning"),
+                                              input_tokens=tokens.get("input"), cost_usd=float(cost) if known else None)
+            return str(res.get("text") or "")
 
 
 # ── Signal views & helpers (§2.5, Tier C) ───────────────────────────────────────────────────
@@ -1175,7 +1805,8 @@ run-tests [--dir D] [...]   offline Maven test run with the executor's Maven arg
 run-probes [--dir D]        compile and run the probe readings in context/probes/ against a copy (Maven tasks)
 fitness                     print the read-only fitness views (context/fitness/)
 lid                         print the read-only LID telemetry view (context/telemetry/lid.md)
-run-program <name> [...]    run context/harness/programs/<name>/program.py offline (no sub-calls)
+run-program <name> [...]    run context/harness/programs/<name>/program.py through this session's program service
+                            (kernel oracle, budgeted sub-calls) when it has one, else offline (no sub-calls)
 """
 import argparse
 import ast
@@ -1205,6 +1836,9 @@ M2_TAIL = os.environ.get("EVOH_M2_TAIL") or ""
 DEFAULT_MODULE = os.environ.get("EVOH_MAVEN_MODULE") or ""
 CHECK_COMMANDS = json.loads(os.environ.get("EVOH_CHECK_COMMANDS") or "[]")
 PROBES_APPLICABLE = os.environ.get("EVOH_PROBES", "1") != "0"
+# This session's program service (authoring sessions): a Unix socket the kernel binds in, and the session's id.
+PROGRAM_SOCK = os.environ.get("EVOH_PROGRAM_SOCK") or ""
+PROGRAM_ROLLOUT = os.environ.get("EVOH_PROGRAM_ROLLOUT") or ""
 # Mirrors core/signals.py MavenSettings (flags, skip flags, test-goal flags).
 MAVEN_FLAGS = ["-B", "-ntp", "-o"]
 SKIP_FLAGS = ["-Dspotless.check.skip=true", "-Dcheckstyle.skip=true", "-Drat.skip=true", "-Denforcer.skip=true"]
@@ -1656,27 +2290,103 @@ def check_pointers(ptrs, base):
     return valid, invalid
 
 
+def sandbox_rel(p):
+    """`p` relative to the sandbox root (`scratch/...` for the session's scratch), or None outside both."""
+    p = Path(p).resolve()
+    for base, prefix in ((SCRATCH, "scratch"), (ROOT, "")):
+        try:
+            rel = p.relative_to(Path(base).resolve()).as_posix()
+        except ValueError:
+            continue
+        return "/".join(x for x in (prefix, rel) if x and x != ".")
+    return None
+
+
+def kernel_program_run(payload, timeout):
+    """POST one run to this session's program service (the socket bound in by the kernel): (status, reply)."""
+    import http.client
+    import socket
+
+    class Conn(http.client.HTTPConnection):
+        def connect(self):
+            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            s.settimeout(self.timeout)
+            s.connect(PROGRAM_SOCK)
+            self.sock = s
+
+    body = json.dumps(payload).encode("utf-8")
+    conn = Conn("evoh-program", timeout=timeout)
+    try:
+        conn.request("POST", f"/rollout/{PROGRAM_ROLLOUT}/program_run", body=body,
+                     headers={"Content-Type": "application/json", "Content-Length": str(len(body))})
+        resp = conn.getresponse()
+        data = resp.read().decode("utf-8", errors="replace")
+    finally:
+        conn.close()
+    try:
+        reply = json.loads(data) if data else {}
+    except ValueError:
+        reply = {"error": data[:500]}
+    return resp.status, reply
+
+
 def run_program(argv):
-    ap = argparse.ArgumentParser(prog="run-program", description="Run context/harness/programs/<name>/program.py offline and deterministically (run(args, context, llm_query) contract). llm_query sub-calls are disabled: each returns an abstention marker.")
+    ap = argparse.ArgumentParser(prog="run-program", description=(
+        "Run context/harness/programs/<name>/program.py. With this session's program service (authoring sessions) the "
+        "kernel runs it as the executor's evoh_program does: the D-6 contract validated, the sandboxed worker, budgeted "
+        "llm_query sub-calls (a per-session cap) and the contract's kernel oracle; it prints what the executor would "
+        "receive. Otherwise (or with --offline) it runs here, deterministically, and every llm_query returns an "
+        "abstention marker."))
     ap.add_argument("name")
-    ap.add_argument("--dir", default="", help="workspace whose *.java files form context['files'] (default: context/source)")
+    ap.add_argument("--dir", default="", help="workspace the program reads (default: context/source; e.g. scratch/<label> after apply-candidate); `path` inputs are relative to it")
     ap.add_argument("--args", default="{}", help="program args as a JSON object")
-    ap.add_argument("--timeout", type=int, default=60)
-    ap.add_argument("--max-files", type=int, default=80)
+    ap.add_argument("--offline", action="store_true", help="run here without sub-calls or the kernel oracle")
+    ap.add_argument("--locality", default="bounded", choices=("bounded", "unbounded"), help="sub-call locality (kernel mode)")
+    ap.add_argument("--timeout", type=int, default=60, help="offline mode: seconds (kernel mode: the contract's timeout_s)")
+    ap.add_argument("--max-files", type=int, default=80, help="offline mode: Java files in context['files']")
     a = ap.parse_args(argv)
     if not PROGRAM_RE.match(a.name):
         return fail(f"bad program name {a.name!r}")
-    progs = CTX / "harness" / "programs"
-    py = progs / a.name / "program.py"
-    if not py.is_file() or py.is_symlink():
-        avail = sorted(p.name for p in progs.iterdir() if (p / "program.py").is_file()) if progs.is_dir() else []
-        return fail(f"no program {a.name!r} under context/harness/programs/ (available: {', '.join(avail) or 'none'})")
     try:
         args = json.loads(a.args)
     except ValueError as exc:
         return fail(f"--args is not JSON: {exc}")
     if not isinstance(args, dict):
         return fail("--args must be a JSON object")
+    base = resolve_dir(a.dir, CTX / "source")
+    if not a.offline and PROGRAM_SOCK and os.path.exists(PROGRAM_SOCK):
+        rel = sandbox_rel(base)
+        if rel is None or not base.is_dir():
+            return fail(f"--dir {a.dir!r} must be a directory inside the sandbox root or scratch/")
+        pdir = CTX / "harness" / "programs" / a.name
+        texts = {}
+        for fname, key in (("program.py", "program_py"), ("PROGRAM.md", "program_md")):
+            p = pdir / fname
+            if p.is_symlink() or not p.is_file():
+                avail = sorted(d.name for d in pdir.parent.iterdir() if d.is_dir()) if pdir.parent.is_dir() else []
+                return fail(f"no {fname} for program {a.name!r} under context/harness/programs/ (programs: {', '.join(avail) or 'none'})")
+            texts[key] = p.read_text(encoding="utf-8", errors="replace")
+        try:
+            status, reply = kernel_program_run({"name": a.name, "args": args, "dir": rel, "locality": a.locality, **texts},
+                                               timeout=900)
+        except OSError as exc:
+            return fail(f"the program service did not answer ({type(exc).__name__}: {exc}); rerun with --offline", 3)
+        text = json.dumps(reply, indent=2, default=str)
+        print(text if len(text) <= 20000 else text[:20000] + "\n...[truncated]")
+        if status != 200:
+            return 3 if status in (429, 503) else 2
+        if reply.get("contract_errors"):
+            return 2
+        return 0 if reply.get("ok") and reply.get("accepted") else 1
+    return run_program_offline(a, args, base)
+
+
+def run_program_offline(a, args, base):
+    progs = CTX / "harness" / "programs"
+    py = progs / a.name / "program.py"
+    if not py.is_file() or py.is_symlink():
+        avail = sorted(p.name for p in progs.iterdir() if (p / "program.py").is_file()) if progs.is_dir() else []
+        return fail(f"no program {a.name!r} under context/harness/programs/ (available: {', '.join(avail) or 'none'})")
     src = py.read_text(encoding="utf-8")
     label = f"programs/{a.name}/program.py"
     errs = static_errors(src, label)
@@ -1684,9 +2394,8 @@ def run_program(argv):
     md_low = md.read_text(encoding="utf-8", errors="replace").lower() if md.is_file() else ""
     warnings = [f"programs/{a.name}/PROGRAM.md missing section {s!r}" for s in PROGRAM_MD_SECTIONS if s not in md_low]
     if errs:
-        print(json.dumps({"program": a.name, "ok": False, "ran": False, "errors": errs, "warnings": warnings}, indent=2))
+        print(json.dumps({"program": a.name, "mode": "offline", "ok": False, "ran": False, "errors": errs, "warnings": warnings}, indent=2))
         return 2
-    base = resolve_dir(a.dir, CTX / "source")
     files = collect_java(base, a.max_files) if base.is_dir() else {}
     calls = []
 
@@ -1721,10 +2430,13 @@ def run_program(argv):
         signal.alarm(0)
     ptrs = [p for p in (result.get("pointers") or []) if isinstance(p, str)] if isinstance(result, dict) else []
     valid, invalid = check_pointers(ptrs, base) if base.is_dir() else ([], ptrs)
+    note = "llm_query is disabled offline; every call returned the abstention marker"
+    if not PROGRAM_SOCK:
+        note += " (this session has no program service: the kernel oracle and sub-calls are unavailable)"
     out = {
-        "program": a.name, "ok": not error, "ran": True, "error": error,
+        "program": a.name, "mode": "offline", "ok": not error, "ran": True, "error": error,
         "abstained": bool(result.get("abstained")) if isinstance(result, dict) else None,
-        "sub_calls": {"attempted": len(calls), "answered": 0, "note": "llm_query is disabled offline; every call returned the abstention marker"},
+        "sub_calls": {"attempted": len(calls), "answered": 0, "note": note},
         "pointers": {"valid": valid, "invalid": invalid}, "files_in_context": len(files),
         "wall_s": round(time.monotonic() - t0, 3), "warnings": warnings, "result": result,
     }
@@ -1768,8 +2480,11 @@ Run them through `evoh_shell`; they are on PATH inside the sandbox. They read th
 - `run-probes [--dir scratch/<label>]`: compile and run each probe reading in `context/probes/` against a
   copy (test sources reset to the start state); prints PASS/FAIL per reading.
 - `fitness`, `lid`: print the fitness and LID telemetry views.
-- `run-program <name> [--args JSON] [--dir D]`: run `context/harness/programs/<name>/program.py` offline;
-  `llm_query` returns an abstention marker instead of calling a model.
+- `run-program <name> [--args JSON] [--dir D]`: run `context/harness/programs/<name>/program.py`. In an authoring
+  session with a program service the kernel runs it as the executor's `evoh_program` does (contract validation, the
+  sandboxed worker, budgeted `llm_query` sub-calls, the contract's kernel oracle) on a copy of `--dir` and prints what
+  the executor would receive (exit 0 accepted, 1 rejected or failed, 2 invalid contract). Otherwise (or `--offline`)
+  it runs here and `llm_query` returns an abstention marker instead of calling a model.
 """
 
 
@@ -1970,6 +2685,7 @@ def materialize_editor_context_views(
     test_views: Mapping[str, Any] = (),  # type: ignore[assignment]
     archive_views: Mapping[str, Any] = (),  # type: ignore[assignment]
     telemetry_views: Mapping[str, Any] = (),  # type: ignore[assignment]
+    program_template: bool = False,
 ) -> Path:
     """Build a flat editor context: views (copies) of signals and a scratch copy of the source only.
 
@@ -1978,7 +2694,7 @@ def materialize_editor_context_views(
     refused). Paths are normalized; absolute paths, `..`, and the writable or helper directories
     (`harness/`, `output/`, `scratch/`, `bin/`) are refused. The `*_views` keywords are the older
     per-directory form. View files become read-only (0444); inside the sandbox the views are also
-    mounted read-only. Authoritative data stays outside.
+    mounted read-only. Authoritative data stays outside. `program_template` adds `templates/program/`.
     """
     ctx = Path(context_dir)
     if ctx.is_symlink():
@@ -2004,6 +2720,8 @@ def materialize_editor_context_views(
         (ctx / "harness").mkdir(exist_ok=True)
     (ctx / "output").mkdir(exist_ok=True)
     install_editor_bin(ctx)
+    if program_template:
+        install_program_template(ctx)
 
     if source_dir is not None:
         src = Path(source_dir)

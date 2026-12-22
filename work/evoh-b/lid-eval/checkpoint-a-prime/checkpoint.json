@@ -1,0 +1,814 @@
+{
+ "costs_total_usd": 4.4189,
+ "costs_usd": {
+  "aprime-a1-probe|probe:decode_diagnostic": 0.1853,
+  "aprime-a1-probe|probe:locate_entry_points": 0.1209,
+  "aprime-a1-probe|probe:profile_hotspots": 0.0609,
+  "aprime-a1-probe|probe:triage_build_log": 1.115,
+  "aprime-a2c-probe|probe:decode_diagnostic": 0.0366,
+  "aprime-a2c-probe|probe:triage_build_log": 0.3079,
+  "aprime-a3-dev|h0": 0.5759,
+  "aprime-a3-dev|h0p": 1.1629,
+  "aprime-a3-dev|h0p-nohooks": 0.5951,
+  "aprime-a3-pilot|h0p": 0.2584
+ },
+ "created": "2026-12-19T05:54:26+00:00",
+ "criteria": {
+  "1_runner": {
+   "all_complete": true,
+   "evaluation_records": 2,
+   "holds": true,
+   "learning_eligible_rows": 0,
+   "private_record_dirs_in_git": 0,
+   "probe_records": 2,
+   "probe_rows_with_content": 0,
+   "probe_status": {
+    "abstained": 48,
+    "completed": 2019,
+    "infra_error": 1,
+    "skipped": 1524
+   },
+   "protected_rows": 0,
+   "state_versions_verified": true
+  },
+  "2_lid1": {
+   "auc": {
+    "abstract": 0.7478,
+    "prefix_abstract": 0.7568,
+    "prefix_surface": 0.7396,
+    "surface": 0.7417
+   },
+   "dev_runs": 240,
+   "epoch": "epoch:1b355298b11393c0",
+   "holds": true,
+   "prefix": {
+    "k": 11,
+    "median_pre_edit_calls": 11.0,
+    "n_runs": 160,
+    "quartiles": [
+     8.0,
+     15.0
+    ],
+    "rule": "k = the median number of tool calls before the first edit over completed DEV single-fault runs of all arms (rounded up, at least 3), fitted on DEV/pilot data before the freeze",
+    "share_never_editing": 0.01875
+   },
+   "primary_representation": "prefix_abstract"
+  },
+  "3_condition2": {
+   "alpha": "holm_worst",
+   "coverage": [
+    {
+     "arm": "h0p",
+     "covered_by_executor_share": 0.4,
+     "covered_by_hook_share": 0.208333,
+     "covered_by_unknown_share": 0.0,
+     "covered_share": 0.541667,
+     "kind": "single",
+     "program_calls_executor_per_run": 0.683333,
+     "program_calls_hook_per_run": 0.616667,
+     "program_calls_per_run": 1.3,
+     "program_calls_unknown_per_run": 0.0,
+     "runs": 120,
+     "runs_with_executor_calls": 77,
+     "runs_with_hook_calls": 41,
+     "runs_with_program_calls": 93,
+     "runs_with_unknown_calls": 0,
+     "split": "DEV/-",
+     "verified_subcalls_executor_per_run": 1.4,
+     "verified_subcalls_hook_per_run": 0.233333,
+     "verified_subcalls_per_run": 1.633333,
+     "verified_subcalls_unknown_per_run": 0.0
+    },
+    {
+     "arm": "h0p",
+     "constituents": 14,
+     "constituents_covered_by_executor_share": 0.071429,
+     "constituents_covered_by_hook_share": 0.0,
+     "constituents_covered_share": 0.071429,
+     "covered_by_executor_share": 0.5,
+     "covered_by_hook_share": 0.333333,
+     "covered_by_unknown_share": 0.0,
+     "covered_share": 0.666667,
+     "kind": "composite",
+     "program_calls_executor_per_run": 0.666667,
+     "program_calls_hook_per_run": 1.333333,
+     "program_calls_per_run": 2.0,
+     "program_calls_unknown_per_run": 0.0,
+     "runs": 6,
+     "runs_with_executor_calls": 3,
+     "runs_with_hook_calls": 4,
+     "runs_with_program_calls": 5,
+     "runs_with_unknown_calls": 0,
+     "split": "PROSPECTIVE/pilot",
+     "verified_subcalls_executor_per_run": 1.5,
+     "verified_subcalls_hook_per_run": 0.333333,
+     "verified_subcalls_per_run": 1.833333,
+     "verified_subcalls_unknown_per_run": 0.0
+    },
+    {
+     "arm": "h0p",
+     "covered_by_executor_share": 0.6,
+     "covered_by_hook_share": 0.333333,
+     "covered_by_unknown_share": 0.0,
+     "covered_share": 0.866667,
+     "kind": "single",
+     "program_calls_executor_per_run": 0.933333,
+     "program_calls_hook_per_run": 0.733333,
+     "program_calls_per_run": 1.666667,
+     "program_calls_unknown_per_run": 0.0,
+     "runs": 15,
+     "runs_with_executor_calls": 11,
+     "runs_with_hook_calls": 6,
+     "runs_with_program_calls": 13,
+     "runs_with_unknown_calls": 0,
+     "split": "PROSPECTIVE/pilot",
+     "verified_subcalls_executor_per_run": 1.4,
+     "verified_subcalls_hook_per_run": 0.466667,
+     "verified_subcalls_per_run": 1.866667,
+     "verified_subcalls_unknown_per_run": 0.0
+    },
+    {
+     "arm": "h0p-nohooks",
+     "covered_by_executor_share": 0.516667,
+     "covered_by_hook_share": 0.0,
+     "covered_by_unknown_share": 0.0,
+     "covered_share": 0.516667,
+     "kind": "single",
+     "program_calls_executor_per_run": 0.883333,
+     "program_calls_hook_per_run": 0.0,
+     "program_calls_per_run": 0.883333,
+     "program_calls_unknown_per_run": 0.0,
+     "runs": 60,
+     "runs_with_executor_calls": 46,
+     "runs_with_hook_calls": 0,
+     "runs_with_program_calls": 46,
+     "runs_with_unknown_calls": 0,
+     "split": "DEV/-",
+     "verified_subcalls_executor_per_run": 1.616667,
+     "verified_subcalls_hook_per_run": 0.0,
+     "verified_subcalls_per_run": 1.616667,
+     "verified_subcalls_unknown_per_run": 0.0
+    }
+   ],
+   "design": "S0 (current)",
+   "designs": [
+    {
+     "design": "S0",
+     "dev_tasks": 40,
+     "heldout_clusters": 21,
+     "lid2_power_holm_worst": 0.04,
+     "lid2_power_nominal": 0.26,
+     "lid2_power_weighted_holm": 0.135,
+     "micro_power_holm_worst": 0.19,
+     "micro_power_nominal": 0.555,
+     "micro_power_weighted_holm": 0.39,
+     "semantic_power_holm_worst": 0.135,
+     "semantic_power_nominal": 0.43,
+     "semantic_power_weighted_holm": 0.3
+    },
+    {
+     "design": "S1",
+     "dev_tasks": 40,
+     "heldout_clusters": 33,
+     "lid2_power_holm_worst": 0.04,
+     "lid2_power_nominal": 0.265,
+     "lid2_power_weighted_holm": 0.12,
+     "micro_power_holm_worst": 0.225,
+     "micro_power_nominal": 0.53,
+     "micro_power_weighted_holm": 0.35,
+     "semantic_power_holm_worst": 0.135,
+     "semantic_power_nominal": 0.435,
+     "semantic_power_weighted_holm": 0.315
+    },
+    {
+     "design": "S2-40",
+     "dev_tasks": 40,
+     "heldout_clusters": 41,
+     "lid2_power_holm_worst": 0.055,
+     "lid2_power_nominal": 0.33,
+     "lid2_power_weighted_holm": 0.175,
+     "micro_power_holm_worst": 0.275,
+     "micro_power_nominal": 0.63,
+     "micro_power_weighted_holm": 0.495,
+     "semantic_power_holm_worst": 0.185,
+     "semantic_power_nominal": 0.51,
+     "semantic_power_weighted_holm": 0.345
+    }
+   ],
+   "holds": true,
+   "labeller_sha256": [
+    "29936989112388be46b4ebf2136c2f8a3e7d6e3ac09a0434f7d474826d374caa"
+   ],
+   "lid2_power": 0.04,
+   "lid2_power_by_family": {
+    "micro": 0.19,
+    "semantic": 0.135
+   },
+   "observed": {
+    "answer_rate": 1.0,
+    "micro": {
+     "accuracy": 0.713918,
+     "composite_multiplier": {
+      "2": 1.825,
+      "3": 2.3
+     },
+     "determinable_share": {
+      "dev": {
+       "determinable": 388,
+       "dispatched": 396,
+       "share": 0.979798
+      },
+      "pilot": {
+       "determinable": 269,
+       "dispatched": 271,
+       "share": 0.99262
+      }
+     },
+     "determinable_subcalls": 388,
+     "dev_tasks": 40,
+     "heldout_standin": {
+      "determinable_subcalls": 150,
+      "icc": 0.325426,
+      "icc_upper": 0.355859,
+      "icc_upper_quantile": 0.8,
+      "source": "pilot-panel single faults (variance and counts only)",
+      "subcalls_per_task_replicate": 5.0,
+      "tasks": 15,
+      "var_between": 0.060282,
+      "var_within": 0.124959
+     },
+     "icc": 0.297044,
+     "icc_upper": 0.357893,
+     "icc_upper_quantile": 0.8,
+     "subcalls_per_task_replicate": 4.85,
+     "var_between": 0.061457,
+     "var_within": 0.145438
+    },
+    "same_change_rule": {
+     "decision": "keep same change",
+     "dev_labelled": 106,
+     "dev_yes": 42,
+     "floor": 0.1,
+     "prevalence": 0.396226,
+     "semantic_kinds": [
+      "fault_site",
+      "same_change"
+     ]
+    },
+    "semantic": {
+     "accuracy": 0.65528,
+     "composite_multiplier": {
+      "2": 2.138672,
+      "3": 2.8125
+     },
+     "determinable_share": {
+      "dev": {
+       "determinable": 322,
+       "dispatched": 322,
+       "share": 1.0
+      },
+      "pilot": {
+       "determinable": 249,
+       "dispatched": 249,
+       "share": 1.0
+      }
+     },
+     "determinable_subcalls": 322,
+     "dev_tasks": 40,
+     "heldout_standin": {
+      "determinable_subcalls": 128,
+      "icc": 0.319635,
+      "icc_upper": 0.416797,
+      "icc_upper_quantile": 0.8,
+      "source": "pilot-panel single faults (variance and counts only)",
+      "subcalls_per_task_replicate": 4.266667,
+      "tasks": 15,
+      "var_between": 0.053569,
+      "var_within": 0.114026
+     },
+     "icc": 0.403781,
+     "icc_upper": 0.454642,
+     "icc_upper_quantile": 0.8,
+     "subcalls_per_task_replicate": 4.025,
+     "var_between": 0.092756,
+     "var_within": 0.136962
+    },
+    "unlinked_checks": 0
+   },
+   "power_source": {
+    "micro": "observed (DEV probe rows; task ICC at its upper bound); held-out ICC (upper bound) and sub-calls from the pilot panel",
+    "semantic": "observed (DEV probe rows; task ICC at its upper bound); held-out ICC (upper bound) and sub-calls from the pilot panel"
+   },
+   "probe_counts": {
+    "by_input_source": {
+     "hidden_log": {
+      "by_locality": {
+       "bounded": {
+        "calls": 24,
+        "constituent_calls": 56,
+        "constituents_reached": 56,
+        "omitted_failures_mean": 0.0,
+        "reach": 1.0,
+        "records": 156,
+        "records_asked_mean": 6.5,
+        "records_total_mean": 6.5,
+        "records_unmapped": 0,
+        "test_classes_asked_mean": 3.666667,
+        "test_classes_total_mean": 3.666667
+       },
+       "unbounded": {
+        "calls": 24,
+        "constituent_calls": 56,
+        "constituents_reached": 56,
+        "omitted_failures_mean": 0.0,
+        "reach": 1.0,
+        "records": 156,
+        "records_asked_mean": 6.5,
+        "records_total_mean": 6.5,
+        "records_unmapped": 0,
+        "test_classes_asked_mean": 3.666667,
+        "test_classes_total_mean": 3.666667
+       }
+      },
+      "calls": 48,
+      "constituent_calls": 112,
+      "constituents_reached": 112,
+      "omitted_failures_mean": 0.0,
+      "reach": 1.0,
+      "records": 312,
+      "records_asked_mean": 6.5,
+      "records_total_mean": 6.5,
+      "records_unmapped": 0,
+      "test_classes_asked_mean": 3.666667,
+      "test_classes_total_mean": 3.666667
+     },
+     "public_probe": {
+      "by_locality": {
+       "bounded": {
+        "calls": 32,
+        "constituent_calls": null,
+        "constituents_reached": null,
+        "omitted_failures_mean": 0.0,
+        "reach": null,
+        "records": 52,
+        "records_asked_mean": 1.625,
+        "records_total_mean": 1.625,
+        "records_unmapped": 52,
+        "test_classes_asked_mean": 1.0,
+        "test_classes_total_mean": 1.0
+       },
+       "unbounded": {
+        "calls": 32,
+        "constituent_calls": null,
+        "constituents_reached": null,
+        "omitted_failures_mean": 0.0,
+        "reach": null,
+        "records": 52,
+        "records_asked_mean": 1.625,
+        "records_total_mean": 1.625,
+        "records_unmapped": 52,
+        "test_classes_asked_mean": 1.0,
+        "test_classes_total_mean": 1.0
+       }
+      },
+      "calls": 64,
+      "constituent_calls": null,
+      "constituents_reached": null,
+      "omitted_failures_mean": 0.0,
+      "reach": null,
+      "records": 104,
+      "records_asked_mean": 1.625,
+      "records_total_mean": 1.625,
+      "records_unmapped": 104,
+      "test_classes_asked_mean": 1.0,
+      "test_classes_total_mean": 1.0
+     }
+    },
+    "by_locality": {
+     "bounded": {
+      "calls": 1034,
+      "deadline_refusal_rate": 0.006687,
+      "infra_share": 0.0,
+      "refusal_rate": 0.006687,
+      "subcalls_dispatched": 1645
+     },
+     "unbounded": {
+      "calls": 1034,
+      "deadline_refusal_rate": 0.0,
+      "infra_share": 0.000967,
+      "refusal_rate": 0.0,
+      "subcalls_dispatched": 1676
+     }
+    },
+    "constituent_calls": 112,
+    "constituents_reached": 112,
+    "input_source": "hidden_log",
+    "omitted_failures_mean": 0.0,
+    "pilot_composite_calls": 48,
+    "reach": 1.0,
+    "records_asked_mean": 6.5,
+    "records_total_mean": 6.5,
+    "test_classes_asked_mean": 3.666667,
+    "test_classes_total_mean": 3.666667
+   },
+   "same_change_rule": {
+    "decision": "keep same change",
+    "dev_labelled": 106,
+    "dev_yes": 42,
+    "floor": 0.1,
+    "prevalence": 0.396226,
+    "semantic_kinds": [
+     "fault_site",
+     "same_change"
+    ]
+   },
+   "selection": {
+    "alpha_allocation": {
+     "C1-NI": 0.004167,
+     "CG-1": 0.004167,
+     "LID-2": 0.025,
+     "LID-3a": 0.004167,
+     "LID-3b": 0.004167,
+     "LID-4": 0.004167,
+     "LID-5": 0.004167
+    },
+    "design": "S2-40",
+    "expected_inconclusive": true,
+    "holm": "weighted Holm (LID-2 share 0.5)",
+    "lid2_level": 0.025,
+    "lid2_power": 0.175,
+    "reaches_target": false,
+    "row": {
+     "design": "S2-40",
+     "dev_tasks": 40,
+     "heldout_clusters": 41,
+     "lid2_power_holm_worst": 0.055,
+     "lid2_power_nominal": 0.33,
+     "lid2_power_weighted_holm": 0.175,
+     "micro_power_holm_worst": 0.275,
+     "micro_power_nominal": 0.63,
+     "micro_power_weighted_holm": 0.495,
+     "semantic_power_holm_worst": 0.185,
+     "semantic_power_nominal": 0.51,
+     "semantic_power_weighted_holm": 0.345
+    },
+    "rule": "no design reaches 0.8 at alpha/7: S2-40 with weighted Holm; its power is below 0.8 too: LID-2 is pre-stated as expected to end inconclusive unless effects are small",
+    "spec_changes": {
+     "holm_weights": {
+      "C1-NI": 1.0,
+      "CG-1": 1.0,
+      "LID-2": 6.0,
+      "LID-3a": 1.0,
+      "LID-3b": 1.0,
+      "LID-4": 1.0,
+      "LID-5": 1.0
+     },
+     "lid2": {
+      "extra_heldout_panels": [
+       "probe_only"
+      ]
+     }
+    }
+   },
+   "stream_program_edits": {
+    "any_program_edit": false,
+    "scope": "seed programs plus hooks",
+    "streams": {
+     "../../work/evoh-b/lid-eval/streams/a-prime-4": {
+      "readable": true,
+      "state_version": "v0001",
+      "trees": 0,
+      "trees_with_program_edits": 0
+     }
+    }
+   },
+   "verdict_scope": "seed programs plus hooks",
+   "weighted_holm": {
+    "lid2_share": 0.5,
+    "lid2_worst_level": 0.025,
+    "others_share_each": 0.083333,
+    "others_worst_level": 0.004167,
+    "rule": "weighted Holm: reject the hypothesis with the smallest p / w when p <= alpha x w / (sum of the remaining weights); LID-2's worst case is alpha x its share"
+   }
+  },
+  "4_stream_cost": {
+   "holds": true,
+   "streams": {
+    "../../work/evoh-b/lid-eval/streams/a-prime-4": {
+     "max_cost_usd": 3.008169,
+     "mean_cost_usd": 1.830681,
+     "tasks": 2
+    }
+   }
+  },
+  "5_infra": {
+   "by_kind": {
+    "evaluation": {
+     "composite2": {
+      "dispatched": 4,
+      "infra_errors": 0,
+      "share": 0.0
+     },
+     "composite3": {
+      "dispatched": 2,
+      "infra_errors": 0,
+      "share": 0.0
+     },
+     "single": {
+      "dispatched": 255,
+      "infra_errors": 0,
+      "share": 0.0
+     }
+    },
+    "probe": {
+     "composite2": {
+      "dispatched": 204,
+      "infra_errors": 0,
+      "share": 0.0
+     },
+     "composite2|bounded": {
+      "dispatched": 102,
+      "infra_errors": 0,
+      "share": 0.0
+     },
+     "composite2|unbounded": {
+      "dispatched": 102,
+      "infra_errors": 0,
+      "share": 0.0
+     },
+     "composite3": {
+      "dispatched": 92,
+      "infra_errors": 0,
+      "share": 0.0
+     },
+     "composite3|bounded": {
+      "dispatched": 46,
+      "infra_errors": 0,
+      "share": 0.0
+     },
+     "composite3|unbounded": {
+      "dispatched": 46,
+      "infra_errors": 0,
+      "share": 0.0
+     },
+     "single": {
+      "dispatched": 1772,
+      "infra_errors": 1,
+      "share": 0.000564
+     },
+     "single|bounded": {
+      "dispatched": 886,
+      "infra_errors": 0,
+      "share": 0.0
+     },
+     "single|unbounded": {
+      "dispatched": 886,
+      "infra_errors": 1,
+      "share": 0.001129
+     }
+    }
+   },
+   "dispatched": 2329,
+   "evaluation_units": 261,
+   "holds": true,
+   "infra_errors": 1,
+   "probe_units": 2068,
+   "share": 0.000429
+  }
+ },
+ "go": true,
+ "icc": {
+  "h0": {
+   "DEV": {
+    "groups": 60,
+    "icc": null,
+    "n": 60
+   }
+  },
+  "h0p": {
+   "DEV": {
+    "groups": 60,
+    "icc": 0.644935,
+    "n": 120,
+    "var_between": 0.090819,
+    "var_within": 0.05
+   },
+   "heldout": {
+    "groups": 21,
+    "icc": null,
+    "n": 21
+   }
+  },
+  "h0p-nohooks": {
+   "DEV": {
+    "groups": 60,
+    "icc": null,
+    "n": 60
+   }
+  }
+ },
+ "labels": {
+  "check_labels": 3259,
+  "decompositions": 683
+ },
+ "note": "feasibility and variance only; no arm contrast or effect estimate is computed here",
+ "recomputed_power": {
+  "alphas": {
+   "holm_worst": 0.007143,
+   "nominal": 0.05,
+   "weighted_holm": 0.025
+  },
+  "assumptions": {
+   "locality_interaction_sd_logit": 0.3,
+   "micro": {
+    "accuracy": 0.713918,
+    "composite_multiplier": {
+     "2": 1.825,
+     "3": 2.3
+    },
+    "icc": 0.357893,
+    "icc_heldout": 0.355859,
+    "subcalls_heldout": 5.0,
+    "subcalls_per_task_replicate": 4.85
+   },
+   "semantic": {
+    "accuracy": 0.65528,
+    "composite_multiplier": {
+     "2": 2.138672,
+     "3": 2.8125
+    },
+    "icc": 0.454642,
+    "icc_heldout": 0.416797,
+    "subcalls_heldout": 4.266667,
+    "subcalls_per_task_replicate": 4.025
+   },
+   "why": "micro: Stage A natural-use accuracy 0.71-0.74 and call ICC 0.11; about 10 sub-calls per task, locality and replicate (triage per record, decode 4 messages, locate 3 frames); semantic: no data yet (fault sites are a task property, so a higher ICC), about 5 per task (fault site per test record, same change per related entry point); a composite's log holds every constituent's failures"
+  },
+  "criterion_design": "S2-40",
+  "design": {
+   "cgm_probe_only_pairs": 20,
+   "cgm_triage_replicates": 4,
+   "composition": "the Stage A confirmatory panel: 45 fresh single faults, 14 pairs and 5 triples composed from them (each primitive in at most one composite), so 21 clusters of 64 tasks; 40 DEV single faults as the LID-2 and C1-NI reference (singleton clusters; the 60 DEV tasks are probed); 12 DEV composites (pairs) join CG-1 and CG-M; the probe-only panel (40 singles, 20 disjoint pairs; probe mode only) is always built: its pairs join CG-M (51 composite clusters), its singles and pairs join LID-2 only under S2-40",
+   "confirmatory_singles": 45,
+   "dev_composites": 12,
+   "dev_probe_tasks": 60,
+   "dev_reference_tasks": 40,
+   "dev_replicates_control": 2,
+   "dev_replicates_treatment": 4,
+   "holdout": 12,
+   "lid2_include_holdout": false,
+   "pairs": 14,
+   "probe_only_dev": 0,
+   "probe_only_heldout": 0,
+   "probe_only_pairs": 0,
+   "probe_replicates": 2,
+   "replicates": 3,
+   "triples": 5
+  },
+  "designs": [
+   {
+    "design": "S0",
+    "dev_tasks": 40,
+    "heldout_clusters": 21,
+    "lid2_power_holm_worst": 0.04,
+    "lid2_power_nominal": 0.26,
+    "lid2_power_weighted_holm": 0.135,
+    "micro_power_holm_worst": 0.19,
+    "micro_power_nominal": 0.555,
+    "micro_power_weighted_holm": 0.39,
+    "semantic_power_holm_worst": 0.135,
+    "semantic_power_nominal": 0.43,
+    "semantic_power_weighted_holm": 0.3
+   },
+   {
+    "design": "S1",
+    "dev_tasks": 40,
+    "heldout_clusters": 33,
+    "lid2_power_holm_worst": 0.04,
+    "lid2_power_nominal": 0.265,
+    "lid2_power_weighted_holm": 0.12,
+    "micro_power_holm_worst": 0.225,
+    "micro_power_nominal": 0.53,
+    "micro_power_weighted_holm": 0.35,
+    "semantic_power_holm_worst": 0.135,
+    "semantic_power_nominal": 0.435,
+    "semantic_power_weighted_holm": 0.315
+   },
+   {
+    "design": "S2-40",
+    "dev_tasks": 40,
+    "heldout_clusters": 41,
+    "lid2_power_holm_worst": 0.055,
+    "lid2_power_nominal": 0.33,
+    "lid2_power_weighted_holm": 0.175,
+    "micro_power_holm_worst": 0.275,
+    "micro_power_nominal": 0.63,
+    "micro_power_weighted_holm": 0.495,
+    "semantic_power_holm_worst": 0.185,
+    "semantic_power_nominal": 0.51,
+    "semantic_power_weighted_holm": 0.345
+   }
+  ],
+  "dev_tasks": 40,
+  "families": {
+   "micro": {
+    "accuracy": 0.713918,
+    "icc": 0.357893,
+    "icc_heldout": 0.355859,
+    "margin_80_holm_worst": 0.2074,
+    "margin_80_nominal": 0.1446,
+    "margin_80_weighted_holm": 0.1683,
+    "mean_se": 0.065,
+    "noninferiority_power_holm_worst": 0.19,
+    "noninferiority_power_nominal": 0.555,
+    "noninferiority_power_weighted_holm": 0.39,
+    "subcalls_per_task_replicate": 4.85,
+    "true_difference": 0.0
+   },
+   "semantic": {
+    "accuracy": 0.65528,
+    "icc": 0.454642,
+    "icc_heldout": 0.416797,
+    "margin_80_holm_worst": 0.2479,
+    "margin_80_nominal": 0.1747,
+    "margin_80_weighted_holm": 0.2014,
+    "mean_se": 0.0769,
+    "noninferiority_power_holm_worst": 0.135,
+    "noninferiority_power_nominal": 0.43,
+    "noninferiority_power_weighted_holm": 0.3,
+    "subcalls_per_task_replicate": 4.025,
+    "true_difference": 0.0
+   }
+  },
+  "heldout_clusters": 21,
+  "iut_power_holm_worst": 0.04,
+  "iut_power_nominal": 0.26,
+  "iut_power_weighted_holm": 0.135,
+  "margin": 0.1,
+  "observed": true,
+  "probe_replicates": 2,
+  "selection": {
+   "alpha_allocation": {
+    "C1-NI": 0.004167,
+    "CG-1": 0.004167,
+    "LID-2": 0.025,
+    "LID-3a": 0.004167,
+    "LID-3b": 0.004167,
+    "LID-4": 0.004167,
+    "LID-5": 0.004167
+   },
+   "design": "S2-40",
+   "expected_inconclusive": true,
+   "holm": "weighted Holm (LID-2 share 0.5)",
+   "lid2_level": 0.025,
+   "lid2_power": 0.175,
+   "reaches_target": false,
+   "row": {
+    "design": "S2-40",
+    "dev_tasks": 40,
+    "heldout_clusters": 41,
+    "lid2_power_holm_worst": 0.055,
+    "lid2_power_nominal": 0.33,
+    "lid2_power_weighted_holm": 0.175,
+    "micro_power_holm_worst": 0.275,
+    "micro_power_nominal": 0.63,
+    "micro_power_weighted_holm": 0.495,
+    "semantic_power_holm_worst": 0.185,
+    "semantic_power_nominal": 0.51,
+    "semantic_power_weighted_holm": 0.345
+   },
+   "rule": "no design reaches 0.8 at alpha/7: S2-40 with weighted Holm; its power is below 0.8 too: LID-2 is pre-stated as expected to end inconclusive unless effects are small",
+   "spec_changes": {
+    "holm_weights": {
+     "C1-NI": 1.0,
+     "CG-1": 1.0,
+     "LID-2": 6.0,
+     "LID-3a": 1.0,
+     "LID-3b": 1.0,
+     "LID-4": 1.0,
+     "LID-5": 1.0
+    },
+    "lid2": {
+     "extra_heldout_panels": [
+      "probe_only"
+     ]
+    }
+   }
+  },
+  "shift": 0.0,
+  "source": {
+   "micro": "observed (DEV probe rows; task ICC at its upper bound); held-out ICC (upper bound) and sub-calls from the pilot panel",
+   "semantic": "observed (DEV probe rows; task ICC at its upper bound); held-out ICC (upper bound) and sub-calls from the pilot panel"
+  },
+  "t_df": 20,
+  "test": "intersection-union of one-sided non-inferiority tests, cluster-robust SE (delta method)",
+  "weighted_holm": {
+   "lid2_share": 0.5,
+   "lid2_worst_level": 0.025,
+   "others_share_each": 0.083333,
+   "others_worst_level": 0.004167,
+   "rule": "weighted Holm: reject the hypothesis with the smallest p / w when p <= alpha x w / (sum of the remaining weights); LID-2's worst case is alpha x its share"
+  }
+ },
+ "schema": "evoh.lid_eval_checkpoint/v4"
+}

@@ -38,6 +38,8 @@ export interface EditorShellOptions {
   readonly packageRoot: string;
   readonly timeoutMs: number;
   readonly maxOutputChars: number;
+  /** The session has a kernel `run-program` service (main-arm program authoring); off: `run-program` runs offline. */
+  readonly programService: boolean;
 }
 
 export type ParsedShellOptions =
@@ -47,14 +49,26 @@ export type ParsedShellOptions =
 /** Default package root: `plugin/src/../..` (the evoh-b directory). */
 const DEFAULT_PACKAGE_ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
-export const EDITOR_SHELL_DESCRIPTION =
+const DESCRIPTION_HEAD =
   "Run one shell command inside the EvoH editor sandbox (Bubblewrap): no network, no HOME or credentials, clean " +
   "environment, CPU/memory/process/time limits. The workspace is mounted read-only except `context/harness/`, " +
   "`output/` and `scratch/`; views under `context/` (source, rollouts, pool, probes, fitness, telemetry, ...) are " +
   "read-only copies. JDK 21, offline Maven ($MAVEN_ARGS) and python3 are available. Helpers on PATH: " +
   "`apply-candidate <label>` (copy context/source to scratch/<label> and apply that candidate's patch), " +
   "`run-tests [--dir scratch/<label>] [-Dtest=Class]`, `run-probes [--dir ...]`, `fitness`, `lid`, " +
-  "`run-program <name> [--args JSON]` (offline; sub-calls disabled). See context/bin/README.md.";
+  "`run-program <name> [--args JSON]` ";
+
+/** The description without a program service (the faithful arm, non-authoring sessions): unchanged text. */
+export const EDITOR_SHELL_DESCRIPTION = `${DESCRIPTION_HEAD}(offline; sub-calls disabled). See context/bin/README.md.`;
+
+/** The description of a main-arm authoring session whose `run-program` goes through the kernel service. */
+export const EDITOR_SHELL_DESCRIPTION_PROGRAM_SERVICE =
+  `${DESCRIPTION_HEAD}(runs through the kernel with budgeted sub-calls and the kernel oracle). See context/bin/README.md.`;
+
+/** The `evoh_shell` description for these options (a misconfigured tool describes the offline helper). */
+export function editorShellDescription(opts: EditorShellOptions | undefined): string {
+  return opts?.programService === true ? EDITOR_SHELL_DESCRIPTION_PROGRAM_SERVICE : EDITOR_SHELL_DESCRIPTION;
+}
 
 export const EDITOR_SHELL_INPUT: Record<string, unknown> = {
   type: "object",
@@ -103,7 +117,8 @@ export function parseEditorShellOptions(raw: unknown): ParsedShellOptions | unde
   const timeoutMs = typeof t === "number" && Number.isFinite(t) && t >= 1_000 && t <= 4 * 3_600_000 ? Math.floor(t) : DEFAULT_TIMEOUT_MS;
   const m = raw["maxOutputChars"];
   const maxOutputChars = typeof m === "number" && Number.isFinite(m) && m >= 1_000 && m <= 400_000 ? Math.floor(m) : DEFAULT_MAX_OUTPUT_CHARS;
-  return { ok: true, value: { contextDir, configPath, python, packageRoot, timeoutMs, maxOutputChars } };
+  const programService = raw["programService"] === true;
+  return { ok: true, value: { contextDir, configPath, python, packageRoot, timeoutMs, maxOutputChars, programService } };
 }
 
 export type ShellInput =

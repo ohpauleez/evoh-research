@@ -593,7 +593,7 @@ def test_fault_run_scripted_and_dry_run_without_evaluation(fi_tree: Path, tmp_pa
     src = dict(repository="calc", module="gson", library_name="Calc")
     res = fi.run_fault_injection(scripted, repo, out_root=tmp_path / "out", supply_dir=tmp_path / "sup", targets=[sum_t], evaluate=False,
                                  **src)
-    assert res["generated"] == 1 and res["generator_family"] == "moonshot" and res["executor_family"] == "openai"
+    assert res["generated"] == 1 and res["generator_family"] == "google" and res["executor_family"] == "openai"
     assert res["spent_usd"] == 0.0 and scripted.calls == [sum_t.target_id]
     dry = fi.DryRunFaultGenerator(tmp_path / "prompts")
     res = fi.run_fault_injection(dry, repo, out_root=tmp_path / "out", supply_dir=tmp_path / "sup", limit=5, evaluate=False, **src)
@@ -712,7 +712,7 @@ def test_real_gson_scripted_fault_injection_end_to_end(tmp_path: Path) -> None:
     bundle = next(p for p in (tmp_path / "out").iterdir() if p.name.startswith("gson-fault-"))
     task = PreparedJavaTask.load(bundle)
     vs = task.validation_summary
-    assert vs["source"] == "fault_injection" and vs["generator_family"] == "moonshot" and vs["executor_family"] == "openai"
+    assert vs["source"] == "fault_injection" and vs["generator_family"] == "google" and vs["executor_family"] == "openai"
     assert "com.google.gson.JsonArrayTest#testDeepCopy" in vs["failing_on_bug"]
     assert vs["removal_levels"] == ["method"] and not vs["visible_start_failures"]
     src = (task.workspace_dir / "gson/src/test/java/com/google/gson/JsonArrayTest.java").read_text()

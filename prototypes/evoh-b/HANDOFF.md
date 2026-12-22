@@ -1,9 +1,10 @@
 # EvoH Prototype B — Engineer Handoff Notes
 
-**Date:** 2026-12-16 (the experimental daily-work tranche of §1e, its remediation in §1f and the harness gate redesign
-in §1g, preserving the uncommitted general-harness work)
+**Date:** 2026-12-18 (the pre-Stage-B round of §1h, which makes Condition 2 of the LID evaluation testable). Earlier:
+the experimental daily-work tranche of §1e, its remediation in §1f and the harness gate redesign in §1g (2026-12-16),
+preserving the uncommitted general-harness work.
 **Design:** [`docs/evoh_prototypeB.md`](../../docs/evoh_prototypeB.md) (revision 2.2, with the decisions of 2026-12-10 and
-2026-12-11 in Appendix D). Reviews it answers: [`evoh_b_review.md`](../../evoh_b_review.md) (design),
+2026-12-11 in Appendix D and the pre-Stage-B changes in Appendix I). Reviews it answers: [`evoh_b_review.md`](../../evoh_b_review.md) (design),
 [`review_a.md`](../../review_a.md) (implementation), [`followup_review.md`](../../followup_review.md) (follow-up) and two
 reviews of Steps 1–6 ([record](../../work/evoh-b/review-remediation-20261211.md)).
 **Pinned host:** OpenCode `v2.4.4`; JDK 21; Maven 3.9.11 with the answer-free offline repository as a read-only
@@ -29,7 +30,8 @@ paths come from configuration, any language runs through command tasks, and long
 | 2026-12-09 | L2 checks: C10 and the two-block stream (Phases 6 and 8) | $16.86 | [`live-qual-20261209`](../../work/evoh-b/live-qual-20261209/README.md) |
 | 2026-12-10 | Lifecycle evaluation: C11 programs, forced against B3-decided ablations, the improver library | $78.58 | [`live-lifecycle-20261210`](../../work/evoh-b/live-lifecycle-20261210/README.md) |
 | 2026-12-11 | Steps 7–9 and the B1 follow-ups: B1 L3 (two runs), Opus `#high` against `#xhigh`, a 2-block live check | $20.72 | §1c |
-| | **Total** | **$116.16** | raw data: release assets listed in [`DATA.md`](../../work/evoh-b/DATA.md) |
+| 2026-12-17 to 2026-12-18 | Stage A of the LID evaluation: a fresh held-out pool, DEV reference runs, the LID pilot, streams S1 and F, the checkpoint evaluation | $70.22 | [`lid-eval`](../../work/evoh-b/lid-eval/README.md), [checkpoint](../../work/evoh-b/lid-eval/checkpoint.md) |
+| | **Total** | **$186.38** | raw data to 2026-12-11: release assets listed in [`DATA.md`](../../work/evoh-b/DATA.md); the LID evaluation keeps its task archives only (results not kept; see `DATA.md`) |
 
 `evoh stream` runs the main arm, the `H2-code-faithful-on-OpenCode-V2` arm or the stock comparator over DEV tasks in
 block-frozen blocks. Each block commit publishes a new immutable state version that feeds the archive, the experience
@@ -54,6 +56,11 @@ identity):
 - **Blocks.** Three warm-up blocks of one wave (`parallel` tasks), then blocks of 2 × `parallel`.
 - **Run environment (decision K).** Workspaces, the writable Maven repository and temporary files live on disk.
   Long streams run detached (`--detach`) and are monitored with `evoh runs`.
+- **C11 (2026-12-18, §1h).** Hooks are on (`[mechanisms] c11_hooks`). They fire only when the tree delivers
+  `policies/c11_hooks.json`, as the H0p start tree does (`[stream] start_tree = "h0p"`; the package default is `h0`).
+  Main-arm editors get the program template and the kernel `run-program` service.
+- **Disk (2026-12-18, §1h).** No task starts below 4 GiB free (`[runtime] min_free_disk_gb`). After each publication
+  the stream removes its committed tasks' executor workspaces.
 
 ### 1a. Live L2 checks (2026-12-09)
 
@@ -380,6 +387,78 @@ The per-run costs come from 210 recorded Luna runs; the Sol figures are estimate
 
 **Unchanged:** stream-internal gates. Their error rates are documented in Appendix H for a later experiment.
 
+### 1h. Pre-Stage-B round: making Condition 2 testable (2026-12-18, zero provider spend)
+
+**Context.** After §1g, the LID evaluation of evoh-b built its Phase 0a (`evoh eval`, `evoh pool`, the four seed
+programs, the LID v2 analysis; 2026-12-17) and ran Stage A ($70.22).
+[`work/evoh-b/lid-eval/README.md`](../../work/evoh-b/lid-eval/README.md) records both. The Stage A
+[checkpoint](../../work/evoh-b/lid-eval/checkpoint.md) failed go criterion 3. Programs made about 0.3 model sub-calls per
+run, and no editor wrote or edited a program. So the evaluation could not test Condition 2 (sub-calls stay reliable on
+new tasks). This round makes it testable. Plan and decisions:
+[`pre-stage-b-plan.md`](../../work/evoh-b/lid-eval/pre-stage-b-plan.md). Design record: Appendix I of the design doc.
+Pre-registration: [`protocol/preregistration.md`](../../work/evoh-b/lid-eval/protocol/preregistration.md), rewritten.
+
+**What changed, where, and how to switch it**
+
+| Change | Where | Switch |
+|---|---|---|
+| Semantic sub-tasks. Triage: one fault-site sub-call per failing test (at most 12 per call) over at most 8 ranked candidates (frames, failing-line calls, test-body calls, one filtered hop; the rule baseline is the first), and defects grouped from the answers. Locate: one same-change sub-call per related entry point (at most 4). Decode: fields and pointer are separate claims. | `policies/programs/*/`, `core/programs.py` (`fault_site_candidates`, oracles, `SUBCALL_LINK_RULES`) | Program args `use_lm`, `same_change` |
+| The `failing_tests` context source: the failing test methods a log names, read by the kernel from the run workspace's test roots only | `core/programs.py` (`failing_tests_context`, `ProgramRuntime`) | `Context sources: java_main+failing_tests` in `PROGRAM.md` |
+| Semantic check rows: `semantic: true`, no verdict, private fields kept in the program record only | `core/programs.py` | — |
+| Harness-driven hooks: `policies/c11_hooks.json` (`evoh.c11_hooks/v1`) is a C11 tree component of H0p. Triggers `test_command_failed` (seed: triage, 3 per run; only failures new since the start state are shown) and `finish_requested` (not in the seed since 2026-12-19; only with `c10_active`). One capped block after the history (C12 section `hooks`). Program records carry `invoked_by`. | `core/c11_hooks.py`, `core/sidecar.py` (`session.hooks`), `core/launcher.py` (envelope, `c10_active`), `core/evo_runner.py`, `core/call_budget.py`, `plugin/src/features.ts` | `[mechanisms] c11_hooks`, `evoh stream --off c11_hooks`, evaluation arm `hooks: false` (`h0p-nohooks`), `"enabled": false` per hook in the tree |
+| Editor program authoring: `context/templates/` (template and guide), a kernel `run-program` service (20 sub-calls per session from one $0.50 ledger envelope; a sub-call needs $0.25 of headroom), `telemetry/programs.md` (runtime-oracle counters only), program writing as an explicit editor option | `core/editor_sandbox.py` (`EditorProgramService`, `EDITOR_PROGRAM_SUBCALL_CAP`), `core/improver_adapter.py`, `core/evo_runner.py`, `core/prompts_v2.py`, `policies/templates/`, `plugin/src/editor-shell.ts` | On for main-arm authoring sessions when `c11_programs` is on; `run-program --offline` |
+| `gscreen/v3`: the archive screens program files and the hooks policy on their delta against the parent tree (else the seed); a hit rejects the candidate | `core/archive.py` (`_delta_bases`, `protected_delta_hits`) | — |
+| Disk guard: a free-disk preflight before every dispatch (streams, evaluations, probes). A stop below the floor exits 5 and resumes once space is free. A stream writes `DISK_LOW.json` and, after each publication, removes its committed tasks' workspaces (`blocks/<block>/workspace_prune.jsonl`). | `core/block_stream.py`, `core/frozen_eval.py`, `core/lid_probe.py`, `core/runs.py`, `core/config.py` | `[runtime] min_free_disk_gb` (default 4, 0 off; outside identities and digests), `EVOH_KEEP_STREAM_WORKSPACES=1` |
+| Probe mode (C2-P, the primary Condition-2 measurement): programs run by the kernel on fixed inputs from every task | `core/lid_probe.py`, `core/eval_cli.py` | `evoh eval probe spec`, `evoh eval probe run` |
+| Arms and coverage: `h0p` is programs plus hooks; new arm `h0p-nohooks`; preset `dev-reference-v2`; rows record `invoked_by`, `program_calls_executor`, `program_calls_hook` | `core/frozen_eval.py` | `evoh eval spec --arms dev-reference-v2` |
+| Analysis: private, content-free semantic labels; rule baselines; CG-M; LID coverage; LID-1 gate then Holm; the Stage A′ checkpoint | `core/lid_label.py`, `core/lid_probe_analysis.py`, `core/lid_eval_analysis.py`, `core/lid_eval_cli.py` | `evoh lid-eval label`, `evoh lid-eval checkpoint --probe --labels` |
+| Fixes: `evoh pool compose` validates with the configured toolchain; the daily ledger's clock is injectable (`RepoData(clock=)`), so the daily tests survive UTC midnight | `core/heldout_pool.py`, `core/compositional_tasks.py`, `core/pool_cli.py`, `core/daily.py` | — |
+| Defaults: `gemini-4-neon` replaces Kimi K3 (retired on Copilot) as `reviewer` and in the judge panel | `core/config.py`, `evoh.toml` | `[models]` |
+
+**Effects on streams.** The harness digest changed, so streams run on a new infrastructure epoch. S1, S2 and F restart
+in Stage B, and Stage A's streams are pilot evidence. The probe, label and analysis modules are outside the harness
+digest (`infra_identity.HARNESS_DIGEST_EXCLUDED`), so a fix there does not end a stream's epoch. `c11_hooks` at its
+default (on) stays out of the identity mechanism map (`config.LATE_MECHANISM_DEFAULTS`), so older stream identities
+reproduce. `min_free_disk_gb` is outside every identity and digest, so an operator may change it on a resume.
+
+**Tests** (new files; scripted sub-model replies, zero spend):
+- `tests/test_q1_semantic_programs.py` (19): the semantic sub-calls, candidates, linking and private rows.
+- `tests/test_q2a_program_hooks.py` (32): policy validation, triggers, caps across restarts, placement, the C10 rule,
+  records and coverage.
+- `tests/test_q2b_program_authoring_disk.py` (31): template, `run-program` service and containment, editor telemetry,
+  a mock stream in which an editor writes a program, the disk preflight and pruning.
+- `tests/test_lid_probe.py` (25), `tests/test_lid_eval_probe.py` (9), `tests/test_lid_eval_label.py` (12),
+  `tests/test_lid_eval_integration.py` (1): probe custody, determinism and label isolation, labels, estimators.
+- `plugin/tests/hooks.test.ts` (8), plus changes to existing test files (`git status`).
+
+The counts are test functions, not a suite result. Work item 6 of the plan runs the fast, slow and plugin suites and
+records the results.
+
+**Known limits and open issues**
+- **Hook calls share the program dollar cap.** A hook's sub-calls count against the session's `program_cap_usd`
+  (default $0.25) together with the executor's own program calls. The launcher enlarges the sub-call envelope for
+  hooks, but not this dollar cap.
+- **Caps are per run.** `max_per_run` resets for every run of a task: base runs, candidates, replicates, ablations and
+  re-executions.
+- **Hooks are off in the daily lane.** They run only in controlled runs (forced settings).
+- **The finish hook is not in H0p (2026-12-19).** It needs a C10 policy, which H0p does not deliver, and it never fired;
+  the seed hooks policy now holds only the triage hook, which shows only failures new since the start state. Editors
+  may add the finish hook together with a C10 policy. `locate_entry_points` shows the executor only kernel-checked
+  fields (no same-change flag, no completeness claim); the same-change sub-calls still run for measurement.
+- **Constructor faults are rarely listed.** Constructors are not fault-site candidates (deliberate). A constructor
+  fault counts against both the sub-model and the rule baseline. On DEV start-state records the list holds the true
+  site for 69 of 112 records.
+- **The probe locate cap binds.** `locate_entry_points` asks at most 4 same-change sub-calls (`max_sub_calls`). For
+  targets with more related entry points, the rest go to `same_change_omitted` and get no question.
+- **Live check (Stage A′4, 2026-12-19).** Hooks fired live (6 hook-invoked triage calls, 7 sub-calls, oracle 6/6), and
+  the editor program service ran in three editor sessions, but no editor wrote or edited a program.
+- **LID-2 power design.** Chosen by the pre-registered rule at the Stage A′ checkpoint: S2-40 with weighted Holm;
+  joint LID-2 power 0.175, so LID-2 is expected to end inconclusive unless effects are small.
+
+**Next.** Stage A′ is done ($14.62; `work/evoh-b/lid-eval/checkpoint-a-prime.md`). Waiting for the operator: the
+probe-only panel build (about $8–9 with probing), the freeze with the refit thresholds, then Stage B on epoch
+`epoch:1b355298b11393c0` (code under the epoch unchanged).
+
 ## 2. Remediation of the implementation review
 
 | # | Finding | Change | Evidence |
@@ -484,7 +563,8 @@ Operator decisions, recorded in the design's Appendices B and C:
 - **Executor experience bank.** No executor lesson was distilled in Step 9, so there were no bank events, no promotion
   candidates and nothing for the intervention-run exclusion to exclude.
 - **C11 evolution.** Editors have never written a program live; inherited and editor-written programs are covered at
-  L1.
+  L1. Editor program authoring (template, kernel `run-program`, explicit option) is built (§1h); Stage A′4 is its
+  first live check.
 - **Crash and resume** are covered at L1 only (fault injection and TLA+).
 - **Selection changes from the Step 1 audit** ran live in Step 9, but neither block reached the audited failure cases
   (an inverted entry-point test, an ambiguous brief).
@@ -505,8 +585,8 @@ Operator decisions, recorded in the design's Appendices B and C:
 - **Generic tasks** have no candidate-independent tests or probes, no Java change model and no Maven editor commands.
   That is by design; the generic path is basic.
 - **B3 purchases.** PIT and candidate-conditioned tests are refused until they can be executed.
-- **Seed programs.** Only `locate_entry_points`; `triage_build_log`, `decode_diagnostic` and `profile_hotspots`
-  remain (decision H).
+
+The four seed programs (decision H) exist since 2026-12-17 and form the H0p start tree with the hooks policy (§1h).
 
 **Accepted deviations and open debt**
 - **Process cleanup.** Gateways die with the stream (`PR_SET_PDEATHSIG`). Maven and executor subprocesses do not:
@@ -560,8 +640,8 @@ Before a paid daily-use qualification:
    that have not fired live: an equality task after the equality lesson, and a task where a harmful component is
    likely. Run it detached (`--detach`) on the host, with the research config.
 2. Command tasks on another repository and language, defined with `evoh task new`, to try the generic path live.
-3. Decision H (C11 evolution): the remaining seed programs, then program writing as an editor option. The transfer
-   panel, and PIT and conditioned-test purchases.
+3. Decision H (C11 evolution): the remaining seed programs and program writing as an editor option are built
+   (§1h); Stage A′4 checks them live. Still open: the transfer panel, and PIT and conditioned-test purchases.
 4. A persistent-archive DEV stream over the 69 DEV tasks, then the §5 retained-learning evaluation on HOLDOUT. Pass
    the held-out exposure record to every VAULT use.
 

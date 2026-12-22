@@ -545,6 +545,9 @@ class AblationSpec:
     # Paths outside the target component that the contrast also changes (trigger repair adds generic trigger
     # lines to an always-on file when a skill loses or gains its trigger): logged scope, not an error.
     auxiliary_paths: tuple[str, ...] = ()
+    # What changed there beyond trigger repair: C11 hook entries left naming the target program, reverted to the
+    # base tree's entry for their trigger or dropped (`c11_hooks.repair_hooks_for_programs`; Q2a).
+    auxiliary_notes: tuple[Mapping[str, Any], ...] = ()
     validation_errors: tuple[str, ...] = ()
     changed_lines: int = 0  # size of the component's change (added + removed lines): the cap tests the largest
 
@@ -564,6 +567,7 @@ class AblationSpec:
             "intervention_tree_hash": self.intervention_tree_hash,
             "intervention_paths": list(self.intervention_paths),
             "auxiliary_paths": list(self.auxiliary_paths),
+            "auxiliary_notes": [dict(n) for n in self.auxiliary_notes],
             "validation_errors": list(self.validation_errors),
             "changed_lines": self.changed_lines,
         }
@@ -638,14 +642,22 @@ def selected_intervention_report(
 
 def _intervention_metadata(
     tree: dict[str, str], reference: Mapping[str, str], comp: str, *,
-    expected_component_hash: str, allow_subagents: bool,
+    expected_component_hash: str, allow_subagents: bool, fallback: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     """Preflight exactly what the substrate would deliver, including logged trigger repair.
+
+    A program and the C11 hook entries naming it are one component (Q2a): when the contrast leaves a hook entry
+    naming a program that is gone or no longer accepts the trigger, the entry is reverted to `fallback`'s (the base
+    tree's) entry for that trigger, else dropped, so the tree stays valid; the policy file is then an auxiliary
+    path and the repair an auxiliary note. The policy file's own contrast is never repaired.
 
     Dependencies that cannot be separated as a valid component contrast are explicitly untestable;
     they are not paid rollouts, failures, or evidence of harm.
     """
+    from .c11_hooks import TREE_C11_HOOKS_REL, repair_hooks_for_programs
+
     HT.autotrigger(HT.EVOH_B_SURFACE, tree)
+    notes = [] if comp == TREE_C11_HOOKS_REL else repair_hooks_for_programs(tree, fallback=fallback)
     errors = []
     try:
         HT.validate_tree(HT.EVOH_B_SURFACE, tree, allow_subagents=allow_subagents)
@@ -659,6 +671,7 @@ def _intervention_metadata(
     return {"reference_tree_hash": HT.tree_fingerprint(dict(reference)),
             "intervention_tree_hash": HT.tree_fingerprint(tree), "intervention_paths": changed,
             "auxiliary_paths": tuple(p for p in changed if component_key(p) != comp),
+            "auxiliary_notes": tuple(notes),
             "validation_errors": tuple(errors)}
 
 
@@ -707,7 +720,7 @@ def plan_component_ablations(
         change = "modified" if (in_adopted and in_base) else ("added" if in_adopted else "removed")
         metadata = _intervention_metadata(ablated, adopted_tree, comp,
                                           expected_component_hash=HT.component_content_hash(base_tree, comp),
-                                          allow_subagents=allow_subagents)
+                                          allow_subagents=allow_subagents, fallback=base_tree)
         sid = "abl:" + sha256_text(
             f"{HT.component_content_hash(base_tree, comp)}:{HT.component_content_hash(adopted_tree, comp)}:"
             f"{metadata['reference_tree_hash']}:{metadata['intervention_tree_hash']}"
@@ -763,7 +776,7 @@ def plan_add_one_contrasts(
         change = "modified" if (in_adopted and in_base) else ("added" if in_adopted else "removed")
         metadata = _intervention_metadata(single, base_tree, comp,
                                           expected_component_hash=HT.component_content_hash(adopted_tree, comp),
-                                          allow_subagents=allow_subagents)
+                                          allow_subagents=allow_subagents, fallback=base_tree)
         sid = "add1:" + sha256_text(
             f"{HT.component_content_hash(base_tree, comp)}:{HT.component_content_hash(adopted_tree, comp)}:"
             f"{metadata['reference_tree_hash']}:{metadata['intervention_tree_hash']}"

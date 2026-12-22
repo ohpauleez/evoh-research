@@ -465,6 +465,8 @@ def executor_settings(action: str, tree: Mapping[str, str], *, mechanisms: Mappi
     out["c12"] = bool(on.get("c12_call_budget"))
     if programs and seed_programs:
         out["seed_programs"] = True
+    if programs and not on.get("c11_hooks", True):
+        out["c11_hooks"] = False  # programs listed, no harness-driven hook runs (`--off c11_hooks`, Q2a)
     for key, role in _SUB_MODEL_ROLES:
         if role in roles:
             ref = roles[role]
@@ -648,7 +650,9 @@ def _editor_shell_drift(recorded_cfg: Path, *, maven_module: str | None, root: P
         return {"recorded": None}
     rec = json.loads(recorded_cfg.read_text(encoding="utf-8"))
     cur = EditorShellConfig(enabled=True, maven_module=maven_module).sandbox_config(root=root, state_dir=root)
-    ignore = {"root", "state_dir", "systemd_env"}
+    # Per-session values: the sandbox root, its state, the user bus, and an authoring session's `run-program` service
+    # (its socket and rollout id; `editor_sandbox.EditorProgramService`).
+    ignore = {"root", "state_dir", "systemd_env", "program_service"}
     return {k: {"recorded": rec.get(k), "current": cur.get(k)} for k in sorted((set(rec) | set(cur)) - ignore)
             if rec.get(k) != cur.get(k)}
 

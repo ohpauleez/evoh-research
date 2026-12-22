@@ -1,0 +1,2910 @@
+{
+ "alpha": 0.05,
+ "analysis_code_sha256": "ba787b8799a55fa232768746bebe9061dfa04f3be9adf1c544927c18a54a4a88",
+ "created": "2026-12-20T19:17:37+00:00",
+ "data": {
+  "dropped": {},
+  "excluded_composites": [],
+  "excluded_no_outcome": 0,
+  "excluded_not_completed": 0,
+  "missing_by_arm": {
+   "differential_flag": false,
+   "held_out_by_arm": {}
+  },
+  "pool_coverage": {
+   "probe|confirmatory": 2488,
+   "probe|probe_only": 2268
+  },
+  "pool_manifests": [
+   {
+    "declared": true,
+    "manifest_sha256": "58034170f448c826",
+    "name": "pool-manifest.json",
+    "panels": [
+     "confirmatory",
+     "pilot"
+    ],
+    "rows": 85,
+    "self_consistent": true
+   },
+   {
+    "declared": true,
+    "manifest_sha256": "f78b27438ac077c6",
+    "name": "probe-pool-manifest.json",
+    "panels": [
+     "probe_only"
+    ],
+    "rows": 59,
+    "self_consistent": true
+   }
+  ],
+  "probe_decompositions": 1400,
+  "probe_dropped": {},
+  "probe_rows_read": 7300,
+  "probe_rows_used": 7300,
+  "probe_status": {
+   "abstained": 20,
+   "completed": 4364,
+   "skipped": 2916
+  },
+  "probe_subcalls_dispatched": 6552,
+  "routing_manifests": [
+   {
+    "name": "addendum-2026-12-08-evoh-b.json",
+    "sha256": "4af3608781630566",
+    "tasks": 11
+   },
+   {
+    "name": "addendum-2026-12-17-dev-composites.json",
+    "sha256": "d608ee9c4c662a5f",
+    "tasks": 10
+   },
+   {
+    "name": "addendum-pilot-b-triples.json",
+    "sha256": "14c330e306f99573",
+    "tasks": 6
+   }
+  ],
+  "rows_read": 0,
+  "rows_used": 0,
+  "runs_by_split_arm": {},
+  "subcalls_determinable": 0,
+  "subcalls_dispatched": 0
+ },
+ "descriptive": {
+  "ICC": {
+   "per_arm": {},
+   "variance_components": {
+    "DEV": {
+     "available": false,
+     "reason": "needs >= 2 arms and cells with >= 2 runs"
+    },
+    "heldout": {
+     "available": false,
+     "reason": "needs >= 2 arms and cells with >= 2 runs"
+    }
+   }
+  },
+  "PROC-1": [
+   {
+    "available": false,
+    "descriptive": true,
+    "estimand": "full pass rec:s1 - rec:f",
+    "id": "PROC-1:rec:s1-rec:f",
+    "n_tasks": 0,
+    "p": null,
+    "reason": "fewer than 2 clusters with both rec:s1 and rec:f"
+   },
+   {
+    "available": false,
+    "descriptive": true,
+    "estimand": "full pass prep:s1 - prep:f",
+    "id": "PROC-1:prep:s1-prep:f",
+    "n_tasks": 0,
+    "p": null,
+    "reason": "fewer than 2 clusters with both prep:s1 and prep:f"
+   }
+  ],
+  "check_accuracy": [],
+  "coverage": [],
+  "hooks_contrast": {
+   "available": false,
+   "estimand": "full pass h0p - h0p-nohooks (held-out; descriptive)",
+   "id": "hooks",
+   "n_tasks": 0,
+   "p": null,
+   "reason": "fewer than 2 clusters with both h0p and h0p-nohooks"
+  },
+  "infra_by_kind": {
+   "evaluation": {},
+   "probe": {
+    "composite2": {
+     "dispatched": 1316,
+     "infra_errors": 0,
+     "share": 0.0
+    },
+    "composite2|bounded": {
+     "dispatched": 658,
+     "infra_errors": 0,
+     "share": 0.0
+    },
+    "composite2|unbounded": {
+     "dispatched": 658,
+     "infra_errors": 0,
+     "share": 0.0
+    },
+    "composite3": {
+     "dispatched": 180,
+     "infra_errors": 0,
+     "share": 0.0
+    },
+    "composite3|bounded": {
+     "dispatched": 90,
+     "infra_errors": 0,
+     "share": 0.0
+    },
+    "composite3|unbounded": {
+     "dispatched": 90,
+     "infra_errors": 0,
+     "share": 0.0
+    },
+    "single": {
+     "dispatched": 2888,
+     "infra_errors": 0,
+     "share": 0.0
+    },
+    "single|bounded": {
+     "dispatched": 1444,
+     "infra_errors": 0,
+     "share": 0.0
+    },
+    "single|unbounded": {
+     "dispatched": 1444,
+     "infra_errors": 0,
+     "share": 0.0
+    }
+   }
+  },
+  "lid_measures": [],
+  "natural_use": [],
+  "oracle_accuracy": [],
+  "probe_accuracy": [
+   {
+    "accuracy": 0.9268,
+    "accuracy_answered": 0.9268,
+    "answer_rate": 1.0,
+    "answered": 82,
+    "checked": 82,
+    "checked_answered": 82,
+    "correct": 76,
+    "family": "micro",
+    "input_source": "hidden_log",
+    "kind": "composite2",
+    "locality": "bounded",
+    "program": "decode_diagnostic",
+    "split": "DEV",
+    "subcalls": 82,
+    "tasks": 12
+   },
+   {
+    "accuracy": 0.9512,
+    "accuracy_answered": 0.9512,
+    "answer_rate": 1.0,
+    "answered": 82,
+    "checked": 82,
+    "checked_answered": 82,
+    "correct": 78,
+    "family": "micro",
+    "input_source": "hidden_log",
+    "kind": "composite2",
+    "locality": "unbounded",
+    "program": "decode_diagnostic",
+    "split": "DEV",
+    "subcalls": 82,
+    "tasks": 12
+   },
+   {
+    "accuracy": 0.9643,
+    "accuracy_answered": 0.9643,
+    "answer_rate": 1.0,
+    "answered": 264,
+    "checked": 252,
+    "checked_answered": 252,
+    "correct": 243,
+    "family": "micro",
+    "input_source": "hidden_log",
+    "kind": "single",
+    "locality": "bounded",
+    "program": "decode_diagnostic",
+    "split": "DEV",
+    "subcalls": 264,
+    "tasks": 56
+   },
+   {
+    "accuracy": 0.9762,
+    "accuracy_answered": 0.9762,
+    "answer_rate": 1.0,
+    "answered": 264,
+    "checked": 252,
+    "checked_answered": 252,
+    "correct": 246,
+    "family": "micro",
+    "input_source": "hidden_log",
+    "kind": "single",
+    "locality": "unbounded",
+    "program": "decode_diagnostic",
+    "split": "DEV",
+    "subcalls": 264,
+    "tasks": 56
+   },
+   {
+    "accuracy": 0.8972,
+    "accuracy_answered": 0.8972,
+    "answer_rate": 1.0,
+    "answered": 230,
+    "checked": 214,
+    "checked_answered": 214,
+    "correct": 192,
+    "family": "micro",
+    "input_source": "hidden_log",
+    "kind": "composite2",
+    "locality": "bounded",
+    "program": "decode_diagnostic",
+    "split": "PROSPECTIVE",
+    "subcalls": 230,
+    "tasks": 33
+   },
+   {
+    "accuracy": 0.8879,
+    "accuracy_answered": 0.8879,
+    "answer_rate": 1.0,
+    "answered": 230,
+    "checked": 214,
+    "checked_answered": 214,
+    "correct": 190,
+    "family": "micro",
+    "input_source": "hidden_log",
+    "kind": "composite2",
+    "locality": "unbounded",
+    "program": "decode_diagnostic",
+    "split": "PROSPECTIVE",
+    "subcalls": 230,
+    "tasks": 33
+   },
+   {
+    "accuracy": 0.75,
+    "accuracy_answered": 0.75,
+    "answer_rate": 1.0,
+    "answered": 40,
+    "checked": 40,
+    "checked_answered": 40,
+    "correct": 30,
+    "family": "micro",
+    "input_source": "hidden_log",
+    "kind": "composite3",
+    "locality": "bounded",
+    "program": "decode_diagnostic",
+    "split": "PROSPECTIVE",
+    "subcalls": 40,
+    "tasks": 5
+   },
+   {
+    "accuracy": 0.8,
+    "accuracy_answered": 0.8,
+    "answer_rate": 1.0,
+    "answered": 40,
+    "checked": 40,
+    "checked_answered": 40,
+    "correct": 32,
+    "family": "micro",
+    "input_source": "hidden_log",
+    "kind": "composite3",
+    "locality": "unbounded",
+    "program": "decode_diagnostic",
+    "split": "PROSPECTIVE",
+    "subcalls": 40,
+    "tasks": 5
+   },
+   {
+    "accuracy": 0.9024,
+    "accuracy_answered": 0.9024,
+    "answer_rate": 1.0,
+    "answered": 372,
+    "checked": 338,
+    "checked_answered": 338,
+    "correct": 305,
+    "family": "micro",
+    "input_source": "hidden_log",
+    "kind": "single",
+    "locality": "bounded",
+    "program": "decode_diagnostic",
+    "split": "PROSPECTIVE",
+    "subcalls": 372,
+    "tasks": 76
+   },
+   {
+    "accuracy": 0.9024,
+    "accuracy_answered": 0.9024,
+    "answer_rate": 1.0,
+    "answered": 372,
+    "checked": 338,
+    "checked_answered": 338,
+    "correct": 305,
+    "family": "micro",
+    "input_source": "hidden_log",
+    "kind": "single",
+    "locality": "unbounded",
+    "program": "decode_diagnostic",
+    "split": "PROSPECTIVE",
+    "subcalls": 372,
+    "tasks": 76
+   },
+   {
+    "accuracy": 0.5139,
+    "accuracy_answered": 0.5139,
+    "answer_rate": 1.0,
+    "answered": 72,
+    "checked": 72,
+    "checked_answered": 72,
+    "correct": 37,
+    "family": "semantic",
+    "input_source": "hidden_log",
+    "kind": "composite2",
+    "locality": "bounded",
+    "program": "locate_entry_points",
+    "split": "DEV",
+    "subcalls": 72,
+    "tasks": 11
+   },
+   {
+    "accuracy": 0.5139,
+    "accuracy_answered": 0.5139,
+    "answer_rate": 1.0,
+    "answered": 72,
+    "checked": 72,
+    "checked_answered": 72,
+    "correct": 37,
+    "family": "semantic",
+    "input_source": "hidden_log",
+    "kind": "composite2",
+    "locality": "unbounded",
+    "program": "locate_entry_points",
+    "split": "DEV",
+    "subcalls": 72,
+    "tasks": 11
+   },
+   {
+    "accuracy": 0.6667,
+    "accuracy_answered": 0.6667,
+    "answer_rate": 1.0,
+    "answered": 186,
+    "checked": 186,
+    "checked_answered": 186,
+    "correct": 124,
+    "family": "semantic",
+    "input_source": "hidden_log",
+    "kind": "single",
+    "locality": "bounded",
+    "program": "locate_entry_points",
+    "split": "DEV",
+    "subcalls": 186,
+    "tasks": 38
+   },
+   {
+    "accuracy": 0.6613,
+    "accuracy_answered": 0.6613,
+    "answer_rate": 1.0,
+    "answered": 186,
+    "checked": 186,
+    "checked_answered": 186,
+    "correct": 123,
+    "family": "semantic",
+    "input_source": "hidden_log",
+    "kind": "single",
+    "locality": "unbounded",
+    "program": "locate_entry_points",
+    "split": "DEV",
+    "subcalls": 186,
+    "tasks": 38
+   },
+   {
+    "accuracy": 0.9643,
+    "accuracy_answered": 0.9643,
+    "answer_rate": 1.0,
+    "answered": 168,
+    "checked": 168,
+    "checked_answered": 168,
+    "correct": 162,
+    "family": "semantic",
+    "input_source": "hidden_log",
+    "kind": "composite2",
+    "locality": "bounded",
+    "program": "locate_entry_points",
+    "split": "PROSPECTIVE",
+    "subcalls": 168,
+    "tasks": 29
+   },
+   {
+    "accuracy": 0.9762,
+    "accuracy_answered": 0.9762,
+    "answer_rate": 1.0,
+    "answered": 168,
+    "checked": 168,
+    "checked_answered": 168,
+    "correct": 164,
+    "family": "semantic",
+    "input_source": "hidden_log",
+    "kind": "composite2",
+    "locality": "unbounded",
+    "program": "locate_entry_points",
+    "split": "PROSPECTIVE",
+    "subcalls": 168,
+    "tasks": 29
+   },
+   {
+    "accuracy": 0.9783,
+    "accuracy_answered": 0.9783,
+    "answer_rate": 1.0,
+    "answered": 46,
+    "checked": 46,
+    "checked_answered": 46,
+    "correct": 45,
+    "family": "semantic",
+    "input_source": "hidden_log",
+    "kind": "composite3",
+    "locality": "bounded",
+    "program": "locate_entry_points",
+    "split": "PROSPECTIVE",
+    "subcalls": 46,
+    "tasks": 5
+   },
+   {
+    "accuracy": 1.0,
+    "accuracy_answered": 1.0,
+    "answer_rate": 1.0,
+    "answered": 46,
+    "checked": 46,
+    "checked_answered": 46,
+    "correct": 46,
+    "family": "semantic",
+    "input_source": "hidden_log",
+    "kind": "composite3",
+    "locality": "unbounded",
+    "program": "locate_entry_points",
+    "split": "PROSPECTIVE",
+    "subcalls": 46,
+    "tasks": 5
+   },
+   {
+    "accuracy": 0.9636,
+    "accuracy_answered": 0.9636,
+    "answer_rate": 1.0,
+    "answered": 220,
+    "checked": 220,
+    "checked_answered": 220,
+    "correct": 212,
+    "family": "semantic",
+    "input_source": "hidden_log",
+    "kind": "single",
+    "locality": "bounded",
+    "program": "locate_entry_points",
+    "split": "PROSPECTIVE",
+    "subcalls": 220,
+    "tasks": 49
+   },
+   {
+    "accuracy": 0.9773,
+    "accuracy_answered": 0.9773,
+    "answer_rate": 1.0,
+    "answered": 220,
+    "checked": 220,
+    "checked_answered": 220,
+    "correct": 215,
+    "family": "semantic",
+    "input_source": "hidden_log",
+    "kind": "single",
+    "locality": "unbounded",
+    "program": "locate_entry_points",
+    "split": "PROSPECTIVE",
+    "subcalls": 220,
+    "tasks": 49
+   },
+   {
+    "accuracy": 1.0,
+    "accuracy_answered": 1.0,
+    "answer_rate": 1.0,
+    "answered": 62,
+    "checked": 62,
+    "checked_answered": 62,
+    "correct": 62,
+    "family": "micro",
+    "input_source": "hidden_log",
+    "kind": "single",
+    "locality": "bounded",
+    "program": "profile_hotspots",
+    "split": "DEV",
+    "subcalls": 62,
+    "tasks": 7
+   },
+   {
+    "accuracy": 1.0,
+    "accuracy_answered": 1.0,
+    "answer_rate": 1.0,
+    "answered": 62,
+    "checked": 62,
+    "checked_answered": 62,
+    "correct": 62,
+    "family": "micro",
+    "input_source": "hidden_log",
+    "kind": "single",
+    "locality": "unbounded",
+    "program": "profile_hotspots",
+    "split": "DEV",
+    "subcalls": 62,
+    "tasks": 7
+   },
+   {
+    "accuracy": 0.4254,
+    "accuracy_answered": 0.4254,
+    "answer_rate": 1.0,
+    "answered": 134,
+    "checked": 134,
+    "checked_answered": 134,
+    "correct": 57,
+    "family": "mixed",
+    "input_source": "hidden_log",
+    "kind": "composite2",
+    "locality": "bounded",
+    "program": "triage_build_log",
+    "split": "DEV",
+    "subcalls": 134,
+    "tasks": 12
+   },
+   {
+    "accuracy": 0.5149,
+    "accuracy_answered": 0.5149,
+    "answer_rate": 1.0,
+    "answered": 134,
+    "checked": 134,
+    "checked_answered": 134,
+    "correct": 69,
+    "family": "mixed",
+    "input_source": "hidden_log",
+    "kind": "composite2",
+    "locality": "unbounded",
+    "program": "triage_build_log",
+    "split": "DEV",
+    "subcalls": 134,
+    "tasks": 12
+   },
+   {
+    "accuracy": 0.4048,
+    "accuracy_answered": 0.4048,
+    "answer_rate": 1.0,
+    "answered": 336,
+    "checked": 336,
+    "checked_answered": 336,
+    "correct": 136,
+    "family": "mixed",
+    "input_source": "hidden_log",
+    "kind": "single",
+    "locality": "bounded",
+    "program": "triage_build_log",
+    "split": "DEV",
+    "subcalls": 336,
+    "tasks": 58
+   },
+   {
+    "accuracy": 0.5595,
+    "accuracy_answered": 0.5595,
+    "answer_rate": 1.0,
+    "answered": 336,
+    "checked": 336,
+    "checked_answered": 336,
+    "correct": 188,
+    "family": "mixed",
+    "input_source": "hidden_log",
+    "kind": "single",
+    "locality": "unbounded",
+    "program": "triage_build_log",
+    "split": "DEV",
+    "subcalls": 336,
+    "tasks": 58
+   },
+   {
+    "accuracy": 0.1172,
+    "accuracy_answered": 0.1172,
+    "answer_rate": 1.0,
+    "answered": 418,
+    "checked": 418,
+    "checked_answered": 418,
+    "correct": 49,
+    "family": "mixed",
+    "input_source": "hidden_log",
+    "kind": "composite2",
+    "locality": "bounded",
+    "program": "triage_build_log",
+    "split": "PROSPECTIVE",
+    "subcalls": 418,
+    "tasks": 33
+   },
+   {
+    "accuracy": 0.1746,
+    "accuracy_answered": 0.1746,
+    "answer_rate": 1.0,
+    "answered": 418,
+    "checked": 418,
+    "checked_answered": 418,
+    "correct": 73,
+    "family": "mixed",
+    "input_source": "hidden_log",
+    "kind": "composite2",
+    "locality": "unbounded",
+    "program": "triage_build_log",
+    "split": "PROSPECTIVE",
+    "subcalls": 418,
+    "tasks": 33
+   },
+   {
+    "accuracy": 0.1795,
+    "accuracy_answered": 0.1795,
+    "answer_rate": 1.0,
+    "answered": 78,
+    "checked": 78,
+    "checked_answered": 78,
+    "correct": 14,
+    "family": "mixed",
+    "input_source": "hidden_log",
+    "kind": "composite3",
+    "locality": "bounded",
+    "program": "triage_build_log",
+    "split": "PROSPECTIVE",
+    "subcalls": 78,
+    "tasks": 5
+   },
+   {
+    "accuracy": 0.2821,
+    "accuracy_answered": 0.2821,
+    "answer_rate": 1.0,
+    "answered": 78,
+    "checked": 78,
+    "checked_answered": 78,
+    "correct": 22,
+    "family": "mixed",
+    "input_source": "hidden_log",
+    "kind": "composite3",
+    "locality": "unbounded",
+    "program": "triage_build_log",
+    "split": "PROSPECTIVE",
+    "subcalls": 78,
+    "tasks": 5
+   },
+   {
+    "accuracy": 0.1285,
+    "accuracy_answered": 0.1285,
+    "answer_rate": 1.0,
+    "answered": 568,
+    "checked": 568,
+    "checked_answered": 568,
+    "correct": 73,
+    "family": "mixed",
+    "input_source": "hidden_log",
+    "kind": "single",
+    "locality": "bounded",
+    "program": "triage_build_log",
+    "split": "PROSPECTIVE",
+    "subcalls": 568,
+    "tasks": 85
+   },
+   {
+    "accuracy": 0.2007,
+    "accuracy_answered": 0.2007,
+    "answer_rate": 1.0,
+    "answered": 568,
+    "checked": 568,
+    "checked_answered": 568,
+    "correct": 114,
+    "family": "mixed",
+    "input_source": "hidden_log",
+    "kind": "single",
+    "locality": "unbounded",
+    "program": "triage_build_log",
+    "split": "PROSPECTIVE",
+    "subcalls": 568,
+    "tasks": 85
+   }
+  ],
+  "probe_outcomes": {
+   "dev|decode_diagnostic": {
+    "accepted": 180,
+    "skipped": 140
+   },
+   "dev|locate_entry_points": {
+    "accepted": 70,
+    "skipped": 90
+   },
+   "dev|profile_hotspots": {
+    "skipped": 80
+   },
+   "dev|triage_build_log": {
+    "accepted": 128
+   },
+   "heldout|decode_diagnostic": {
+    "abstained": 6,
+    "accepted": 642,
+    "skipped": 336
+   },
+   "heldout|locate_entry_points": {
+    "accepted": 316,
+    "skipped": 348
+   },
+   "heldout|profile_hotspots": {
+    "skipped": 246
+   },
+   "heldout|triage_build_log": {
+    "accepted": 484
+   }
+  }
+ },
+ "frozen_match": true,
+ "frozen_sha256": "ba787b8799a55fa232768746bebe9061dfa04f3be9adf1c544927c18a54a4a88",
+ "gatekeeping": {
+  "alpha": 0.05,
+  "decisions": {
+   "C1-NI": {
+    "holds": false,
+    "level": 0.00375,
+    "needs": [
+     "eval:stock",
+     "eval:h0",
+     "eval:h0p",
+     "eval:h0p-nohooks",
+     "eval:h0p-unbounded"
+    ],
+    "p": null,
+    "p_holm": null,
+    "reject": false,
+    "slice_status": "not yet run",
+    "tested": false
+   },
+   "CG-1": {
+    "holds": false,
+    "level": 0.00375,
+    "needs": [
+     "eval:h0",
+     "eval:h0p"
+    ],
+    "p": null,
+    "p_holm": null,
+    "reject": false,
+    "slice_status": "not yet run",
+    "tested": false
+   },
+   "LID-1": {
+    "holds": false,
+    "level": 0.005,
+    "needs": [
+     "eval:stock",
+     "eval:h0",
+     "eval:h0p",
+     "eval:h0p-nohooks",
+     "eval:h0p-unbounded"
+    ],
+    "p": null,
+    "p_holm": null,
+    "reject": false,
+    "slice_status": "not yet run",
+    "tested": false
+   },
+   "LID-2": {
+    "available": true,
+    "extra_condition": "level: held-out LM above the rule and always-NONE baselines (semantic family: the fault-site questions; nominal alpha)",
+    "holds": false,
+    "level": 0.0225,
+    "p": 0.88706,
+    "p_holm": null,
+    "reject": false,
+    "slice_status": "decided",
+    "tested": true
+   },
+   "LID-3a": {
+    "holds": false,
+    "level": 0.00375,
+    "needs": [
+     "eval:stock",
+     "eval:h0",
+     "eval:h0p",
+     "eval:h0p-nohooks",
+     "eval:h0p-unbounded"
+    ],
+    "p": null,
+    "p_holm": null,
+    "reject": false,
+    "slice_status": "not yet run",
+    "tested": false
+   },
+   "LID-3b": {
+    "holds": false,
+    "level": 0.00375,
+    "needs": [
+     "probe",
+     "eval:stock",
+     "eval:h0",
+     "eval:h0p",
+     "eval:h0p-nohooks",
+     "eval:h0p-unbounded"
+    ],
+    "p": null,
+    "p_holm": null,
+    "reject": false,
+    "slice_status": "not yet run",
+    "tested": false
+   },
+   "LID-4": {
+    "holds": false,
+    "level": 0.00375,
+    "needs": [
+     "eval:stock",
+     "eval:h0",
+     "eval:h0p",
+     "eval:h0p-nohooks",
+     "eval:h0p-unbounded"
+    ],
+    "p": null,
+    "p_holm": null,
+    "reject": false,
+    "slice_status": "not yet run",
+    "tested": false
+   },
+   "LID-5": {
+    "available": true,
+    "extra_condition": null,
+    "holds": false,
+    "level": 0.00375,
+    "p": 0.990967,
+    "p_holm": null,
+    "reject": false,
+    "slice_status": "decided",
+    "tested": true
+   }
+  },
+  "gate_alpha": 0.005,
+  "gated": [
+   "C1-NI",
+   "LID-3a",
+   "LID-3b",
+   "LID-4"
+  ],
+  "procedure": "slice: fixed worst-case levels (weighted Bonferroni; LID-1 0.005, LID-2 0.0225, LID-3a 0.00375, C1-NI 0.00375, LID-4 0.00375, LID-5 0.00375, LID-3b 0.00375, CG-1 0.00375; secondary 0.0045455 each); LID-1 gates C1-NI, LID-3a, LID-3b, LID-4 only",
+  "stages": [
+   {
+    "gate_passed": false,
+    "hypotheses": [
+     "LID-1"
+    ],
+    "stage": 1,
+    "tested": false
+   },
+   {
+    "gate_passed": false,
+    "hypotheses": [
+     "LID-2",
+     "LID-3a",
+     "C1-NI",
+     "LID-4",
+     "LID-5",
+     "LID-3b",
+     "CG-1"
+    ],
+    "stage": 2,
+    "tested": true
+   }
+  ],
+  "weights": {
+   "C1-NI": 1.0,
+   "CG-1": 1.0,
+   "LID-2": 6.0,
+   "LID-3a": 1.0,
+   "LID-3b": 1.0,
+   "LID-4": 1.0,
+   "LID-5": 1.0
+  }
+ },
+ "holm_secondary": {
+  "C2-E": {
+   "holds": false,
+   "level": 0.004545,
+   "needs": [
+    "eval:h0p"
+   ],
+   "p": null,
+   "p_holm": null,
+   "reject": false,
+   "slice_status": "not yet run",
+   "tested": false
+  },
+  "C2-PE": {
+   "available": true,
+   "extra_condition": null,
+   "holds": false,
+   "level": 0.004545,
+   "p": 0.005535,
+   "p_holm": null,
+   "reject": false,
+   "slice_status": "decided",
+   "tested": true
+  },
+  "CAUS-1:interaction": {
+   "holds": false,
+   "level": 0.004545,
+   "needs": [
+    "eval:h0",
+    "eval:h0p",
+    "eval:s1-noprog",
+    "eval:s1"
+   ],
+   "p": null,
+   "p_holm": null,
+   "reject": false,
+   "slice_status": "not yet run",
+   "tested": false
+  },
+  "CAUS-1:programs": {
+   "holds": false,
+   "level": 0.004545,
+   "needs": [
+    "eval:h0",
+    "eval:h0p",
+    "eval:s1-noprog",
+    "eval:s1"
+   ],
+   "p": null,
+   "p_holm": null,
+   "reject": false,
+   "slice_status": "not yet run",
+   "tested": false
+  },
+  "CAUS-1:tree": {
+   "holds": false,
+   "level": 0.004545,
+   "needs": [
+    "eval:h0",
+    "eval:h0p",
+    "eval:s1-noprog",
+    "eval:s1"
+   ],
+   "p": null,
+   "p_holm": null,
+   "reject": false,
+   "slice_status": "not yet run",
+   "tested": false
+  },
+  "CAUS-2": {
+   "holds": false,
+   "level": 0.004545,
+   "needs": [
+    "streams"
+   ],
+   "p": null,
+   "p_holm": null,
+   "reject": false,
+   "slice_status": "not yet run",
+   "tested": false
+  },
+  "CG-M": {
+   "available": true,
+   "extra_condition": null,
+   "holds": false,
+   "level": 0.004545,
+   "p": 0.008799,
+   "p_holm": null,
+   "reject": false,
+   "slice_status": "decided",
+   "tested": true
+  },
+  "CG-M:rule": {
+   "available": true,
+   "extra_condition": null,
+   "holds": false,
+   "level": 0.004545,
+   "p": 0.225332,
+   "p_holm": null,
+   "reject": false,
+   "slice_status": "decided",
+   "tested": true
+  },
+  "RET-1:s1": {
+   "holds": false,
+   "level": 0.004545,
+   "needs": [
+    "eval:h0p",
+    "eval:s1"
+   ],
+   "p": null,
+   "p_holm": null,
+   "reject": false,
+   "slice_status": "not yet run",
+   "tested": false
+  },
+  "RET-1:s2": {
+   "holds": false,
+   "level": 0.004545,
+   "needs": [
+    "eval:h0p",
+    "eval:s2"
+   ],
+   "p": null,
+   "p_holm": null,
+   "reject": false,
+   "slice_status": "not yet run",
+   "tested": false
+  },
+  "RET-2": {
+   "holds": false,
+   "level": 0.004545,
+   "needs": [
+    "eval:h0p",
+    "eval:s1",
+    "eval:bo4:h0p"
+   ],
+   "p": null,
+   "p_holm": null,
+   "reject": false,
+   "slice_status": "not yet run",
+   "tested": false
+  }
+ },
+ "labels": {
+  "check_labels": 11728,
+  "decomposition_labels": 1400,
+  "files_meta_rows": 1,
+  "labeller_sha256": [
+   "ba787b8799a55fa232768746bebe9061dfa04f3be9adf1c544927c18a54a4a88"
+  ]
+ },
+ "lid_inputs": {
+  "c1_margin": 0.0434,
+  "prefix_k": 11,
+  "rep": "prefix_abstract",
+  "source": "thresholds file"
+ },
+ "lid_verdict": {
+  "composition": {
+   "CG-1": "not shown",
+   "CG-M (secondary)": "not shown"
+  },
+  "composition_claims": {
+   "mechanism_level_secondary": false,
+   "outcome_level": false
+  },
+  "condition_1": false,
+  "condition_2": "fails",
+  "condition_2_by_family": {
+   "micro": "materially_lower",
+   "semantic": "inconclusive"
+  },
+  "condition_2_level": {
+   "families": {
+    "micro": {
+     "applicable": false,
+     "holds": true,
+     "reason": "micro checks are labelled by the kernel's own rules (the category, pointer and relation oracles): the rule baseline is their ground truth, and no other non-LM baseline is recorded"
+    },
+    "semantic": {
+     "alpha": 0.05,
+     "applicable": true,
+     "baselines": {
+      "always_none": {
+       "available": true,
+       "ci90": [
+        -0.253988,
+        0.099418
+       ],
+       "clusters": 42,
+       "estimate": -0.089286,
+       "holds": false,
+       "p": 0.792259
+      },
+      "rule": {
+       "available": true,
+       "ci90": [
+        0.26448,
+        0.445531
+       ],
+       "clusters": 42,
+       "estimate": 0.354323,
+       "holds": true,
+       "p": 0.0
+      }
+     },
+     "holds": false,
+     "test": "one-sided paired difference LM - baseline on the held-out sub-calls (H0 <= 0), studentized cluster bootstrap SE, nominal alpha; a condition, not a Holm test"
+    }
+   },
+   "holds": false
+  },
+  "condition_2_semantic_kinds": [
+   "fault_site"
+  ],
+  "condition_2_strata_lower": [],
+  "coverage_headline_executor": null,
+  "gate": false,
+  "holds": {
+   "C1-NI": false,
+   "CG-1": false,
+   "LID-1": false,
+   "LID-2": false,
+   "LID-3a": false,
+   "LID-3b": false,
+   "LID-4": false,
+   "LID-5": false
+  },
+  "lid4_counts": false,
+  "lid5_descriptive": {
+   "deadlines_equal": true,
+   "label": "beside LID-5 (one-sided, bounded better), descriptive: decision 3",
+   "lid5_holds": false,
+   "refused_as_incorrect": {
+    "available": true,
+    "ci95": [
+     -0.040169,
+     -0.006993
+    ],
+    "estimate": -0.022736,
+    "n_clusters": 21,
+    "n_tasks": 64,
+    "p": 0.990967,
+    "reason": null
+   },
+   "refused_as_missing": {
+    "available": true,
+    "ci95": [
+     -0.040169,
+     -0.006993
+    ],
+    "estimate": -0.022736,
+    "n_clusters": 21,
+    "n_tasks": 64,
+    "p": 0.990967,
+    "reason": null
+   },
+   "reverse_direction_by_family": {
+    "all_checks": {
+     "ci95": [
+      0.006993,
+      0.040169
+     ],
+     "clusters": 21,
+     "estimate": 0.022736,
+     "tasks": 64
+    },
+    "micro": {
+     "ci95": [
+      -0.000558,
+      0.02218
+     ],
+     "clusters": 21,
+     "estimate": 0.009084,
+     "tasks": 64
+    },
+    "same_change": {
+     "ci95": [
+      -0.008102,
+      0.027778
+     ],
+     "clusters": 18,
+     "estimate": 0.005787,
+     "tasks": 47
+    },
+    "semantic": {
+     "ci95": [
+      0.1749,
+      0.363383
+     ],
+     "clusters": 21,
+     "estimate": 0.269444,
+     "tasks": 64
+    }
+   },
+   "reverse_direction_heldout": {
+    "ci95": [
+     0.006993,
+     0.040169
+    ],
+    "clusters": 21,
+    "estimate": 0.022736,
+    "tasks": 64
+   },
+   "units_without_refusals": {
+    "available": true,
+    "ci95": [
+     -0.040169,
+     -0.006993
+    ],
+    "estimate": -0.022736,
+    "n_clusters": 21,
+    "n_tasks": 64,
+    "p": 0.990967,
+    "reason": null
+   }
+  },
+  "notes": [
+   "Condition 2 by family (descriptive): micro materially_lower, semantic inconclusive",
+   "LID-3b (gap explained by both 1 - similarity and sub-call error): not tested (LID-1 gate)",
+   "Scope of the verdict: seed programs plus hooks",
+   "LID-5 (one-sided: bounded better) not shown; beside it, descriptive (decision 3): whole-file - bounded on held-out tasks 0.023 [0.007, 0.040]; bounded - whole-file with deadline-refused sub-calls as missing -0.023 [-0.040, -0.007]; same deadline in both localities: True",
+   "Same change (descriptive since decision 4; not part of Condition 2): balanced accuracy DEV 0.500, held-out 0.492, held-out - DEV -0.008 [-0.018, -0.001]; DEV YES prevalence 0.396"
+  ],
+  "same_change_descriptive": {
+   "decision": "decision 4 (2026-12-19): same change left LID-2's semantic family; reported, never tested",
+   "descriptive": true,
+   "dev": {
+    "accuracy": 0.603774,
+    "balanced_accuracy": 0.5,
+    "labelled": 106,
+    "no": 64,
+    "rule_accuracy": 1.0,
+    "rule_balanced_accuracy": 1.0,
+    "tasks": 24,
+    "tnr": 1.0,
+    "tpr": 0.0,
+    "yes": 42,
+    "yes_prevalence": 0.396226
+   },
+   "heldout": {
+    "accuracy": 0.965438,
+    "balanced_accuracy": 0.491784,
+    "labelled": 434,
+    "no": 426,
+    "rule_accuracy": 1.0,
+    "rule_balanced_accuracy": 1.0,
+    "tasks": 83,
+    "tnr": 0.983568,
+    "tpr": 0.0,
+    "yes": 8,
+    "yes_prevalence": 0.018433
+   },
+   "heldout_minus_dev": {
+    "accuracy": {
+     "available": true,
+     "ci90": [
+      0.057574,
+      0.604277
+     ],
+     "ci95": [
+      0.011085,
+      0.642681
+     ],
+     "dev": 0.603774,
+     "estimate": 0.361664,
+     "heldout": 0.965438
+    },
+    "balanced_accuracy": {
+     "available": true,
+     "ci90": [
+      -0.016169,
+      -0.001276
+     ],
+     "ci95": [
+      -0.017792,
+      -0.001116
+     ],
+     "dev": 0.603774,
+     "estimate": -0.008216,
+     "heldout": 0.965438,
+     "reason": null
+    },
+    "label": "held-out minus DEV (descriptive; no test)"
+   },
+   "holdout": {
+    "accuracy": null,
+    "balanced_accuracy": null,
+    "labelled": 0,
+    "no": 0,
+    "rule_accuracy": null,
+    "rule_balanced_accuracy": null,
+    "tasks": 0,
+    "tnr": null,
+    "tpr": null,
+    "yes": 0,
+    "yes_prevalence": null
+   },
+   "superseded_prevalence_rule": {
+    "applied": false,
+    "dev_labelled": 106,
+    "dev_yes": 42,
+    "former_floor": 0.1,
+    "former_outcome": "would have kept same change",
+    "note": "superseded by decision 4: same change is descriptive whatever its prevalence",
+    "prevalence": 0.396226
+   }
+  },
+  "scope": "seed programs plus hooks",
+  "slice": true,
+  "verdict": "deferred (slice analysis): the LID verdict comes only from the final analysis; this slice decides C2-PE, CG-M, CG-M:rule, LID-2, LID-5 at fixed worst-case levels, and the other tests are not yet run"
+ },
+ "mode": "confirmatory",
+ "not_a_predictor": "lid_telemetry's three-valued LID status embeds the run's own reward (neighbour-reward gap); it is never used as a predictor",
+ "omitted": [],
+ "primary": {
+  "C1-NI": {
+   "available": false,
+   "id": "C1-NI",
+   "not_yet_run": true,
+   "p": null,
+   "reason": "not yet run: inputs incomplete (needs eval:stock, eval:h0, eval:h0p, eval:h0p-nohooks, eval:h0p-unbounded)"
+  },
+  "CG-1": {
+   "available": false,
+   "id": "CG-1",
+   "not_yet_run": true,
+   "p": null,
+   "reason": "not yet run: inputs incomplete (needs eval:h0, eval:h0p)"
+  },
+  "LID-1": {
+   "available": false,
+   "id": "LID-1",
+   "not_yet_run": true,
+   "p": null,
+   "reason": "not yet run: inputs incomplete (needs eval:stock, eval:h0, eval:h0p, eval:h0p-nohooks, eval:h0p-unbounded)"
+  },
+  "LID-2": {
+   "available": true,
+   "ci90_by_family": {
+    "micro": [
+     -0.307726,
+     -0.064183
+    ],
+    "semantic": [
+     -0.185279,
+     0.03627
+    ]
+   },
+   "ci95": null,
+   "determinable_flag": false,
+   "estimand": "held-out minus DEV probe sub-call score per family (micro, semantic); every family non-inferior",
+   "estimate": {
+    "micro": -0.193115,
+    "semantic": -0.077485
+   },
+   "extra_condition": false,
+   "extra_condition_text": "level: held-out LM above the rule and always-NONE baselines (semantic family: the fault-site questions; nominal alpha)",
+   "families": {
+    "micro": {
+     "answered_only": {
+      "available": true,
+      "ci90": [
+       -0.305296,
+       -0.06475
+      ],
+      "ci95": [
+       -0.320575,
+       -0.037472
+      ],
+      "clusters_min": 25,
+      "dev": 0.71934,
+      "dev_subcalls": 424,
+      "dev_tasks": 40,
+      "estimate": -0.193115,
+      "heldout": 0.507246,
+      "heldout_subcalls": 1656,
+      "heldout_tasks": 123,
+      "materially_lower": true,
+      "p_mc_se": 0.007199,
+      "p_noninferiority": 0.887327,
+      "p_percentile": 0.882559,
+      "se": 0.073312
+     },
+     "available": true,
+     "by_kind": {
+      "dev|single": {
+       "accuracy": 0.71934,
+       "subcalls": 424
+      },
+      "heldout|composite2": {
+       "accuracy": 0.484177,
+       "subcalls": 632
+      },
+      "heldout|composite3": {
+       "accuracy": 0.483051,
+       "subcalls": 118
+      },
+      "heldout|single": {
+       "accuracy": 0.52649,
+       "subcalls": 906
+      }
+     },
+     "by_stratum": {
+      "decode_diagnostic": {
+       "dev": 0.953488,
+       "dev_subcalls": 172,
+       "heldout": 0.890203,
+       "heldout_subcalls": 592
+      },
+      "triage_build_log": {
+       "dev": 0.559524,
+       "dev_subcalls": 252,
+       "heldout": 0.294173,
+       "heldout_subcalls": 1064
+      }
+     },
+     "ci90": [
+      -0.307726,
+      -0.064183
+     ],
+     "ci95": [
+      -0.328409,
+      -0.039599
+     ],
+     "determinable": {
+      "dev": {
+       "determinable": 424,
+       "dispatched": 432,
+       "share": 0.981481
+      },
+      "difference": -0.01079,
+      "flag": false,
+      "flag_rule": "|held-out - DEV| > 0.05",
+      "heldout": {
+       "determinable": 1656,
+       "dispatched": 1706,
+       "share": 0.970692
+      },
+      "holdout": {
+       "determinable": 0,
+       "dispatched": 0,
+       "share": null
+      }
+     },
+     "dev_accuracy": 0.71934,
+     "dev_composites": {
+      "accuracy": 0.666667,
+      "descriptive": "DEV composites (run after the freeze only) vs DEV singles",
+      "subcalls": 216
+     },
+     "dev_subcalls": 424,
+     "dev_tasks": 40,
+     "estimand": "held-out minus DEV probe sub-call score, micro checks (correct / dispatched; measurement-only inputs, bounded locality), standardized to the held-out stratum mix",
+     "estimate": -0.193115,
+     "family": "micro",
+     "heldout_accuracy": 0.507246,
+     "heldout_subcalls": 1656,
+     "heldout_tasks": 123,
+     "id": "LID-2:micro",
+     "level": {
+      "applicable": false,
+      "holds": true,
+      "reason": "micro checks are labelled by the kernel's own rules (the category, pointer and relation oracles): the rule baseline is their ground truth, and no other non-LM baseline is recorded"
+     },
+     "margin": 0.1,
+     "materially_lower": true,
+     "materially_lower_strata": {
+      "composites": false,
+      "depth3": false
+     },
+     "method_length": {
+      "label": "held-out minus DEV by the target method's length (< 4 lines: allowed only in the probe-only panel; descriptive)",
+      "strata": {
+       "long (>= 4 lines)": {
+        "available": true,
+        "ci90": [
+         -0.280753,
+         0.000957
+        ],
+        "estimate": -0.144429,
+        "heldout": 0.560976,
+        "heldout_subcalls": 902,
+        "heldout_tasks": 64
+       },
+       "short (< 4 lines)": {
+        "available": true,
+        "ci90": [
+         -0.37805,
+         -0.112108
+        ],
+        "estimate": -0.251358,
+        "heldout": 0.442971,
+        "heldout_subcalls": 754,
+        "heldout_tasks": 59
+       }
+      }
+     },
+     "p": 0.88706,
+     "p_mc_se": 0.003146,
+     "realism": {
+      "accuracy": {
+       "hidden_log": 0.589215,
+       "public_probe": null
+      },
+      "available": false,
+      "reason": "0 tasks with both input sources"
+     },
+     "strata": {
+      "composites": {
+       "available": true,
+       "ci90": [
+        -0.02419,
+        0.003481
+       ],
+       "ci95": [
+        -0.027146,
+        0.00608
+       ],
+       "clusters": 38,
+       "composites": 38,
+       "estimand": "held-out composite minus its own constituents (single tasks)",
+       "estimate": -0.010872,
+       "materially_lower": false
+      },
+      "depth3": {
+       "available": true,
+       "ci90": [
+        -0.070909,
+        0.015303
+       ],
+       "ci95": [
+        -0.08,
+        0.018182
+       ],
+       "clusters": 5,
+       "composites": 5,
+       "estimand": "held-out composite minus its own constituents (single tasks)",
+       "estimate": -0.023636,
+       "materially_lower": false
+      }
+     },
+     "test": "one-sided non-inferiority (H0: difference <= -margin), studentized with the stratified cluster-bootstrap SE",
+     "unattributed_unanswered": 0,
+     "unstandardized": {
+      "ci90": [
+       -0.321101,
+       -0.094212
+      ],
+      "dev": 0.71934,
+      "estimate": -0.212093,
+      "heldout": 0.507246
+     },
+     "worst_case": {
+      "ci90": [
+       -0.32565,
+       -0.089214
+      ],
+      "estimate": -0.2154,
+      "rule": "held-out undeterminable sub-calls of the family scored incorrect; strata without the truth class (it is unknown for them)",
+      "same_strata_without_it": -0.193115
+     }
+    },
+    "semantic": {
+     "answered_only": {
+      "available": true,
+      "ci90": [
+       -0.187481,
+       0.037096
+      ],
+      "ci95": [
+       -0.211215,
+       0.058087
+      ],
+      "clusters_min": 25,
+      "dev": 0.595238,
+      "dev_subcalls": 252,
+      "dev_tasks": 40,
+      "estimate": -0.077485,
+      "heldout": 0.504699,
+      "heldout_subcalls": 1064,
+      "heldout_tasks": 123,
+      "materially_lower": false,
+      "p_mc_se": 0.010699,
+      "p_noninferiority": 0.373867,
+      "p_percentile": 0.354823,
+      "se": 0.067802
+     },
+     "available": true,
+     "by_kind": {
+      "dev|single": {
+       "accuracy": 0.595238,
+       "subcalls": 252
+      },
+      "heldout|composite2": {
+       "accuracy": 0.504785,
+       "subcalls": 418
+      },
+      "heldout|composite3": {
+       "accuracy": 0.487179,
+       "subcalls": 78
+      },
+      "heldout|single": {
+       "accuracy": 0.507042,
+       "subcalls": 568
+      }
+     },
+     "by_stratum": {
+      "triage_build_log|fault_site|attainable|-": {
+       "dev": 0.925926,
+       "dev_subcalls": 108,
+       "heldout": 0.895833,
+       "heldout_subcalls": 432
+      },
+      "triage_build_log|fault_site|unattainable|-": {
+       "dev": 0.347222,
+       "dev_subcalls": 144,
+       "heldout": 0.237342,
+       "heldout_subcalls": 632
+      }
+     },
+     "ci90": [
+      -0.185279,
+      0.03627
+     ],
+     "ci95": [
+      -0.207627,
+      0.056519
+     ],
+     "determinable": {
+      "dev": {
+       "determinable": 252,
+       "dispatched": 252,
+       "share": 1.0
+      },
+      "difference": 0.0,
+      "flag": false,
+      "flag_rule": "|held-out - DEV| > 0.05",
+      "heldout": {
+       "determinable": 1064,
+       "dispatched": 1064,
+       "share": 1.0
+      },
+      "holdout": {
+       "determinable": 0,
+       "dispatched": 0,
+       "share": null
+      }
+     },
+     "dev_accuracy": 0.595238,
+     "dev_composites": {
+      "accuracy": 0.768657,
+      "descriptive": "DEV composites (run after the freeze only) vs DEV singles",
+      "subcalls": 134
+     },
+     "dev_subcalls": 252,
+     "dev_tasks": 40,
+     "estimand": "held-out minus DEV probe sub-call score, semantic checks (correct / dispatched; measurement-only inputs, bounded locality), standardized to the held-out stratum mix; semantic kinds ['fault_site']",
+     "estimate": -0.077485,
+     "family": "semantic",
+     "fault_site_profile": {
+      "dev": {
+       "always_none_accuracy": 0.571429,
+       "attainable_ceiling": 0.428571,
+       "listed_rate": 1.0,
+       "lm_accuracy": 0.595238,
+       "lm_minus_rule": 0.396825,
+       "lm_none_rate": 0.198413,
+       "rule_accuracy": 0.198413,
+       "subcalls": 252
+      },
+      "heldout": {
+       "always_none_accuracy": 0.593985,
+       "attainable_ceiling": 0.406015,
+       "listed_rate": 1.0,
+       "lm_accuracy": 0.504699,
+       "lm_minus_rule": 0.354323,
+       "lm_none_rate": 0.142857,
+       "rule_accuracy": 0.150376,
+       "subcalls": 1064
+      },
+      "holdout": {
+       "always_none_accuracy": null,
+       "attainable_ceiling": null,
+       "listed_rate": null,
+       "lm_accuracy": null,
+       "lm_minus_rule": null,
+       "lm_none_rate": null,
+       "rule_accuracy": null,
+       "subcalls": 0
+      },
+      "holdout_faults": {
+       "always_none_accuracy": null,
+       "attainable_ceiling": null,
+       "listed_rate": null,
+       "lm_accuracy": null,
+       "lm_minus_rule": null,
+       "lm_none_rate": null,
+       "rule_accuracy": null,
+       "subcalls": 0
+      }
+     },
+     "heldout_accuracy": 0.504699,
+     "heldout_subcalls": 1064,
+     "heldout_tasks": 123,
+     "id": "LID-2:semantic",
+     "level": {
+      "alpha": 0.05,
+      "applicable": true,
+      "baselines": {
+       "always_none": {
+        "available": true,
+        "ci90": [
+         -0.253988,
+         0.099418
+        ],
+        "clusters": 42,
+        "estimate": -0.089286,
+        "holds": false,
+        "p": 0.792259
+       },
+       "rule": {
+        "available": true,
+        "ci90": [
+         0.26448,
+         0.445531
+        ],
+        "clusters": 42,
+        "estimate": 0.354323,
+        "holds": true,
+        "p": 0.0
+       }
+      },
+      "holds": false,
+      "test": "one-sided paired difference LM - baseline on the held-out sub-calls (H0 <= 0), studentized cluster bootstrap SE, nominal alpha; a condition, not a Holm test"
+     },
+     "margin": 0.1,
+     "margin_vs_dev_gain": {
+      "dev_lm_minus_rule_standardized": 0.396825,
+      "margin": 0.1,
+      "margin_exceeds_gain": false,
+      "note": "a held-out drop of the whole margin leaves the LM no better than the rule when the margin exceeds the DEV gain; the level condition (M1) covers that case"
+     },
+     "materially_lower": false,
+     "materially_lower_strata": {
+      "composites": false,
+      "depth3": false
+     },
+     "method_length": {
+      "label": "held-out minus DEV by the target method's length (< 4 lines: allowed only in the probe-only panel; descriptive)",
+      "strata": {
+       "long (>= 4 lines)": {
+        "available": true,
+        "ci90": [
+         -0.228133,
+         0.002121
+        ],
+        "estimate": -0.118708,
+        "heldout": 0.477113,
+        "heldout_subcalls": 568,
+        "heldout_tasks": 64
+       },
+       "short (< 4 lines)": {
+        "available": true,
+        "ci90": [
+         -0.160911,
+         0.098051
+        ],
+        "estimate": -0.030279,
+        "heldout": 0.53629,
+        "heldout_subcalls": 496,
+        "heldout_tasks": 59
+       }
+      }
+     },
+     "p": 0.373492,
+     "p_mc_se": 0.004767,
+     "realism": {
+      "accuracy": {
+       "hidden_log": 0.561518,
+       "public_probe": null
+      },
+      "available": false,
+      "reason": "0 tasks with both input sources"
+     },
+     "rule_baseline": {
+      "dev": 0.198413,
+      "dev_lm_minus_rule": 0.396825,
+      "first_frame_rule": {
+       "dev": 0.5,
+       "heldout": 0.458647,
+       "label": "the older first-production-frame rule (descriptive)"
+      },
+      "heldout": 0.150376,
+      "heldout_lm_minus_rule": 0.354323
+     },
+     "semantic_kinds": [
+      "fault_site"
+     ],
+     "strata": {
+      "composites": {
+       "available": true,
+       "ci90": [
+        -0.065878,
+        0.00138
+       ],
+       "ci95": [
+        -0.073601,
+        0.006269
+       ],
+       "clusters": 38,
+       "composites": 38,
+       "estimand": "held-out composite minus its own constituents (single tasks)",
+       "estimate": -0.031657,
+       "materially_lower": false
+      },
+      "depth3": {
+       "available": true,
+       "ci90": [
+        0.011905,
+        0.091667
+       ],
+       "ci95": [
+        0.005952,
+        0.1
+       ],
+       "clusters": 5,
+       "composites": 5,
+       "estimand": "held-out composite minus its own constituents (single tasks)",
+       "estimate": 0.04881,
+       "materially_lower": false
+      }
+     },
+     "test": "one-sided non-inferiority (H0: difference <= -margin), studentized with the stratified cluster-bootstrap SE",
+     "unattributed_unanswered": 0,
+     "unstandardized": {
+      "ci90": [
+       -0.250937,
+       0.067681
+      ],
+      "dev": 0.595238,
+      "estimate": -0.090539,
+      "heldout": 0.504699
+     },
+     "worst_case": {
+      "ci90": [
+       -0.250937,
+       0.067681
+      ],
+      "estimate": -0.090539,
+      "rule": "held-out undeterminable sub-calls of the family scored incorrect; strata without the truth class (it is unknown for them)",
+      "same_strata_without_it": -0.090539
+     }
+    }
+   },
+   "id": "LID-2",
+   "level": {
+    "families": {
+     "micro": {
+      "applicable": false,
+      "holds": true,
+      "reason": "micro checks are labelled by the kernel's own rules (the category, pointer and relation oracles): the rule baseline is their ground truth, and no other non-LM baseline is recorded"
+     },
+     "semantic": {
+      "alpha": 0.05,
+      "applicable": true,
+      "baselines": {
+       "always_none": {
+        "available": true,
+        "ci90": [
+         -0.253988,
+         0.099418
+        ],
+        "clusters": 42,
+        "estimate": -0.089286,
+        "holds": false,
+        "p": 0.792259
+       },
+       "rule": {
+        "available": true,
+        "ci90": [
+         0.26448,
+         0.445531
+        ],
+        "clusters": 42,
+        "estimate": 0.354323,
+        "holds": true,
+        "p": 0.0
+       }
+      },
+      "holds": false,
+      "test": "one-sided paired difference LM - baseline on the held-out sub-calls (H0 <= 0), studentized cluster bootstrap SE, nominal alpha; a condition, not a Holm test"
+     }
+    },
+    "holds": false
+   },
+   "margin": {
+    "micro": 0.1,
+    "semantic": 0.1
+   },
+   "materially_lower": true,
+   "materially_lower_strata": {
+    "micro:composites": false,
+    "micro:depth3": false,
+    "semantic:composites": false,
+    "semantic:depth3": false
+   },
+   "p": 0.88706,
+   "p_by_family": {
+    "micro": 0.88706,
+    "semantic": 0.373492
+   },
+   "p_mc_se": 0.004767,
+   "same_change_descriptive": {
+    "decision": "decision 4 (2026-12-19): same change left LID-2's semantic family; reported, never tested",
+    "descriptive": true,
+    "dev": {
+     "accuracy": 0.603774,
+     "balanced_accuracy": 0.5,
+     "labelled": 106,
+     "no": 64,
+     "rule_accuracy": 1.0,
+     "rule_balanced_accuracy": 1.0,
+     "tasks": 24,
+     "tnr": 1.0,
+     "tpr": 0.0,
+     "yes": 42,
+     "yes_prevalence": 0.396226
+    },
+    "heldout": {
+     "accuracy": 0.965438,
+     "balanced_accuracy": 0.491784,
+     "labelled": 434,
+     "no": 426,
+     "rule_accuracy": 1.0,
+     "rule_balanced_accuracy": 1.0,
+     "tasks": 83,
+     "tnr": 0.983568,
+     "tpr": 0.0,
+     "yes": 8,
+     "yes_prevalence": 0.018433
+    },
+    "heldout_minus_dev": {
+     "accuracy": {
+      "available": true,
+      "ci90": [
+       0.057574,
+       0.604277
+      ],
+      "ci95": [
+       0.011085,
+       0.642681
+      ],
+      "dev": 0.603774,
+      "estimate": 0.361664,
+      "heldout": 0.965438
+     },
+     "balanced_accuracy": {
+      "available": true,
+      "ci90": [
+       -0.016169,
+       -0.001276
+      ],
+      "ci95": [
+       -0.017792,
+       -0.001116
+      ],
+      "dev": 0.603774,
+      "estimate": -0.008216,
+      "heldout": 0.965438,
+      "reason": null
+     },
+     "label": "held-out minus DEV (descriptive; no test)"
+    },
+    "holdout": {
+     "accuracy": null,
+     "balanced_accuracy": null,
+     "labelled": 0,
+     "no": 0,
+     "rule_accuracy": null,
+     "rule_balanced_accuracy": null,
+     "tasks": 0,
+     "tnr": null,
+     "tpr": null,
+     "yes": 0,
+     "yes_prevalence": null
+    },
+    "superseded_prevalence_rule": {
+     "applied": false,
+     "dev_labelled": 106,
+     "dev_yes": 42,
+     "former_floor": 0.1,
+     "former_outcome": "would have kept same change",
+     "note": "superseded by decision 4: same change is descriptive whatever its prevalence",
+     "prevalence": 0.396226
+    }
+   },
+   "semantic_kinds": [
+    "fault_site"
+   ],
+   "test": "intersection-union of one-sided non-inferiority tests (p = max over families)"
+  },
+  "LID-3a": {
+   "available": false,
+   "id": "LID-3a",
+   "not_yet_run": true,
+   "p": null,
+   "reason": "not yet run: inputs incomplete (needs eval:stock, eval:h0, eval:h0p, eval:h0p-nohooks, eval:h0p-unbounded)"
+  },
+  "LID-3b": {
+   "available": false,
+   "id": "LID-3b",
+   "not_yet_run": true,
+   "p": null,
+   "reason": "not yet run: inputs incomplete (needs probe, eval:stock, eval:h0, eval:h0p, eval:h0p-nohooks, eval:h0p-unbounded)"
+  },
+  "LID-4": {
+   "available": false,
+   "id": "LID-4",
+   "not_yet_run": true,
+   "p": null,
+   "reason": "not yet run: inputs incomplete (needs eval:stock, eval:h0, eval:h0p, eval:h0p-nohooks, eval:h0p-unbounded)"
+  },
+  "LID-5": {
+   "alternative": "greater",
+   "answered_only": {
+    "estimate": -0.022736,
+    "label": "damage among answered sub-calls only (H4 sensitivity)",
+    "tasks": 64
+   },
+   "available": true,
+   "by_family": {
+    "micro": {
+     "mean_damage": -0.009084,
+     "tasks": 64
+    },
+    "same_change": {
+     "descriptive": "same change (decision 4)",
+     "mean_damage": -0.005787,
+     "tasks": 47
+    },
+    "semantic": {
+     "mean_damage": -0.269444,
+     "tasks": 64
+    }
+   },
+   "ci90": [
+    -0.037242,
+    -0.009483
+   ],
+   "ci95": [
+    -0.040169,
+    -0.006993
+   ],
+   "deadlines": {
+    "by_program": {
+     "decode_diagnostic": {
+      "bounded": [
+       180.0
+      ],
+      "equal": true,
+      "unbounded": [
+       180.0
+      ]
+     },
+     "locate_entry_points": {
+      "bounded": [
+       180.0
+      ],
+      "equal": true,
+      "unbounded": [
+       180.0
+      ]
+     },
+     "profile_hotspots": {
+      "bounded": [
+       180.0
+      ],
+      "equal": true,
+      "unbounded": [
+       180.0
+      ]
+     },
+     "triage_build_log": {
+      "bounded": [
+       180.0
+      ],
+      "equal": true,
+      "unbounded": [
+       180.0
+      ]
+     }
+    },
+    "equal": true,
+    "note": "decision 3: both localities get the same deadline in probe mode; None: no call records `timeout_s`",
+    "recorded": true
+   },
+   "dev": {
+    "alternative": "two_sided",
+    "available": true,
+    "ci90": [
+     -0.045643,
+     -0.012167
+    ],
+    "ci95": [
+     -0.048883,
+     -0.010046
+    ],
+    "estimand": "the same on DEV single faults",
+    "estimate": -0.028048,
+    "id": "LID-5:DEV",
+    "n_clusters": 25,
+    "n_tasks": 40,
+    "null": 0.0,
+    "p": 0.003906,
+    "test": "exact sign-flip permutation on cluster means (two_sided)"
+   },
+   "estimand": "probe sub-call accuracy bounded - unbounded (whole-file), paired by input, held-out",
+   "estimate": -0.022736,
+   "every_unit": {
+    "estimate": -0.022736,
+    "tasks": 64
+   },
+   "id": "LID-5",
+   "kind_interaction": {
+    "composite_minus_single": {
+     "diff": -0.016996,
+     "n_a": 19,
+     "n_b": 45,
+     "p_greater": 0.8259,
+     "p_two_sided": 0.3465,
+     "permutations": 9999
+    },
+    "depth3_minus_depth2": {
+     "diff": -0.036749,
+     "n_a": 5,
+     "n_b": 14,
+     "p_greater": 0.8832,
+     "p_two_sided": 0.2728,
+     "permutations": 9999
+    },
+    "mean_composite": -0.036921,
+    "mean_single": -0.019926
+   },
+   "n_clusters": 21,
+   "n_tasks": 64,
+   "note": "the mediator (sub-call input locality) is manipulated by the kernel on fixed inputs",
+   "null": 0.0,
+   "outcome_contrast": {
+    "available": false,
+    "estimand": "natural use: full pass, program arm - its unbounded ablation (held-out)",
+    "id": "LID-5:outcome",
+    "n_tasks": 0,
+    "p": null,
+    "reason": "fewer than 2 clusters with both h0p and h0p-unbounded"
+   },
+   "p": 0.990967,
+   "per_task": {
+    "gson-composed-013d42c842": -0.02,
+    "gson-composed-1ad94904ef": 0.0,
+    "gson-composed-2ce44aff14": 0.0,
+    "gson-composed-365df3617b": -0.1857,
+    "gson-composed-36e14b9269": -0.125,
+    "gson-composed-43c332d61d": 0.0,
+    "gson-composed-7325e31cd3": -0.1143,
+    "gson-composed-78971f6500": -0.0143,
+    "gson-composed-7c3b042cfd": 0.0111,
+    "gson-composed-82f82f258c": 0.0,
+    "gson-composed-894bda06a2": 0.0,
+    "gson-composed-89fe93b534": -0.02,
+    "gson-composed-935b39088f": -0.1143,
+    "gson-composed-968ac80721": 0.0,
+    "gson-composed-ae48eb54b6": -0.0333,
+    "gson-composed-cf7dc6218c": 0.0143,
+    "gson-composed-e455149f98": 0.0,
+    "gson-composed-ee5eb1bcbf": 0.0,
+    "gson-composed-fd201be751": -0.1,
+    "gson-fault-0e1014b44e": -0.1667,
+    "gson-fault-11391da6ff": 0.0,
+    "gson-fault-25a4102b79": 0.0,
+    "gson-fault-270501de50": 0.0,
+    "gson-fault-2ada921d68": 0.0,
+    "gson-fault-3f42302f82": 0.0,
+    "gson-fault-4a9ea77b62": -0.16,
+    "gson-fault-4ca448061b": 0.0,
+    "gson-fault-4d12737b61": 0.0,
+    "gson-fault-5b00696c8a": 0.0,
+    "gson-fault-5e3488e035": 0.0,
+    "gson-fault-6494a45189": 0.0,
+    "gson-fault-6642aa5f98": -0.125,
+    "gson-fault-687fdf3811": 0.0,
+    "gson-fault-6f43f3f5eb": 0.0,
+    "gson-fault-6fb1dd8601": 0.0167,
+    "gson-fault-7bdabe45ee": -0.1583,
+    "gson-fault-7cf20ac6c7": 0.0833,
+    "gson-fault-82bdadf7db": 0.0,
+    "gson-fault-82d20fd028": 0.0,
+    "gson-fault-84d1f959f1": 0.0,
+    "gson-fault-8d623c8a22": -0.0417,
+    "gson-fault-9215093736": -0.02,
+    "gson-fault-95fdeb7313": 0.0,
+    "gson-fault-9a204c84a5": -0.2,
+    "gson-fault-9ad43562dd": 0.0,
+    "gson-fault-9c0d235348": 0.0,
+    "gson-fault-9e59d97e3f": 0.0,
+    "gson-fault-a64795c0ce": 0.0,
+    "gson-fault-ae067d9a15": 0.0,
+    "gson-fault-b87d8e9c93": 0.0,
+    "gson-fault-c216c6b776": 0.0,
+    "gson-fault-c60596abfd": 0.0,
+    "gson-fault-cb2d631ef4": 0.0,
+    "gson-fault-cc286358af": 0.0,
+    "gson-fault-cf2dcc1807": 0.0,
+    "gson-fault-d837a5e9cd": -0.25,
+    "gson-fault-d866ca94ed": 0.0,
+    "gson-fault-ddb3f19d4a": 0.0,
+    "gson-fault-e914ebe3c2": 0.125,
+    "gson-fault-ebeb0a24bf": 0.0,
+    "gson-fault-ed32f239cb": 0.0,
+    "gson-fault-eef2bf35cc": 0.0,
+    "gson-fault-f27831c924": 0.0,
+    "gson-fault-f295493ec5": 0.0
+   },
+   "rates_by_locality": {
+    "dev|bounded": {
+     "answer_rate": 1.0,
+     "calls": 688,
+     "deadline_refusal_rate": 0.0,
+     "infra_share": 0.0,
+     "log_windowed_share": 0.0,
+     "refusal_rate": 0.0,
+     "sources_included_mean": null,
+     "subcalls_dispatched": 686
+    },
+    "dev|unbounded": {
+     "answer_rate": 1.0,
+     "calls": 688,
+     "deadline_refusal_rate": 0.0,
+     "infra_share": 0.0,
+     "log_windowed_share": 0.0,
+     "refusal_rate": 0.0,
+     "sources_included_mean": null,
+     "subcalls_dispatched": 686
+    },
+    "heldout|bounded": {
+     "answer_rate": 1.0,
+     "calls": 1244,
+     "deadline_refusal_rate": 0.0,
+     "infra_share": 0.0,
+     "log_windowed_share": 0.0,
+     "refusal_rate": 0.0,
+     "sources_included_mean": null,
+     "subcalls_dispatched": 1732
+    },
+    "heldout|unbounded": {
+     "answer_rate": 1.0,
+     "calls": 1244,
+     "deadline_refusal_rate": 0.0,
+     "infra_share": 0.0,
+     "log_windowed_share": 0.0,
+     "refusal_rate": 0.0,
+     "sources_included_mean": null,
+     "subcalls_dispatched": 1732
+    }
+   },
+   "refusal_sensitivity": {
+    "counts": {
+     "bounded": {
+      "calls": 654,
+      "calls_with_deadline_refusals": 0,
+      "deadline_refused_subcalls": 0,
+      "dispatched_subcalls": 1182,
+      "unanswered_in_refusing_calls": 0
+     },
+     "unbounded": {
+      "calls": 654,
+      "calls_with_deadline_refusals": 0,
+      "deadline_refused_subcalls": 0,
+      "dispatched_subcalls": 1182,
+      "unanswered_in_refusing_calls": 0
+     }
+    },
+    "descriptive": true,
+    "label": "LID-5 under deadline refusals (decision 3); reported, not a test",
+    "refused_as_incorrect": {
+     "available": true,
+     "ci95": [
+      -0.040169,
+      -0.006993
+     ],
+     "estimate": -0.022736,
+     "n_clusters": 21,
+     "n_tasks": 64,
+     "p": 0.990967,
+     "reason": null
+    },
+    "refused_as_missing": {
+     "available": true,
+     "ci95": [
+      -0.040169,
+      -0.006993
+     ],
+     "estimate": -0.022736,
+     "n_clusters": 21,
+     "n_tasks": 64,
+     "p": 0.990967,
+     "reason": null
+    },
+    "units_with_refusals": 0,
+    "units_without_refusals": {
+     "available": true,
+     "ci95": [
+      -0.040169,
+      -0.006993
+     ],
+     "estimate": -0.022736,
+     "n_clusters": 21,
+     "n_tasks": 64,
+     "p": 0.990967,
+     "reason": null
+    }
+   },
+   "reverse_direction": {
+    "by_family": {
+     "all_checks": {
+      "dev|singles": {
+       "ci95": [
+        0.010046,
+        0.048883
+       ],
+       "clusters": 25,
+       "estimate": 0.028048,
+       "tasks": 40
+      },
+      "heldout|all": {
+       "ci95": [
+        0.006993,
+        0.040169
+       ],
+       "clusters": 21,
+       "estimate": 0.022736,
+       "tasks": 64
+      },
+      "heldout|composites": {
+       "ci95": [
+        0.012579,
+        0.064571
+       ],
+       "clusters": 19,
+       "estimate": 0.036921,
+       "tasks": 19
+      },
+      "heldout|depth2": {
+       "ci95": [
+        0.004671,
+        0.053101
+       ],
+       "clusters": 14,
+       "estimate": 0.027251,
+       "tasks": 14
+      },
+      "heldout|depth3": {
+       "ci95": [
+        0.004,
+        0.134286
+       ],
+       "clusters": 5,
+       "estimate": 0.064,
+       "tasks": 5
+      },
+      "heldout|singles": {
+       "ci95": [
+        0.000737,
+        0.037765
+       ],
+       "clusters": 21,
+       "estimate": 0.018624,
+       "tasks": 45
+      }
+     },
+     "micro": {
+      "dev|singles": {
+       "ci95": [
+        0.000333,
+        0.021048
+       ],
+       "clusters": 25,
+       "estimate": 0.009048,
+       "tasks": 40
+      },
+      "heldout|all": {
+       "ci95": [
+        -0.000558,
+        0.02218
+       ],
+       "clusters": 21,
+       "estimate": 0.009084,
+       "tasks": 64
+      },
+      "heldout|composites": {
+       "ci95": [
+        -0.007207,
+        0.046628
+       ],
+       "clusters": 19,
+       "estimate": 0.017544,
+       "tasks": 19
+      },
+      "heldout|depth2": {
+       "ci95": [
+        -0.014541,
+        0.035119
+       ],
+       "clusters": 14,
+       "estimate": 0.008503,
+       "tasks": 14
+      },
+      "heldout|depth3": {
+       "ci95": [
+        0.0,
+        0.122857
+       ],
+       "clusters": 5,
+       "estimate": 0.042857,
+       "tasks": 5
+      },
+      "heldout|singles": {
+       "ci95": [
+        -0.005185,
+        0.020278
+       ],
+       "clusters": 21,
+       "estimate": 0.006521,
+       "tasks": 45
+      }
+     },
+     "same_change": {
+      "dev|singles": {
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "clusters": 18,
+       "estimate": 0.0,
+       "tasks": 24
+      },
+      "heldout|all": {
+       "ci95": [
+        -0.008102,
+        0.027778
+       ],
+       "clusters": 18,
+       "estimate": 0.005787,
+       "tasks": 47
+      },
+      "heldout|composites": {
+       "ci95": [
+        0.0,
+        0.029412
+       ],
+       "clusters": 17,
+       "estimate": 0.009804,
+       "tasks": 17
+      },
+      "heldout|depth2": {
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "clusters": 12,
+       "estimate": 0.0,
+       "tasks": 12
+      },
+      "heldout|depth3": {
+       "ci95": [
+        0.0,
+        0.1
+       ],
+       "clusters": 5,
+       "estimate": 0.033333,
+       "tasks": 5
+      },
+      "heldout|singles": {
+       "ci95": [
+        -0.013889,
+        0.027778
+       ],
+       "clusters": 18,
+       "estimate": 0.00463,
+       "tasks": 30
+      }
+     },
+     "semantic": {
+      "dev|singles": {
+       "ci95": [
+        0.089,
+        0.303915
+       ],
+       "clusters": 25,
+       "estimate": 0.192952,
+       "tasks": 40
+      },
+      "heldout|all": {
+       "ci95": [
+        0.1749,
+        0.363383
+       ],
+       "clusters": 21,
+       "estimate": 0.269444,
+       "tasks": 64
+      },
+      "heldout|composites": {
+       "ci95": [
+        0.151499,
+        0.384785
+       ],
+       "clusters": 19,
+       "estimate": 0.269486,
+       "tasks": 19
+      },
+      "heldout|depth2": {
+       "ci95": [
+        0.134162,
+        0.377976
+       ],
+       "clusters": 14,
+       "estimate": 0.254592,
+       "tasks": 14
+      },
+      "heldout|depth3": {
+       "ci95": [
+        0.065476,
+        0.579762
+       ],
+       "clusters": 5,
+       "estimate": 0.31119,
+       "tasks": 5
+      },
+      "heldout|singles": {
+       "ci95": [
+        0.181935,
+        0.374444
+       ],
+       "clusters": 21,
+       "estimate": 0.279167,
+       "tasks": 45
+      }
+     }
+    },
+    "descriptive": true,
+    "estimand": "whole-file - bounded probe sub-call accuracy (the reverse of LID-5), paired by input unit, cluster means",
+    "label": "pre-registered descriptive companion of LID-5 (decision 3); no test"
+   },
+   "size_interaction": {
+    "available": true,
+    "p_r_greater_0": 0.2517,
+    "r_log_size_damage": 0.085342,
+    "tasks": 64
+   },
+   "superset_filter": "prompt_superset true (whole-file prompts hold the bounded content)",
+   "test": "exact sign-flip permutation on cluster means (greater)",
+   "units_by_superset": {
+    "superset": 299
+   }
+  }
+ },
+ "primary_representation": "prefix_abstract",
+ "schema": "evoh.lid_eval_results/v4",
+ "secondary": {
+  "C2-E": {
+   "available": false,
+   "id": "C2-E",
+   "not_yet_run": true,
+   "p": null,
+   "reason": "not yet run: inputs incomplete (needs eval:h0p)"
+  },
+  "C2-PE": {
+   "available": true,
+   "ci90": [
+    -0.068572,
+    0.021547
+   ],
+   "ci95": [
+    -0.075398,
+    0.031406
+   ],
+   "dev_calls": 330,
+   "dev_share": 0.933333,
+   "estimand": "held-out minus DEV share of probe calls accepted with >= 1 dispatched sub-call (program mix)",
+   "estimate": -0.023707,
+   "heldout_calls": 1210,
+   "heldout_share": 0.894215,
+   "id": "C2-PE",
+   "margin": 0.1,
+   "materially_lower": false,
+   "p": 0.005535,
+   "p_mc_se": 0.0004,
+   "program_outcomes": {
+    "dev": {
+     "accepted": 330
+    },
+    "heldout": {
+     "abstained": 6,
+     "accepted": 1204
+    }
+   },
+   "test": "one-sided non-inferiority (H0: difference <= -margin), studentized with the stratified cluster-bootstrap SE"
+  },
+  "CAUS-1:interaction": {
+   "available": false,
+   "id": "CAUS-1:interaction",
+   "not_yet_run": true,
+   "p": null,
+   "reason": "not yet run: inputs incomplete (needs eval:h0, eval:h0p, eval:s1-noprog, eval:s1)"
+  },
+  "CAUS-1:programs": {
+   "available": false,
+   "id": "CAUS-1:programs",
+   "not_yet_run": true,
+   "p": null,
+   "reason": "not yet run: inputs incomplete (needs eval:h0, eval:h0p, eval:s1-noprog, eval:s1)"
+  },
+  "CAUS-1:tree": {
+   "available": false,
+   "id": "CAUS-1:tree",
+   "not_yet_run": true,
+   "p": null,
+   "reason": "not yet run: inputs incomplete (needs eval:h0, eval:h0p, eval:s1-noprog, eval:s1)"
+  },
+  "CAUS-2": {
+   "available": false,
+   "id": "CAUS-2",
+   "not_yet_run": true,
+   "p": null,
+   "reason": "not yet run: inputs incomplete (needs streams)"
+  },
+  "CG-M": {
+   "absolute": {
+    "composite_ari_lm": 0.550444,
+    "composite_ari_rule": 0.506529,
+    "composite_recall_first_frame_rule": 0.063333,
+    "composite_recall_lm": 0.610833,
+    "composite_recall_rule": 0.376667,
+    "composite_record_acc_lm": 0.485818,
+    "composite_record_acc_rule": 0.250633,
+    "composites": 50,
+    "listed_share": 0.578571,
+    "single_recall_first_frame_rule": 0.151724,
+    "single_recall_lm": 0.632759,
+    "single_recall_rule": 0.413793,
+    "singles": 145
+   },
+   "attainable_only": {
+    "composites": 45,
+    "estimate": -0.013889,
+    "label": "constituents whose fault site is a candidate option in the composite and as a single (descriptive)"
+   },
+   "available": true,
+   "ci90": [
+    -0.0225,
+    0.005
+   ],
+   "ci95": [
+    -0.025,
+    0.0075
+   ],
+   "constituent_level": {
+    "available": true,
+    "constituents": 105,
+    "gains": 1,
+    "losses": 0,
+    "mean_difference": -0.007143,
+    "note": "descriptive: valid only if losses are independent across a composite's constituents",
+    "p_gaffke_constituents": 0.0001,
+    "p_tango_mcnemar": 0.000175,
+    "within_composite_icc_difference": 0.047619,
+    "within_composite_icc_loss": 0.017288
+   },
+   "estimand": "per-constituent fault-site recall: composite - the same constituents as single tasks (LM decomposition; DEV and panel composites)",
+   "estimate": -0.0075,
+   "id": "CG-M",
+   "lower_confidence_bound_95": -0.066449,
+   "margin": 0.1,
+   "materially_lower": false,
+   "n_clusters": 50,
+   "n_tasks": 50,
+   "p": 0.008799,
+   "p_mc_se": 0.000934,
+   "p_sign_flip": 0.0,
+   "p_sign_flip_note": "the exact sign-flip on (difference + margin), descriptive: liberal under structural zeros",
+   "per_composite": {
+    "gson-composed-013d42c842": 0.0,
+    "gson-composed-039eaebdb7": 0.0,
+    "gson-composed-0b526ff649": -0.125,
+    "gson-composed-0ea0ec3486": 0.0,
+    "gson-composed-19b1bcb302": 0.0,
+    "gson-composed-1ad94904ef": 0.0,
+    "gson-composed-1e6cb20f73": 0.0,
+    "gson-composed-2a145f3818": 0.0,
+    "gson-composed-2ce44aff14": 0.0,
+    "gson-composed-2f0a960a6e": 0.0,
+    "gson-composed-31a890fc4f": 0.0,
+    "gson-composed-35f05543a1": 0.0,
+    "gson-composed-365df3617b": 0.0,
+    "gson-composed-36e14b9269": 0.0,
+    "gson-composed-405255ca6e": 0.0,
+    "gson-composed-40630dfcff": -0.125,
+    "gson-composed-43c332d61d": 0.0,
+    "gson-composed-4bb70a7b98": 0.0,
+    "gson-composed-53016ee208": 0.0,
+    "gson-composed-580220971c": 0.0,
+    "gson-composed-623a3f9d4c": 0.0,
+    "gson-composed-7325e31cd3": 0.0,
+    "gson-composed-78971f6500": 0.0,
+    "gson-composed-7c3b042cfd": 0.0,
+    "gson-composed-7db520edce": 0.0,
+    "gson-composed-7e0b56cf7c": 0.0,
+    "gson-composed-82f82f258c": 0.0,
+    "gson-composed-894bda06a2": 0.0,
+    "gson-composed-89fe93b534": 0.0,
+    "gson-composed-8c20033f66": 0.0,
+    "gson-composed-8ca5725dfc": 0.0,
+    "gson-composed-8d81692a80": 0.0,
+    "gson-composed-935b39088f": 0.0,
+    "gson-composed-968ac80721": 0.0,
+    "gson-composed-a1894a121d": -0.25,
+    "gson-composed-a398d91e47": 0.0,
+    "gson-composed-a9e52dd5c7": 0.25,
+    "gson-composed-ae48eb54b6": 0.0,
+    "gson-composed-b20a04d544": 0.0,
+    "gson-composed-b7871a5020": 0.0,
+    "gson-composed-c1b933f79e": 0.0,
+    "gson-composed-cf7dc6218c": 0.0,
+    "gson-composed-d28fbd7ec7": 0.0,
+    "gson-composed-dadeccc97c": 0.0,
+    "gson-composed-e455149f98": -0.125,
+    "gson-composed-ee5eb1bcbf": 0.0,
+    "gson-composed-f1a8a22e7e": 0.0,
+    "gson-composed-fc80aa56dd": 0.0,
+    "gson-composed-fd201be751": 0.0,
+    "gson-composed-fe6ae41875": 0.0
+   },
+   "reach": {
+    "composites": 50,
+    "constituents": 105,
+    "constituents_never_reached": 0,
+    "omitted_failures_mean": 1.05,
+    "reach": 1.0,
+    "records_asked_mean": 6.3,
+    "records_total_mean": 7.28,
+    "test_classes_asked_mean": 3.38,
+    "test_classes_total_mean": 3.38
+   },
+   "rule_difference": {
+    "composites": 50,
+    "estimate": 0.0,
+    "label": "the same contrast for the rule baseline (descriptive)"
+   },
+   "strata": {
+    "DEV": {
+     "composites": 12,
+     "estimate": 0.010417
+    },
+    "depth2": {
+     "composites": 45,
+     "estimate": -0.008333
+    },
+    "depth3": {
+     "composites": 5,
+     "estimate": 0.0
+    },
+    "long_methods": {
+     "composites": 31,
+     "estimate": 0.0
+    },
+    "panel": {
+     "composites": 19,
+     "estimate": -0.006579
+    },
+    "probe_only": {
+     "composites": 19,
+     "estimate": -0.019737
+    },
+    "short_methods": {
+     "composites": 19,
+     "estimate": -0.019737
+    }
+   },
+   "test": "Gaffke bounded-mean test (values in [-1, 1]), one-sided, H0: difference <= -0.1",
+   "whole_file": {
+    "composites": 50,
+    "estimate": -0.0025,
+    "label": "the same contrast in the whole-file locality (descriptive)"
+   }
+  },
+  "CG-M:rule": {
+   "alternative": "greater",
+   "available": true,
+   "ci90": [
+    -0.045348,
+    0.138181
+   ],
+   "ci95": [
+    -0.062361,
+    0.156699
+   ],
+   "estimand": "adjusted Rand index of the defects against the constituent map, LM - rule (CG-M composites)",
+   "estimate": 0.043915,
+   "id": "CG-M:rule",
+   "n_clusters": 50,
+   "n_tasks": 50,
+   "null": 0.0,
+   "p": 0.225332,
+   "recall_difference": {
+    "composites": 50,
+    "estimate": 0.234167
+   },
+   "test": "exact sign-flip permutation on cluster means (greater)"
+  },
+  "RET-1:s1": {
+   "available": false,
+   "id": "RET-1:s1",
+   "not_yet_run": true,
+   "p": null,
+   "reason": "not yet run: inputs incomplete (needs eval:h0p, eval:s1)"
+  },
+  "RET-1:s2": {
+   "available": false,
+   "id": "RET-1:s2",
+   "not_yet_run": true,
+   "p": null,
+   "reason": "not yet run: inputs incomplete (needs eval:h0p, eval:s2)"
+  },
+  "RET-2": {
+   "available": false,
+   "id": "RET-2",
+   "not_yet_run": true,
+   "p": null,
+   "reason": "not yet run: inputs incomplete (needs eval:h0p, eval:s1, eval:bo4:h0p)"
+  }
+ },
+ "slice": {
+  "complete_inputs": [
+   "probe"
+  ],
+  "levels": {
+   "C1-NI": 0.00375,
+   "C2-E": 0.004545,
+   "C2-PE": 0.004545,
+   "CAUS-1:interaction": 0.004545,
+   "CAUS-1:programs": 0.004545,
+   "CAUS-1:tree": 0.004545,
+   "CAUS-2": 0.004545,
+   "CG-1": 0.00375,
+   "CG-M": 0.004545,
+   "CG-M:rule": 0.004545,
+   "LID-1": 0.005,
+   "LID-2": 0.0225,
+   "LID-3a": 0.00375,
+   "LID-3b": 0.00375,
+   "LID-4": 0.00375,
+   "LID-5": 0.00375,
+   "RET-1:s1": 0.004545,
+   "RET-1:s2": 0.004545,
+   "RET-2": 0.004545
+  },
+  "name": "slice-1",
+  "prior_slices": [],
+  "rule": "a test is decided once, in the first slice where its inputs are complete, at its fixed worst-case level; later analyses carry it forward; the final analysis (weighted Holm) can add rejections, never withdraw one",
+  "status": {
+   "C1-NI": "not yet run",
+   "C2-E": "not yet run",
+   "C2-PE": "decided",
+   "CAUS-1:interaction": "not yet run",
+   "CAUS-1:programs": "not yet run",
+   "CAUS-1:tree": "not yet run",
+   "CAUS-2": "not yet run",
+   "CG-1": "not yet run",
+   "CG-M": "decided",
+   "CG-M:rule": "decided",
+   "LID-1": "not yet run",
+   "LID-2": "decided",
+   "LID-3a": "not yet run",
+   "LID-3b": "not yet run",
+   "LID-4": "not yet run",
+   "LID-5": "decided",
+   "RET-1:s1": "not yet run",
+   "RET-1:s2": "not yet run",
+   "RET-2": "not yet run"
+  }
+ },
+ "thresholds": {
+  "digest": "439bb10db49fb6144916fa16ed45ccc9e7c252b321ae0ff1b7c212b580d673f1",
+  "path": "${REPO_ROOT}/work/evoh-b/lid-eval/protocol/lid_thresholds.json",
+  "provisional": false
+ }
+}

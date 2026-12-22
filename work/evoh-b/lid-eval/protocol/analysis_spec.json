@@ -1,0 +1,576 @@
+{
+ "alpha": 0.05,
+ "bayes": {
+  "chains": 2,
+  "iters": 3000,
+  "warmup": 1000
+ },
+ "bootstrap_iters": 2000,
+ "c2e": {
+  "arms": [
+   "h0p"
+  ],
+  "margin": 0.1
+ },
+ "c2pe": {
+  "margin": 0.1
+ },
+ "caus1": {
+  "cells": {
+   "h0": [],
+   "h0p": [
+    "programs"
+   ],
+   "s1": [
+    "tree",
+    "programs"
+   ],
+   "s1-noprog": [
+    "tree"
+   ]
+  },
+  "factors": [
+   "tree",
+   "programs"
+  ]
+ },
+ "caus2": {
+  "scope": "improver"
+ },
+ "cg1": {
+  "control": "h0",
+  "solved_threshold": 0.6667,
+  "treatment": "h0p"
+ },
+ "cgm": {
+  "extra_panels": [
+   "probe_only"
+  ],
+  "margin": 0.1,
+  "splits": [
+   "DEV",
+   "PROSPECTIVE"
+  ],
+  "support": [
+   -1.0,
+   1.0
+  ],
+  "test": "bounded_mean"
+ },
+ "checkpoint": {
+  "design_order": [
+   "S0",
+   "S1",
+   "S2-40"
+  ],
+  "icc_bootstrap_iters": 1000,
+  "icc_bound_quantile": 0.8,
+  "lid2_power_alpha": "holm_worst",
+  "max_infra_failure_share": 0.05,
+  "max_stream_task_cost_usd": 6.0,
+  "min_lid1_auc": 0.6,
+  "min_lid2_power": 0.8,
+  "weighted_holm_lid2_share": 0.5
+ },
+ "cond1": {
+  "arm": "h0p",
+  "margin_fallback": 0.05
+ },
+ "coverage": {
+  "arms": [
+   "h0p",
+   "h0p-nohooks",
+   "h0p-unbounded",
+   "s1",
+   "s2"
+  ]
+ },
+ "excluded_cg_roles": [
+  "pilot_development"
+ ],
+ "families": {
+  "secondary": [
+   "RET-1:s1",
+   "RET-1:s2",
+   "RET-2",
+   "CAUS-1:tree",
+   "CAUS-1:programs",
+   "CAUS-1:interaction",
+   "CAUS-2",
+   "C2-E",
+   "C2-PE",
+   "CG-M",
+   "CG-M:rule"
+  ]
+ },
+ "gate": "LID-1",
+ "holm_weights": {
+  "C1-NI": 1.0,
+  "CG-1": 1.0,
+  "LID-2": 6.0,
+  "LID-3a": 1.0,
+  "LID-3b": 1.0,
+  "LID-4": 1.0,
+  "LID-5": 1.0
+ },
+ "inputs": {
+  "arms": [
+   "stock",
+   "h0",
+   "h0p",
+   "h0p-nohooks",
+   "h0p-unbounded",
+   "s1",
+   "s1-noprog",
+   "s2",
+   "s1-lessons",
+   "bo4:h0p",
+   "bo4:s1",
+   "prep:s1",
+   "prep:f",
+   "rec:s1",
+   "rec:f"
+  ],
+  "confirmatory_eval_ids": [
+   "stageb-conf-eval",
+   "stageb-conf-eval-streams",
+   "stageb-conf-bo4",
+   "stageb-conf-prep",
+   "stageb-conf-rec"
+  ],
+  "confirmatory_probe_ids": [
+   "stageb-s1-probe",
+   "stageb-conf-probe-public"
+  ],
+  "dev_reference_tasks": [
+   "gson-fault-056ea4f429",
+   "gson-fault-0db7779ff9",
+   "gson-fault-10475e739b",
+   "gson-fault-179b764a99",
+   "gson-fault-1d5792b285",
+   "gson-fault-27c39d9537",
+   "gson-fault-3da1e4137c",
+   "gson-fault-428fbcf46a",
+   "gson-fault-49942cef16",
+   "gson-fault-4a3a8e2586",
+   "gson-fault-4c2073da75",
+   "gson-fault-5c05ad7c7e",
+   "gson-fault-5ecc634e41",
+   "gson-fault-6294a2d4a6",
+   "gson-fault-672a05c613",
+   "gson-fault-6e19b3708e",
+   "gson-fault-74834bd0c3",
+   "gson-fault-7b69895e5a",
+   "gson-fault-7ea8759c0b",
+   "gson-fault-835016b932",
+   "gson-fault-85edacd151",
+   "gson-fault-95daa5d624",
+   "gson-fault-9b2b646520",
+   "gson-fault-ae5bfb19ff",
+   "gson-fault-aee8cda558",
+   "gson-fault-af47589891",
+   "gson-fault-afc6ace266",
+   "gson-fault-b16a9bedb5",
+   "gson-fault-b85756dcf0",
+   "gson-fault-bb92ab28d4",
+   "gson-fault-bd042b43cb",
+   "gson-fault-bef8076fe8",
+   "gson-fault-d839aa10c5",
+   "gson-fault-dc5dfcd391",
+   "gson-fault-ddd4a2ff76",
+   "gson-fault-eb67e85c79",
+   "gson-fault-f5604b62b9",
+   "gson-fault-f617c58f90",
+   "gson-fault-f65e7a49f5",
+   "gson-fault-fc6c9f1d1e",
+   "gson-logprof-cascade-jsonobject-order",
+   "gson-logprof-cascade-object-number-policy",
+   "gson-logprof-log-iso8601-fraction",
+   "gson-logprof-log-two-defects-rare",
+   "gson-logprof-profile-adapter-cache-lookup",
+   "gson-logprof-profile-jsonarray-add",
+   "gson-logprof-profile-jsonobject-insert",
+   "gson-logprof-profile-writer-escapes",
+   "gson-logprof-slow-array-read",
+   "gson-logprof-slow-map-duplicate-check",
+   "gson-logprof-slow-string-escapes",
+   "gson-raf-1471917391",
+   "gson-raf-342d60015f",
+   "gson-raf-392cc65ff3",
+   "gson-raf-4e65e6ab36",
+   "gson-raf-58d1a9f0eb",
+   "gson-raf-72537db9a6",
+   "gson-raf-7c55d8babe",
+   "gson-raf-85ebaf7c35",
+   "gson-raf-af21798436"
+  ],
+  "note": "evaluation and probe ids and the DEV reference task list are declared before the freeze",
+  "pool_manifests": [
+   {
+    "manifest_sha256": "58034170f448c826cb4b34ecd0ec7c68889a2a6c20429888cfc471186b9ab775",
+    "panels": [
+     "confirmatory",
+     "pilot"
+    ],
+    "path": "assignment/pool-manifest.json"
+   },
+   {
+    "manifest_sha256": "f78b27438ac077c66c492e58d8943113f880c73700642e189c6dc3168bb9a2dc",
+    "panels": [
+     "probe_only"
+    ],
+    "path": "assignment/probe-pool-manifest.json"
+   }
+  ],
+  "replicates": {
+   "dev": {
+    "default": 2,
+    "h0p": 4
+   },
+   "heldout": 3,
+   "probe": {
+    "default": 2,
+    "triage_composite_clusters": 4
+   }
+  },
+  "routing_manifests": [
+   {
+    "path": "../assignment/addendum-2026-12-08-evoh-b.json",
+    "sha256": "4af3608781630566128e614f2cff6c03821cda036d6e16fa2d2a905548a666d2"
+   },
+   {
+    "path": "assignment/addendum-2026-12-17-dev-composites.json",
+    "sha256": "d608ee9c4c662a5f793a6104326b89a2dc58e762888c19e0ca6c21c8a3a5d5cc"
+   },
+   {
+    "path": "pilot-b/addendum-pilot-b-triples.json",
+    "sha256": "14c330e306f99573aec89c5f4730125d3e704e62ad8044f8380a3e6927f8b928"
+   }
+  ]
+ },
+ "k": 3,
+ "lid1": {
+  "id_families": [
+   "fault"
+  ],
+  "measure": "sim_knn_success",
+  "min_auc": 0.6,
+  "ood_families": [
+   "raf",
+   "logprof"
+  ]
+ },
+ "lid2": {
+  "balanced_kinds": [
+   "same_change"
+  ],
+  "descriptive_semantic_kinds": [
+   "same_change"
+  ],
+  "determinable_gap_flag": 0.05,
+  "extra_heldout_panels": [
+   "probe_only"
+  ],
+  "families": [
+   "micro",
+   "semantic"
+  ],
+  "include_holdout": false,
+  "margin": {
+   "micro": 0.1,
+   "semantic": 0.1
+  },
+  "semantic_kinds": [
+   "fault_site"
+  ]
+ },
+ "lid3a": {
+  "corr_arms": [
+   "stock",
+   "h0",
+   "h0p",
+   "h0p-nohooks",
+   "h0p-unbounded"
+  ],
+  "level_arm": "h0p",
+  "margin": 0.1
+ },
+ "lid3b": {
+  "arm_locality": {
+   "h0p": "bounded",
+   "h0p-nohooks": "bounded",
+   "h0p-unbounded": "unbounded"
+  },
+  "arms": [
+   "h0p",
+   "h0p-unbounded"
+  ]
+ },
+ "lid4": {
+  "control": "h0",
+  "measure": "sim_knn_success",
+  "supporting": [
+   {
+    "control": "h0p-nohooks",
+    "measure": "sim_knn_success",
+    "treatment": "h0p"
+   },
+   {
+    "control": "h0p",
+    "measure": "sim_knn_success",
+    "treatment": "s1"
+   },
+   {
+    "control": "s1-noprog",
+    "measure": "sim_knn_success",
+    "treatment": "s1"
+   },
+   {
+    "composites_only": true,
+    "control": "h0",
+    "measure": "sim_combined",
+    "treatment": "h0p"
+   },
+   {
+    "control": "h0p",
+    "measure": "oracle_accuracy",
+    "treatment": "s1"
+   }
+  ],
+  "treatment": "h0p"
+ },
+ "lid5": {
+  "natural": {
+   "bounded": "h0p",
+   "unbounded": "h0p-unbounded"
+  },
+  "require_prompt_superset": true
+ },
+ "lid_arms": [
+  "stock",
+  "h0",
+  "h0p",
+  "h0p-nohooks",
+  "h0p-unbounded",
+  "s1",
+  "s1-noprog",
+  "s2"
+ ],
+ "permutations": 9999,
+ "primary_holm": [
+  "LID-2",
+  "LID-3a",
+  "C1-NI",
+  "LID-4",
+  "LID-5",
+  "LID-3b",
+  "CG-1"
+ ],
+ "primary_representation_fallback": "prefix_abstract",
+ "probe": {
+  "bounded": "bounded",
+  "common_replicates": 2,
+  "decomposition_program": "triage_build_log",
+  "primary_input": "hidden_log",
+  "realism_input": "public_probe",
+  "unbounded": [
+   "unbounded",
+   "whole_file",
+   "whole-file"
+  ]
+ },
+ "probe_only_panel": {
+  "min_method_lines": 3,
+  "pairs": 19,
+  "panel": "probe_only",
+  "singles": 40
+ },
+ "proc1": {
+  "pairs": [
+   [
+    "rec:s1",
+    "rec:f"
+   ],
+   [
+    "prep:s1",
+    "prep:f"
+   ]
+  ]
+ },
+ "pvalue_iters": 10000,
+ "reference_families": [
+  "fault"
+ ],
+ "ret1": {
+  "baseline": "h0p",
+  "champions": [
+   "s1",
+   "s2"
+  ]
+ },
+ "ret2": {
+  "baseline": "h0p",
+  "learning_cost_usd": {},
+  "noninferiority_margin": 0.05,
+  "retention": "s1",
+  "search": "bo4:h0p",
+  "value_per_pass_usd": null
+ },
+ "schema": "evoh.lid_eval_analysis_spec/v6",
+ "seed": 20261217,
+ "staging": {
+  "gate_alpha": 0.005,
+  "levels_note": "fixed slice levels under the selected design: LID-1 0.005; LID-2 0.045 x 6/12 = 0.0225; every other primary test 0.045/12 = 0.00375; secondary tests 0.05/11; in the final weighted Holm each of the four gated tests gains 0.00125 when LID-1 holds",
+  "lid1_gates": [
+   "C1-NI",
+   "LID-3a",
+   "LID-4",
+   "LID-3b"
+  ],
+  "schedule": [
+   {
+    "decides": [
+     "LID-2",
+     "LID-5",
+     "C2-PE",
+     "CG-M",
+     "CG-M:rule"
+    ],
+    "runs": [
+     "confirmatory probe stageb-s1-probe (hidden-test logs; 195 tasks: the 60 DEV reference tasks, the 12 DEV composites, the 64-task confirmatory panel and the probe-only panel's 40 singles and 19 pairs; HOLDOUT not probed)",
+     "S1' blocks 1-2 (DEV tasks only)"
+    ],
+    "slice": 1
+   },
+   {
+    "decides": [
+     "LID-1",
+     "C1-NI",
+     "LID-3a",
+     "LID-4",
+     "LID-3b",
+     "CG-1",
+     "C2-E"
+    ],
+    "runs": [
+     "confirmatory evaluation stageb-conf-eval (the executor arms that need no stream)"
+    ],
+    "slice": "later"
+   },
+   {
+    "decides": [
+     "RET-1:s1",
+     "RET-1:s2",
+     "RET-2",
+     "CAUS-1:tree",
+     "CAUS-1:programs",
+     "CAUS-1:interaction",
+     "CAUS-2"
+    ],
+    "runs": [
+     "the rest of S1', S2 and F'",
+     "their arms (stageb-conf-eval-streams, stageb-conf-bo4, stageb-conf-prep, stageb-conf-rec)",
+     "realism probe stageb-conf-probe-public"
+    ],
+    "slice": "later"
+   }
+  ],
+  "schedule_rule": "after a slice, the remaining parts may be run as registered, reordered or dropped, never redesigned; a test is decided once, in the first slice where its inputs are complete",
+  "slice_levels": "weighted_bonferroni",
+  "test_inputs": {
+   "C1-NI": [
+    "eval:stock",
+    "eval:h0",
+    "eval:h0p",
+    "eval:h0p-nohooks",
+    "eval:h0p-unbounded"
+   ],
+   "C2-E": [
+    "eval:h0p"
+   ],
+   "C2-PE": [
+    "probe"
+   ],
+   "CAUS-1:interaction": [
+    "eval:h0",
+    "eval:h0p",
+    "eval:s1-noprog",
+    "eval:s1"
+   ],
+   "CAUS-1:programs": [
+    "eval:h0",
+    "eval:h0p",
+    "eval:s1-noprog",
+    "eval:s1"
+   ],
+   "CAUS-1:tree": [
+    "eval:h0",
+    "eval:h0p",
+    "eval:s1-noprog",
+    "eval:s1"
+   ],
+   "CAUS-2": [
+    "streams"
+   ],
+   "CG-1": [
+    "eval:h0",
+    "eval:h0p"
+   ],
+   "CG-M": [
+    "probe"
+   ],
+   "CG-M:rule": [
+    "probe"
+   ],
+   "LID-1": [
+    "eval:stock",
+    "eval:h0",
+    "eval:h0p",
+    "eval:h0p-nohooks",
+    "eval:h0p-unbounded"
+   ],
+   "LID-2": [
+    "probe"
+   ],
+   "LID-3a": [
+    "eval:stock",
+    "eval:h0",
+    "eval:h0p",
+    "eval:h0p-nohooks",
+    "eval:h0p-unbounded"
+   ],
+   "LID-3b": [
+    "probe",
+    "eval:stock",
+    "eval:h0",
+    "eval:h0p",
+    "eval:h0p-nohooks",
+    "eval:h0p-unbounded"
+   ],
+   "LID-4": [
+    "eval:stock",
+    "eval:h0",
+    "eval:h0p",
+    "eval:h0p-nohooks",
+    "eval:h0p-unbounded"
+   ],
+   "LID-5": [
+    "probe"
+   ],
+   "RET-1:s1": [
+    "eval:h0p",
+    "eval:s1"
+   ],
+   "RET-1:s2": [
+    "eval:h0p",
+    "eval:s2"
+   ],
+   "RET-2": [
+    "eval:h0p",
+    "eval:s1",
+    "eval:bo4:h0p"
+   ]
+  }
+ },
+ "verdict_scope": "seed programs plus hooks"
+}

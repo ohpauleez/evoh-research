@@ -349,6 +349,9 @@ class EvoTaskRunner:
         from .improver_adapter import GatewayProposer
 
         cfg = self.cfg
+        # Program authoring (decision H, option 2): main-arm authoring sessions get the program template and a kernel
+        # `run-program` service with budgeted sub-calls; the faithful arm (no C11) keeps the offline helper only.
+        authoring = cfg.arm == "main" and cfg.on("c11_programs")
         return GatewayProposer(
             service=None,
             client=None,
@@ -361,7 +364,8 @@ class EvoTaskRunner:
             seed_copilot=cfg.seed_copilot,
             before_call=self.deps.before_unit,
             label_prefix=prefix,
-            editor_shell=EditorShellConfig(enabled=True, **ctx.adapter.editor_shell_kwargs()) if cfg.editor_shell else None,
+            editor_shell=(EditorShellConfig(enabled=True, program_authoring=authoring, **ctx.adapter.editor_shell_kwargs())
+                          if cfg.editor_shell else None),
         )
 
     def _identity(self, ctx: "_TaskCtx", launcher: JavaOpencodeLauncher) -> ExecutionIdentity:
@@ -559,6 +563,8 @@ class EvoTaskRunner:
             out["c12"] = cfg.on("c12_call_budget")
             if programs and cfg.seed_programs:
                 out["seed_programs"] = True  # the sidecar falls back to the seeds only when the tree delivers none
+            if programs and not cfg.on("c11_hooks"):
+                out["c11_hooks"] = False  # programs listed, no harness-driven hook runs (`--off c11_hooks`)
             # Executor-side sub-calls use the stream's resolved role map, never the sidecar's own config.
             for key, role in (("program_sub_model", "program_sub"), ("rlm_root_model", "rlm_root"), ("rlm_sub_model", "rlm_sub"),
                               ("distill_model", "reflector")):
@@ -774,8 +780,10 @@ class EvoTaskRunner:
             and r.get("label") == "intervention-supported"
             and (r.get("detail") or {}).get("direction") == "negative"
         })
+        strip_repairs: list[dict[str, Any]] = []  # C11 hook entries that followed a stripped program (Q2a)
         if harmful_components:
-            derive_source_tree, stripped_harmful = strip_harmful_components(chosen_tree, parent_tree, harmful_components)
+            derive_source_tree, stripped_harmful = strip_harmful_components(chosen_tree, parent_tree, harmful_components,
+                                                                            repairs=strip_repairs)
         else:
             derive_source_tree, stripped_harmful = chosen_tree, []
 
@@ -791,9 +799,11 @@ class EvoTaskRunner:
                 derivation_skipped = "harmful_components_stripped_to_parent" if stripped_harmful else "empty_after_strip"
             else:
                 try:
-                    derived, reexec = self._derive_and_reexecute(ctx, substrate, launcher, derive_source_tree, fit)
+                    derived, reexec = self._derive_and_reexecute(ctx, substrate, launcher, derive_source_tree, fit,
+                                                                 parent_tree=parent_tree)
                     if stripped_harmful and derived is not None:
                         derived["harmful_components_stripped"] = list(stripped_harmful)
+                        derived["strip_hook_repairs"] = list(strip_repairs)
                         derived["original_source_tree_id"] = source_tree_id(chosen_tree)
                 except SpendCapReached:
                     spend_capped = True
@@ -913,6 +923,7 @@ class EvoTaskRunner:
                 "ablations": list(ctx.ablations),  # every evaluated intervention, including inconclusive ones
                 "intervention_report": ctx.intervention_report.to_dict() if ctx.intervention_report is not None else None,
                 "harmful_components_stripped": list(stripped_harmful),
+                "strip_hook_repairs": list(strip_repairs),
                 "derivation_skipped": derivation_skipped,
                 "attempt": ctx.attempt,
                 "work_dir": str(ctx.work),
@@ -1002,6 +1013,10 @@ class EvoTaskRunner:
         An abstention makes no claim the oracle can verify: it is counted under `abstained` (and
         `abstained_rejected` when its abstention carried rejected pointers), never under `oracle_checked`
         or `oracle_passed`, so it neither helps nor hurts `reliability` (`oracle_passed / oracle_checked`).
+        Also per hash: who invoked the calls (`executor_calls`, `hook_calls`: `invoked_by` `executor` or `hook:<name>`;
+        a record without it predates hooks and is an executor call), execution failures (`errors`), the sub-calls the
+        broker dispatched, answered and refused, and the kernel's run-time sub-call checks (`checks_linked`, of them
+        `checks_scored` with a run-time label and `checks_correct`); semantic checks carry no run-time label.
         """
         from .p_studies import _sidecar_session
 
@@ -1011,7 +1026,9 @@ class EvoTaskRunner:
                 h = str(call.get("program_hash") or call.get("program") or "unknown")
                 row = agg.setdefault(h, {"program": call.get("program"), "program_hash": h, "calls": 0, "ok": 0, "abstained": 0,
                                          "abstained_rejected": 0, "oracle_checked": 0, "oracle_passed": 0, "oracle_rejected": 0,
-                                         "reliability": None})
+                                         "reliability": None, "executor_calls": 0, "hook_calls": 0, "errors": 0,
+                                         "subcalls_dispatched": 0, "subcalls_answered": 0, "subcalls_refused": 0,
+                                         "checks_linked": 0, "checks_scored": 0, "checks_correct": 0})
                 row["calls"] += 1
                 abstained = bool(call.get("abstained"))
                 row["ok"] += int(bool(call.get("ok")) and not abstained and not call.get("oracle_rejected"))
@@ -1022,6 +1039,17 @@ class EvoTaskRunner:
                 elif call.get("oracle_kind"):
                     row["oracle_checked"] += 1
                     row["oracle_passed"] += int(bool(call.get("oracle_verified")))
+                row["hook_calls" if str(call.get("invoked_by") or "executor").startswith("hook:") else "executor_calls"] += 1
+                row["errors"] += int(call.get("executed_ok") is False)
+                for key in ("subcalls_dispatched", "subcalls_answered", "subcalls_refused"):
+                    v = call.get(key)
+                    row[key] += int(v) if isinstance(v, int) and not isinstance(v, bool) and v > 0 else 0
+                for chk in call.get("subcall_checks") or ():
+                    if isinstance(chk, Mapping) and chk.get("linked"):
+                        row["checks_linked"] += 1
+                        if not chk.get("semantic") and chk.get("oracle_passed") is not None:
+                            row["checks_scored"] += 1
+                            row["checks_correct"] += int(chk.get("oracle_passed") is True)
         for row in agg.values():
             if row["oracle_checked"]:
                 row["reliability"] = round(row["oracle_passed"] / row["oracle_checked"], 4)
@@ -1095,7 +1123,8 @@ class EvoTaskRunner:
         return CandidateTestWriters(probe, fn, fn, writer.canonical)
 
     def _derive_and_reexecute(self, ctx: "_TaskCtx", substrate: OpencodeV2Substrate, launcher: JavaOpencodeLauncher,
-                              chosen_tree: HT.Tree, fit: "_Fitness") -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+                              chosen_tree: HT.Tree, fit: "_Fitness",
+                              parent_tree: Mapping[str, str] | None = None) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
         task = ctx.task
         fix_ids = ctx.fix_ids
         splitter = self.deps.splitter_fn
@@ -1108,7 +1137,7 @@ class EvoTaskRunner:
                                                 repo=task.repository)
         cand = derive_generic_candidate(chosen_tree, fix_identifiers=fix_ids, splitter_fn=splitter,
                                         surface=HT.EVOH_B_SURFACE, task_id=task.task_id,
-                                        allow_subagents=self.cfg.allow_subagents)
+                                        allow_subagents=self.cfg.allow_subagents, parent_tree=parent_tree)
         derived = {**cand.to_dict(), "source_tree": dict(chosen_tree)}
         if not cand.valid or not cand.generic_tree:
             return derived, None
@@ -1987,6 +2016,73 @@ def improver_channel_events(
     return events
 
 
+def _rate(num: Any, den: Any) -> str:
+    n, d = int(num or 0), int(den or 0)
+    return f"{n / d:.2f} ({n}/{d})" if d else "–"
+
+
+def _count(row: Mapping[str, Any], key: str) -> str:
+    v = row.get(key)
+    return str(int(v)) if isinstance(v, int) and not isinstance(v, bool) else "–"
+
+
+def render_program_telemetry_md(task_rows: Sequence[Mapping[str, Any]], stream_table: Mapping[str, Any]) -> str:
+    """Editor view `telemetry/programs.md`: C11 program use and runtime-oracle reliability per content hash.
+
+    `task_rows` are this task's `EvoTaskRunner._program_reliability` rows; `stream_table` is the block-start state's
+    `program_reliability.json`. Only the named counters are read: call counts by who invoked them (executor or hook),
+    abstention, oracle-rejection and error rates, sub-calls dispatched / answered / refused, the kernel oracle's
+    reliability (verified / checked answers) and the run-time sub-call checks. No semantic-correctness label (those
+    come from hidden reference fixes and stay with the analysis), no hidden-test outcome and no task id is shown.
+    """
+    lines = [
+        "# C11 program telemetry (runtime oracles only)",
+        "",
+        "Per program content hash (`programs/<name>/` = program.py + PROGRAM.md). `reliability` = answers the kernel",
+        "oracle verified / answers it checked (abstentions make no checked claim). `checks` = sub-call answers the kernel",
+        "could label at run time (pointers, relations, extracted fields) that were correct / scored. Calls are",
+        "`executor` (the executor chose `evoh_program`) or `hook` (`policies/c11_hooks.json` made the harness run it).",
+        "",
+        "## This task's runs so far",
+        "",
+    ]
+    if not task_rows:
+        lines.append("No program was called in this task's runs so far.")
+    else:
+        lines += ["| program | hash | calls (executor / hook) | abstained | oracle rejected | errors | reliability | "
+                  "sub-calls dispatched / answered / refused | checks correct |",
+                  "|---|---|---|---|---|---|---|---|---|"]
+        for r in task_rows:
+            calls = int(r.get("calls") or 0)
+            lines.append(
+                f"| `{r.get('program')}` | `{str(r.get('program_hash'))[:16]}` | {calls} ({_count(r, 'executor_calls')} / "
+                f"{_count(r, 'hook_calls')}) | {_rate(r.get('abstained'), calls)} | {_rate(r.get('oracle_rejected'), calls)} | "
+                f"{_rate(r.get('errors'), calls)} | {_rate(r.get('oracle_passed'), r.get('oracle_checked'))} | "
+                f"{_count(r, 'subcalls_dispatched')} / {_count(r, 'subcalls_answered')} / {_count(r, 'subcalls_refused')} | "
+                f"{_rate(r.get('checks_correct'), r.get('checks_scored'))} |")
+    lines += ["", "## Earlier tasks of this stream (block-start state)", ""]
+    rows = sorted((str(h), v) for h, v in stream_table.items() if isinstance(v, Mapping))
+    if not rows:
+        lines.append("No program calls were committed before this block.")
+    else:
+        lines += ["| program | hash | tasks | calls (executor / hook) | abstained | oracle rejected | reliability | "
+                  "sub-calls dispatched / answered | checks correct |",
+                  "|---|---|---|---|---|---|---|---|---|"]
+        for h, v in rows:
+            calls = int(v.get("calls") or 0)
+            tasks = v.get("tasks")
+            lines.append(
+                f"| `{v.get('program')}` | `{h[:16]}` | {len(tasks) if isinstance(tasks, list) else '–'} | {calls} "
+                f"({_count(v, 'executor_calls')} / {_count(v, 'hook_calls')}) | "
+                f"{_rate(v.get('abstained'), calls) if 'abstained' in v else '–'} | "
+                f"{_rate(v.get('oracle_rejected'), calls) if 'oracle_rejected' in v else '–'} | "
+                f"{_rate(v.get('oracle_passed'), v.get('oracle_checked'))} | "
+                f"{_count(v, 'subcalls_dispatched')} / {_count(v, 'subcalls_answered')} | "
+                f"{_rate(v.get('checks_correct'), v.get('checks_scored')) if 'checks_scored' in v else '–'} |")
+        lines += ["", "`–`: not recorded (entries committed before the counter existed)."]
+    return "\n".join(lines) + "\n"
+
+
 class _Views:
     """Read-only evidence views for editor contexts (copies of authoritative records; §2.5, Tier C)."""
 
@@ -1994,6 +2090,19 @@ class _Views:
                  vdec: Mapping[str, Any], parent_entry: Any | None) -> None:
         self.runner, self.ctx, self.fit, self.suite = runner, ctx, fit, suite
         self.pdec, self.vdec, self.parent_entry = pdec, vdec, parent_entry
+
+    def program_telemetry(self, outcome: R.RecursionOutcome) -> str:
+        """`telemetry/programs.md`: this task's runs so far and the block-start state's per-hash table."""
+        stream_table: Mapping[str, Any] = {}
+        state_dir = getattr(self.ctx.snap, "state_dir", None)
+        path = Path(state_dir) / "program_reliability.json" if state_dir else None
+        if path is not None and path.is_file():
+            try:
+                loaded = json.loads(path.read_text(encoding="utf-8"))
+                stream_table = loaded if isinstance(loaded, Mapping) else {}
+            except (OSError, ValueError):
+                stream_table = {}
+        return render_program_telemetry_md(self.runner._program_reliability(outcome.rollouts.values()), stream_table)
 
     def views(self, stage: str, t: int, outcome: R.RecursionOutcome) -> Mapping[str, str]:
         from .fitness import render_fitness_md
@@ -2032,6 +2141,7 @@ class _Views:
         )
         lid_md, _ = self.lid(outcome.rollouts)
         out["telemetry/lid.md"] = lid_md
+        out["telemetry/programs.md"] = self.program_telemetry(outcome)
         return out
 
     def lid_satisfied(self, runs: Mapping[str, RunView], cache: dict[str, bool | None]) -> bool | None:

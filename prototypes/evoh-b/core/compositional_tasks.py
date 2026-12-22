@@ -787,6 +787,8 @@ def compose_fault_bundles(
         "constituent_roles": {p.task_id: KNOWN_PRIMITIVE for p in ordered},
         "constituent_groups": [p.group_id for p in ordered],
         "target_methods": [f"{p.target_file}:{p.target_method}" for p in ordered],
+        # Each constituent's recorded target (file, method, signature, start and end lines at the base commit).
+        "constituent_targets": {p.task_id: dict((p.meta.get("validation_summary") or {}).get("target") or {}) for p in ordered},
         "hidden_failing_tests": hidden_tests,
         "constituent_hidden_tests": hidden_tests,
         "constituent_test_classes": {p.task_id: sorted(p.reference_test_classes) for p in ordered},
@@ -822,7 +824,8 @@ def compose_fault_bundles(
             "stratum": "composed",
             "cg_role": UNSEEN_COMBINATION,
             "hidden_failing_tests": sorted(set().union(*(p.hidden_failing_tests for p in ordered))),
-            "composition": {k: composition[k] for k in ("constituents", "constituent_roles", "constituent_groups", "target_methods", "learning_eligible")},
+            "composition": {k: composition[k] for k in ("constituents", "constituent_roles", "constituent_groups", "target_methods",
+                                                        "constituent_targets", "learning_eligible")},
             "bug_description": f"{_COUNT_WORDS[len(ordered)].lower()} independent single-method faults (see constituents)",
         },
     }
@@ -904,10 +907,10 @@ def constituent_outcomes(composition: Mapping[str, Any], hidden_details: Mapping
     return out
 
 
-def _hidden_run(task: Any, ws: Path, *, timeout_s: float) -> dict[str, Any]:
+def _hidden_run(task: Any, ws: Path, *, timeout_s: float, toolchain: Any = None) -> dict[str, Any]:
     from .task_spec import sandboxed_hidden_reference_tests
 
-    out = sandboxed_hidden_reference_tests(task, ws, timeout_s=timeout_s)
+    out = sandboxed_hidden_reference_tests(task, ws, timeout_s=timeout_s, toolchain=toolchain)
     out.pop("output", None)
     out["status"] = out["status"].value
     return out
@@ -917,11 +920,14 @@ def _subset_key(cids: Sequence[str]) -> str:
     return "+".join(sorted(cids))
 
 
-def validate_composed_bundle(bundle_dir: Path, *, timeout_s: float = 900.0, full_suite_timeout_s: float = 1500.0) -> CompositionValidationReport:
+def validate_composed_bundle(bundle_dir: Path, *, timeout_s: float = 900.0, full_suite_timeout_s: float = 1500.0,
+                             toolchain: Any = None) -> CompositionValidationReport:
     """Run the validation of a composed Maven bundle (2 or 3 constituents) with real offline Maven (sandboxed).
 
     Hidden runs: the start state, every partial repair (each non-empty proper subset of the constituents'
-    reference fixes) and the complete repair; then the complete repair's full module suite (preservation)."""
+    reference fixes) and the complete repair; then the complete repair's full module suite (preservation). Every run
+    uses `toolchain` (JDK, Maven, answer-free repository; a command passes its `--config` toolchain), else the
+    toolchain `tasks.discover_java_toolchain` finds under the default configuration."""
     from .artifacts import apply_patch_text
     from .signals import copy_workspace, reset_test_sources
     from .task_spec import run_sandboxed_maven
@@ -951,7 +957,7 @@ def validate_composed_bundle(bundle_dir: Path, *, timeout_s: float = 900.0, full
         def failing_f2p(run: Mapping[str, Any], cid: str) -> set[str]:
             return set(run.get("failing", ())) & f2p[cid]
 
-        start = _hidden_run(task, state("start", ()), timeout_s=timeout_s)
+        start = _hidden_run(task, state("start", ()), timeout_s=timeout_s, toolchain=toolchain)
         evidence["start"] = start
         collateral = sorted(set(start.get("failing", ())) - union)
         combined = all(failing_f2p(start, c) for c in cids) and not collateral
@@ -964,7 +970,8 @@ def validate_composed_bundle(bundle_dir: Path, *, timeout_s: float = 900.0, full
         for k in range(1, len(cids)):
             for n, fixed in enumerate(combinations(cids, k)):
                 unfixed = [c for c in cids if c not in fixed]
-                run = _hidden_run(task, state(f"partial_{k}_{n}", [fixes[c] for c in fixed]), timeout_s=timeout_s)
+                run = _hidden_run(task, state(f"partial_{k}_{n}", [fixes[c] for c in fixed]), timeout_s=timeout_s,
+                                  toolchain=toolchain)
                 key = _subset_key(fixed)
                 partial_runs[key] = run
                 extra = set(run.get("failing", ())) - set().union(*(f2p[c] for c in unfixed))
@@ -981,7 +988,7 @@ def validate_composed_bundle(bundle_dir: Path, *, timeout_s: float = 900.0, full
             partial_a_fails = partial_b_fails = all(partial_repairs.values())
 
         complete_ws = state("complete", [fixes[c] for c in cids])
-        comp_run = _hidden_run(task, complete_ws, timeout_s=timeout_s)
+        comp_run = _hidden_run(task, complete_ws, timeout_s=timeout_s, toolchain=toolchain)
         evidence["complete"] = comp_run
         complete_passes = comp_run["status"] == "passed"
         if not complete_passes:
@@ -994,7 +1001,8 @@ def validate_composed_bundle(bundle_dir: Path, *, timeout_s: float = 900.0, full
         ok, err = apply_patch_text(full, Path(task.reference_patch_path).read_text(encoding="utf-8"))
         if not ok:
             raise ValueError(f"hidden tests do not apply for the preservation run: {err}")
-        run = run_sandboxed_maven(full, ["test"], module=task.maven_module, timeout_s=full_suite_timeout_s)
+        run = run_sandboxed_maven(full, ["test"], module=task.maven_module, timeout_s=full_suite_timeout_s,
+                                  toolchain=toolchain)
         pre_existing = set(comp.get("baseline_failing_tests") or ())
         unexpected = sorted(set(run.report.failing) - pre_existing)
         evidence["preservation"] = {

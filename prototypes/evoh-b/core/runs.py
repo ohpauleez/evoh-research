@@ -15,7 +15,8 @@ than max(180 s, 4 x poll)) and LoongFlow (background start with a pid file, an e
   a hash of every harness source file, uncommitted changes included; rewritten before every attempt) and, at the end,
   exactly one terminal marker: `COMPLETE` (normal finish) or `STOPPED` (JSON with the reason).
 - Restart policy (`supervise`): exit 0 -> COMPLETE. Exit `EXIT_REFUSED` (2: refused resume, definition mismatch,
-  corruption, locked), `EXIT_SPEND_CAP` (3) or `EXIT_PROVIDER_AUTH` (4) -> STOPPED, no restart. Any other exit is a
+  corruption, locked), `EXIT_SPEND_CAP` (3), `EXIT_PROVIDER_AUTH` (4) or `EXIT_DISK_LOW` (5: the free-disk preflight
+  refused to dispatch; free space, then resume) -> STOPPED, no restart. Any other exit is a
   crash: wait `restart_delay_s` (60 s), then resume (the stream resumes from `stream.json`); 3 consecutive crashes
   with no new committed block -> STOPPED (`crash_loop`). An evaluation (`evoh eval run --detach`, supervised with
   `--progress eval_units`) counts newly finished units instead (`eval_units_done`). A SIGTERM/SIGHUP to the supervisor (or `evoh runs stop`)
@@ -85,7 +86,9 @@ EXIT_FAILED = 1  # task errors or a crash: restart
 EXIT_REFUSED = 2  # refused resume, definition mismatch, corruption, a locked stream
 EXIT_SPEND_CAP = 3  # the spend cap stopped the stream with blocks left
 EXIT_PROVIDER_AUTH = 4  # provider credentials missing or not authorized
-STOP_EXIT_CODES: Mapping[int, str] = {EXIT_REFUSED: "refused", EXIT_SPEND_CAP: "spend_cap", EXIT_PROVIDER_AUTH: "provider_auth"}
+EXIT_DISK_LOW = 5  # the free-disk preflight refused to dispatch with blocks left (`[runtime] min_free_disk_gb`)
+STOP_EXIT_CODES: Mapping[int, str] = {EXIT_REFUSED: "refused", EXIT_SPEND_CAP: "spend_cap", EXIT_PROVIDER_AUTH: "provider_auth",
+                                      EXIT_DISK_LOW: "disk_low"}
 
 COMPLETE = "COMPLETE"
 STOPPED = "STOPPED"
@@ -140,6 +143,8 @@ def exit_code_for_report(report: Mapping[str, Any], *, signum: int | None = None
         return EXIT_FAILED
     if report.get("spend_capped") and report.get("partial"):
         return EXIT_SPEND_CAP
+    if report.get("disk_low") and report.get("partial"):
+        return EXIT_DISK_LOW
     return EXIT_OK
 
 
@@ -466,21 +471,23 @@ class _Log:
 
 
 def eval_units_done(out_dir: Path) -> int:
-    """Units of an evaluation directory (`evoh eval run`, `core.frozen_eval`) whose current state is a finished run: the
-    last `runs.jsonl` row of the unit has status `completed` or `infra_error` (refusals and spend-capped units ran
-    nothing). A torn final line is skipped."""
-    path = Path(out_dir) / "runs.jsonl"
-    if not path.is_file():
-        return 0
+    """Units of an evaluation directory whose current state is a finished unit: the last row of the unit in
+    `runs.jsonl` (`evoh eval run`, `core.frozen_eval`: `completed` or `infra_error`) or `probe_runs.jsonl` (`evoh eval
+    probe run`, `core.lid_probe`: also `abstained` and `skipped`); refusals and spend-capped units ran nothing. A torn
+    final line is skipped."""
     last: dict[str, str] = {}
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-        try:
-            row = json.loads(line)
-        except ValueError:
+    for name in ("runs.jsonl", "probe_runs.jsonl"):
+        path = Path(out_dir) / name
+        if not path.is_file():
             continue
-        if isinstance(row, dict) and row.get("unit_key"):
-            last[str(row["unit_key"])] = str(row.get("status") or "")
-    return sum(1 for s in last.values() if s in ("completed", "infra_error"))
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(row, dict) and row.get("unit_key"):
+                last[f"{name}:{row['unit_key']}"] = str(row.get("status") or "")
+    return sum(1 for s in last.values() if s in ("completed", "infra_error", "abstained", "skipped"))
 
 
 # What the restart policy counts as progress between attempts, and the name its records give the count.

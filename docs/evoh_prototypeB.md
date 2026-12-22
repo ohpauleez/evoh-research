@@ -4,7 +4,8 @@
 [`evoh_b_review.md`](../evoh_b_review.md) (Appendix A). Revision 2.1 records the operator decisions taken after the
 implementation review [`review_a.md`](../review_a.md) (Appendix B); revision 2.2 those taken after the follow-up review
 [`followup_review.md`](../followup_review.md) (Appendix C). Nothing here is an experimental result. A larger evaluation will be designed and run after
-implementation; §5 fixes its skeleton now.
+implementation; §5 fixes its skeleton now. Appendices D–I record later decisions; Appendix I records the changes made
+before Stage B of the LID evaluation (2026-12-18).
 
 **Inputs:**
 
@@ -168,7 +169,7 @@ Among the 139 that passed T0, hidden-failure AUCs (0.5 = chance) are:
 | Topic | Rule |
 |---|---|
 | Location | Copy evoh-a to `prototypes/evoh-b/` and freeze evoh-a as the historical artifact. Every comparison arm runs inside evoh-b: stock, H2-code-faithful-on-OpenCode-V2, and evoh-b with individual mechanisms switched off. |
-| Models | Existing roles keep their current models: Opus author (`#high` since 2026-12-11; `#xhigh` before); Sol selector, reflector, consolidator, B1 root and probe writer; Luna executor, test-writer and sub-calls; Kimi reviewer. **Every new role defaults to Luna**: fact splitter, lesson deduplicator, sub-call cross-checker, preservation-test writer and LM-program sub-calls. All are configurable in `evoh.toml`. |
+| Models | Existing roles keep their current models: Opus author (`#high` since 2026-12-11; `#xhigh` before); Sol selector, reflector, consolidator, B1 root and probe writer; Luna executor, test-writer and sub-calls; `gemini-4-neon` reviewer and judge-panel member (since 2026-12-18; Kimi K3 before, retired on Copilot). **Every new role defaults to Luna**: fact splitter, lesson deduplicator, sub-call cross-checker, preservation-test writer and LM-program sub-calls. All are configurable in `evoh.toml`. |
 | "Learned" | Model weights stay frozen. Learning happens in harness-side statistical models: the visibility policy, fitness feature weights, outcome-associated values, parent selection and the B3 policy. All update only at block boundaries (property P7). |
 | Data use | Development uses DEV tasks only. VEK, JVM1, CON1, JML1 and composed tasks join the manifest as forced-DEV addenda. HOLDOUT and VAULT stay untouched for the later evaluation. |
 | Simplicity | <ul><li>One archive.</li><li>One store with scopes.</li><li>**One fitness interface** with task-applicable features; a missing feature is never treated as zero.</li><li>One visibility policy.</li><li>One stream runner, serving both executor and improver streams.</li><li>B1 (adaptive orchestration) and C11 programs (deterministic orchestration) share one worker and gateway, but remain distinct execution models.</li></ul>Every mechanism has an off switch. |
@@ -642,7 +643,8 @@ arm: positional anchors, and which verbs are available.
 - **Missing labels stay missing.** A run without a settled hidden label is excluded, never scored as 0; a task with no
   settled base-run label contributes no row.
 - **State placement is fixed (revision 2.2).** State is rendered after the conversation history. C9 may not change it
-  in this prototype, because the offline evidence covers only that placement; the decision may be revisited.
+  in this prototype, because the offline evidence covers only that placement; the decision may be revisited. The C11
+  hooks block uses the same placement (D-6, 2026-12-18).
 
 **Policy**
 - A contextual policy over **fixed kernel features**:
@@ -718,6 +720,8 @@ This is a narrower substitute for Harness2's enforcement plugins, and is listed 
 
 **Enforced in the `context` hook**
 - caps on rendered state, lessons and program listings;
+- a cap on the C11 hooks block (section `hooks`, after the history), set by the hooks policy's `max_injected_chars`
+  (D-6, 2026-12-18);
 - a cap on always-on harness text (24,000 characters, as in Harness2);
 - history handled through compaction settings.
 
@@ -744,7 +748,8 @@ This is a narrower substitute for Harness2's enforcement plugins, and is listed 
 | **Main-arm selector** | The main arm keeps the existing Sol selector and reflector, recorded as a fidelity deviation |
 | **Start selection** | `--start parent\|research-champion\|h0\|h2-faithful` for controlled runs. `evoh daily start --harness …` is an explicit opt-in experimental lane: no automatic loading or promotion; it follows the rules in rev2 §18.5. |
 | **Editor sandbox shell** | Built-in shell is denied. A plugin tool `evoh_shell` runs each command through Bubblewrap and enforces its own checks (§2.5): <ul><li>context directory read-write;</li><li>JDK 21, the answer-free Maven repository, OpenJML and Python read-only;</li><li>no network, no HOME, no credentials, clean environment;</li><li>cgroup limits.</li></ul> |
-| **Signal views in the context** | <ul><li>`context/bin/` with `apply-candidate`, `run-tests`, `run-probes`, `fitness`, `lid` and `run-program`; these act on views and scratch copies only;</li><li>`context/{fitness,probes,tests,archive,telemetry}/` as read-only copies of authoritative records.</li></ul> |
+| **Signal views in the context** | <ul><li>`context/bin/` with `apply-candidate`, `run-tests`, `run-probes`, `fitness`, `lid` and `run-program`; these act on views and scratch copies only;</li><li>`context/{fitness,probes,tests,archive,telemetry}/` as read-only copies of authoritative records;</li><li>`context/telemetry/programs.md`: per program content hash, calls by the executor and by hooks, abstention, oracle-rejection and error rates, sub-calls and runtime-oracle reliability (2026-12-18). It never shows a semantic label, a hidden outcome or a task id.</li></ul> |
+| **Editor program authoring (2026-12-18, Appendix I)** | Main-arm authoring sessions with C11 on get: <ul><li>`context/templates/`: a valid program to copy (`program/PROGRAM.md`, `program/program.py`) and a guide (`README.md`), from `policies/templates/`;</li><li>a kernel service for `run-program <name> [--args JSON] [--dir D]`. A Unix socket bound into the sandbox is its only capability beyond files. Outside the sandbox, the kernel runs the program on a no-follow copy of `--dir` as `evoh_program` does: contract validation, the sandboxed worker, real `program_sub` sub-calls through the broker, and the kernel oracle. It prints what the executor would receive (exit 0 accepted, 1 rejected or failed, 2 invalid contract). A session has at most 20 sub-calls from one $0.50 envelope that the stream ledger reserves before the session and settles after it; a sub-call is admitted only while $0.25 (the per-call bound, the unknown-cost allowance) remains, so spending stays at about $0.25 and never passes the envelope;</li><li>surface text that lists writing or editing a program as an explicit editor option.</li></ul>Without the service (other sessions, or with `--offline`), `run-program` runs in the sandbox and `llm_query` returns an abstention marker. |
 | **Surface text** | The surface block lists C5, C9, C10, C11 and C12. It describes C10 as bounded revision, not enforcement, and points the INV "ignored invariant" lever at C10. |
 | **Executor delivery** | `AGENTS.md`, skills, subagents (`.opencode/agents/`), programs and declarative policies are delivered, then removed before the diff is taken |
 
@@ -886,20 +891,96 @@ New module `core/programs.py`.
 - call, token, time and fan-out limits;
 - tests on known local tasks and on unseen compositions.
 
+**Context sources (2026-12-18).** The input schema declares what the kernel passes in `context`
+(`Context sources:`). `java_main` (the default) and `java_main+test` set the Java sources in `context["files"]`. With
+`+failing_tests` (`java_main+failing_tests`, `java_main+test+failing_tests`), `context["failing_tests"]` holds, per
+failing test of the build-log input, the code of that test: the source at its test frames, its test method and the
+type names its test file uses. The kernel reads only the test methods that the log's frames and test names resolve
+to, and only from the run workspace's test roots. The program never names a path. In natural use that workspace is the
+executor's. In probe mode it is the start state with the evaluation's tests applied (Appendix I).
+
 **Execution**
 - Each program runs on the sandboxed harness-cg worker. The program is the deterministic root, and its `llm_query` calls
   go through the broker to Luna.
+- Only an abstention or an answer the kernel oracle verified reaches the executor (Appendix C).
 - Bounded inputs are a *design aim*. Locally in-distribution behaviour is measured (D-7), not assumed: a short slice can
   still need unfamiliar reasoning or omit a decisive dependency.
 
+**Semantic sub-tasks (2026-12-18, Appendix I).** In Stage A most program calls resolved without a model, and the
+sub-calls that ran asked questions the kernel could already answer. Two seeds now also ask questions that no rule
+settles at run time:
+
+| Program | Sub-call | Run-time check | Ground truth (analysis time only) |
+|---|---|---|---|
+| `triage_build_log` | One per failing test, at most 12 per call: which listed candidate is the fault site, or NONE. Tests with the same answered site form one defect. | The recorded answer must be what the kernel parses from the reply: a listed candidate with that candidate's pointer, NONE, or an abstention. The defects must be the kernel's grouping of the per-record answers. The answer itself gets no verdict (`triage_fault_site`). | The methods the reference fix touches; which constituent a failure belongs to (composition test maps) |
+| `locate_entry_points` | One per related entry point, at most 4, when a method is known (`same_change`, on by default): does it need the same change as the target method? | The answer must be the one the kernel parses from the reply the broker returned. No verdict (`locate_same_change`). | Whether the reference fix of the target's constituent touches that method |
+
+- **Fault-site candidates** are a ranked list of at most 8 methods, recomputed by the kernel
+  (`fault_site_candidates`): production stack frames, then production methods called on the failing test lines,
+  then those called in the failing test body, then one call-graph hop filtered by the classes the calling file
+  names. The rule baseline is the first candidate. Constructors are deliberately not candidates.
+- **`decode_diagnostic`** stays a micro task: the kernel can check its fields at run time. Its extracted fields and its
+  workspace pointer are now separate claims, so a missing pointer no longer makes the whole result abstain. The
+  kernel's extraction covers the message formats executors passed on DEV.
+- **Semantic rows** carry `semantic: true` and a `semantic_kind` (`fault_site`, `same_change`), no verdict, and private
+  fields for later labelling (the model's and the rule's answers, the test id, the target). These rows stay in the
+  program record. They never reach an executor view or an editor view.
+
 **Use and evolution**
 - The executor calls programs through `evoh_program(name, args)`.
-- Editors write and test them in their sandbox against `source/` and views of recorded runs.
+- **Harness-driven hooks (2026-12-18).** The policy `policies/c11_hooks.json` (schema `evoh.c11_hooks/v1`) makes the
+  harness run a tree program at a kernel-defined point of an executor run. It is a C11 tree component: editable,
+  inherited, validated by one validator (tree validation, archive admission and the sidecar), and ablatable
+  (`[mechanisms] c11_hooks`, `--off c11_hooks`). The kernel refuses an invalid file as a whole. The triggers are
+  kernel-defined. Editors choose which program a trigger runs and its cap, with at most one hook per trigger:
+
+  | Trigger | Fires when | Inputs the kernel derives | `max_per_run` (seed) |
+  |---|---|---|---|
+  | `test_command_failed` | A compile or test command of the executor failed | The saved full output (`log_path`) or the observed output (`log_text`) | 1–4 (3, `triage_build_log`) |
+  | `finish_requested` | The executor finished a turn, before the C10 decision, and C10 is active for the run | A production method the change edited (`class_name`, `method_name` with parameter types) and `same_change: true` | 1–2 (not in the seed since 2026-12-19) |
+
+  - **Execution.** A hook runs its program on the same path as `evoh_program`: runtime, sandbox, broker, sub-call
+    envelope, locality and oracle gating. The sidecar journals each invocation before the program runs, so a cap holds
+    across sidecar restarts. The launcher enlarges the run's sub-call envelope by the hooks' demand. Only the policy
+    of the launcher's validated tree runs (its sha256 is a forced setting; a mismatch turns hooks off). Each hook run
+    is bounded by the least of the program's timeout, 120 s and the episode's remaining wall time minus 60 s.
+  - **Placement.** The executor sees only accepted output, and only what the kernel re-derives from it, never the
+    program's own text: for triage, the kernel's parse of the log (record keys, categories, exception types, frames)
+    and the kernel-listed fault-site candidate the sub-model chose; for the finish check, the declarations the kernel
+    re-reads at verified pointers; an abstention is one fixed line. The slots form one block after the conversation
+    history, like the state (B-5), so the system prompt and the history stay a cacheable prefix. C12 caps the block as
+    section `hooks` at `max_injected_chars` (500–6,000, default 4,000) and logs omissions (B-7).
+  - **Ablation.** A program and the hook entries that name it are one component: stripping or ablating the program
+    reverts those entries to the parent's (or drops them), so the tree stays valid.
+  - **C10.** A finish result can reach the executor only in a C10 continuation. So the finish hook runs only when the
+    run has C10 on and a valid C10 policy from the tree (`c10_active`). Otherwise the sidecar skips it
+    (`no_c10_policy`). H0p delivers no C10 policy, and the finish hook never fired there, so since 2026-12-19 the seed
+    policy holds only the triage hook; editors may add the finish hook together with a C10 policy. A hook never
+    sends a prompt and never adds a continuation.
+  - **Start-state failures (2026-12-19).** The triage block shows only failure records new since the start state
+    (the launcher's run of the visible suite on the start state, hidden test ids removed); if every failure was
+    already failing, the hook does not fire (`baseline_only`); an answer without records shows nothing (`no_answer`).
+  - **What locate shows (2026-12-19).** The executor sees only kernel-checked fields of `locate_entry_points`
+    (entry points, relation kinds, pointers); the same-change and relation sub-model answers and the completeness
+    claim stay private for measurement (same-change balanced accuracy was 0.50–0.55 on development data).
+  - **Records.** Every program record carries `invoked_by`: `executor` or `hook:<name>`. A hook call is not an
+    observed application (§2.3), because the executor did not choose it. Session records and evaluation rows count
+    executor-invoked and hook-invoked calls and their sub-calls.
+  - Hooks run only in controlled runs (streams and evaluations), never in the daily lane.
+- **Editor program authoring (2026-12-18).** Editors write and test programs in their sandbox against `source/` and
+  views of recorded runs. Main-arm authoring sessions get a program template, a kernel `run-program` service with
+  budgeted sub-calls, and an explicit editor option in the surface text (Tier C). Editors see runtime-oracle
+  reliability and coverage per program content hash, never semantic labels.
+- **Genericity of program files (`gscreen/v3`, 2026-12-18).** The archive screens program files and the hooks policy
+  on their delta only. It does not screen again the lines that occur in the parent tree's version of the file (else
+  the seed's), and it screens a new file whole. It does not screen a file byte-identical to its seed. A hit in a
+  changed line rejects the candidate, because the archive never strips these files (D-1, D-2).
 
 **Seed programs**
-- **Qualification seeds one program**, `locate_entry_points` (siblings, overloads and delegates, aimed at partial
-  fixes).
-- `triage_build_log`, `decode_diagnostic` and `profile_hotspots` follow in the later tranche.
+- Four seeds: `locate_entry_points` (siblings, overloads and delegates, aimed at partial fixes), `triage_build_log`,
+  `decode_diagnostic` and `profile_hotspots`. With the seed hooks policy they form the H0p start tree
+  (`[stream] start_tree = "h0p"`), so they are ordinary tree components: inherited, ablated and editable.
+- The legacy `--seed-programs` fallback still serves `locate_entry_points` only.
 
 **C5 handoff.** Delegating a bounded sub-task to a fresh subagent is useful delegation. It is **not** equivalent to
 harness-cg's tail-recursive composition experiment, which uses supplied task boundaries and gold-scored unlocking and
@@ -921,7 +1002,14 @@ Following harness-cg (paper App. D.2), **both conditions are measured separately
 - epoch drift telemetry;
 - editors' `context/telemetry/lid.md`.
 
-LID is never used as evidence of compositional generalization.
+**Condition (b) for semantic sub-calls (2026-12-18).** Semantic sub-calls (D-6) have no run-time ground truth. The
+analysis labels them from the reference fixes, and they never enter a run-time decision or an editor view. Program probe
+mode measures condition (b) on fixed inputs from every task, whether or not an executor calls a program (Appendix I).
+
+LID measures (similarity, sub-call accuracy, coverage) are never evidence of compositional generalization on their own.
+In the final evaluation, compositional claims rest only on the pre-registered composition tests: CG-1 at the outcome
+level and CG-M (secondary) at the mechanism level (the semantic decomposition of composites against their constituents). LID
+results are reported beside them, never in their place.
 
 #### D-8 Cross-task stream runner
 
@@ -1433,3 +1521,108 @@ to be studied. Their error rates are recorded here as candidates for a separate 
 
 A later experiment could vary the admission replicates or threshold and the contrast replicates. It should measure
 retained learning on HOLDOUT tasks, not on the DEV tasks the gates already consult.
+
+## Appendix I. Pre-Stage-B changes for testing Condition 2 (2026-12-18)
+
+Plan and operator decisions: [`work/evoh-b/lid-eval/pre-stage-b-plan.md`](../work/evoh-b/lid-eval/pre-stage-b-plan.md).
+Pre-registration, rewritten for this round:
+[`work/evoh-b/lid-eval/protocol/preregistration.md`](../work/evoh-b/lid-eval/protocol/preregistration.md). The changes
+cost no provider spend. Stage A′ (below) qualifies them before Stage B.
+
+### Why
+
+Stage A of the LID evaluation failed go criterion 3 at its checkpoint
+([`checkpoint.md`](../work/evoh-b/lid-eval/checkpoint.md)). Programs carried almost no model sub-calls in natural use:
+about 0.3 per `h0p` run. `locate_entry_points` never asked the model, and `decode_diagnostic` abstained on 13 of 15
+calls. No editor edited or wrote a program in the 7 archive entries of stream S1. Condition 2 of the LID hypothesis
+says that sub-calls still succeed on new tasks. With so few sub-calls, the evaluation could not test it (LID-2 power
+0.03).
+
+### What changed
+
+| Area | Change | Code |
+|---|---|---|
+| Semantic sub-tasks | `triage_build_log` asks one fault-site question per failing test (at most 12 sub-calls per call, at most 8 ranked candidates) and groups the failures into defects from the answers. `locate_entry_points` asks one same-change question per related entry point (at most 4) when a method is known. `decode_diagnostic` reports its fields and its pointer as separate claims (D-6). | `policies/programs/*/`, `core/programs.py` |
+| Program context | The `failing_tests` context source: the kernel passes the failing test methods, read only from the run workspace's test roots (D-6) | `core/programs.py` |
+| Semantic rows | No run-time verdict; private fields for analysis-time labels; never in an executor or editor view | `core/programs.py` |
+| Hooks | `policies/c11_hooks.json`, a C11 tree component of H0p: two kernel triggers (the seed uses only the triage trigger since 2026-12-19), per-run caps, a capped block after the history, `invoked_by` records; the finish hook only when C10 is active (D-6) | `core/c11_hooks.py`, `core/sidecar.py`, `core/launcher.py`, `core/evo_runner.py`, `plugin/src/features.ts` |
+| Editor program authoring | A program template, a kernel `run-program` service with budgeted sub-calls, `telemetry/programs.md`, an explicit editor option (Tier C) | `core/editor_sandbox.py`, `core/improver_adapter.py`, `core/prompts_v2.py`, `policies/templates/`, `plugin/src/editor-shell.ts` |
+| Genericity | `gscreen/v3`: the archive screens program files and the hooks policy on their delta against the parent tree (D-6) | `core/archive.py` |
+| Disk guard | A free-disk preflight before every dispatch (`[runtime] min_free_disk_gb`: default 4 GiB, 0 turns it off, outside every identity and digest). Below the floor a stream or an evaluation stops, resumable, with exit code 5. A stream also writes `DISK_LOW.json`. After it publishes a block, the stream removes the executor workspaces of the block's committed tasks. `EVOH_KEEP_STREAM_WORKSPACES=1` keeps them. | `core/block_stream.py`, `core/frozen_eval.py`, `core/lid_probe.py`, `core/runs.py`, `core/config.py` |
+| Probe mode | `evoh eval probe spec` and `evoh eval probe run` (below) | `core/lid_probe.py`, `core/eval_cli.py` |
+| Analysis | Analysis-time labels (`evoh lid-eval label`), rule baselines, CG-M, LID coverage, the new testing order, the Stage A′ checkpoint | `core/lid_label.py`, `core/lid_probe_analysis.py`, `core/lid_eval_analysis.py`, `core/lid_eval_cli.py` |
+| Fixes | `evoh pool compose` validates composites with the configured toolchain. The daily ledger takes an injectable clock (`RepoData(clock=)`), so the daily tests no longer fail when a run crosses UTC midnight. | `core/heldout_pool.py`, `core/compositional_tasks.py`, `core/pool_cli.py`, `core/daily.py` |
+| Defaults | `gemini-4-neon` replaces Kimi K3 (retired on Copilot) as the `reviewer` role and in the judge panel | `core/config.py`, `evoh.toml` |
+
+### Decisions made during implementation
+
+| Topic | Decision |
+|---|---|
+| Fault-site candidates | A ranked list of at most 8: stack frames, then calls on the failing test lines, then calls in the failing test body, then one filtered call-graph hop. The rule baseline is the first item. On 126 DEV start-state failure records the question fires on 125. The list holds the true site for 69 of 112 records (stack frames alone: 32). |
+| Constructors | Deliberately not candidates, so a fault in a constructor is rarely listed |
+| Triage sub-call cap | 12 per call (DEV singles: median 2 and p90 6 failing tests; composites up to about 18) |
+| Finish hook | Runs only when C10 is active for the run. H0p has no C10 policy, so in H0p only the test-failure triage hook fires. |
+| LID-2 test form | One-sided non-inferiority at m = 0.10 in the micro and the semantic family. Condition 2 is the intersection-union of the two families, in one Holm slot. |
+| Testing order | LID-1 is the only gate, then Holm across 7 primary tests; CG-M is secondary (Gaffke's bounded-mean test, 51 composite clusters including 20 probe-only pairs) |
+| CG-M | Triage r = 4 on the composites and their constituents |
+| LID coverage | Descriptive, with no floor |
+| LID-2 power design | Deferred to the Stage A′ checkpoint |
+| A fresh DEV-side batch (design S3) | Rejected. The seed programs and the kernel's parsers took their design from the 40 DEV faults, so a fresh batch never counts as DEV. |
+
+### The new arm `h0p-nohooks`
+
+`h0p` now means the seed programs plus the seed hooks policy. `h0p-nohooks` delivers the same tree, but the executor
+gets the forced setting `c11_hooks: false`: the programs stay listed and no hook runs. A stream's main arm does the same
+with `--off c11_hooks`. The contrast `h0p` − `h0p-nohooks` separates harness-driven decomposition from optional tools.
+The preset `dev-reference-v2` (Stage A′3) runs `h0p` r = 2, `h0p-nohooks` r = 1 and `h0` r = 1. Every evaluation row
+records who invoked each program call (`invoked_by`) and the counts `program_calls_executor` and `program_calls_hook`.
+
+### Probe mode: the primary Condition-2 measurement
+
+Condition 2 is now measured over two roots (pre-registration §1):
+
+| Part | Root | Role |
+|---|---|---|
+| C2-P probe mode | The programs as deterministic roots, run by the kernel on fixed inputs from every task | Primary: it does not depend on whether an executor calls a program |
+| C2-E natural use | The executor plus the hooks | Secondary (ecological) |
+
+- **Inputs.** `hidden_log` is measurement-only: the task's hidden tests run on its start state in the kernel sandbox.
+  Its failure log feeds `triage_build_log`, and its failure messages feed `decode_diagnostic`. `locate_entry_points`
+  gets the methods the reference fix touches and the triage rule's top candidate. A composite's log holds the
+  failures of every constituent. `public_probe` is a realism check: Sol's reproduction probes from the brief, run on
+  the start state.
+- **Design.** Bounded and whole-file locality, r = 2 replicates with fresh sub-calls each. Triage runs r = 4 on the
+  composites and their constituents (CG-M).
+- **Rows.** `probe_runs.jsonl` is content-free. Program outputs, model and rule answers, test ids and logs stay in
+  private records.
+- **Evaluation-only.** Probe mode trains nothing and changes no state version. Its modules, the labeller and the
+  analysis are outside the harness digest (`HARNESS_DIGEST_EXCLUDED`). A change to them does not end a stream's
+  infrastructure epoch.
+
+### Custody
+
+- **Hidden tests in probe prompts stay private.** A probe output directory is always private: outside the repository
+  and every git work tree, and never under a task root. Sub-call prompts that hold hidden test code stay in the
+  private record.
+- **Exposure follows `evoh eval`.** VAULT is never used. HOLDOUT, the confirmatory panel and the DEV composites open
+  only for a confirmatory spec after the analysis-code freeze. Each unit of such a task is an exposure row before it
+  runs.
+- **Labels are analysis-only.** `evoh lid-eval label` reads the hidden material mechanically, writes content-free
+  labels and prints counts only. Without `--confirmatory` and the freeze record, it refuses rows of protected tasks.
+- **Never in editor telemetry.** Editors see runtime-oracle counters only (`telemetry/programs.md`). Semantic labels,
+  hidden outcomes and task ids never enter an editor or executor view.
+
+### A new stream epoch
+
+The code changes change the harness digest, so streams run on a new infrastructure epoch. S1, S2 and F restart in
+Stage B on that epoch, and Stage A's streams are pilot evidence. Stage A′ qualifies the epoch first (pre-stage-b-plan
+§4, about $22 of the unspent Stage A budget):
+
+| Step | What | Cap |
+|---|---|---:|
+| A′1 | Probe mode with `hidden_log` inputs on the 60 DEV reference tasks and the 21 pilot tasks | $5 |
+| A′2 | The `public_probe` realism subset: the 21 pilot tasks and 20 DEV tasks | $5 |
+| A′3 | DEV reference runs on the new epoch (`dev-reference-v2`); refit of the thresholds and the prefix length | $7 |
+| A′4 | A live check of hooks and editor program authoring: a 2-task main-arm stream, separate from S1′ | $7 |
+
+The re-recorded go criteria are in pre-registration §8. Like Stage A's, the Stage A′ checkpoint is feasibility only.

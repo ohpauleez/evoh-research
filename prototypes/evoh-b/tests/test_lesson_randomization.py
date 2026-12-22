@@ -568,7 +568,8 @@ def test_switch_is_off_by_default_and_identities_are_unchanged_when_off() -> Non
     assert EvoRunnerConfig().lesson_inclusion_p == 0.5 and not EvoRunnerConfig().on("lesson_randomization")
     kw: dict[str, Any] = dict(schema="evoh-b.stream/v4", arm="evoh-b:main", start_mode="parent", block_size=2, infra_epoch="e",
                               exec_scope="x", improver_scope="y", repository="gson", b3_mode="logged", b3_epsilon=0.15, extra={})
-    before = {k: v for k, v in DEFAULT_MECHANISMS.items() if k != "lesson_randomization"}  # the switches before P5
+    # The switches before P5 (and before Q2a's `c11_hooks`, a late switch that defaults on).
+    before = {k: v for k, v in DEFAULT_MECHANISMS.items() if k not in ("lesson_randomization", "c11_hooks")}
     assert compose_stream_identity(mechanisms=dict(DEFAULT_MECHANISMS), **kw)["mechanisms"] == dict(sorted(before.items()))
     assert compose_stream_identity(mechanisms=before, **kw) == compose_stream_identity(mechanisms=dict(DEFAULT_MECHANISMS), **kw)
     on = compose_stream_identity(mechanisms={**DEFAULT_MECHANISMS, "lesson_randomization": True}, **kw)

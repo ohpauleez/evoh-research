@@ -7,8 +7,11 @@ every task is DEV and in its own group unless a group is named. It carries `kind
 - a P-track frozen manifest (`assignments` + `manifest_sha256`) with the forced-DEV addenda among `paths` that name
   it (`base_manifest_sha256`); addenda are never discovered implicitly;
 - user manifests.
-Conflicting assignments (one task or group with two splits, or one task in two groups) are refused. Routing only
-needs task ids, so a stream decides a task's split before it opens any file of the task's bundle.
+Conflicting assignments are refused: one group with two splits, and one task listed by two documents with any
+difference in split, group, composite role (`cg_role`), ancestry, source or `learning_eligible` (a later document can
+never relabel a task, e.g. turn a protected composite into pilot-development material). Every document listing a task
+is recorded (`SplitIndex.origins`). Routing only needs task ids, so a stream decides a task's split before it opens any
+file of the task's bundle.
 """
 from __future__ import annotations
 
@@ -125,11 +128,17 @@ class SplitIndex:
 
     infos: dict[str, TaskSplitInfo] = field(default_factory=dict)
     excluded: dict[str, str] = field(default_factory=dict)  # task_id -> reason (screen exclusions)
-    origin: dict[str, str] = field(default_factory=dict)  # task_id -> manifest file
+    origin: dict[str, str] = field(default_factory=dict)  # task_id -> the first document listing it
     sources: tuple[str, ...] = ()
+    origins: dict[str, tuple[str, ...]] = field(default_factory=dict)  # task_id -> every document listing it (agreeing)
+    learning_eligible: dict[str, bool | None] = field(default_factory=dict)  # task_id -> its rows' flag (None: absent)
 
     def get(self, task_id: str) -> TaskSplitInfo | None:
         return self.infos.get(task_id)
+
+    def own_group_splits(self) -> dict[str, SplitKind]:
+        """`group_id -> split` of every task's own group (never an ancestry group's inherited split)."""
+        return {info.group_id: info.split for info in self.infos.values()}
 
     def group_splits(self) -> dict[str, SplitKind]:
         out: dict[str, SplitKind] = {}
@@ -157,6 +166,23 @@ def _user_infos(doc: Mapping[str, Any]) -> dict[str, TaskSplitInfo]:
     return out
 
 
+def _row_flags(doc: Mapping[str, Any]) -> dict[str, bool | None]:
+    """`task_id -> learning_eligible` of a document's assignment rows (None when a row does not say)."""
+    out: dict[str, bool | None] = {}
+    for row in doc.get("assignments") or ():
+        flag = row.get("learning_eligible") if isinstance(row, Mapping) else None
+        for tid in (row.get("task_ids") or ()) if isinstance(row, Mapping) else ():
+            out[str(tid)] = flag if isinstance(flag, bool) else None
+    return out
+
+
+def _listing(info: TaskSplitInfo, learning_eligible: bool | None) -> dict[str, Any]:
+    """What a document says about a task; two documents must say the same."""
+    return {"split": info.split.value, "group_id": info.group_id, "cg_role": info.cg_role or "",
+            "ancestry_group_ids": tuple(sorted(set(info.ancestry_group_ids))), "source": info.source,
+            "learning_eligible": learning_eligible}
+
+
 def load_split_index(paths: Iterable[Path]) -> SplitIndex:
     """Merge frozen manifests, their forced-DEV addenda and user manifests (see the module docstring)."""
     docs = [(Path(p), _read(Path(p))) for p in dict.fromkeys(Path(x) for x in paths)]
@@ -172,21 +198,32 @@ def load_split_index(paths: Iterable[Path]) -> SplitIndex:
     index = SplitIndex(sources=tuple(str(p.resolve()) for p, _ in docs))
     group_split: dict[str, tuple[SplitKind, str]] = {}
     for p, d in manifests:
+        flags, doc_of = _row_flags(d), {}  # task -> learning_eligible / the document (manifest or addendum) listing it
         if d.get("kind") == USER_MANIFEST_KIND:
             infos = _user_infos(d)
         else:
             mine = [ap for ap, ad in addenda if str(ad.get("base_manifest_sha256")) == str(d.get("manifest_sha256"))]
             infos = load_frozen_manifest(p, addenda=mine, auto_addenda=False)
+            for ap, ad in addenda:
+                if ap in mine:
+                    add_flags = _row_flags(ad)
+                    flags.update(add_flags)
+                    doc_of.update(dict.fromkeys(add_flags, ap))
         for e in d.get("excluded") or ():
             tid = str(e["task_id"]) if isinstance(e, Mapping) else str(e)
             reason = str(e.get("reason") or "excluded") if isinstance(e, Mapping) else "excluded"
             index.excluded.setdefault(tid, reason)
         for tid, info in infos.items():
             prev = index.infos.get(tid)
-            if prev is not None and (prev.split, prev.group_id) != (info.split, info.group_id):
-                raise ManifestConflictError(
-                    f"task {tid} is {prev.split.value} in group {prev.group_id} ({index.origin[tid]}) but {info.split.value} "
-                    f"in group {info.group_id} ({p}); refusing conflicting manifests")
+            here = str(doc_of.get(tid, p))
+            if prev is not None:
+                old, new = _listing(prev, index.learning_eligible.get(tid)), _listing(info, flags.get(tid))
+                diff = sorted(k for k in old if old[k] != new[k])
+                if diff:
+                    raise ManifestConflictError(
+                        f"task {tid} is listed differently by {index.origin[tid]} and {here} ({', '.join(diff)}: "
+                        f"{[old[k] for k in diff]} vs {[new[k] for k in diff]}); refusing conflicting manifests (a later "
+                        "document never relabels a task)")
             for gid in info.lineage_group_ids:
                 seen = group_split.get(gid)
                 split = info.split if gid == info.group_id else None
@@ -196,5 +233,7 @@ def load_split_index(paths: Iterable[Path]) -> SplitIndex:
                 if split is not None:
                     group_split.setdefault(gid, (split, str(p)))
             index.infos[tid] = info
-            index.origin.setdefault(tid, str(p))
+            index.origin.setdefault(tid, here)
+            index.origins[tid] = (*index.origins.get(tid, ()), here)
+            index.learning_eligible[tid] = flags.get(tid)
     return index

@@ -5,7 +5,8 @@ The repository keeps code, documents and study summaries in git. Bulk data lives
 (`scripts/data_manifest.json` lists each with its SHA-256):
 
 - **in the repository:** the task bundles (`work/evoh-p-track/tasks-dev.tar.zst`, the held-out
-  `work/evoh-p-track/heldout.tar.zst`, `work/evoh-a-pilot/tasks.tar.zst`, `work/evoh-b/tasks.tar.zst`);
+  `work/evoh-p-track/heldout.tar.zst`, `work/evoh-a-pilot/tasks.tar.zst`, `work/evoh-b/tasks.tar.zst`, and the LID
+  evaluation's sealed pools and DEV composites under `work/evoh-b/lid-eval/`);
 - **GitHub Release assets** (tag in the manifest): sanitized study run data (sizes in the manifest).
 
 Every archive is downloaded to the path the documentation uses (for example
@@ -138,12 +139,16 @@ def cmd_tasks(m: dict, a: argparse.Namespace) -> int:
         if not verified(p, e):
             print(f"FAILED   {e['path']}: missing or does not match the manifest", file=sys.stderr)
             return 1
+        if e.get("extract_into") is None:
+            # Sealed pools are extracted only into a private evaluation directory outside the repository.
+            print(f"not extracted: {e['path']} (verified); to evaluate: {e['extract_with']}")
+            continue
         extract(p, ROOT / e["extract_into"])
         print(f"extracted {e['path']} into {e['extract_into']}/")
     if a.heldout:
         # The held-out archive carries the complete registry files; extracted after the DEV archive they
         # must replace its filtered ones.
-        heldout = next(e for e in m["in_repository"] if e.get("heldout"))
+        heldout = next(e for e in m["in_repository"] if e["path"] == "work/evoh-p-track/heldout.tar.zst")
         subprocess.run(["tar", "--zstd", "-xf", str(ROOT / heldout["path"]), "-C", str(ROOT / heldout["extract_into"]),
                         "tasks/registry.jsonl", "tasks/screen.jsonl", "tasks/rejected.jsonl"], check=True)
     return 0

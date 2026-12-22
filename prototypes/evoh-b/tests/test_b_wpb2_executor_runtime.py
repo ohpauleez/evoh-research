@@ -131,7 +131,7 @@ def test_contract_requires_every_section_parses_limits_and_validates_trees() -> 
     assert (c.limits.max_sub_calls, c.limits.max_fan_out, c.limits.max_tokens_per_call, c.limits.timeout_s) == (4, 4, 64, 60.0)
     assert c.oracle == "java_entry_point" and {t.kind for t in c.tests} == {"known_local", "unseen_composition"}
     assert "Answer with exactly one word" in c.sub_call_contract
-    assert c.listing_line("locate_entry_points").startswith("- locate_entry_points(class_name[, method_name, classify_with_lm]): Find")
+    assert c.listing_line("locate_entry_points").startswith("- locate_entry_points(class_name[, method_name]): Find")
 
     good_py = "def run(args, context, llm_query):\n    return {'abstained': True, 'pointers': [], 'r': llm_query('x')}\n"
     tree = {"programs/ok/program.py": good_py, "programs/ok/PROGRAM.md": _program_md()}
@@ -272,7 +272,7 @@ def test_locate_entry_points_resolves_real_gson_classes_with_verified_pointers(g
         ml.unlink()
 
     # Contract tests on the known local task and an unseen composition (both mapped to this workspace).
-    rows = run_program_contract_tests(spec, {"gson-56283e3343": gson_ws, "compositional-two-fault": gson_ws}, bridge=_bridge())
+    rows = run_program_contract_tests(spec, {"gson-dev": gson_ws, "compositional-two-fault": gson_ws}, bridge=_bridge())
     assert len(rows) >= 3 and rows[1]["kind"] == "known_local" and rows[1]["entries"] == len(ta.output["entry_points"])
     assert rows and all(r["status"] == "pass" for r in rows), rows
     assert {r["kind"] for r in rows} == {"known_local", "unseen_composition"}
@@ -289,7 +289,10 @@ def test_oracle_rejects_wrong_class_wrong_method_and_wrong_relation(gson_ws: Pat
     buggy = ProgramSpec.from_texts("locate_entry_points", substring_py, seed.program_md)
     res = ProgramRuntime().execute(buggy, args={"class_name": "TypeAdapters"}, workspace_root=gson_ws, bridge=_bridge())
     assert res.ok and res.oracle_verified is False
-    assert res.invalid_pointers and all("JdkOptionalTypeAdapters" in p for p in res.invalid_pointers)
+    # It also lists more entry points than TypeAdapters has: its stated counts are not the kernel's.
+    assert "entry_count" in res.invalid_pointers
+    wrong = [p for p in res.invalid_pointers if p != "entry_count"]
+    assert wrong and all("JdkOptionalTypeAdapters" in p for p in wrong)
     assert any(d.get("reason") == "not in class TypeAdapters" for d in res.oracle_details)
 
     args = {"class_name": "JsonWriter", "method_name": "value"}
@@ -434,7 +437,8 @@ def test_sidecar_process_program_run_refusal_limits_spend_and_telemetry(tmp_path
         r = sc.request("session.render", {"sessionID": "ses_p", "turn": 1, "firstUserText": "fix value()",
                                           "composition": {"systemChars": 1000, "userChars": 40}})["result"]
         listing = next(b for b in r["blocks"] if b["key"] == "evoh.programs")
-        assert "- locate_entry_points(class_name[, method_name, classify_with_lm]): Find every entry point" in listing["text"]
+        assert "- locate_entry_points(class_name[, method_name]): Find every entry point" in listing["text"]
+        assert "classify_with_lm" not in listing["text"]  # still accepted (below), but it shows the executor nothing
         assert listing["placement"] == "system" and r["c12"]["composition"]["programs_chars"] == len(listing["text"])
         out = sc.request("program.run", {"sessionID": "ses_p", "name": "locate_entry_points",
                                          "args": {"class_name": "JsonWriter", "method_name": "value", "classify_with_lm": True}})
@@ -444,15 +448,16 @@ def test_sidecar_process_program_run_refusal_limits_spend_and_telemetry(tmp_path
         # The sub-call system prompt is the program's own Sub-call Contract.
         assert all(c["role"] == "program_sub" and c["system"][0].startswith("You classify how one Java method") for c in sc.generate_calls)
         assert {c["model"] for c in sc.generate_calls} == {resolve_config().role("program_sub").canonical}
-        checks = res["subcall_checks"]
-        assert len(checks) == 4 and {c["oracle_kind"] for c in checks} == {"java_relation"}
-        assert [c["oracle_passed"] for c in checks] == [True, True, True, False]  # the sibling called UNRELATED is wrong
+        assert "subcall_checks" not in res  # the reply carries no check rows (Q2a); they stay in the session record
         missing = sc.request("program.run", {"sessionID": "ses_p", "name": "nope", "args": {}})
         assert missing["ok"] is False and missing["error"]["code"] == "not_found"
     finally:
         sc.close()
     rec = json.loads(next(data.glob("repos/*/sessions/ses_p.json")).read_text())
     call = rec["program_calls"][0]
+    checks = call["subcall_checks"]  # kept in the session record only
+    assert len(checks) == 4 and {c["oracle_kind"] for c in checks} == {"java_relation"}
+    assert [c["oracle_passed"] for c in checks] == [True, True, True, False]  # the sibling called UNRELATED is wrong
     spec = load_program_from_dir(SEED_PROGRAMS_DIR / "locate_entry_points")
     assert call["program_hash"] == spec.content_hash and call["source"] == "delivered" and len(call["result_digest"]) == 16
     assert call["ledger"]["requests"] == 4 <= call["limits"]["max_sub_calls"]
@@ -531,7 +536,7 @@ def test_evoh_program_through_real_opencode_plugin_and_mock_provider(tmp_path: P
         reqs = mock.agent_requests()
     assert ep.stop_reason == "completed" and len(reqs) == 2
     assert "evoh_program" in tool_names(reqs[0]["body"])
-    assert "- locate_entry_points(class_name[, method_name, classify_with_lm])" in system_text(reqs[0]["body"])
+    assert "- locate_entry_points(class_name[, method_name])" in system_text(reqs[0]["body"])
     tool_msgs = " ".join(str(m.get("content")) for m in reqs[-1]["body"]["messages"] if m.get("role") == "tool")
     assert "src/main/java/demo/JsonWriter.java:3" in tool_msgs and '"relation": "overload"' in tool_msgs
     rec = json.loads(next((root / "data").glob("repos/*/sessions/*.json")).read_text())

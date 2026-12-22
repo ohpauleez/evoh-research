@@ -23,6 +23,24 @@ Pool pipeline (one `evoh pool` command each, `core/pool_cli.py`):
 5. `seal`: the pool manifest (`evoh.pool_manifest/v1`: ids, groups, panels, kinds, constituents, digests; never
    contents), a deterministic zstd tar of the bundles with its SHA-256, and a README stub of counts.
 
+Probe-only panel (`panel: probe_only`, LID-2 design S2): fresh single faults measured in probe mode only, never in an
+executor run, in their own private directory (`pool.json` marks it; panel, compose and the main seal refuse it):
+
+1. `exclusions --prior-pool-manifest M --prior-pool-dir D` (with `--extend BASE`, the sealed pool's own generation
+   exclusions): the base plus keyed hashes of every method a sealed pool task touches (`prior_pool_tasks`) and of
+   every other target its generation, or another generation directory given (`--prior-attempts-dir`: abandoned
+   attempts, model probes), attempted (`prior_pool_attempted`; `--allow-reattempts` lifts only these).
+2. `generate --panel probe_only --count N`: one target per method id (overloads share one), generated in batches of
+   ceil(missing / keep rate) until N screen-eligible singles exist, the targets run out or the spend cap stops it.
+   `--dry-run` reports eligible counts and the estimate only (no directory, no call).
+3. `compose --panel probe_only` (optional): a maximum set of disjoint validated pairs of the seal's selection
+   (`PROBE_COMPOSE_RULE`); a pair's lineage is its two singles' groups (one cluster). `plan --panel probe_only` counts
+   them without Maven.
+4. `seal --panel probe_only`: the first N singles by HMAC-SHA256(seed, group id), each its own group, re-checked
+   against the exclusions, and the pairs built on exactly that selection, into a separate manifest (`addendum_of`
+   names the sealed main manifest and archive by digest; the main manifest is never rewritten) and archive.
+   `verify --base-manifest` checks the link and the rows.
+
 Critical properties (each has a test in `tests/test_heldout_pool.py`):
 
 - C1 custody of held-out material: non-DEV and screen-excluded bundles, held-out archives (streamed in memory, never
@@ -40,6 +58,9 @@ Critical properties (each has a test in `tests/test_heldout_pool.py`):
   analysis clusters a composite with its constituents; shared primitives would merge clusters).
 - C6 composites (DEV and PROSPECTIVE) never enter a learning stream (`stream_withheld_reason`,
   `filter_stream_supply`).
+- C7 a probe-only single targets no method that any DEV, held-out, VAULT, excluded or sealed-pool task touches or the
+  sealed pool's generation attempted; the generation log names task ids and keyed target tokens, never a target,
+  file, test or provider message (`mask_progress`).
 """
 from __future__ import annotations
 
@@ -47,10 +68,12 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import contextlib
 from dataclasses import dataclass, field
+import functools
 import hashlib
 import hmac
-from itertools import combinations
+from itertools import combinations, takewhile
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -98,6 +121,11 @@ DEFAULT_COMPOSE_SEED = "evoh-b.lid-eval.compose.v1"
 DEFAULT_DEV_COMPOSE_SEED = "evoh-b.lid-eval.dev-composites.v1"
 DEFAULT_FAULT_SEED = "evoh-b.lid-eval.faults.v1"
 DEFAULT_PILOT_SHARE = 0.25
+# The probe-only panel (`frozen_eval.PROBE_ONLY_PANEL`): measured in probe mode only, its own private pool directory.
+PROBE_ONLY = "probe_only"
+PROBE_POOL_FILE, PROBE_POOL_SCHEMA = "pool.json", "evoh.probe_pool/v1"
+DEFAULT_PROBE_SEED = "evoh-b.lid-eval.probe-panel.v1"
+PRIOR_TASKS, PRIOR_ATTEMPTED = "prior_pool_tasks", "prior_pool_attempted"
 # Declared composite mix: about one triple per three pairs (a block of 3 pairs + 1 triple uses 9 primitives).
 PAIRS_PER_TRIPLE = 3
 
@@ -676,36 +704,268 @@ def build_exclusions(src: ExclusionSources, *, key: bytes, created: str | None =
 
 def exclusions_summary(doc: Mapping[str, Any]) -> dict[str, Any]:
     """Counts only (what `evoh pool exclusions` prints)."""
-    return {"dev_methods": len(doc["dev"]["methods"]), "dev": dict(doc["dev"]["counts"]),
-            "heldout_hashes": len(doc["heldout"]["hashes"]), "heldout": dict(doc["heldout"]["counts"]),
-            "key_sha256": doc["key_sha256"][:12], "exclusions_sha256": doc["exclusions_sha256"][:12]}
+    out = {"dev_methods": len(doc["dev"]["methods"]), "dev": dict(doc["dev"]["counts"]),
+           "heldout_hashes": len(doc["heldout"]["hashes"]), "heldout": dict(doc["heldout"]["counts"]),
+           "key_sha256": doc["key_sha256"][:12], "exclusions_sha256": doc["exclusions_sha256"][:12]}
+    prior = doc.get("prior_pool")
+    if prior:
+        out.update({PRIOR_TASKS: len(prior["tasks"]["hashes"]), PRIOR_ATTEMPTED: len(prior["attempted"]["hashes"]),
+                    "prior_pool": dict(prior["counts"]), "prior_pool_manifest_sha256": prior["manifest"]["manifest_sha256"][:16]})
+        if doc.get("extends"):
+            out["extends_exclusions_sha256"] = str(doc["extends"]["exclusions_sha256"])[:12]
+    return out
 
 
 @dataclass(frozen=True)
 class TargetExclusion:
-    """Target filter for `fault_inject` (`exclude=`): true for a method that is listed or whose keyed hash is."""
+    """Target filter for `fault_inject` (`exclude=`): true for a method that is listed or whose keyed hash is.
+
+    `tiers` are further keyed-hash categories in order (a sealed pool's tasks, then its other attempts); `dropped`
+    names categories of the document deliberately left out; `digest` is the document's `exclusions_sha256`."""
 
     plain: frozenset[str]
     hashed: frozenset[str]
     key: bytes = field(repr=False)
+    tiers: tuple[tuple[str, frozenset[str]], ...] = ()
+    digest: str = ""
+    dropped: tuple[str, ...] = ()
+
+    def categories(self) -> tuple[str, ...]:
+        return ("dev", "heldout", *(name for name, _ in self.tiers), *self.dropped)
+
+    def category_of(self, mid: str) -> str | None:
+        """Which category excludes method id `mid` (the first that lists it), or None."""
+        if mid in self.plain:
+            return "dev"
+        h = keyed(self.key, "method", mid)
+        if h in self.hashed:
+            return "heldout"
+        return next((name for name, hashes in self.tiers if h in hashes), None)
 
     def excludes_id(self, mid: str) -> bool:
-        return mid in self.plain or keyed(self.key, "method", mid) in self.hashed
+        return self.category_of(mid) is not None
 
     def __call__(self, target: Any) -> bool:
         return self.excludes_id(method_id(target.file, target.method))
 
 
-def load_exclusions(path: Path, *, key: bytes) -> TargetExclusion:
-    """Load an exclusions document; refuses a document hashed under another key or altered after it was written."""
-    doc = json.loads(Path(path).read_text(encoding="utf-8"))
+def _check_exclusions_doc(doc: Mapping[str, Any], *, key: bytes, name: str) -> None:
     if doc.get("schema") != EXCLUSIONS_SCHEMA:
-        raise ValueError(f"{Path(path).name}: not an {EXCLUSIONS_SCHEMA} document")
+        raise ValueError(f"{name}: not an {EXCLUSIONS_SCHEMA} document")
     if sha256_json({k: v for k, v in doc.items() if k != "exclusions_sha256"}) != doc.get("exclusions_sha256"):
-        raise PoolCustodyError(f"{Path(path).name}: content does not match its exclusions_sha256")
+        raise PoolCustodyError(f"{name}: content does not match its exclusions_sha256")
     if doc.get("key_sha256") != key_digest(key):
-        raise PoolCustodyError(f"{Path(path).name}: held-out hashes were made under another pool key")
-    return TargetExclusion(frozenset(doc["dev"]["methods"]), frozenset(doc["heldout"]["hashes"]), key)
+        raise PoolCustodyError(f"{name}: held-out hashes were made under another pool key")
+
+
+def load_exclusions(path: Path, *, key: bytes, allow_reattempts: bool = False) -> TargetExclusion:
+    """Load an exclusions document; refuses a document hashed under another key or altered after it was written.
+
+    A document extended with a sealed pool (`prior_pool`) also excludes that pool's task methods and, unless
+    `allow_reattempts`, the other targets its generation attempted."""
+    doc = json.loads(Path(path).read_text(encoding="utf-8"))
+    _check_exclusions_doc(doc, key=key, name=Path(path).name)
+    tiers: list[tuple[str, frozenset[str]]] = []
+    dropped: list[str] = []
+    prior = doc.get("prior_pool")
+    if prior:
+        tiers.append((PRIOR_TASKS, frozenset(prior["tasks"]["hashes"])))
+        if allow_reattempts:
+            dropped.append(PRIOR_ATTEMPTED)
+        else:
+            tiers.append((PRIOR_ATTEMPTED, frozenset(prior["attempted"]["hashes"])))
+    return TargetExclusion(frozenset(doc["dev"]["methods"]), frozenset(doc["heldout"]["hashes"]), key, tuple(tiers),
+                           str(doc["exclusions_sha256"]), tuple(dropped))
+
+
+# ── A sealed pool as an exclusion source (for a later, separate panel) ──────────────────────
+
+
+@dataclass(frozen=True)
+class PriorPoolHashes:
+    """Keyed hashes of a sealed pool's methods: those its tasks touch, and the other targets its generation attempted
+    (supply logs and dry-run prompts of the private pool directory). Counts and digests only."""
+
+    tasks: frozenset[str]
+    attempted: frozenset[str]
+    singles: int
+    composites: int
+    supply_rows: int
+    manifest: Mapping[str, Any] = field(default_factory=dict)
+    generation: Mapping[str, Any] = field(default_factory=dict)
+    source: str = ""
+    extra_attempted: frozenset[str] = frozenset()  # targets of other generation directories (`attempt_dirs`)
+    attempt_dirs: int = 0
+    attempt_dir_rows: int = 0
+
+    def counts(self) -> dict[str, int]:
+        return {"singles": self.singles, "composites": self.composites, "task_methods": len(self.tasks),
+                "attempted_methods": len(self.attempted), "supply_rows": self.supply_rows,
+                "attempt_dirs": self.attempt_dirs, "attempt_dir_rows": self.attempt_dir_rows,
+                "attempt_dir_methods": len(self.extra_attempted)}
+
+
+def _pool_archive_views(archive: Path, rel_of: Mapping[str, str]) -> dict[str, _MemView]:
+    """Bundles of a sealed pool archive (`<kind dir>/<task id>/...`, metadata, patches, start-state production
+    sources), read from a tar stream in memory and keyed by task id."""
+    views: dict[str, _MemView] = {}
+    with _tar_stream(archive) as tf:
+        for member in tf:
+            if not member.isfile():
+                continue
+            parts = PurePosixPath(member.name.removeprefix("./")).parts
+            tid = rel_of.get("/".join(parts[:2])) if len(parts) > 2 else None
+            if tid and _archive_member_wanted(parts[2:]):
+                fh = tf.extractfile(member)
+                views.setdefault(tid, _MemView()).files["/".join(parts[2:])] = fh.read() if fh else b""
+    return {t: v for t, v in views.items() if v.read("task_meta.json") is not None}
+
+
+_TARGET_TOKEN = re.compile(r"([\w$./-]*/src/main/java/[\w$./-]+\.java)#([A-Za-z_$][\w$]*)")
+_ATTEMPT_ROW_LOGS = frozenset({"fault_candidates.jsonl", "fault_replies.jsonl", "registry.jsonl", "rejected.jsonl"})
+_ATTEMPT_SKIP_DIRS = frozenset({"tmp", "head_baseline", COMPOSITES_DIR, STAGING_DIR, "hidden_eval_logs", ".git"})
+
+
+def _attempted_targets(root: Path) -> tuple[set[str], int]:
+    """Method ids of every target a generation directory (or a tree of them) records, and the rows and lines read:
+    supply logs, registry and rejection rows (`target` and touched methods), dry-run prompts, and production method
+    ids named in its text logs (`*.log`: a failed call is recorded nowhere else). Bundles, build and scratch
+    directories are not read."""
+    found: set[str] = set()
+    rows = 0
+    for here, dirs, files in os.walk(Path(root)):
+        if "task_meta.json" in files:  # a task bundle: its registry row is read instead
+            dirs[:] = []
+            continue
+        dirs[:] = sorted(d for d in dirs if d not in _ATTEMPT_SKIP_DIRS)
+        for name in sorted(files):
+            path = Path(here) / name
+            if name in _ATTEMPT_ROW_LOGS:
+                for row in _jsonl(path):
+                    rows += 1
+                    found |= _row_methods(row)
+            elif Path(here).name == "fault_prompts" and name.endswith(".json"):
+                target = json.loads(path.read_text(encoding="utf-8")).get("target")
+                rows += 1
+                if isinstance(target, Mapping) and target.get("file") and target.get("method"):
+                    found.add(method_id(str(target["file"]), str(target["method"])))
+            elif name.endswith(".log"):
+                for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+                    rows += 1
+                    found.update(method_id(f.lstrip("./"), m) for f, m in _TARGET_TOKEN.findall(line))
+    return found, rows
+
+
+def prior_pool_hashes(manifest_path: Path, *, key: bytes, pool_dir: Path | None = None, archive: Path | None = None,
+                      attempt_dirs: Sequence[Path] = ()) -> PriorPoolHashes:
+    """Keyed hashes of a sealed main pool's methods (C1, C7): every method its tasks (singles and composites) touch,
+    from the sealed `archive` (streamed in memory, checked against the manifest's SHA-256) or else the private
+    `pool_dir`; with `pool_dir`, also every other target its generation attempted (`_attempted_targets`), and the
+    targets of other generation directories (`attempt_dirs`: abandoned attempts, model probes). Mechanical: nothing
+    but hashes and counts leaves the function, and a task without a readable bundle fails closed (counts only)."""
+    if pool_dir is None and archive is None:
+        raise ValueError("a sealed pool is read from its private directory or its sealed archive")
+    doc = _load_main_manifest(Path(manifest_path))
+    missing_dirs = sum(1 for d in attempt_dirs if not Path(d).is_dir())
+    if missing_dirs:
+        raise ExclusionEvidenceMissing(f"{missing_dirs} attempt director(y/ies) not found")
+    try:
+        return _prior_pool_hashes(doc, Path(manifest_path).name, key=key, pool_dir=pool_dir, archive=archive,
+                                  attempt_dirs=attempt_dirs)
+    except (ExclusionEvidenceMissing, PoolCustodyError) as exc:  # counts or generic messages; drop chained tracebacks
+        raise type(exc)(str(exc)) from None
+    except Exception as exc:  # never let a message or chained traceback carry pool content
+        raise ExclusionEvidenceMissing(f"{type(exc).__name__} while reading the sealed pool") from None
+
+
+def _prior_pool_hashes(doc: Mapping[str, Any], name: str, *, key: bytes, pool_dir: Path | None,
+                       archive: Path | None, attempt_dirs: Sequence[Path]) -> PriorPoolHashes:
+    rows = list(doc["rows"])
+    rel_of = {str(r["bundle_relpath"]): str(r["task_id"]) for r in rows}
+    if archive is not None:
+        if _file_sha256(Path(archive)) != doc["archive"]["sha256"]:
+            raise PoolCustodyError("the archive does not match the pool manifest's SHA-256")
+        views: Mapping[str, Any] = _pool_archive_views(Path(archive), rel_of)
+    else:
+        root = Path(pool_dir)  # type: ignore[arg-type]
+        views = {tid: _DirView(root / rel) for rel, tid in rel_of.items() if (root / rel / "task_meta.json").is_file()}
+    missing = [r for r in rows if str(r["task_id"]) not in views]
+    if missing:
+        n_single = sum(1 for r in missing if r.get("kind") == SINGLE)
+        raise ExclusionEvidenceMissing(f"{n_single} single(s) and {len(missing) - n_single} composite(s) of the sealed "
+                                       "pool have no readable bundle")
+    tasks: set[str] = set()
+    for tid in sorted(views):
+        tasks.update(keyed(key, "method", m) for m in bundle_touched_methods(views[tid], repo=None))
+    attempted: set[str] = set()
+    supply_rows = 0
+    if pool_dir is not None:
+        found, supply_rows = _attempted_targets(Path(pool_dir))
+        attempted = {keyed(key, "method", m) for m in found} - tasks
+    extra: set[str] = set()
+    extra_rows = 0
+    for d in attempt_dirs:
+        found, n = _attempted_targets(Path(d))
+        extra.update(keyed(key, "method", m) for m in found)
+        extra_rows += n
+    gen = doc.get("generation") or {}
+    singles = sum(1 for r in rows if r.get("kind") == SINGLE)
+    generation = {"targets": int(gen.get("targets") or 0), "validated": int(gen.get("validated") or 0),
+                  "screen_eligible_singles": singles, "spent_usd": float(gen.get("spent_usd") or 0.0),
+                  "generator_models": list(gen.get("generator_models") or ())}
+    return PriorPoolHashes(frozenset(tasks), frozenset(attempted), singles, len(rows) - singles, supply_rows,
+                           manifest={"name": name, "manifest_sha256": doc["manifest_sha256"],
+                                     "archive_sha256": doc["archive"]["sha256"]},
+                           generation=generation,
+                           source="+".join(s for s, v in (("archive", archive), ("pool_dir", pool_dir)) if v is not None),
+                           extra_attempted=frozenset(extra - tasks), attempt_dirs=len(attempt_dirs),
+                           attempt_dir_rows=extra_rows)
+
+
+def manifests_not_in(doc: Mapping[str, Any], manifests: Sequence[Path]) -> list[str]:
+    """Names of `manifests` whose (name, SHA-256) the exclusions document `doc` was not built from."""
+    recorded = {(str(m.get("name")), str(m.get("sha256"))) for m in doc.get("manifests") or ()}
+    return [Path(p).name for p in manifests if (Path(p).name, _file_sha256(Path(p))) not in recorded]
+
+
+def extend_exclusions(base: Mapping[str, Any], *, key: bytes, prior: PriorPoolHashes, base_name: str = "",
+                      created: str | None = None) -> dict[str, Any]:
+    """`base` (an exclusions document, e.g. the sealed pool's own generation exclusions) plus the sealed pool's
+    keyed hashes (`prior_pool`: tasks, attempts, counts, the pool's generation totals and its manifest digests)."""
+    _check_exclusions_doc(base, key=key, name=base_name or "base exclusions")
+    if base.get("prior_pool"):
+        raise PoolCustodyError(f"{base_name or 'base exclusions'}: already extended with a sealed pool")
+    doc = {k: v for k, v in base.items() if k != "exclusions_sha256"}
+    doc["created"] = created or _today()
+    doc["extends"] = {"name": base_name, "exclusions_sha256": base["exclusions_sha256"]}
+    # How many targets of the other generation directories no other category already excludes (count only).
+    covered = set(prior.tasks) | set(prior.attempted) | set(base["heldout"]["hashes"]) | \
+        {keyed(key, "method", m) for m in base["dev"]["methods"]}
+    counts = {**prior.counts(), "attempt_dir_methods_not_otherwise_excluded": len(prior.extra_attempted - covered)}
+    doc["prior_pool"] = {
+        "manifest": dict(prior.manifest),
+        "source": prior.source,
+        "counts": counts,
+        "generation": dict(prior.generation),
+        "rule": "tasks: every method a sealed pool task touches; attempted: every other target its generation, or another "
+                "generation directory given (abandoned attempts, model probes), attempted",
+        "tasks": {"hashes": sorted(prior.tasks)},
+        "attempted": {"hashes": sorted(prior.attempted | prior.extra_attempted)},
+    }
+    doc["exclusions_sha256"] = sha256_json(doc)
+    return doc
+
+
+def prior_generation_rates(doc: Mapping[str, Any]) -> dict[str, float] | None:
+    """Keep rate (screen-eligible singles per attempted target) and cost per attempted target of the sealed pool's
+    generation, from an extended exclusions document; None without one."""
+    gen = (doc.get("prior_pool") or {}).get("generation") or {}
+    targets = int(gen.get("targets") or 0)
+    if targets <= 0:
+        return None
+    return {"keep_rate": int(gen.get("screen_eligible_singles") or 0) / targets,
+            "cost_per_target_usd": float(gen.get("spent_usd") or 0.0) / targets, "targets": targets,
+            "screen_eligible_singles": int(gen.get("screen_eligible_singles") or 0)}
 
 
 # ── Generation ──────────────────────────────────────────────────────────────────────────────
@@ -742,6 +1002,159 @@ def pool_singles(private: Path) -> list[dict[str, Any]]:
     return out
 
 
+_TASK_ID_RE = re.compile(r"^[A-Za-z0-9._-]+-fault-[0-9a-f]{6,64}$")
+_CODE_RE = re.compile(r"^[a-z][a-z0-9_-]*$")
+_SAFE_PROGRESS = (re.compile(r"^skipping \d+ targets already in fault_candidates\.jsonl$"),)
+_CAP_MESSAGE = re.compile(r"^fault injection spend cap(?: \$[0-9.]+)? reached \(spent \$[0-9.]+\)$")
+_GENERATED = re.compile(r"^generated \(\$[0-9.]+, [0-9.]+s\)$")
+_ERROR_TYPE = re.compile(r"^[A-Za-z_][A-Za-z0-9_.]*$")
+
+
+def target_token(key: bytes, target_id: str) -> str:
+    """A target's name in progress lines: a keyed hash (the private supply logs map it back)."""
+    return "target:" + keyed(key, "target", target_id)[:10]
+
+
+def mask_stopped(message: str) -> str:
+    """A stop reason as printed: the spend-cap message (amounts only) or `<masked>`."""
+    return message if not message or _CAP_MESSAGE.match(message) else "<masked>"
+
+
+def mask_progress(line: str, masks: Mapping[str, str]) -> str:
+    """A `run_fault_injection` progress line as the pool's generation log keeps it (C7): the subject is a task id or a
+    target token (`masks`: target id -> token; an unknown target is `target:masked`), followed by outcome codes,
+    cost and time; error types without messages; stop reasons only as the spend-cap message. Anything else is masked."""
+    line = line.rstrip()
+    if any(p.match(line) for p in _SAFE_PROGRESS):
+        return line
+    if line.startswith("stopped: "):
+        return "stopped: " + mask_stopped(line[len("stopped: "):])
+    head, sep, rest = line.partition(": ")
+    if not sep:
+        return "<progress line masked>"
+    if head in masks:
+        who = masks[head]
+    elif _TASK_ID_RE.match(head):
+        who = head
+    elif "#" in head or "/" in head:
+        who = "target:masked"
+    else:
+        return "<progress line masked>"
+    rest = rest.strip()
+    if rest.startswith("generated"):
+        return f"{who}: {rest}" if _GENERATED.match(rest) else f"{who}: generated"
+    if rest.startswith("error: "):
+        etype = rest[len("error: "):].split(":", 1)[0].strip()
+        return f"{who}: error {etype}" if _ERROR_TYPE.match(etype) else f"{who}: error"
+    codes = list(takewhile(_CODE_RE.match, rest.split()[:3]))
+    return f"{who}: {' '.join(codes)}" if codes else f"{who}: <masked>"
+
+
+def target_supply(head: Path, *, module: str, seed: str, exclusion: TargetExclusion, min_lines: int, max_lines: int,
+                  per_file: int | None = None, coverage: Any = None, min_coverage: float = 0.0,
+                  one_per_method: bool = False) -> tuple[list[Any], dict[str, Any]]:
+    """The eligible targets at HEAD in seeded rank order, and their counts (no names).
+
+    As `fault_inject.select_target_methods`: line and coverage filters, the exclusion, then at most `per_file` per file
+    (None: no cap). With `one_per_method`, a method id (overloads share one) yields one target, the first in rank
+    order, and the counts are method ids. `excluded_by` counts per exclusion category (the first that lists it)."""
+    from .fault_inject import select_target_methods
+
+    ranked = select_target_methods(head, module=module, seed=seed, limit=10**9, min_lines=min_lines, max_lines=max_lines,
+                                   per_file=10**9, coverage=coverage, min_coverage=min_coverage)
+    excluded_by: Counter[str] = Counter()
+    seen: set[str] = set()
+    kept: list[Any] = []
+    for t in ranked:
+        mid = method_id(t.file, t.method)
+        if one_per_method:
+            if mid in seen:
+                continue
+            seen.add(mid)
+        cat = exclusion.category_of(mid)
+        if cat is not None:
+            excluded_by[cat] += 1
+            continue
+        kept.append(t)
+    per: Counter[str] = Counter()
+    eligible: list[Any] = []
+    for t in kept:
+        if per_file is not None and per[t.file] >= per_file:
+            continue
+        per[t.file] += 1
+        eligible.append(t)
+    stats = {"candidate_targets": len(ranked), "candidate_methods": len({method_id(t.file, t.method) for t in ranked}),
+             "excluded_by": {c: excluded_by[c] for c in exclusion.categories()}, "eligible_targets": len(eligible)}
+    return eligible, stats
+
+
+def _probe_marker(private: Path) -> dict[str, Any] | None:
+    path = Path(private) / PROBE_POOL_FILE
+    if not path.is_file():
+        return None
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    return doc if doc.get("panel") == PROBE_ONLY else None
+
+
+def _check_pool_kind(private: Path, *, probe: bool) -> None:
+    """A probe-only panel and a main pool never share a directory."""
+    marker = _probe_marker(private)
+    if probe and marker is None and ((private / SINGLES_DIR).is_dir() or (private / PANELS_FILE).is_file()):
+        raise PoolCustodyError("this directory holds a main pool: a probe-only panel needs its own new directory")
+    if not probe and marker is not None:
+        raise PoolCustodyError("this directory is a probe-only pool: main-pool generation needs its own directory")
+
+
+def _screen_eligible(singles: Path) -> int:
+    from .task_screen import screen_registry
+
+    return sum(1 for r in screen_registry(singles) if r.eligible) if (singles / "registry.jsonl").is_file() else 0
+
+
+def _ceil_div(n: int, rate: float) -> int:
+    """Targets expected to yield `n` kept tasks at `rate` (ceil, robust to float error)."""
+    return max(0, math.ceil(n / rate - 1e-9))
+
+
+def probe_estimate(*, count: int, have: int, eligible: int, keep_rate: float, cost_per_target: float) -> dict[str, Any]:
+    """Targets and cost expected for `count` probe singles (`have` already in the pool) at `keep_rate`."""
+    needed = _ceil_div(max(0, count - have), keep_rate)
+    return {"requested_singles": count, "pool_screen_eligible": have, "keep_rate": round(keep_rate, 4),
+            "estimated_targets_needed": needed, "feasible": eligible >= needed,
+            "expected_singles_from_all_eligible": have + int(eligible * keep_rate),
+            "cost_per_target_usd": round(cost_per_target, 4), "estimated_cost_usd": round(needed * cost_per_target, 2)}
+
+
+def dry_run_supply(private_dir: Path, *, exclusion: TargetExclusion, repo: Path, module: str, seed: str = DEFAULT_FAULT_SEED,
+                   per_file: int | None = None, min_lines: int = 5, max_lines: int = 60, min_coverage: float = 0.0,
+                   toolchain: Any = None, task_roots: Sequence[Path] = (), one_per_method: bool = False) -> dict[str, Any]:
+    """Counts only, nothing written and no model call: candidate and eligible targets at HEAD after the exclusions,
+    per exclusion category, and what an existing pool in `private_dir` already holds (`already_attempted` eligible
+    targets, `pool_screen_eligible` singles). The directory's location is checked (C2), never created."""
+    from .fault_inject import _done_targets, head_line_coverage
+    from .supply_common import export_tree, resolve_sha
+    from .tasks import discover_java_toolchain
+
+    private = check_private_dir(private_dir, task_roots=task_roots)
+    head_sha = resolve_sha(Path(repo))
+    with tempfile.TemporaryDirectory(prefix="evoh-pool-dry-") as tmp:
+        head = Path(tmp) / "head"
+        export_tree(Path(repo), head_sha, head)
+        cov = None
+        if min_coverage > 0:
+            cov = head_line_coverage(head, toolchain or discover_java_toolchain(), module, Path(tmp) / "cov", head_sha=head_sha)
+        eligible, stats = target_supply(head, module=module, seed=seed, exclusion=exclusion, min_lines=min_lines,
+                                        max_lines=max_lines, per_file=per_file, coverage=cov, min_coverage=min_coverage,
+                                        one_per_method=one_per_method)
+    done = _done_targets(private / SUPPLY_DIR / "fault_candidates.jsonl")
+    have = len([r for r in _jsonl(private / SINGLES_DIR / "screen.jsonl") if r.get("eligible")]) \
+        if (private / SINGLES_DIR / "screen.jsonl").is_file() else 0
+    return {"head_sha": head_sha, "module": module,
+            "filters": {"min_lines": min_lines, "max_lines": max_lines, "per_file": per_file, "min_coverage": min_coverage,
+                        "one_target_per_method": one_per_method},
+            **stats, "already_attempted": sum(1 for t in eligible if t.target_id in done), "pool_screen_eligible": have}
+
+
 def generate_pool(
     private_dir: Path,
     *,
@@ -751,7 +1164,7 @@ def generate_pool(
     repository: str,
     module: str,
     library_name: str,
-    targets: int,
+    targets: int | None = None,
     task_roots: Sequence[Path] = (),
     seed: str = DEFAULT_FAULT_SEED,
     per_file: int | None = None,
@@ -763,6 +1176,9 @@ def generate_pool(
     toolchain: Any = None,
     gen_parallel: int = 1,
     max_parallel: int | None = None,
+    panel: str | None = None,
+    count: int | None = None,
+    keep_rate: float | None = None,
 ) -> dict[str, Any]:
     """Fault injection into the private pool directory, every excluded method filtered out before any model call.
 
@@ -772,31 +1188,36 @@ def generate_pool(
     skips targets already evaluated in this pool (`already_attempted`); a reply already paid for in this pool is
     replayed, never bought again (`replayed`). A spend cap (`SpendCapReached` from the generator) stops new model calls;
     the replies obtained so far are still evaluated and registered, so the pool stays usable and a later run continues
-    with the targets the cap skipped. Returns counts, new task ids and cost only (C3); progress and the full supply
-    summary stay in the private directory. With `evaluate`, the bundles are screened (`task_screen.screen_registry`)."""
-    from .fault_inject import head_line_coverage, run_fault_injection, select_target_methods
+    with the targets the cap skipped. Returns counts, new task ids and cost only (C3); progress (masked,
+    `mask_progress`) and the full supply summary stay in the private directory. With `evaluate`, the bundles are
+    screened (`task_screen.screen_registry`).
+
+    `panel=PROBE_ONLY` (instead of `targets`): a probe-only pool of singles in its own directory (`pool.json`), one
+    target per method id, generated in batches of ceil(missing / `keep_rate`) eligible targets not yet evaluated until
+    `count` singles are screen-eligible, the targets run out (`exhausted`) or the spend cap stops it."""
+    from .fault_inject import _done_targets, head_line_coverage, run_fault_injection
     from .supply_common import MAX_MAVEN_PARALLEL, export_tree, resolve_sha
-    from .task_screen import screen_registry
     from .tasks import discover_java_toolchain
 
+    if panel not in (None, PROBE_ONLY):
+        raise ValueError(f"unknown pool panel {panel!r} (generation knows the main pool and {PROBE_ONLY!r})")
+    probe = panel == PROBE_ONLY
+    if probe and (targets is not None or not count or count < 1 or keep_rate is None or not 0 < keep_rate <= 1):
+        raise ValueError("a probe-only panel takes count >= 1 and 0 < keep_rate <= 1, not targets")
+    if not probe and targets is None:
+        raise ValueError("main-pool generation takes targets")
     private = check_private_dir(private_dir, task_roots=task_roots)
+    _check_pool_kind(private, probe=probe)
     _private_mkdir(private)
     singles, supply, logs = (_private_mkdir(private / d) for d in (SINGLES_DIR, SUPPLY_DIR, LOGS_DIR))
     work = _private_mkdir(private / "tmp")
     before = set(_registry_latest(singles))
     log_path = logs / "generate.log"
+    masks: dict[str, str] = {}
 
     def progress(msg: str) -> None:
         with log_path.open("a", encoding="utf-8") as fh:
-            fh.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {msg}\n")
-
-    excluded = 0
-
-    def counted(t: Any) -> bool:
-        nonlocal excluded
-        hit = exclusion(t)
-        excluded += hit
-        return hit
+            fh.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {mask_progress(msg, masks)}\n")
 
     head_sha = resolve_sha(Path(repo))
     with tempfile.TemporaryDirectory(prefix="evoh-pool-head-", dir=work) as tmp:
@@ -808,30 +1229,83 @@ def generate_pool(
                                      cache_path=supply / "head_coverage.json", head_sha=head_sha)
         # The seeded ranking with the per-file cap is prefix-stable: the first `targets` of the full list are the
         # selection with `limit=targets`.
-        eligible = select_target_methods(head, module=module, seed=seed, limit=10**9, min_lines=min_lines,
-                                         max_lines=max_lines, per_file=per_file if per_file is not None else 10**9,
-                                         coverage=cov, min_coverage=min_coverage, exclude=counted)
-    chosen = eligible[:max(0, targets)]
+        eligible, supply_stats = target_supply(head, module=module, seed=seed, exclusion=exclusion, min_lines=min_lines,
+                                               max_lines=max_lines, per_file=per_file, coverage=cov,
+                                               min_coverage=min_coverage, one_per_method=probe)
     replaying = ReplayFirstGenerator(generator, supply / "fault_replies.jsonl")
-    res = run_fault_injection(
-        replaying, Path(repo), repository=repository, module=module, library_name=library_name, out_root=singles,
-        supply_dir=supply, targets=chosen, exclude=exclusion, evaluate=evaluate, executor_model=executor_model,
-        toolchain=toolchain, work_root=work, progress=progress, gen_parallel=gen_parallel,
-        max_parallel=max_parallel or MAX_MAVEN_PARALLEL,
-    )
-    sizes = {"targets_requested": targets, "eligible_targets": len(eligible), "selected": len(chosen),
-             "capped_at_eligible": targets > len(eligible), "excluded_methods": excluded,
-             "already_attempted": len(chosen) - int(res.get("targets") or 0), "replayed": replaying.replayed}
-    n_logs = len(list(logs.glob("generate-*.json")))
-    _write_json(logs / f"generate-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}-{n_logs:03d}.json", {**res, **sizes})
-    screened = None
-    if evaluate and (singles / "registry.jsonl").is_file():
-        screened = sum(1 for r in screen_registry(singles) if r.eligible)
+    runs: list[dict[str, Any]] = []
+
+    def run(chosen: Sequence[Any]) -> dict[str, Any]:
+        masks.update({t.target_id: target_token(exclusion.key, t.target_id) for t in chosen})
+        spent_before = replaying.spent_usd
+        res = run_fault_injection(
+            replaying, Path(repo), repository=repository, module=module, library_name=library_name, out_root=singles,
+            supply_dir=supply, targets=chosen, exclude=exclusion, evaluate=evaluate, executor_model=executor_model,
+            toolchain=toolchain, work_root=work, progress=progress, gen_parallel=gen_parallel,
+            max_parallel=max_parallel or MAX_MAVEN_PARALLEL,
+        )
+        # This run's spend (a probe generator serves several batches) and a stop reason that names nothing.
+        res = {**res, "spent_usd": round(replaying.spent_usd - spent_before, 4), "stopped": mask_stopped(str(res.get("stopped") or ""))}
+        runs.append(res)
+        return res
+
+    def log_run(res: Mapping[str, Any], sizes: Mapping[str, Any]) -> None:
+        n_logs = len(list(logs.glob("generate-*.json")))
+        _write_json(logs / f"generate-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}-{n_logs:03d}.json", {**res, **sizes})
+
+    if not probe:
+        chosen = eligible[:max(0, int(targets or 0))]
+        res = run(chosen)
+        sizes: dict[str, Any] = {"targets_requested": targets, "eligible_targets": len(eligible), "selected": len(chosen),
+                                 "capped_at_eligible": int(targets or 0) > len(eligible),
+                                 "excluded_methods": sum(supply_stats["excluded_by"].values()),
+                                 "already_attempted": len(chosen) - int(res.get("targets") or 0), "replayed": replaying.replayed}
+        log_run(res, sizes)
+        screened = _screen_eligible(singles) if evaluate else None
+    else:
+        marker = _probe_marker(private) or {"schema": PROBE_POOL_SCHEMA, "panel": PROBE_ONLY, "kind": SINGLE,
+                                            "learning_eligible": False, "created": _today(), "runs": []}
+        marker["count"] = count
+        marker["runs"].append({"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "count": count,
+                               "keep_rate": keep_rate, "target_seed": seed, "head_sha": head_sha, "module": module,
+                               "filters": {"min_lines": min_lines, "max_lines": max_lines, "per_file": per_file,
+                                           "min_coverage": min_coverage, "one_target_per_method": True},
+                               "exclusions_sha256": exclusion.digest, "exclusion_categories": list(exclusion.categories()),
+                               "dropped_categories": list(exclusion.dropped)})
+        _write_json(private / PROBE_POOL_FILE, marker)
+        done = _done_targets(supply / "fault_candidates.jsonl")
+        already = sum(1 for t in eligible if t.target_id in done)
+        picked: set[str] = set()
+        screened = _screen_eligible(singles)
+        exhausted = False
+        while evaluate and screened < count:
+            todo = [t for t in eligible if t.target_id not in done and t.target_id not in picked]
+            if not todo:
+                exhausted = True
+                break
+            batch = todo[:_ceil_div(count - screened, keep_rate)]
+            picked.update(t.target_id for t in batch)
+            res = run(batch)
+            screened = _screen_eligible(singles)
+            log_run(res, {"panel": PROBE_ONLY, "count": count, "keep_rate": keep_rate, "batch": len(runs),
+                          "selected": len(batch), "eligible_targets": len(eligible), "pool_screen_eligible": screened})
+            if res.get("stopped"):
+                break
+        sizes = {"panel": PROBE_ONLY, "count": count, "keep_rate": keep_rate, **supply_stats, "batches": len(runs),
+                 "selected": len(picked), "already_attempted": already, "replayed": replaying.replayed,
+                 "exhausted": exhausted, "reached": screened >= count}
     after = _registry_latest(singles)
-    keys = ("targets", "generated", "no_reply", "validated", "rejected", "rejected_by_reason", "spent_usd", "stopped",
-            "evaluated", "generator_model", "head_sha")
-    return {**sizes, **{k: res.get(k) for k in keys}, "new_task_ids": sorted(set(after) - before),
-            "pool_validated": len(after), "pool_screen_eligible": screened}
+    total = {k: sum(int(r.get(k) or 0) for r in runs) for k in ("targets", "generated", "no_reply", "validated", "rejected")}
+    reasons: Counter[str] = Counter()
+    for r in runs:
+        reasons.update(r.get("rejected_by_reason") or {})
+    last = runs[-1] if runs else {}
+    return {**sizes, **total, "rejected_by_reason": dict(sorted(reasons.items())),
+            "spent_usd": round(sum(float(r.get("spent_usd") or 0.0) for r in runs), 4),
+            "stopped": next((str(r["stopped"]) for r in runs if r.get("stopped")), ""), "evaluated": evaluate,
+            "generator_model": last.get("generator_model", getattr(getattr(generator, "model", None), "canonical", None)),
+            "head_sha": head_sha, "new_task_ids": sorted(set(after) - before), "pool_validated": len(after),
+            "pool_screen_eligible": screened}
 
 
 class ReplayFirstGenerator:
@@ -905,6 +1379,9 @@ def live_fault_generator(cfg: Any, *, model: str, cap_usd: float, slots: int = 4
 
 def _existing_private(private_dir: Path, task_roots: Sequence[Path] = ()) -> Path:
     private = check_private_dir(private_dir, task_roots=task_roots)
+    if _probe_marker(private) is not None:
+        raise PoolCustodyError("this directory is a probe-only pool (singles only, no panels or composites): seal it "
+                               "with `evoh pool seal --panel probe_only`")
     if not (private / SINGLES_DIR).is_dir():
         raise FileNotFoundError("no pool in this directory (run `evoh pool generate` first)")
     return private
@@ -1348,15 +1825,22 @@ def _panel_composites(prims: Sequence[FaultPrimitive], *, panel: str, seed: str,
     return accepted, stats
 
 
+def _maven_validator(toolchain: Any) -> Callable[[Path], CompositionValidationReport]:
+    """The composer's sandboxed Maven validation bound to one toolchain (JDK, Maven, answer-free repository)."""
+    return functools.partial(validate_composed_bundle, toolchain=toolchain)
+
+
 def compose_pool(private_dir: Path, *, seed: str = DEFAULT_COMPOSE_SEED, pairs_per_triple: int = PAIRS_PER_TRIPLE,
-                 parallel: int = 2, validate: Callable[[Path], CompositionValidationReport] = validate_composed_bundle,
-                 task_roots: Sequence[Path] = ()) -> dict[str, Any]:
+                 parallel: int = 2, validate: Callable[[Path], CompositionValidationReport] | None = None,
+                 toolchain: Any = None, task_roots: Sequence[Path] = ()) -> dict[str, Any]:
     """Build each panel's composites under `COMPOSE_RULE` (C5); returns ids and counts.
 
     Every primitive is a constituent of at most one composite (and stays a single task). Constituents route through the
     pool's routing manifest (split PROSPECTIVE, `heldout_material`); composites are `learning_eligible: false`. The
     selection is a function of the keyed order and the validation outcomes; rejection details stay in the private
-    `logs/compose.jsonl`, and logged outcomes are reused on a re-run."""
+    `logs/compose.jsonl`, and logged outcomes are reused on a re-run. `validate` defaults to the composer's Maven
+    validation with `toolchain` (the command's configured toolchain; None: the default configuration's)."""
+    validate = validate if validate is not None else _maven_validator(toolchain)
     private = _existing_private(private_dir, task_roots)
     panels = json.loads((private / PANELS_FILE).read_text(encoding="utf-8"))
     routing = private / ROUTING_FILE
@@ -1580,17 +2064,327 @@ def seal_pool(private_dir: Path, *, manifest_out: Path, archive_out: Path, readm
             "archive_sha256": sha, "archive_bytes": size, "counts": counts}
 
 
+def _load_main_manifest(path: Path) -> dict[str, Any]:
+    """A sealed main pool manifest whose content matches its digest, or `PoolCustodyError`."""
+    doc = json.loads(Path(path).read_text(encoding="utf-8"))
+    if doc.get("schema") != POOL_MANIFEST_SCHEMA or doc.get("addendum_of") or not isinstance(doc.get("rows"), list):
+        raise PoolCustodyError(f"{Path(path).name}: not a sealed main pool manifest")
+    if sha256_json({k: v for k, v in doc.items() if k != "manifest_sha256"}) != doc.get("manifest_sha256"):
+        raise PoolCustodyError(f"{Path(path).name}: content does not match its manifest_sha256")
+    return doc
+
+
+def _addendum_matches(addendum: Mapping[str, Any], base_path: Path) -> bool:
+    """The addendum names this main manifest and archive by digest, and shares no task or group id with it."""
+    try:
+        base = _load_main_manifest(base_path)
+    except (PoolCustodyError, OSError, ValueError):
+        return False
+    link = addendum.get("addendum_of") or {}
+    rows = addendum.get("rows") or []
+    return (link.get("manifest_sha256") == base["manifest_sha256"] and link.get("archive_sha256") == base["archive"]["sha256"]
+            and not {r["task_id"] for r in rows} & {r["task_id"] for r in base["rows"]}
+            and not {r["group_id"] for r in rows} & {r["group_id"] for r in base["rows"]})
+
+
+def _probe_rows_ok(rows: Sequence[Mapping[str, Any]]) -> bool:
+    """Probe-only rows: PROSPECTIVE rows of the probe panel, not learning-eligible; singles each their own group; pairs
+    of two singles of the manifest, every single in at most one pair, whose lineage is exactly their singles' groups
+    (one cluster per pair with its constituents)."""
+    singles = {r["task_id"]: r for r in rows if r.get("kind") == SINGLE}
+    pairs = [r for r in rows if r.get("kind") == COMPOSITE2]
+    used = [t for r in pairs for t in r.get("constituents") or ()]
+    groups = [r["group_id"] for r in rows]
+    return (bool(singles) and len(singles) + len(pairs) == len(rows) == len({r["task_id"] for r in rows})
+            and len(set(groups)) == len(groups) and len(used) == len(set(used))
+            and all(r.get("panel") == PROBE_ONLY and r.get("learning_eligible") is False
+                    and r.get("split") == SplitKind.PROSPECTIVE.value for r in rows)
+            and not any(r.get("constituents") for r in singles.values())
+            and all(len(r["constituents"]) == 2 and all(c in singles for c in r["constituents"])
+                    and list(r.get("ancestry_group_ids") or ()) == [singles[c]["group_id"] for c in r["constituents"]]
+                    for r in pairs))
+
+
+PROBE_SELECTION_RULE = ("one target per method id, each single its own group (HMAC of the target method under the pool "
+                        "key); the first `count` screen-eligible singles by HMAC-SHA256(seed, group_id)")
+PROBE_COMPOSE_RULE = ("probe-only panel, pairs only, every selected single in at most one pair: a maximum set of disjoint "
+                      "valid pairs of the selection (max_valid_matching, HMAC-SHA256(seed, panel NUL kind NUL ids) order); "
+                      "a pair's lineage is its two singles' groups, so the analysis clusters it with them")
+
+
+def probe_selection(private: Path, *, key: bytes, count: int | None = None,
+                    seed: str = DEFAULT_PROBE_SEED) -> tuple[list[dict[str, Any]], int, int]:
+    """The singles a probe-only seal takes (`PROBE_SELECTION_RULE`), with their keyed group ids; the screen-eligible
+    singles available; the count (default: the generation's). Refused: a single without a recorded target or sharing
+    one, and fewer singles than the count."""
+    marker = _probe_marker(private)
+    if marker is None:
+        raise PoolCustodyError("not a probe-only pool (`evoh pool generate --panel probe_only` writes pool.json)")
+    want = int(count if count is not None else marker.get("count") or 0)
+    if want < 1:
+        raise ValueError("a probe-only panel seals at least one single")
+    singles = pool_singles(private)
+    if any("#" not in s["group_key"] for s in singles):
+        raise PoolCustodyError("a probe single without a recorded target method cannot be its own group")
+    if len({s["group_key"] for s in singles}) != len(singles):
+        raise PoolCustodyError("two probe singles share a target method")
+    for s in singles:
+        s["group_id"] = "pgrp-" + keyed(key, "group", s["group_key"])[:12]
+    chosen = sorted(singles, key=lambda s: (_rank(seed, s["group_id"]), s["group_id"]))[:want]
+    if len(chosen) < want:
+        raise PoolCustodyError(f"{len(singles)} screen-eligible probe single(s) for a panel of {want}: generate more, or "
+                               "seal fewer with --count")
+    return sorted(chosen, key=lambda s: s["task_id"]), len(singles), want
+
+
+def _selection_record(chosen: Sequence[Mapping[str, Any]], *, seed: str, count: int) -> dict[str, Any]:
+    return {"seed": seed, "count": count, "task_ids_sha256": sha256_json(sorted(s["task_id"] for s in chosen))}
+
+
+def target_lines(target: Any) -> tuple[int, int] | None:
+    """`(start_line, end_line)` of a recorded fault target (`validation_summary.target`, a composition's
+    `constituent_targets` entry), or None when either is missing or not a line range."""
+    if not isinstance(target, Mapping):
+        return None
+    start, end = target.get("start_line"), target.get("end_line")
+    ok = all(isinstance(v, int) and not isinstance(v, bool) for v in (start, end)) and 1 <= start <= end  # type: ignore[operator]
+    return (int(start), int(end)) if ok else None  # type: ignore[arg-type]
+
+
+def _same_target(a: Any, b: Any) -> bool:
+    return isinstance(a, Mapping) and isinstance(b, Mapping) and target_lines(a) is not None and \
+        all(a.get(k) == b.get(k) for k in ("file", "method", "start_line", "end_line"))
+
+
+def _bundle_target(bundle: Path) -> Any:
+    meta = json.loads((Path(bundle) / "task_meta.json").read_text(encoding="utf-8"))
+    return (meta.get("validation_summary") or {}).get("target")
+
+
+def compose_probe_pool(private_dir: Path, *, key: bytes, count: int | None = None, selection_seed: str = DEFAULT_PROBE_SEED,
+                       seed: str = DEFAULT_COMPOSE_SEED, parallel: int = 2,
+                       validate: Callable[[Path], CompositionValidationReport] | None = None, toolchain: Any = None,
+                       dry: bool = False, task_roots: Sequence[Path] = ()) -> dict[str, Any]:
+    """Pairs of a probe-only pool's selected singles under `PROBE_COMPOSE_RULE` (C5, C7); returns ids and counts.
+
+    The selection is the seal's (`probe_selection`: same count and seed), routed as split PROSPECTIVE, panel
+    probe_only, each single its own group; pairs are `learning_eligible: false`, validated by the composer's sandboxed
+    Maven validation with `toolchain` (the command's configured toolchain). `dry`: the counts if every structurally
+    composable candidate validated (no Maven, nothing written). Rejection details stay in the private
+    `logs/compose.jsonl`; logged outcomes are reused on a re-run."""
+    private = check_private_dir(private_dir, task_roots=task_roots)
+    chosen, available, want = probe_selection(private, key=key, count=count, seed=selection_seed)
+    routing_doc = routing_manifest({"groups": {s["group_id"]: {"panel": PROBE_ONLY, "task_ids": [s["task_id"]]}
+                                               for s in chosen}})
+    singles = private / SINGLES_DIR
+
+    def match(routing: Path, evaluate: Any, known: dict[str, Outcome]) -> tuple[list[tuple[Candidate, Outcome]], int]:
+        prims = [load_fault_primitive(singles / s["task_id"], manifest_path=routing) for s in chosen]
+        cands = candidate_composites(prims, kind=COMPOSITE2, panel=PROBE_ONLY, seed=seed)
+        composable = sorted({t for c in cands for t in c.ids})
+        vertices = sorted(composable, key=lambda t: (_rank(seed, f"{PROBE_ONLY}\0vertex\0{t}"), t))
+        pairs, _ = max_valid_matching(vertices, cands, evaluate, parallel=parallel, known=known)
+        return pairs, len(composable)
+
+    stats_base = {"singles": want, "available": available, "planned": {COMPOSITE2: want // 2}}
+    if dry:
+        with tempfile.TemporaryDirectory(prefix="evoh-probe-plan-") as tmp:
+            routing = _write_json(Path(tmp) / ROUTING_FILE, routing_doc)
+            pairs, composable = match(routing, lambda c: Outcome(True, c.key), {})
+        return {**stats_base, "composable": composable, "if_all_valid": {COMPOSITE2: len(pairs)},
+                "uncomposed_if_all_valid": want - 2 * len(pairs), "rule": {"seed": seed, "selection_seed": selection_seed}}
+    routing = _write_json(private / ROUTING_FILE, routing_doc)
+    root = _private_mkdir(private / COMPOSITES_DIR)
+    ev = _CompositeEvaluator(root, lambda t: singles / t, manifest_path=routing, heldout_material=True,
+                             validate=validate if validate is not None else _maven_validator(toolchain),
+                             private_log=_private_mkdir(private / LOGS_DIR) / "compose.jsonl")
+    pairs, composable = match(routing, ev, ev.known())
+    rows: list[dict[str, Any]] = []
+    for c, o in pairs:
+        bundle = ev.publish(c, o)
+        comp = json.loads((bundle / "hidden" / "composition.json").read_text(encoding="utf-8"))
+        rows.append({"task_id": o.task_id, "kind": COMPOSITE2, "panel": PROBE_ONLY, "constituents": list(comp["constituents"]),
+                     "group_id": comp["group_id"], "ancestry_group_ids": list(comp["constituent_groups"]),
+                     "checks": dict(o.checks)})
+    assert_disjoint_composites(rows)
+    ev.clear_staging()
+    accepted = {r["task_id"] for r in rows}
+    for stale in sorted(p for p in root.iterdir() if p.is_dir() and p.name not in accepted and p.name != STAGING_DIR):
+        shutil.rmtree(stale)  # pairs of an earlier selection that this one no longer accepts
+    attempts, rejected = _attempt_counts(ev.attempts)
+    stats = {**stats_base, "composable": composable, "built": {COMPOSITE2: len(rows)}, "uncomposed": want - 2 * len(rows)}
+    doc = {"schema": COMPOSITES_SCHEMA, "panel": PROBE_ONLY, "seed": seed,
+           "selection": _selection_record(chosen, seed=selection_seed, count=want),
+           "rule": {"text": PROBE_COMPOSE_RULE}, "panels": {PROBE_ONLY: stats}, "composites": rows,
+           "attempts": attempts, "rejected": rejected}
+    _write_json(root / COMPOSITES_INDEX, doc)
+    return {"counts": {PROBE_ONLY: {COMPOSITE2: len(rows)}}, "panels": {PROBE_ONLY: stats}, "attempts": attempts,
+            "rejected": rejected, "composites": [{k: r[k] for k in ("task_id", "kind", "panel", "constituents")} for r in rows]}
+
+
+def _probe_pair_rows(private: Path, chosen: Sequence[Mapping[str, Any]], *, selection_seed: str,
+                     count: int) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """The manifest rows of a probe pool's pairs (none without `compose --panel probe_only`) and its compose record.
+    Refuses pairs built on another selection, unvalidated or learning-eligible ones, a single in two pairs, and a pair
+    whose composition record (`hidden/composition.json` and its `task_meta.json` copy) lacks a constituent's target
+    with its start and end lines."""
+    from .block_stream import task_content_digest
+
+    index_path = private / COMPOSITES_DIR / COMPOSITES_INDEX
+    if not index_path.is_file():
+        return [], {}
+    idx = json.loads(index_path.read_text(encoding="utf-8"))
+    if idx.get("panel") != PROBE_ONLY or idx.get("selection") != _selection_record(chosen, seed=selection_seed, count=count):
+        raise PoolCustodyError("the probe pairs were built on another selection (count or seed): re-run "
+                               "`evoh pool compose --panel probe_only` with the seal's --count")
+    comps = list(idx["composites"])
+    assert_disjoint_composites(comps)
+    group_of = {s["task_id"]: s["group_id"] for s in chosen}
+    rows = []
+    for c in sorted(comps, key=lambda r: r["task_id"]):
+        bundle = private / COMPOSITES_DIR / c["task_id"]
+        val = json.loads((bundle / "validation.json").read_text(encoding="utf-8"))
+        comp = json.loads((bundle / "hidden" / "composition.json").read_text(encoding="utf-8"))
+        if not val.get("valid") or comp.get("learning_eligible") or comp.get("split") != SplitKind.PROSPECTIVE.value:
+            raise PoolCustodyError(f"pair {c['task_id']} is not a validated, evaluation-only PROSPECTIVE composite")
+        cons = list(comp["constituents"])
+        if cons != list(c["constituents"]) or len(cons) != 2 or any(t not in group_of for t in cons) or \
+                list(comp["constituent_groups"]) != [group_of[t] for t in cons]:
+            raise PoolCustodyError(f"pair {c['task_id']} does not match its index row or the sealed singles")
+        meta_comp = (json.loads((bundle / "task_meta.json").read_text(encoding="utf-8")).get("validation_summary") or {}) \
+            .get("composition") or {}
+        for record in (comp.get("constituent_targets") or {}, meta_comp.get("constituent_targets") or {}):
+            if not all(_same_target(record.get(t), _bundle_target(private / SINGLES_DIR / t)) for t in cons):
+                raise PoolCustodyError(f"pair {c['task_id']} does not record its constituents' targets with start and end "
+                                       "lines (composition `constituent_targets`): re-run `evoh pool compose --panel "
+                                       "probe_only`")
+        rows.append({"task_id": c["task_id"], "group_id": comp["group_id"], "split": SplitKind.PROSPECTIVE.value,
+                     "panel": PROBE_ONLY, "kind": COMPOSITE2, "constituents": cons, "cg_role": UNSEEN_COMBINATION,
+                     "bundle_relpath": f"{COMPOSITES_DIR}/{c['task_id']}", "content_digest": task_content_digest(bundle),
+                     "learning_eligible": False, "ancestry_group_ids": [group_of[t] for t in cons]})
+    rule = {"seed": idx.get("seed"), "rule": (idx.get("rule") or {}).get("text") or PROBE_COMPOSE_RULE,
+            "panels": idx.get("panels"), "attempts": idx.get("attempts"), "rejected": idx.get("rejected")}
+    return rows, rule
+
+
+def seal_probe_pool(private_dir: Path, *, key: bytes, exclusions: Path, base_manifest: Path, manifest_out: Path,
+                    archive_out: Path, readme_out: Path | None = None, count: int | None = None,
+                    seed: str = DEFAULT_PROBE_SEED, created: str | None = None,
+                    task_roots: Sequence[Path] = ()) -> dict[str, Any]:
+    """Seal a probe-only pool as a separate manifest, archive (and `<archive>.sha256`) and README stub (C3, C7).
+
+    The manifest (`evoh.pool_manifest/v1`, `panel: probe_only`) names the sealed main manifest and archive by digest
+    (`addendum_of`) and never rewrites them; probe and analysis read both (`pool_manifests`). Its rows are PROSPECTIVE
+    singles, `learning_eligible: false`, each its own group: the first `count` (default: the generation's) screen-
+    eligible singles by keyed rank (`PROBE_SELECTION_RULE`), and the pairs `compose --panel probe_only` built on exactly
+    that selection (kind composite2, lineage = their singles' groups). Refused: fewer singles than `count`; a single
+    without a recorded target, sharing one, or without its target's start and end lines (`target_lines`; a pair: its
+    composition record's `constituent_targets`); a target the exclusions list (re-checked here); exclusions that do not
+    cover this main manifest or differ from the generation's; pairs of another selection; a task or group id of the
+    main pool; existing outputs."""
+    from .block_stream import task_content_digest
+
+    private = check_private_dir(private_dir, task_roots=task_roots)
+    marker = _probe_marker(private)
+    if marker is None:
+        raise PoolCustodyError("not a probe-only pool (`evoh pool generate --panel probe_only` writes pool.json)")
+    manifest_out, archive_out = Path(manifest_out), Path(archive_out)
+    readme_out = Path(readme_out) if readme_out is not None else \
+        manifest_out.with_name(manifest_out.name.removesuffix(".json").removesuffix("-manifest") + "-README.md")
+    for p in (manifest_out, archive_out, readme_out):
+        if p.exists():
+            raise PoolCustodyError(f"{p.name} exists: sealed pool artifacts are never overwritten")
+        if _within(_real(p), private):
+            raise PoolCustodyError("sealed artifacts go outside the private pool directory")
+    base = _load_main_manifest(Path(base_manifest))
+    runs = list(marker.get("runs") or ())
+    reattempts = any(PRIOR_ATTEMPTED in (r.get("dropped_categories") or ()) for r in runs)
+    ex = load_exclusions(Path(exclusions), key=key, allow_reattempts=reattempts)
+    chosen, available, want = probe_selection(private, key=key, count=count, seed=seed)
+    no_lines = sum(1 for s in chosen if target_lines(_bundle_target(private / SINGLES_DIR / s["task_id"])) is None)
+    if no_lines:
+        raise PoolCustodyError(f"{no_lines} probe single(s) record no target start and end lines "
+                               "(`validation_summary.target`)")
+    clash = Counter(c for c in (ex.category_of(s["group_key"]) for s in chosen) if c)
+    if clash:
+        raise PoolCustodyError(f"{sum(clash.values())} probe single(s) target a method another task already used "
+                               f"({dict(sorted(clash.items()))})")
+    exdoc = json.loads(Path(exclusions).read_text(encoding="utf-8"))
+    if ((exdoc.get("prior_pool") or {}).get("manifest") or {}).get("manifest_sha256") != base["manifest_sha256"]:
+        raise PoolCustodyError("the exclusions do not cover this sealed main pool (`evoh pool exclusions "
+                               "--prior-pool-manifest`)")
+    if any(r.get("exclusions_sha256") != ex.digest for r in runs):
+        raise PoolCustodyError("the probe pool was generated under other exclusions than these")
+    pair_rows, compose_rule = _probe_pair_rows(private, chosen, selection_seed=seed, count=want)
+    rows = [{"task_id": s["task_id"], "group_id": s["group_id"], "split": SplitKind.PROSPECTIVE.value, "panel": PROBE_ONLY,
+             "kind": SINGLE, "constituents": [], "cg_role": KNOWN_PRIMITIVE, "bundle_relpath": f"{SINGLES_DIR}/{s['task_id']}",
+             "content_digest": task_content_digest(private / SINGLES_DIR / s["task_id"]), "learning_eligible": False}
+            for s in chosen] + pair_rows
+    if {r["task_id"] for r in rows} & {r["task_id"] for r in base["rows"]} or \
+            {r["group_id"] for r in rows} & {r["group_id"] for r in base["rows"]}:
+        raise PoolCustodyError("a probe task shares a task or group id with the sealed main pool")
+    if not _probe_rows_ok(rows):
+        raise PoolCustodyError("the probe rows break the probe-only panel's rules")
+    sha, size = write_pool_archive([(r["bundle_relpath"], private / r["bundle_relpath"]) for r in rows], archive_out)
+    archive_out.with_name(archive_out.name + ".sha256").write_text(f"{sha}  {archive_out.name}\n", encoding="utf-8")
+    counts = {PROBE_ONLY: {SINGLE: len(chosen), COMPOSITE2: len(pair_rows)}}
+    manifest: dict[str, Any] = {
+        "schema": POOL_MANIFEST_SCHEMA,
+        "created": created or _today(),
+        "split": SplitKind.PROSPECTIVE.value,
+        "panel": PROBE_ONLY,
+        "note": "Probe-only held-out panel (lid-eval): fresh single faults and pairs of them, measured in probe mode only, "
+                "never in an executor run; ids, groups and digests only. Extract the archive only to evaluate, never "
+                "where an agent under development can read it.",
+        "addendum_of": {"name": Path(base_manifest).name, "manifest_sha256": base["manifest_sha256"],
+                        "archive_sha256": base["archive"]["sha256"]},
+        "panel_rule": {"rule": PROBE_SELECTION_RULE, "seed": seed, "count": want, "available": available,
+                       "surplus": available - want, "key_sha256": key_digest(key)},
+        "exclusions": {"name": Path(exclusions).name, "exclusions_sha256": ex.digest, "categories": list(ex.categories()),
+                       "reattempts_allowed": reattempts},
+        "generation": {**generation_provenance(private), "batches": len(list((private / LOGS_DIR).glob("generate-*.json"))),
+                       "target_runs": [{k: r.get(k) for k in ("count", "keep_rate", "target_seed", "head_sha", "module",
+                                                              "filters")} for r in runs]},
+        "archive": {"name": archive_out.name, "sha256": sha, "bytes": size, "format": "tar+zstd (--long=27)"},
+        "counts": counts,
+        "rows": rows,
+    }
+    if compose_rule:
+        manifest["compose_rule"] = compose_rule
+    manifest["manifest_sha256"] = sha256_json(manifest)
+    _write_json(manifest_out, manifest)
+    lines = [
+        "# Sealed probe-only panel (lid-eval)", "",
+        f"Created {manifest['created']}. Manifest `{manifest_out.name}` (`{POOL_MANIFEST_SCHEMA}`, panel `{PROBE_ONLY}`, "
+        f"sha256 `{manifest['manifest_sha256'][:16]}`); archive `{archive_out.name}` (sha256 `{sha}`, {size} bytes). "
+        f"Addendum of `{Path(base_manifest).name}` (sha256 `{base['manifest_sha256'][:16]}`), which is unchanged.", "",
+        f"{len(chosen)} single faults, each its own group, and {len(pair_rows)} disjoint pairs of them (a pair is one cluster "
+        "with its two singles); split PROSPECTIVE, `learning_eligible: false`; measured in probe mode only, never in an "
+        "executor run. List both manifests as the evaluation's `pool_manifests`. Extract the archive only to evaluate, "
+        "never where a development agent can read it.", "",
+    ]
+    readme_out.write_text("\n".join(lines), encoding="utf-8")
+    return {"manifest": manifest_out.name, "manifest_sha256": manifest["manifest_sha256"][:16], "archive": archive_out.name,
+            "archive_sha256": sha, "archive_bytes": size, "counts": counts, "available": available,
+            "surplus": available - want, "addendum_of": manifest["addendum_of"]["name"]}
+
+
 def verify_pool_archive(manifest_path: Path, archive_path: Path, *, extract_to: Path | None = None,
-                        task_roots: Sequence[Path] = ()) -> dict[str, Any]:
+                        task_roots: Sequence[Path] = (), base_manifest: Path | None = None) -> dict[str, Any]:
     """Check an archive against its pool manifest: SHA-256 always; with `extract_to` (a private evaluation directory,
     refused like a pool directory inside the repository, a git work tree or a stream task root, C2), every row's
-    content digest after a safe extraction."""
+    content digest after a safe extraction. A probe-only addendum is also checked against the main manifest it names
+    (`base_manifest`; `addendum_ok`) and for its row rules (`rows_ok`)."""
     from .block_stream import task_content_digest
 
     manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
     body = {k: v for k, v in manifest.items() if k != "manifest_sha256"}
     out = {"manifest_ok": sha256_json(body) == manifest.get("manifest_sha256"),
            "archive_ok": _file_sha256(Path(archive_path)) == manifest["archive"]["sha256"]}
+    if manifest.get("addendum_of") is not None:
+        out["addendum_ok"] = base_manifest is not None and _addendum_matches(manifest, Path(base_manifest))
+    if manifest.get("panel") == PROBE_ONLY:
+        out["rows_ok"] = _probe_rows_ok(manifest["rows"])
     if extract_to is not None:
         if not out["archive_ok"]:
             raise PoolCustodyError("the archive does not match its manifest's SHA-256; not extracted")
@@ -1661,18 +2455,21 @@ def dev_fault_primitives(task_roots: Sequence[Path], index: Any, *, manifest_pat
 
 def build_dev_composites(out_dir: Path, *, count: int, addendum_path: Path, cfg: Any = None,
                          seed: str = DEFAULT_DEV_COMPOSE_SEED, parallel: int = 2, revalidate_existing: bool = True,
-                         validate: Callable[[Path], CompositionValidationReport] = validate_composed_bundle,
+                         validate: Callable[[Path], CompositionValidationReport] | None = None,
                          addendum_id: str = "lid-eval-dev-composites-v1", created: str | None = None) -> dict[str, Any]:
     """Build `count` DEV 2-fault composites of DEV fault primitives (withheld from every stream) and their addendum.
 
     Pairs: disjoint from each other and from the existing DEV composites' constituents, of distinct groups, in keyed
     order (HMAC-SHA256(seed, ids)), accepted iff the composer's validation passes (real offline Maven, zero spend).
     Each composite is `learning_eligible: false`, `cg_role: unseen_combination` and carries `ancestry_group_ids`.
-    The output set also lists the existing DEV composites, re-validated on temporary copies."""
+    The output set also lists the existing DEV composites, re-validated on temporary copies. `validate` defaults to
+    the composer's Maven validation with `cfg`'s toolchain."""
     from .block_stream import task_content_digest
     from .config import load_config
+    from .study_spec import toolchain_from_config
 
     cfg = cfg if cfg is not None else load_config()
+    validate = validate if validate is not None else _maven_validator(toolchain_from_config(cfg))
     manifests, task_roots = _configured(cfg)
     out = Path(out_dir)
     for root in task_roots:

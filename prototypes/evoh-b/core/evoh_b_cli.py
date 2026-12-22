@@ -3,7 +3,8 @@
 
 `evoh stream` exit codes (`core/runs.py`, the detached supervisor's restart policy): 0 finished, 1 task errors or a
 crash, 2 refused (definition mismatch, corruption, locked), 3 the spend cap stopped it with blocks left, 4 provider
-credentials missing or rejected, 128 + N interrupted by signal N (SIGTERM 143, SIGHUP 129; the block stays uncommitted).
+credentials missing or rejected, 5 the free-disk preflight (`[runtime] min_free_disk_gb`) refused to dispatch with blocks
+left, 128 + N interrupted by signal N (SIGTERM 143, SIGHUP 129; the block stays uncommitted).
 
 Every command that reads configuration resolves it once with `config.load_config(--config, --isolated-config)` and
 runs with that choice active for library code and subprocesses (`config.activated_config`). Nothing here names a task,
@@ -23,7 +24,8 @@ import tempfile
 from typing import Any, Callable, Iterator, Mapping, Sequence
 
 from .archive import HarnessArchive
-from .config import STREAM_IDENTITY_DEFAULTS, STREAM_START_TREES, ConfigError, ResolvedConfig, activated_config, load_config
+from .config import (STREAM_IDENTITY_DEFAULTS, STREAM_START_TREES, ConfigError, ResolvedConfig, activated_config, identity_runtime,
+                     load_config, min_free_disk_gb)
 from .fitness import build_registry_from_roots, build_selection_pools, fit_fitness_v2_on_registry, load_recorded_probe_results, task_time_index
 from .records import SplitKind
 
@@ -811,7 +813,7 @@ def stream_identity_parts(args: argparse.Namespace, cfg: ResolvedConfig, *, tool
         "stream": {k: v for k, v in sorted(settings.items())
                    if k not in OPERATIONAL_STREAM_KEYS and not (k in STREAM_IDENTITY_DEFAULTS and v == STREAM_IDENTITY_DEFAULTS[k])},
         "allocation": dict(sorted(cfg.allocation.items())),
-        "runtime": dict(sorted(cfg.runtime.items())),
+        "runtime": identity_runtime(cfg),  # without the operational keys (`OPERATIONAL_RUNTIME_KEYS`)
         "budget": {"defaults": dict(sorted(cfg.budget_defaults.items())), "stream": dict(sorted(cfg.budget_stream.items()))},
         "mechanisms": dict(sorted(mechanisms.items())),
         "visibility": dict(sorted(cfg.section("visibility").items())),
@@ -992,6 +994,7 @@ def _cmd_stream(args: argparse.Namespace, cfg: ResolvedConfig) -> int:
         visibility_settings=visibility_settings, warmup_blocks=st["warmup_blocks"], warmup_block_size=st["warmup_block_size"],
         archive_settings=cfg.section("archive"),
         task_order=getattr(args, "task_order", "time"),
+        min_free_disk_gb=min_free_disk_gb(cfg),
     )
     stream_kw.update(profile_kw)
     from .gateway import ProviderAuthError
@@ -1131,7 +1134,7 @@ def _run_owned_stream(args: argparse.Namespace, stream: Any, tasks: list[Any], *
     summary = {k: report[k] for k in ("arm_name", "blocks", "blocks_planned", "partial", "spent_usd", "errors",
                                       "p16_propensities_passed", "state_version", "final_state_digest")}
     summary["supply"] = {k: v for k, v in supply.to_dict().items()}
-    summary.update(spend_capped=report.get("spend_capped"), interrupted=report.get("interrupted"))
+    summary.update(spend_capped=report.get("spend_capped"), interrupted=report.get("interrupted"), disk_low=report.get("disk_low"))
     rc = exit_code_for_report(report, signum=proc.signum if proc is not None else None)
     summary["exit_code"] = rc
     print(json.dumps(summary, indent=2, sort_keys=True, default=str))

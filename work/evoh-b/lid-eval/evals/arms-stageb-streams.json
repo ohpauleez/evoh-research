@@ -1,0 +1,27 @@
+{
+ "arms": [
+  {
+   "name": "s1",
+   "tree": {
+    "state": "${REPO_ROOT}/work/evoh-b/lid-eval/streams/s1p/state/v0009",
+    "select": "research-champion",
+    "fallback": "h0p"
+   },
+   "programs": true,
+   "visibility_arm": "none",
+   "replicates": 3
+  },
+  {
+   "name": "s1-noprog",
+   "tree": {
+    "state": "${REPO_ROOT}/work/evoh-b/lid-eval/streams/s1p/state/v0009",
+    "select": "research-champion",
+    "fallback": "h0p"
+   },
+   "programs": false,
+   "strip_programs": true,
+   "visibility_arm": "none",
+   "replicates": 3
+  }
+ ]
+}

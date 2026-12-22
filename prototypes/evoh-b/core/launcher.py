@@ -30,6 +30,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import threading
@@ -83,6 +84,116 @@ def _git(workspace: Path, *args: str, text: bool = False) -> subprocess.Complete
 # Never part of a deliverable: EvoH's kernel-owned delivery directory and OpenCode's configuration directory.
 ALWAYS_EXCLUDED_DIRS = (".evoh", ".opencode")
 MAX_EXCLUDED_LISTED = 200
+# The repository-local ignore pattern that hides `.evoh/` from git in an executor workspace (decision 2d).
+EVOH_GIT_EXCLUDE = "/.evoh/"
+
+
+def exclude_evoh_from_git(workspace: Path) -> bool:
+    """Hide the kernel's `.evoh/` delivery directory from git in an executor workspace (pre-Stage-B decision 2d: it
+    showed as untracked, and the executor opened it): append `/.evoh/` to `.git/info/exclude`, the repository-local
+    ignore file, once; the tracked `.gitignore` is never touched. Only `git status`, `git add` and listings with
+    `--exclude-standard` change: the deliverable diff already leaves `.evoh/` out by pathspec, and
+    `excluded_workspace_changes` lists untracked files without the standard excludes, so both read the same paths as
+    before. False (nothing written) without `.evoh/` or without a plain `.git` directory."""
+    ws = Path(workspace)
+    git = ws / ".git"
+    if not (ws / ".evoh").is_dir() or git.is_symlink() or not git.is_dir():
+        return False
+    info = git / "info"
+    if info.is_symlink() or (info.exists() and not info.is_dir()):
+        info.unlink()
+    info.mkdir(exist_ok=True)
+    exclude = info / "exclude"
+    if exclude.is_symlink():
+        exclude.unlink()
+    text = exclude.read_text(encoding="utf-8", errors="replace") if exclude.is_file() else ""
+    if EVOH_GIT_EXCLUDE not in (ln.strip() for ln in text.splitlines()):
+        exclude.write_text(text + ("\n" if text and not text.endswith("\n") else "") + EVOH_GIT_EXCLUDE + "\n", encoding="utf-8")
+    return True
+
+
+def _test_classes_of_files(paths: Sequence[str]) -> set[str]:
+    """`pkg.Class` of each `.../src/test/java/pkg/Class.java` path."""
+    out: set[str] = set()
+    for p in paths:
+        s = str(p).replace("\\", "/")
+        if s.endswith(".java") and "src/test/java/" in s:
+            out.add(s.split("src/test/java/", 1)[1][: -len(".java")].replace("/", "."))
+    return out
+
+
+def _hidden_test_ids(task: Any) -> set[str]:
+    """A task's hidden (fail-to-pass) test ids, from its real fields: `validation_summary["hidden_failing_tests"]`
+    (a list; a per-constituent map in early composites) and a `hidden_failing_tests` field where a task view has one."""
+    vs = getattr(task, "validation_summary", None)
+    out: set[str] = set()
+    for raw in ((vs or {}).get("hidden_failing_tests") if isinstance(vs, Mapping) else None, getattr(task, "hidden_failing_tests", None)):
+        if isinstance(raw, Mapping):
+            raw = [t for ts in raw.values() if isinstance(ts, (list, tuple)) for t in ts]
+        if isinstance(raw, (list, tuple, set, frozenset)):
+            out |= {str(t) for t in raw if str(t).strip()}
+    return out
+
+
+def _visible_test_source(workspace: Path, cls: str) -> str | None:
+    """The source of test class `pkg.Class` under a `src/test/java` root of the visible workspace, else None."""
+    rel = Path(*cls.split(".")).with_suffix(".java")
+    for root in sorted(Path(workspace).glob("**/src/test/java")):
+        f = root / rel
+        if f.is_file() and not f.is_symlink() and ".evoh" not in f.parts:
+            return f.read_text(encoding="utf-8", errors="replace")
+    return None
+
+
+def _ran_hidden_only_test(ran: set[str], task: Any) -> bool:
+    """Whether a baseline's run includes a test that exists only in the hidden reference tests: a hidden reference test
+    class without a visible source, or a hidden test id whose method no visible test source of its class declares. A
+    T0 baseline of the visible start state never does (those tests are not in it); one that did ran the hidden tests."""
+    from .signals import outer_class_of_test_id
+
+    ws = getattr(task, "workspace_dir", None)
+    if ws is None:
+        return False
+    classes = {str(c).split("$", 1)[0] for c in getattr(task, "reference_test_classes", ()) or ()}
+    classes |= _test_classes_of_files(getattr(task, "reference_test_files", ()) or ())
+    ran_classes = {outer_class_of_test_id(t) for t in ran}
+    sources: dict[str, str | None] = {}
+
+    def source(cls: str) -> str | None:
+        if cls not in sources:
+            sources[cls] = _visible_test_source(ws, cls)
+        return sources[cls]
+
+    if any(source(c) is None for c in classes & ran_classes):
+        return True
+    for t in _hidden_test_ids(task) & ran:
+        method = re.split(r"[\[(]", t.partition("#")[2], maxsplit=1)[0]
+        text = source(outer_class_of_test_id(t))
+        if not method or text is None or not re.search(rf"\b{re.escape(method)}\s*\(", text):
+            return True
+    return False
+
+
+def visible_start_state_failures(baseline: Any, task: Any) -> list[str] | None:
+    """The start state's failing VISIBLE tests, for the C11 triage hook (pre-Stage-B decision 2a), from the pristine T0
+    baseline: it runs the module's test suite on `task.workspace_dir`, the very start state the executor's workspace
+    is copied from, and a task's hidden reference tests live in `task.hidden_dir`, outside it, so they never run there.
+    The set is exactly the failing tests the visible suite ran: it never depends on which tests are hidden (dropping a
+    visible failure because its class or id is also a hidden test's would show it as "new" and reveal that). Hidden
+    metadata serves only a fail-closed guard that a correct T0 never trips: a baseline whose run includes a test that
+    exists only in the hidden reference tests (`_ran_hidden_only_test`) gives None. None also when the baseline cannot
+    say (test-compile failed; the suite timed out, did not run or ran no test) or when the set exceeds what the sidecar
+    accepts (`c11_hooks.MAX_BASELINE_FAILURES`); None means unknown: every failure counts as new."""
+    from .c11_hooks import MAX_BASELINE_FAILURES
+
+    ok = getattr(baseline, "compile_status", None) == "passed" and getattr(baseline, "tests_status", None) in ("passed", "failed")
+    if not ok or not getattr(baseline, "tests_run", 0):
+        return None
+    ran = {str(t) for t in getattr(baseline, "test_ids", ()) or ()}
+    if _ran_hidden_only_test(ran, task):
+        return None
+    failing = sorted({str(t) for t in getattr(baseline, "failing_tests", ()) or () if str(t) in ran})
+    return failing if len(failing) <= MAX_BASELINE_FAILURES else None
 
 
 def deliverable_excludes(written: Mapping[str, Sequence[str]]) -> tuple[str, ...]:
@@ -455,8 +566,10 @@ class JavaOpencodeLauncher:
             (run_dir / "harness_install.json").write_text(json.dumps({"status": "refused", "reason": str(exc),
                                                                       "script_collisions": collisions}) + "\n")
             raise
+        # Decision 2d: the kernel's `.evoh/` delivery is not part of the executor's repository view (`git status`).
+        git_excluded = exclude_evoh_from_git(ws_dir)
         (run_dir / "harness_install.json").write_text(json.dumps(
-            {"status": "applied", "written": written,
+            {"status": "applied", "written": written, "git_excluded": [EVOH_GIT_EXCLUDE] if git_excluded else [],
              **({"script_collisions": collisions, "scripts_relocated_to": scripts_dir} if collisions else {})}) + "\n")
         delivered_paths = deliverable_excludes(written)
         permissions = (*self.extra_permissions, *EXECUTOR_EVOH_DELIVERY_DENY)
@@ -494,6 +607,10 @@ class JavaOpencodeLauncher:
             (run_dir / "executor_settings.json").write_text(
                 json.dumps(executor_settings, indent=2, sort_keys=True, default=str) + "\n", encoding="utf-8"
             )
+        # C10 runs for this run (its policy frozen above, C10 on): only then can the C11 finish hook show a result (Q2a).
+        self._mark_c10_active(plugin_opts, frozen_c10)
+        self._mark_hooks_settings(plugin_opts, install, wall_s=wall_s,
+                                  baseline_failing=self._hook_start_state_failures(plugin_opts, install))
         # Executor-side sub-calls (sidecar) are reserved BEFORE the run as one envelope; settled after it.
         envelope = self._reserve_subcall_envelope(plugin_opts, install, task_ref=task_ref, run_id=run_id,
                                                   round_index=round_index, wall_s=wall_s, run_dir=run_dir)
@@ -728,6 +845,57 @@ class JavaOpencodeLauncher:
             return None, errs
         return C10Policy.from_dict(doc, task_kind=self.task_kind), []
 
+    @staticmethod
+    def _mark_c10_active(plugin_opts: dict[str, Any] | None, frozen: tuple[Any | None, list[str]]) -> None:
+        """Tell the sidecar that C10 runs for this run (forced `c10_active: true`): C10 is on and the validated tree's
+        frozen C10 policy is valid. The C11 finish hook runs only then, since only a C10 continuation can show its
+        result (Q2a). Never set without plugin features or a frozen policy."""
+        if plugin_opts is not None and plugin_opts.get("features") is True and frozen[0] is not None:
+            plugin_opts["c10_active"] = True
+
+    @staticmethod
+    def _mark_hooks_settings(plugin_opts: dict[str, Any] | None, install: Install, *, wall_s: float,
+                             baseline_failing: Sequence[str] | None = None) -> None:
+        """Forced settings the sidecar's C11 hooks take from the launcher (Q2a): `c11_hooks_sha256`, the digest
+        (`c11_hooks.policy_sha256`) of the validated tree's hooks policy, "" when the tree has none (the sidecar runs
+        no other document); `run_wall_s`, each episode's wall time (hook runs are bounded within it); and, when
+        known, `baseline_failing_tests`, the start state's failing visible tests (`visible_start_state_failures`;
+        the triage hook shows only new failures, decision 2a). Only with plugin features; like `c10_active`, never
+        part of `executor_settings.json`."""
+        from .c11_hooks import TREE_C11_HOOKS_REL, policy_sha256
+
+        if plugin_opts is None or plugin_opts.get("features") is not True:
+            return
+        body = install.tree.get(TREE_C11_HOOKS_REL)
+        digest = ""
+        if body is not None:
+            try:
+                doc = json.loads(body)
+            except json.JSONDecodeError:
+                doc = None
+            digest = policy_sha256(doc) if isinstance(doc, Mapping) else "unparseable"
+        plugin_opts["c11_hooks_sha256"] = digest
+        plugin_opts["run_wall_s"] = float(wall_s)
+        if baseline_failing is not None:
+            plugin_opts["baseline_failing_tests"] = list(baseline_failing)
+
+    def _hook_start_state_failures(self, plugin_opts: Mapping[str, Any] | None, install: Install) -> list[str] | None:
+        """The start state's failing visible tests for a run whose tree's triage hook can fire (plugin features, hooks
+        not switched off, an enabled `test_command_failed` hook in a valid policy): from the pristine T0 baseline
+        (`ensure_baseline`, computed once per task and cached), filtered by `visible_start_state_failures`. None
+        otherwise, for a task kind without a Maven T0 baseline (an adapter's), or when the baseline cannot say."""
+        from .c11_hooks import enabled_triggers
+
+        if not plugin_opts or plugin_opts.get("features") is not True or plugin_opts.get("c11_hooks") is False:
+            return None
+        if "test_command_failed" not in enabled_triggers(install.tree) or getattr(self, "adapter", None) is not None:
+            return None
+        try:
+            baseline = self.ensure_baseline()
+        except Exception:  # noqa: BLE001 - without a baseline every failure counts as new (recorded by the sidecar)
+            return None
+        return visible_start_state_failures(baseline, self.task)
+
     # ── H2 budget broker: the run's executor-side sub-call envelope ───────────────────────────
 
     def _reserve_subcall_envelope(
@@ -750,6 +918,7 @@ class JavaOpencodeLauncher:
         """
         if self.ledger is None or not plugin_opts or plugin_opts.get("features") is not True:
             return None
+        from .c11_hooks import hook_subcall_demand
         from .ledger import SIDECAR_ENVELOPE_ROLE, ObservableUnits
         from .profiles import DEFAULT_DATA_ROOT
         from .programs import SEED_PROGRAMS_DIR, load_program_from_dir, program_limits_in_tree
@@ -762,7 +931,10 @@ class JavaOpencodeLauncher:
                     limits.append(load_program_from_dir(pdir).limits)
                 except (OSError, ValueError):
                     continue
-        plan = plan_subcall_envelope(plugin_opts, program_limits=limits, budget=self.subcall_budget, run_wall_s=wall_s)
+        # C11 hooks (Q2a) run their programs' sub-calls on top of the executor's (none with `c11_hooks: false`; the
+        # finish hook only with `c10_active`).
+        plan = plan_subcall_envelope(plugin_opts, program_limits=limits, budget=self.subcall_budget, run_wall_s=wall_s,
+                                     hook_sub_calls=hook_subcall_demand(install.tree, c10_active=plugin_opts.get("c10_active") is True))
         res = self.ledger.reserve(
             ObservableUnits(requests=int(plan["requests"]), max_output_tokens=int(plan["max_output_tokens"]),
                             wall_seconds=float(plan["wall_seconds"])),

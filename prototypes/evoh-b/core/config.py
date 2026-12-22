@@ -41,7 +41,7 @@ DEFAULT_ROLES: dict[str, str] = {
     "reflector": "github-copilot/gpt-6.1-sol#high",
     "consolidator": "github-copilot/gpt-6.1-sol#high",
     "probe_writer": "github-copilot/gpt-6.1-sol#high",
-    "reviewer": "github-copilot/kimi-k3#max",
+    "reviewer": "github-copilot/gemini-4-neon",  # Kimi K3 retired on Copilot (2026-12-18)
     "fact_splitter": "github-copilot/gpt-6-luna#medium",
     "lesson_deduplicator": "github-copilot/gpt-6-luna#medium",
     "subcall_crosschecker": "github-copilot/gpt-6-luna#medium",
@@ -64,21 +64,26 @@ DEFAULT_MECHANISMS: dict[str, bool] = {
     "transfer_panel": False,
     # P5: randomized per-lesson inclusion in the main arm (`core/lesson_randomization.py`; B-4's causal arm).
     "lesson_randomization": False,
+    # Q2a: harness-driven C11 program hooks (`core/c11_hooks.py`); off: programs are listed, no hook runs.
+    "c11_hooks": True,
 }
 
-# Switches added after streams were recorded. Off, they stay out of a stream's identity mechanism map
-# (`identity_mechanisms`), so the legacy (v3) identities recorded before them are reproduced unchanged; on, they enter
-# it like any other switch. The v4 `settings` block records the full resolved configuration (every mechanism and
-# `[allocation]` key), so its digest does change; any code change also changes the infrastructure epoch.
-OPT_IN_MECHANISMS: frozenset[str] = frozenset({"lesson_randomization"})
+# Switches added after streams were recorded, with their defaults. At its default a late switch stays out of a
+# stream's identity mechanism map (`identity_mechanisms`), so the legacy (v3) identities recorded before it are
+# reproduced unchanged; at the other value it enters the map like any other switch. The v4 `settings` block records
+# the full resolved configuration (every mechanism and `[allocation]` key), so its digest does change; any code
+# change also changes the infrastructure epoch.
+LATE_MECHANISM_DEFAULTS: Mapping[str, bool] = {"lesson_randomization": False, "c11_hooks": True}
+OPT_IN_MECHANISMS: frozenset[str] = frozenset(k for k, v in LATE_MECHANISM_DEFAULTS.items() if not v)
 
 
 def identity_mechanisms(mechanisms: Mapping[str, bool]) -> dict[str, bool]:
-    """The mechanism switches a stream identity records (sorted): every one except opt-in switches that are off."""
-    return {k: v for k, v in sorted(dict(mechanisms).items()) if v or k not in OPT_IN_MECHANISMS}
+    """The mechanism switches a stream identity records (sorted): every one except late switches at their default."""
+    return {k: v for k, v in sorted(dict(mechanisms).items())
+            if k not in LATE_MECHANISM_DEFAULTS or bool(v) != LATE_MECHANISM_DEFAULTS[k]}
 
 DEFAULT_JUDGE_PANEL: tuple[str, ...] = (
-    "github-copilot/kimi-k3#max",
+    "github-copilot/gemini-4-neon",
     "github-copilot/claude-opus-5.5#xhigh",
     "github-copilot/gpt-6.1-sol#high",
 )
@@ -195,6 +200,13 @@ DEFAULT_SECTIONS: dict[str, dict[str, Any]] = {
     },
 }
 
+# `[runtime] min_free_disk_gb`: the free-disk floor (GiB) checked before a stream dispatches a task (and before a frozen
+# evaluation dispatches a unit); 0 turns the preflight off. The Stage A runs filled the host's 16 GB tmpfs (2026-12-18).
+DEFAULT_MIN_FREE_DISK_GB = 4.0
+# `[runtime]` keys that protect the host, never change what a run does or learns: outside every identity and config
+# digest, so an operator may change them on a resume.
+OPERATIONAL_RUNTIME_KEYS: frozenset[str] = frozenset({"min_free_disk_gb"})
+
 # `[stream] start_tree` values. A `[stream]` key added after stream identities were recorded stays out of a stream's
 # identity at its default (`STREAM_IDENTITY_DEFAULTS`), so the identities recorded before it are reproduced unchanged
 # in that respect; any other value enters it like any other setting.
@@ -293,7 +305,7 @@ class ResolvedConfig:
             "roles": {k: v.canonical for k, v in sorted(self.roles.items())},
             "judge_panel": [m.canonical for m in self.judge_panel],
             "controlled_executor": self.controlled_executor,
-            "runtime": dict(sorted(self.runtime.items())),
+            "runtime": identity_runtime(self),
             "budget_defaults": dict(sorted(self.budget_defaults.items())),
             "mechanisms": {k: bool(v) for k, v in sorted(self.mechanisms.items())},
             "allocation": dict(sorted(self.allocation.items())),
@@ -304,6 +316,19 @@ class ResolvedConfig:
     def digest(self) -> str:
         raw = json.dumps(self.to_canonical_dict(), sort_keys=True, separators=(",", ":")).encode("utf-8")
         return hashlib.sha256(raw).hexdigest()
+
+
+def identity_runtime(cfg: ResolvedConfig) -> dict[str, Any]:
+    """`[runtime]` without its operational keys (`OPERATIONAL_RUNTIME_KEYS`): what identities and digests cover."""
+    return {k: v for k, v in sorted(cfg.runtime.items()) if k not in OPERATIONAL_RUNTIME_KEYS}
+
+
+def min_free_disk_gb(cfg: ResolvedConfig) -> float:
+    """The validated `[runtime] min_free_disk_gb` (GiB; 0 turns the free-disk preflight off)."""
+    raw = dict(cfg.runtime).get("min_free_disk_gb", DEFAULT_MIN_FREE_DISK_GB)
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)) or not raw >= 0 or raw == float("inf"):
+        raise ConfigError(f"[runtime] min_free_disk_gb must be a finite number >= 0, got {raw!r}")
+    return float(raw)
 
 
 def check_family_independence(
@@ -702,6 +727,7 @@ def resolve_config(
             "suppress_titles": True,
             "default_wall_timeout_s": 900,
             "default_step_cap": 128,
+            "min_free_disk_gb": DEFAULT_MIN_FREE_DISK_GB,
         },
         "budget": {
             "defaults": {
@@ -783,7 +809,7 @@ def resolve_config(
     if start_tree not in STREAM_START_TREES:
         raise ConfigError(f"[stream] start_tree = {start_tree!r}; expected one of {list(STREAM_START_TREES)}")
 
-    return ResolvedConfig(
+    resolved = ResolvedConfig(
         roles=roles,
         judge_panel=judge_panel,
         controlled_executor=controlled_exec,
@@ -796,6 +822,8 @@ def resolve_config(
         allocation=dict(merged.get("allocation", {})),
         sections={k: dict(merged.get(k) or {}) for k in DEFAULT_SECTIONS},
     )
+    min_free_disk_gb(resolved)  # a malformed floor fails here, not at the first dispatch
+    return resolved
 
 
 @contextmanager
@@ -846,7 +874,7 @@ def legacy_config_digest(cfg: ResolvedConfig) -> str:
     alloc = {k: cfg.allocation[k] for k in LEGACY_ALLOCATION_KEYS if k in cfg.allocation}
     from .records import canonical_json, sha256_text
 
-    return sha256_text(canonical_json({"runtime": dict(cfg.runtime), "allocation": alloc, "budget": dict(cfg.budget_stream)}))[:16]
+    return sha256_text(canonical_json({"runtime": identity_runtime(cfg), "allocation": alloc, "budget": dict(cfg.budget_stream)}))[:16]
 
 
 _BARE_KEY_RE = re.compile(r"^[A-Za-z0-9_-]+$")

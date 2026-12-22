@@ -1,0 +1,223 @@
+{
+ "kind": "evoh.assignment_addendum/v1",
+ "base_manifest_sha256": "8776e31fc85d9ebb3cca62bceabf8076587b122b9f4581ada50462eebc0be7c7",
+ "created": "2026-12-19",
+ "rule": "evoh-b.forced_dev",
+ "rules": {
+  "composed": "evoh-b Tier E: compositions of DEV primitives (all constituents DEV in the frozen manifest)"
+ },
+ "note": "pilot-b-dev-triples-v1: pilot B DEV 3-fault composites of DEV fault primitives (work/evoh-b/lid-eval/pilot-b). learning_eligible false: development evidence only, withheld from every stream, never confirmatory.",
+ "assignments": [
+  {
+   "group_id": "add-composed-01fb3124f3",
+   "source": "composed",
+   "band": "pilot_b",
+   "task_ids": [
+    "gson-composed-01fb3124f3"
+   ],
+   "split": "DEV",
+   "reason": "pilot B development triple of DEV primitives; never a confirmatory or stream task",
+   "ancestry_group_ids": [
+    "grp-01865e4fcfa8",
+    "grp-5ccdba74a588",
+    "grp-467a0a17461e"
+   ],
+   "cg_role": "pilot_development",
+   "learning_eligible": false,
+   "content_digest": "sha256:30ce50651cc3f1708c045387222df73466db83ad68e2b100346be5cb5ca4dcf7"
+  },
+  {
+   "group_id": "add-composed-41f2dccd8d",
+   "source": "composed",
+   "band": "pilot_b",
+   "task_ids": [
+    "gson-composed-41f2dccd8d"
+   ],
+   "split": "DEV",
+   "reason": "pilot B development triple of DEV primitives; never a confirmatory or stream task",
+   "ancestry_group_ids": [
+    "grp-62a0f2d876b7",
+    "grp-12f60e8db189",
+    "grp-49f94a5c31df"
+   ],
+   "cg_role": "pilot_development",
+   "learning_eligible": false,
+   "content_digest": "sha256:71fa05e66878352dcc70417beb9bbe274c02f646672572acc995509a0a2041f9"
+  },
+  {
+   "group_id": "add-composed-9631acaf82",
+   "source": "composed",
+   "band": "pilot_b",
+   "task_ids": [
+    "gson-composed-9631acaf82"
+   ],
+   "split": "DEV",
+   "reason": "pilot B development triple of DEV primitives; never a confirmatory or stream task",
+   "ancestry_group_ids": [
+    "grp-90051220f92e",
+    "grp-f3078a6c2f3d",
+    "grp-4481a16af5dd"
+   ],
+   "cg_role": "pilot_development",
+   "learning_eligible": false,
+   "content_digest": "sha256:de5731ad1cf0b79515d9acc4b22c264ec376adc9a9568e00af0f2d19cf43e82c"
+  },
+  {
+   "group_id": "add-composed-bf761a8c4b",
+   "source": "composed",
+   "band": "pilot_b",
+   "task_ids": [
+    "gson-composed-bf761a8c4b"
+   ],
+   "split": "DEV",
+   "reason": "pilot B development triple of DEV primitives; never a confirmatory or stream task",
+   "ancestry_group_ids": [
+    "grp-bc8ddabcbfe6",
+    "grp-4ac485dc46b6",
+    "grp-4481a16af5dd"
+   ],
+   "cg_role": "pilot_development",
+   "learning_eligible": false,
+   "content_digest": "sha256:2b68c17cf04900d769a2b8c8d15c198fc6d67ca972193f360d7cd748035824b9"
+  },
+  {
+   "group_id": "add-composed-c9962c47ee",
+   "source": "composed",
+   "band": "pilot_b",
+   "task_ids": [
+    "gson-composed-c9962c47ee"
+   ],
+   "split": "DEV",
+   "reason": "pilot B development triple of DEV primitives; never a confirmatory or stream task",
+   "ancestry_group_ids": [
+    "grp-5cbebfc16115",
+    "grp-62a0f2d876b7",
+    "grp-12f60e8db189"
+   ],
+   "cg_role": "pilot_development",
+   "learning_eligible": false,
+   "content_digest": "sha256:a345f799fe5e7c8ac20fdfc2e04eb2b5eb57795aa954c665420b58297e8a90ac"
+  },
+  {
+   "group_id": "add-composed-d122f0f2e9",
+   "source": "composed",
+   "band": "pilot_b",
+   "task_ids": [
+    "gson-composed-d122f0f2e9"
+   ],
+   "split": "DEV",
+   "reason": "pilot B development triple of DEV primitives; never a confirmatory or stream task",
+   "ancestry_group_ids": [
+    "grp-5ccdba74a588",
+    "grp-bc8ddabcbfe6",
+    "grp-f479718e0247"
+   ],
+   "cg_role": "pilot_development",
+   "learning_eligible": false,
+   "content_digest": "sha256:c2f83fcaf5f87c66b8cf187bc2bcfed6f4b55ec4a398255a9c3788f7cf8b0337"
+  }
+ ],
+ "addendum_id": "pilot-b-dev-triples-v1",
+ "selection": {
+  "script": "work/evoh-b/lid-eval/pilot-b/build_triples.py",
+  "seed": "evoh-b.lid-eval.pilot-b.triples.v1",
+  "rule": "see the script's docstring: easy faults pooled DEV pass >= 0.9 and free of the 12 protected DEV composites; hard faults in declared order; first 3 valid hard and 3 valid easy triples",
+  "pass_rate_runs": [
+   "evals/a4-*/runs.jsonl",
+   "stage-a-prime/a3-dev/runs.jsonl"
+  ],
+  "candidates_tried": 7,
+  "triples": [
+   {
+    "task_id": "gson-composed-9631acaf82",
+    "difficulty": "hard",
+    "constituents": [
+     "gson-fault-428fbcf46a",
+     "gson-fault-672a05c613",
+     "gson-fault-f5604b62b9"
+    ],
+    "pass_rates": [
+     1.0,
+     0.5,
+     1.0
+    ],
+    "expected_pass_product": 0.5
+   },
+   {
+    "task_id": "gson-composed-d122f0f2e9",
+    "difficulty": "hard",
+    "constituents": [
+     "gson-fault-5ecc634e41",
+     "gson-fault-74834bd0c3",
+     "gson-fault-ae5bfb19ff"
+    ],
+    "pass_rates": [
+     1.0,
+     1.0,
+     0.667
+    ],
+    "expected_pass_product": 0.667
+   },
+   {
+    "task_id": "gson-composed-41f2dccd8d",
+    "difficulty": "hard",
+    "constituents": [
+     "gson-fault-5c05ad7c7e",
+     "gson-fault-85edacd151",
+     "gson-fault-b16a9bedb5"
+    ],
+    "pass_rates": [
+     1.0,
+     1.0,
+     0.417
+    ],
+    "expected_pass_product": 0.417
+   },
+   {
+    "task_id": "gson-composed-01fb3124f3",
+    "difficulty": "easy",
+    "constituents": [
+     "gson-fault-27c39d9537",
+     "gson-fault-5ecc634e41",
+     "gson-fault-bd042b43cb"
+    ],
+    "pass_rates": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "expected_pass_product": 1.0
+   },
+   {
+    "task_id": "gson-composed-bf761a8c4b",
+    "difficulty": "easy",
+    "constituents": [
+     "gson-fault-74834bd0c3",
+     "gson-fault-95daa5d624",
+     "gson-fault-f5604b62b9"
+    ],
+    "pass_rates": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "expected_pass_product": 1.0
+   },
+   {
+    "task_id": "gson-composed-c9962c47ee",
+    "difficulty": "easy",
+    "constituents": [
+     "gson-fault-179b764a99",
+     "gson-fault-5c05ad7c7e",
+     "gson-fault-85edacd151"
+    ],
+    "pass_rates": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "expected_pass_product": 1.0
+   }
+  ]
+ }
+}

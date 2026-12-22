@@ -123,7 +123,8 @@ HARNESS_ROOT = Path(__file__).resolve().parents[1]
 # carry their own digests (`frozen_eval.evaluation_code_sha256`, the analysis freeze hash). Kept out of the harness
 # digest so that a later evaluation or analysis fix does not end a running stream's infrastructure epoch.
 HARNESS_DIGEST_EXCLUDED: frozenset[str] = frozenset({
-    "eval_cli.py", "frozen_eval.py", "lid_eval.py", "lid_eval_analysis.py", "lid_eval_cli.py",
+    "eval_cli.py", "frozen_eval.py", "lid_eval.py", "lid_eval_analysis.py", "lid_eval_cli.py", "lid_label.py",
+    "lid_probe.py", "lid_probe_analysis.py",
 })
 
 

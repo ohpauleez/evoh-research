@@ -1,0 +1,1631 @@
+{
+ "alphas": {
+  "holm_after_3": 0.0125,
+  "holm_worst": 0.007143,
+  "holm_worst_secondary": 0.004545,
+  "nominal": 0.05
+ },
+ "assumptions": {
+  "alpha": 0.05,
+  "cgm": {
+   "composite_sd_logit": 0.5,
+   "margin": 0.1,
+   "recall": 0.6,
+   "task_sd_logit": 1.5,
+   "why": "no data yet: whether a fault site is on the failing stack is a task property (large task SD)"
+  },
+  "cond1": {
+   "between_task_sd": 0.029,
+   "margin": 0.037,
+   "within_task_sd": 0.084
+  },
+  "design": {
+   "cgm_probe_only_pairs": 19,
+   "cgm_triage_replicates": 4,
+   "composition": "the Stage A confirmatory panel: 45 fresh single faults, 14 pairs and 5 triples composed from them (each primitive in at most one composite), so 21 clusters of 64 tasks; 40 DEV single faults as the LID-2 and C1-NI reference (singleton clusters; the 60 DEV tasks are probed); 12 DEV composites (pairs) join CG-1 and CG-M; the probe-only panel (40 singles, 19 disjoint pairs as sealed; probe mode only) is always built: its pairs join CG-M (50 composite clusters), its singles and pairs join LID-2 only under S2-40",
+   "confirmatory_singles": 45,
+   "dev_composites": 12,
+   "dev_probe_tasks": 60,
+   "dev_reference_tasks": 40,
+   "dev_replicates_control": 2,
+   "dev_replicates_treatment": 4,
+   "holdout": 12,
+   "lid2_include_holdout": false,
+   "pairs": 14,
+   "probe_only_dev": 0,
+   "probe_only_heldout": 0,
+   "probe_only_pairs": 0,
+   "probe_replicates": 2,
+   "replicates": 3,
+   "triples": 5
+  },
+  "family_sizes": {
+   "primary_holm": 7,
+   "secondary": 11
+  },
+  "gamma0": 0.25,
+  "lid2": {
+   "margin": 0.1
+  },
+  "lid3a": {
+   "margin": 0.1,
+   "rho_neighbours": 0.3
+  },
+  "lid3b": {
+   "a_between_sd": 0.029,
+   "a_within_sd": 0.084,
+   "locality_effect": 0.1,
+   "sigma_drop": 0.25
+  },
+  "power": 0.8,
+  "probe": {
+   "locality_interaction_sd_logit": 0.3,
+   "micro": {
+    "accuracy": 0.72,
+    "composite_multiplier": {
+     "2": 2.0,
+     "3": 3.0
+    },
+    "icc": 0.1,
+    "subcalls_per_task_replicate": 10.0
+   },
+   "semantic": {
+    "accuracy": 0.6,
+    "composite_multiplier": {
+     "2": 2.0,
+     "3": 3.0
+    },
+    "icc": 0.3,
+    "subcalls_per_task_replicate": 2.7
+   },
+   "why": "micro: Stage A natural-use accuracy 0.71-0.74 and call ICC 0.11; about 10 sub-calls per task, locality and replicate (triage per record, decode 4 messages, locate 3 frames); semantic: the fault-site question only (decision 4, 2026-12-19; same change is descriptive): accuracy 0.60 and ICC 0.30 as assumed before any data (fault sites are a task property, so a higher ICC), 2.7 fault-site sub-calls per task and replicate (Stage A' A'1 DEV singles, counts only; with same change the assumption was 5); a composite's log holds every constituent's failures"
+  },
+  "recorded": {
+   "icc_full_pass_per_arm": [
+    0.75,
+    0.84
+   ],
+   "natural_use_accuracy": {
+    "h0p": [
+     0.744,
+     92
+    ],
+    "h0p-unbounded": [
+     0.712,
+     57
+    ]
+   },
+   "natural_use_call_icc": [
+    0.11,
+    24
+   ],
+   "pairs_both_pass": 0.792,
+   "prefix_similarity_h0p": {
+    "k": 11,
+    "representation": "prefix_abstract",
+    "runs": 120,
+    "tasks": 40,
+    "var_between": 0.00082,
+    "var_within": 0.00706
+   },
+   "replicate_agreement": 0.937,
+   "single_pass_mean": 0.842,
+   "source": "work/evoh-b/lid-eval/checkpoint/checkpoint.json (Stage A, 2026-12-18) and the A4 DEV runs",
+   "subcalls_per_h0p_run": 0.3
+  },
+  "singles_target": {
+   "mean": 0.842,
+   "two_of_two": 0.792,
+   "why": "Stage A pass rate of single faults over the A4/A5/A8 runs and the share of replicate pairs both passing"
+  },
+  "task_x_arm_share": 0.15
+ },
+ "created": "2026-12-19",
+ "fitted": {
+  "singles": {
+   "implied_replicate_agreement": 0.9,
+   "m": 4.831178,
+   "mean": 0.842,
+   "p_two_of_two": 0.792,
+   "probability_scale_icc": 0.624162,
+   "s": 4.473327,
+   "s_task": 4.124204,
+   "s_task_x_arm": 1.732512
+  }
+ },
+ "lid2_scenarios": {
+  "micro": {
+   "accuracy": 0.72,
+   "composite_multiplier": {
+    "2": 2.0,
+    "3": 3.0
+   },
+   "icc": 0.1,
+   "subcalls_per_task_replicate": 10.0
+  },
+  "rows": [
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 21,
+    "iut_holm_worst": 0.12,
+    "iut_nominal": 0.5,
+    "micro_holm_worst": 0.625,
+    "micro_nominal": 0.895,
+    "scenario": "S0",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.2,
+    "semantic_icc": 0.1,
+    "semantic_margin_80_holm_worst": 0.2001,
+    "semantic_nominal": 0.565,
+    "semantic_subcalls": 2.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 21,
+    "iut_holm_worst": 0.24,
+    "iut_nominal": 0.6,
+    "micro_holm_worst": 0.625,
+    "micro_nominal": 0.86,
+    "scenario": "S0",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.385,
+    "semantic_icc": 0.1,
+    "semantic_margin_80_holm_worst": 0.1553,
+    "semantic_nominal": 0.7,
+    "semantic_subcalls": 5.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 21,
+    "iut_holm_worst": 0.28,
+    "iut_nominal": 0.685,
+    "micro_holm_worst": 0.6,
+    "micro_nominal": 0.875,
+    "scenario": "S0",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.43,
+    "semantic_icc": 0.1,
+    "semantic_margin_80_holm_worst": 0.1422,
+    "semantic_nominal": 0.785,
+    "semantic_subcalls": 10.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 21,
+    "iut_holm_worst": 0.125,
+    "iut_nominal": 0.615,
+    "micro_holm_worst": 0.565,
+    "micro_nominal": 0.88,
+    "scenario": "S0",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.25,
+    "semantic_icc": 0.1,
+    "semantic_margin_80_holm_worst": 0.1685,
+    "semantic_nominal": 0.715,
+    "semantic_subcalls": 2.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 21,
+    "iut_holm_worst": 0.32,
+    "iut_nominal": 0.73,
+    "micro_holm_worst": 0.61,
+    "micro_nominal": 0.88,
+    "scenario": "S0",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.525,
+    "semantic_icc": 0.1,
+    "semantic_margin_80_holm_worst": 0.1328,
+    "semantic_nominal": 0.83,
+    "semantic_subcalls": 5.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 21,
+    "iut_holm_worst": 0.395,
+    "iut_nominal": 0.79,
+    "micro_holm_worst": 0.6,
+    "micro_nominal": 0.865,
+    "scenario": "S0",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.685,
+    "semantic_icc": 0.1,
+    "semantic_margin_80_holm_worst": 0.1135,
+    "semantic_nominal": 0.915,
+    "semantic_subcalls": 10.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 21,
+    "iut_holm_worst": 0.09,
+    "iut_nominal": 0.38,
+    "micro_holm_worst": 0.61,
+    "micro_nominal": 0.885,
+    "scenario": "S0",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.125,
+    "semantic_icc": 0.2,
+    "semantic_margin_80_holm_worst": 0.2304,
+    "semantic_nominal": 0.425,
+    "semantic_subcalls": 2.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 21,
+    "iut_holm_worst": 0.11,
+    "iut_nominal": 0.475,
+    "micro_holm_worst": 0.56,
+    "micro_nominal": 0.89,
+    "scenario": "S0",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.245,
+    "semantic_icc": 0.2,
+    "semantic_margin_80_holm_worst": 0.1884,
+    "semantic_nominal": 0.54,
+    "semantic_subcalls": 5.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 21,
+    "iut_holm_worst": 0.2,
+    "iut_nominal": 0.595,
+    "micro_holm_worst": 0.57,
+    "micro_nominal": 0.89,
+    "scenario": "S0",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.33,
+    "semantic_icc": 0.2,
+    "semantic_margin_80_holm_worst": 0.1818,
+    "semantic_nominal": 0.65,
+    "semantic_subcalls": 10.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 21,
+    "iut_holm_worst": 0.13,
+    "iut_nominal": 0.54,
+    "micro_holm_worst": 0.615,
+    "micro_nominal": 0.9,
+    "scenario": "S0",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.225,
+    "semantic_icc": 0.2,
+    "semantic_margin_80_holm_worst": 0.1902,
+    "semantic_nominal": 0.595,
+    "semantic_subcalls": 2.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 21,
+    "iut_holm_worst": 0.2,
+    "iut_nominal": 0.625,
+    "micro_holm_worst": 0.635,
+    "micro_nominal": 0.915,
+    "scenario": "S0",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.295,
+    "semantic_icc": 0.2,
+    "semantic_margin_80_holm_worst": 0.1614,
+    "semantic_nominal": 0.685,
+    "semantic_subcalls": 5.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 21,
+    "iut_holm_worst": 0.25,
+    "iut_nominal": 0.645,
+    "micro_holm_worst": 0.585,
+    "micro_nominal": 0.865,
+    "scenario": "S0",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.45,
+    "semantic_icc": 0.2,
+    "semantic_margin_80_holm_worst": 0.1489,
+    "semantic_nominal": 0.75,
+    "semantic_subcalls": 10.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 21,
+    "iut_holm_worst": 0.055,
+    "iut_nominal": 0.31,
+    "micro_holm_worst": 0.61,
+    "micro_nominal": 0.9,
+    "scenario": "S0",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.095,
+    "semantic_icc": 0.3,
+    "semantic_margin_80_holm_worst": 0.2595,
+    "semantic_nominal": 0.355,
+    "semantic_subcalls": 2.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 21,
+    "iut_holm_worst": 0.075,
+    "iut_nominal": 0.425,
+    "micro_holm_worst": 0.615,
+    "micro_nominal": 0.85,
+    "scenario": "S0",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.14,
+    "semantic_icc": 0.3,
+    "semantic_margin_80_holm_worst": 0.221,
+    "semantic_nominal": 0.48,
+    "semantic_subcalls": 5.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 21,
+    "iut_holm_worst": 0.1,
+    "iut_nominal": 0.375,
+    "micro_holm_worst": 0.57,
+    "micro_nominal": 0.88,
+    "scenario": "S0",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.145,
+    "semantic_icc": 0.3,
+    "semantic_margin_80_holm_worst": 0.2178,
+    "semantic_nominal": 0.46,
+    "semantic_subcalls": 10.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 21,
+    "iut_holm_worst": 0.11,
+    "iut_nominal": 0.43,
+    "micro_holm_worst": 0.615,
+    "micro_nominal": 0.89,
+    "scenario": "S0",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.175,
+    "semantic_icc": 0.3,
+    "semantic_margin_80_holm_worst": 0.2297,
+    "semantic_nominal": 0.49,
+    "semantic_subcalls": 2.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 21,
+    "iut_holm_worst": 0.16,
+    "iut_nominal": 0.55,
+    "micro_holm_worst": 0.59,
+    "micro_nominal": 0.9,
+    "scenario": "S0",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.27,
+    "semantic_icc": 0.3,
+    "semantic_margin_80_holm_worst": 0.1823,
+    "semantic_nominal": 0.62,
+    "semantic_subcalls": 5.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 21,
+    "iut_holm_worst": 0.16,
+    "iut_nominal": 0.585,
+    "micro_holm_worst": 0.59,
+    "micro_nominal": 0.87,
+    "scenario": "S0",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.29,
+    "semantic_icc": 0.3,
+    "semantic_margin_80_holm_worst": 0.1693,
+    "semantic_nominal": 0.67,
+    "semantic_subcalls": 10.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 33,
+    "iut_holm_worst": 0.14,
+    "iut_nominal": 0.545,
+    "micro_holm_worst": 0.685,
+    "micro_nominal": 0.915,
+    "scenario": "S1",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.205,
+    "semantic_icc": 0.1,
+    "semantic_margin_80_holm_worst": 0.1965,
+    "semantic_nominal": 0.585,
+    "semantic_subcalls": 2.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 33,
+    "iut_holm_worst": 0.245,
+    "iut_nominal": 0.675,
+    "micro_holm_worst": 0.645,
+    "micro_nominal": 0.945,
+    "scenario": "S1",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.405,
+    "semantic_icc": 0.1,
+    "semantic_margin_80_holm_worst": 0.1517,
+    "semantic_nominal": 0.705,
+    "semantic_subcalls": 5.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 33,
+    "iut_holm_worst": 0.38,
+    "iut_nominal": 0.72,
+    "micro_holm_worst": 0.67,
+    "micro_nominal": 0.89,
+    "scenario": "S1",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.555,
+    "semantic_icc": 0.1,
+    "semantic_margin_80_holm_worst": 0.1294,
+    "semantic_nominal": 0.83,
+    "semantic_subcalls": 10.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 33,
+    "iut_holm_worst": 0.23,
+    "iut_nominal": 0.64,
+    "micro_holm_worst": 0.69,
+    "micro_nominal": 0.9,
+    "scenario": "S1",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.34,
+    "semantic_icc": 0.1,
+    "semantic_margin_80_holm_worst": 0.1612,
+    "semantic_nominal": 0.71,
+    "semantic_subcalls": 2.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 33,
+    "iut_holm_worst": 0.405,
+    "iut_nominal": 0.83,
+    "micro_holm_worst": 0.71,
+    "micro_nominal": 0.925,
+    "scenario": "S1",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.55,
+    "semantic_icc": 0.1,
+    "semantic_margin_80_holm_worst": 0.122,
+    "semantic_nominal": 0.89,
+    "semantic_subcalls": 5.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 33,
+    "iut_holm_worst": 0.445,
+    "iut_nominal": 0.87,
+    "micro_holm_worst": 0.64,
+    "micro_nominal": 0.92,
+    "scenario": "S1",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.71,
+    "semantic_icc": 0.1,
+    "semantic_margin_80_holm_worst": 0.1108,
+    "semantic_nominal": 0.94,
+    "semantic_subcalls": 10.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 33,
+    "iut_holm_worst": 0.15,
+    "iut_nominal": 0.48,
+    "micro_holm_worst": 0.705,
+    "micro_nominal": 0.91,
+    "scenario": "S1",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.2,
+    "semantic_icc": 0.2,
+    "semantic_margin_80_holm_worst": 0.2129,
+    "semantic_nominal": 0.53,
+    "semantic_subcalls": 2.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 33,
+    "iut_holm_worst": 0.175,
+    "iut_nominal": 0.495,
+    "micro_holm_worst": 0.675,
+    "micro_nominal": 0.91,
+    "scenario": "S1",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.23,
+    "semantic_icc": 0.2,
+    "semantic_margin_80_holm_worst": 0.1897,
+    "semantic_nominal": 0.565,
+    "semantic_subcalls": 5.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 33,
+    "iut_holm_worst": 0.175,
+    "iut_nominal": 0.515,
+    "micro_holm_worst": 0.67,
+    "micro_nominal": 0.89,
+    "scenario": "S1",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.265,
+    "semantic_icc": 0.2,
+    "semantic_margin_80_holm_worst": 0.1728,
+    "semantic_nominal": 0.59,
+    "semantic_subcalls": 10.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 33,
+    "iut_holm_worst": 0.155,
+    "iut_nominal": 0.495,
+    "micro_holm_worst": 0.695,
+    "micro_nominal": 0.915,
+    "scenario": "S1",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.205,
+    "semantic_icc": 0.2,
+    "semantic_margin_80_holm_worst": 0.193,
+    "semantic_nominal": 0.545,
+    "semantic_subcalls": 2.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 33,
+    "iut_holm_worst": 0.215,
+    "iut_nominal": 0.63,
+    "micro_holm_worst": 0.675,
+    "micro_nominal": 0.88,
+    "scenario": "S1",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.34,
+    "semantic_icc": 0.2,
+    "semantic_margin_80_holm_worst": 0.1552,
+    "semantic_nominal": 0.71,
+    "semantic_subcalls": 5.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 33,
+    "iut_holm_worst": 0.345,
+    "iut_nominal": 0.695,
+    "micro_holm_worst": 0.71,
+    "micro_nominal": 0.895,
+    "scenario": "S1",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.5,
+    "semantic_icc": 0.2,
+    "semantic_margin_80_holm_worst": 0.1413,
+    "semantic_nominal": 0.775,
+    "semantic_subcalls": 10.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 33,
+    "iut_holm_worst": 0.08,
+    "iut_nominal": 0.405,
+    "micro_holm_worst": 0.615,
+    "micro_nominal": 0.895,
+    "scenario": "S1",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.12,
+    "semantic_icc": 0.3,
+    "semantic_margin_80_holm_worst": 0.2298,
+    "semantic_nominal": 0.44,
+    "semantic_subcalls": 2.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 33,
+    "iut_holm_worst": 0.16,
+    "iut_nominal": 0.445,
+    "micro_holm_worst": 0.69,
+    "micro_nominal": 0.885,
+    "scenario": "S1",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.21,
+    "semantic_icc": 0.3,
+    "semantic_margin_80_holm_worst": 0.2199,
+    "semantic_nominal": 0.505,
+    "semantic_subcalls": 5.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 33,
+    "iut_holm_worst": 0.09,
+    "iut_nominal": 0.42,
+    "micro_holm_worst": 0.7,
+    "micro_nominal": 0.915,
+    "scenario": "S1",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.155,
+    "semantic_icc": 0.3,
+    "semantic_margin_80_holm_worst": 0.2045,
+    "semantic_nominal": 0.455,
+    "semantic_subcalls": 10.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 33,
+    "iut_holm_worst": 0.125,
+    "iut_nominal": 0.525,
+    "micro_holm_worst": 0.62,
+    "micro_nominal": 0.895,
+    "scenario": "S1",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.195,
+    "semantic_icc": 0.3,
+    "semantic_margin_80_holm_worst": 0.1979,
+    "semantic_nominal": 0.58,
+    "semantic_subcalls": 2.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 33,
+    "iut_holm_worst": 0.17,
+    "iut_nominal": 0.66,
+    "micro_holm_worst": 0.66,
+    "micro_nominal": 0.915,
+    "scenario": "S1",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.31,
+    "semantic_icc": 0.3,
+    "semantic_margin_80_holm_worst": 0.1682,
+    "semantic_nominal": 0.72,
+    "semantic_subcalls": 5.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 33,
+    "iut_holm_worst": 0.28,
+    "iut_nominal": 0.665,
+    "micro_holm_worst": 0.645,
+    "micro_nominal": 0.92,
+    "scenario": "S1",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.4,
+    "semantic_icc": 0.3,
+    "semantic_margin_80_holm_worst": 0.1599,
+    "semantic_nominal": 0.72,
+    "semantic_subcalls": 10.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 42,
+    "iut_holm_worst": 0.195,
+    "iut_nominal": 0.59,
+    "micro_holm_worst": 0.77,
+    "micro_nominal": 0.94,
+    "scenario": "S2-40",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.26,
+    "semantic_icc": 0.1,
+    "semantic_margin_80_holm_worst": 0.1733,
+    "semantic_nominal": 0.635,
+    "semantic_subcalls": 2.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 42,
+    "iut_holm_worst": 0.325,
+    "iut_nominal": 0.73,
+    "micro_holm_worst": 0.75,
+    "micro_nominal": 0.955,
+    "scenario": "S2-40",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.455,
+    "semantic_icc": 0.1,
+    "semantic_margin_80_holm_worst": 0.1388,
+    "semantic_nominal": 0.765,
+    "semantic_subcalls": 5.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 42,
+    "iut_holm_worst": 0.475,
+    "iut_nominal": 0.85,
+    "micro_holm_worst": 0.74,
+    "micro_nominal": 0.945,
+    "scenario": "S2-40",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.645,
+    "semantic_icc": 0.1,
+    "semantic_margin_80_holm_worst": 0.1169,
+    "semantic_nominal": 0.905,
+    "semantic_subcalls": 10.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 42,
+    "iut_holm_worst": 0.345,
+    "iut_nominal": 0.72,
+    "micro_holm_worst": 0.795,
+    "micro_nominal": 0.96,
+    "scenario": "S2-40",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.435,
+    "semantic_icc": 0.1,
+    "semantic_margin_80_holm_worst": 0.1461,
+    "semantic_nominal": 0.755,
+    "semantic_subcalls": 2.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 42,
+    "iut_holm_worst": 0.48,
+    "iut_nominal": 0.86,
+    "micro_holm_worst": 0.76,
+    "micro_nominal": 0.93,
+    "scenario": "S2-40",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.635,
+    "semantic_icc": 0.1,
+    "semantic_margin_80_holm_worst": 0.1167,
+    "semantic_nominal": 0.915,
+    "semantic_subcalls": 5.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 42,
+    "iut_holm_worst": 0.7,
+    "iut_nominal": 0.915,
+    "micro_holm_worst": 0.8,
+    "micro_nominal": 0.935,
+    "scenario": "S2-40",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.86,
+    "semantic_icc": 0.1,
+    "semantic_margin_80_holm_worst": 0.0936,
+    "semantic_nominal": 0.975,
+    "semantic_subcalls": 10.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 42,
+    "iut_holm_worst": 0.14,
+    "iut_nominal": 0.455,
+    "micro_holm_worst": 0.77,
+    "micro_nominal": 0.965,
+    "scenario": "S2-40",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.185,
+    "semantic_icc": 0.2,
+    "semantic_margin_80_holm_worst": 0.2013,
+    "semantic_nominal": 0.48,
+    "semantic_subcalls": 2.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 42,
+    "iut_holm_worst": 0.265,
+    "iut_nominal": 0.615,
+    "micro_holm_worst": 0.81,
+    "micro_nominal": 0.96,
+    "scenario": "S2-40",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.34,
+    "semantic_icc": 0.2,
+    "semantic_margin_80_holm_worst": 0.167,
+    "semantic_nominal": 0.645,
+    "semantic_subcalls": 5.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 42,
+    "iut_holm_worst": 0.3,
+    "iut_nominal": 0.67,
+    "micro_holm_worst": 0.835,
+    "micro_nominal": 0.96,
+    "scenario": "S2-40",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.365,
+    "semantic_icc": 0.2,
+    "semantic_margin_80_holm_worst": 0.1546,
+    "semantic_nominal": 0.705,
+    "semantic_subcalls": 10.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 42,
+    "iut_holm_worst": 0.255,
+    "iut_nominal": 0.655,
+    "micro_holm_worst": 0.75,
+    "micro_nominal": 0.93,
+    "scenario": "S2-40",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.355,
+    "semantic_icc": 0.2,
+    "semantic_margin_80_holm_worst": 0.1601,
+    "semantic_nominal": 0.71,
+    "semantic_subcalls": 2.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 42,
+    "iut_holm_worst": 0.38,
+    "iut_nominal": 0.79,
+    "micro_holm_worst": 0.77,
+    "micro_nominal": 0.96,
+    "scenario": "S2-40",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.5,
+    "semantic_icc": 0.2,
+    "semantic_margin_80_holm_worst": 0.1355,
+    "semantic_nominal": 0.82,
+    "semantic_subcalls": 5.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 42,
+    "iut_holm_worst": 0.38,
+    "iut_nominal": 0.78,
+    "micro_holm_worst": 0.77,
+    "micro_nominal": 0.93,
+    "scenario": "S2-40",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.515,
+    "semantic_icc": 0.2,
+    "semantic_margin_80_holm_worst": 0.1301,
+    "semantic_nominal": 0.84,
+    "semantic_subcalls": 10.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 42,
+    "iut_holm_worst": 0.1,
+    "iut_nominal": 0.455,
+    "micro_holm_worst": 0.765,
+    "micro_nominal": 0.935,
+    "scenario": "S2-40",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.135,
+    "semantic_icc": 0.3,
+    "semantic_margin_80_holm_worst": 0.22,
+    "semantic_nominal": 0.47,
+    "semantic_subcalls": 2.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 42,
+    "iut_holm_worst": 0.125,
+    "iut_nominal": 0.465,
+    "micro_holm_worst": 0.785,
+    "micro_nominal": 0.965,
+    "scenario": "S2-40",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.185,
+    "semantic_icc": 0.3,
+    "semantic_margin_80_holm_worst": 0.1977,
+    "semantic_nominal": 0.485,
+    "semantic_subcalls": 5.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 42,
+    "iut_holm_worst": 0.2,
+    "iut_nominal": 0.56,
+    "micro_holm_worst": 0.795,
+    "micro_nominal": 0.975,
+    "scenario": "S2-40",
+    "semantic_accuracy": 0.6,
+    "semantic_holm_worst": 0.25,
+    "semantic_icc": 0.3,
+    "semantic_margin_80_holm_worst": 0.1913,
+    "semantic_nominal": 0.58,
+    "semantic_subcalls": 10.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 42,
+    "iut_holm_worst": 0.235,
+    "iut_nominal": 0.595,
+    "micro_holm_worst": 0.805,
+    "micro_nominal": 0.975,
+    "scenario": "S2-40",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.285,
+    "semantic_icc": 0.3,
+    "semantic_margin_80_holm_worst": 0.1781,
+    "semantic_nominal": 0.61,
+    "semantic_subcalls": 2.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 42,
+    "iut_holm_worst": 0.295,
+    "iut_nominal": 0.705,
+    "micro_holm_worst": 0.75,
+    "micro_nominal": 0.91,
+    "scenario": "S2-40",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.375,
+    "semantic_icc": 0.3,
+    "semantic_margin_80_holm_worst": 0.1521,
+    "semantic_nominal": 0.765,
+    "semantic_subcalls": 5.0
+   },
+   {
+    "dev_tasks": 40,
+    "heldout_clusters": 42,
+    "iut_holm_worst": 0.315,
+    "iut_nominal": 0.7,
+    "micro_holm_worst": 0.78,
+    "micro_nominal": 0.97,
+    "scenario": "S2-40",
+    "semantic_accuracy": 0.75,
+    "semantic_holm_worst": 0.42,
+    "semantic_icc": 0.3,
+    "semantic_margin_80_holm_worst": 0.1506,
+    "semantic_nominal": 0.73,
+    "semantic_subcalls": 10.0
+   }
+  ],
+  "scenarios": {
+   "S0": {},
+   "S1": {
+    "lid2_include_holdout": true
+   },
+   "S2-40": {
+    "probe_only_heldout": 40,
+    "probe_only_pairs": 19
+   }
+  },
+  "semantic_grid": {
+   "accuracy": [
+    0.6,
+    0.75
+   ],
+   "icc": [
+    0.1,
+    0.2,
+    0.3
+   ],
+   "subcalls_per_task_replicate": [
+    2.0,
+    5.0,
+    10.0
+   ]
+  },
+  "sims": 200
+ },
+ "panel": {
+  "clusters": 21,
+  "confirmatory_singles": 45,
+  "free_singles": 2,
+  "pairs": 14,
+  "tasks": 64,
+  "triples": 5
+ },
+ "results": {
+  "C1-NI": {
+   "dev_tasks": 40,
+   "heldout_clusters": 21,
+   "margin": 0.037,
+   "margin_80_holm_after_3": 0.0481,
+   "margin_80_holm_worst": 0.0519,
+   "margin_80_holm_worst_secondary": 0.055,
+   "margin_80_nominal": 0.0378,
+   "note": "held-out composites are assumed not to shift prefix similarity; any shift lowers power",
+   "power_at_margin_holm_after_3": 0.5349,
+   "power_at_margin_holm_worst": 0.4314,
+   "power_at_margin_holm_worst_secondary": 0.3529,
+   "power_at_margin_nominal": 0.7841,
+   "se": 0.0147,
+   "test": "one-sided non-inferiority, normal approximation with Student's t critical values (k - 1 df, k the smaller side's clusters)",
+   "true_difference": 0.0
+  },
+  "CG-1": {
+   "composites": 31,
+   "effect": "narrowing of the relative gap gamma",
+   "gamma0": 0.25,
+   "grid": [
+    {
+     "delta_gamma": 0.0,
+     "power_holm_after_3": 0.0067,
+     "power_holm_worst": 0.0033,
+     "power_holm_worst_secondary": 0.0,
+     "power_nominal": 0.04
+    },
+    {
+     "delta_gamma": 0.05,
+     "power_holm_after_3": 0.04,
+     "power_holm_worst": 0.0267,
+     "power_holm_worst_secondary": 0.0,
+     "power_nominal": 0.1467
+    },
+    {
+     "delta_gamma": 0.1,
+     "power_holm_after_3": 0.1,
+     "power_holm_worst": 0.0633,
+     "power_holm_worst_secondary": 0.0,
+     "power_nominal": 0.2733
+    },
+    {
+     "delta_gamma": 0.15,
+     "power_holm_after_3": 0.2133,
+     "power_holm_worst": 0.1267,
+     "power_holm_worst_secondary": 0.0,
+     "power_nominal": 0.47
+    },
+    {
+     "delta_gamma": 0.2,
+     "power_holm_after_3": 0.4167,
+     "power_holm_worst": 0.28,
+     "power_holm_worst_secondary": 0.0,
+     "power_nominal": 0.7133
+    },
+    {
+     "delta_gamma": 0.25,
+     "power_holm_after_3": 0.6267,
+     "power_holm_worst": 0.47,
+     "power_holm_worst_secondary": 0.0,
+     "power_nominal": 0.87
+    }
+   ],
+   "mde_holm_after_3": null,
+   "mde_holm_worst": null,
+   "mde_holm_worst_secondary": null,
+   "mde_nominal": 0.2277,
+   "test": "arm-swap randomization over composite clusters (199 swaps), one-sided"
+  },
+  "CG-M": {
+   "composite_clusters": 50,
+   "margin": 0.1,
+   "margin_80_holm_after_3": 0.1299,
+   "margin_80_holm_worst": 0.1403,
+   "margin_80_holm_worst_secondary": 0.1473,
+   "margin_80_nominal": 0.1044,
+   "power_at_margin_holm_after_3": 0.3567,
+   "power_at_margin_holm_worst": 0.26,
+   "power_at_margin_holm_worst_secondary": 0.19,
+   "power_at_margin_nominal": 0.7533,
+   "probe_replicates": 4,
+   "sign_flip_t_approximation": {
+    "power_at_margin_holm_after_3": 0.83,
+    "power_at_margin_holm_worst": 0.7667,
+    "power_at_margin_holm_worst_secondary": 0.7133,
+    "power_at_margin_nominal": 0.9233
+   },
+   "test": "Gaffke bounded-mean test on cluster values in [-1, 1] (non-inferiority at the margin)",
+   "true_mean_difference": -0.0037
+  },
+  "LID-2": {
+   "dev_tasks": 40,
+   "families": {
+    "micro": {
+     "accuracy": 0.72,
+     "icc": 0.1,
+     "icc_heldout": 0.1,
+     "margin_80_holm_after_3": 0.1178,
+     "margin_80_holm_worst": 0.1268,
+     "margin_80_holm_worst_secondary": 0.1348,
+     "margin_80_nominal": 0.09,
+     "mean_se": 0.0359,
+     "noninferiority_power_holm_after_3": 0.71,
+     "noninferiority_power_holm_worst": 0.6267,
+     "noninferiority_power_holm_worst_secondary": 0.54,
+     "noninferiority_power_nominal": 0.8533,
+     "subcalls_per_task_replicate": 10.0,
+     "true_difference": -0.0
+    },
+    "semantic": {
+     "accuracy": 0.6,
+     "icc": 0.3,
+     "icc_heldout": 0.3,
+     "margin_80_holm_after_3": 0.2221,
+     "margin_80_holm_worst": 0.2411,
+     "margin_80_holm_worst_secondary": 0.2543,
+     "margin_80_nominal": 0.1728,
+     "mean_se": 0.0718,
+     "noninferiority_power_holm_after_3": 0.1933,
+     "noninferiority_power_holm_worst": 0.15,
+     "noninferiority_power_holm_worst_secondary": 0.11,
+     "noninferiority_power_nominal": 0.47,
+     "subcalls_per_task_replicate": 2.7,
+     "true_difference": -0.0
+    }
+   },
+   "heldout_clusters": 21,
+   "iut_power_holm_after_3": 0.1367,
+   "iut_power_holm_worst": 0.0933,
+   "iut_power_holm_worst_secondary": 0.0633,
+   "iut_power_nominal": 0.3833,
+   "margin": 0.1,
+   "probe_replicates": 2,
+   "shift": 0.0,
+   "t_df": 20,
+   "test": "intersection-union of one-sided non-inferiority tests, cluster-robust SE (delta method)"
+  },
+  "LID-3a": {
+   "clusters": 21,
+   "margin": 0.1,
+   "margin_80_holm_after_3": 0.1781,
+   "margin_80_holm_worst": 0.1931,
+   "margin_80_holm_worst_secondary": 0.2056,
+   "margin_80_nominal": 0.1425,
+   "power_at_margin_holm_after_3": 0.3433,
+   "power_at_margin_holm_worst": 0.2833,
+   "power_at_margin_holm_worst_secondary": 0.2233,
+   "power_at_margin_nominal": 0.5367,
+   "rho_neighbours": 0.3,
+   "test": "exact sign-flip on (margin - drop) over clusters, one-sided",
+   "true_mean_drop": 0.0
+  },
+  "LID-3b": {
+   "clusters": 21,
+   "grid": [
+    {
+     "power_holm_after_3": 0.0,
+     "power_holm_worst": 0.0,
+     "power_holm_worst_secondary": 0.0,
+     "power_nominal": 0.0033,
+     "rho_true": 0.0
+    },
+    {
+     "power_holm_after_3": 0.0033,
+     "power_holm_worst": 0.0033,
+     "power_holm_worst_secondary": 0.0,
+     "power_nominal": 0.03,
+     "rho_true": 0.1
+    },
+    {
+     "power_holm_after_3": 0.0267,
+     "power_holm_worst": 0.0067,
+     "power_holm_worst_secondary": 0.0,
+     "power_nominal": 0.1233,
+     "rho_true": 0.2
+    },
+    {
+     "power_holm_after_3": 0.1567,
+     "power_holm_worst": 0.1,
+     "power_holm_worst_secondary": 0.0567,
+     "power_nominal": 0.42,
+     "rho_true": 0.3
+    },
+    {
+     "power_holm_after_3": 0.3933,
+     "power_holm_worst": 0.31,
+     "power_holm_worst_secondary": 0.24,
+     "power_nominal": 0.66,
+     "rho_true": 0.4
+    },
+    {
+     "power_holm_after_3": 0.6233,
+     "power_holm_worst": 0.53,
+     "power_holm_worst_secondary": 0.4567,
+     "power_nominal": 0.8267,
+     "rho_true": 0.5
+    },
+    {
+     "power_holm_after_3": 0.82,
+     "power_holm_worst": 0.7433,
+     "power_holm_worst_secondary": 0.6467,
+     "power_nominal": 0.9333,
+     "rho_true": 0.6
+    },
+    {
+     "power_holm_after_3": 0.9067,
+     "power_holm_worst": 0.8567,
+     "power_holm_worst_secondary": 0.81,
+     "power_nominal": 0.98,
+     "rho_true": 0.7
+    }
+   ],
+   "mde_holm_after_3": 0.5898,
+   "mde_holm_worst": 0.65,
+   "mde_holm_worst_secondary": 0.6939,
+   "mde_nominal": 0.484,
+   "measurement": "B from Poisson(10.0 x 2) probe sub-calls per cell; reliability of B about 0.69",
+   "test": "intersection-union of one-sided cluster-robust t tests (beta_A > 0, beta_B > 0)"
+  },
+  "LID-5": {
+   "clusters": 21,
+   "effect": "bounded - unbounded probe sub-call accuracy",
+   "grid": [
+    {
+     "logit_drop": 0.0,
+     "mean_effect": 0.0031,
+     "power_holm_after_3": 0.0267,
+     "power_holm_worst": 0.0133,
+     "power_holm_worst_secondary": 0.0067,
+     "power_nominal": 0.0967
+    },
+    {
+     "logit_drop": 0.1,
+     "mean_effect": 0.0212,
+     "power_holm_after_3": 0.11,
+     "power_holm_worst": 0.0567,
+     "power_holm_worst_secondary": 0.0467,
+     "power_nominal": 0.2867
+    },
+    {
+     "logit_drop": 0.2,
+     "mean_effect": 0.0411,
+     "power_holm_after_3": 0.4333,
+     "power_holm_worst": 0.3733,
+     "power_holm_worst_secondary": 0.3067,
+     "power_nominal": 0.6767
+    },
+    {
+     "logit_drop": 0.3,
+     "mean_effect": 0.061,
+     "power_holm_after_3": 0.7367,
+     "power_holm_worst": 0.6433,
+     "power_holm_worst_secondary": 0.56,
+     "power_nominal": 0.8967
+    },
+    {
+     "logit_drop": 0.45,
+     "mean_effect": 0.0904,
+     "power_holm_after_3": 0.9767,
+     "power_holm_worst": 0.96,
+     "power_holm_worst_secondary": 0.9433,
+     "power_nominal": 0.9967
+    },
+    {
+     "logit_drop": 0.6,
+     "mean_effect": 0.1223,
+     "power_holm_after_3": 1.0,
+     "power_holm_worst": 1.0,
+     "power_holm_worst_secondary": 0.9933,
+     "power_nominal": 1.0
+    },
+    {
+     "logit_drop": 0.8,
+     "mean_effect": 0.1652,
+     "power_holm_after_3": 1.0,
+     "power_holm_worst": 1.0,
+     "power_holm_worst_secondary": 1.0,
+     "power_nominal": 1.0
+    },
+    {
+     "logit_drop": 1.0,
+     "mean_effect": 0.2097,
+     "power_holm_after_3": 1.0,
+     "power_holm_worst": 1.0,
+     "power_holm_worst_secondary": 1.0,
+     "power_nominal": 1.0
+    }
+   ],
+   "mde_holm_after_3": 0.0688,
+   "mde_holm_worst": 0.0756,
+   "mde_holm_worst_secondary": 0.0794,
+   "mde_nominal": 0.0522,
+   "probe_replicates": 2,
+   "test": "one-sided test of per-cluster mean damage (t approximation of the exact sign-flip)"
+  },
+  "RET-1": {
+   "clusters": 21,
+   "effect": "mean per-cluster difference in full-pass probability (champion - h0p)",
+   "grid": [
+    {
+     "logit_shift": 0.0,
+     "mean_effect": 0.0015,
+     "power_holm_after_3": 0.02,
+     "power_holm_worst": 0.0167,
+     "power_holm_worst_secondary": 0.0133,
+     "power_nominal": 0.0567
+    },
+    {
+     "logit_shift": 0.5,
+     "mean_effect": 0.0251,
+     "power_holm_after_3": 0.0467,
+     "power_holm_worst": 0.0367,
+     "power_holm_worst_secondary": 0.03,
+     "power_nominal": 0.1267
+    },
+    {
+     "logit_shift": 1.0,
+     "mean_effect": 0.0485,
+     "power_holm_after_3": 0.1067,
+     "power_holm_worst": 0.0533,
+     "power_holm_worst_secondary": 0.04,
+     "power_nominal": 0.2767
+    },
+    {
+     "logit_shift": 1.5,
+     "mean_effect": 0.0692,
+     "power_holm_after_3": 0.2133,
+     "power_holm_worst": 0.1467,
+     "power_holm_worst_secondary": 0.1267,
+     "power_nominal": 0.4433
+    },
+    {
+     "logit_shift": 2.0,
+     "mean_effect": 0.0909,
+     "power_holm_after_3": 0.3633,
+     "power_holm_worst": 0.27,
+     "power_holm_worst_secondary": 0.2,
+     "power_nominal": 0.6033
+    },
+    {
+     "logit_shift": 3.0,
+     "mean_effect": 0.1198,
+     "power_holm_after_3": 0.5733,
+     "power_holm_worst": 0.5,
+     "power_holm_worst_secondary": 0.4367,
+     "power_nominal": 0.81
+    },
+    {
+     "logit_shift": 4.0,
+     "mean_effect": 0.1406,
+     "power_holm_after_3": 0.69,
+     "power_holm_worst": 0.5833,
+     "power_holm_worst_secondary": 0.5067,
+     "power_nominal": 0.9167
+    },
+    {
+     "logit_shift": 5.0,
+     "mean_effect": 0.1546,
+     "power_holm_after_3": 0.78,
+     "power_holm_worst": 0.7,
+     "power_holm_worst_secondary": 0.6067,
+     "power_nominal": 0.93
+    },
+    {
+     "logit_shift": 6.0,
+     "mean_effect": 0.1636,
+     "power_holm_after_3": 0.7967,
+     "power_holm_worst": 0.7133,
+     "power_holm_worst_secondary": 0.63,
+     "power_nominal": 0.9867
+    },
+    {
+     "logit_shift": 8.0,
+     "mean_effect": 0.173,
+     "power_holm_after_3": 0.8567,
+     "power_holm_worst": 0.7633,
+     "power_holm_worst_secondary": 0.7367,
+     "power_nominal": 0.98
+    },
+    {
+     "logit_shift": 10.0,
+     "mean_effect": 0.1785,
+     "power_holm_after_3": 0.8833,
+     "power_holm_worst": 0.7967,
+     "power_holm_worst_secondary": 0.7067,
+     "power_nominal": 0.9767
+    },
+    {
+     "logit_shift": 14.0,
+     "mean_effect": 0.1843,
+     "power_holm_after_3": 0.8533,
+     "power_holm_worst": 0.7933,
+     "power_holm_worst_secondary": 0.7333,
+     "power_nominal": 0.9867
+    }
+   ],
+   "mde_holm_after_3": 0.1641,
+   "mde_holm_worst": null,
+   "mde_holm_worst_secondary": null,
+   "mde_nominal": 0.1184,
+   "test": "exact sign-flip over clusters, one-sided"
+  }
+ },
+ "schema": "evoh.lid_eval_power/v5",
+ "seed": 20261217,
+ "sensitivity": {
+  "cgm_recall_0.4_composite_sd_1.0": {
+   "override": {
+    "cgm": {
+     "composite_sd_logit": 1.0,
+     "recall": 0.4
+    }
+   },
+   "summary": {
+    "CG-M (secondary) NI power at margin 0.10 (nominal / secondary Holm worst)": [
+     0.8133,
+     0.32
+    ],
+    "CG-M (secondary) margin with 80% power (nominal / secondary Holm worst)": [
+     0.0978,
+     0.142
+    ]
+   }
+  },
+  "cgm_triage_replicates_2": {
+   "override": {
+    "design": {
+     "cgm_triage_replicates": 2
+    }
+   },
+   "summary": {
+    "CG-M (secondary) NI power at margin 0.10 (nominal / secondary Holm worst)": [
+     0.5467,
+     0.14
+    ],
+    "CG-M (secondary) margin with 80% power (nominal / secondary Holm worst)": [
+     0.1318,
+     0.1817
+    ]
+   }
+  },
+  "gamma0_0.40": {
+   "override": {
+    "gamma0": 0.4
+   },
+   "summary": {
+    "CG-1 relative-gap MDE (nominal / primary Holm worst)": [
+     0.24,
+     null
+    ]
+   }
+  },
+  "low_icc_replicate_agreement_18_of_21": {
+   "override": {
+    "singles_target": {
+     "mean": 0.842,
+     "two_of_two": 0.770571
+    }
+   },
+   "summary": {
+    "CG-1 relative-gap MDE (nominal / primary Holm worst)": [
+     0.2328,
+     null
+    ],
+    "LID-3a level: margin with 80% power (Holm worst)": 0.1742,
+    "LID-3a level: power at margin 0.10 (nominal / Holm worst)": [
+     0.62,
+     0.32
+    ],
+    "RET-1 MDE (nominal / secondary Holm worst)": [
+     0.1111,
+     0.1734
+    ]
+   }
+  },
+  "micro_icc_0.25": {
+   "override": {
+    "probe": {
+     "micro": {
+      "icc": 0.25
+     }
+    }
+   },
+   "summary": {
+    "LID-2 micro alone: power at 0.10 (nominal / Holm worst); margin with 80% power (Holm worst)": [
+     0.6667,
+     0.28,
+     0.1704
+    ],
+    "LID-2 power, both families non-inferior at 0.10 (nominal / Holm worst)": [
+     0.2467,
+     0.02
+    ],
+    "LID-2 semantic alone: power at 0.10 (nominal / Holm worst); margin with 80% power (Holm worst)": [
+     0.3733,
+     0.0867,
+     0.257
+    ],
+    "LID-5 MDE, bounded - unbounded accuracy (nominal / Holm worst)": [
+     0.0489,
+     0.066
+    ]
+   }
+  },
+  "semantic_5_subcalls_as_with_same_change": {
+   "override": {
+    "probe": {
+     "semantic": {
+      "subcalls_per_task_replicate": 5.0
+     }
+    }
+   },
+   "summary": {
+    "LID-2 micro alone: power at 0.10 (nominal / Holm worst); margin with 80% power (Holm worst)": [
+     0.86,
+     0.6533,
+     0.1294
+    ],
+    "LID-2 power, both families non-inferior at 0.10 (nominal / Holm worst)": [
+     0.42,
+     0.06
+    ],
+    "LID-2 semantic alone: power at 0.10 (nominal / Holm worst); margin with 80% power (Holm worst)": [
+     0.46,
+     0.1133,
+     0.2193
+    ],
+    "LID-5 MDE, bounded - unbounded accuracy (nominal / Holm worst)": [
+     0.0525,
+     0.0759
+    ]
+   }
+  },
+  "semantic_icc_0.50": {
+   "override": {
+    "probe": {
+     "semantic": {
+      "icc": 0.5
+     }
+    }
+   },
+   "summary": {
+    "LID-2 micro alone: power at 0.10 (nominal / Holm worst); margin with 80% power (Holm worst)": [
+     0.9067,
+     0.6067,
+     0.1219
+    ],
+    "LID-2 power, both families non-inferior at 0.10 (nominal / Holm worst)": [
+     0.2733,
+     0.0267
+    ],
+    "LID-2 semantic alone: power at 0.10 (nominal / Holm worst); margin with 80% power (Holm worst)": [
+     0.3133,
+     0.0533,
+     0.3088
+    ],
+    "LID-5 MDE, bounded - unbounded accuracy (nominal / Holm worst)": [
+     0.0525,
+     0.0759
+    ]
+   }
+  },
+  "task_x_arm_share_0.30": {
+   "override": {
+    "task_x_arm_share": 0.3
+   },
+   "summary": {
+    "CG-1 relative-gap MDE (nominal / primary Holm worst)": [
+     0.2265,
+     null
+    ],
+    "LID-3a level: margin with 80% power (Holm worst)": 0.2109,
+    "LID-3a level: power at margin 0.10 (nominal / Holm worst)": [
+     0.3867,
+     0.16
+    ],
+    "RET-1 MDE (nominal / secondary Holm worst)": [
+     0.1285,
+     null
+    ]
+   }
+  }
+ },
+ "sims": 300,
+ "summary": {
+  "C1-NI margin with 80% power (Holm worst)": 0.0519,
+  "C1-NI power at the declared margin (nominal / Holm worst)": [
+   0.7841,
+   0.4314
+  ],
+  "CG-1 relative-gap MDE (nominal / primary Holm worst)": [
+   0.2277,
+   null
+  ],
+  "CG-M (secondary) NI power at margin 0.10 (nominal / secondary Holm worst)": [
+   0.7533,
+   0.19
+  ],
+  "CG-M (secondary) margin with 80% power (nominal / secondary Holm worst)": [
+   0.1044,
+   0.1473
+  ],
+  "LID-2 micro alone: power at 0.10 (nominal / Holm worst); margin with 80% power (Holm worst)": [
+   0.8533,
+   0.6267,
+   0.1268
+  ],
+  "LID-2 power, both families non-inferior at 0.10 (nominal / Holm worst)": [
+   0.3833,
+   0.0933
+  ],
+  "LID-2 semantic alone: power at 0.10 (nominal / Holm worst); margin with 80% power (Holm worst)": [
+   0.47,
+   0.15,
+   0.2411
+  ],
+  "LID-3a level: margin with 80% power (Holm worst)": 0.1931,
+  "LID-3a level: power at margin 0.10 (nominal / Holm worst)": [
+   0.5367,
+   0.2833
+  ],
+  "LID-3b MDE true partial r, both terms (nominal / Holm worst)": [
+   0.484,
+   0.65
+  ],
+  "LID-5 MDE, bounded - unbounded accuracy (nominal / Holm worst)": [
+   0.0522,
+   0.0756
+  ],
+  "RET-1 MDE (nominal / secondary Holm worst)": [
+   0.1184,
+   null
+  ]
+ }
+}

@@ -21,7 +21,9 @@ gives authoring sessions the plugin tool `evoh_shell`, which runs each command i
 staged workspace (`work_tmp`, which holds `context/`, `MISSION.md`, `output/`) as the read-only
 sandbox root; only `context/harness/`, `output/` and a private `scratch/` are writable, and
 `context/bin/` holds the helpers (`apply-candidate`, `run-tests`, `run-probes`, `fitness`, `lid`,
-`run-program`). The built-in shell stays denied. Default: off.
+`run-program`). The built-in shell stays denied. Default: off. With `program_authoring`, authoring sessions also get
+`context/templates/program/` and a `run-program` kernel service (`EditorProgramService`: one sub-call envelope per
+session from the ledger, settled when the session ends; `<call>.tryN/program_service.json` records its runs).
 
 Harvest and answer reading never follow symlinks: `context/harness` is copied with
 `copy_tree_nofollow` (symlinks, special, hard-linked or oversized files are refused and listed in
@@ -221,6 +223,7 @@ class GatewayProposer:
                 time.sleep(10 * (attempt - 1))
             work_tmp = Path(tempfile.mkdtemp(prefix="evoh-prop-"))
             shell_state: Path | None = None
+            program_service: Any = None
             call_dir = self.audit_dir / f"{_safe_label(label)}.try{attempt}"
             if call_dir.exists():
                 shutil.rmtree(call_dir)
@@ -235,11 +238,21 @@ class GatewayProposer:
                     assert self.editor_shell is not None
                     # The sandbox root is exactly this staged workspace; its scratch/state lives outside it.
                     shell_state = Path(tempfile.mkdtemp(prefix="evoh-edstate-"))
-                    self.editor_shell.prepare_workspace(work_tmp)
+                    self.editor_shell.prepare_workspace(work_tmp, authoring=harvest is not None)
+                    if harvest is not None and self.editor_shell.program_authoring:
+                        # `run-program`'s kernel service for this session (program authoring, decision H option 2).
+                        program_service, why = self.editor_shell.program_service(
+                            root=work_tmp, state_dir=shell_state, ledger=self.ledger, model=self.role_models.get("program_sub"),
+                            task_id=task_id, label=f"{_safe_label(label)}.a{attempt}", round_index=round_index,
+                            replayed=self.replayed, before_call=self.before_call)
+                        if program_service is None:
+                            (call_dir / "program_service.json").write_text(json.dumps({"started": False, "reason": why}) + "\n",
+                                                                           encoding="utf-8")
                     cfg_path = self.editor_shell.write_sandbox_config(
-                        call_dir / "editor_shell.json", root=work_tmp, state_dir=shell_state
+                        call_dir / "editor_shell.json", root=work_tmp, state_dir=shell_state, program_service=program_service
                     )
-                    plugin_extra = self.editor_shell.plugin_options(root=work_tmp, config_path=cfg_path)
+                    plugin_extra = self.editor_shell.plugin_options(root=work_tmp, config_path=cfg_path,
+                                                                    program_service=program_service is not None)
                 local_service = OpenCodeGatewayService(
                     workspace_dir=work_tmp,
                     state_root=call_dir / "gateway_state",
@@ -256,6 +269,8 @@ class GatewayProposer:
                 )
                 with local_service as local_client:
                     local_client.ledger = self.ledger
+                    if program_service is not None:
+                        program_service.bind_gateway(local_client)
                     if self.replay_setup_fn is not None:
                         self.replay_setup_fn(local_client, label, role)
                     ep = run_episode(
@@ -335,6 +350,8 @@ class GatewayProposer:
             except Exception as exc:  # transport or service failure is evidence, never an empty reply
                 last = f"{type(exc).__name__}: {exc}"
             finally:
+                if program_service is not None:  # settles the session's sub-call envelope; never raises
+                    program_service.close(audit_path=call_dir / "program_service.json")
                 shutil.rmtree(work_tmp, ignore_errors=True)
                 if shell_state is not None:
                     shutil.rmtree(shell_state, ignore_errors=True)

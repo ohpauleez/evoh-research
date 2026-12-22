@@ -29,6 +29,20 @@ temporary directories and rolls `CURRENT` forward to a complete, renamed next ve
 applied exactly once without relying on the idempotence of the individual stores. `state_digest()`
 excludes wall-clock fields, so a crash-and-resumed stream can be compared with an uninterrupted reference.
 See `formal/` for the model of this protocol.
+
+**Disk guard** (outside the commit protocol; the Stage A runs filled the host's 16 GB tmpfs):
+
+- *Free-disk preflight.* Before a block starts and before each task is dispatched, the filesystems of the workspace
+  root, the run directories (`blocks/`) and `TMPDIR` must each have `min_free_disk_gb` GiB free (`[runtime]
+  min_free_disk_gb`, default 4; 0 turns it off). Below the floor no task starts: the stream stops like a spend-cap
+  stop (block uncommitted, staged evidence kept, nothing scored), records `DISK_LOW.json` and `disk_low` in its
+  report, and resumes once space is freed. The check never runs inside a commit.
+- *Workspace pruning.* After a block's version is published (CURRENT switched), the executor workspaces of that
+  block's committed tasks are removed: each run's repository copy and Maven repository, as named in the run's
+  `executor_env.json`, only inside this stream's workspace root. Run directories, staged records, the gateway state
+  (capture logs), T0 baselines and hidden-evaluation logs stay. Best-effort and idempotent (a resume repeats it for
+  committed blocks); it never touches a staged or uncommitted task and never affects publication.
+  `EVOH_KEEP_STREAM_WORKSPACES=1` (or `keep_workspaces=True`) keeps them.
 """
 from __future__ import annotations
 
@@ -39,7 +53,10 @@ import fcntl
 import json
 import os
 from pathlib import Path
+import re
 import shutil
+import stat
+import tempfile
 import threading
 import time
 from typing import Any, Callable, Iterator, Mapping, Sequence
@@ -48,7 +65,7 @@ from . import harness_tree as HT
 from . import h2_library as L
 from .archive import DerivedCandidate, HarnessArchive
 from .b3_allocator import DEFAULT_LAMBDA_COST, B3AllocationContext, EpsilonRandomizedB3Allocator
-from .config import DEFAULT_MECHANISMS, identity_mechanisms
+from .config import DEFAULT_MECHANISMS, DEFAULT_MIN_FREE_DISK_GB, identity_mechanisms
 from .experience_bank import ManagedExperienceBank
 from .fitness import FitnessVersion, fit_fitness_v2_on_registry, task_time_index
 from .lang_profiles import DEFAULT_PROFILE, exec_scope, improve_scope, library_domain as profile_library_domain
@@ -494,6 +511,86 @@ def task_content_digest(bundle: Path) -> str:
     return "sha256:" + h.hexdigest()
 
 
+# ── disk guard (outside the commit protocol) ─────────────────────────────────────────────────
+
+KEEP_STREAM_WORKSPACES_ENV = "EVOH_KEEP_STREAM_WORKSPACES"
+DISK_LOW_MARKER = "DISK_LOW.json"
+WORKSPACE_PRUNE_RECORD = "workspace_prune.jsonl"
+_GIB = 1 << 30
+# A launcher run's workspace root holds `w<10 hex>` (the repository copy), `w<10 hex>.m2` (its Maven repository) and
+# `w<10 hex>.state` (the gateway state with the capture logs its run directory links to as `gateway_state`);
+# `launcher.executor_workspace_tag`. Only the first two are pruned.
+_PRUNABLE_RUN_DIR_RE = re.compile(r"^w[0-9a-f]{10}(?:\.m2)?$")
+_RUN_DIR_KEYS = ("workspace_dir", "maven_local_repo")
+
+
+class DiskSpaceLow(RuntimeError):
+    """A filesystem the stream writes to is below the free-disk floor: no task is dispatched (the stream stops, resumable)."""
+
+
+def task_work_slug(task_id: str) -> str:
+    """The directory name of a task under a block's `work/` (the evo runner's `_slug`)."""
+    return re.sub(r"[^A-Za-z0-9_.-]+", "_", task_id)
+
+
+def _disk_free_bytes(path: Path) -> int:
+    return int(shutil.disk_usage(path).free)
+
+
+def disk_check(paths: Sequence[Path | str], floor_gb: float) -> dict[str, Any]:
+    """Free space of each filesystem holding `paths` against `floor_gb` GiB (0: off).
+
+    Each filesystem is checked once, at the nearest existing ancestor of its first path. Returns
+    `{"floor_gb", "ok", "filesystems": [{"path", "free_gib", "ok"}], "reason"}`.
+    """
+    out: dict[str, Any] = {"floor_gb": float(floor_gb), "ok": True, "filesystems": [], "reason": ""}
+    if not floor_gb:
+        return out
+    seen: set[int] = set()
+    for raw in paths:
+        p = Path(raw).resolve()
+        while not p.exists() and p != p.parent:
+            p = p.parent
+        try:
+            dev = os.stat(p).st_dev
+            if dev in seen:
+                continue
+            free = _disk_free_bytes(p)
+        except OSError:
+            continue
+        seen.add(dev)
+        ok = free >= float(floor_gb) * _GIB
+        out["filesystems"].append({"path": str(p), "free_gib": round(free / _GIB, 3), "ok": ok})
+        if not ok and out["ok"]:
+            out["ok"] = False
+            out["reason"] = (f"{p}: {free / _GIB:.2f} GiB free, below the {float(floor_gb):g} GiB floor "
+                             "([runtime] min_free_disk_gb); no task is dispatched")
+    return out
+
+
+def _force_rmtree(path: Path) -> None:
+    """Remove a directory tree that may hold read-only directories (never follows links)."""
+    for dirpath, dirnames, _ in os.walk(path, followlinks=False):
+        for d in (dirpath, *(os.path.join(dirpath, n) for n in dirnames)):
+            if not os.path.islink(d):
+                try:
+                    os.chmod(d, stat.S_IMODE(os.lstat(d).st_mode) | stat.S_IRWXU)
+                except OSError:
+                    pass
+    shutil.rmtree(path)
+
+
+def _tree_bytes(path: Path) -> int:
+    total = 0
+    for dirpath, _dirnames, filenames in os.walk(path, followlinks=False):
+        for name in filenames:
+            try:
+                total += os.lstat(os.path.join(dirpath, name)).st_size
+            except OSError:
+                pass
+    return total
+
+
 class DecisionJournal:
     """Durable record of the commit's model decisions (consolidator, deduplicator).
 
@@ -817,6 +914,8 @@ class BlockFrozenStreamRunner:
         rescreen_splitter_factory: Callable[[str], Any] | None = None,
         stop_event: threading.Event | None = None,
         task_order: str = "time",
+        min_free_disk_gb: float = DEFAULT_MIN_FREE_DISK_GB,
+        keep_workspaces: bool | None = None,
     ) -> None:
         self.out_dir = Path(out_dir).resolve()
         self.out_dir.mkdir(parents=True, exist_ok=True)
@@ -890,6 +989,12 @@ class BlockFrozenStreamRunner:
         self.rescreen_splitter_factory = rescreen_splitter_factory
         # Set on SIGTERM/SIGHUP (decision K): no new block, task or commit starts; the partial block stays uncommitted.
         self.stop_event = stop_event
+        # Disk guard (module docs): the free-disk floor before every dispatch, and pruning after publication.
+        if isinstance(min_free_disk_gb, bool) or not isinstance(min_free_disk_gb, (int, float)) or not min_free_disk_gb >= 0:
+            raise ValueError(f"min_free_disk_gb must be a number >= 0, got {min_free_disk_gb!r}")
+        self.min_free_disk_gb = float(min_free_disk_gb)
+        self.keep_workspaces = (bool(keep_workspaces) if keep_workspaces is not None
+                                else os.environ.get(KEEP_STREAM_WORKSPACES_ENV, "").strip() not in ("", "0"))
 
         self.state_root = self.out_dir / "state"
         self.blocks_dir = self.out_dir / "blocks"
@@ -1885,6 +1990,89 @@ class BlockFrozenStreamRunner:
     def _staged(self, block_id: str, task_id: str) -> Path:
         return self.blocks_dir / block_id / "staging" / f"{task_id}.json"
 
+    # ── disk guard (outside the commit protocol; module docs) ───────────────────────────────
+
+    def disk_paths(self) -> list[Path]:
+        """The filesystems the free-disk preflight covers: executor workspaces, run directories and `TMPDIR`."""
+        return [self.workspace_root, self.blocks_dir, Path(tempfile.gettempdir())]
+
+    def _disk_preflight(self, where: str) -> dict[str, Any]:
+        """Raise `DiskSpaceLow` (and record `DISK_LOW.json`) when a covered filesystem is below the floor."""
+        check = disk_check(self.disk_paths(), self.min_free_disk_gb)
+        if not check["ok"]:
+            atomic_write_json(self.out_dir / DISK_LOW_MARKER, {"at": time.time(), "before": where, **check})
+            raise DiskSpaceLow(check["reason"])
+        return check
+
+    def _with_disk_preflight(self, task_runner: BlockTaskRunnerFn) -> BlockTaskRunnerFn:
+        """`task_runner`, refused before it starts when the disk is below the floor (no task starts mid-way)."""
+        def run(t: BlockTaskInput, snap: BlockSnapshot, work_dir: Path) -> StagedTaskArtifacts:
+            self._disk_preflight(f"task {t.task_id}")
+            return task_runner(t, snap, work_dir)
+
+        return run
+
+    def prune_committed_workspaces(self, block_id: str) -> dict[str, Any]:
+        """Remove the executor workspaces of `block_id`'s committed tasks once its version is published (best-effort).
+
+        Only a block a published version records (`_block_meta`) is pruned, and only its `tasks` (never `skipped`
+        ones). The candidates are the `workspace_dir` and `maven_local_repo` of every `executor_env.json` under the
+        task's `blocks/<block>/work/<task>/` directory; each must be a plain `w<10 hex>[.m2]` directory inside this
+        stream's workspace root. Never raises; each pass that did something is appended to
+        `blocks/<block>/workspace_prune.jsonl`.
+        """
+        rec: dict[str, Any] = {"block_id": block_id, "at": time.time(), "removed": [], "bytes_freed": 0, "refused": [],
+                               "errors": []}
+        try:
+            if self.keep_workspaces:
+                return {**rec, "kept": f"{KEEP_STREAM_WORKSPACES_ENV} or keep_workspaces"}
+            meta = self._block_meta(block_id)
+            if meta is None:
+                return {**rec, "skipped": "block not published"}
+            root = os.path.realpath(self.workspace_root)
+            for task_id in meta.get("tasks") or ():
+                work = self.blocks_dir / block_id / "work" / task_work_slug(str(task_id))
+                if not work.is_dir() or work.is_symlink():
+                    continue
+                for dirpath, dirnames, filenames in os.walk(work, followlinks=False):
+                    dirnames[:] = [d for d in dirnames if not os.path.islink(os.path.join(dirpath, d))]
+                    if "executor_env.json" not in filenames:
+                        continue
+                    try:
+                        doc = json.loads(Path(dirpath, "executor_env.json").read_text(encoding="utf-8"))
+                    except (OSError, ValueError) as exc:
+                        rec["errors"].append(f"{dirpath}: {type(exc).__name__}")
+                        continue
+                    for key in _RUN_DIR_KEYS:
+                        raw = doc.get(key) if isinstance(doc, Mapping) else None
+                        if not raw:
+                            continue
+                        p = Path(str(raw))
+                        if not p.is_absolute() or (not p.exists() and not p.is_symlink()):
+                            continue
+                        real = os.path.realpath(p)
+                        if (p.is_symlink() or not p.is_dir() or not _PRUNABLE_RUN_DIR_RE.match(p.name)
+                                or not real.startswith(root + os.sep)):
+                            rec["refused"].append(str(p))
+                            continue
+                        try:
+                            size = _tree_bytes(p)
+                            _force_rmtree(p)
+                        except OSError as exc:
+                            rec["errors"].append(f"{p}: {type(exc).__name__}: {exc}"[:300])
+                            continue
+                        rec["removed"].append(os.path.relpath(real, root))
+                        rec["bytes_freed"] += size
+        except Exception as exc:  # noqa: BLE001 - best-effort: publication already happened and stands
+            rec["errors"].append(f"{type(exc).__name__}: {exc}"[:300])
+        try:
+            if rec["removed"] or rec["errors"] or rec["refused"]:
+                with (self.blocks_dir / block_id / WORKSPACE_PRUNE_RECORD).open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(rec, sort_keys=True) + "\n")
+        except OSError:
+            pass
+        return rec
+
     def close_partial(self, block_index: int) -> dict[str, Any]:
         """Operator action: commit block `block_index` with its staged tasks, recording the rest as skipped."""
         with self.writer():
@@ -1900,7 +2088,9 @@ class BlockFrozenStreamRunner:
         skipped = [t["task_id"] for t in blk["tasks"] if not self._staged(blk["block_id"], t["task_id"]).is_file()]
         if not staged:
             raise StreamDefinitionError(f"{blk['block_id']} has no staged task to commit")
-        return self.commit_block_atomic(block_index, blk["block_id"], staged, skipped=skipped)
+        summary = self.commit_block_atomic(block_index, blk["block_id"], staged, skipped=skipped)
+        self.prune_committed_workspaces(blk["block_id"])  # after publication; best-effort
+        return summary
 
     def run_stream(
         self,
@@ -1934,7 +2124,17 @@ class BlockFrozenStreamRunner:
         errors: list[str] = []
         capped = False
         interrupted = False
+        disk_low = False
+        disk_reason = ""
+        pruned: list[dict[str, Any]] = []
         by_id = {t.task_id: t for t in self._route(tasks)} if tasks else {}
+
+        def prune(block_id: str) -> None:
+            """After publication only (P20 is unaffected): the block's committed tasks' executor workspaces."""
+            rec = self.prune_committed_workspaces(block_id)
+            if rec["removed"] or rec["errors"] or rec["refused"]:
+                pruned.append({"block_id": block_id, "removed": len(rec["removed"]), "bytes_freed": rec["bytes_freed"],
+                               "refused": len(rec["refused"]), "errors": rec["errors"][:5]})
 
         for bi, blk in enumerate(d["blocks"]):
             if stop_after_blocks is not None and bi >= stop_after_blocks:
@@ -1952,6 +2152,7 @@ class BlockFrozenStreamRunner:
                         art = StagedTaskArtifacts.from_dict(json.loads(self._staged(block_id, tid).read_text(encoding="utf-8")))
                         spent += art.cost_usd
                         all_decisions.extend(art.randomized_decisions())
+                prune(block_id)  # idempotent: completes a pruning a crash after publication interrupted
                 continue
             if self._stopping():
                 interrupted = True
@@ -1980,9 +2181,18 @@ class BlockFrozenStreamRunner:
                 pending.append(t)
             block_errors: list[str] = []
             if pending and spent < self.spend_cap_usd:
+                try:
+                    self._disk_preflight(block_id)
+                except DiskSpaceLow as exc:
+                    disk_low, disk_reason = True, str(exc)
+                    pending = []
+                else:
+                    (self.out_dir / DISK_LOW_MARKER).unlink(missing_ok=True)
+            if pending and spent < self.spend_cap_usd:
                 with ThreadPoolExecutor(max_workers=min(self.parallel, len(pending))) as pool:
                     work_dir = self.blocks_dir / block_id / "work"
-                    futs = {pool.submit(self._unless_stopping(task_runner), t, snap, work_dir): t for t in pending}
+                    run_task = self._unless_stopping(self._with_disk_preflight(task_runner))
+                    futs = {pool.submit(run_task, t, snap, work_dir): t for t in pending}
                     for fut in as_completed(futs):
                         t = futs[fut]
                         try:
@@ -1990,6 +2200,9 @@ class BlockFrozenStreamRunner:
                         except SpendCapReached as exc:
                             capped = True
                             block_errors.append(f"{t.task_id}: spend cap: {exc}")
+                            continue
+                        except DiskSpaceLow as exc:  # refused before it started: nothing ran, nothing is staged
+                            disk_low, disk_reason = True, str(exc)
                             continue
                         except Exception as exc:  # noqa: BLE001 - reported; the block stays uncommitted
                             block_errors.append(f"{t.task_id}: {type(exc).__name__}: {exc}")
@@ -2016,7 +2229,7 @@ class BlockFrozenStreamRunner:
                 errors.append(f"{block_id}: left uncommitted: stop requested (SIGTERM/SIGHUP)")
                 break
             if not complete or errors:
-                capped = capped or not errors
+                capped = capped or (not errors and not disk_low)
                 break
             try:
                 block_reports.append(self.commit_block_atomic(bi, block_id, staged))
@@ -2026,6 +2239,7 @@ class BlockFrozenStreamRunner:
                 errors_note = f"{block_id}: spend cap during the commit: {exc}"
                 block_reports.append({"block_id": block_id, "uncommitted": errors_note})
                 break
+            prune(block_id)  # the version is published (CURRENT switched); the commit protocol is over
             if spent >= self.spend_cap_usd and bi + 1 < len(d["blocks"]):
                 capped = True
                 break
@@ -2041,6 +2255,10 @@ class BlockFrozenStreamRunner:
             "partial": committed < len(d["blocks"]),
             "spend_capped": capped,
             "interrupted": interrupted,
+            # The free-disk preflight refused to dispatch a task (resumable once space is freed; `DISK_LOW.json`).
+            "disk_low": disk_low,
+            "disk_preflight": {"floor_gb": self.min_free_disk_gb, "reason": disk_reason} if disk_low else None,
+            "workspace_prune": pruned,
             "errors": errors,
             "block_reports": block_reports,
             "randomized_decisions": len(all_decisions),
@@ -2429,7 +2647,8 @@ def _record_improver_channels(st: _ArmState, items: Sequence[tuple[StagedTaskArt
 
 
 def _record_program_reliability(st: _ArmState, a: StagedTaskArtifacts) -> int:
-    """Program reliability per program content hash, kept with the archive (D-6/D-7 diagnostics)."""
+    """Program reliability per program content hash, kept with the archive (D-6/D-7 diagnostics). Runtime-oracle
+    counters only (the evo runner's `_program_reliability` rows); the editors' `telemetry/programs.md` reads it."""
     path = st.root / "program_reliability.json"
     table = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     n = 0
@@ -2439,11 +2658,21 @@ def _record_program_reliability(st: _ArmState, a: StagedTaskArtifacts) -> int:
         rec["calls"] += int(row.get("calls") or 0)
         rec["oracle_checked"] += int(row.get("oracle_checked") or 0)
         rec["oracle_passed"] += int(row.get("oracle_passed") or 0)
+        for key in PROGRAM_RELIABILITY_COUNTERS:  # rows staged before these counters existed add none
+            if isinstance(row.get(key), int) and not isinstance(row.get(key), bool):
+                rec[key] = int(rec.get(key) or 0) + int(row[key])
         if a.task_id not in rec["tasks"]:
             rec["tasks"].append(a.task_id)
         n += 1
     path.write_text(json.dumps(table, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return n
+
+
+# Counters of a program reliability row beyond calls and oracle checks (`EvoTaskRunner._program_reliability`).
+PROGRAM_RELIABILITY_COUNTERS: tuple[str, ...] = (
+    "abstained", "oracle_rejected", "errors", "executor_calls", "hook_calls", "subcalls_dispatched", "subcalls_answered",
+    "subcalls_refused", "checks_linked", "checks_scored", "checks_correct",
+)
 
 
 def _accumulate_registry_rows(st: _ArmState, ordered: Sequence[StagedTaskArtifacts]) -> list[RegistryEntry]:

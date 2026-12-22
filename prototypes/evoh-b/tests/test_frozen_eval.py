@@ -105,10 +105,16 @@ FROZEN = "ab" * 32  # the analysis-code hash of the test freeze record
 @pytest.fixture(autouse=True)
 def _research_records_untouched(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
     """No test reaches the research exposure log or freeze record: their defaults point into the test's directory, and
-    nothing may be written to the default log (every test names its log through `[paths] eval_exposure_log`)."""
+    nothing may be written to the default log (every test names its log through `[paths] eval_exposure_log`). The
+    evaluation-code digest is pinned for the test: other packages edit the analysis modules while these tests run, and
+    a confirmatory resume refuses a changed digest (that guard has its own test)."""
+    import core.infra_identity as II
+
     default_log = tmp_path / "default-exposure-log-unused.jsonl"
     monkeypatch.setattr(FE, "DEFAULT_EXPOSURE_LOG", default_log)
     monkeypatch.setattr(FE, "DEFAULT_FREEZE_PATH", tmp_path / "default-freeze-absent.json")
+    pinned = II.evaluation_code_sha256()
+    monkeypatch.setattr(II, "evaluation_code_sha256", lambda *a, **k: pinned)
     yield
     assert not default_log.exists()
 
@@ -141,7 +147,7 @@ class Env:
 @pytest.fixture
 def env(tmp_path: Path) -> Env:
     tasks = tmp_path / "tasks"
-    ids = ("dev-a", "dev-b", "ho-a", "ho-b", "vault-a", "pr-a", "pr-c", "pr-x", "pr-y")
+    ids = ("dev-a", "dev-b", "ho-a", "ho-b", "vault-a", "pr-a", "pr-c", "pr-p", "pr-x", "pr-y")
     bundles = {tid: _bundle(tasks, tid) for tid in ids}
     bundles["dev-ab"] = _bundle(tasks, "dev-ab", composition={
         "constituents": ["dev-a", "dev-b"], "constituent_hidden_tests": {"dev-a": ["T#a"], "dev-b": ["T#b"]}})
@@ -152,6 +158,7 @@ def env(tmp_path: Path) -> Env:
     pool = _pool(tmp_path / "pool.json", [
         {"task_id": "pr-a", "group_id": "g-pr-a", "panel": "pilot", "kind": "single"},
         {"task_id": "pr-c", "group_id": "g-pr-c", "panel": "confirmatory", "kind": "single"},
+        {"task_id": "pr-p", "group_id": "g-pr-p", "panel": "probe_only", "kind": "single"},
         {"task_id": "pr-x", "group_id": "g-pr-x", "panel": "pilot", "kind": "composite2", "constituents": ["pr-a", "pr-c"],
          "ancestry_group_ids": ["g-pr-a", "g-pr-c"]},
         {"task_id": "pr-y", "group_id": "g-pr-y", "panel": "pilot", "kind": "composite2", "constituents": ["pr-a", "pr-c"]}])
@@ -210,8 +217,33 @@ def test_p3_interface_assumptions_hold_when_present() -> None:
         assert FE.program_locality_supported()
     if hasattr(P, "seed_program_tree"):
         tree = P.seed_program_tree()
-        assert tree == FE.seed_program_tree() and all(k.startswith("programs/") for k in tree)
-        assert {k.split("/")[1] for k in tree} == set(getattr(P, "SEED_PROGRAM_NAMES", {k.split("/")[1] for k in tree}))
+        assert tree == FE.seed_program_tree() and all(k.startswith("programs/") or k == FE.HOOKS_POLICY_PATH for k in tree)
+        assert {k.split("/")[1] for k in tree if k.startswith("programs/")} == set(
+            getattr(P, "SEED_PROGRAM_NAMES", {k.split("/")[1] for k in tree if k.startswith("programs/")}))
+    hooks = pytest.importorskip("core.c11_hooks")
+    assert FE.HOOKS_POLICY_PATH == hooks.TREE_C11_HOOKS_REL  # the policy path Q2a's sidecar reads
+    assert FE.hooks_supported()
+
+
+def test_hooks_support_is_the_sidecars_behaviour_not_its_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`hooks_supported()` (code review L3) runs a throwaway sidecar: a sidecar that ignores `c11_hooks: false`, an
+    envelope that keeps the hooks' demand with it, or a sidecar that cannot start is unsupported (an `h0p-nohooks` arm
+    is then refused), whatever the source text says."""
+    import core.sidecar as SC
+
+    assert FE.hooks_supported()
+    real_env = SC.plan_subcall_envelope
+    with monkeypatch.context() as m:
+        m.setattr(SC.SidecarApp, "_load_hooks", lambda self: setattr(self, "hooks_provenance", {"source": "delivered"}))
+        assert not FE.hooks_supported()
+    with monkeypatch.context() as m:
+        m.setattr(SC, "plan_subcall_envelope", lambda forced, **kw: real_env(
+            {k: v for k, v in forced.items() if k != FE.HOOKS_SETTING}, **kw))
+        assert not FE.hooks_supported()
+    with monkeypatch.context() as m:
+        m.setattr(SC.SidecarApp, "__init__", lambda self, **kw: (_ for _ in ()).throw(OSError("no sidecar")))
+        assert not FE.hooks_supported()
+    assert FE.hooks_supported()
 
 
 # ── fake launcher ────────────────────────────────────────────────────────────────────────────
@@ -328,7 +360,7 @@ def _evaluate(env: Env, spec_doc: Mapping[str, Any], factory: FakeFactory, *, ca
               parallel: int = 1, retry_infra: bool = False, guard: Any = None, stop_event: Any = None,
               cfg: Any = None, epoch: str = "epoch:test", mode: str = "test", config_digest: str | None = None,
               executor: FE.ExecutorConfig | None = None, freeze_path: Path | None = None,
-              out: Path | None = None) -> tuple[FE.EvalResult, FE.EvalPlan]:
+              out: Path | None = None, disk_gb: float | None = None) -> tuple[FE.EvalResult, FE.EvalPlan]:
     cfg = cfg or env.cfg()
     plan = _plan(env, spec_doc, cfg=cfg, freeze_path=freeze_path, out=out)
     if executor is not None:
@@ -337,7 +369,7 @@ def _evaluate(env: Env, spec_doc: Mapping[str, Any], factory: FakeFactory, *, ca
     factory.ledger = ledger
     deps = FE.EvalDeps(ledger=ledger, guard=guard or SpendGuard(ledger, cap_usd=cap, margin_usd=margin),
                        launcher_factory=factory, mode=mode, infra_epoch=epoch, stop_event=stop_event, cap_usd=cap,
-                       config_digest=cfg.digest() if config_digest is None else config_digest)
+                       config_digest=cfg.digest() if config_digest is None else config_digest, min_free_disk_gb=disk_gb)
     return FE.FrozenEvaluation(plan, deps).run(parallel=parallel, retry_infra=retry_infra), plan
 
 
@@ -636,6 +668,56 @@ def test_e3_confirmatory_panel_opens_only_for_a_confirmatory_spec(env: Env) -> N
                if r["eval_id"] == res.record["eval_id"])
 
 
+def test_e3_probe_only_panel_tasks_are_probe_mode_material_only(env: Env, capsys: pytest.CaptureFixture[str]) -> None:
+    """A `probe_only` pool-panel task opens like the confirmatory panel (a confirmatory spec with the frozen hash) and
+    only for probe mode: every executor evaluation refuses it before anything runs or is logged (any spec, any arm);
+    its exposure rows need a probe arm, a prefix no evaluation arm may take; `evoh eval spec` leaves it out. A
+    PROSPECTIVE panel other than the pilot panel is protected (fail closed)."""
+    P = SplitKind.PROSPECTIVE
+    assert FE.task_protection(P, "probe_only", False) == "a probe-only-panel task"
+    assert FE.task_protection(P, "later", False) == "a PROSPECTIVE task outside the pilot panel"
+    assert FE.task_protection(P, "pilot", False) is None and FE.task_protection(P, "confirmatory", False)
+    for doc in (env.spec([env.task("pr-p", "PROSPECTIVE"), env.task("dev-a", "DEV")], [H0]),
+                env.conf([env.task("pr-p", "PROSPECTIVE")], [H0, STOCK])):
+        with pytest.raises(FE.EvalSpecError, match=r"probe-only-panel task\(s\) are measured by probe mode only.*pr-p"):
+            _evaluate(env, doc, FakeFactory())
+    assert not env.log.exists() and not (env.root / "eval").exists()
+    req = FE.ExposureRequest(eval_id="e", purpose="confirmatory", confirmatory=True, analysis_code_sha256=FROZEN,
+                             task_id="pr-p", group_id="g", lineage_group_ids=("g",), split=P, panel="probe_only", arm="h0p",
+                             replicate=1, unit_key="k", run_id="r", spec_digest="d", out_dir="/o")
+
+    def decide(r: FE.ExposureRequest) -> str | None:
+        return FE.exposure_decision(r, [], flagged_groups=frozenset(), frozen_sha256=FROZEN)
+
+    assert "probe mode only" in str(decide(req))
+    probe = replace(req, arm="probe:hidden_log:triage_build_log:bounded")
+    assert decide(probe) is None and "confirmatory spec" in str(decide(replace(probe, confirmatory=False)))
+    with pytest.raises(FE.EvalSpecError, match="reserved for probe mode"):
+        _plan(env, env.spec([env.task("dev-a", "DEV")], [{**H0, "name": "probe:h0"}]))
+    out = env.root / "built.json"
+    assert _cli(["eval", "spec", "--out", str(out), "--arms", "h0p", "--purpose", "pilot", "--from", "pool",
+                 "--pool-manifest", str(env.pool), "--task-root", str(env.root / "tasks"), "--split", "PROSPECTIVE"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["skipped"]["pr-p"] == "probe-only panel (measured by probe mode only)"
+    assert "pr-p" not in {t["task_id"] for t in json.loads(out.read_text())["tasks"]}
+
+
+def test_a3_pilot_panel_h0p_spec_is_one_command(env: Env, capsys: pytest.CaptureFixture[str]) -> None:
+    """A'3's second task set: `h0p` (programs plus hooks) r = 1 on the pilot panel, purpose pilot: the `h0p` preset with
+    `--panel pilot` (a separate evaluation beside `dev-reference-v2` on the DEV tasks)."""
+    out = env.root / "a3-pilot.json"
+    assert _cli(["eval", "spec", "--out", str(out), "--arms", "h0p", "--purpose", "pilot", "--from", "pool",
+                 "--pool-manifest", str(env.pool), "--task-root", str(env.root / "tasks"), "--split", "PROSPECTIVE",
+                 "--panel", "pilot", "--kind", "single", "--replicates", "1"]) == 0
+    capsys.readouterr()
+    doc = json.loads(out.read_text())
+    assert [t["task_id"] for t in doc["tasks"]] == ["pr-a"] and doc["purpose"] == "pilot" and doc["replicates"] == 1
+    assert [(a["name"], a["programs"], a["hooks"]) for a in doc["arms"]] == [("h0p", True, True)]
+    doc["manifests"], doc["pool_manifests"] = [str(env.manifest)], [str(env.pool)]
+    plan = _plan(env, doc)
+    assert len(plan.schedule) == 1 and plan.arms["h0p"].hooks is True
+
+
 def test_e3_exposure_decision_rules() -> None:
     def req(split: SplitKind, *, panel: str | None = None, groups: tuple[str, ...] = ("g",), conf: bool = True,
             h: str | None = FROZEN, eval_only: bool = False, digest: str = "d", out: str = "/o") -> FE.ExposureRequest:
@@ -703,6 +785,221 @@ def test_e3_evaluation_only_dev_tasks_are_exposures(env: Env) -> None:
     assert all(set(r["lineage_group_ids"]) == {"g-dev-ab", "g-dev-a", "g-dev-b"} for r in log)
 
 
+def _frozen_with_addendum(root: Path, rows: list[dict[str, Any]]) -> list[Path]:
+    """A synthetic frozen manifest (DEV groups `g-dev-a`, `g-dev-b`) and a forced-DEV addendum of composites (`rows`), as
+    P2's and pilot B's addenda record them (`source: composed`, `cg_role`, `learning_eligible: false`, ancestry)."""
+    sha = "f" * 64
+    frozen = {"kind": "evoh.p_assignment_manifest/v1", "manifest_sha256": sha, "excluded": [],
+              "assignments": [{"group_id": f"g-{t}", "split": "DEV", "task_ids": [t], "source": "synthetic",
+                               "band": "band", "representative_time": "2026-01-01T00:00:00Z"} for t in ("dev-a", "dev-b")]}
+    addendum = {"kind": "evoh.assignment_addendum/v1", "base_manifest_sha256": sha, "rule": "evoh-b.forced_dev",
+                "assignments": [{"split": "DEV", "source": "composed", "band": "uncalibrated", "learning_eligible": False,
+                                 "ancestry_group_ids": ["g-dev-a", "g-dev-b"], **r} for r in rows]}
+    (root / "frozen.json").write_text(json.dumps(frozen), encoding="utf-8")
+    (root / "addendum-pilot.json").write_text(json.dumps(addendum), encoding="utf-8")
+    return [root / "frozen.json", root / "addendum-pilot.json"]
+
+
+def test_e3_pilot_development_composites_run_under_pilot_or_reference_only(env: Env) -> None:
+    """Pilot B: a DEV composite marked `cg_role: pilot_development` is development material: not evaluation-only (it runs
+    before the freeze), but only under purpose pilot or reference, never in a confirmatory spec, never in `--mock`, every
+    run an exposure row, the output directory private. A protected DEV composite (`unseen_combination`) stays refused,
+    and streams keep withholding both (`learning_eligible: false`, `composed`)."""
+    import subprocess
+
+    from core.heldout_pool import learning_ineligible_ids, stream_withheld_reason
+    from core.user_manifest import load_split_index
+
+    # The bundle's own composition keeps the composer's role (`unseen_combination`, as pilot B's bundles do): custody
+    # takes the role from the manifest routing (the addendum row) only, never from the bundle.
+    comp = {"constituents": ["dev-a", "dev-b"], "constituent_hidden_tests": {"dev-a": ["T#a"], "dev-b": ["T#b"]},
+            "cg_role": "unseen_combination"}
+    for tid in ("pb-t1", "pb-u1"):
+        env.bundles[tid] = _bundle(env.root / "tasks", tid, composition=comp)
+    for name in ("attempts.jsonl", "triples.json"):  # the builder's private index files beside the bundles
+        (env.root / "tasks" / name).write_text("{}\n", encoding="utf-8")
+    manifests = _frozen_with_addendum(env.root, [
+        {"group_id": "g-pb-t1", "task_ids": ["pb-t1"], "cg_role": "pilot_development"},
+        {"group_id": "g-pb-u1", "task_ids": ["pb-u1"], "cg_role": "unseen_combination"}])
+    row = {"kind": "composite2", "constituents": ["dev-a", "dev-b"]}
+    dev = [env.task("pb-t1", "DEV", **row), env.task("dev-a", "DEV")]
+
+    def spec(tasks: list[dict[str, Any]], **kw: Any) -> dict[str, Any]:
+        return {**env.spec(tasks, [H0]), "manifests": [str(m) for m in manifests], **kw}
+
+    plan = _plan(env, spec(dev))
+    t, a = plan.tasks["pb-t1"], plan.tasks["dev-a"]
+    assert (t.pilot_development, t.evaluation_only, t.logged) == (True, False, True) and not a.logged
+    assert FE.task_protection(t.split, t.panel, t.evaluation_only) is None
+    for purpose in ("pilot", "reference"):
+        res, _ = _evaluate(env, spec(dev, purpose=purpose, eval_id=f"pilot-b-{purpose}"), FakeFactory(),
+                           out=env.root / f"eval-{purpose}")
+        assert res.status == "complete" and res.totals["completed"] == 2
+        rows = FE.read_jsonl(env.root / f"eval-{purpose}" / "runs.jsonl")
+        assert {r["task_id"]: (r["pilot_development"], r["cg_role"]) for r in rows} == {
+            "pb-t1": (True, "pilot_development"), "dev-a": (False, None)}  # the analysis excludes rows by `cg_role`
+        from core.lid_eval_analysis import excluded_cg_role  # Q4's analysis side reads the same row field
+
+        assert {r["task_id"]: excluded_cg_role(r) for r in rows} == {"pb-t1": "pilot_development", "dev-a": None}
+    log = FE.read_jsonl(env.log)
+    assert [(r["task_id"], r["pilot_development"], r["evaluation_only"]) for r in log] == [("pb-t1", True, False)] * 2
+    built, report = FE.build_spec(task_ids=["pb-t1", "dev-a"], source="tasks", manifests=manifests, pool_manifests=[],
+                                  task_roots=[env.root / "tasks"], arms=[H0], purpose="pilot", replicates=1, seed=1)
+    assert [(r["task_id"], r["kind"]) for r in built["tasks"]] == [("pb-t1", "composite2"), ("dev-a", "single")]
+    assert report["skipped"] == {}  # the index files beside the bundles are no tasks
+    for kw, why in (({"purpose": "screening"}, "run only under purpose pilot or reference"),
+                    ({"purpose": "checkpoint"}, "run only under purpose pilot or reference"),
+                    ({"purpose": "confirmatory", "confirmatory": True, "analysis_code_sha256": FROZEN},
+                     "never in a confirmatory evaluation")):
+        with pytest.raises(FE.EvalSpecError, match=why):
+            _plan(env, spec(dev, **kw))
+    with pytest.raises(FE.EvalSpecError, match="would spend exposures.*pb-t1"):
+        _plan(env, spec(dev), mock=True)
+    checkout = env.root / "checkout"
+    checkout.mkdir()
+    subprocess.run(["git", "init", "-q", str(checkout)], check=True)
+    with pytest.raises(FE.EvalSpecError, match="pilot-development tasks.*private directory"):
+        _plan(env, spec(dev), out=checkout / "eval")
+    with pytest.raises(FE.EvalSpecError, match=r"pb-u1 \(an evaluation-only DEV task\)"):  # the protected kind stays refused
+        _plan(env, spec([env.task("pb-u1", "DEV", **row)]))
+    req = FE.ExposureRequest(eval_id="e", purpose="pilot", confirmatory=False, analysis_code_sha256=None, task_id="pb-t1",
+                             group_id="g-pb-t1", lineage_group_ids=("g-pb-t1",), split=SplitKind.DEV, panel=None, arm="h0",
+                             replicate=1, unit_key="k", run_id="r", spec_digest="d", out_dir="/o", pilot_development=True)
+    decide = lambda r: FE.exposure_decision(r, [], flagged_groups=frozenset(), frozen_sha256=FROZEN)  # noqa: E731
+    assert req.logged and decide(req) is None and decide(replace(req, purpose="reference")) is None
+    assert "pilot or reference" in str(decide(replace(req, purpose="screening")))
+    assert "never in a confirmatory" in str(decide(replace(req, purpose="confirmatory", confirmatory=True,
+                                                           analysis_code_sha256=FROZEN)))
+    # Streams withhold both composites (no change: `heldout_pool.stream_withheld_reason`).
+    index, ineligible = load_split_index(manifests), learning_ineligible_ids(manifests)
+    assert ineligible == {"pb-t1", "pb-u1"}
+    assert all(stream_withheld_reason(index.get(tid), learning_ineligible=ineligible) for tid in ("pb-t1", "pb-u1"))
+    assert all(stream_withheld_reason(index.get(tid), learning_ineligible=set()) for tid in ("pb-t1", "pb-u1"))
+
+
+def test_e3_pilot_development_needs_agreeing_listings_a_composite_and_dev_lineage(env: Env) -> None:
+    """Review H2: no document can relabel a protected DEV composite as pilot development (the reproducer: the frozen
+    manifest and its addendum list it as `unseen_combination`, a copy of the manifest and another addendum as
+    `pilot_development`; routing is refused). And the role holds only for a composite whose rows say
+    `learning_eligible: false` and whose lineage groups are all DEV groups of the manifests; otherwise it fails closed
+    to evaluation material (refused before the freeze)."""
+    root = env.root
+    sha1, sha2 = "a" * 64, "b" * 64
+
+    def write(name: str, doc: dict[str, Any]) -> Path:
+        (root / name).write_text(json.dumps(doc), encoding="utf-8")
+        return root / name
+
+    def manifest(sha: str) -> dict[str, Any]:
+        return {"manifest_sha256": sha, "excluded": [], "assignments": [
+            {"group_id": f"g-{t}", "split": "DEV", "task_ids": [t], "source": "synthetic"} for t in ("dev-a", "dev-b")]}
+
+    def addendum(sha: str, **row: Any) -> dict[str, Any]:
+        return {"kind": "evoh.assignment_addendum/v1", "base_manifest_sha256": sha, "assignments": [
+            {"group_id": "g-pb-t1", "split": "DEV", "source": "composed", "task_ids": ["pb-t1"],
+             "ancestry_group_ids": ["g-dev-a", "g-dev-b"], "learning_eligible": False, **row}]}
+
+    comp = {"constituents": ["dev-a", "dev-b"], "constituent_hidden_tests": {"dev-a": ["T#a"], "dev-b": ["T#b"]}}
+    env.bundles["pb-t1"] = _bundle(env.root / "tasks", "pb-t1", composition=comp)
+    row = {"kind": "composite2", "constituents": ["dev-a", "dev-b"]}
+    m, a1 = write("M.json", manifest(sha1)), write("A1.json", addendum(sha1, cg_role="unseen_combination"))
+    m2, a2 = write("M2.json", manifest(sha2)), write("A2.json", addendum(sha2, cg_role="pilot_development"))
+    t = FE.EvalTask(task_id="pb-t1", bundle=env.bundles["pb-t1"], split=SplitKind.DEV, kind="composite2",
+                    constituents=("dev-a", "dev-b"))
+    with pytest.raises(FE.EvalSpecError, match="pb-t1 is listed differently by .*A1.json and .*A2.json .cg_role"):
+        FE.route_tasks([t], manifests=[m, a1, m2, a2], pool_manifests=[])
+    (r,) = FE.route_tasks([t], manifests=[m, a1], pool_manifests=[])
+    assert (r.evaluation_only, r.pilot_development) == (True, False)
+    (r,) = FE.route_tasks([t], manifests=[m2, a2], pool_manifests=[])
+    assert (r.evaluation_only, r.pilot_development) == (False, True)
+
+    def routed(adds: dict[str, Any], task: FE.EvalTask = t, pools: tuple[Path, ...] = ()) -> FE.EvalTask:
+        (out,) = FE.route_tasks([task], manifests=[m2, write("A3.json", addendum(sha2, cg_role="pilot_development", **adds))],
+                                pool_manifests=list(pools))
+        return out
+
+    for why, got in (
+        ("learning_eligible not false", routed({"learning_eligible": True})),
+        ("learning_eligible not stated", routed({"learning_eligible": None})),
+        ("not a composite", routed({}, FE.EvalTask(task_id="pb-t1", bundle=t.bundle, split=SplitKind.DEV))),
+        ("a held-out constituent", routed({}, replace(t, constituents=("pr-a", "pr-c")), (env.pool,))),
+    ):
+        assert (got.evaluation_only, got.pilot_development) == (True, False), why  # fails closed: protected
+    a3 = write("A3.json", addendum(sha2, cg_role="pilot_development", learning_eligible=True))
+    with pytest.raises(FE.EvalSpecError, match=r"pb-t1 \(an evaluation-only DEV task\)"):  # refused before the freeze
+        _plan(env, {**env.spec([env.task("pb-t1", "DEV", **row)], [H0]), "manifests": [str(m2), str(a3)]})
+
+
+def test_review_h2_reproducer_a_copied_manifest_cannot_relabel_a_protected_composite(tmp_path: Path) -> None:
+    """The review's reproducer (`/tmp/opencode/rev/t4.py`), verbatim: M + A1 list `c1` as `unseen_combination`, a copy M2
+    + A2 as `pilot_development`. Before the fix the later listing won (`pilot_development=True, evaluation_only=False`:
+    it opened under purpose pilot before the freeze); now the merge is refused, and M + A1 alone keep it protected."""
+    from core.user_manifest import ManifestConflictError, load_split_index
+
+    def man(sha: str) -> dict[str, Any]:
+        return {"manifest_sha256": sha, "assignments": [{"group_id": "g1", "split": "DEV", "task_ids": ["p1"], "source": "x"},
+                                                        {"group_id": "g2", "split": "DEV", "task_ids": ["p2"], "source": "x"}]}
+
+    def add(sha: str, role: str) -> dict[str, Any]:
+        return {"kind": "evoh.assignment_addendum/v1", "base_manifest_sha256": sha,
+                "assignments": [{"group_id": "gc", "split": "DEV", "source": "composed", "task_ids": ["c1"],
+                                 "ancestry_group_ids": ["g1", "g2"], "cg_role": role, "learning_eligible": False}]}
+
+    docs = {"M.json": man("a" * 64), "A1.json": add("a" * 64, "unseen_combination"), "M2.json": man("b" * 64),
+            "A2.json": add("b" * 64, "pilot_development")}
+    for name, doc in docs.items():
+        (tmp_path / name).write_text(json.dumps(doc), encoding="utf-8")
+    paths = [tmp_path / n for n in docs]
+    with pytest.raises(ManifestConflictError, match="c1 is listed differently .*cg_role"):
+        load_split_index(paths)
+    t = FE.EvalTask(task_id="c1", bundle=Path("/nonexistent"), split=SplitKind.DEV, group_id="gc", purpose="pilot")
+    with pytest.raises(FE.EvalSpecError, match="split manifests: task c1 is listed differently"):
+        FE.route_tasks([t], manifests=paths, pool_manifests=[])
+    (r,) = FE.route_tasks([t], manifests=paths[:2], pool_manifests=[])
+    assert (r.pilot_development, r.evaluation_only) == (False, True)
+
+
+LID_EVAL = FE.REPO_ROOT / "work" / "evoh-b" / "lid-eval"
+PILOT_B_TRIPLES = Path.home() / "scratch" / "evoh-lid-eval-private" / "pilot-b" / "triples"
+
+
+@pytest.mark.skipif(not (LID_EVAL / "pilot-b" / "addendum-pilot-b-triples.json").is_file() or not PILOT_B_TRIPLES.is_dir(),
+                    reason="the recorded lid-eval and pilot-B manifests and the private triples are not on this host")
+def test_the_real_lid_eval_and_pilot_b_configs_route_composites_as_recorded() -> None:
+    """With the stricter merge and role rules, the real configurations still route as recorded (ids and roles only):
+    the 12 protected DEV composites (the lid-eval config plus P2's DEV-composites addendum) are evaluation-only; pilot
+    B's 6 triples (the pilot-B config; constituents from their DEV bundles) are pilot development; together, both."""
+    from core.config import load_config
+    from core.user_manifest import load_split_index
+
+    def manifests(cfg: Path, *extra: Path) -> list[Path]:
+        return [*(Path(m) for m in load_config(cfg).section("paths")["manifests"]), *extra]
+
+    dev_add = LID_EVAL / "assignment" / "addendum-2026-12-17-dev-composites.json"
+    base = load_split_index(manifests(LID_EVAL / "evoh-lid-eval.toml"))
+    protected = sorted({t for r in json.loads(dev_add.read_text())["assignments"] for t in r["task_ids"]}
+                       | {t for t, i in base.infos.items() if i.cg_role == FE.UNSEEN_COMBINATION})
+    pb = json.loads((LID_EVAL / "pilot-b" / "addendum-pilot-b-triples.json").read_text())
+    triples = sorted(t for r in pb["assignments"] for t in r["task_ids"])
+    cons = {t: tuple((json.loads((PILOT_B_TRIPLES / t / "task_meta.json").read_text()).get("validation_summary") or {})
+                     .get("composition", {}).get("constituents") or ()) for t in triples}
+
+    def route(ids: list[str], man: list[Path]) -> dict[str, FE.EvalTask]:
+        tasks = [FE.EvalTask(task_id=t, bundle=Path("/nonexistent"), split=SplitKind.DEV, constituents=cons.get(t, ()),
+                             kind=f"composite{len(cons[t])}" if t in cons else "") for t in ids]
+        return {t.task_id: t for t in FE.route_tasks(tasks, manifests=man, pool_manifests=[])}
+
+    assert len(protected) == 12 and len(triples) == 6 and all(len(c) == 3 for c in cons.values())
+    for man, ids in ((manifests(LID_EVAL / "evoh-lid-eval.toml", dev_add), protected),
+                     (manifests(LID_EVAL / "pilot-b" / "evoh-pilot-b.toml"), triples),
+                     (manifests(LID_EVAL / "pilot-b" / "evoh-pilot-b.toml", dev_add), protected + triples)):
+        got = route(ids, man)
+        assert all(got[t].evaluation_only and not got[t].pilot_development for t in protected if t in got)
+        assert all(got[t].pilot_development and not got[t].evaluation_only for t in triples if t in got)
+        assert all(FE.task_protection(x.split, x.panel, x.evaluation_only) == ("an evaluation-only DEV task" if t in protected
+                                                                              else None) for t, x in got.items())
+
+
 def test_e3_one_exposure_log_from_the_configuration_binds_ids_and_caps_holdout(env: Env) -> None:
     """The exposure log is the configuration's (`[paths] eval_exposure_log`); a spec may only name that file. In it an
     evaluation id is bound to one spec digest and one output directory, and the HOLDOUT cap counts distinct ids."""
@@ -758,6 +1055,89 @@ def test_custody_private_outputs_and_prospective_bundles_outside_git(env: Env) -
         _plan(env, env.spec([{**env.task("pr-a", "PROSPECTIVE"), "bundle": str(repo / "pr-a")}], [H0]))
     assert _plan(env, env.conf([{**env.task("ho-a", "HOLDOUT"), "bundle": str(repo / "ho-a")}], [H0])).schedule
     assert FE.git_work_tree(repo / "a" / "b") == repo.resolve() and FE.git_work_tree(env.root / "eval") is None
+
+
+def persistent_private_cases(root: Path) -> tuple[Path, dict[str, Path]]:
+    """A git repository with committed `.gitignore` rules and one output path per case (its directory not yet made):
+    `ok` lies in a git-ignored, owner-only, untracked directory; every other case breaks exactly one condition."""
+    import subprocess
+
+    repo = root / "persist-repo"
+    repo.mkdir()
+
+    def git(*args: str) -> None:
+        subprocess.run(["git", "-C", str(repo), "-c", "user.email=t@example.org", "-c", "user.name=t",
+                        "-c", "commit.gpgsign=false", *args], check=True, capture_output=True)
+
+    git("init", "-q")
+    (repo / ".gitignore").write_text("/.evoh-private/\n/.open-private/\n/.tracked-private/\n", encoding="utf-8")
+    git("add", ".gitignore")
+    git("commit", "-q", "-m", "rules")
+    names = (".evoh-private", ".open-private", ".tracked-private", ".excluded-private", ".uncommitted-private", "plain")
+    for name in names:
+        (repo / name).mkdir()
+        os.chmod(repo / name, 0o700)
+    os.chmod(repo / ".open-private", 0o755)
+    (repo / ".tracked-private" / "kept.txt").write_text("x\n", encoding="utf-8")
+    git("add", "-f", ".tracked-private/kept.txt")
+    git("commit", "-q", "-m", "tracked")
+    (repo / ".git" / "info").mkdir(parents=True, exist_ok=True)
+    with (repo / ".git" / "info" / "exclude").open("a", encoding="utf-8") as fh:
+        fh.write("/.excluded-private/\n")
+    with (repo / ".gitignore").open("a", encoding="utf-8") as fh:
+        fh.write("/.uncommitted-private/\n")
+    (repo / "link").symlink_to(repo / ".evoh-private", target_is_directory=True)
+    return repo, {"ok": repo / ".evoh-private" / "stage-b" / "out", "not_ignored": repo / "plain" / "out",
+                  "exclude_only": repo / ".excluded-private" / "out", "uncommitted_rule": repo / ".uncommitted-private" / "out",
+                  "mode_0755": repo / ".open-private" / "out", "symlink": repo / "link" / "out",
+                  "tracked": repo / ".tracked-private" / "out"}
+
+
+def test_persistent_private_directory_conditions(tmp_path: Path) -> None:
+    """Accepted only when every condition holds: inside a git work tree, git-ignored by a committed `.gitignore` rule
+    (not `.git/info/exclude`, not an uncommitted rule), owner-only, untracked, no symlink on the path."""
+    if shutil.which("git") is None:
+        pytest.skip("git missing")
+    repo, cases = persistent_private_cases(tmp_path)
+    for name, out in cases.items():
+        ok, reason = FE.persistent_private_dir_ok(out)
+        assert ok == (name == "ok"), (name, reason)
+    assert FE.persistent_private_dir_ok(repo / ".evoh-private")[0]
+    assert not FE.persistent_private_dir_ok(repo)[0] and not FE.persistent_private_dir_ok(tmp_path / "elsewhere")[0]
+    assert FE.persistent_private_dir_ok(cases["symlink"])[1].endswith("is a symlink")
+    assert "not 700" in FE.persistent_private_dir_ok(cases["mode_0755"])[1]
+    assert "holds tracked files" in FE.persistent_private_dir_ok(cases["tracked"])[1]
+    assert "only by .git/info/exclude" in FE.persistent_private_dir_ok(cases["exclude_only"])[1]
+    assert "uncommitted rule" in FE.persistent_private_dir_ok(cases["uncommitted_rule"])[1]
+
+
+def test_custody_accepts_a_persistent_private_directory_in_a_git_work_tree(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Private outputs may persist in a git-ignored (committed rule), owner-only, untracked directory with no symlink on
+    its path; any other directory in a git work tree is refused as before. Under an enclosing `.opencode/` executor
+    workspaces move to the workspace root, which must itself be outside every git work tree."""
+    if shutil.which("git") is None:
+        pytest.skip("git missing")
+    repo, cases = persistent_private_cases(env.root)
+    specs = (env.conf([env.task("ho-a", "HOLDOUT")], [H0]), env.spec([env.task("pr-a", "PROSPECTIVE")], [H0]))
+    for spec in specs:
+        assert _plan(env, spec, out=cases["ok"]).schedule
+        for name, out in cases.items():
+            if name != "ok":
+                with pytest.raises(FE.EvalSpecError, match="lies in the git work tree .*not a persistent private directory"):
+                    _plan(env, spec, out=out)
+    (repo / ".opencode").mkdir()
+    monkeypatch.setenv("EVOH_WORKSPACE_ROOT", str(env.root / "ws-root"))
+    assert _plan(env, specs[0], out=cases["ok"]).schedule
+    monkeypatch.setenv("EVOH_WORKSPACE_ROOT", str(repo / "plain" / "ws-root"))
+    with pytest.raises(FE.EvalSpecError, match="enclosing .opencode"):
+        _plan(env, specs[0], out=cases["ok"])
+    import subprocess
+
+    other = env.root / "other-repo"
+    subprocess.run(["git", "init", "-q", str(other)], check=True)
+    monkeypatch.setenv("EVOH_WORKSPACE_ROOT", str(other / "ws-root"))
+    with pytest.raises(FE.EvalSpecError, match="enclosing .opencode"):
+        _plan(env, specs[0], out=cases["ok"])
 
 
 def test_jsonl_skips_only_a_torn_final_line(env: Env, tmp_path: Path) -> None:
@@ -1104,6 +1484,8 @@ def test_e6_resume_refuses_other_resolved_arms_or_configuration(env: Env, seed_t
                                                                 monkeypatch: pytest.MonkeyPatch) -> None:
     """A resume runs the arms as first resolved (frozen in eval.json) under the first configuration: other mechanisms
     (C10, C12, ...) or another tree are refused, never silently mixed into one evaluation (any purpose)."""
+    monkeypatch.setattr(FE, "seed_program_tree", lambda: dict(seed_tree))  # other packages edit the seeds meanwhile
+
     class OneThenCap:
         def __init__(self) -> None:
             self.n = 0
@@ -1317,8 +1699,9 @@ ROW_CALL_EXTRAS = {"failed", "subcalls_dispatched", "subcalls_answered", "subcal
 
 
 def test_rows_reduce_subcall_checks_to_content_free_fields(env: Env) -> None:
-    """A row keeps who asked, the check kind, its verdict, whether it is linked to an input, the input size and the
-    locality: never the item, the ground truth, the model's answer or the input digest. Per program call, the sub-calls
+    """A row keeps who asked, the check kind, its verdict, whether it is linked to an input, the input size, the
+    locality and whether it is a semantic check (Q1's `semantic`, `semantic_kind`): never the item, the ground truth, the
+    model's or the rule's answer, the test id, the target or the input digest. Per program call, the sub-calls
     dispatched and answered (P3's call counts, else its `subcall_inputs` records)."""
     check = {"call_id": "c1", "program_hash": "h", "program_name": "triage_build_log", "sub_call": 0,
              "oracle_kind": "build_fault_frame", "item": "test:com.x.SecretTest#hidden", "ground_truth": "Secret.targetMethod",
@@ -1326,35 +1709,45 @@ def test_rows_reduce_subcall_checks_to_content_free_fields(env: Env) -> None:
              "input_chars": 812, "locality": "unbounded", "linked": True, "link_reason": "Secret named in the input"}
     unlinked = {**check, "sub_call": 1, "linked": False, "oracle_passed": None}  # an input, but not naming the item
     legacy = {k: v for k, v in check.items() if k not in ("linked", "link_reason")}  # before P3 recorded `linked`
+    semantic = {**check, "sub_call": 2, "oracle_kind": "triage_fault_site", "oracle_passed": None, "semantic": True,
+                "semantic_kind": "fault_site", "rule_answer": "Secret.ruleSite", "test_id": "com.x.SecretTest#t2",
+                "target": "Secret.fixSite", "prompt_superset": True, "prompt_log_windowed": False,
+                "prompt_sources_included": "Secret"}  # labelled at analysis time from the private record
     inputs = [{"call": 0, "digest": "0123456789abcdef", "chars": 812, "dispatched": True, "answered": True, "refused": False},
               {"call": 1, "digest": "fedcba9876543210", "chars": 90, "dispatched": True, "answered": False, "refused": False},
               {"call": 2, "digest": "00000000000000ff", "chars": 70, "dispatched": False, "answered": False, "refused": True}]
     calls = [{"call": 1, "program": "triage_build_log", "program_hash": "h", "accepted": True, "locality": "unbounded",
-              "subcall_checks": [check, unlinked, legacy, "not a mapping"], "subcall_inputs": inputs},
+              "subcall_checks": [check, unlinked, legacy, "not a mapping", semantic], "subcall_inputs": inputs},
              {"call": 2, "program": "triage_build_log", "program_hash": "h", "accepted": True, "subcalls_dispatched": 7,
               "subcalls_answered": 5, "subcall_inputs": inputs, "subcall_checks": [{"oracle_kind": "Secret answer text"}]}]
     _evaluate(env, env.spec([env.task("dev-a", "DEV")], [H0]), FakeFactory(lambda t, a: Behaviour(program_calls=calls)))
     (row,) = _rows(env)
     text = json.dumps(row)
     for leaked in ("Secret", "SecretTest#hidden", "0123456789abcdef", "fedcba9876543210", "ground_truth", "model_answer",
-                   "input_digest", "\"item\"", "link_reason"):
+                   "input_digest", "\"item\"", "link_reason", "rule_answer", "test_id", "\"target\""):
         assert leaked not in text, leaked
     first, second = row["program_calls"]
     assert (first["subcalls_dispatched"], first["subcalls_answered"]) == (2, 1)  # from the subcall_inputs records
     assert (second["subcalls_dispatched"], second["subcalls_answered"]) == (7, 5)  # the call's own counts win
     assert "subcall_inputs" not in first
+    plain = {"semantic": None, "semantic_kind": None, **dict.fromkeys(FE.SUBCALL_PROMPT_FLAGS)}
     assert first["subcall_checks"] == [
         {"program_name": "triage_build_log", "sub_call": 0, "oracle_kind": "build_fault_frame", "oracle_passed": True,
-         "passed": None, "linked": True, "input_chars": 812, "locality": "unbounded"},
+         "passed": None, "linked": True, "input_chars": 812, "locality": "unbounded", **plain},
         {"program_name": "triage_build_log", "sub_call": 1, "oracle_kind": "build_fault_frame", "oracle_passed": None,
-         "passed": None, "linked": False, "input_chars": 812, "locality": "unbounded"},
+         "passed": None, "linked": False, "input_chars": 812, "locality": "unbounded", **plain},
         {"program_name": "triage_build_log", "sub_call": 0, "oracle_kind": "build_fault_frame", "oracle_passed": True,
-         "passed": None, "linked": True, "input_chars": 812, "locality": "unbounded"},  # linked: a non-empty input digest
+         "passed": None, "linked": True, "input_chars": 812, "locality": "unbounded", **plain},  # linked: an input digest
+        {"program_name": "triage_build_log", "sub_call": 2, "oracle_kind": "triage_fault_site", "oracle_passed": None,
+         "passed": None, "linked": True, "input_chars": 812, "locality": "unbounded", "semantic": True,
+         "semantic_kind": "fault_site", "prompt_superset": True, "prompt_log_windowed": False,
+         "prompt_sources_included": None},  # Q1's prompt flags: booleans only
     ]
+    assert all(set(c) == set(FE.SUBCALL_CHECK_KEYS) for c in first["subcall_checks"])
     assert second["subcall_checks"] == [dict.fromkeys(FE.SUBCALL_CHECK_KEYS) | {"linked": False, "locality": "bounded"}]
     from core.lid_eval import subcall_correct
 
-    assert [subcall_correct(c) for c in first["subcall_checks"]] == [True, None, True]  # LID reads the reduced checks
+    assert [subcall_correct(c) for c in first["subcall_checks"]][:3] == [True, None, True]  # LID reads the reduced checks
 
 
 def test_h0p_trees_programs_and_the_locality_ablation(env: Env, seed_tree: dict[str, str], monkeypatch: pytest.MonkeyPatch) -> None:
@@ -1382,6 +1775,115 @@ def test_h0p_trees_programs_and_the_locality_ablation(env: Env, seed_tree: dict[
     monkeypatch.delattr(P, "seed_program_tree")
     with pytest.raises(FE.EvalSpecError, match="seed_program_tree"):
         _plan(env, env.spec([env.task("dev-a", "DEV")], arms[:1]))
+
+
+H0P_HOOKS = {"name": "h0p", "tree": "h0p", "programs": True, "hooks": True}
+H0P_NOHOOKS = {"name": "h0p-nohooks", "tree": "h0p", "programs": True, "hooks": False}
+
+
+def test_hooks_arms_resolve_like_the_stream_and_reach_the_executor(env: Env, seed_tree: dict[str, str],
+                                                                    monkeypatch: pytest.MonkeyPatch) -> None:
+    """Arm `hooks` (Q2a): on by default where programs run and the tree delivers the hooks policy; `hooks: false` sends
+    `c11_hooks: false` (the stream's own rule with `--off c11_hooks`); rows record whether hooks ran."""
+    if FE.HOOKS_POLICY_PATH not in seed_tree:
+        pytest.skip("this checkout's H0p delivers no hooks policy (package Q2a)")
+    arms = [H0P_HOOKS, H0P_NOHOOKS, {"name": "h0p-default", "tree": "h0p", "programs": True},
+            {"name": "h0p-noprog", "tree": "h0p", "strip_programs": True}, H0]
+    plan = _plan(env, env.spec([env.task("dev-a", "DEV")], arms))
+    got = {n: (a.hooks, a.hooks_off) for n, a in plan.arms.items()}
+    assert got == {"h0p": (True, False), "h0p-nohooks": (False, True), "h0p-default": (True, False),
+                   "h0p-noprog": (False, False), "h0": (False, False)}
+    assert FE.HOOKS_POLICY_PATH not in plan.arms["h0p-noprog"].tree  # stripped with the programs it names
+    off = _plan(env, env.spec([env.task("dev-a", "DEV")], [{"name": "h0p-default", "tree": "h0p", "programs": True}]),
+                cfg=env.cfg(mechanisms={"c11_hooks": False}))
+    assert (off.arms["h0p-default"].hooks, off.arms["h0p-default"].hooks_off) == (False, True)  # as `--off c11_hooks`
+    for bad in ({"name": "h0-hooks", "tree": "h0", "hooks": True}, {**H0P_HOOKS, "programs": False}):
+        with pytest.raises(FE.EvalSpecError, match="hooks: true needs programs on"):
+            _plan(env, env.spec([env.task("dev-a", "DEV")], [bad]))
+    with pytest.raises(FE.EvalSpecError, match="a stock arm"):
+        FE.parse_spec(env.spec([env.task("dev-a", "DEV")], [{**STOCK, "hooks": True}]), base_dir=env.root)
+    with monkeypatch.context() as m:
+        m.setattr(FE, "hooks_supported", lambda: False)
+        with pytest.raises(FE.EvalSpecError, match="does not interpret c11_hooks"):
+            _plan(env, env.spec([env.task("dev-a", "DEV")], [H0P_NOHOOKS]))
+    factory = FakeFactory()
+    _evaluate(env, env.spec([env.task("dev-a", "DEV")], [H0P_HOOKS, H0P_NOHOOKS, H0]), factory)
+    settings = {c["arm"]: c["settings"] for c in factory.calls}
+    assert settings["h0p-nohooks"]["c11_hooks"] is False
+    assert "c11_hooks" not in settings["h0p"] and "c11_hooks" not in settings["h0"]
+    assert {k: v for k, v in settings["h0p-nohooks"].items() if k != "c11_hooks"} == settings["h0p"]  # nothing else differs
+    assert {r["arm"]: r["hooks"] for r in _rows(env)} == {"h0p": True, "h0p-nohooks": False, "h0": False}
+
+
+def test_rows_record_who_invoked_each_program_call(env: Env, seed_tree: dict[str, str]) -> None:
+    """LID coverage (descriptive): `invoked_by` per call (only `executor` or `hook:<name>`), and the counts per row. A
+    call without `invoked_by` is the executor's only where no hook can run; with hooks on it is not attributed."""
+    calls = [{"call": 1, "program": "triage_build_log", "program_hash": "h", "accepted": True, "invoked_by": "executor"},
+             {"call": 2, "program": "triage_build_log", "program_hash": "h", "accepted": True,
+              "invoked_by": "hook:triage_on_test_failure"},
+             {"call": 3, "program": "locate_entry_points", "program_hash": "h", "accepted": False,
+              "invoked_by": "hook:entry_points_on_finish"},
+             {"call": 4, "program": "decode_diagnostic", "program_hash": "h", "accepted": True,
+              "invoked_by": "hook:$(cat /held/out/Secret.java)"}]
+    arms = [H0P_HOOKS, H0P_NOHOOKS] if FE.HOOKS_POLICY_PATH in seed_tree else [{"name": "h0p", "tree": "h0p", "programs": True}]
+    _evaluate(env, env.spec([env.task("dev-a", "DEV")], arms), FakeFactory(lambda t, a: Behaviour(program_calls=calls)))
+    for r in _rows(env):
+        assert [c["invoked_by"] for c in r["program_calls"]] == ["executor", "hook:triage_on_test_failure",
+                                                                 "hook:entry_points_on_finish", None]
+        assert "Secret" not in json.dumps(r)
+        if r["hooks"]:  # the unattributable fourth call makes the counts unknown, never a guess
+            assert (r["program_calls_executor"], r["program_calls_hook"]) == (None, None)
+        else:
+            assert (r["program_calls_executor"], r["program_calls_hook"]) == (2, 2)
+    assert FE.program_call_coverage(calls[:3], hooks=True) == (1, 2)
+    legacy = [{k: v for k, v in c.items() if k != "invoked_by"} for c in calls[:2]]
+    assert FE.program_call_coverage(legacy, hooks=False) == (2, 0)
+    assert FE.program_call_coverage(legacy, hooks=True) == (None, None)
+    assert FE.program_call_coverage([], hooks=True) == (0, 0)
+
+
+def test_per_arm_replicates_and_the_stage_a_prime_presets() -> None:
+    """A'3 runs `h0p` twice and the other arms once (`dev-reference-v2`): replicate block r holds the arms with at least
+    r replicates; with uniform replicates the schedule is the unchanged design."""
+    tasks, arms = ["t1", "t2", "t3"], ["a", "b", "c"]
+    plain = FE.build_schedule(tasks, arms, 2, seed=5)
+    assert FE.build_schedule(tasks, arms, 2, seed=5, arm_replicates={"a": 2, "b": 2}) == plain
+    mixed = FE.build_schedule(tasks, arms, 1, seed=5, arm_replicates={"a": 2})
+    assert sorted(u.key for u in mixed) == sorted([FE.unit_key(t, a, 1) for t in tasks for a in arms]
+                                                  + [FE.unit_key(t, "a", 2) for t in tasks])
+    assert all(u.arm == "a" for u in mixed if u.replicate == 2)
+    assert mixed == FE.build_schedule(list(reversed(tasks)), arms, 1, seed=5, arm_replicates={"a": 2})
+    preset = {a["name"]: a for a in FE.load_arms("dev-reference-v2")}
+    assert {n: (a.get("hooks"), a.get("replicates")) for n, a in preset.items()} == {
+        "h0p": (True, 2), "h0p-nohooks": (False, 1), "h0": (None, 1)}
+    assert FE.load_arms("h0p")[0]["hooks"] is True and FE.load_arms("h0p-nohooks")[0]["hooks"] is False
+    assert FE.load_arms("h0p-unbounded")[0]["hooks"] is True
+    with pytest.raises(FE.EvalSpecError, match="replicates must be an integer"):
+        FE.parse_spec({"schema": FE.SPEC_SCHEMA, "purpose": "pilot", "tasks": [{"task_id": "t", "bundle": "b", "split": "DEV"}],
+                       "arms": [{**H0, "replicates": 0}]}, base_dir=Path("/"))
+
+
+def test_disk_preflight_stops_the_evaluation_cleanly(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Below `[runtime] min_free_disk_gb` (the streams' key and check, `block_stream.disk_check`) no unit starts:
+    status `disk_low`, the streams' exit code 5 (the supervisor stops, no restart), every unit pending (no 0, no missing
+    label); with space again the same command resumes."""
+    from core.runs import EXIT_DISK_LOW
+
+    assert FE.configured_min_free_disk_gb(env.cfg()) == FE.DEFAULT_MIN_FREE_DISK_GB == 4.0
+    assert FE.configured_min_free_disk_gb(resolve_config(protocol_override={"runtime": {"min_free_disk_gb": 9}})) == 9.0
+    spec = env.spec([env.task("dev-a", "DEV"), env.task("dev-b", "DEV")], [H0])
+    real = shutil.disk_usage
+    with monkeypatch.context() as m:
+        m.setattr(shutil, "disk_usage", lambda p: real(p)._replace(free=3 << 30))
+        factory = FakeFactory()
+        res, _ = _evaluate(env, spec, factory, disk_gb=4.0)
+        assert (res.status, res.exit_code, res.totals["pending"]) == ("disk_low", EXIT_DISK_LOW, 2) and not factory.calls
+        assert _rows(env) == [] and "below the 4 GiB floor" in res.record["invocations"][-1]["fatal"]
+        res, _ = _evaluate(env, spec, FakeFactory(), disk_gb=0.0)  # 0 turns the preflight off
+        assert res.status == "complete"
+    shutil.rmtree(env.root / "eval")
+    res, _ = _evaluate(env, spec, FakeFactory(), disk_gb=0.001)  # the real free-space reading, a floor any host clears
+    assert res.status == "complete" and res.totals["completed"] == 2
 
 
 def test_composite_constituent_outcomes_from_p2_or_null(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -1490,7 +1992,7 @@ def _stream_settings_fn(tmp_path: Path, bundle: Path, *, vis: str, seed_programs
 @pytest.mark.parametrize("vis", ["none", "view", "lessons", "view+lessons"])
 @pytest.mark.parametrize("seed_programs", [False, True])
 @pytest.mark.parametrize("mech", [{}, {"c11_programs": False}, {"c12_call_budget": False}, {"experience_bank": False},
-                                  {"lesson_randomization": True}])
+                                  {"lesson_randomization": True}, {"c11_hooks": False}])
 def test_executor_settings_equal_the_stream_main_arm(env: Env, frozen_state: Path, seed_tree: dict[str, str], vis: str,
                                                      seed_programs: bool, mech: dict[str, bool],
                                                      monkeypatch: pytest.MonkeyPatch) -> None:
@@ -1508,10 +2010,12 @@ def test_executor_settings_equal_the_stream_main_arm(env: Env, frozen_state: Pat
     for tree in ({}, dict(seed_tree), {"guardrails.md": "- rule\n"}):
         delivered = any(k.startswith("programs/") for k in tree)
         stream = dict(fn(env.root / "run", Install(staging_dir=env.root, fingerprint="f", tree=tree)))
+        programs = on["c11_programs"] and (delivered or seed_programs)
         ours = FE.executor_forced_settings(
-            visibility_arm=vis, programs=on["c11_programs"] and (delivered or seed_programs), c12=on["c12_call_budget"],
+            visibility_arm=vis, programs=programs, c12=on["c12_call_budget"],
             roles=FULL_ROLES, seed_programs=seed_programs,
-            bank=FE.BankView(bank_view, "evoh/exec/java", "snap-x") if on["experience_bank"] else None)
+            bank=FE.BankView(bank_view, "evoh/exec/java", "snap-x") if on["experience_bank"] else None,
+            hooks_off=programs and not on.get("c11_hooks", True))
         if on.get("lesson_randomization") and vis in ("lessons", "view+lessons"):
             assert set(stream) - set(ours) == {lr.SETTING_KEY}
             stream.pop(lr.SETTING_KEY)

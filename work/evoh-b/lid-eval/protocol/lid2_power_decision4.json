@@ -1,0 +1,169 @@
+{
+ "created": "2026-12-19",
+ "designs": [
+  {
+   "design": "S0",
+   "dev_tasks": 40,
+   "heldout_clusters": 21,
+   "lid2_power_holm_worst": 0.02,
+   "lid2_power_nominal": 0.195,
+   "lid2_power_weighted_holm": 0.09,
+   "micro_power_holm_worst": 0.18,
+   "micro_power_nominal": 0.5,
+   "micro_power_weighted_holm": 0.365,
+   "semantic_power_holm_worst": 0.155,
+   "semantic_power_nominal": 0.365,
+   "semantic_power_weighted_holm": 0.27
+  },
+  {
+   "design": "S1",
+   "dev_tasks": 40,
+   "heldout_clusters": 33,
+   "lid2_power_holm_worst": 0.045,
+   "lid2_power_nominal": 0.225,
+   "lid2_power_weighted_holm": 0.11,
+   "micro_power_holm_worst": 0.23,
+   "micro_power_nominal": 0.5,
+   "micro_power_weighted_holm": 0.365,
+   "semantic_power_holm_worst": 0.175,
+   "semantic_power_nominal": 0.445,
+   "semantic_power_weighted_holm": 0.29
+  },
+  {
+   "design": "S2-40",
+   "dev_tasks": 40,
+   "heldout_clusters": 42,
+   "lid2_power_holm_worst": 0.055,
+   "lid2_power_nominal": 0.345,
+   "lid2_power_weighted_holm": 0.19,
+   "micro_power_holm_worst": 0.295,
+   "micro_power_nominal": 0.625,
+   "micro_power_weighted_holm": 0.465,
+   "semantic_power_holm_worst": 0.14,
+   "semantic_power_nominal": 0.53,
+   "semantic_power_weighted_holm": 0.36
+  }
+ ],
+ "inputs": {
+  "labels": "stage-a-prime/labels/aprime-labels.jsonl",
+  "probe": [
+   "stage-a-prime/a1-probe",
+   "stage-a-prime/a2c-probe"
+  ],
+  "sims": 200
+ },
+ "label": "development evidence: LID-2's checkpoint power and design rule recomputed for decision 4 (semantic family = the fault-site question) from Stage A' A'1 (DEV singles: accuracy, variance and counts; pilot-panel singles: variance and counts only), the parameters `evoh lid-eval checkpoint` reads; the re-qualification on the new stream epoch recomputes it; the Stage A' checkpoint record is unchanged",
+ "observed": {
+  "micro": {
+   "accuracy": 0.713918,
+   "composite_multiplier": {
+    "2": 1.825,
+    "3": 2.3
+   },
+   "determinable_subcalls": 388,
+   "dev_tasks": 40,
+   "heldout_standin": {
+    "determinable_subcalls": 150,
+    "icc": 0.325426,
+    "icc_upper": 0.355859,
+    "icc_upper_quantile": 0.8,
+    "source": "pilot-panel single faults (variance and counts only)",
+    "subcalls_per_task_replicate": 5.0,
+    "tasks": 15,
+    "var_between": 0.060282,
+    "var_within": 0.124959
+   },
+   "icc": 0.297044,
+   "icc_upper": 0.357893,
+   "subcalls_per_task_replicate": 4.85
+  },
+  "semantic": {
+   "accuracy": 0.685185,
+   "composite_multiplier": {
+    "2": 2.14939,
+    "3": 2.743902
+   },
+   "determinable_subcalls": 216,
+   "dev_tasks": 40,
+   "heldout_standin": {
+    "determinable_subcalls": 82,
+    "icc": 0.366645,
+    "icc_upper": 0.476755,
+    "icc_upper_quantile": 0.8,
+    "source": "pilot-panel single faults (variance and counts only)",
+    "subcalls_per_task_replicate": 2.733333,
+    "tasks": 15,
+    "var_between": 0.07301,
+    "var_within": 0.126119
+   },
+   "icc": 0.405517,
+   "icc_upper": 0.470942,
+   "subcalls_per_task_replicate": 2.7
+  }
+ },
+ "same_change_prevalence": {
+  "applied": false,
+  "dev_labelled": 106,
+  "dev_yes": 42,
+  "former_floor": 0.1,
+  "note": "same change is descriptive (decision 4); the prevalence rule is superseded",
+  "prevalence": 0.396226,
+  "semantic_kinds": [
+   "fault_site"
+  ]
+ },
+ "schema": "evoh.lid_eval_lid2_power_preview/v1",
+ "selection": {
+  "alpha_allocation": {
+   "C1-NI": 0.004167,
+   "CG-1": 0.004167,
+   "LID-2": 0.025,
+   "LID-3a": 0.004167,
+   "LID-3b": 0.004167,
+   "LID-4": 0.004167,
+   "LID-5": 0.004167
+  },
+  "design": "S2-40",
+  "expected_inconclusive": true,
+  "holm": "weighted Holm (LID-2 share 0.5)",
+  "lid2_level": 0.025,
+  "lid2_power": 0.19,
+  "reaches_target": false,
+  "row": {
+   "design": "S2-40",
+   "dev_tasks": 40,
+   "heldout_clusters": 42,
+   "lid2_power_holm_worst": 0.055,
+   "lid2_power_nominal": 0.345,
+   "lid2_power_weighted_holm": 0.19,
+   "micro_power_holm_worst": 0.295,
+   "micro_power_nominal": 0.625,
+   "micro_power_weighted_holm": 0.465,
+   "semantic_power_holm_worst": 0.14,
+   "semantic_power_nominal": 0.53,
+   "semantic_power_weighted_holm": 0.36
+  },
+  "rule": "no design reaches 0.8 at alpha/7: S2-40 with weighted Holm; its power is below 0.8 too: LID-2 is pre-stated as expected to end inconclusive unless effects are small",
+  "spec_changes": {
+   "holm_weights": {
+    "C1-NI": 1.0,
+    "CG-1": 1.0,
+    "LID-2": 6.0,
+    "LID-3a": 1.0,
+    "LID-3b": 1.0,
+    "LID-4": 1.0,
+    "LID-5": 1.0
+   },
+   "lid2": {
+    "extra_heldout_panels": [
+     "probe_only"
+    ]
+   }
+  }
+ },
+ "source": {
+  "micro": "observed (DEV probe rows; task ICC at its upper bound); held-out ICC (upper bound) and sub-calls from the pilot panel",
+  "semantic": "observed (DEV probe rows; task ICC at its upper bound); held-out ICC (upper bound) and sub-calls from the pilot panel"
+ },
+ "supply_update": "2026-12-19: the probe-only panel was sealed with 40 singles and 19 pairs (not 20); only the S2-40 row and the selection were recomputed (42 held-out clusters: 21 + 19 pair clusters + 2 unpaired singles); S0 and S1 are unchanged"
+}

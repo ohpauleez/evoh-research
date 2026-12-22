@@ -52,11 +52,13 @@ measured leave-one-task-out:
   arm has one for every constituent, else completed runs); `sim_union_maxmerge` the same with the max-merge union;
   `sim_best_pair` = the best similarity to the union of two successful references of different tasks among the 20
   most similar (constituents excluded); `sim_combined` = `sim_union`, else `sim_best_pair`.
-- (b) sub-call accuracy (`subcall_rows`): one row per DISPATCHED sub-call; only `linked: true` checks count; an
-  answered sub-call is correct when every labelled check is (`passed`, else the kernel's `oracle_passed`, else
-  `answer == label`), undetermined without a label; a dispatched sub-call that was never answered is NOT correct.
-  Primary accuracy = correct / dispatched; answered-only accuracy is secondary; the answer rate is reported.
-  Second-model agreement never counts. Program calls per constituent are reported when a call names its
+- (b) sub-call accuracy (`subcall_rows`, `call_subcall_rows`; the same rule for evaluation runs and probe calls): one
+  row per DISPATCHED sub-call; only `linked: true` checks count; an answered sub-call is correct when every labelled
+  check is (micro checks: `passed`, else the kernel's `oracle_passed`, else `answer == label`; semantic checks: the
+  analysis-time label of `evoh lid-eval label`), undetermined without a label; a dispatched sub-call that was never
+  answered is NOT correct. Each row records its check family (micro, semantic, mixed) and who invoked the call
+  (executor, hook). Primary accuracy = correct / dispatched; answered-only accuracy is secondary; the answer rate is
+  reported. Second-model agreement never counts. Program calls per constituent are reported when a call names its
   `constituent`; otherwise they are not determinable.
 
 The three-valued LID status of `lid_telemetry` (`lid_satisfied`, `condition_a_passed`) embeds the run's own reward
@@ -961,16 +963,205 @@ def _int(v: Any) -> int | None:
     return v if isinstance(v, int) and not isinstance(v, bool) and v >= 0 else None
 
 
-def subcall_rows(runs: Sequence[Mapping[str, Any]], *, require_linked: bool = True) -> list[dict[str, Any]]:
-    """One row per DISPATCHED sub-call of every completed run.
+# Semantic checks (Q1): their correctness is not knowable at run time (`oracle_passed` None); `evoh lid-eval label`
+# labels them at analysis time against reference fixes and composition maps. Recognized by `semantic: true`, a
+# `semantic_kind`, or one of these oracle kinds (rows reduced to `frozen_eval.SUBCALL_CHECK_KEYS` may keep only those).
+SEMANTIC_ORACLE_KINDS = frozenset({"triage_fault_site", "locate_same_change"})
+CHECK_FAMILIES = ("micro", "semantic")
+# Q1's per-check prompt flags (LID-5): the whole-file prompt holds everything the bounded one does, the log was
+# windowed, which sources the prompt included.
+PROMPT_FLAGS = ("prompt_superset", "prompt_log_windowed", "prompt_sources_included")
 
-    A sub-call's checks are grouped by their `sub_call` index; only `linked: true` checks count (a check the runtime
-    could not link to what the broker dispatched is no evidence). An answered sub-call is correct when every labelled
-    check is correct, undetermined (None) when none is labelled. A dispatched sub-call that was never answered
-    (`subcalls_dispatched - subcalls_answered` of its program call) is a row with `answered` False and `correct`
-    False: the primary accuracy is correct / dispatched; `correct_answered` (None for those rows) gives the
-    answered-only accuracy. Without `subcalls_dispatched` the call's dispatch count is unknown (`dispatch_known`).
-    """
+
+def is_semantic_check(check: Mapping[str, Any]) -> bool:
+    return (check.get("semantic") is True or bool(check.get("semantic_kind"))
+            or str(check.get("oracle_kind") or "") in SEMANTIC_ORACLE_KINDS)
+
+
+_KIND_OF_ORACLE = {"triage_fault_site": "fault_site", "locate_same_change": "same_change"}
+
+
+def semantic_kind_of(check: Mapping[str, Any], label: Mapping[str, Any] | None = None) -> str:
+    """A semantic check's kind (`fault_site`, `same_change`): its own field, else its label's, else its oracle kind's."""
+    kind = check.get("semantic_kind") or (label or {}).get("semantic_kind")
+    if kind:
+        return str(kind)
+    oracle = str(check.get("oracle_kind") or "unknown")
+    return _KIND_OF_ORACLE.get(oracle, oracle)
+
+
+def check_ids(checks: Sequence[Mapping[str, Any]]) -> list[str]:
+    """Content-free id of each check of one program call, in list order: `<sub_call>:<oracle_kind>:<ordinal>` (the
+    ordinal counts earlier checks with the same sub-call and kind). Private records and content-free rows keep the
+    checks in the same order, so the labeller and the analysis derive the same ids."""
+    seen: Counter[tuple[str, str]] = Counter()
+    out = []
+    for c in checks:
+        sc = _int(c.get("sub_call"))
+        k = (str(sc) if sc is not None else "", str(c.get("oracle_kind") or c.get("kind") or "unknown"))
+        out.append(f"{k[0]}:{k[1]}:{seen[k]}")
+        seen[k] += 1
+    return out
+
+
+INVOKERS = ("executor", "hook")
+
+
+def invoked_by(call: Mapping[str, Any], run: Mapping[str, Any] | None = None) -> str:
+    """Who invoked a program call: `executor` or `hook` (the sidecar's `invoked_by`: "executor" | "hook:<name>").
+
+    A call without a valid `invoked_by` is executor-invoked (Stage A records, and arms without hooks, where nothing
+    else can invoke a program), unless P1 could not attribute the run's calls (`program_calls_executor` and
+    `program_calls_hook` both recorded as null: hooks on, invoker missing): then `unknown`, never a guess."""
+    v = call.get("invoked_by")
+    if isinstance(v, str) and v.startswith("hook:"):
+        return "hook"
+    if v == "executor":
+        return "executor"
+    if run is not None and ("program_calls_executor" in run or "program_calls_hook" in run) \
+            and run.get("program_calls_executor") is None and run.get("program_calls_hook") is None:
+        return "unknown"
+    return "executor"
+
+
+LabelLookup = Mapping[tuple[str, str, int, str], Mapping[str, Any]]
+
+
+def call_subcall_rows(base: Mapping[str, Any], checks: Sequence[Mapping[str, Any]], *, dispatched: int | None,
+                      answered: int | None, labels: LabelLookup | None = None, source: str = "eval", record: str = "",
+                      call_index: int = 0, require_linked: bool = True, locality: str = "unknown") -> list[dict[str, Any]]:
+    """One row per DISPATCHED sub-call of one program call (an evaluation run's program call, or one probe call).
+
+    Only `linked: true` checks count; checks are grouped by `sub_call`. Micro checks are labelled by the kernel at run
+    time (`subcall_correct`); semantic checks by the analysis-time labels (`labels[(source, record, call_index,
+    check_id)]["correct"]`, None when unlabelled). Per sub-call: `family` micro, semantic or mixed (its checks'
+    families), `correct` = every labelled check correct (None: none labelled), `correct_micro` / `correct_semantic`
+    the same within one family, `correct_by_kind` the same per semantic kind (fault site, same change: the confirmatory
+    analyses count only the declared kinds, `lid_eval_analysis.checks_value`), `rule_correct` the rule baseline's
+    answer on its semantic checks (`rule_frame_correct` the older first-frame rule's, a second baseline), `constituent` the
+    composite constituent index a label names. Truth class of the semantic checks (`truth_class`, the LID-2 strata):
+    `attainable` / `unattainable` (fault site: some option is a fault site of the failure's constituent; `unknown`
+    without the options), `yes` / `no` (same change); `answer_none` (the LM answered NONE), `n_options`. The prompt
+    flags of Q1 (`prompt_superset`, `prompt_log_windowed`, `prompt_sources_included`) are carried from the checks
+    (else from `base`). Answered sub-calls without checks are rows with `correct` None. A dispatched sub-call never
+    answered (`dispatched - answered`) is NOT correct (`correct` False, `answered` False) and is attributed to the
+    family most of the call's answered sub-calls have (`unknown` without any); every row carries the call's semantic
+    kinds (`call_semantic_kinds`), so an unanswered sub-call of a call that asks only a descriptive kind (same change)
+    can be left out of the confirmatory counts."""
+    keyed = list(zip(check_ids(checks), checks))
+    linked = [(cid, c) for cid, c in keyed if c.get("linked") is True] if require_linked else keyed
+    groups: dict[Any, list[tuple[str, Mapping[str, Any]]]] = {}
+    for j, (cid, c) in enumerate(linked):
+        key = _int(c.get("sub_call"))
+        groups.setdefault(key if key is not None else ("check", j), []).append((cid, c))
+    out: list[dict[str, Any]] = []
+    fams: Counter[str] = Counter()
+    call_kinds = sorted({semantic_kind_of(c, (labels or {}).get((source, record, call_index, cid))) for cid, c in linked
+                         if is_semantic_check(c)})
+    for key, cs in sorted(groups.items(), key=lambda kv: str(kv[0])):
+        micro: list[bool] = []
+        sem: list[bool] = []
+        sem_by_kind: dict[str, list[bool]] = {}
+        rule: list[bool] = []
+        rule_frame: list[bool] = []
+        kinds: set[str] = set()
+        classes: set[str] = set()
+        answer_none: list[bool] = []
+        n_options: int | None = None
+        constituent = None
+        has_micro = has_sem = False
+        for cid, c in cs:
+            if is_semantic_check(c):
+                has_sem = True
+                lab = (labels or {}).get((source, record, call_index, cid)) or {}
+                kind = semantic_kind_of(c, lab)
+                kinds.add(kind)
+                if isinstance(lab.get("correct"), bool):
+                    classes.add(truth_class(lab, kind))
+                if isinstance(lab.get("answer_none"), bool):
+                    answer_none.append(lab["answer_none"])
+                if n_options is None and _int(lab.get("n_options")) is not None:
+                    n_options = lab["n_options"]
+                if isinstance(lab.get("correct"), bool):
+                    sem.append(lab["correct"])
+                    sem_by_kind.setdefault(kind, []).append(lab["correct"])
+                if isinstance(lab.get("rule_correct"), bool):
+                    rule.append(lab["rule_correct"])
+                if isinstance(lab.get("rule_frame_correct"), bool):
+                    rule_frame.append(lab["rule_frame_correct"])
+                if constituent is None and _int(lab.get("constituent")) is not None:
+                    constituent = lab["constituent"]
+            else:
+                has_micro = True
+                v = subcall_correct(c)
+                if v is not None:
+                    micro.append(v)
+                lab = (labels or {}).get((source, record, call_index, cid)) or {}
+                if constituent is None and _int(lab.get("constituent")) is not None:
+                    constituent = lab["constituent"]
+        fam = "mixed" if has_micro and has_sem else ("semantic" if has_sem else "micro")
+        fams[fam] += 1
+        both = micro + sem
+        correct = all(both) if both else None
+        out.append({**base, "locality": str(cs[0][1].get("locality") or locality), "sub_call": key if isinstance(key, int) else None,
+                    "answered": True, "correct": correct, "correct_answered": correct, "family": fam,
+                    "correct_micro": all(micro) if micro else None, "correct_semantic": all(sem) if sem else None,
+                    "correct_by_kind": {k: all(v) for k, v in sorted(sem_by_kind.items())}, "call_semantic_kinds": call_kinds,
+                    "rule_correct": all(rule) if rule else None, "rule_frame_correct": all(rule_frame) if rule_frame else None,
+                    "semantic_kinds": sorted(kinds), "truth_class": "+".join(sorted(classes)) or None,
+                    "answer_none": any(answer_none) if answer_none else None, "n_options": n_options,
+                    "constituent": constituent if constituent is not None else base.get("constituent"),
+                    "check_kinds": sorted({str(c.get("oracle_kind") or c.get("kind") or "unknown") for _, c in cs}),
+                    "input_chars": cs[0][1].get("input_chars"),
+                    **{f: next((c[f] for _, c in cs if c.get(f) is not None), base.get(f)) for f in PROMPT_FLAGS}})
+    empty = {"sub_call": None, "check_kinds": [], "semantic_kinds": [], "input_chars": None, "rule_correct": None,
+             "rule_frame_correct": None, "truth_class": None, "answer_none": None, "n_options": None,
+             "correct_micro": None, "correct_semantic": None, "correct_by_kind": {}, "call_semantic_kinds": call_kinds,
+             "locality": locality,
+             **{f: base.get(f) for f in PROMPT_FLAGS}}
+    if answered is not None:
+        for _ in range(max(0, answered - len(groups))):
+            out.append({**base, **empty, "answered": True, "correct": None, "correct_answered": None, "family": "unknown"})
+    if dispatched is not None and answered is not None:
+        top = fams.most_common()
+        fam = "unknown" if not top or (len(top) > 1 and top[0][1] == top[1][1]) else top[0][0]
+        for _ in range(max(0, dispatched - answered)):
+            row = {**base, **empty, "answered": False, "correct": False, "correct_answered": None, "family": fam}
+            for f in CHECK_FAMILIES:
+                if fam in (f, "mixed"):
+                    row[f"correct_{f}"] = False
+            out.append(row)
+    return out
+
+
+def truth_class(label: Mapping[str, Any], kind: str) -> str:
+    """A labelled semantic check's truth class: `attainable` / `unattainable` / `unknown` (fault site), `yes` / `no`
+    (same change)."""
+    if kind == "same_change":
+        return {True: "yes", False: "no"}.get(label.get("truth_yes"), "unknown")
+    return {True: "attainable", False: "unattainable"}.get(label.get("attainable"), "unknown")
+
+
+def family_correct(row: Mapping[str, Any], family: str | None) -> bool | None:
+    """A sub-call row's correctness within one check family (None when the row has no labelled check of it);
+    `family` None: over all its checks."""
+    if family is None:
+        return row.get("correct")
+    if row.get("family") not in (family, "mixed"):
+        return None
+    return row.get(f"correct_{family}")
+
+
+def subcall_rows(runs: Sequence[Mapping[str, Any]], *, require_linked: bool = True,
+                 labels: LabelLookup | None = None) -> list[dict[str, Any]]:
+    """One row per DISPATCHED sub-call of every completed run (`call_subcall_rows` per program call).
+
+    Only `linked: true` checks count (a check the runtime could not link to what the broker dispatched is no
+    evidence); a dispatched sub-call that was never answered (`subcalls_dispatched - subcalls_answered` of its
+    program call) is NOT correct: the primary accuracy is correct / dispatched; `correct_answered` (None for those
+    rows) gives the answered-only accuracy. Without `subcalls_dispatched` the call's dispatch count is unknown
+    (`dispatch_known`). Semantic checks count only with analysis-time `labels` (keyed `("eval", run key, call index,
+    check id)`). Each row records who invoked the call (`invoked_by`: executor or hook)."""
     out: list[dict[str, Any]] = []
     for r in runs:
         if not r.get("completed"):
@@ -979,40 +1170,24 @@ def subcall_rows(runs: Sequence[Mapping[str, Any]], *, require_linked: bool = Tr
             if not isinstance(call, Mapping):
                 continue
             checks = [c for c in call.get("subcall_checks") or () if isinstance(c, Mapping)]
-            linked = [c for c in checks if c.get("linked") is True] if require_linked else checks
-            groups: dict[Any, list[Mapping[str, Any]]] = {}
-            for j, c in enumerate(linked):
-                key = _int(c.get("sub_call"))
-                groups.setdefault(key if key is not None else ("check", j), []).append(c)
             dispatched, answered = _int(call.get("subcalls_dispatched")), _int(call.get("subcalls_answered"))
+            n_linked = sum(1 for c in checks if c.get("linked") is True) if require_linked else len(checks)
             base = {"run_key": r["key"], "task_id": r["task_id"], "group_id": r.get("group_id"), "arm": r["arm"],
-                    "split": r["split"], "panel": r.get("panel"), "kind": r["kind"], "family": r["family"],
+                    "split": r["split"], "panel": r.get("panel"), "kind": r["kind"], "task_family": r["family"],
                     "program": str(call.get("program") or next((c.get("program_name") for c in checks if c.get("program_name")), None) or "unknown"),
                     "program_hash": str(call.get("hash") or call.get("program_hash") or ""),
                     "constituent": call.get("constituent"), "call_index": ci, "dispatch_known": dispatched is not None,
-                    "unlinked_checks": len(checks) - len(linked)}
+                    "unlinked_checks": len(checks) - n_linked, "invoked_by": invoked_by(call, r),
+                    "accepted": call.get("accepted")}
             loc = str(call.get("locality") or next((c.get("locality") for c in checks if c.get("locality")), None) or "unknown")
-            for key, cs in sorted(groups.items(), key=lambda kv: str(kv[0])):
-                verdicts = [subcall_correct(c) for c in cs]
-                labelled = [v for v in verdicts if v is not None]
-                correct = all(labelled) if labelled else None
-                out.append({**base, "locality": str(cs[0].get("locality") or loc), "sub_call": key if isinstance(key, int) else None,
-                            "answered": True, "correct": correct, "correct_answered": correct,
-                            "check_kinds": sorted({str(c.get("oracle_kind") or c.get("kind") or "unknown") for c in cs}),
-                            "input_chars": cs[0].get("input_chars")})
-            if answered is not None:
-                for _ in range(max(0, answered - len(groups))):
-                    out.append({**base, "locality": loc, "sub_call": None, "answered": True, "correct": None,
-                                "correct_answered": None, "check_kinds": [], "input_chars": None})
-            if dispatched is not None and answered is not None:
-                for _ in range(max(0, dispatched - answered)):
-                    out.append({**base, "locality": loc, "sub_call": None, "answered": False, "correct": False,
-                                "correct_answered": None, "check_kinds": [], "input_chars": None})
+            out.extend(call_subcall_rows(base, checks, dispatched=dispatched, answered=answered, labels=labels,
+                                         source="eval", record=r["key"], call_index=ci, require_linked=require_linked,
+                                         locality=loc))
     return out
 
 
 def check_rows(runs: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """One row per LINKED check (harness-cg Table 19 label accuracy by check kind; descriptive)."""
+    """One row per LINKED check (harness-cg Table 19 label accuracy by check kind; descriptive; kernel labels only)."""
     out = []
     for r in runs:
         if not r.get("completed"):
@@ -1026,7 +1201,8 @@ def check_rows(runs: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
                                 "program": str(call.get("program") or c.get("program_name") or "unknown"),
                                 "check_kind": str(c.get("oracle_kind") or c.get("kind") or "unknown"),
                                 "locality": str(c.get("locality") or call.get("locality") or "unknown"),
-                                "correct": subcall_correct(c)})
+                                "check_family": "semantic" if is_semantic_check(c) else "micro",
+                                "correct": None if is_semantic_check(c) else subcall_correct(c)})
     return out
 
 
@@ -1038,12 +1214,13 @@ def accuracy(rows: Sequence[Mapping[str, Any]], field_name: str = "correct") -> 
 
 
 def oracle_summary(run: Mapping[str, Any]) -> dict[str, Any]:
-    """Per-run condition (b): program calls, dispatched/answered sub-calls, primary and answered-only accuracy,
-    unlinked checks, calls per constituent."""
+    """Per-run condition (b): program calls (all, and by invoker: executor, hook), dispatched/answered sub-calls,
+    primary and answered-only accuracy, unlinked checks, calls per constituent."""
     calls = [c for c in run.get("program_calls") or () if isinstance(c, Mapping)]
     rows = subcall_rows([run]) if run.get("completed") else []
     c1, n1 = accuracy(rows)
     c2, n2 = accuracy(rows, "correct_answered")
+    who = Counter(invoked_by(c, run) for c in calls)
     by_prog: dict[str, list[Mapping[str, Any]]] = {}
     for x in rows:
         by_prog.setdefault(x["program"], []).append(x)
@@ -1055,6 +1232,8 @@ def oracle_summary(run: Mapping[str, Any]) -> dict[str, Any]:
     known = calls and all(d is not None for d in disp) and all(a is not None for a in ans)
     return {
         "program_calls": len(calls),
+        "program_calls_by": {k: who.get(k, 0) for k in (*INVOKERS, "unknown")},
+        "subcalls_by": {k: sum(1 for x in rows if x.get("invoked_by") == k) for k in (*INVOKERS, "unknown")},
         "accepted_calls": sum(1 for c in calls if c.get("accepted") is True),
         "abstained_calls": sum(1 for c in calls if c.get("abstained") is True),
         "subcalls_dispatched": sum(disp) if known else None,  # type: ignore[arg-type]

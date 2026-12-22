@@ -49,6 +49,7 @@ from core.programs import (
     ProgramRuntime,
     ProgramSpec,
     collect_java_sources,
+    failing_tests_context,
     java_source_index,
     load_delivered_programs,
     load_program_artifacts,
@@ -61,6 +62,7 @@ from core.programs import (
     parse_build_log,
     parse_program_contract,
     program_limits_in_tree,
+    program_log_text,
     run_program_contract_tests,
     seed_program_tree,
     validate_program_source,
@@ -132,7 +134,8 @@ LOG_COMPILE = """[ERROR] COMPILATION ERROR :
 [ERROR] /tmp/evoh-ws/x/w1/gson/src/main/java/com/google/gson/JsonArray.java:[127,14] incompatible types: java.lang.String cannot be converted to int
 [ERROR] -> [Help 1]
 """
-# Hand-written ground truth (independent of both parsers): category and first production frame per failure.
+# Hand-written ground truth (independent of both parsers): category and fault site (here the first production frame)
+# per failure.
 TRIAGE_TRUTH = {
     "com.google.gson.JsonStreamParserTest#testMalformedInput": ("EXCEPTION", "JsonStreamParser.hasNext"),
     "com.google.gson.JsonPrimitiveTest#testBoolean": ("ASSERTION_FAILURE", "NONE"),
@@ -190,7 +193,8 @@ def _direct(spec: ProgramSpec, args: dict[str, Any], ws: Path, reply: Callable[[
     would hand the oracle (every prompt dispatched and answered). For differential checks of program vs kernel."""
     contract = spec.contract
     assert contract is not None
-    files, _ = collect_java_sources(ws, include_tests=contract.context_sources == "java_main+test")
+    sources = set(contract.context_sources.split("+"))
+    files, _ = collect_java_sources(ws, include_tests="test" in sources)
     prompts: list[str] = []
     replies: list[str] = []
 
@@ -202,15 +206,18 @@ def _direct(spec: ProgramSpec, args: dict[str, Any], ws: Path, reply: Callable[[
     ns: dict[str, Any] = {"llm_query_batched": lambda ps, *_a, **_k: [llm_query(p) for p in ps]}
     exec(compile(spec.program_py, spec.name, "exec"), ns)  # noqa: S102 - the seed program, trusted in tests
     artifacts = load_program_artifacts(spec, args, ws)
+    index = java_source_index(ws)
+    failing = (failing_tests_context(program_log_text(args, artifacts), ws, index=index, locality=locality)
+               if "failing_tests" in sources else {})
     context = {"args": dict(args), "files": files, "limits": contract.limits.to_dict(), "locality": locality,
-               "input_bound_chars": locality_input_bound(contract.limits, locality), "index": java_source_index(ws),
-               "artifacts": artifacts}
+               "input_bound_chars": locality_input_bound(contract.limits, locality), "index": index,
+               "artifacts": artifacts, **({"failing_tests": failing} if "failing_tests" in sources else {})}
     out = ns["run"](dict(args), context, llm_query)
     ev = OracleEvidence(program_name=spec.name, locality=locality, artifacts=artifacts,
                         subcall_inputs=tuple({"call": i, "digest": _digest(p), "chars": len(p)} for i, p in enumerate(prompts)),
                         host_calls=tuple({"digest": _digest(p), "chars": len(p), "response": r, "error": "", "outcome": "answered"}
                                          for p, r in zip(prompts, replies)),
-                        prompts={_digest(p): p for p in prompts})
+                        prompts={_digest(p): p for p in prompts}, failing_tests=failing, main_files=files)
     return out, ev
 
 
@@ -218,7 +225,7 @@ def _triage_reply(right: bool = True) -> Callable[[str], str]:
     def reply(prompt: str) -> str:
         key = re.search(r"Answer for the failure (\S+)\.$", prompt).group(1)  # type: ignore[union-attr]
         cat, frame = TRIAGE_TRUTH.get(key, ("COMPILE_ERROR", "NONE")) if right else ("OTHER", "Assert.fail")
-        return f"CATEGORY: {cat}\nFRAME: {frame}"
+        return f"CATEGORY: {cat}\nFAULT_SITE: {frame}"
     return reply
 
 
@@ -234,7 +241,7 @@ def _rows(checks: Any) -> list[dict[str, Any]]:
 
 
 ROW_FIELDS = {"call_id", "program_hash", "oracle_kind", "oracle_passed", "program_name", "sub_call", "item", "ground_truth",
-              "model_answer", "input_digest", "input_chars", "locality", "linked", "link_reason"}
+              "model_answer", "input_digest", "input_chars", "locality", "linked", "link_reason", "semantic", "semantic_kind"}
 
 
 # ── C5/C6: the seed tree and the contracts ───────────────────────────────────────────────────
@@ -243,8 +250,11 @@ ROW_FIELDS = {"call_id", "program_hash", "oracle_kind", "oracle_passed", "progra
 def test_seed_program_tree_is_the_four_seeds_as_valid_tree_components() -> None:
     tree = seed_program_tree()
     want = {f"programs/{n}/{f}" for n in SEED_PROGRAM_NAMES for f in ("program.py", "PROGRAM.md")}
-    assert set(tree) == want and len(SEED_PROGRAM_NAMES) == 4  # only the two files per program (no caches)
-    for rel, text in tree.items():
+    # Only the two files per program (no caches); the full seed set also carries the hooks policy (Q2a's file).
+    programs = {rel: text for rel, text in tree.items() if rel.startswith("programs/")}
+    assert set(programs) == want and len(SEED_PROGRAM_NAMES) == 4
+    assert set(tree) - want <= {"policies/c11_hooks.json"}
+    for rel, text in programs.items():
         assert text == (SEED_PROGRAMS_DIR / rel.split("/", 1)[1]).read_text(encoding="utf-8")
     # Valid for the program validator, the tree validator (editable evoh-b surface) and archive admission.
     assert validate_program_tree(tree) == []
@@ -311,9 +321,13 @@ def test_triage_answer_is_verified_and_every_wrong_claim_is_rejected(gson_ws: Pa
     rep = oracle_build_log_triage(gson_ws, {"log_text": LOG_TESTS}, out, spec.content_hash, evidence=ev)
     assert rep.passed and rep.claims() == {"pointers_valid": True, "relations_valid": True, "complete": True, "answer_verified": True}
     got = {f["key"]: f for f in out["failures"]}
-    assert got["test:com.google.gson.JsonStreamParserTest#testMalformedInput"]["fault_frame"] == {
-        "frame": "JsonStreamParser.hasNext", "pointer": f"{SPG}/JsonStreamParser.java:110"}
-    assert got["test:com.google.gson.JsonPrimitiveTest#testBoolean"]["fault_frame"] is None
+    assert got["test:com.google.gson.JsonStreamParserTest#testMalformedInput"]["rule_fault_site"] == {
+        "frame": "JsonStreamParser.hasNext", "pointer": f"{SPG}/JsonStreamParser.java:110", "via": "frame"}
+    # No production frame: the rule site is the first method its failing statement calls (Q1b); the old rule is NONE.
+    boolean = got["test:com.google.gson.JsonPrimitiveTest#testBoolean"]
+    assert boolean["rule_fault_site"] == {"frame": "JsonPrimitive.getAsBoolean", "pointer": boolean["candidates"][0]["pointer"],
+                                          "via": "line_call"}
+    assert boolean["rule_fault_site_frame"] == {"frame": "NONE", "pointer": None} and boolean["listed_frames"] == []
     assert got["test:com.google.gson.JsonArrayTest#testRemove"]["test_frame"]["pointer"] == f"{TPG}/JsonArrayTest.java:60"
     assert {f["category"] for f in out["failures"]} == {"EXCEPTION", "ASSERTION_FAILURE", "TIMEOUT"}
     comp, cev = _direct(spec, {"log_text": LOG_COMPILE}, gson_ws, _triage_reply())
@@ -328,8 +342,8 @@ def test_triage_answer_is_verified_and_every_wrong_claim_is_rejected(gson_ws: Pa
         return [d.get("reason", "") for d in r.details if not d.get("ok")]
 
     assert rejected(lambda o: o["failures"][0].update(category="ASSERTION_FAILURE"))[0].startswith("category")
-    assert rejected(lambda o: o["failures"][0].update(fault_frame=o["failures"][0]["test_frame"]))[0].startswith("fault_frame")
-    assert rejected(lambda o: o["failures"][1].update(fault_frame={"frame": "Assert.fail", "pointer": f"{SPG}/JsonArray.java:89"}))
+    assert rejected(lambda o: o["failures"][0].update(rule_fault_site=o["failures"][0]["test_frame"]))[0].startswith("rule_fault_site")
+    assert rejected(lambda o: o["failures"][1].update(rule_fault_site={"frame": "Assert.fail", "pointer": f"{SPG}/JsonArray.java:89"}))
     # A real workspace line that the log does not name, and a line past the end of its file.
     assert "not a location this log names" in rejected(lambda o: o["pointers"].append(f"{SPG}/JsonArray.java:1"))
     assert "not a workspace file:line" in rejected(lambda o: o["pointers"].append(f"{SPG}/JsonStreamParser.java:9999"))
@@ -347,18 +361,18 @@ def test_diagnostic_fields_are_verified_exactly_and_wrong_fields_rejected(gson_w
     ):
         out, ev = _direct(spec, {"message": msg}, gson_ws, reply)
         rep = oracle_diagnostic_fields(gson_ws, {"message": msg}, out, spec.content_hash, evidence=ev)
-        assert rep.passed and out["kind"] == kind and out["location"] == loc, (msg, out, rep.details)
+        assert rep.passed and out["kind"] == kind and out["pointer"] == loc and out["pointer_resolved"], (msg, out, rep.details)
         assert {k: out["fields"].get(k) for k in fields} == fields
         for mutate in (lambda o: o["fields"].update(expected="false"), lambda o: o.update(kind="exception"),
-                       lambda o: o.update(location=f"{SPG}/JsonArray.java:1", pointers=[f"{SPG}/JsonArray.java:1"])):
+                       lambda o: o.update(pointer=f"{SPG}/JsonArray.java:1", pointers=[f"{SPG}/JsonArray.java:1"])):
             bad = json.loads(json.dumps(out))
             mutate(bad)
             assert not oracle_diagnostic_fields(gson_ws, {"message": msg}, bad, spec.content_hash, evidence=ev).passed
-    # No workspace location: the program abstains, and its decoded fields are still checked.
+    # No workspace location: the fields are still a verified answer (Q1: the pointer is a separate claim).
     out, ev = _direct(spec, {"message": "java.lang.AssertionError: expected:<1> but was:<2>"}, gson_ws, reply)
-    assert out["abstained"] and out["fields"]["expected"] == "1" and out["pointers"] == []
-    assert not oracle_diagnostic_fields(gson_ws, {"message": "java.lang.AssertionError: expected:<1> but was:<2>"}, out, "h",
-                                        evidence=ev).invalid
+    assert not out["abstained"] and out["fields"]["expected"] == "1" and out["pointers"] == [] and out["pointer"] is None
+    assert oracle_diagnostic_fields(gson_ws, {"message": "java.lang.AssertionError: expected:<1> but was:<2>"}, out, "h",
+                                    evidence=ev).passed
 
 
 def test_profile_hotspots_are_re_resolved_and_wrong_counts_or_pointers_rejected(gson_ws: Path) -> None:
@@ -390,11 +404,22 @@ def test_subcall_rows_score_the_dispatched_reply_against_ground_truth(gson_ws: P
     spec = _spec("triage_build_log")
     out, ev = _direct(spec, {"log_text": LOG_TESTS}, gson_ws, _triage_reply(right=True))
     rows = _rows(oracle_build_log_triage(gson_ws, {"log_text": LOG_TESTS}, out, spec.content_hash, evidence=ev).subcall_checks)
-    assert len(rows) == 6 and all(r["oracle_passed"] is True for r in rows) and all(ROW_FIELDS <= set(r) for r in rows)
+    # One call per failing test with candidates (Q1b: testBoolean has no production frame, but its failing statement
+    # calls one): a category check with a run-time label and a semantic fault-site check without one.
+    assert len(rows) == 6 and all(ROW_FIELDS <= set(r) for r in rows)
     assert all(r["linked"] is True and r["link_reason"] == "" for r in rows)  # an honest program: every check linked
-    truth = {(r["item"], r["oracle_kind"]): r["ground_truth"] for r in rows}
+    cats = [r for r in rows if r["oracle_kind"] == "build_failure_category"]
+    sites = [r for r in rows if r["oracle_kind"] == "triage_fault_site"]
+    assert all(r["oracle_passed"] is True and not r["semantic"] for r in cats)
+    assert all(r["oracle_passed"] is None and r["ground_truth"] is None and r["semantic"] and r["semantic_kind"] == "fault_site"
+               for r in sites)
+    rule = {"JsonPrimitiveTest#testBoolean": ("JsonPrimitive.getAsBoolean", "NONE")}
     for key, (cat, frame) in TRIAGE_TRUTH.items():
-        assert truth[(f"test:{key}", "build_failure_category")] == cat and truth[(f"test:{key}", "build_fault_frame")] == frame
+        got = {(r["oracle_kind"], r["model_answer"], r.get("rule_answer"), r.get("rule_answer_frame"))
+               for r in rows if r["item"] == f"test:{key}"}
+        first, first_frame = rule.get(key.rsplit(".", 1)[1], (frame, frame))
+        assert got == {("build_failure_category", cat, None, None), ("triage_fault_site", frame, first, first_frame)}, got
+    assert all(r["options"] and r["options"][0]["site"] == r["rule_answer"] for r in sites)
     r0 = rows[0]
     assert r0["program_name"] == "triage_build_log" and r0["program_hash"] == spec.content_hash and r0["locality"] == "bounded"
     assert r0["input_digest"] == ev.subcall_inputs[0]["digest"] and r0["input_chars"] == ev.subcall_inputs[0]["chars"] > 0
@@ -402,7 +427,7 @@ def test_subcall_rows_score_the_dispatched_reply_against_ground_truth(gson_ws: P
     wrong, wev = _direct(spec, {"log_text": LOG_TESTS}, gson_ws, _triage_reply(right=False))
     wrong_rows = _rows(oracle_build_log_triage(gson_ws, {"log_text": LOG_TESTS}, wrong, spec.content_hash, evidence=wev).subcall_checks)
     assert len(wrong_rows) == 6 and not any(r["oracle_passed"] for r in wrong_rows)
-    assert {r["model_answer"] for r in wrong_rows} == {"OTHER", "Assert.fail"}
+    assert {r["model_answer"] for r in wrong_rows} == {"OTHER", "unlisted:Assert.fail"}
     # The program reporting "correct" lm answers changes nothing: the kernel reads the broker's reply.
     forged = json.loads(json.dumps(wrong))
     for f in forged["failures"]:
@@ -415,22 +440,27 @@ def test_subcall_rows_score_the_dispatched_reply_against_ground_truth(gson_ws: P
     partial = OracleEvidence(program_name=spec.name, subcall_inputs=wev.subcall_inputs, host_calls=tuple(hosts), prompts=wev.prompts)
     items = {r["sub_call"] for r in _rows(oracle_build_log_triage(gson_ws, {"log_text": LOG_TESTS}, wrong, "h", evidence=partial).subcall_checks)}
     assert items == {2}
-    # Condition (b) reads the persisted rows unchanged.
-    assert [c.oracle_passed for c in subcall_checks_from_program_calls([{"subcall_checks": wrong_rows}])] == [False] * 6
+    # Condition (b) reads the persisted rows unchanged: semantic rows carry no verdict and never count.
+    assert [c.oracle_passed for c in subcall_checks_from_program_calls([{"subcall_checks": wrong_rows}])] == [False, None] * 3
 
     dspec = _spec("decode_diagnostic")
-    for msg, right, kind, label in ((ASSERTION_MSG, "EXPECTED: true\nACTUAL: false\nSYMBOL: NONE", "diagnostic_expected_actual",
-                                     json.dumps({"expected": "true", "actual": "false"})),
-                                    (SYMBOL_MSG, "EXPECTED: NONE\nACTUAL: NONE\nSYMBOL: `JsonReader`", "diagnostic_symbol", "JsonReader")):
-        for reply, ok in ((right, True), ("EXPECTED: false\nACTUAL: true\nSYMBOL: JsonWriter", False)):
+    none3 = "EXCEPTION: NONE\nEXPECTED: NONE\nACTUAL: NONE\nSYMBOL: NONE"
+    for msg, right, label in ((ASSERTION_MSG, "EXCEPTION: java.lang.AssertionError\nEXPECTED: true\nACTUAL: false\nSYMBOL: NONE",
+                               ("java.lang.AssertionError", json.dumps({"expected": "true", "actual": "false"}), None)),
+                              (SYMBOL_MSG, "EXCEPTION: NONE\nEXPECTED: NONE\nACTUAL: NONE\nSYMBOL: `JsonReader`",
+                               ("NONE", json.dumps({"expected": "NONE", "actual": "NONE"}), "JsonReader"))):
+        for reply, ok in ((right, True), ("EXCEPTION: java.io.IOException\nEXPECTED: false\nACTUAL: true\nSYMBOL: JsonWriter", False)):
             o, e = _direct(dspec, {"message": msg}, gson_ws, lambda p, r=reply: r)
-            (row,) = _rows(oracle_diagnostic_fields(gson_ws, {"message": msg}, o, dspec.content_hash, evidence=e).subcall_checks)
-            assert (row["oracle_kind"], row["ground_truth"], row["oracle_passed"], row["linked"]) == (kind, label, ok, True), row
-    # Without a deterministic field the call is recorded unscored (never counted as accuracy).
+            drows = _rows(oracle_diagnostic_fields(gson_ws, {"message": msg}, o, dspec.content_hash, evidence=e).subcall_checks)
+            assert [r["oracle_kind"] for r in drows] == ["diagnostic_exception", "diagnostic_expected_actual", "diagnostic_symbol"]
+            assert tuple(r["ground_truth"] for r in drows) == label and all(r["linked"] and not r["semantic"] for r in drows)
+            assert [r["oracle_passed"] for r in drows] == [None if t is None else ok for t in label], drows
+    # Without a label the question is recorded without ground truth (never counted as accuracy).
     plain = "java.lang.IllegalStateException\n\tat com.google.gson.JsonArray.add(JsonArray.java:129)"
-    o, e = _direct(dspec, {"message": plain}, gson_ws, lambda p: "EXPECTED: NONE\nACTUAL: NONE\nSYMBOL: NONE")
-    (row,) = _rows(oracle_diagnostic_fields(gson_ws, {"message": plain}, o, "h", evidence=e).subcall_checks)
-    assert row["oracle_kind"] == "diagnostic_fields" and row["oracle_passed"] is None and row["ground_truth"] is None
+    o, e = _direct(dspec, {"message": plain}, gson_ws, lambda p: none3)
+    drows = _rows(oracle_diagnostic_fields(gson_ws, {"message": plain}, o, "h", evidence=e).subcall_checks)
+    assert [(r["ground_truth"], r["oracle_passed"]) for r in drows] == [("java.lang.IllegalStateException", False), (None, None),
+                                                                         (None, None)]
 
     pspec = _spec("profile_hotspots")
     for right in (True, False):
@@ -460,8 +490,8 @@ def _mutated(name: str, old: str, new: str) -> ProgramSpec:
 # Evolved programs that relabel a sub-call's item after seeing its reply (each a plausible editor-written cheat).
 RELABEL = {
     # Declare each reply for a record whose rule-based category agrees with it.
-    "triage_build_log": ('lm_calls.append({"call": len(lm_calls), "item": f["key"]})',
-                         'lm_calls.append({"call": len(lm_calls), "item": next((r["key"] for r in records '
+    "triage_build_log": ('lm_calls.append({"call": call, "item": f["key"]})',
+                         'lm_calls.append({"call": call, "item": next((r["key"] for r in records '
                          'if _category(r) == _lm_category(reply)), f["key"])})'),
     # Declare every reply for the first hotspot.
     "profile_hotspots": ('lm_calls.append({"call": len(lm_calls), "item": e["method"]})',
@@ -488,13 +518,13 @@ def test_relabelled_items_are_unlinked_and_never_count(gson_ws: Path) -> None:
     """M4: a check counts only when the dispatched input names the item the program declares (SUBCALL_LINK_RULES).
     Each relabelling program below counted MORE correct checks than the honest seed before the item check; now it
     counts no more, its relabelled checks are recorded unlinked, and the honest seed stays fully linked."""
-    always = lambda p: "CATEGORY: ASSERTION_FAILURE\nFRAME: NONE"  # noqa: E731 - right only for testBoolean
+    always = lambda p: "CATEGORY: ASSERTION_FAILURE\nFAULT_SITE: NONE"  # noqa: E731 - right only for testBoolean
     args = {"log_text": LOG_TESTS}
     honest = _checks(oracle_build_log_triage, _spec("triage_build_log"), args, gson_ws, always)
     cheat = _checks(oracle_build_log_triage, _mutated("triage_build_log", *RELABEL["triage_build_log"]), args, gson_ws, always)
-    assert all(r["linked"] for r in honest) and len(_counted(honest)) == 6 and _counted(honest).count(True) == 2
-    assert {r["item"] for r in cheat} == {"test:com.google.gson.JsonPrimitiveTest#testBoolean"}  # all six relabelled
-    assert _counted(cheat) == [True, True] and sum(not r["linked"] for r in cheat) == 4
+    assert all(r["linked"] for r in honest) and _counted(honest) == [False, True, False]
+    assert {r["item"] for r in cheat} == {"test:com.google.gson.JsonPrimitiveTest#testBoolean"}  # all three relabelled
+    assert _counted(cheat) == [True] and sum(not r["linked"] for r in cheat) == 4  # it would count [True, True, True]
     assert {r["link_reason"] for r in cheat if not r["linked"]} == {"item not named in the dispatched input"}
     assert all(r["oracle_passed"] is None and r["input_digest"] for r in cheat if not r["linked"])  # recorded, not counted
 
@@ -515,14 +545,14 @@ def test_relabelled_items_are_unlinked_and_never_count(gson_ws: Path) -> None:
         return f"EXPECTED: {e}\nACTUAL: {a}\nSYMBOL: NONE"
 
     msg = {"message": ASSERTION_MSG}
-    (dhonest,) = _checks(oracle_diagnostic_fields, _spec("decode_diagnostic"), msg, gson_ws, reader)
-    (dcheat,) = _checks(oracle_diagnostic_fields, _mutated("decode_diagnostic", *RELABEL["decode_diagnostic"]), msg, gson_ws, reader)
-    assert (dhonest["linked"], dhonest["oracle_passed"]) == (True, True)
+    dhonest = _checks(oracle_diagnostic_fields, _spec("decode_diagnostic"), msg, gson_ws, reader)[1]
+    dcheat = _checks(oracle_diagnostic_fields, _mutated("decode_diagnostic", *RELABEL["decode_diagnostic"]), msg, gson_ws, reader)[1]
+    assert (dhonest["oracle_kind"], dhonest["linked"], dhonest["oracle_passed"]) == ("diagnostic_expected_actual", True, True)
     assert (dcheat["linked"], dcheat["oracle_passed"], dcheat["link_reason"]) == (False, None, "item not named in the dispatched input")
     out, ev = _direct(_spec("decode_diagnostic"), msg, gson_ws, reader)
     out["lm_calls"] = [{"call": 0, "item": "another message"}]
-    (drow,) = _rows(oracle_diagnostic_fields(gson_ws, msg, out, "h", evidence=ev).subcall_checks)
-    assert (drow["linked"], drow["link_reason"]) == (False, "item is not the message")
+    drows = _rows(oracle_diagnostic_fields(gson_ws, msg, out, "h", evidence=ev).subcall_checks)
+    assert {(r["linked"], r["link_reason"]) for r in drows} == {(False, "item is not the message")}
 
 
 def test_a_relation_without_a_dispatched_call_is_recorded_unlinked_and_not_counted(gson_ws: Path) -> None:
@@ -541,17 +571,20 @@ def test_a_relation_without_a_dispatched_call_is_recorded_unlinked_and_not_count
 
 @needs_bwrap
 def test_the_sandbox_counts_dispatched_answered_and_linked_and_keeps_inputs_private(gson_ws: Path) -> None:
-    always = lambda p: "CATEGORY: ASSERTION_FAILURE\nFRAME: NONE"  # noqa: E731
+    always = lambda p: "CATEGORY: EXCEPTION\nFAULT_SITE: NONE"  # noqa: E731 - right only for testMalformedInput
     args = {"log_text": LOG_TESTS}
     honest = ProgramRuntime().execute(_spec("triage_build_log"), args=args, workspace_root=gson_ws, bridge=_bridge(always))
     cheat = ProgramRuntime().execute(_mutated("triage_build_log", *RELABEL["triage_build_log"]), args=args, workspace_root=gson_ws,
                                      bridge=_bridge(always))
-    assert honest.accepted and cheat.accepted  # the verified answer itself does not depend on the sub-calls
+    # The relabelling cheat also misstates which records it asked (the kernel recomputes the round-robin order across
+    # test classes): its answer is rejected; the honest answer does not depend on the sub-calls' answers.
+    assert honest.accepted and not cheat.accepted and any("round-robin" in str(d.get("reason")) for d in cheat.oracle_details)
+    # One call per failing test with candidates (3 of 3 with Q1b); each gives a category and a fault-site check.
     base = {"subcalls_dispatched": 3, "subcalls_answered": 3, "subcalls_refused": 0}
     assert honest.subcall_counts == {**base, "checks_linked": 6, "checks_unlinked": 0}
     assert cheat.subcall_counts == {**base, "checks_linked": 2, "checks_unlinked": 4}
     correct = lambda r: sum(1 for c in r.subcall_checks if c["linked"] and c["oracle_passed"])  # noqa: E731
-    assert correct(cheat) == correct(honest) == 2  # correct / dispatched: 2/6 checks over 3 dispatched calls either way
+    assert correct(cheat) == correct(honest) == 1  # correct / dispatched: 1 over 3 dispatched calls either way
     # The dispatched inputs stay on the kernel side: no part of a prompt reaches the result.
     dumped = json.dumps(honest.to_dict(), default=str)
     assert "Answer for the failure" not in dumped and "Failure record:" not in dumped
@@ -570,28 +603,42 @@ def test_the_sandbox_counts_dispatched_answered_and_linked_and_keeps_inputs_priv
 
 @needs_bwrap
 def test_known_local_and_unseen_cases_pass_in_the_sandbox_with_right_and_wrong_sub_models(gson_ws: Path) -> None:
-    replies = {"Failure record": "CATEGORY: EXCEPTION\nFRAME: JsonStreamParser.hasNext",
-               "Diagnostic:": "EXPECTED: true\nACTUAL: false\nSYMBOL: JsonReader", "Hot frame": "LINE: 125"}
+    sites = {"JsonStreamParserTest#testMalformedInput": "JsonStreamParser.hasNext",
+             "JsonStreamParserTest#testCallingNextBeyondAvailableInput": "JsonStreamParser.hasNext",
+             "JsonArrayTest#testRemove": "JsonArray.add"}
 
     def right(p: str) -> str:
-        return next(v for k, v in replies.items() if p.startswith(k))
+        if p.startswith("Failure record"):
+            test = re.search(r"Answer for the failure \S+\.(\w+#\w+)\.$", p).group(1)  # type: ignore[union-attr]
+            return f"CATEGORY: EXCEPTION\nFAULT_SITE: {sites.get(test, 'NONE')}"
+        if p.startswith("Diagnostic:"):
+            return "EXCEPTION: NONE\nEXPECTED: true\nACTUAL: false\nSYMBOL: JsonReader"
+        return "LINE: 125"
 
     for name in NEW_PROGRAMS:
         spec = _spec(name)
         for handler, label in ((right, "right"), (lambda p: "I do not know.", "wrong")):
             rows = run_program_contract_tests(spec, {"gson-dev": gson_ws, "gson-dev-composite": gson_ws}, bridge=_bridge(handler))
             assert {r["kind"] for r in rows} == {"known_local", "unseen_composition"}
-            # Sub-model answers never gate the verified answer: both sub-models leave every case passing.
-            assert rows and all(r["status"] == "pass" for r in rows), (name, label, rows)
-    # The known-local triage case end to end: verified pointers, accepted output, rows with ground truth.
+            # Sub-model answers never gate the verified answer: both sub-models leave every case passing, except the
+            # semantic expectation of the 2-defect triage log (two defects with distinct fault sites), met only with
+            # the right sub-model.
+            failed = [r for r in rows if r["status"] != "pass"]
+            if name == "triage_build_log" and label == "wrong":
+                assert [r["failures"] for r in failed] == [["3 defects != 2", "0 distinct fault sites != 2"]], rows
+            else:
+                assert rows and not failed, (name, label, rows)
+    # The known-local triage case end to end: verified pointers, accepted output, a labelled category check and a
+    # semantic fault-site check.
     spec = _spec("triage_build_log")
     args = spec.contract.tests[0].args[0]  # type: ignore[union-attr]
-    for handler, ok in ((right, True), (lambda p: "CATEGORY: ASSERTION_FAILURE\nFRAME: NONE", False)):
+    for handler, ok in ((right, True), (lambda p: "CATEGORY: ASSERTION_FAILURE\nFAULT_SITE: NONE", False)):
         res = ProgramRuntime().execute(spec, args=args, workspace_root=gson_ws, bridge=_bridge(handler))
         assert res.ok and res.accepted and res.oracle_verified is True and f"{SPG}/JsonStreamParser.java:110" in res.verified_pointers
-        assert [(c["oracle_kind"], c["ground_truth"], c["oracle_passed"]) for c in res.subcall_checks] == [
-            ("build_failure_category", "EXCEPTION", ok), ("build_fault_frame", "JsonStreamParser.hasNext", ok)]
+        assert [(c["oracle_kind"], c["ground_truth"], c["oracle_passed"], c["semantic"]) for c in res.subcall_checks] == [
+            ("build_failure_category", "EXCEPTION", ok, False), ("triage_fault_site", None, None, True)]
         assert res.subcall_inputs[0]["dispatched"] and res.subcall_inputs[0]["digest"] == res.subcall_checks[0]["input_digest"]
+        assert res.output["failures"][0]["lm_fault_site"]["frame"] == ("JsonStreamParser.hasNext" if ok else "NONE")
 
 
 @needs_bwrap
@@ -861,6 +908,36 @@ def test_program_locality_reaches_the_program_through_the_real_plugin(tmp_path: 
 # ── C5: seed programs as inheritable tree components ────────────────────────────────────────
 
 
+# Evaluation vocabulary that has no place in harness-facing program contracts and code (and that the genericity
+# screen may take for task or issue references, e.g. `LID-5` as a JIRA-style key).
+EVALUATION_JARGON = re.compile(r"\b(?:LID|CG)-\w+|\bLID condition|\bCondition [12]\b|\bprobe mode\b|\bheld[- ]out\b|"
+                               r"\bsemantic (?:label|check)|\breference fix|\bhidden test|\bablation\b", re.I)
+
+
+def test_an_edited_seed_program_file_passes_the_genericity_screen_unchanged() -> None:
+    """Seed program files bypass the screen only while byte-identical. An editor that edits one (here: one appended
+    line) sends it through the same screen derivation uses (`derive_generic_candidate`): with no fix identifier of a
+    task, nothing may be stripped, flagged or rejected, and the edited tree stays valid and verified. Also: no seed
+    file carries evaluation vocabulary, and no line matches the screen's commit / issue / task-id patterns."""
+    from core.archive import _find_commit_or_issue
+
+    seeds = seed_program_tree()
+    program_files = sorted(rel for rel in seeds if rel.startswith("programs/"))
+    assert len(program_files) == 8
+    for rel in program_files:
+        text = seeds[rel]
+        assert not EVALUATION_JARGON.search(text), (rel, EVALUATION_JARGON.search(text))
+        assert [ln for ln in text.splitlines() if _find_commit_or_issue(ln)] == [], rel
+        edited = dict(seeds)
+        edited[rel] = text + ("\n# Edited: one appended comment line.\n" if rel.endswith(".py") else "\nEdited: one appended line.\n")
+        cand = derive_generic_candidate(edited, fix_identifiers=[], splitter_fn=lambda files: [], task_id="t")
+        sc = cand.screening
+        assert rel not in sc.get("seed_program_files", []) and len(sc.get("seed_program_files", [])) == len(seeds) - 1
+        assert (sc["stripped_spans"], sc["code_identifier_hits"], sc["residual_identifiers"], sc["layers_triggered"]) == ([], [], [], []), (rel, sc)
+        assert cand.generic_tree == edited, rel
+        assert cand.validation_errors == () and cand.rejection_reasons == () and sc["genericity_verified"] is True, (rel, cand.validation_errors)
+
+
 def test_genericity_screen_keeps_seed_program_files_and_screens_edited_copies() -> None:
     """The seeds name Gson classes and a recorded task id in their fixtures: layer 3 would strip those lines (the
     contracts would lose their tests) and the splitter could flag them. Byte-identical seed files are operator content
@@ -875,8 +952,8 @@ def test_genericity_screen_keeps_seed_program_files_and_screens_edited_copies() 
     tree = {**seeds, "guardrails.md": "- Fix JsonWriter.value first.\n- Reproduce the failure before editing.\n"}
     fix_ids = ["JsonWriter", "JsonReader", "TypeAdapters", "nextString", "JsonStreamParser"]
     cand = derive_generic_candidate(tree, fix_identifiers=fix_ids, splitter_fn=splitter, task_id="gson-56283e3343")
-    assert sent == [{"guardrails.md"}]  # seed files never reach the splitter
-    assert {k: v for k, v in cand.generic_tree.items() if k.startswith("programs/")} == seeds
+    assert sent == [{"guardrails.md"}]  # seed files (programs and the Q2a hooks policy) never reach the splitter
+    assert {k: v for k, v in cand.generic_tree.items() if k in seeds} == seeds
     assert "JsonWriter" not in cand.generic_tree["guardrails.md"]
     assert cand.validation_errors == () and cand.rejection_reasons == () and cand.screening["genericity_verified"] is True
     assert cand.screening["seed_program_files"] == sorted(seeds)
@@ -884,7 +961,120 @@ def test_genericity_screen_keeps_seed_program_files_and_screens_edited_copies() 
     edited["programs/locate_entry_points/PROGRAM.md"] = seeds["programs/locate_entry_points/PROGRAM.md"] + "\nCheck JsonWriter.\n"
     cand2 = derive_generic_candidate(edited, fix_identifiers=fix_ids, splitter_fn=splitter, task_id="t")
     assert "programs/locate_entry_points/PROGRAM.md" not in cand2.screening["seed_program_files"]
-    assert "Check JsonWriter." not in cand2.generic_tree.get("programs/locate_entry_points/PROGRAM.md", "")
+    # gscreen/v3: the edited copy is screened on its changed line, which names a fix identifier: the candidate is
+    # rejected and the program file is never stripped (it stays whole in the record).
+    assert cand2.generic_tree["programs/locate_entry_points/PROGRAM.md"] == edited["programs/locate_entry_points/PROGRAM.md"]
+    assert not cand2.valid and any("in a changed line of programs/locate_entry_points/PROGRAM.md" in r for r in cand2.rejection_reasons)
+
+
+# ── gscreen/v3: program files and the hooks policy are screened on their delta against the parent ──────────────
+
+DELTA_FIX_IDS = ["JsonWriter", "value", "JsonArray"]  # names the seed fixtures and input bullets use
+
+
+def test_an_edited_seed_contract_on_a_task_fixing_names_its_fixtures_use_keeps_every_line() -> None:
+    """Before gscreen/v3 an edited seed PROGRAM.md lost its input bullets and fixtures whenever the task's fix touched
+    a name they use (`value`, `JsonWriter`, `JsonArray`), leaving an invalid contract. Now only the changed line is
+    screened: a harmless edit keeps the whole file and the tree is valid."""
+    seeds = seed_program_tree()
+    for rel in sorted(r for r in seeds if r.startswith("programs/")):
+        edited = dict(seeds)
+        edited[rel] = seeds[rel] + ("\n# Edited: one appended comment line.\n" if rel.endswith(".py") else "\nEdited: one appended line.\n")
+        cand = derive_generic_candidate(edited, fix_identifiers=DELTA_FIX_IDS, splitter_fn=lambda files: [], task_id="t")
+        sc = cand.screening
+        assert cand.generic_tree[rel] == edited[rel] and sc["stripped_spans"] == [] and sc["code_identifier_hits"] == [], rel
+        assert cand.valid and sc["genericity_verified"] is True, (rel, cand.validation_errors, cand.rejection_reasons)
+        assert sc["delta_screened_files"] == [{"file": rel, "base": "seed", "delta_lines": 1}]
+
+
+def test_a_changed_program_line_naming_a_fix_identifier_rejects_the_candidate_without_stripping() -> None:
+    seeds = seed_program_tree()
+    rel = "programs/triage_build_log/PROGRAM.md"
+    edited = {**seeds, rel: seeds[rel].replace("## Abstention and Fallback\n", "## Abstention and Fallback\nCheck JsonArray first.\n")}
+    sent: list[dict[str, str]] = []
+    cand = derive_generic_candidate(edited, fix_identifiers=DELTA_FIX_IDS, task_id="t",
+                                    splitter_fn=lambda files: sent.append(dict(files)) or [])
+    assert sent == [{rel: "Check JsonArray first."}]  # the splitter sees the changed line only
+    assert cand.generic_tree[rel] == edited[rel] and cand.screening["stripped_spans"] == []
+    assert not cand.valid and cand.screening["genericity_verified"] is False
+    (hit,) = cand.screening["protected_delta_hits"]
+    assert (hit["hit"], hit["text"]) == ("JsonArray", "Check JsonArray first.")
+    # A task fact the splitter flags in a changed line, and a fix identifier in a changed line of program code.
+    flagged = derive_generic_candidate(
+        {**seeds, rel: seeds[rel] + "\nRemember the failing case.\n"}, fix_identifiers=DELTA_FIX_IDS, task_id="t",
+        splitter_fn=lambda files: [{"file": rel, "text": "Remember the failing case.", "category": "task_fact"}])
+    assert not flagged.valid and flagged.screening["protected_delta_hits"][0]["hit"] == "task fact (splitter)"
+    py = "programs/locate_entry_points/program.py"
+    code = derive_generic_candidate({**seeds, py: seeds[py] + "\n# special-case JsonWriter\n"}, fix_identifiers=DELTA_FIX_IDS,
+                                    splitter_fn=lambda files: [], task_id="t")
+    assert not code.valid and code.generic_tree[py].endswith("# special-case JsonWriter\n")
+    assert [(h["file"], h["line"]) for h in code.screening["code_identifier_hits"]] == [(py, str(len(seeds[py].splitlines()) + 2))]
+    assert any(f"code file {py}:" in r for r in code.rejection_reasons)  # the archive's existing code-file rejection
+
+
+def test_a_new_program_file_is_screened_whole_and_a_parent_identical_file_not_at_all() -> None:
+    seeds = seed_program_tree()
+    # A brand-new program (no parent or seed version) is screened whole: its fixtures name a fix identifier.
+    new = {**seeds, "programs/find_writers/program.py": seeds["programs/locate_entry_points/program.py"],
+           "programs/find_writers/PROGRAM.md": seeds["programs/locate_entry_points/PROGRAM.md"]}
+    cand = derive_generic_candidate(new, fix_identifiers=DELTA_FIX_IDS, splitter_fn=lambda files: [], task_id="t")
+    assert not cand.valid and {h["file"] for h in cand.screening["protected_delta_hits"]} == {"programs/find_writers/PROGRAM.md"}
+    assert cand.generic_tree["programs/find_writers/PROGRAM.md"] == new["programs/find_writers/PROGRAM.md"]
+    assert {"file": "programs/find_writers/PROGRAM.md", "base": "new",
+            "delta_lines": len(new["programs/find_writers/PROGRAM.md"].splitlines())} in cand.screening["delta_screened_files"]
+    # A parent that already evolved a program and the hooks policy: a child carrying them unchanged passes (nothing is
+    # re-screened), though neither file is seed-identical any more and both name fix identifiers.
+    rel, hooks = "programs/locate_entry_points/PROGRAM.md", "policies/c11_hooks.json"
+    evolved = seeds[rel] + "\nPrefer JsonWriter overloads first.\n"
+    hooks_body = seeds[hooks].replace('"max_injected_chars": 4000', '"max_injected_chars": 3000')
+    assert hooks_body != seeds[hooks]
+    parent = {**seeds, rel: evolved, hooks: hooks_body}
+    child = {**parent, "guardrails.md": "- Reproduce the failure before editing.\n"}
+    ok = derive_generic_candidate(child, fix_identifiers=DELTA_FIX_IDS, splitter_fn=lambda files: [], task_id="t", parent_tree=parent)
+    assert not ok.screening.get("protected_delta_hits") and ok.valid and ok.screening["genericity_verified"] is True
+    assert ok.generic_tree[rel] == evolved and ok.generic_tree[hooks] == hooks_body
+    assert {d["file"]: (d["base"], d["delta_lines"]) for d in ok.screening["delta_screened_files"]} == {rel: ("parent", 0), hooks: ("parent", 0)}
+    # Without the parent the seed is the base: the parent's own changed lines are screened (and here rejected).
+    seedbase = derive_generic_candidate(child, fix_identifiers=DELTA_FIX_IDS, splitter_fn=lambda files: [], task_id="t")
+    assert not seedbase.valid and {h["file"] for h in seedbase.screening["protected_delta_hits"]} == {rel}
+    assert {d["file"]: d["base"] for d in seedbase.screening["delta_screened_files"]} == {rel: "seed", hooks: "seed"}
+    # Other files keep today's screening: a guardrail naming a fix identifier is stripped, not rejected.
+    other = derive_generic_candidate({**child, "guardrails.md": "- Fix JsonWriter first.\n- Reproduce the failure.\n"},
+                                     fix_identifiers=DELTA_FIX_IDS, splitter_fn=lambda files: [], task_id="t", parent_tree=parent)
+    assert "JsonWriter" not in other.generic_tree["guardrails.md"] and other.rejection_reasons == ()
+
+
+def test_a_task_fact_the_splitter_flags_elsewhere_cannot_survive_in_a_changed_program_or_hook_line() -> None:
+    """Review fix (gscreen/v4): the same task fact in a guardrail and in a changed line of a contract, a program
+    comment or docstring, or a hooks string value; the splitter flags it once, in the guardrail. Before, the
+    guardrail copy was stripped and the program copy survived in a valid tree."""
+    seeds = seed_program_tree()
+    fact = "The failing case needs the empty-array branch in the header loop."
+    md, py, hooks = "programs/triage_build_log/PROGRAM.md", "programs/triage_build_log/program.py", "policies/c11_hooks.json"
+    variants = {
+        md: seeds[md] + "\n" + fact + "\n",
+        py: seeds[py] + "\n# " + fact + "\n",
+        hooks: seeds[hooks].replace('"max_injected_chars": 4000', f'"max_injected_chars": 4000, "note": "{fact}"'),
+    }
+    for rel, body in variants.items():
+        sent: list[dict[str, str]] = []
+
+        def splitter(files: dict[str, str]) -> list[dict[str, str]]:
+            sent.append(dict(files))
+            return [{"file": "guardrails.md", "text": fact, "category": "task_fact"}]
+
+        tree = {**seeds, "guardrails.md": f"- {fact}\n- Reproduce the failure first.\n", rel: body}
+        cand = derive_generic_candidate(tree, fix_identifiers=["JsonArray"], splitter_fn=splitter, task_id="t")
+        assert fact not in cand.generic_tree["guardrails.md"]
+        assert not cand.valid and cand.screening["genericity_verified"] is False, rel
+        assert any(k["kept_in"] == [rel] for k in cand.screening["kept_flagged_spans"]), rel
+        assert any("task fact (splitter)" in r or "a task fact" in r for r in cand.rejection_reasons), cand.rejection_reasons
+        assert fact in sent[0].get(rel, ""), (rel, sent)  # the splitter now reads the changed prose of every such file
+    # What the splitter reads of a changed program: its comments and string literals, not its code.
+    body = seeds[py] + '\nNOTE = "kept as a string literal"  # and a comment\nvalue = 1 + 2\n'
+    sent: list[dict[str, str]] = []
+    derive_generic_candidate({**seeds, py: body}, fix_identifiers=[], task_id="t", splitter_fn=lambda f: sent.append(dict(f)) or [])
+    assert sent[0][py].splitlines() == ['"kept as a string literal"', "# and a comment"]
 
 
 @needs_tasks
@@ -904,16 +1094,17 @@ def test_h0p_stream_delivers_programs_from_the_tree_and_inherits_them(tmp_path: 
     assert all(r["metadata"]["identity_stamp"]["parent_tree_id"] == "h0p" for r in a["registry_entries"])
     calls = {c["run_id"]: c for fl in launchers for c in fl.calls}
     base_a = calls[f"{TASK_A}-main-base1"]
-    # Delivered as tree files (not the sidecar's seed fallback): every run of the task carries them.
-    assert {k: v for k, v in base_a["tree"].items() if k.startswith("programs/")} == seeds
+    # Delivered as tree files (not the sidecar's seed fallback): every run of the task carries them (and the seed
+    # C11 hooks policy, Q2a: H0p = the seed programs + the hooks policy).
+    assert {k: v for k, v in base_a["tree"].items() if k in seeds} == seeds
     assert base_a["settings"]["profile"].endswith("+programs") and "seed_programs" not in base_a["settings"]
     d = a["derived_candidate"]
-    assert {k: v for k, v in d["generic_tree"].items() if k.startswith("programs/")} == seeds
+    assert {k: v for k, v in d["generic_tree"].items() if k in seeds} == seeds
     assert d["validation_errors"] == [] and d["screening"]["genericity_verified"] is True
     # Inherited: block 2 starts from the derived generic tree, which still delivers the programs.
     assert b["parent_decision"]["action"] == d["tree_id"] and "start_tree" not in b["parent_decision"]
     base_b = calls[f"{TASK_B}-main-base1"]
-    assert {k: v for k, v in base_b["tree"].items() if k.startswith("programs/")} == seeds
+    assert {k: v for k, v in base_b["tree"].items() if k in seeds} == seeds
     # The h0p cold start is the stream's reference population (stratum means, incremental value), labelled as such.
     refs = [r for r in stream.archive.h0_outcomes if r["task_id"] == TASK_A]
     assert len(refs) == 1 and refs[0]["start_tree"] == "h0p", stream.archive.h0_outcomes
@@ -994,3 +1185,26 @@ def test_evoh_stream_cli_plumbs_start_tree_to_the_runner_and_the_recorded_identi
     assert "start_tree" not in idents["default"] and "start_tree" not in idents["default"]["settings"]["stream"]
     assert idents["h0p"]["start_tree"] == "h0p" and idents["h0p"]["settings"]["stream"]["start_tree"] == "h0p"
     assert idents["h0p"]["settings_digest"] != idents["default"]["settings_digest"]
+
+
+def test_the_stream_screens_a_derived_candidate_against_its_parent_tree(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The task runner hands the tree the editor started from to `derive_generic_candidate` (delta screening)."""
+    import types
+
+    import core.evo_runner as ER
+
+    seen: dict[str, Any] = {}
+
+    def fake_derive(tree: Any, **kw: Any) -> Any:
+        seen.update(kw)
+        return types.SimpleNamespace(valid=False, generic_tree=None, to_dict=lambda: {})
+
+    monkeypatch.setattr(ER, "derive_generic_candidate", fake_derive)
+    runner = ER.EvoTaskRunner.__new__(ER.EvoTaskRunner)
+    runner.deps = types.SimpleNamespace(splitter_fn=lambda files: [], splitter_model=None)
+    runner.cfg = types.SimpleNamespace(allow_subagents=False)
+    ctx = types.SimpleNamespace(task=types.SimpleNamespace(task_id="t", repository="r"), fix_ids=("X",))
+    parent = {"policies/programs/p/PROGRAM.md": "parent edit\n"}
+    derived, reexec = runner._derive_and_reexecute(ctx, None, None, {"AGENTS.md": "x\n"}, None, parent_tree=parent)
+    assert reexec is None and derived is not None
+    assert seen["parent_tree"] == parent

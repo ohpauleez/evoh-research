@@ -1,0 +1,45 @@
+# Pilot-B configuration: EVALUATIONS AND PROBE MODE ONLY. NEVER pass it to `evoh stream`.
+# (Pilot B's stream, track B, runs with work/evoh-b/lid-eval/evoh-lid-eval.toml.)
+#
+# This file is a copy of work/evoh-b/lid-eval/evoh-lid-eval.toml (one explicit --config layer cannot include another),
+# with every key identical except two additions:
+#   - [paths] manifests: + the pilot-B addendum (6 DEV 3-fault composites, `cg_role: pilot_development`,
+#     `learning_eligible: false`; `frozen_eval` runs them under purpose pilot or reference only, and streams withhold
+#     them through `heldout_pool.stream_withheld_reason`);
+#   - [paths] task_roots: + the private pilot-B triples bundle root (outside every git work tree).
+# Path values are rewritten one directory deeper (this file lives in pilot-b/), so they resolve to the same files.
+# Relative paths are relative to this file. Pass it explicitly:
+#   evoh eval spec|run --config work/evoh-b/lid-eval/pilot-b/evoh-pilot-b.toml ...
+#   evoh eval probe spec|run --config work/evoh-b/lid-eval/pilot-b/evoh-pilot-b.toml ...
+
+[paths]
+task_roots = [
+  "../../../evoh-a-pilot/tasks",   # the 7 Gson pilot DEV groups (Maven bundles)
+  "../../../evoh-p-track/tasks",   # P-track fault, logprof and raf bundles (DEV, HOLDOUT, VAULT: routed by the manifests)
+  "${HOME}/scratch/evoh-lid-eval-private/pilot-b/triples",   # pilot B: the 6 DEV triples (private bundles)
+]
+manifests = [
+  "../../../evoh-p-track/assignment/manifest.json",
+  "../../../evoh-p-track/assignment/addendum-2026-12-07-logprof.json",
+  "../../assignment/addendum-2026-12-08-evoh-b.json",
+  "addendum-pilot-b-triples.json",   # pilot B: `cg_role: pilot_development` DEV triples (evaluations and probe only)
+]
+initial_fitness_version = "../../fitness/fitness_version.json"
+registry_roots = ["../../../evoh-a-pilot", "../../../evoh-p-track"]
+probe_evals = [
+  "../../../evoh-a-pilot/author-study-20261204T230000Z/probe_eval/probe_eval.json",
+  "../../../evoh-a-pilot/author-study-20261204T230000Z/probe_eval_v2/probe_eval.json",
+  "../../../evoh-a-pilot/author-study-lean-20261205T112951Z/probe_eval/probe_eval.json",
+]
+heldout_exposure = "../../assignment/heldout-exposure.json"
+
+[toolchain]
+java_home = "/usr/lib/jvm/java-21-openjdk-amd64"
+mvn = "../../../../.opencode/tooling/domain-selection/revision2/maven-home-answer-free/wrapper/dists/apache-maven-3.9.11/a2d47e15/bin/mvn"
+m2_repo = "../../../../.opencode/tooling/domain-selection/revision2/m2-answer-free"
+
+[stream]
+start_tree = "h0p"
+
+[mechanisms]
+lesson_randomization = true

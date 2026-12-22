@@ -1,0 +1,940 @@
+{
+ "schema": "evoh.pool_manifest/v1",
+ "created": "2026-12-19",
+ "split": "PROSPECTIVE",
+ "panel": "probe_only",
+ "note": "Probe-only held-out panel (lid-eval): fresh single faults and pairs of them, measured in probe mode only, never in an executor run; ids, groups and digests only. Extract the archive only to evaluate, never where an agent under development can read it. Public re-seal 2026-12-22: host paths in bundle metadata (task_meta.json) were replaced by logical roots; task content is byte-identical; see public-reseal-2026-12-22.json for the original digests.",
+ "addendum_of": {
+  "name": "pool-manifest.json",
+  "manifest_sha256": "b9fe6dd4812ac352288e22dbdf245b1e4da7c5ad7a99464d2df964f2dfe5189f",
+  "archive_sha256": "a6953a3f18988c2cec41007a3a7b59c9615815c075605dfa0946d23902e42730"
+ },
+ "panel_rule": {
+  "rule": "one target per method id, each single its own group (HMAC of the target method under the pool key); the first `count` screen-eligible singles by HMAC-SHA256(seed, group_id)",
+  "seed": "evoh-b.lid-eval.probe-panel.v1",
+  "count": 40,
+  "available": 41,
+  "surplus": 1,
+  "key_sha256": "c71ccf9c1458d4dbc9573d04270fe20a4d244f0da02de8d86ba2f26cec04528e"
+ },
+ "exclusions": {
+  "name": "probe-exclusions.json",
+  "exclusions_sha256": "9f733b44cee9cb63f7a3128fba323441a572ff862cdda6a6bfc9c266f8decf2c",
+  "categories": [
+   "dev",
+   "heldout",
+   "prior_pool_tasks",
+   "prior_pool_attempted"
+  ],
+  "reattempts_allowed": false
+ },
+ "generation": {
+  "runs": 4,
+  "evaluated_runs": 4,
+  "generator_models": [
+   "github-copilot/gemini-4-neon"
+  ],
+  "executor_families": [
+   "openai"
+  ],
+  "head_shas": [
+   "2bc8b5ea5b4a229e07f7823325434c91219633ac"
+  ],
+  "targets": 108,
+  "validated": 44,
+  "spent_usd": 4.9865,
+  "batches": 4,
+  "target_runs": [
+   {
+    "count": 40,
+    "keep_rate": 0.41379310344827586,
+    "target_seed": "evoh-b.lid-eval.faults.v1",
+    "head_sha": "2bc8b5ea5b4a229e07f7823325434c91219633ac",
+    "module": "gson",
+    "filters": {
+     "min_lines": 3,
+     "max_lines": 60,
+     "per_file": null,
+     "min_coverage": 0.0,
+     "one_target_per_method": true
+    }
+   }
+  ]
+ },
+ "archive": {
+  "name": "probe-pool.tar.zst",
+  "sha256": "313f71355d5a8ac0a12bd747c611808acbb2168acaab216f16522961437a4960",
+  "bytes": 1216508,
+  "format": "tar+zstd (--long=27)"
+ },
+ "counts": {
+  "probe_only": {
+   "single": 40,
+   "composite2": 19
+  }
+ },
+ "rows": [
+  {
+   "task_id": "gson-fault-046214ceb6",
+   "group_id": "pgrp-1dc213401ec9",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-046214ceb6",
+   "content_digest": "sha256:70807450117ad61e7f54d9b7d3da6a4f42e6c9ca22bf3b89f11304d1123db1b5",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-0a060472e1",
+   "group_id": "pgrp-db76f5562cf3",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-0a060472e1",
+   "content_digest": "sha256:54ff140bc24b55e2743bb3ac319141dd5f6163dd3ea26779050b9326bab81da3",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-13b3c5833e",
+   "group_id": "pgrp-2340a54ad056",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-13b3c5833e",
+   "content_digest": "sha256:6c5783165cd760f079436b2854cb03efc18ea31d94a9df6c4661c1512807becd",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-13e3f3f24c",
+   "group_id": "pgrp-311f02379925",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-13e3f3f24c",
+   "content_digest": "sha256:514ff177385111f94951df30cda4ecddb13317156eb2ee7008fc80b4573a3774",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-2000bfd4e1",
+   "group_id": "pgrp-9f9d2281585d",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-2000bfd4e1",
+   "content_digest": "sha256:2f765bba1cbb2595bff4e348928e1c152c65fcefc97dc26a7b58c9c27ea2aa62",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-203da25b5a",
+   "group_id": "pgrp-836e08244f02",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-203da25b5a",
+   "content_digest": "sha256:47bbee27fe3c3517a31f0d40386018454db5033f4f5259a6c1b24555a85eb3b2",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-20e5f6fb80",
+   "group_id": "pgrp-ba191320cc07",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-20e5f6fb80",
+   "content_digest": "sha256:6882cc3730c05ff3f59aec1590a50869ee936628c588c351f3c29b8f9c542420",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-2281f0ad32",
+   "group_id": "pgrp-cd04f2c1a0bf",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-2281f0ad32",
+   "content_digest": "sha256:a5226246c18022cfbe240071ccd7b178bac82cf226176044b76f6023e8f58304",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-2df038163e",
+   "group_id": "pgrp-a85a645bf78a",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-2df038163e",
+   "content_digest": "sha256:5383ea157f2541345006f2c3685f2f94fdb1dd8a2077a4af6a1a1e82ac25272c",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-37e365b40d",
+   "group_id": "pgrp-1fff3bf88872",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-37e365b40d",
+   "content_digest": "sha256:3bd02357ca4cd55e2dd8c26515f53872d039d09322ec3f31ee8fb17677b85c82",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-3a10b5b1e6",
+   "group_id": "pgrp-6bac1e8ba332",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-3a10b5b1e6",
+   "content_digest": "sha256:d44f70d8b8fa95dcde60a9b6d8c2049c0ac835d036574c102f19cb314e23b8dd",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-42d16d8780",
+   "group_id": "pgrp-8b9de68edee6",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-42d16d8780",
+   "content_digest": "sha256:d1060588b0fcc9c0fe11f97abe9a24c9c77e4d8c134a113b54a634d5bbddf79c",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-4648620aed",
+   "group_id": "pgrp-621301a56295",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-4648620aed",
+   "content_digest": "sha256:42240af52ab47d3eaccd7f4f6aa58fe8eb2f3754b87f426a23c614dbb1ed4341",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-46c5460e45",
+   "group_id": "pgrp-a7c8b6aa3f0d",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-46c5460e45",
+   "content_digest": "sha256:af855b33064234192000584d74bc64cf52149c2239e848b8941795ded6bf0d7f",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-4c37f293bf",
+   "group_id": "pgrp-d058494e41f6",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-4c37f293bf",
+   "content_digest": "sha256:f69b55f3b9dd0764878a25d65533730f7e528fc7fe06a93f3568d81f5fd165bd",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-4cec169879",
+   "group_id": "pgrp-bf79a6d1bcab",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-4cec169879",
+   "content_digest": "sha256:9204d4de87ab8d9c1e4a6f17345b4506cf06a721d622264f2c3079f00ed65223",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-50a7557c7b",
+   "group_id": "pgrp-83ebc027261e",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-50a7557c7b",
+   "content_digest": "sha256:1b8707dd21b7c3a5b1d26fd76495f1129d136c918384800371ef94bd4bd01518",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-5736977a0d",
+   "group_id": "pgrp-631853ea2ad6",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-5736977a0d",
+   "content_digest": "sha256:103f70b8ef95d75055f9967135336a24568f92c6a00030a096e578237b268fd9",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-59f9122f4b",
+   "group_id": "pgrp-63ec1f5e7731",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-59f9122f4b",
+   "content_digest": "sha256:a3106d3ae1ff29163594196e6d8f8d73d21ba94d81de742e03c1b81fa03b7b4c",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-5edcdd12ce",
+   "group_id": "pgrp-e6977ca9f862",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-5edcdd12ce",
+   "content_digest": "sha256:a11a94e94e2b2a9d510be58626280b1c440f9aab99df3227eebe75a5617b4ae4",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-742978f975",
+   "group_id": "pgrp-ee4bc7ff2ba0",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-742978f975",
+   "content_digest": "sha256:a51099fceeaa1a755a708ffc3f1e81018ebaf9ac7cbb85e3ee8753c4a711a249",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-7c1c843e2c",
+   "group_id": "pgrp-2326ad2cdabd",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-7c1c843e2c",
+   "content_digest": "sha256:311d79d7a09d2e90d870550ed8840f24804bb1a3d4ef4e5a4576fe75076ba314",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-7c2fe943a8",
+   "group_id": "pgrp-663fa540468d",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-7c2fe943a8",
+   "content_digest": "sha256:1a4f2d89f9641282e760813fd992d8365ad5342677fd12d16e73689be1be167d",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-7df28efaa2",
+   "group_id": "pgrp-9f91808c8938",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-7df28efaa2",
+   "content_digest": "sha256:119cb6f12c16113990a78ab022bc42b17593b26ccf4cd7297ba1676ded05df09",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-834f255e8d",
+   "group_id": "pgrp-477364acdf1d",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-834f255e8d",
+   "content_digest": "sha256:94b2e0aabc50faadcb5634c31b31ed41c53d484aa6a9470583f45dfcc6f33647",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-88b12a85d1",
+   "group_id": "pgrp-43876cf05122",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-88b12a85d1",
+   "content_digest": "sha256:7502e3389b7d454262c5631b3c439eb1673296688a05773b6c8570d05c00544e",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-8a433a5b03",
+   "group_id": "pgrp-3ef80aee00d8",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-8a433a5b03",
+   "content_digest": "sha256:8b80e2b9f623b8aaf7b20a5770bcb1a4d98918888016d5fb7061649b74d74a6f",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-8f46ff8de0",
+   "group_id": "pgrp-04cbcb9a0fe3",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-8f46ff8de0",
+   "content_digest": "sha256:1a93f3a470a67ddabb33490bfa55d99c2fee4ec8b8a4338c7a985a82a2cd5fa7",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-a9cb40164b",
+   "group_id": "pgrp-91106873aa7c",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-a9cb40164b",
+   "content_digest": "sha256:12ee7a9847772f93a3b898472465b77fce92a337d729749b25c6f4a681db5e84",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-b02d7308c8",
+   "group_id": "pgrp-73538b773689",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-b02d7308c8",
+   "content_digest": "sha256:07cdbb431fca4e3d2b838f776a1d0a83859b10e8564137c5c4bcf876a3d3940a",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-b175504d5c",
+   "group_id": "pgrp-7508a9e590ab",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-b175504d5c",
+   "content_digest": "sha256:2a464d74efc074f3304896e7f8abd6b2896a518b88172ee424249e38adfad37b",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-b2cd3dd702",
+   "group_id": "pgrp-c41625fce93f",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-b2cd3dd702",
+   "content_digest": "sha256:b506f38a33f3b659185594634142576533aa9939287ed978487374a5ba9e9ac0",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-b3da2508d8",
+   "group_id": "pgrp-822f402f3acb",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-b3da2508d8",
+   "content_digest": "sha256:2fea1ae1e17807c2dfc7ff5a2ca3961761e76e95f280fe33169746e9325b2107",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-cc241e8825",
+   "group_id": "pgrp-a1a8e7992673",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-cc241e8825",
+   "content_digest": "sha256:53a27c4b9a9e72763c202ebc9f1a3b48ef173daf4a129dfce7ab70f35a3cb282",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-e6830b5737",
+   "group_id": "pgrp-56b304d3e592",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-e6830b5737",
+   "content_digest": "sha256:bfa9f5e043435b53defe411a2802dfa7efbd1dbe1e059da1243be5ef04d4ed4a",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-e94d53ae2e",
+   "group_id": "pgrp-abc9e765b3e7",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-e94d53ae2e",
+   "content_digest": "sha256:4856aeff06ddbdfd9476614d8754405a212256b7b6e93687f21347553a2ed4c6",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-f6930cb706",
+   "group_id": "pgrp-c91aea6c877e",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-f6930cb706",
+   "content_digest": "sha256:f2df21792fe8caa0faacd655fb0982a67c86889276867615b2202f706d20be14",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-f6fe0be377",
+   "group_id": "pgrp-601de1e98124",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-f6fe0be377",
+   "content_digest": "sha256:924f1aeda3b812377413caa2711fd7512ea6571d074c017706a1936cf296ba65",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-f9d4d38058",
+   "group_id": "pgrp-2e05be1cdfc2",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-f9d4d38058",
+   "content_digest": "sha256:411d99c9d8fc1284d8285219b15e67b8ddce20c22873ed569354d3658bc39ade",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-fault-fc33a959e0",
+   "group_id": "pgrp-42308d9764d2",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "single",
+   "constituents": [],
+   "cg_role": "known_primitive",
+   "bundle_relpath": "singles/gson-fault-fc33a959e0",
+   "content_digest": "sha256:54fab2d4aff1f7a98ef8f5d28fa9c2748e987b19c93280ab0a1b55626b600e04",
+   "learning_eligible": false
+  },
+  {
+   "task_id": "gson-composed-0ea0ec3486",
+   "group_id": "add-composed-0ea0ec3486",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "composite2",
+   "constituents": [
+    "gson-fault-50a7557c7b",
+    "gson-fault-7c1c843e2c"
+   ],
+   "cg_role": "unseen_combination",
+   "bundle_relpath": "composites/gson-composed-0ea0ec3486",
+   "content_digest": "sha256:236f71b84b7f7e0c73bcc00aeeaec869a71b0acde3479c0e5908d364b7bec70b",
+   "learning_eligible": false,
+   "ancestry_group_ids": [
+    "pgrp-83ebc027261e",
+    "pgrp-2326ad2cdabd"
+   ]
+  },
+  {
+   "task_id": "gson-composed-19b1bcb302",
+   "group_id": "add-composed-19b1bcb302",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "composite2",
+   "constituents": [
+    "gson-fault-2281f0ad32",
+    "gson-fault-834f255e8d"
+   ],
+   "cg_role": "unseen_combination",
+   "bundle_relpath": "composites/gson-composed-19b1bcb302",
+   "content_digest": "sha256:23fa12b1a4ce0b51896ded1cf1b850c861305c8d7f830ce354880f9e496db4cb",
+   "learning_eligible": false,
+   "ancestry_group_ids": [
+    "pgrp-cd04f2c1a0bf",
+    "pgrp-477364acdf1d"
+   ]
+  },
+  {
+   "task_id": "gson-composed-1e6cb20f73",
+   "group_id": "add-composed-1e6cb20f73",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "composite2",
+   "constituents": [
+    "gson-fault-5edcdd12ce",
+    "gson-fault-a9cb40164b"
+   ],
+   "cg_role": "unseen_combination",
+   "bundle_relpath": "composites/gson-composed-1e6cb20f73",
+   "content_digest": "sha256:566e83e6ee6c48dcf6f0e39db6f3bde8102bab45d6e405a303090f76b7c3f040",
+   "learning_eligible": false,
+   "ancestry_group_ids": [
+    "pgrp-e6977ca9f862",
+    "pgrp-91106873aa7c"
+   ]
+  },
+  {
+   "task_id": "gson-composed-2a145f3818",
+   "group_id": "add-composed-2a145f3818",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "composite2",
+   "constituents": [
+    "gson-fault-59f9122f4b",
+    "gson-fault-e6830b5737"
+   ],
+   "cg_role": "unseen_combination",
+   "bundle_relpath": "composites/gson-composed-2a145f3818",
+   "content_digest": "sha256:eb3ee8f554fc8651d609348df5d3d51be0bcbc2cbc41e982ae8412c56a547893",
+   "learning_eligible": false,
+   "ancestry_group_ids": [
+    "pgrp-63ec1f5e7731",
+    "pgrp-56b304d3e592"
+   ]
+  },
+  {
+   "task_id": "gson-composed-31a890fc4f",
+   "group_id": "add-composed-31a890fc4f",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "composite2",
+   "constituents": [
+    "gson-fault-5736977a0d",
+    "gson-fault-f9d4d38058"
+   ],
+   "cg_role": "unseen_combination",
+   "bundle_relpath": "composites/gson-composed-31a890fc4f",
+   "content_digest": "sha256:dfa14b50309f2a94578071858aa0da72feec1aa00da036e256a384b2a2c66648",
+   "learning_eligible": false,
+   "ancestry_group_ids": [
+    "pgrp-631853ea2ad6",
+    "pgrp-2e05be1cdfc2"
+   ]
+  },
+  {
+   "task_id": "gson-composed-35f05543a1",
+   "group_id": "add-composed-35f05543a1",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "composite2",
+   "constituents": [
+    "gson-fault-8a433a5b03",
+    "gson-fault-b02d7308c8"
+   ],
+   "cg_role": "unseen_combination",
+   "bundle_relpath": "composites/gson-composed-35f05543a1",
+   "content_digest": "sha256:30f0f4f2111e523eabef91c7325b8d649a4c270a8985b592b179f9925303c5c2",
+   "learning_eligible": false,
+   "ancestry_group_ids": [
+    "pgrp-3ef80aee00d8",
+    "pgrp-73538b773689"
+   ]
+  },
+  {
+   "task_id": "gson-composed-405255ca6e",
+   "group_id": "add-composed-405255ca6e",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "composite2",
+   "constituents": [
+    "gson-fault-4cec169879",
+    "gson-fault-7c2fe943a8"
+   ],
+   "cg_role": "unseen_combination",
+   "bundle_relpath": "composites/gson-composed-405255ca6e",
+   "content_digest": "sha256:0610dafc572c0ec67ec885b3d1e537be7760d40c963118dff0f2e0fdd5be31dd",
+   "learning_eligible": false,
+   "ancestry_group_ids": [
+    "pgrp-bf79a6d1bcab",
+    "pgrp-663fa540468d"
+   ]
+  },
+  {
+   "task_id": "gson-composed-40630dfcff",
+   "group_id": "add-composed-40630dfcff",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "composite2",
+   "constituents": [
+    "gson-fault-13b3c5833e",
+    "gson-fault-13e3f3f24c"
+   ],
+   "cg_role": "unseen_combination",
+   "bundle_relpath": "composites/gson-composed-40630dfcff",
+   "content_digest": "sha256:a8037a0d8bae44d1911a5e44a12de48346e42d491f9936bbfe374492fbf837f7",
+   "learning_eligible": false,
+   "ancestry_group_ids": [
+    "pgrp-2340a54ad056",
+    "pgrp-311f02379925"
+   ]
+  },
+  {
+   "task_id": "gson-composed-4bb70a7b98",
+   "group_id": "add-composed-4bb70a7b98",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "composite2",
+   "constituents": [
+    "gson-fault-0a060472e1",
+    "gson-fault-2df038163e"
+   ],
+   "cg_role": "unseen_combination",
+   "bundle_relpath": "composites/gson-composed-4bb70a7b98",
+   "content_digest": "sha256:94544db05c14be2ea76bf5e509a08b47f61843e33cdc70a71f2bb0709f896731",
+   "learning_eligible": false,
+   "ancestry_group_ids": [
+    "pgrp-db76f5562cf3",
+    "pgrp-a85a645bf78a"
+   ]
+  },
+  {
+   "task_id": "gson-composed-580220971c",
+   "group_id": "add-composed-580220971c",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "composite2",
+   "constituents": [
+    "gson-fault-42d16d8780",
+    "gson-fault-b3da2508d8"
+   ],
+   "cg_role": "unseen_combination",
+   "bundle_relpath": "composites/gson-composed-580220971c",
+   "content_digest": "sha256:a64a55032e5e8502ea81dedb7af4185c48f0654e70fff01ea0703db94900c75b",
+   "learning_eligible": false,
+   "ancestry_group_ids": [
+    "pgrp-8b9de68edee6",
+    "pgrp-822f402f3acb"
+   ]
+  },
+  {
+   "task_id": "gson-composed-623a3f9d4c",
+   "group_id": "add-composed-623a3f9d4c",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "composite2",
+   "constituents": [
+    "gson-fault-8f46ff8de0",
+    "gson-fault-b2cd3dd702"
+   ],
+   "cg_role": "unseen_combination",
+   "bundle_relpath": "composites/gson-composed-623a3f9d4c",
+   "content_digest": "sha256:468717d1cd35549c516609332952b3cd20fe746cad72672b4d2c8c48914dc519",
+   "learning_eligible": false,
+   "ancestry_group_ids": [
+    "pgrp-04cbcb9a0fe3",
+    "pgrp-c41625fce93f"
+   ]
+  },
+  {
+   "task_id": "gson-composed-7e0b56cf7c",
+   "group_id": "add-composed-7e0b56cf7c",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "composite2",
+   "constituents": [
+    "gson-fault-20e5f6fb80",
+    "gson-fault-742978f975"
+   ],
+   "cg_role": "unseen_combination",
+   "bundle_relpath": "composites/gson-composed-7e0b56cf7c",
+   "content_digest": "sha256:ac492e0b44612f4c79fd79349e907be146ac031e6f409b27ca7c52a475616973",
+   "learning_eligible": false,
+   "ancestry_group_ids": [
+    "pgrp-ba191320cc07",
+    "pgrp-ee4bc7ff2ba0"
+   ]
+  },
+  {
+   "task_id": "gson-composed-a1894a121d",
+   "group_id": "add-composed-a1894a121d",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "composite2",
+   "constituents": [
+    "gson-fault-4648620aed",
+    "gson-fault-f6930cb706"
+   ],
+   "cg_role": "unseen_combination",
+   "bundle_relpath": "composites/gson-composed-a1894a121d",
+   "content_digest": "sha256:c292a3cdadc233e930cbed7ec8e3237ce16fa82ab778f8b2ebb777efe4fce069",
+   "learning_eligible": false,
+   "ancestry_group_ids": [
+    "pgrp-621301a56295",
+    "pgrp-c91aea6c877e"
+   ]
+  },
+  {
+   "task_id": "gson-composed-a398d91e47",
+   "group_id": "add-composed-a398d91e47",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "composite2",
+   "constituents": [
+    "gson-fault-46c5460e45",
+    "gson-fault-e94d53ae2e"
+   ],
+   "cg_role": "unseen_combination",
+   "bundle_relpath": "composites/gson-composed-a398d91e47",
+   "content_digest": "sha256:1cab785c703fac0a76ae9e5bcb1d7d1f34d50727f1404fb4de53eb3d3a1cc4c8",
+   "learning_eligible": false,
+   "ancestry_group_ids": [
+    "pgrp-a7c8b6aa3f0d",
+    "pgrp-abc9e765b3e7"
+   ]
+  },
+  {
+   "task_id": "gson-composed-b20a04d544",
+   "group_id": "add-composed-b20a04d544",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "composite2",
+   "constituents": [
+    "gson-fault-7df28efaa2",
+    "gson-fault-88b12a85d1"
+   ],
+   "cg_role": "unseen_combination",
+   "bundle_relpath": "composites/gson-composed-b20a04d544",
+   "content_digest": "sha256:23b08d9dfdf49ab16414197a83ee4f8c96616b2687973135d02c2ee9ad50439e",
+   "learning_eligible": false,
+   "ancestry_group_ids": [
+    "pgrp-9f91808c8938",
+    "pgrp-43876cf05122"
+   ]
+  },
+  {
+   "task_id": "gson-composed-b7871a5020",
+   "group_id": "add-composed-b7871a5020",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "composite2",
+   "constituents": [
+    "gson-fault-046214ceb6",
+    "gson-fault-2000bfd4e1"
+   ],
+   "cg_role": "unseen_combination",
+   "bundle_relpath": "composites/gson-composed-b7871a5020",
+   "content_digest": "sha256:2fb0878e8a4f8afe3668e8416dbfef294a8fb1c336dfa20f0be7691b46e9e327",
+   "learning_eligible": false,
+   "ancestry_group_ids": [
+    "pgrp-1dc213401ec9",
+    "pgrp-9f9d2281585d"
+   ]
+  },
+  {
+   "task_id": "gson-composed-dadeccc97c",
+   "group_id": "add-composed-dadeccc97c",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "composite2",
+   "constituents": [
+    "gson-fault-3a10b5b1e6",
+    "gson-fault-b175504d5c"
+   ],
+   "cg_role": "unseen_combination",
+   "bundle_relpath": "composites/gson-composed-dadeccc97c",
+   "content_digest": "sha256:f897abbb0613945632be0bb6dd02e4c3b0790ed48333d6a0da6756cc0c5ddbbc",
+   "learning_eligible": false,
+   "ancestry_group_ids": [
+    "pgrp-6bac1e8ba332",
+    "pgrp-7508a9e590ab"
+   ]
+  },
+  {
+   "task_id": "gson-composed-f1a8a22e7e",
+   "group_id": "add-composed-f1a8a22e7e",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "composite2",
+   "constituents": [
+    "gson-fault-cc241e8825",
+    "gson-fault-fc33a959e0"
+   ],
+   "cg_role": "unseen_combination",
+   "bundle_relpath": "composites/gson-composed-f1a8a22e7e",
+   "content_digest": "sha256:233da1b1984cd9a1df63aa5dc6e3a49b223090a53986d24f88dd95a690ea07c8",
+   "learning_eligible": false,
+   "ancestry_group_ids": [
+    "pgrp-a1a8e7992673",
+    "pgrp-42308d9764d2"
+   ]
+  },
+  {
+   "task_id": "gson-composed-fe6ae41875",
+   "group_id": "add-composed-fe6ae41875",
+   "split": "PROSPECTIVE",
+   "panel": "probe_only",
+   "kind": "composite2",
+   "constituents": [
+    "gson-fault-203da25b5a",
+    "gson-fault-f6fe0be377"
+   ],
+   "cg_role": "unseen_combination",
+   "bundle_relpath": "composites/gson-composed-fe6ae41875",
+   "content_digest": "sha256:d582de2b24e38c617c678496283ee3b18a32280b20b13ccb09a29a89cf1ff1ab",
+   "learning_eligible": false,
+   "ancestry_group_ids": [
+    "pgrp-836e08244f02",
+    "pgrp-601de1e98124"
+   ]
+  }
+ ],
+ "compose_rule": {
+  "seed": "evoh-b.lid-eval.compose.v1",
+  "rule": "probe-only panel, pairs only, every selected single in at most one pair: a maximum set of disjoint valid pairs of the selection (max_valid_matching, HMAC-SHA256(seed, panel NUL kind NUL ids) order); a pair's lineage is its two singles' groups, so the analysis clusters it with them",
+  "panels": {
+   "probe_only": {
+    "singles": 40,
+    "available": 41,
+    "planned": {
+     "composite2": 20
+    },
+    "composable": 39,
+    "built": {
+     "composite2": 19
+    },
+    "uncomposed": 2
+   }
+  },
+  "attempts": 19,
+  "rejected": 0
+ },
+ "manifest_sha256": "e670fa08a449cca1f1fbf15611928779224f3a217184e071b8b74e284f4c7720"
+}

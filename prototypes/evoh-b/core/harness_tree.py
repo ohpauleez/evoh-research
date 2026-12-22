@@ -21,6 +21,7 @@ import stat
 import tempfile
 from typing import Any, Mapping, Sequence
 
+from .c11_hooks import C11_HOOKS_SCHEMA, TREE_C11_HOOKS_REL, validate_c11_hooks_in_tree  # noqa: F401  (C11 hooks policy)
 from .records import InterventionRecord, TaskFact, canonical_json, sha256_text
 
 
@@ -157,7 +158,8 @@ def is_allowed_path(surface: SurfaceSpec, rel: str) -> bool:
     ):
         return True
     if surface.allow_evoh_b_extensions:
-        return bool(_PROGRAM_PY_RE.fullmatch(norm) or _PROGRAM_MD_RE.fullmatch(norm) or norm in _POLICY_C9_C10_C12)
+        return bool(_PROGRAM_PY_RE.fullmatch(norm) or _PROGRAM_MD_RE.fullmatch(norm) or norm in _POLICY_C9_C10_C12
+                    or norm == TREE_C11_HOOKS_REL)
     return False
 
 
@@ -467,6 +469,12 @@ def validate_evoh_b_extensions(tree: Mapping[str, str]) -> tuple[list[str], int,
       D-6 program contract (`core.programs.validate_program_tree`).
     - C9/C10/C12: each policy file must be a JSON object accepted by its kernel validator
       (bounded keys and values; trusted C10 check kinds only).
+    - C11 hooks (`policies/c11_hooks.json`, schema `C11_HOOKS_SCHEMA`, `core.c11_hooks`): which tree program the
+      harness runs at each kernel-defined trigger (`test_command_failed`: the executor's test or build command
+      failed; `finish_requested`: the executor finished a turn, before the C10 decision), with per-run caps within
+      kernel bounds and `max_injected_chars` for the block placed after the history. Each hook's program must be
+      in this tree and accept its trigger's inputs. One validator (`validate_c11_hooks_policy`) serves this check,
+      archive admission and the sidecar, which refuses an invalid file as a whole.
     """
     errs: list[str] = []
     prog_tree = {rel: body for rel, body in tree.items() if rel.startswith("programs/")}
@@ -499,6 +507,9 @@ def validate_evoh_b_extensions(tree: Mapping[str, str]) -> tuple[list[str], int,
             errs.append(f"{rel} must be a JSON object")
             continue
         errs.extend(f"{rel}: {e}" for e in _validate_policy_doc(rel, doc))
+    if TREE_C11_HOOKS_REL in tree:
+        n_pol += 1
+        errs.extend(f"{TREE_C11_HOOKS_REL}: {e}" for e in validate_c11_hooks_in_tree(tree))
     return errs, len(names), n_pol
 
 

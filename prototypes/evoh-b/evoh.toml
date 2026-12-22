@@ -15,7 +15,7 @@ selector                = "github-copilot/gpt-6.1-sol#high"
 reflector               = "github-copilot/gpt-6.1-sol#high"
 consolidator            = "github-copilot/gpt-6.1-sol#high"
 probe_writer            = "github-copilot/gpt-6.1-sol#high"
-reviewer                = "github-copilot/kimi-k3#max"
+reviewer                = "github-copilot/gemini-4-neon"   # Kimi K3 retired on Copilot (2026-12-18)
 # New evoh-b roles default to Luna (all configurable here)
 fact_splitter           = "github-copilot/gpt-6-luna#medium"
 lesson_deduplicator     = "github-copilot/gpt-6-luna#medium"
@@ -23,7 +23,7 @@ subcall_crosschecker    = "github-copilot/gpt-6-luna#medium"
 preservation_test_writer = "github-copilot/gpt-6-luna#medium"
 program_sub             = "github-copilot/gpt-6-luna#medium"
 judge_panel             = [
-  "github-copilot/kimi-k3#max",
+  "github-copilot/gemini-4-neon",
   "github-copilot/claude-opus-5.5#xhigh",
   "github-copilot/gpt-6.1-sol#high",
 ]
@@ -38,7 +38,10 @@ deny_external_directory = true
 suppress_titles = true
 default_wall_timeout_s = 900
 default_step_cap = 128
-
+# Free-disk floor in GiB: below it on the workspace, run or TMPDIR filesystem a stream (or frozen evaluation) dispatches
+# no task and stops resumably (exit 5; a stream also writes `DISK_LOW.json`, an evaluation records status `disk_low`);
+# 0 turns the check off. Outside every identity and digest.
+min_free_disk_gb = 4.0
 [budget.defaults]
 max_requests = 200
 max_output_tokens = 2000000
@@ -65,6 +68,7 @@ parent_inheritance = true
 b3_allocator = true
 transfer_panel = false
 lesson_randomization = false   # P5: each retrieved lesson shown with probability [allocation] lesson_inclusion_p (main arm)
+c11_hooks = true               # Q2a: harness-driven C11 program hooks (policies/c11_hooks.json); off: programs listed only
 
 [allocation]
 default_agg_k = 1
@@ -104,6 +108,7 @@ task_roots = []
 manifests = []
 runs_root = ""            # detached runs (default: $XDG_DATA_HOME/evoh/runs)
 workspace_root = ""       # executor workspaces (default: <run dir>/ws, or $XDG_DATA_HOME/evoh/ws/<hash>)
+# A stream removes its committed tasks' repository copies there after each block commit; EVOH_KEEP_STREAM_WORKSPACES=1 keeps them.
 m2_local = ""             # writable Maven local repository (default: $XDG_CACHE_HOME/evoh/m2)
 tmp_root = ""             # TMPDIR for runs (default: $XDG_CACHE_HOME/evoh/tmp)
 initial_fitness_version = ""

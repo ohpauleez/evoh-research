@@ -1,0 +1,98 @@
+{
+ "date": "2026-12-22",
+ "policy": "evoh.publication/v1 (task content exempt)",
+ "archives": {
+  "pool.tar.zst": {
+   "original_sha256": "028c85cfc8cb8de17db482dd0d16dae31ddad577bd0a8afceae56f6ec8cbb02e",
+   "original_bytes": 1621384,
+   "sha256": "a6953a3f18988c2cec41007a3a7b59c9615815c075605dfa0946d23902e42730",
+   "bytes": 1617199,
+   "members": 37401,
+   "metadata_files_changed": 85
+  },
+  "probe-pool.tar.zst": {
+   "original_sha256": "b9912c143b6e0f0b649c483961854837e7fc4bd3b2cc9600aec5a097f79fc406",
+   "original_bytes": 1217193,
+   "sha256": "313f71355d5a8ac0a12bd747c611808acbb2168acaab216f16522961437a4960",
+   "bytes": 1216508,
+   "members": 25972,
+   "metadata_files_changed": 59
+  },
+  "tasks/dev-composites/dev-composites.tar.zst": {
+   "original_sha256": "184e7825ff97459ea2de80df6b763b030d5ab7d32fd61cd2dd3fa6055923177b",
+   "original_bytes": 557264,
+   "sha256": "a8bdfd54f4606a07e861e738bb8820611c5044853c1212079dac833133059592",
+   "bytes": 557194,
+   "members": 4448,
+   "metadata_files_changed": 10
+  }
+ },
+ "manifests": {
+  "pool-manifest.json": {
+   "original_manifest_sha256": "58034170f448c826cb4b34ecd0ec7c68889a2a6c20429888cfc471186b9ab775",
+   "manifest_sha256": "b9fe6dd4812ac352288e22dbdf245b1e4da7c5ad7a99464d2df964f2dfe5189f",
+   "rows": 85,
+   "row_digests_changed": 85
+  },
+  "probe-pool-manifest.json": {
+   "original_manifest_sha256": "f78b27438ac077c66c492e58d8943113f880c73700642e189c6dc3168bb9a2dc",
+   "manifest_sha256": "e670fa08a449cca1f1fbf15611928779224f3a217184e071b8b74e284f4c7720",
+   "rows": 59,
+   "row_digests_changed": 59
+  }
+ },
+ "note": "Public re-seal of the Stage B task archives after Stage B closed. Host paths in bundle metadata (task_meta.json) were replaced by logical roots (scripts/normalize_recorded_paths.py with the task-content exemption); task content (workspace, hidden tests and patches, briefs) and member headers are byte-identical; the archives were recompressed with the pool's parameters (zstd -10 --long=27). Every row content digest, both manifest digests, the probe-only manifest's link to the main pool, were recomputed; the DEV-composites index and routing addendum keep their as-built digests (`dev_composites`); `evoh pool verify` passes for both pools. The original sealed archives are kept privately by the operator. Stage B's records (pre-registration, frozen analysis spec, results) name the original digests.",
+ "dev_composites": {
+  "note": "The DEV-composites index (tasks/dev-composites/dev-composites.json) and routing addendum (assignment/addendum-2026-12-17-dev-composites.json) are unchanged: the frozen Stage B analysis spec declares the addendum by SHA-256, and their content digests are informational (not enforced at run time). They record the bundles as built; `public` is the digest of each bundle as extracted from the public archives (dev-composites.tar.zst for 10, work/evoh-b/tasks.tar.zst for the 2 earlier composed tasks).",
+  "content_digests": {
+   "gson-composed-8d81692a80": {
+    "as_built": "sha256:31e01d97d6208fcb51856ebcc633feb4c92ceb23f4b18b0c6623a5fc9cc2aacb",
+    "public": "sha256:9143afd45c106f7a237dc0a25411069102954321be29d142d5a5744025d27240"
+   },
+   "gson-composed-2f0a960a6e": {
+    "as_built": "sha256:9fdb5e12e651d42efb310170d62342749ae61a2120f271465a13f3bf430e4377",
+    "public": "sha256:913e051fb0a785736acaf6258a7af4537f3f2fc9efdfd486b9ff266e771e02f1"
+   },
+   "gson-composed-0b526ff649": {
+    "as_built": "sha256:82f50bd81b656d9f9e521c746b860e37325641de35e8120854e199613e14ab02",
+    "public": "sha256:d95848e7c9a231bb7e8bd186c686e11bd6788b00aea76f28b0ce04cbab057a58"
+   },
+   "gson-composed-039eaebdb7": {
+    "as_built": "sha256:53333d8467ec64f0d7ade7a2e92ae67cb125cfc727f6207efae81f784b82f37c",
+    "public": "sha256:a5fe65d92232b108293280505b8bc3897d4976fa5fd7665ffb5eecf4b67cdc8d"
+   },
+   "gson-composed-a9e52dd5c7": {
+    "as_built": "sha256:7664776a28b4cd09305c3fd200c5c7db9373fc2959a37f9faa5fccf9827edb6e",
+    "public": "sha256:f598c8e12beceb1c57b9cc64fb0fc8decf7f4e6f023c3f68e331ca115ba3d1fc"
+   },
+   "gson-composed-8ca5725dfc": {
+    "as_built": "sha256:b59a8b51f8d78235a47a0856b760c196701b73f13d16c17b8af1b755ea6ac528",
+    "public": "sha256:29bde56a4d5ef1e1b2f0b954e6795bc49934053b5648d7f4660c85f7f9b8cf73"
+   },
+   "gson-composed-c1b933f79e": {
+    "as_built": "sha256:8b8ea5d4932cc9df164eb915e58a520a79553589edbd87455560fb09fa080cfa",
+    "public": "sha256:4673f54988ba983725fa9e551afa607e567086423bfe3be5eba40548f1232cf2"
+   },
+   "gson-composed-53016ee208": {
+    "as_built": "sha256:5cf83fdccc6a52f09a6145709fe500d99a654ed81e2dd92324188a382126014c",
+    "public": "sha256:773fea439820641d5ebae7b769c1adec4679203b09f716ed43901f3668acdb53"
+   },
+   "gson-composed-fc80aa56dd": {
+    "as_built": "sha256:c84c93c993b97c15b9d6673aad24f687a6006f502adc22892575492abb32f017",
+    "public": "sha256:2a4f59895d1aa41f5237047737a69065ee75c0bb9d2ede6494f3140834561b50"
+   },
+   "gson-composed-d28fbd7ec7": {
+    "as_built": "sha256:61a6d84290299d5d9dc659366b5bc34159c901e8109d09002d0311d36e3a91ec",
+    "public": "sha256:5403b066faa3323ea2305bbe50ed1a56b6778bc514f5d5b1ece2dd44b8f7a599"
+   },
+   "gson-composed-7db520edce": {
+    "as_built": "sha256:a9f4869803552356167a43aab045ce0e48169798dd79ba336039318d72501c6e",
+    "public": "sha256:edafba507031553f73df1588a21496b127b60d25b2a9893f036e14f2be2722f2"
+   },
+   "gson-composed-8c20033f66": {
+    "as_built": "sha256:32c1398b2d98df934ffc67e1d4d3236e08fc820b3a66d9d17b3af4b8f5f88512",
+    "public": "sha256:71265b12de998c61e069b03ee1eb98938b6bda428ace43d2bd6cfd054c3bf8d8"
+   }
+  }
+ }
+}

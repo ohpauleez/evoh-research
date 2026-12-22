@@ -125,30 +125,55 @@
    "path": "work/evoh-p-track/tasks-dev.tar.zst",
    "description": "P-track task bundles except HOLDOUT/VAULT (70), with registry, screen and rejection logs, and every hidden-evaluation log of the DEV studies",
    "extract_into": "work/evoh-p-track",
-   "bytes": 7136773,
-   "sha256": "896c5766ff58b9445608951b3caf4895742ba7ad0dce5592e2af08b1eb4f11bc"
+   "bytes": 7137552,
+   "sha256": "be092aaed6b5ef01dcdb01a08cdf442c685708ba63ce6b48ab0ed6a1d5bcc8ee"
   },
   {
    "path": "work/evoh-p-track/heldout.tar.zst",
    "description": "P-track HOLDOUT/VAULT task bundles (21) with complete registry/screen/rejection logs, and their fault-injection supply rows",
    "extract_into": "work/evoh-p-track",
    "heldout": true,
-   "bytes": 1669862,
-   "sha256": "99c47bd0bc3b6d51c0e30ee3f4eb82dbd0970d30abdf5d93329d1ed6cde5a59e"
+   "bytes": 1666757,
+   "sha256": "f7e55e2a80da79a8fd4321e356b76559b55cb8641589aebec3f5093882243b62"
   },
   {
    "path": "work/evoh-a-pilot/tasks.tar.zst",
    "description": "Prototype A pilot task bundles",
    "extract_into": "work/evoh-a-pilot",
-   "bytes": 1161337,
-   "sha256": "7144fe2045e436f7d34d148c4081cabaa0583166e669c1969fa56392df838302"
+   "bytes": 1159934,
+   "sha256": "660811db24e99c5eeeb83c3c85bd8af2ee6cc1299c19f92f59cc58ea6493e395"
   },
   {
    "path": "work/evoh-b/tasks.tar.zst",
    "description": "evoh-b Phase 1 task bundles: 2 composed Gson tasks (DEV constituents) and 6 VEK bundles",
    "extract_into": "work/evoh-b",
-   "bytes": 465252,
-   "sha256": "b3bd91d05e012cc9cadeaab96ce8d8be94a2a7c60fb26f42f9c378b321816e8d"
+   "bytes": 465297,
+   "sha256": "ea4cceb4f2f45626f1fef93ffacf35d1c3ec0318ea24e1bf69bdba379c012827"
+  },
+  {
+   "path": "work/evoh-b/lid-eval/pool.tar.zst",
+   "description": "LID evaluation (evoh-b Stage B) sealed prospective pool: the confirmatory panel (45 single faults, 14 pairs, 5 triples) and the pilot panel (15 singles, 4 pairs, 2 triples); faults by gemini-4-neon; publicly re-sealed 2026-12-22 (manifest assignment/pool-manifest.json)",
+   "extract_into": null,
+   "extract_with": "evoh pool verify --manifest work/evoh-b/lid-eval/assignment/pool-manifest.json --archive work/evoh-b/lid-eval/pool.tar.zst --extract-to <private directory outside the repository>",
+   "heldout": true,
+   "bytes": 1617199,
+   "sha256": "a6953a3f18988c2cec41007a3a7b59c9615815c075605dfa0946d23902e42730"
+  },
+  {
+   "path": "work/evoh-b/lid-eval/probe-pool.tar.zst",
+   "description": "LID evaluation probe-only panel: 40 single faults and 19 disjoint pairs, measured in probe mode only; an addendum of the sealed pool; publicly re-sealed 2026-12-22 (manifest assignment/probe-pool-manifest.json)",
+   "extract_into": null,
+   "extract_with": "evoh pool verify --manifest work/evoh-b/lid-eval/assignment/probe-pool-manifest.json --archive work/evoh-b/lid-eval/probe-pool.tar.zst --base-manifest work/evoh-b/lid-eval/assignment/pool-manifest.json --extract-to <private directory outside the repository>",
+   "heldout": true,
+   "bytes": 1216508,
+   "sha256": "313f71355d5a8ac0a12bd747c611808acbb2168acaab216f16522961437a4960"
+  },
+  {
+   "path": "work/evoh-b/lid-eval/tasks/dev-composites/dev-composites.tar.zst",
+   "description": "LID evaluation DEV composites: 10 two-fault composites of DEV fault primitives (evaluation-only, withheld from every learning stream; index dev-composites.json, routing addendum assignment/addendum-2026-12-17-dev-composites.json)",
+   "extract_into": "work/evoh-b/lid-eval/tasks/dev-composites",
+   "bytes": 557194,
+   "sha256": "a8bdfd54f4606a07e861e738bb8820611c5044853c1212079dac833133059592"
   }
  ],
  "public_data_revision": {

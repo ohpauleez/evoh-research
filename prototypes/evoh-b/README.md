@@ -13,7 +13,8 @@ so tasks in later blocks start from it. Executor runs carry a run-start visibili
 programs and C12 budgets. All learning (archive values, experience bank, improver library, visibility policy,
 fitness version, parent selection, B3) happens only at block ends, by publishing a new immutable state version.
 
-**Status:** the implementation plan is built and has been checked live (L2) on DEV Gson tasks; $116 spent so far. See
+**Status:** the implementation plan is built and has been checked live (L2) on DEV Gson tasks; $186 spent so far,
+including Stage A of the [LID evaluation](../../work/evoh-b/lid-eval/README.md) ($70.22). See
 [`HANDOFF.md`](HANDOFF.md).
 
 ## Working on your own repository
@@ -183,8 +184,9 @@ each study (`--spec work/evoh-b/<study>/spec.json`) or from required flags.
 - **Width and recursion:** `--k` (largest width B3 may choose; default 1), `--forced-k` (pin the width; logged as a
   deterministic decision), `--refine-rounds`, `--faithful-k 1|2`, `--faithful-schedule agg|seq`.
 - **Ablation arms:** `--off <mechanism>` (`fitness_v2`, `b1_analyzer`, `b2_library`, `ablations`,
-  `experience_bank`, `visibility_control`, `c10_required_checks`, `c11_programs`, `c12_call_budget`,
+  `experience_bank`, `visibility_control`, `c10_required_checks`, `c11_programs`, `c11_hooks`, `c12_call_budget`,
   `parent_inheritance`, `b3_allocator`), `--no-ablations`, `--no-purchases` (B3 never buys extra replicates).
+  `--off c11_hooks` keeps the programs listed but runs no harness-driven hook (the executor gets `c11_hooks: false`).
 - **Interventions:** fixed leave-one-out ablations run on every main-arm task whose selected tree differs from its
   parent (`--max-ablation-components N`, default 4, largest changes first), with add-one contrasts when components
   are redundant. `--force-ablations` and `--ablations` are the earlier qualification switches.
@@ -195,15 +197,27 @@ each study (`--spec work/evoh-b/<study>/spec.json`) or from required flags.
   first block), `--from-state <stream>/state/vNNNN` (continue from another stream's published state).
 - **Configuration:** every flag defaults to `[stream]` in the configuration; the resolved settings are part of the
   stream identity (`stream.json`, schema v4), their origin (flag or file) is recorded as metadata.
+- **Start tree:** `--start-tree h0|h0p` (`[stream] start_tree`, default `h0`). `h0p` makes the main arm's H0 fallback
+  the seed-program tree: the four seed programs and the seed hooks policy as ordinary tree components.
 
 **Run directories and exit codes.** A detached run directory (`--detach`; default `<[paths] runs_root>/<--name>`,
 refused on a RAM-backed filesystem unless `EVOH_ALLOW_RAM_RUNS=1`) holds `run.pid`, `logs/stream.log`,
 `logs/supervisor.log`, `heartbeat.json` (every 30 s; stale after 180 s), `status.json`, `code_rev.txt`,
 `code_files.sha256` and finally `COMPLETE` or `STOPPED` (with the reason). `evoh stream` exits 0 (finished), 1 (task
 errors or a crash: the supervisor resumes after 60 s), 2 (refused: definition mismatch, corruption, locked), 3 (spend
-cap reached) or 4 (provider credentials missing or rejected); 2–4 stop the supervisor, as do three crashes in a row
-without a new committed block. Executor workspaces, the writable Maven repository and temporary files live on disk
-(`[paths] workspace_root`, `m2_local`, `tmp_root`; XDG defaults), never in `/tmp` unless configured.
+cap reached), 4 (provider credentials missing or rejected) or 5 (disk low: the free-disk preflight refused to dispatch
+with blocks left); 2–5 stop the supervisor, as do three crashes in a row without a new committed block. Executor
+workspaces, the writable Maven repository and temporary files live on disk (`[paths] workspace_root`, `m2_local`,
+`tmp_root`; XDG defaults), never in `/tmp` unless configured.
+
+**Disk guard.** Before a block starts and before each task is dispatched, the filesystems of the workspace root, the
+run directories and `TMPDIR` must each have `[runtime] min_free_disk_gb` GiB free (default 4; 0 turns the check off).
+Below the floor no task starts. The stream stops like a spend-cap stop: the block stays uncommitted, staged evidence is
+kept, and the stream writes `DISK_LOW.json` and `disk_low` in its report. Free space, then resume. The setting is
+outside every identity and digest, so you may change it on a resume. After a block's version is published, the stream
+removes the executor workspaces of that block's committed tasks (the repository copy and its Maven repository, only
+inside the stream's workspace root) and records each pass in `blocks/<block>/workspace_prune.jsonl`. Run directories,
+staged records, gateway state and logs stay. `EVOH_KEEP_STREAM_WORKSPACES=1` keeps the workspaces.
 
 **Resume, append and partial blocks.**
 - **Definition.** The first run writes `stream.json`:
@@ -258,6 +272,135 @@ often the commit was attempted. Operator actions on a stream's archive
 (`evoh archive restore|promote-daily --root <out-dir>`) publish their own version. Durability of staging and raw
 trajectories is best-effort (written atomically, not flushed individually).
 
+## C11 programs, hooks and the editor program template
+
+**Seed programs** (`policies/programs/`): `locate_entry_points`, `triage_build_log`, `decode_diagnostic` and
+`profile_hotspots`, each a `program.py` plus a `PROGRAM.md` contract (design D-6). `triage_build_log` asks one
+fault-site sub-call per failing test (at most 12 per call) and groups failures into defects. `locate_entry_points`
+asks one same-change sub-call per related entry point (at most 4) when it gets a method. A contract that declares
+`Context sources: java_main+failing_tests` receives the failing test methods its log names, read by the kernel from the
+run workspace's test roots.
+
+**Hooks** (`policies/c11_hooks.json`, schema `evoh.c11_hooks/v1`, `core/c11_hooks.py`). The policy makes the harness
+run a tree program at a kernel-defined point of a controlled executor run (streams and evaluations, never the daily
+lane). It is a tree component of H0p: editors may disable a hook (`"enabled": false`), change its cap, point it at
+their own program or delete the file. The kernel refuses an invalid file as a whole.
+
+```json
+{"schema": "evoh.c11_hooks/v1",
+ "hooks": [{"name": "triage_on_test_failure", "program": "triage_build_log",
+            "trigger": "test_command_failed", "max_per_run": 3}],
+ "max_injected_chars": 4000}
+```
+
+The seed holds only the triage hook (2026-12-19: the finish hook never fired in H0p, which has no C10 policy; editors
+may add it together with a C10 policy). The triage block shows only failure records that are new since the start
+state (the launcher's run of the visible suite on the start state, with hidden test ids removed); when every failure
+was already failing at the start the hook does not fire (`baseline_only`), and an answer without records shows nothing
+(`no_answer`).
+
+| Trigger | Fires when | Inputs the kernel derives | `max_per_run` bounds |
+|---|---|---|---|
+| `test_command_failed` | an executor compile or test command failed | `log_path` (the saved full output) or `log_text` | 1–4 |
+| `finish_requested` | the executor finished a turn, before the C10 decision; only with C10 active (the tree delivers a valid C10 policy and C10 is on), else skipped as `no_c10_policy` | `class_name`, `method_name` (with parameter types) of an edited production method, `same_change: true` | 1–2 |
+
+- **Placement and caps.** Accepted output only, in one block after the conversation history, capped by C12 as section
+  `hooks` at `max_injected_chars` (500–6000). The sidecar journals each invocation before the program runs, so
+  `max_per_run` holds across sidecar restarts. The launcher enlarges the run's sub-call envelope by the hooks' demand.
+- **Records.** Program records carry `invoked_by` (`executor` or `hook:<name>`). The session record adds
+  `hook_events`, `hook_slots`, `c11_hooks` and `program_coverage`.
+- **Switches.** `[mechanisms] c11_hooks` (default on), `evoh stream --off c11_hooks`, the evaluation arm key
+  `"hooks": false` (arm `h0p-nohooks`). Each sets the executor's forced setting `c11_hooks: false`: programs stay
+  listed and no hook runs. Without a delivered policy no hook runs either.
+
+**Editor program template and `run-program`** (`policies/templates/`, `core/editor_sandbox.py`). Main-arm authoring
+sessions with `c11_programs` on get `context/templates/README.md` (when and how to write a program, the hooks schema)
+and `context/templates/program/` (a valid program to copy into `harness/programs/<name>/`). In the sandbox:
+
+```bash
+run-program <name> [--args '{"symbol": "..."}'] [--dir scratch/<label>] [--locality bounded|unbounded] [--offline]
+```
+
+In an authoring session the kernel runs the program as the executor's `evoh_program` does: contract validation, the
+sandboxed worker, real `program_sub` sub-calls and the kernel oracle. It prints what the executor would receive. Exit
+0 means accepted, 1 rejected or failed, 2 an invalid contract. A session has at most 20 sub-calls for all its
+`run-program` runs, from one $0.50 envelope reserved from the stream ledger; each sub-call needs $0.25 of headroom
+(the per-call bound), so spending stays at about $0.25. Elsewhere, or with `--offline`, the program runs
+in the sandbox and `llm_query` returns an abstention marker. `context/telemetry/programs.md` shows each program's calls
+(executor or hook), abstention and oracle-rejection rates, sub-calls and runtime-oracle reliability. It never shows a
+semantic label, a hidden outcome or a task id.
+
+**Genericity.** The archive screens program files and the hooks policy on their delta against the parent tree's
+version (else the seed's; `gscreen/v3`). A hit in a changed line rejects the candidate, because the archive never
+strips these files.
+
+## Frozen evaluation, probe mode and labels
+
+The [LID evaluation](../../work/evoh-b/lid-eval/README.md) uses these commands. None of them learns or changes a stream's
+state. Their modules are outside the harness digest (`infra_identity.HARNESS_DIGEST_EXCLUDED`), so a fix to them does
+not end a stream's infrastructure epoch.
+
+**`evoh eval`: executor-only runs of frozen trees** (`core/frozen_eval.py`, `core/eval_cli.py`).
+
+```bash
+evoh eval spec --arms dev-reference-v2 --purpose reference --from manifests --split DEV --out spec.json
+evoh eval run --spec spec.json --out DIR --cap-usd 7 [--parallel N] [--mock] [--dry-run] [--detach] [--retry-infra-errors]
+```
+
+| `--arms` preset | Arms |
+|---|---|
+| `stock`, `h0`, `h0p`, `h0p-nohooks`, `h0p-unbounded` | that arm alone |
+| `screening` | `stock` |
+| `dev-reference` | `h0`, `h0p`, `h0p-unbounded` (Stage A) |
+| `dev-reference-v2` | `h0p` r = 2, `h0p-nohooks` r = 1, `h0` r = 1 (Stage A′3) |
+| `lid-pilot` | `stock`, `h0`, `h0p`, `h0p-unbounded` |
+
+`h0p` is the seed programs plus the seed hooks policy. `h0p-nohooks` is the same tree with hooks off. An arm's `hooks`
+key defaults to `[mechanisms] c11_hooks`. Each row of `runs.jsonl` records `invoked_by` per program call and the
+counts `program_calls_executor` and `program_calls_hook` (LID coverage, descriptive). An arm file (`--arms FILE`) may
+set `hooks` and `replicates` per arm.
+
+**`evoh eval probe`: program probe mode** (`core/lid_probe.py`), the primary Condition-2 measurement. The kernel runs
+each program as a deterministic root on fixed inputs from every task, and checks every sub-call.
+
+```bash
+evoh eval probe spec --purpose reference --from manifests --split DEV --out probe-spec.json \
+    [--program P] [--locality bounded|unbounded] [--input-source hidden_log|public_probe] [--replicates 2]
+evoh eval probe run --spec probe-spec.json --out PRIVATE_DIR --cap-usd 5 [--parallel N] [--mock] [--dry-run] [--detach]
+```
+
+- **Inputs.** `hidden_log` (the default; measurement-only): the task's hidden tests run on its start state in the
+  kernel sandbox. `public_probe` (a realism subset): Sol's reproduction probes from the brief, cached probes reused
+  (`--cache-root`, `--probe-attempts`).
+- **Defaults.** All four programs, both localities, r = 2, and triage at r = 4 on composites and their constituents
+  (`--replicates-by-program`, `--replicates-scope`, `--no-replicate-override`). Input slots per task: `--triage-logs`
+  2, `--decode-messages` 4, `--locate-fix-targets` 2 per constituent, `--locate-rule-top` 2, `--profiles` 1.
+  `--program-source` is `seed` or a published state version (`--select research-champion` or a tree id).
+- **Custody.** `--out` must be private: outside the repository and every git work tree. Exposure, freeze and spend
+  rules are those of `evoh eval`. `probe_runs.jsonl`, `schedule.jsonl`, `derivations.jsonl`, `probe.json` and
+  `summary.md` are content-free. Program outputs, model answers, hidden-test logs and prompts stay in `private/`
+  (mode 0700).
+
+**Exit codes** of `evoh eval run` and `evoh eval probe run`: 0 complete, 1 a crash, pending units or a modified state
+version, 2 refused, 3 spend cap, 4 provider credentials, 5 disk low (`[runtime] min_free_disk_gb`), 128 + N
+interrupted by signal N.
+
+**`evoh lid-eval`** (`core/lid_eval_cli.py`, zero spend; nothing calls a model):
+
+```bash
+evoh lid-eval label --probe PROBE_DIR --eval EVAL_DIR --task-root TASKS --out labels.jsonl   # PRIVATE
+evoh lid-eval checkpoint --eval EVAL_DIR --probe PROBE_DIR --labels labels.jsonl --stream STREAM --out DIR [--epoch E]
+```
+
+- `label` (`core/lid_label.py`) reads the bundles' hidden material and the private records mechanically. It writes
+  content-free labels and prints counts only. Without `--confirmatory`, a row of a protected task (HOLDOUT, the
+  confirmatory panel, a DEV composite or another evaluation-only DEV task) or of purpose `confirmatory` refuses the
+  whole run. With `--confirmatory`, the
+  freeze record (`--freeze`) must match the analysis-code hash. Labels are for analysis only and never reach an
+  executor or an editor.
+- `checkpoint` computes the Stage A′ go criteria, LID-2 power from probe counts and the coverage table, with no arm
+  contrast. `measure`, `calibrate`, `analyze`, `power`, `spec`, `hash` and `freeze` are the other subcommands.
+
 ## Design-to-code map
 
 | Design item | Where |
@@ -278,8 +421,11 @@ trajectories is best-effort (written atomically, not flushed individually).
 | Tier C main arm | `recursion_v2.run_adapted_parallel` (agg, B3 width hook, B3-gated refinement) |
 | Tier C views and delivery | `core/h2_context.py` (views, patches), `core/substrate_v2.py` (`.evoh/` delivery), `core/harness_tree.py` (surfaces) |
 | D-1..D-4 archive, screening, parent selection, credit | `core/archive.py` |
-| D-6 C11 programs | `core/programs.py`, `policies/programs/locate_entry_points/`, `core/sidecar.py` |
+| D-6 C11 programs | `core/programs.py`, `policies/programs/` (four seeds), `core/sidecar.py` |
+| D-6 C11 hooks | `core/c11_hooks.py`, `policies/c11_hooks.json`, `core/sidecar.py` (`session.hooks`), `plugin/src/features.ts` |
+| D-6 editor program authoring | `core/editor_sandbox.py` (`EditorProgramService`, `run-program`), `policies/templates/`, `core/improver_adapter.py` |
 | D-7 LID | `core/lid_telemetry.py` |
+| LID evaluation: frozen runs, probe mode, labels, analysis | `core/frozen_eval.py`, `core/eval_cli.py`, `core/lid_probe.py`, `core/lid_label.py`, `core/lid_probe_analysis.py`, `core/lid_eval.py`, `core/lid_eval_analysis.py`, `core/lid_eval_cli.py`; task supply `core/heldout_pool.py`, `core/pool_cli.py` |
 | D-9 B3 | `core/b3_allocator.py` (`EpsilonRandomizedB3Allocator`) |
 | Tier E tasks and assessors | `core/task_spec.py` (incl. command tasks, `evoh.task/v1`), `core/task_adapters.py` (launcher seam), `core/task_cli.py` (`evoh task new|validate`), `core/vek_tasks.py`, `core/frontier_tasks.py`, `core/compositional_tasks.py` |
 | Configuration, paths, task supply | `core/config.py` (`load_config`), `core/paths.py`, `core/user_manifest.py`, `evoh_b_cli.discover_stream_tasks` |
@@ -386,7 +532,7 @@ reproduce an existing stream's recorded settings, so older streams can resume wi
 | `[visibility]` | run-start visibility (decision I): `default-arm` mode, ε schedule, exploration weights, switch rule |
 | `[archive]` | automatic re-screen of `research` entries (decision L) |
 | `[allocation]` | B3 λ and ε, visibility λ, the declared stock-run cost |
-| `[budget.*]`, `[mechanisms]`, `[runtime]` | observable-unit caps, mechanism switches, runtime options (`seed_providers`) |
+| `[budget.*]`, `[mechanisms]`, `[runtime]` | observable-unit caps; mechanism switches (including `c11_hooks`, on by default); runtime options (`seed_providers`, and `min_free_disk_gb`: the free-disk floor in GiB checked before every stream, evaluation or probe dispatch, default 4, 0 off, outside every identity and digest) |
 
 The research settings of this repository are in `work/evoh-b/evoh-research.toml`; nothing in the package refers to
 them.
@@ -402,8 +548,8 @@ them.
 | `selector` | `gpt-6.1-sol#high` | Blind anonymized deliverable selection over eligible candidates (`session.generate`). | **Moderate** — **4 single-turn calls** per adapted task (`retry` + `r=1..3`), 1 in code-faithful. | Keep distinct from `improver_author` family to reduce self-preference bias; moderate cost. |
 | `reflector` | `gpt-6.1-sol#high` | Distills completed-task evidence into `LessonRevision` candidates (`session.generate`). | **Low** — **1 single-turn call** per task. | Cheap relative to execution/authoring; prioritize faithful citation over raw speed. |
 | `consolidator` | `gpt-6.1-sol#high` | Between-task B2 library maintenance (`add`/`update`/`merge`/`archive`/`skip`, Stage 4+). | **Low** — **1 call between tasks** (never during an active task). | Low frequency; prioritize precision to avoid polluting the library. |
-| `reviewer` | `kimi-k3#max` | Cross-family T1 code review around runs (optional). | **Optional / low** — 0 unless purchased (e.g., randomized `p=0.5` in Stage 4b). | **Must use a different model family** from `improver_author` and `selector` in controlled experiments. |
-| `judge_panel` | `kimi-k3#max`, `claude-opus-5.5#xhigh`, `gpt-6.1-sol#high` | Blinded diagnostic/audit evaluation panel (T1). | **Rare** — diagnostics, tie-breaks, and audits only (never in the inner recursion loop). | Multi-family panel; must include at least one family independent of `improver_author` and `selector`. |
+| `reviewer` | `gemini-4-neon` | Cross-family T1 code review around runs (optional). | **Optional / low** — 0 unless purchased (e.g., randomized `p=0.5` in Stage 4b). | **Must use a different model family** from `improver_author` and `selector` in controlled experiments. |
+| `judge_panel` | `gemini-4-neon`, `claude-opus-5.5#xhigh`, `gpt-6.1-sol#high` | Blinded diagnostic/audit evaluation panel (T1). | **Rare** — diagnostics, tie-breaks, and audits only (never in the inner recursion loop). | Multi-family panel; must include at least one family independent of `improver_author` and `selector`. |
 
 Hard budget limits under `[budget.defaults]` (`max_requests`, `max_output_tokens`, `max_wall_seconds`, `max_peak_memory_mb`) are enforced atomically in observable units by `BudgetLedger` (property P4) rather than unobservable provider dollars.
 
@@ -421,9 +567,9 @@ rlm_sub           = "github-copilot/gpt-6-luna#medium"
 selector          = "github-copilot/gpt-6.1-sol#high"
 reflector         = "github-copilot/gpt-6.1-sol#high"
 consolidator      = "github-copilot/gpt-6.1-sol#high"
-reviewer          = "github-copilot/kimi-k3#max"
+reviewer          = "github-copilot/gemini-4-neon"
 judge_panel       = [
-  "github-copilot/kimi-k3#max",
+  "github-copilot/gemini-4-neon",
   "github-copilot/claude-opus-5.5#xhigh",
   "github-copilot/gpt-6.1-sol#high",
 ]
@@ -438,6 +584,7 @@ deny_external_directory = true
 suppress_titles = true
 default_wall_timeout_s = 900
 default_step_cap = 128
+min_free_disk_gb = 4.0   # below it no stream task or evaluation unit starts (exit 5); 0 turns the check off
 
 [budget.defaults]
 max_requests = 200
@@ -555,8 +702,9 @@ cd prototypes/evoh-b
 # Author study (LIVE unless --dry-run): calibrate every screen-eligible task, pick the tasks with
 # headroom, then per task run H2-adapted once per improver-author model (default: the configured
 # improver_author and selector roles) from the same base runs, plus c1 replicates, the §16.2 same-facts retry per author,
-# facts-only / procedure-only ablations (split by a neutral Kimi K3), a blind cross-arm selection and
-# a blind two-order Kimi K3 judge.
+# facts-only / procedure-only ablations (split by a neutral third-family judge: the first judge-panel model no
+# author shares a family with, `gemini-4-neon` by default; the recorded study used Kimi K3), a blind cross-arm
+# selection and a blind two-order judge of the composed harnesses by that model.
 .venv/bin/evoh author-study --tasks-dir <tasks-root> --out-dir <dir> --n-tasks 3 --cap-usd 50
 ```
 
@@ -586,8 +734,9 @@ Recorded evidence:
   `h2_selection.py`, `h2_library.py`, `improver_adapter.py`), execution and assessment (`gateway.py`,
   `launcher.py`, `signals.py`, `tasks.py`, `mining.py`), the daily lane (`daily.py`, `daily_cli.py`,
   `profiles.py`, `sidecar.py`), T1 workers, task supply and the P-track studies (`stream.py`, `p_studies.py`).
-- `policies/` — assessment protocols, empty H0 harness, C9–C12 defaults, language profiles (`profiles/`), the seed
-  program `locate_entry_points` (Java/Maven only).
+- `policies/` — assessment protocols, empty H0 harness, C9–C12 defaults, language profiles (`profiles/`), the four
+  seed programs (`programs/`, Java/Maven only), the seed C11 hooks policy (`c11_hooks.json`) and the editor program
+  template (`templates/`).
 - `core/vendor/harness_cg/` — the harness-cg RLM REPL worker (MIT, vendored with attribution); `[toolchain]
   rlm_worker` overrides it.
 - `supply_data/` — repository-specific task-supply data (Gson logprof templates), passed with `--templates-dir`.

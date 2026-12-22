@@ -1,0 +1,1763 @@
+{
+  "query": "Statistical methodology for LLM agent benchmark evaluation with few tasks: clustered standard errors, paired comparisons, variance from repeated trials, power analysis, ablation and factorial designs for attributing component contributions in agent scaffolds",
+  "results": [
+    {
+      "corpusId": 288669386,
+      "title": "Stop Comparing LLM Agents Without Disclosing the Harness",
+      "abstract": "This position paper argues that, for long-horizon tasks evaluated across models with comparable frontier capability, the agent execution harness, namely the infrastructure layer that governs context construction, tool interaction, orchestration, and verification around a language model, is often a stronger determinant of agent performance than the model it wraps. We formalize and defend the Binding Constraint Thesis: in this regime, performance variance is governed more by harness configuration than by model choice, and current evaluation protocols therefore systematically misattribute harness-level gains to model improvements. We support this thesis along three lines. First, a control-theoretic formalization treats the harness as the controller of a closed-loop dynamical system and the LLM as the stochastic policy it governs, which explains why small harness changes can produce performance shifts that exceed those obtained by substituting one model for another. Second, published benchmarks, industry deployments, and a controlled variance decomposition show that harness-induced variance can substantially exceed model-induced variance, including cases of model ranking reversal. Third, we propose a harness-aware evaluation framework with a disclosure standard and a variance decomposition protocol. Until harness specifications are disclosed, leaderboard comparisons for long-horizon agents should be treated as incomplete and potentially misleading.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Yun-Bei Zhang",
+          "id": ""
+        },
+        {
+          "name": "Janet Wang",
+          "id": ""
+        },
+        {
+          "name": "Ying-Qiang Ge",
+          "id": ""
+        },
+        {
+          "name": "Weijie Xu",
+          "id": ""
+        },
+        {
+          "name": "J. Hamm",
+          "id": ""
+        },
+        {
+          "name": "Chandan K. Reddy",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2605.23950.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.8737878814392934,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 292521841,
+      "title": "Agent Evaluation Reliability: More Tasks Won't (Always) Fix An Agent Leaderboard",
+      "abstract": "Agent evaluations are increasingly used to compare LLMs and inform deployment decisions, yet ranks can reflect not only the model but also the effects of the evaluation conditions such as the scaffolds or tasks. This makes reliability claim-dependent: an evaluation that reliably ranks deployed systems may not reliably rank underlying models. We ask which conclusions current agent evaluations reliably support and what additional evaluation would improve them. We develop a Bayesian variance-decomposition framework for sparse, imbalanced agent leaderboards and apply it to 22 benchmarks from the Holistic Agent Leaderboard and Harbor Index. The framework separates signal, performance differences relevant to the intended claim, from noise, irrelevant variation that can still change rankings. We find: (1) Reliability depends on the measurement goal. Fixed model-scaffold systems are ranked reliably (0.935-0.994), while underlying-model reliability is substantially lower (0.148-0.841). (2) Scaffold choice can change conclusions. Inter-scaffold reliability measures whether scaffolds preserve model rankings, showing that scaffold effects vary substantially across evaluations. (3) More tasks cannot resolve all uncertainty. Even infinitely many similarly constructed tasks improve model-ranking reliability of a benchmark by at most 0.097 when uncertainty is dominated by limited scaffold coverage. (4) Pooling diverse benchmarks can improve cross-task rankings at lower cost. For rankings across diverse agentic tasks, pooling benchmarks raises projected reliability from 0.44 to 0.75 at the same task budget and can reduce projected cost by up to 83\\%. Evaluation design should follow the intended claim: identify what a score or ranking should mean, diagnose what limits its reliability, and spend evaluation budget on the sources of uncertainty that matter.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Michael Hardy",
+          "id": ""
+        },
+        {
+          "name": "Ruhana Azam",
+          "id": ""
+        },
+        {
+          "name": "Anka Reuel",
+          "id": ""
+        },
+        {
+          "name": "Mykel J. Kochenderfer",
+          "id": ""
+        },
+        {
+          "name": "O. Koyejo",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2610.00651.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.8607869003085388,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 291034025,
+      "title": "Deployment Decision Reliability: A Generalizability-Theory Framework for Sizing Long-Horizon Agent Evaluations",
+      "abstract": "Enterprise practitioners read agent leaderboards as if they ranked agent capability. We show, across three open agent-trace benchmarks (TheAgentCompany, $\\tau^2$-bench, and AppWorld), that the agent main effect accounts for less than 3% of total variance in every dataset and check type, while the agent-by-task interaction accounts for 7-23%. Leaderboards rank specialization, not capability. We arrive at this through a four-facet Generalizability Theory variance decomposition, fit with three estimators (Henderson Method-I, REML via lme4, and a Bayesian binomial GLMM) that agree to three decimal places. Four further findings sharpen what the leaderboard is hiding. First, aggregate reliability collapses on the hardest task quartile: $E\\rho^2$ on $\\tau^2$ action_checks falls from 0.752 to 0.000. Second, training-cell reliability negatively correlates with held-out reliability ($r = -0.90$ on $\\tau^2$), meaning the designs that look most reliable replicate worst. Third, population-level diagnostics transfer across enterprise benchmarks (capability-gap ratio stable at 0.35-0.40) but per-family agent rankings invert. Fourth, on the MAST failure taxonomy, trace-level mode profiles are idiosyncratic (MAE = 0.261) while cell-level profiles generalise (MAE = 0.056, $r = 0.83$). We package these into Deployment Decision Reliability (DDR), a one-page reporting discipline that turns the variance-component table into five decisions an enterprise buyer can defend. All code, data loaders, and fit artifacts are released under an open-source license.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "V. Srinivasan",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2608.11323.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.8383295684250548,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 292435065,
+      "title": "Identical Runs, Different Results: Benchmarking AI Coding Agents on Open-Weight Models",
+      "abstract": "Repeated runs of the same coding agent are known to give different benchmark scores. We ask what that variation means for a team running an agent on its own task, by intensive replication on one machine-learning task: an agent improves the training code of an XGBoost classifier for airline delays, and a holdout it never sees scores the result. Across 584 runs, we compare six agents on six open-weight model endpoints, run six agent-model pairings 52 times each under fixed settings, and repeat three of them on a larger model from the same family. Identical runs of one pairing varied more than the pairings differed from one another, so comparisons of a few runs ranked them unreliably; resolving the agent differences we observed would take tens to more than a hundred runs of each. Runs on the larger model scored clearly higher, but by less than one run-to-run standard deviation, and the gap was more than twice as large with one agent as with the others. Fewer than one run in twenty broke the task's data rules, but those runs held the highest scores. Rejecting those runs first and keeping the best compliant result among a few attempts reliably improved the delivered model, even though a few runs could not rank the agents. On flights from a later year, the delivered models kept only a third of their gain over the starting code. At list prices, cost differed more than twentyfold between two agents on the same model, mostly through the prompt cache. Agents and models should be evaluated as pairings, over repeated attempts, with compliance reported beside quality. Data, code and every delivered program: https://github.com/earino/identical-runs-different-results",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Eduardo Ari\u00f1o de la Rubia",
+          "id": ""
+        },
+        {
+          "name": "Szil\u00e1rd Pafka",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2609.33812.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.7611423127404752,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 288014159,
+      "title": "More Is Not Always Better: Cross-Component Interference in LLM Agent Scaffolding",
+      "abstract": "LLM agent systems are built by stacking scaffolding components (planning, tools, memory, self-reflection, retrieval) assuming more is better. We study cross-component interference (CCI): degradation when components interact destructively. We run a full factorial experiment over all 2^5=32 subsets of five components on HotpotQA and GSM8K with Llama-3.1-8B/70B (96 conditions, up to 10 seeds). The All-In system is consistently suboptimal: on HotpotQA, a single-tool agent surpasses All-In by 32% (F1 0.233 vs 0.177, p=0.023); on GSM8K, a 3-component subset beats All-In by 79% (0.43 vs 0.24, p=0.010). Optimal component count is task-dependent (k*=1-4) and scale-sensitive: at 70B, combinations that hurt at 8B provide gains, though All-In still trails the best subset. We fit a main-effects regression (R^2=0.916, adj-R^2=0.899, LOOCV=0.872), compute exact Shapley values, and find 183/325 submodularity violations (56.3%), showing greedy selection is unreliable. A three-body synergy among Tool Use, Self-Reflection, and Retrieval (INT_3=+0.175, 95% CI [+0.003,+0.351]) is reported as exploratory. CCI replicates across model families (Qwen2.5) and is robust to prompt paraphrasing. Our findings suggest maximally-equipped agent defaults should be replaced by task-specific subset selection via interaction-aware analysis.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Ming Liu",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2605.05716.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.7574491075654762,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 280148761,
+      "title": "AI Research Agents for Machine Learning: Search, Exploration, and Generalization in MLE-bench",
+      "abstract": "AI research agents are demonstrating great potential to accelerate scientific progress by automating the design, implementation, and training of machine learning models. We focus on methods for improving agents'performance on MLE-bench, a challenging benchmark where agents compete in Kaggle competitions to solve real-world machine learning problems. We formalize AI research agents as search policies that navigate a space of candidate solutions, iteratively modifying them using operators. By designing and systematically varying different operator sets and search policies (Greedy, MCTS, Evolutionary), we show that their interplay is critical for achieving high performance. Our best pairing of search strategy and operator set achieves a state-of-the-art result on MLE-bench lite, increasing the success rate of achieving a Kaggle medal from 39.6% to 47.7%. Our investigation underscores the importance of jointly considering the search strategy, operator design, and evaluation methodology in advancing automated machine learning.",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "Edan Toledo",
+          "id": ""
+        },
+        {
+          "name": "Karen Hambardzumyan",
+          "id": ""
+        },
+        {
+          "name": "Martin Josifoski",
+          "id": ""
+        },
+        {
+          "name": "Rishi Hazra",
+          "id": ""
+        },
+        {
+          "name": "N. Baldwin",
+          "id": ""
+        },
+        {
+          "name": "Alexis Audran-Reiss",
+          "id": ""
+        },
+        {
+          "name": "Michael Kuchnik",
+          "id": ""
+        },
+        {
+          "name": "Despoina Magka",
+          "id": ""
+        },
+        {
+          "name": "Minqi Jiang",
+          "id": ""
+        },
+        {
+          "name": "Alisia Maria Lupidi",
+          "id": ""
+        },
+        {
+          "name": "Andrei Lupu",
+          "id": ""
+        },
+        {
+          "name": "Roberta Raileanu",
+          "id": ""
+        },
+        {
+          "name": "Tatiana Shavrina",
+          "id": ""
+        },
+        {
+          "name": "Kelvin Niu",
+          "id": ""
+        },
+        {
+          "name": "Jean-Christophe Gagnon-Audet",
+          "id": ""
+        },
+        {
+          "name": "Michael Shvartsman",
+          "id": ""
+        },
+        {
+          "name": "Shagun Sodhani",
+          "id": ""
+        },
+        {
+          "name": "Alexander H. Miller",
+          "id": ""
+        },
+        {
+          "name": "Abhishek Charnalia",
+          "id": ""
+        },
+        {
+          "name": "Derek Dunfield",
+          "id": ""
+        },
+        {
+          "name": "Carole-Jean Wu",
+          "id": ""
+        },
+        {
+          "name": "Pontus Stenetorp",
+          "id": ""
+        },
+        {
+          "name": "Nicola Cancedda",
+          "id": ""
+        },
+        {
+          "name": "J. Foerster",
+          "id": ""
+        },
+        {
+          "name": "Yoram Bachrach",
+          "id": ""
+        }
+      ],
+      "venue": "Neural Information Processing Systems",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2507.02554.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.7568142088996332,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 288257798,
+      "title": "From Controlled to the Wild: Evaluation of Pentesting Agents for the Real-World",
+      "abstract": "AI pentesting agents are increasingly credible as offensive security systems, but current benchmarks still provide limited guidance on which will perform best in real-world targets. Existing evaluation protocols assess and optimize for predefined goals such as capture-the-flag, remote code execution, exploit reproduction, or trajectory similarity, in simplified or narrow settings. These tools are valuable for measuring bounded capabilities, yet they do not adequately capture the complexity, open-ended exploration, and strategic decision-making required in realistic pentesting. In this paper, we present a practical evaluation protocol that shifts assessment from task completion to validated vulnerability discovery, allowing evaluation in sufficiently complex targets spanning multiple attack surfaces and vulnerability classes. The protocol combines structured ground-truth with LLM-based semantic matching to identify vulnerabilities, bipartite resolution to score findings under realistic ambiguity, continuous ground-truth maintenance, repeated and cumulative evaluation of stochastic agents, efficiency metrics, and reduced-suite selection for sustainable experimentation. This protocol extends the state of the art by enabling a more realistic, operationally informative comparison of AI pentesting agents. To enable reproducibility, we also release expert-annotated ground truth and code for the proposed evaluation protocol: https://github.com/ethiack/ethibench.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Pedro Conde",
+          "id": ""
+        },
+        {
+          "name": "Hcv Branquinho",
+          "id": ""
+        },
+        {
+          "name": "Valerio Mazzone",
+          "id": ""
+        },
+        {
+          "name": "Bruno Mendes",
+          "id": ""
+        },
+        {
+          "name": "A. Baptista",
+          "id": ""
+        },
+        {
+          "name": "Nuno Moniz",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2605.10834.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.7250540481904761,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 280151448,
+      "title": "HiBayES: A Hierarchical Bayesian Modeling Framework for AI Evaluation Statistics",
+      "abstract": "As Large Language Models (LLMs) and other AI systems evolve, robustly estimating their capabilities from inherently stochastic outputs while systematically quantifying uncertainty in these estimates becomes increasingly important. Further, advanced AI evaluations often have a nested hierarchical structure, exhibit high levels of complexity, and come with high costs in testing the most advanced AI systems. To address these challenges, we introduce HiBayES, a generalizable Hierarchical Bayesian modeling framework for AI Evaluation Statistics. HiBayES supports robust inferences in classical question-answer benchmarks and advanced agentic evaluations, particularly in low-data scenarios (e.g.,<20 data points per evaluation). Built on Generalized Linear Models (GLMs), Bayesian data analysis, and formal model comparison, HiBayES provides principled uncertainty quantification and robust parameter estimation. This paper offers a comprehensive introduction to HiBayES, including illustrative examples, comparisons to conventional statistical methods, and practical guidance for implementing multilevel Bayesian GLMs. Additionally, we provide a HiBayES software package [4] (Beta version) for out-of-the-box implementation.",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "Lennart Luettgau",
+          "id": ""
+        },
+        {
+          "name": "H. Coppock",
+          "id": ""
+        },
+        {
+          "name": "M. Dubois",
+          "id": ""
+        },
+        {
+          "name": "C. Summerfield",
+          "id": ""
+        },
+        {
+          "name": "Cozmin Ududec",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2505.05602.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.7225440143722497,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 283692766,
+      "title": "Stochasticity in Agentic Evaluations: Quantifying Inconsistency with Intraclass Correlation",
+      "abstract": "As large language models become components of larger agentic systems, evaluation reliability becomes critical: unreliable sub-agents introduce brittleness into downstream system behavior. Yet current evaluation practice, reporting a single accuracy number from a single run, obscures the variance underlying these results, making it impossible to distinguish genuine capability improvements from lucky sampling. We propose adopting Intraclass Correlation Coefficient (ICC), a metric from measurement science, to characterize this variance. ICC decomposes observed variance into between-query variance (task difficulty) and within-query variance (agent inconsistency), highlighting whether reported results reflect true capability or measurement noise. We evaluated on GAIA (Levels 1-3, measuring agentic capabilities across varying reasoning complexity) and FRAMES (measuring retrieval and factuality across multiple documents). We found that ICC varies dramatically with task structure, with reasoning and retrieval tasks (FRAMES) exhibit ICC=0.4955-0.7118 across models, and agentic tasks (GAIA) exhibiting ICC=0.304-0.774 across models. For sub-agent replacement decisions in agentic systems, accuracy improvements are only trustworthy if ICC also improves. We demonstrate that ICC converges by n=8-16 trials for structured tasks and n>=32 for complex reasoning, enabling practitioners to set evidence-based resampling budgets. We recommend reporting accuracy alongside ICC and within-query variance as standard practice, and propose updated Evaluation Cards capturing these metrics. By making evaluation stability visible, we aim to transform agentic benchmarking from opaque leaderboard competition to trustworthy experimental science. Our code is open-sourced at https://github.com/youdotcom-oss/stochastic-agent-evals.",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "Zairah Mustahsan",
+          "id": ""
+        },
+        {
+          "name": "Abel Lim",
+          "id": ""
+        },
+        {
+          "name": "M. Anand",
+          "id": ""
+        },
+        {
+          "name": "Saahil Jain",
+          "id": ""
+        },
+        {
+          "name": "Bryan McCann",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2512.06710.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.682069484359654,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 285607913,
+      "title": "Towards a framework for Bias Evaluation of AI Agents in Agentic Workflows",
+      "abstract": "Multi-agent AI systems, with minimal human oversight, are increasingly deployed in high-stakes domains like hiring, healthcare, and criminal justice. However, existing bias evaluation methodologies focus on isolated Large Language Model responses, failing to address sequential agent interactions where biases can propagate through decision chains undetected. Current approaches suffer from three limitations: absence of multi-stage bias tracking, inability to distinguish systematic discrimination from model non-determinism, and risk of contamination when agents infer bias evaluation intent. This study presents a novel evaluation framework incorporating demographic swapping methodology, contamination prevention architecture, and statistical analysis for multi-agent workflows. The framework employs dual presentation systems separating agent-visible content from research metadata and control scenarios to isolate bias from random variation. Evaluation across multiple models revealed unexpected preferences favouring traditionally disadvantaged groups, while 85% of apparent variation was attributable to model non-determinism rather than demographic factors. This approach advances methodological frameworks for tracking bias propagation in autonomous AI systems.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Gary Condon",
+          "id": ""
+        },
+        {
+          "name": "Musfira Jilani",
+          "id": ""
+        }
+      ],
+      "venue": "HCAIep",
+      "journal": null,
+      "url": "http://dl.acm.org/citation.cfm?id=3777504",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.6012455453779628,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 289098540,
+      "title": "Scaffold Effects on GAIA: A Controlled Comparison",
+      "abstract": "Published agent capability scores conflate what a model can do with what its scaffold lets it do, and the magnitude of this elicitation gap is not well characterized under controlled conditions. This study executes a pre-registered controlled comparison of three scaffolds (ReAct, a Planner-Actor-Rater multi-agent design, and planner-then-executor) across five models from three providers (Claude Opus 4.7, Sonnet 4.6, Haiku 4.5; Gemini 3.1 Pro Preview; GPT-5.5) on GAIA validation Levels 1 and 2, holding tasks and conditions fixed, with three attempts per question. Scaffold choice alone moves measured accuracy by as much as 28 percentage points within a single model (Opus, Level 2, robust slice), confirming the pre-registered hypothesis that scaffold variation produces gaps of at least 10 points. The pre-registered prediction that more capable models would be less scaffold-sensitive is rejected in direction: scaffold effects vary significantly by model in every dataset slice, but the most capable Anthropic model gains the most from structured scaffolds at the harder level, and tier-scaling holds only at Level 1 under the robust slice. The multi-agent advantage over ReAct at Level 2 appears within the Anthropic family but not for the cross-provider models, making model family rather than capability tier the conditioning variable, and the predicted planner-executor advantage on file-reading tasks is falsified. Structured scaffolds make fewer tool calls yet recover more often from mid-trajectory errors at the harder level, and a single cell (Gemini with planner-then-executor) is the cheapest at both levels and the most accurate at Level 2. These results indicate that single-scaffold capability numbers are scaffold-conditional estimates and that the elicitation gap is not guaranteed to shrink as models improve.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Jason Starace",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2606.08529.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.600072062033023,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 282057041,
+      "title": "How can we assess human-agent interactions? Case studies in software agent design",
+      "abstract": "While benchmarks measure the accuracy of LLM-powered agents, they mostly assume full automation, failing to represent the collaborative nature of real-world use cases. In this paper, we make two major steps towards the rigorous assessment of human-agent interactions. First, we propose PULSE, a framework for more efficient human-centric evaluation of agent designs, which comprises collecting user feedback, training an ML model to predict user satisfaction, and computing results by combining human satisfaction ratings with model-generated pseudo-labels. Second, we deploy PULSE in software engineering -- one of the highest-impact, real-world domains for LLM agents -- via a large-scale web platform built around the open-source agent OpenHands. Across 15k users, we evaluate how three agent design decisions impact developer satisfaction rates. We also show how PULSE can lead to more robust conclusions about agent design, reducing confidence intervals by 40\\% compared to a standard A/B test. Finally, we find substantial discrepancies between in-the-wild results with benchmark performance (e.g., the anti-correlation between claude-sonnet-4 and gpt-5), underscoring the limitations of benchmark-driven evaluation. Our framework PULSE provides guidance for future evaluations, and our findings identify opportunities for better software agent designs.",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "Valerie Chen",
+          "id": ""
+        },
+        {
+          "name": "Rohit Malhotra",
+          "id": ""
+        },
+        {
+          "name": "Xing-Yao Wang",
+          "id": ""
+        },
+        {
+          "name": "Juan Michelini",
+          "id": ""
+        },
+        {
+          "name": "Xuhui Zhou",
+          "id": ""
+        },
+        {
+          "name": "Aditya Bharat Soni",
+          "id": ""
+        },
+        {
+          "name": "Hoang H. Tran",
+          "id": ""
+        },
+        {
+          "name": "Calvin Smith",
+          "id": ""
+        },
+        {
+          "name": "Ameet Talwalkar",
+          "id": ""
+        },
+        {
+          "name": "Graham Neubig",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2510.09801.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.5934589428486878,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 282064372,
+      "title": "Holistic Agent Leaderboard: The Missing Infrastructure for AI Agent Evaluation",
+      "abstract": "AI agents have been developed for complex real-world tasks from coding to customer service. But AI agent evaluations suffer from many challenges that undermine our understanding of how well agents really work. We introduce the Holistic Agent Leaderboard (HAL) to address these challenges. We make three main contributions. First, we provide a standardized evaluation harness that orchestrates parallel evaluations across hundreds of VMs, reducing evaluation time from weeks to hours while eliminating common implementation bugs. Second, we conduct three-dimensional analysis spanning models, scaffolds, and benchmarks. We validate the harness by conducting 21,730 agent rollouts across 9 models and 9 benchmarks in coding, web navigation, science, and customer service with a total cost of about $40,000. Our analysis reveals surprising insights, such as higher reasoning effort reducing accuracy in the majority of runs. Third, we use LLM-aided log inspection to uncover previously unreported behaviors, such as searching for the benchmark on HuggingFace instead of solving a task, or misusing credit cards in flight booking tasks. We share all agent logs, comprising 2.5B tokens of language model calls, to incentivize further research into agent behavior. By standardizing how the field evaluates agents and addressing common pitfalls in agent evaluation, we hope to shift the focus from agents that ace benchmarks to agents that work reliably in the real world.",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "Sayash Kapoor",
+          "id": ""
+        },
+        {
+          "name": "Benedikt Stroebl",
+          "id": ""
+        },
+        {
+          "name": "Peter Kirgis",
+          "id": ""
+        },
+        {
+          "name": "Nitya Nadgir",
+          "id": ""
+        },
+        {
+          "name": "Zachary S. Siegel",
+          "id": ""
+        },
+        {
+          "name": "Boyi Wei",
+          "id": ""
+        },
+        {
+          "name": "Tianci Xue",
+          "id": ""
+        },
+        {
+          "name": "Zi-Ru Chen",
+          "id": ""
+        },
+        {
+          "name": "Felix Chen",
+          "id": ""
+        },
+        {
+          "name": "Saiteja Utpala",
+          "id": ""
+        },
+        {
+          "name": "Franck Ndzomga",
+          "id": ""
+        },
+        {
+          "name": "Dheeraj Oruganty",
+          "id": ""
+        },
+        {
+          "name": "Sophie Luskin",
+          "id": ""
+        },
+        {
+          "name": "Kang-Heng Liu",
+          "id": ""
+        },
+        {
+          "name": "Bo-Tao Yu",
+          "id": ""
+        },
+        {
+          "name": "Amit Arora",
+          "id": ""
+        },
+        {
+          "name": "Dongyoon Hahm",
+          "id": ""
+        },
+        {
+          "name": "H. Trivedi",
+          "id": ""
+        },
+        {
+          "name": "Huan Sun",
+          "id": ""
+        },
+        {
+          "name": "Ju-Yong Lee",
+          "id": ""
+        },
+        {
+          "name": "Teng-Jun Jin",
+          "id": ""
+        },
+        {
+          "name": "Yifan Mai",
+          "id": ""
+        },
+        {
+          "name": "Yi-Fei Zhou",
+          "id": ""
+        },
+        {
+          "name": "Yuxuan Zhu",
+          "id": ""
+        },
+        {
+          "name": "Rishi Bommasani",
+          "id": ""
+        },
+        {
+          "name": "Daniel Kang",
+          "id": ""
+        },
+        {
+          "name": "D. Song",
+          "id": ""
+        },
+        {
+          "name": "Peter Henderson",
+          "id": ""
+        },
+        {
+          "name": "Yu Su",
+          "id": ""
+        },
+        {
+          "name": "Percy Liang",
+          "id": ""
+        },
+        {
+          "name": "Arvind Narayanan",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2510.11977.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.5456200929856965,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 288259949,
+      "title": "Consistency as a Testable Property: Statistical Methods to Evaluate AI Agent Reliability",
+      "abstract": "This paper establishes a rigorous measurement science for AI agent reliability, providing a foundational framework for quantifying consistency under semantically preserving perturbations. By leveraging $U$-statistics for output-level reliability and kernel-based metrics for trajectory-level stability, we offer a principled approach to evaluating agents across diverse operating conditions. Our proposal highlights the important distinction between the core capability and execution robustness of an agent, showing that minor task-level variations can induce complete strategy breakdowns despite the agent possessing the requisite knowledge for the task. We validate our framework through extensive experiments on three agentic benchmarks, demonstrating that trajectory-level consistency metrics provide far greater diagnostic sensitivity than traditional pass@1 rates. By providing the mathematical tools to isolate where and why agents deviate, we enable the identification and rectification of architectural concerns that hinder the deployment of agents in high-stakes, real-world environments.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Harsh Raj",
+          "id": ""
+        },
+        {
+          "name": "Niranjan Orkat",
+          "id": ""
+        },
+        {
+          "name": "Suvrorup Mukherjee",
+          "id": ""
+        },
+        {
+          "name": "Aritra Guha",
+          "id": ""
+        },
+        {
+          "name": "Cheryl J. Flynn",
+          "id": ""
+        },
+        {
+          "name": "Subhabrata Majumdar",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2605.10516.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.5139845276160198,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 267897919,
+      "title": "tinyBenchmarks: evaluating LLMs with fewer examples",
+      "abstract": "The versatility of large language models (LLMs) led to the creation of diverse benchmarks that thoroughly test a variety of language models' abilities. These benchmarks consist of tens of thousands of examples making evaluation of LLMs very expensive. In this paper, we investigate strategies to reduce the number of evaluations needed to assess the performance of an LLM on several key benchmarks. For example, we show that to accurately estimate the performance of an LLM on MMLU, a popular multiple-choice QA benchmark consisting of 14K examples, it is sufficient to evaluate this LLM on 100 curated examples. We release evaluation tools and tiny versions of popular benchmarks: Open LLM Leaderboard, MMLU, HELM, and AlpacaEval 2.0. Our empirical analysis demonstrates that these tools and tiny benchmarks are sufficient to reliably and efficiently reproduce the original evaluation results.",
+      "year": 2024,
+      "authors": [
+        {
+          "name": "F. Polo",
+          "id": ""
+        },
+        {
+          "name": "Lucas Weber",
+          "id": ""
+        },
+        {
+          "name": "Leshem Choshen",
+          "id": ""
+        },
+        {
+          "name": "Yue-Kai Sun",
+          "id": ""
+        },
+        {
+          "name": "Gong-Jun Xu",
+          "id": ""
+        },
+        {
+          "name": "Mikhail Yurochkin",
+          "id": ""
+        }
+      ],
+      "venue": "International Conference on Machine Learning",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2402.14992.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.5009204018113813,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 289622738,
+      "title": "Life After Benchmark Saturation: A Case Study of CORE-Bench",
+      "abstract": "When a benchmark's accuracy saturates, it is often retired and replaced with a more challenging version. We show that this approach privileges accuracy and misses the opportunity to study six other key dimensions of agent performance: construct validity issues such as shortcuts, out-of-distribution generalizability, efficiency, reliability, the relative importance of the model versus the scaffold, and uplift from human-agent collaboration. We use CORE-Bench Hard, a benchmark for computational reproducibility of scientific code, as a case study to demonstrate that measuring agents along these dimensions yields meaningful insights into agent performance even after accuracy saturates. First, we surface threats to construct validity in CORE-Bench Hard that are difficult to anticipate with less capable agents. We introduce an improved benchmark, CORE-Bench v1.1, and an out-of-distribution task suite, CORE-Bench OOD. Second, we find that despite accuracy saturation, CORE-Bench v1.1 remains useful for measuring efficiency, reliability, model performance, and scaffold performance. Finally, we conduct a small-scale randomized experiment to measure uplift from human-agent collaboration on real-world computational reproducibility tasks. We find a statistically significant speedup by about a factor of two -- likely underestimated due to one-fifth of human-only reproductions reaching the time limit before completing -- and describe various other findings. Together, our contributions present a more rigorous alternative to the dominant accuracy-centric evaluation paradigm.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Nitya Nadgir",
+          "id": ""
+        },
+        {
+          "name": "Sayash Kapoor",
+          "id": ""
+        },
+        {
+          "name": "Kang-Heng Liu",
+          "id": ""
+        },
+        {
+          "name": "Peter Kirgis",
+          "id": ""
+        },
+        {
+          "name": "Matilda Orona",
+          "id": ""
+        },
+        {
+          "name": "Stephan Rabanser",
+          "id": ""
+        },
+        {
+          "name": "Tilman Bayer",
+          "id": ""
+        },
+        {
+          "name": "Abhishek Shetty",
+          "id": ""
+        },
+        {
+          "name": "Yue Ling",
+          "id": ""
+        },
+        {
+          "name": "Derrick Chan-Sew",
+          "id": ""
+        },
+        {
+          "name": "R. Nakagawa",
+          "id": ""
+        },
+        {
+          "name": "Saiteja Utpala",
+          "id": ""
+        },
+        {
+          "name": "Zachary S. Siegel",
+          "id": ""
+        },
+        {
+          "name": "Arvind Narayanan",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2606.26158.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.49545999143354824,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 292194218,
+      "title": "Efficient Benchmarking in Production: A Study of an Evolving LLM Agent",
+      "abstract": "Production LLM agents are evaluated repeatedly as they evolve, but full agent benchmarks are costly to rerun. We study efficient recurring evaluation for a production analytics agent serving tens of thousands of monthly active users and report first-hand deployment experience. Using 574 historical runs of the production benchmark, split chronologically into calibration and held-out periods, we compare random sampling, historical caching, fixed representative subsets, and IRT-based adaptive testing. The results show that multidimensional 2PL adaptive testing achieves the best overall score fidelity: executing 200 questions, 38.5% of a full run, yields 1.03 pp of MAE. We nevertheless deployed difficulty-stratified fixed subsets because of their operational simplicity, and show they transfer without recalibration to five other agent families and remain stable across calibration windows as short as one day. Drawing on this deployment experience, we report practical recommendations for recurring production-agent evaluation.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Yi-Ning She",
+          "id": ""
+        },
+        {
+          "name": "Lei Lin",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2609.21267.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.4793783268154762,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 285101604,
+      "title": "Efficient Evaluation of LLM Performance with Statistical Guarantees",
+      "abstract": "Exhaustively evaluating many large language models (LLMs) on a large suite of benchmarks is expensive. We cast benchmarking as finite-population inference and, under a fixed query budget, seek tight confidence intervals (CIs) for model accuracy with asymptotic frequentist coverage. We propose Factorized Active Querying (FAQ), which (a) leverages historical information through a Bayesian factor model; (b) adaptively selects questions using a hybrid variance-reduction/active-learning sampling policy; and (c) maintains validity through Pro-Active Inference---a finite-population extension of active inference (Zrnic&Cand\\`es, 2024) that enables direct question selection while preserving asymptotic frequentist coverage. In our experiments, FAQ delivers up to $5\\times$ effective sample size gains over strong baselines on two benchmark suites, across varying historical-data missingness levels, with negligible computational overhead: this means that it matches the CI width of uniform sampling while using up to $5\\times$ fewer queries. We release our source code and our curated datasets to support reproducibility and future research.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Skyler Wu",
+          "id": ""
+        },
+        {
+          "name": "Yash Nair",
+          "id": ""
+        },
+        {
+          "name": "E. Cand\u00e8s",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2601.20251.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.47046437803596597,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 272831878,
+      "title": "Analyzing Probabilistic Methods for Evaluating Agent Capabilities",
+      "abstract": "To mitigate risks from AI systems, we need to assess their capabilities accurately. This is especially difficult in cases where capabilities are only rarely displayed. Phuong et al. propose two methods that aim to obtain better estimates of the probability of an AI agent successfully completing a given task. The milestone method decomposes tasks into subtasks, aiming to improve overall success rate estimation, while the expert best-of-N method leverages human guidance as a proxy for the model's independent performance. Our analysis of these methods as Monte Carlo estimators reveals that while both effectively reduce variance compared to naive Monte Carlo sampling, they also introduce bias. Experimental results demonstrate that the milestone method underestimates true solve rates for many real-world tasks due to its constraining assumptions. The expert best-of-N method exhibits even more severe underestimation across all tasks, attributed to an inherently flawed re-weighting factor. To enhance the accuracy of capability estimates of AI agents on difficult tasks, we suggest future work should leverage the rich literature on Monte Carlo Estimators.",
+      "year": 2024,
+      "authors": [
+        {
+          "name": "Axel H\u00f8jmark",
+          "id": ""
+        },
+        {
+          "name": "Govind Pimpale",
+          "id": ""
+        },
+        {
+          "name": "Arjun Panickssery",
+          "id": ""
+        },
+        {
+          "name": "Marius Hobbhahn",
+          "id": ""
+        },
+        {
+          "name": "J\u00e9r\u00e9my Scheurer",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2409.16125.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.46984441922223596,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 290796536,
+      "title": "Characterizing LLM performance via a Bayesian lens",
+      "abstract": "While large language models (LLMs) are having a transformative impact on human society, evaluating them remains challenging. Standard benchmarks usually rely on single point estimates that obscure response stochasticity and variability in question difficulty. Here, we introduce a hierarchical Bayesian Beta-Binomial framework for uncertainty-aware evaluation of LLMs on multiple-choice datasets. Our approach moves beyond single accuracy metrics by modeling correct responses binomially and decomposing performance variation into intra-question stochasticity (response variability for a given question) and inter-question heterogeneity (variation in difficulty across questions) using separate priors. The framework yields a probabilistic assessment, providing full posterior distributions and credible intervals for mean accuracy, inter-question heterogeneity, and mean intra-question response variability, enabling rigorous uncertainty quantification. We demonstrate its utility by evaluating multiple LLMs across diverse benchmarks, including under semantic perturbations like question rephrasing. This analysis reveals nuanced model robustness insights and uncovers distinct behaviors across model classes (e.g., reasoning vs. non-reasoning) often missed by traditional descriptive statistics. This methodology offers a statistically grounded and powerful Bayesian lens for analyzing LLM performance, providing deeper insights into accuracy, consistency, and heterogeneity essential for reliable model benchmarking.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Giannis Manousaridis",
+          "id": ""
+        },
+        {
+          "name": "John G. W. Samuelsson",
+          "id": ""
+        },
+        {
+          "name": "Birol Emir",
+          "id": ""
+        },
+        {
+          "name": "Shibasish Dasgupta",
+          "id": ""
+        },
+        {
+          "name": "Gaurav Jain",
+          "id": ""
+        },
+        {
+          "name": "S. Madhavan",
+          "id": ""
+        },
+        {
+          "name": "Sheraz Khan",
+          "id": ""
+        }
+      ],
+      "venue": "Frontiers in Applied Mathematics and Statistics",
+      "journal": null,
+      "url": "https://pdfs.semanticscholar.org/1fa3/a6db7a8c1c0b0a13233302bec81bd325d407.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.46977891425296286,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 287022083,
+      "title": "Agent psychometrics: Task-level performance prediction in agentic coding benchmarks",
+      "abstract": "As the focus in LLM-based coding shifts from static single-step code generation to multi-step agentic interaction with tools and environments, understanding which tasks will challenge agents and why becomes increasingly difficult. This is compounded by current practice: agent performance is typically measured by aggregate pass rates on benchmarks, but single-number metrics obscure the diversity of tasks within a benchmark. We present a framework for predicting success or failure on individual tasks tailored to the agentic coding regime. Our approach augments Item Response Theory (IRT) with rich features extracted from tasks, including issue statements, repository contexts, solutions, and test cases, and introduces a novel decomposition of agent ability into LLM and scaffold ability components. This parameterization enables us to aggregate evaluation data across heterogeneous leaderboards and accurately predict task-level performance for unseen benchmarks, as well as unseen LLM-scaffold combinations. Our methods have practical utility for benchmark designers, who can better calibrate the difficulty of their new tasks without running computationally expensive agent evaluations.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Christenson Ge",
+          "id": ""
+        },
+        {
+          "name": "Daria Kryvosheieva",
+          "id": ""
+        },
+        {
+          "name": "Daniel Fried",
+          "id": ""
+        },
+        {
+          "name": "Uzay Girit",
+          "id": ""
+        },
+        {
+          "name": "K. Hariharan",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2604.00594.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.46136102179591687,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 285276268,
+      "title": "\"LLM Agent Performance\"Is Not a Single Evaluation Target",
+      "abstract": "LLM agent benchmark scores are shaped not only by the model but also by the agent harness, environment, evaluator, and inference budget. Unified execution controls these non-model factors by evaluating candidate models under the same configuration, making observed differences more attributable to the models themselves. However, model comparison is only one use of agent benchmarks. Other evaluations compare complete agent systems or test whether a fixed model or system remains stable across predeclared changes in its operating conditions. These results can all be reported under the common label of\"LLM agent performance.\"Our position is that\"LLM agent performance\"does not denote a single evaluation target. Model comparisons under a reference stack and comparisons of complete agent systems answer different questions, while robustness asks whether either conclusion persists across predeclared conditions. The claim supported by a score therefore depends on the declared candidate boundary and condition policy. We derive implications for leaderboards, result reporting, and benchmark versioning, showing how distinguishing these classes preserves fair comparison while accommodating system innovation and robustness analysis.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Peng-Yu Zhu",
+          "id": ""
+        },
+        {
+          "name": "Li Sun",
+          "id": ""
+        },
+        {
+          "name": "Philip S. Yu",
+          "id": ""
+        },
+        {
+          "name": "Sen Su",
+          "id": ""
+        }
+      ],
+      "venue": null,
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2602.03238.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.4420003733644806,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 291872383,
+      "title": "Evaluating Enterprise Analytics Agents: An End-to-End, Trace-Backed Methodology",
+      "abstract": "Enterprise analytics agents are not only text-to-SQL systems. They interpret business intent and choose metric definitions. They select data sources, execute tools, inspect results, and produce natural-language answers. Those answers may influence operational, financial, or executive decisions. Grading final answers hides where these agents fail. A plausible answer can use the wrong source of truth. It can skip a required decomposition, claim causality without support, or change its table interpretation across repeated runs. We present an end-to-end evaluation methodology for analytics agents. The methodology grades agent behavior across three families: semantic understanding, execution quality, and reliability. Grading uses question banks with human-written golden answers, repeated runs, and runtime traces. Each run first passes a run-validity check, then receives tiered, abstention-aware scores that feed a decision framework rather than a release gate. We instantiate the methodology on a controlled internal analytics agent at a large online marketplace. The case study uses 50 analytics questions, two anonymous model configurations, and three randomized repetitions per configuration, yielding 300 traces. The higher-capability configuration reduced early refusal from 73% to 0% and increased real-data answers from 21% to 73%. However, it also exhausted the tool-round budget on 16% of runs. It overran the schema-exploration budget on 77% of traces. It changed its table interpretation on 41 of 50 questions. On finance questions with structured golden answers, source table use and escalation improved, but canonical decomposition remained weak in both configurations. These results show why trust in analytics agents requires end-to-end, trace-backed evaluation rather than SQL correctness or final answer quality alone.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Teja Venkat Kolli",
+          "id": ""
+        },
+        {
+          "name": "Sang-Su Lee",
+          "id": ""
+        },
+        {
+          "name": "Xue-Ying Yan",
+          "id": ""
+        },
+        {
+          "name": "Jessie Chen",
+          "id": ""
+        },
+        {
+          "name": "Chi Cheng",
+          "id": ""
+        },
+        {
+          "name": "Kartik Ravisankar",
+          "id": ""
+        },
+        {
+          "name": "Shishir Dash",
+          "id": ""
+        },
+        {
+          "name": "Vijay Anand Raghavan",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2609.09182.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.4210734585904762,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 289167340,
+      "title": "Layer-Isolated Evaluation: Gating the Deterministic Scaffold of a Production LLM Agent with a No-LLM, Regression-Locked Test Harness",
+      "abstract": "End-to-end task-success is the dominant way to evaluate LLM agents, but one aggregate number tells you that an agent regressed, not where. We present layer-isolated evaluation: a deployed ordering agent is decomposed into a fixed taxonomy of layers (ontology, intent, routing, decomposition, escalation, safety, memory, and cross-cutting envelope/defense), each exercised by its own assertion slice in a deterministic, no-LLM\"pure\"mode. The pure suite (238 cases across 23 slices; 225 run in 2.39 s, ~10 ms/case) runs in CI on every change against a locked per-slice baseline. We validate by controlled regression injection, degrading one layer at a time across seven non-safety layers. The effect we did not design in is masking: the aggregate pass-rate barely moves (-1.7 to -5.9 pp for six local regressions), while the matching slice craters (-25 to -91 pp). A layer's slice reacting to its own fault is partly by construction; the measured results are (i) the aggregate masking and (ii) that damage stays off the other slices: the injected layer's slice is the single worst-hit in 5 of 7 cases and top-3 in 7 of 7 (mean rank 1.29 of 19). Localization replicates on a second, structurally different tenant (Starbucks SG): all seven matching slices crater, so it is not a single-catalog artifact. We position it as a concrete, deterministic instantiation of the component-level evaluation EDDOps prescribes but leaves unimplemented, with CheckList as ancestor and as the deterministic mirror image of whole-workflow stochastic mutation testing. Our contributions: (a) a fully decomposed, sub-second, no-LLM per-layer harness for a production agent, (b) a coverage-honesty test-adequacy criterion that refuses to score an unexercised layer, and (c) the regression-injection demonstration that per-slice baseline-locked gates localize regressions an aggregate metric masks.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Sawyer Zhang",
+          "id": ""
+        },
+        {
+          "name": "Alexandr Wang",
+          "id": ""
+        },
+        {
+          "name": "S. Lei",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2606.11686.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.41571368019047616,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 292738131,
+      "title": "A Closer Look at Agentic BBO: Benchmarking LLM Agents for Black-Box Optimization",
+      "abstract": "Black-box optimization (BBO) arises in many scientific and engineering problems where objective evaluations are expensive and limited. Recent large language model (LLM) agents offer a new way to approach BBO by combining task semantics, computation, optimization tools, and feedback-driven decision making, showing great potential due to the integration with mathematically rigorous tools. However, existing agentic BBO studies use different task domains and system configurations, making their results difficult to compare and the effects of individual design choices hard to isolate. We therefore introduce AgenticBBO-Bench, a cross-domain benchmark for agentic BBO spanning synthetic functions, hyperparameter optimization, database tuning, chip design, and molecular design under a unified finite-budget evaluation protocol. In our experiments, agentic BBO achieves higher family-averaged scores than direct LLM-based methods in all five domains and outperforms the best numerical optimizers in four. We further study three factors shaping agent performance: optimization tools, task information and prior knowledge, and the role of the LLM during search. Our results show that additional numerical tools do not consistently improve performance, task semantics are broadly useful while more specific priors are less reliable, and numerical optimizers can effectively absorb gains from search trajectories established by the agent. Finally, we introduce a five-task frontier challenge within AgenticBBO-Bench and evaluate seven LLMs under the Codex agent harness, where GPT-6 Astra and DeepSeek-V4.1-Flash lie on the Pareto frontier of performance and cost among the evaluated models. Our code is available at https://github.com/lamda-bbo/agentic-bbo.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Ming Chen",
+          "id": ""
+        },
+        {
+          "name": "Rong-Xi Tan",
+          "id": ""
+        },
+        {
+          "name": "Ke Xue",
+          "id": ""
+        },
+        {
+          "name": "Yu-Jie Zhou",
+          "id": ""
+        },
+        {
+          "name": "Tai-Ye Lu",
+          "id": ""
+        },
+        {
+          "name": "Zhi-Xuan Gao",
+          "id": ""
+        },
+        {
+          "name": "Peng Xie",
+          "id": ""
+        },
+        {
+          "name": "Zi-Jun Shen",
+          "id": ""
+        },
+        {
+          "name": "Chen-Han Lu",
+          "id": ""
+        },
+        {
+          "name": "Hao-Pu Shang",
+          "id": ""
+        },
+        {
+          "name": "Chao Qian",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2610.12183.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.39512829922977943,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 282889590,
+      "title": "Adaptive Testing for LLM Evaluation: A Psychometric Alternative to Static Benchmarks",
+      "abstract": "Evaluating large language models (LLMs) typically requires thousands of benchmark items, making the process expensive, slow, and increasingly impractical at scale. Existing evaluation protocols rely on average accuracy over fixed item sets, treating all items as equally informative despite substantial variation in difficulty and discrimination. We introduce ATLAS, an adaptive testing framework based on Item Response Theory (IRT) that estimates model ability using Fisher information-guided item selection. ATLAS reduces the number of required items by up to 90% while maintaining measurement precision. For instance, it matches whole-bank ability estimates using only 41 items (0.157 MAE) on HellaSwag (5,600 items). We further reconstruct accuracy from ATLAS's ability estimates and find that reconstructed accuracies closely match raw accuracies across all five benchmarks, indicating that ability ${\\theta}$ preserves the global performance structure. At the same time, ${\\theta}$ provides finer discrimination within accuracy-equivalent models: among more than 3,000 evaluated models, 23-31% shift by more than 10 rank positions, and models with identical accuracies receive meaningfully different ability estimates. Code and calibrated item banks are available at https://github.com/Peiyu-Georgia-Li/ATLAS.git.",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "Pei-Yu Li",
+          "id": ""
+        },
+        {
+          "name": "Xiu-Xiu Tang",
+          "id": ""
+        },
+        {
+          "name": "Si Chen",
+          "id": ""
+        },
+        {
+          "name": "Ying Cheng",
+          "id": ""
+        },
+        {
+          "name": "Ronald A. Metoyer",
+          "id": ""
+        },
+        {
+          "name": "Ting Hua",
+          "id": ""
+        },
+        {
+          "name": "Nitesh V. Chawla",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2511.04689.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.37070449611527606,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 285401305,
+      "title": "AIRS-Bench: a Suite of Tasks for Frontier AI Research Science Agents",
+      "abstract": "LLM agents hold significant promise for advancing scientific research. To accelerate this progress, we introduce AIRS-Bench (the AI Research Science Benchmark), a suite of 20 tasks sourced from state-of-the-art machine learning papers. These tasks span diverse domains, including language modeling, mathematics, bioinformatics, and time series forecasting. AIRS-Bench tasks assess agentic capabilities over the full research lifecycle -- including idea generation, experiment analysis and iterative refinement -- without providing baseline code. The AIRS-Bench task format is versatile, enabling easy integration of new tasks and rigorous comparison across different agentic frameworks. We establish baselines using frontier models paired with both sequential and parallel scaffolds. Our results show that agents exceed human SOTA in four tasks but fail to match it in sixteen others. Even when agents surpass human benchmarks, they do not reach the theoretical performance ceiling for the underlying tasks. These findings indicate that AIRS-Bench is far from saturated and offers substantial room for improvement. We open-source the AIRS-Bench task definitions and evaluation code to catalyze further development in autonomous scientific research.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Alisia Maria Lupidi",
+          "id": ""
+        },
+        {
+          "name": "Bhavul Gauri",
+          "id": ""
+        },
+        {
+          "name": "T. Foster",
+          "id": ""
+        },
+        {
+          "name": "Bassel Al Omari",
+          "id": ""
+        },
+        {
+          "name": "Despoina Magka",
+          "id": ""
+        },
+        {
+          "name": "A. Pepe",
+          "id": ""
+        },
+        {
+          "name": "Alexis Audran-Reiss",
+          "id": ""
+        },
+        {
+          "name": "Muna Aghamelu",
+          "id": ""
+        },
+        {
+          "name": "N. Baldwin",
+          "id": ""
+        },
+        {
+          "name": "Lucia Cipolina-Kun",
+          "id": ""
+        },
+        {
+          "name": "Jean-Christophe Gagnon-Audet",
+          "id": ""
+        },
+        {
+          "name": "Chee Hau Leow",
+          "id": ""
+        },
+        {
+          "name": "Sandra Lefdal",
+          "id": ""
+        },
+        {
+          "name": "Hossam Mossalam",
+          "id": ""
+        },
+        {
+          "name": "A. Moudgil",
+          "id": ""
+        },
+        {
+          "name": "S. Nazir",
+          "id": ""
+        },
+        {
+          "name": "Emanuel Tewolde",
+          "id": ""
+        },
+        {
+          "name": "Isabel Urrego",
+          "id": ""
+        },
+        {
+          "name": "Jordi Armengol-Estap\u00e9",
+          "id": ""
+        },
+        {
+          "name": "Amar Budhiraja",
+          "id": ""
+        },
+        {
+          "name": "Gaurav Chaurasia",
+          "id": ""
+        },
+        {
+          "name": "Abhishek Charnalia",
+          "id": ""
+        },
+        {
+          "name": "Derek Dunfield",
+          "id": ""
+        },
+        {
+          "name": "K. Hambardzumyan",
+          "id": ""
+        },
+        {
+          "name": "Daniel Izcovich",
+          "id": ""
+        },
+        {
+          "name": "Martin Josifoski",
+          "id": ""
+        },
+        {
+          "name": "Ishita Mediratta",
+          "id": ""
+        },
+        {
+          "name": "Kelvin Niu",
+          "id": ""
+        },
+        {
+          "name": "Parth Pathak",
+          "id": ""
+        },
+        {
+          "name": "Michael Shvartsman",
+          "id": ""
+        },
+        {
+          "name": "Edan Toledo",
+          "id": ""
+        },
+        {
+          "name": "Anton Protopopov",
+          "id": ""
+        },
+        {
+          "name": "Roberta Raileanu",
+          "id": ""
+        },
+        {
+          "name": "Alexander H. Miller",
+          "id": ""
+        },
+        {
+          "name": "T. Shavrina",
+          "id": ""
+        },
+        {
+          "name": "Gabriel Synnaeve",
+          "id": ""
+        },
+        {
+          "name": "J. Foerster",
+          "id": ""
+        },
+        {
+          "name": "Yoram Bachrach",
+          "id": ""
+        }
+      ],
+      "venue": "Trans. Mach. Learn. Res.",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2602.06855.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.3624353209287742,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 273507329,
+      "title": "Assessing the Performance of Human-Capable LLMs - Are LLMs Coming for Your Job?",
+      "abstract": "The current paper presents the development and validation of SelfScore, a novel benchmark designed to assess the performance of automated Large Language Model (LLM) agents on help desk and professional consultation tasks. Given the increasing integration of AI in industries, particularly within customer service, SelfScore fills a crucial gap by enabling the comparison of automated agents and human workers. The benchmark evaluates agents on problem complexity and response helpfulness, ensuring transparency and simplicity in its scoring system. The study also develops automated LLM agents to assess SelfScore and explores the benefits of Retrieval-Augmented Generation (RAG) for domain-specific tasks, demonstrating that automated LLM agents incorporating RAG outperform those without. All automated LLM agents were observed to perform better than the human control group. Given these results, the study raises concerns about the potential displacement of human workers, especially in areas where AI technologies excel. Ultimately, SelfScore provides a foundational tool for understanding the impact of AI in help desk environments while advocating for ethical considerations in the ongoing transition towards automation.",
+      "year": 2024,
+      "authors": [
+        {
+          "name": "John Mavi",
+          "id": ""
+        },
+        {
+          "name": "Nathan Summers",
+          "id": ""
+        },
+        {
+          "name": "S. Coronado",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2410.16285.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.32932557874861806,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 271956727,
+      "title": "DHP Benchmark: Are LLMs Good NLG Evaluators?",
+      "abstract": "Large Language Models (LLMs) are increasingly serving as evaluators in Natural Language Generation (NLG) tasks. However, the capabilities of LLMs in scoring NLG quality remain inadequately explored. Current studies depend on human assessments and simple metrics that fail to capture the discernment of LLMs across diverse NLG tasks. To address this gap, we propose the Discernment of Hierarchical Perturbation (DHP) benchmarking framework, which provides quantitative discernment scores for LLMs utilizing hierarchically perturbed text data and statistical tests to measure the NLG evaluation capabilities of LLMs systematically. We have re-established six evaluation datasets for this benchmark, covering four NLG tasks: Summarization, Story Completion, Question Answering, and Translation. Our comprehensive benchmarking of five major LLM series provides critical insight into their strengths and limitations as NLG evaluators.",
+      "year": 2024,
+      "authors": [
+        {
+          "name": "Yicheng Wang",
+          "id": ""
+        },
+        {
+          "name": "Jiayi Yuan",
+          "id": ""
+        },
+        {
+          "name": "Yu-Neng Chuang",
+          "id": ""
+        },
+        {
+          "name": "Zhuoer Wang",
+          "id": ""
+        },
+        {
+          "name": "Ying-Chi Liu",
+          "id": ""
+        },
+        {
+          "name": "Mark Cusick",
+          "id": ""
+        },
+        {
+          "name": "Param Kulkarni",
+          "id": ""
+        },
+        {
+          "name": "Zheng-Ping Ji",
+          "id": ""
+        },
+        {
+          "name": "Yasser Ibrahim",
+          "id": ""
+        },
+        {
+          "name": "Xia Hu",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://api.semanticscholar.org/CorpusId:271956727",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.32758118713816425,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 279391674,
+      "title": "Evolutionary perspectives on the evaluation of LLM-based AI agents: a comprehensive survey",
+      "abstract": "The advent of large language models (LLMs), such as GPT, Gemini, and DeepSeek, has significantly advanced natural language processing, giving rise to sophisticated chatbots capable of diverse language-related tasks. The transition from these traditional LLM chatbots to more advanced AI agents represents a pivotal evolutionary step. However, existing evaluation frameworks often blur the distinctions between LLM chatbots and AI agents, leading to confusion among researchers selecting appropriate benchmarks. To bridge this gap, this paper introduces a systematic analysis of current evaluation approaches, grounded in an evolutionary perspective. We provide a detailed analytical framework that clearly differentiates AI agents from LLM chatbots along five key aspects: complex environment, multi-source instructor, dynamic feedback, multi-modal perception, and advanced capability. Further, we categorize existing evaluation benchmarks based on external environments driving forces, and resulting advanced internal capabilities. For each category, we delineate relevant evaluation attributes, presented comprehensively in practical reference tables. Finally, we synthesize current trends and outline future evaluation methodologies through four critical lenses: environment, agent, evaluator, and metrics. Our findings offer actionable guidance for researchers, facilitating the informed selection and application of benchmarks in AI agent evaluation, thus fostering continued advancement in this rapidly evolving research domain.",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "Jia-Cheng Zhu",
+          "id": ""
+        },
+        {
+          "name": "Meng-Hui Zhu",
+          "id": ""
+        },
+        {
+          "name": "Ren-Ting Rui",
+          "id": ""
+        },
+        {
+          "name": "Shan Rong",
+          "id": ""
+        },
+        {
+          "name": "Cong-Min Zheng",
+          "id": ""
+        },
+        {
+          "name": "Bo Chen",
+          "id": ""
+        },
+        {
+          "name": "Yun-Jia Xi",
+          "id": ""
+        },
+        {
+          "name": "Jianghao Lin",
+          "id": ""
+        },
+        {
+          "name": "Wei-Wen Liu",
+          "id": ""
+        },
+        {
+          "name": "Rui-Ming Tang",
+          "id": ""
+        },
+        {
+          "name": "Yong Yu",
+          "id": ""
+        },
+        {
+          "name": "Wei-Nan Zhang",
+          "id": ""
+        }
+      ],
+      "venue": "Frontiers of Computer Science",
+      "journal": null,
+      "url": "https://doi.org/10.1007/s11704-026-51590-2",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.32637533262224966,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 289623109,
+      "title": "RigorBench: Benchmarking Engineering Process Discipline in Autonomous AI Coding Agents",
+      "abstract": "Agentic coding harnesses - such as Agent-Skills, Superpowers, and Agent-Rigor - are increasingly deployed to augment underlying LLMs for real-world software engineering tasks. Existing benchmarks evaluate these agents almost exclusively on outcome correctness: whether generated code passes tests or resolves issues. We argue that this outcome-only lens is insufficient: an agent that arrives at a correct solution through reckless trial-and-error, without planning, verification, or graceful recovery, is fundamentally less reliable than one that follows sound engineering discipline. We introduce RigorBench, the first benchmark designed to measure process discipline in AI coding agents. RigorBench evaluates these harnesses across five pillars: Planning Fidelity, Verification Coverage, Recovery Efficiency, Abstention Quality, and Atomic Transition Integrity. A composite RigorScore aggregates these dimensions into a single metric via a weighted sum. We curate a suite of 30 tasks spanning five categories - Plan-Then-Build, Verify-Or-Die, Doom Loop Gauntlet, Know When to Fold, and Don't Break the Build-and evaluate leading harnesses in a controlled with/without experimental design against baseline coding assistants. Our results show that structured process discipline not only improves process quality scores by an average of 41% but also raises downstream outcome correctness by 17%, providing the first quantitative evidence that how agents code matters as much as what they produce. We release the full benchmark, scoring rubrics, and trajectory analysis tools as open-source artifacts.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Meher Bhaskar Madiraju",
+          "id": ""
+        },
+        {
+          "name": "Meher Sai Preetam Madiraju",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2606.22678.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.32530475917505486,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 290831301,
+      "title": "ParEvalLayer: When Partial LLM-Agent Evaluations Support a Decision",
+      "abstract": "LLM-agent evaluations often produce task outcomes long before the full benchmark run is complete. A partial score is tempting to report, but it does not show whether the observed tasks support the same conclusion as the completed evaluation. Early tasks can omit important parts of a benchmark, running cheaper tasks first can distort the observed sample, and a rule that decides only easy pairs can appear accurate while leaving many comparisons unresolved. We introduce ParEvalLayer, a decision layer that reads paired outcomes for two agent systems and a comparison policy chosen in advance. For each partial run, it records whether the tested agent system is better by the required amount, is not better by that amount, needs more evidence, or should abstain. We evaluate ParEvalLayer by replaying completed public benchmark data as if each evaluation had stopped earlier. At each point, ParEvalLayer applies the policy using only the outcomes observed so far; if it reaches one of the two comparison judgments, we check whether that judgment matches the completed data for the same system pair. With the main comparison rule, three of the public benchmarks reach the same decision as the completed evaluation after observing only 15% to 25% of task outcomes. Other benchmarks require more task outcomes. This variation shows why a partial score alone is not enough: reports should also state the decision rule and how many comparisons remain without a decision.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Wei-Jung Huang",
+          "id": ""
+        },
+        {
+          "name": "Bo-Nan Shen",
+          "id": ""
+        }
+      ],
+      "venue": "International Conference on AI-ML-Systems",
+      "journal": null,
+      "url": "http://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=11827068",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.31898378047977943,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 291615509,
+      "title": "EarlyEval: Cheaper Agent Evaluation via Early Outcome Prediction",
+      "abstract": "Evaluating LLM agents is essential for guiding their development, yet it has grown prohibitively expensive: a single pass of a frontier model over an agentic benchmark can cost hundreds to thousands of dollars, a price paid repeatedly across iterative development cycles. Prior efforts, centered on benchmark distillation, reduce the number of evaluation tasks but leave the cost of executing each retained task untouched. In this work, we introduce early outcome prediction, a complementary axis of efficiency that instead cuts cost within each task. Our key insight is that an agent's final outcome is often evident from its intermediate behavior well before execution completes. We instantiate this idea in EarlyEval, a lightweight framework that trains a pair of LightGBM success and failure classifiers over behavioral, textual, and reference-solution features, and halts an agent run the moment either classifier crosses a calibrated confidence threshold, adding negligible per-step overhead. Across three benchmarks, SWE-bench Verified, TerminalBench, and Toolathlon, EarlyEval can eliminate 13%-26% of agent steps and up to 44.1% input tokens and 29.4% output tokens at 89%-97% prediction accuracy, while perturbing per-agent resolve rates by only one to two percentage points on average.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Yu-Ling Shi",
+          "id": ""
+        },
+        {
+          "name": "Zhensu Sun",
+          "id": ""
+        },
+        {
+          "name": "J. Dong",
+          "id": ""
+        },
+        {
+          "name": "Cheng-Cheng Wan",
+          "id": ""
+        },
+        {
+          "name": "David Lo",
+          "id": ""
+        },
+        {
+          "name": "Xiao-Dong Gu",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2609.02783.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.3161434299637318,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 278768878,
+      "title": "TimeSeriesGym: A Scalable Benchmark for (Time Series) Machine Learning Engineering Agents",
+      "abstract": "We introduce TimeSeriesGym, a scalable benchmarking framework for evaluating Artificial Intelligence (AI) agents on time series machine learning engineering challenges. Existing benchmarks lack scalability, focus narrowly on model building in well-defined settings, and evaluate only a limited set of research artifacts (e.g., CSV submission files). To make AI agent benchmarking more relevant to the practice of machine learning engineering, our framework scales along two critical dimensions. First, recognizing that effective ML engineering requires a range of diverse skills, TimeSeriesGym incorporates challenges from diverse sources spanning multiple domains and tasks. We design challenges to evaluate both isolated capabilities (including data handling, understanding research repositories, and code translation) and their combinations, and rather than addressing each challenge independently, we develop tools that support designing multiple challenges at scale. Second, we implement evaluation mechanisms for multiple research artifacts, including submission files, code, and models, using both precise numeric measures and more flexible LLM-based evaluation approaches. This dual strategy balances objective assessment with contextual judgment. Although our initial focus is on time series applications, our framework can be readily extended to other data modalities, broadly enhancing the comprehensiveness and practical utility of agentic AI evaluation. We open-source our benchmarking framework to facilitate future research on the ML engineering capabilities of AI agents.",
+      "year": 2025,
+      "authors": [
+        {
+          "name": "Yifu Cai",
+          "id": ""
+        },
+        {
+          "name": "Xin-Yu Li",
+          "id": ""
+        },
+        {
+          "name": "Mononito Goswami",
+          "id": ""
+        },
+        {
+          "name": "Micha\u0142 Wili\u0144ski",
+          "id": ""
+        },
+        {
+          "name": "Gus Welter",
+          "id": ""
+        },
+        {
+          "name": "Artur Dubrawski",
+          "id": ""
+        }
+      ],
+      "venue": "arXiv.org",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2505.13291.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.3117631917098191,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    },
+    {
+      "corpusId": 291383025,
+      "title": "AgentJudgeBench: A Multi-Difficulty Benchmark for Evaluating LLM Judges on Agentic Tool-Calling",
+      "abstract": "LLM judges are widely used to evaluate agentic tool-calling systems, yet their reliability on structured, dependency-driven workflows remains largely unexamined. We present AgentJudgeBench, the first benchmark to systematically study LLM-as-a-judge reliability for agentic tool-calling over workflow DAGs, as distinct from the broader LLM-as-a-judge task of open-ended text or preference evaluation. The benchmark comprises 3,808 instances spanning six DAG topologies and three difficulty tiers, evaluated with five generators (3B-70B open-weight models and GPT-5.4) and six judges (20B to frontier scale) under paired with- and without-ground-truth conditions. Judge alignment degrades monotonically with task difficulty, 1.5x faster without ground truth, and on hard queries without ground truth all six judges converge to a narrow 77-82% band regardless of scale, revealing a structural ceiling driven primarily by task difficulty, though its height is partly prompt-dependent for weaker generators, that model capacity alone cannot overcome. Ground-truth exposure is not uniformly beneficial: it reduces alignment for GPT-5.4 (1.5 pp) and Gemini-2.5-Pro (3.9 pp), consistent with over-anchoring. Among mitigation strategies, chain-of-thought reasoning and judge temperature both have negligible effect, while structured evaluation rubrics improve alignment by up to 6.5 pp but do not generalize uniformly across judge-generator pairs. With ground truth, QwQ-32B best matches the programmatic reference, while a human validation study identifies GPT-OSS-120B as the most human-aligned judge; without it, frontier judges lead only marginally within the shared ceiling. These results expose fundamental limitations of current LLM judges and yield practical guidelines for reliable evaluation in agentic systems.",
+      "year": 2026,
+      "authors": [
+        {
+          "name": "Abhigya Verma",
+          "id": ""
+        },
+        {
+          "name": "Amit Kumar Saha",
+          "id": ""
+        },
+        {
+          "name": "Seganrasan Subramanian",
+          "id": ""
+        },
+        {
+          "name": "Sai Harshitha Aluru",
+          "id": ""
+        }
+      ],
+      "venue": "Conference on Empirical Methods in Natural Language Processing",
+      "journal": null,
+      "url": "https://arxiv.org/pdf/2608.26623.pdf",
+      "publicationDate": null,
+      "citationCount": null,
+      "categories": [],
+      "relevanceScore": 0.3076011249460483,
+      "relevanceJudgement": null,
+      "snippets": [],
+      "citationContexts": [],
+      "legalToShow": true,
+      "numOfOmittedCitationContextsDueLegal": 0
+    }
+  ],
+  "thread_id": null,
+  "narrative": null
+}

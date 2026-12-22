@@ -45,7 +45,9 @@ evoh-b (WP-B2):
 - **Controlled settings** (`--forced-json`): `profile` (a profile or a spec such as
   `evoh-views+programs`), `arm`, `capture`, `persist`, `rlm_cap_usd`, `state_placement`,
   `codemode_sources`, `programs` (bool), `seed_programs` (bool), `program_cap_usd` (float),
-  `exec_readonly` (bool), `c12` (bool, default true), `subcall_envelope` (object),
+  `exec_readonly` (bool), `c12` (bool, default true), `c11_hooks` (bool, default true), `c10_active` (bool, set by
+  the launcher), `c11_hooks_sha256` (string, set by the launcher), `run_wall_s` (number, set by the launcher),
+  `baseline_failing_tests` (list of test ids, set by the launcher), `subcall_envelope` (object),
   `program_sub_model`, `rlm_root_model`, `rlm_sub_model`, `distill_model` (`provider/model#variant`).
 
 R3/R5 (accounting and retrieval):
@@ -116,6 +118,44 @@ H2 (budget broker):
   oracle-verified answer); an oracle-rejected answer is returned as an abstention with an
   `unverified: oracle rejected` diagnostic. Program records carry `accepted`, `executed_ok` and
   `oracle_rejected`, and their `ok` is `accepted` (reliability telemetry counts rejections as failures).
+
+C11 hooks (pre-Stage-B Q2a; policy, triggers and the C10 interaction: `core/c11_hooks.py`):
+
+- **Frozen policy.** In a controlled run, the delivered `.evoh/policies/c11_hooks.json` is read and validated
+  (`validate_c11_hooks_policy`, against the delivered programs) once, at start-up, and pinned in the run's
+  hooks journal (`c11_hooks.jsonl` in the data root); a restarted sidecar uses the pinned policy, never a file
+  the executor could have rewritten. The document must be the launcher's validated tree's: its digest must equal
+  the forced `c11_hooks_sha256` ("" when the tree has no policy); otherwise, or without that setting, hooks are
+  off (refused, recorded). An invalid policy is refused whole (no hooks; `c11Hooks.errors` in
+  `hello` and the session record). The forced setting `c11_hooks: false` disables hooks (programs stay listed).
+  The start state's production Java sources are snapshotted at start-up (pinned beside the journal) when a
+  `finish_requested` hook is enabled.
+- **Triggers.** `session.observe` queues `test_command_failed` when a `compile` or `tests` verification of
+  the call failed (inputs: the call's saved full output, else its observed output) and the kernel's parse of that
+  log holds a failure that is not a start-state failure (the launcher's `baseline_failing_tests`, from the visible
+  T0 baseline; otherwise the trigger is a `baseline_only` skip), and returns
+  `hooksPending`; the plugin then calls `session.hooks` (`event: "observed"`) before the next model request.
+  The plugin's idle hook calls `session.hooks` (`event: "finish_requested"`) before the session goes idle;
+  the kernel derives `class_name`/`method_name` from the production methods the change edited. The finish hook
+  runs only with the forced `c10_active: true` (the launcher sets it when C10 is on and the tree's C10 policy is
+  valid), else it is skipped (`no_c10_policy`). `session.hooks`
+  runs without holding the session lock while a program executes (the lock guards only the bookkeeping).
+- **Execution.** A hook runs its program exactly like `evoh_program` (`_execute_program`: same runtime,
+  sandbox, limits, ledger, envelope, locality and oracle gating), with its wall time bounded by
+  `c11_hooks.hook_timeout_s` (at most 120 s and the episode's remaining `run_wall_s` minus a margin, measured from
+  the episode's first model request; too little left is a `no_time` skip); each invocation is journaled before it
+  runs (the `max_per_run` cap holds across restarts). Program records carry `invoked_by` (`"executor"` or
+  `"hook:<name>"`); hook calls are not executor `applications`.
+- **Injection.** Each hook keeps one slot of whole lines, built only from a verified answer and only from values
+  the kernel recomputes (`c11_hooks.triage_lines`: new failures only; `finish_lines`: the kernel's relations;
+  `pointer_lines`), never the program's own text, an abstention (`no_answer`) or a start-state failure
+  (`baseline_only`); the slots form one block (`evoh.c11_hooks`, C12
+  section `hooks`, cap `max_injected_chars`) placed after the history in every request while current. With
+  C12 off the hook mechanism applies the same cap itself.
+- **Records.** `hook_events` (queued, invoked, skipped with reason, completed, withheld, injected, omitted,
+  cleared), `hook_slots`, `c11_hooks` (provenance, invocations per hook) and `program_coverage` (executor vs
+  hook calls, their sub-calls dispatched / answered, their wall seconds, and the failure records hooks listed,
+  showed and left out as start-state failures) in the session record; `c11_hook` telemetry rows.
 """
 from __future__ import annotations
 
@@ -158,13 +198,20 @@ from .programs import PROGRAM_SUB_MIN_OUTPUT_TOKENS  # noqa: F401  (re-exported;
 from .records import SplitKind
 
 PROTOCOL_VERSION = 3
-SIDECAR_VERSION = "evoh-b-sidecar-0.7"
+SIDECAR_VERSION = "evoh-b-sidecar-0.8"
 # Methods whose records changed meaning with protocol 3 (stable event ids); refused over stdio until negotiated.
 NEGOTIATED_METHODS = frozenset({"session.observe", "session.capture"})
 SUBCALL_SCHEMA = "evoh.subcall/v1"
 SUBCALLS_FILE = "subcalls.jsonl"
 MAX_LINE_BYTES = 8 * 1024 * 1024
-SLOW_METHODS = frozenset({"session.capture", "daily.distill", "rlm.query", "program.run", "daily.workflow"})
+SLOW_METHODS = frozenset({"session.capture", "daily.distill", "rlm.query", "program.run", "daily.workflow", "session.hooks"})
+# Methods that take the session lock themselves, only around their bookkeeping (a hook's program can run for
+# minutes; renders of the same session must not wait behind it).
+UNLOCKED_SESSION_METHODS = frozenset({"session.hooks"})
+MAX_HOOK_EVENTS = 400
+# `ProgramResult` fields never returned to the plugin by `program.run`: the sub-call check rows carry the kernel's
+# ground-truth labels and the model's answers (kept in the session's `program_calls` only).
+PRIVATE_RESULT_FIELDS = frozenset({"subcall_checks"})
 MEMORY_HEADER = "Prior experience in this repository (retrieved, may be outdated; verify before relying on it):"
 EXPERIENCE_HEADER = "Experience from earlier tasks (retrieved, may be outdated; verify before relying on it):"
 PROGRAMS_HEADER = ("C11 programs: call `evoh_program` with {\"name\": ..., \"args\": {...}}; each returns verified "
@@ -267,7 +314,7 @@ class _Unbudgeted:
     kept_items: Mapping[str, tuple[str, ...]]
 
 
-def _unbudgeted(blocks: list[BudgetBlock], *, history_chars: int = 0) -> _Unbudgeted:
+def _unbudgeted(blocks: list[BudgetBlock], *, history_chars: int = 0, extra_sections: tuple[str, ...] = ()) -> _Unbudgeted:
     texts = [b.render() for b in blocks]
     by_section: dict[str, int] = {}
     for b, t in zip(blocks, texts):
@@ -279,6 +326,7 @@ def _unbudgeted(blocks: list[BudgetBlock], *, history_chars: int = 0) -> _Unbudg
         "state_chars": by_section.get("state", 0),
         "lessons_chars": by_section.get("lessons", 0),
         "programs_chars": by_section.get("programs", 0),
+        **{f"{s}_chars": by_section.get(s, 0) for s in extra_sections},
         "tail_chars": tail_chars,
         "history_chars": int(history_chars),
         "total_injected_chars": system_chars + tail_chars,
@@ -428,9 +476,21 @@ class SidecarApp:
         self.forced = dict(forced or {})
         if self.forced.get("state_placement"):
             StatePlacement(str(self.forced["state_placement"]))  # reject an unknown placement at startup
-        for key in ("exec_readonly", "c12"):
+        for key in ("exec_readonly", "c12", "c11_hooks", "c10_active"):
             if key in self.forced and not isinstance(self.forced[key], bool):
                 raise ValueError(f"forced setting {key!r} must be a boolean, got {self.forced[key]!r}")
+        if "c11_hooks_sha256" in self.forced and not isinstance(self.forced["c11_hooks_sha256"], str):
+            raise ValueError(f"forced setting 'c11_hooks_sha256' must be a string, got {self.forced['c11_hooks_sha256']!r}")
+        wall = self.forced.get("run_wall_s")
+        if wall is not None and (isinstance(wall, bool) or not isinstance(wall, (int, float)) or not 0 < wall < math.inf):
+            raise ValueError(f"forced setting 'run_wall_s' must be a positive number of seconds, got {wall!r}")
+        base = self.forced.get("baseline_failing_tests")
+        from .c11_hooks import MAX_BASELINE_FAILURES as C11_MAX_BASELINE_FAILURES
+
+        if base is not None and (not isinstance(base, list) or len(base) > C11_MAX_BASELINE_FAILURES
+                                 or not all(isinstance(t, str) for t in base)):
+            raise ValueError("forced setting 'baseline_failing_tests' must be a list of at most "
+                             f"{C11_MAX_BASELINE_FAILURES} test ids")
         for key in MODEL_SETTING_KEYS:  # models the stream resolved (fail at start-up, not mid-run)
             if self.forced.get(key) is not None:
                 ModelRef.parse(str(self.forced[key]))
@@ -507,6 +567,15 @@ class SidecarApp:
         self.plugin_protocol: int | None = None
         if self.envelope is not None:
             self.envelope.absorb(read_subcalls(self.data.root / SUBCALLS_FILE, include_refused=True))
+        # C11 hooks (Q2a): the frozen policy, the run's invocation counts and the start-state baseline.
+        self._hooks_lock = threading.Lock()
+        self.hooks_policy: Any = None
+        self.hooks_provenance: dict[str, Any] = {"source": "inactive"}
+        self._hook_counts: dict[str, int] = {}
+        self._hooks_baseline: dict[str, str] | None = None
+        # The start state's failing tests (forced `baseline_failing_tests`, `c11_hooks.test_identity` keys); None: unknown.
+        self._hook_start_failures: frozenset[tuple[str, str]] | None = None
+        self._load_hooks()
 
     # ---- models (resolved by the stream when forced) ---------------------------------------------
 
@@ -678,7 +747,7 @@ class SidecarApp:
     def handle(self, method: str, params: Mapping[str, Any], *, session_locked: bool = False) -> Any:
         """Run one request. `session_locked`: the caller already holds this request's session lock."""
         sid = params.get("sessionID")
-        lock = self.lock_for(sid) if isinstance(sid, str) and sid else None
+        lock = self.lock_for(sid) if isinstance(sid, str) and sid and method not in UNLOCKED_SESSION_METHODS else None
         if lock is not None and not session_locked:
             lock.acquire()
         # One fingerprint per request: nothing in a request changes the workspace, except operator
@@ -702,6 +771,7 @@ class SidecarApp:
                 "daily.distill": self.daily_distill,
                 "rlm.query": self.rlm_query,
                 "program.run": self.program_run,
+                "session.hooks": self.session_hooks,
                 "sources.load": self.sources_load,
                 "harness.reload": self.harness_reload,
                 "daily.workflow": self.daily_workflow,
@@ -811,6 +881,13 @@ class SidecarApp:
         for key in ("overrides", "restore_error", "lesson_inclusion"):  # lesson_inclusion: P5 decisions (controlled runs)
             if m.get(key) is not None:
                 record[key] = m[key]
+        if self.forced:  # C11 hooks (Q2a): provenance, invocations, events, slots; program coverage by invoker
+            record["c11_hooks"] = self._hooks_view()
+            record["hook_events"] = m.get("hook_events", prior.get("hook_events", []))
+            record["hook_slots"] = m.get("hook_slots", prior.get("hook_slots", {}))
+            from .c11_hooks import program_coverage
+
+            record["program_coverage"] = program_coverage(record["program_calls"] or [], record["hook_events"] or [])
         record = _normalized(record)
         # P2-M1: only accumulating evidence is merged with the saved record; Belief state and the
         # replaceable views (settings, harness, capabilities, ...) are saved whole, so they can shrink.
@@ -1005,6 +1082,7 @@ class SidecarApp:
             "programErrors": list(self.program_errors)[:20],
             "c12": {"policy": self.c12.to_dict(), **self.c12_provenance, "enabled": self.c12_enabled},
             "c9": self.c9_provenance,
+            "c11Hooks": self._hooks_view(),
             "subcallEnvelope": self.envelope_status(),
             "models": {k: str(self.forced[k]) for k in MODEL_SETTING_KEYS if self.forced.get(k) is not None},
             "langProfile": {"name": self.lang_profile.name, "language": self.lang_profile.language,
@@ -1099,6 +1177,8 @@ class SidecarApp:
                 "rlm_turns": _as_list(prior.get("rlm_turns")),
                 "program_calls": _as_list(prior.get("program_calls")),
                 "applications": _as_list(prior.get("applications")),
+                "hook_events": _as_list(prior.get("hook_events")),
+                "hook_slots": dict(prior["hook_slots"]) if isinstance(prior.get("hook_slots"), Mapping) else {},
                 "saved_outputs": [p for p in _as_list(prior.get("saved_outputs")) if isinstance(p, str)],
                 "session_blocks": blocks,
                 "parent": params.get("parentID", prior.get("parent")),
@@ -1108,7 +1188,8 @@ class SidecarApp:
                 self._foreground(sid, {"active": True})
             self.start_background_distill()
         return self._settings_view(self.sessions[sid].settings) | {"repoKey": self.data.key,
-                                                                    "harnessGeneration": self.harness_generation}
+                                                                    "harnessGeneration": self.harness_generation,
+                                                                    "hookTriggers": self._hook_triggers(self.sessions[sid])}
 
     def session_set(self, params: Mapping[str, Any]) -> dict[str, Any]:
         sess = self._session(params)
@@ -1260,12 +1341,14 @@ class SidecarApp:
             for p in saved:
                 if p not in known and len(known) < MAX_SAVED_OUTPUTS:
                     known.append(p)
+        pending = self._hooks_on_observe(sess, checks, params, saved)
         if self._telemetry_on():
             self.meta[sid]["latest_observed_event"] = event
             self._persist(sid)
             self.data.append_observed_event(sid, event)
             index[event_id] = event
-        return {"beliefIds": ids, "verification": checks, "event": event, "harnessGeneration": self.harness_generation}
+        return {"beliefIds": ids, "verification": checks, "event": event, "harnessGeneration": self.harness_generation,
+                **({"hooksPending": pending} if pending is not None else {})}
 
     def _exec_retrieve(self, query: str, *, top_k: int, as_of_time: float, sid: str | None = None,
                        via: str | None = None) -> list[MemoryItem]:
@@ -1398,11 +1481,12 @@ class SidecarApp:
         self._persist(sess.session_id)
         return blocks
 
-    def _budget(self, blocks: list[BudgetBlock], *, history_chars: int = 0) -> Any:
-        """C12 enforcement, or (off switch `c12: false`) the blocks unchanged with the same composition fields."""
+    def _budget(self, blocks: list[BudgetBlock], *, history_chars: int = 0, extra_caps: Mapping[str, int] | None = None) -> Any:
+        """C12 enforcement, or (off switch `c12: false`) the blocks unchanged with the same composition fields.
+        `extra_caps`: kernel sections beyond the C12 schema (the C11 hooks block)."""
         if self.c12_enabled:
-            return enforce_block_budget(blocks, self.c12, history_chars=history_chars)
-        return _unbudgeted(blocks, history_chars=history_chars)
+            return enforce_block_budget(blocks, self.c12, history_chars=history_chars, extra_caps=extra_caps)
+        return _unbudgeted(blocks, history_chars=history_chars, extra_sections=tuple(extra_caps or ()))
 
     def session_render(self, params: Mapping[str, Any]) -> dict[str, Any]:
         sess = self._session(params)
@@ -1421,10 +1505,17 @@ class SidecarApp:
             advisory = render_c10_advisory(self.directory, sess)
             if advisory:
                 budget_blocks.append(BudgetBlock("evoh.c10", "state", placement, advisory))
+        # C11 hooks: one block of the current slots, always after the history (tail), under the hooks cap.
+        hooks = self._hooks_block(sess)
+        if hooks is not None:
+            budget_blocks.append(hooks[0])
         comp = params.get("composition") if isinstance(params.get("composition"), Mapping) else {}
         history = sum(int(v) for k, v in comp.items() if k in ("userChars", "assistantChars", "toolResultChars")
                       and isinstance(v, (int, float)) and not isinstance(v, bool))
-        res = self._budget(budget_blocks, history_chars=history)
+        res = self._budget(budget_blocks, history_chars=history,
+                           extra_caps={"hooks": self.hooks_policy.max_injected_chars} if hooks is not None else None)
+        if hooks is not None:
+            self._hooks_delivered(sess, turn, res, hooks[1])
         blocks = [dict(b) for b in res.blocks]
         omissions = [o.to_dict() for o in res.omissions]
         for o in omissions:
@@ -1450,6 +1541,8 @@ class SidecarApp:
                    "c12_programs_chars": res.composition["programs_chars"], "c12_always_on_chars": res.composition["always_on_chars"],
                    "c12_omission_count": len(omissions), "c12_omitted_chars": res.composition["omitted_chars"],
                    "c12_omissions": omissions, "c12_enabled": self.c12_enabled}
+            if hooks is not None:
+                row["c11_hooks_chars"] = res.composition.get("hooks_chars", 0)
             if not self.c12_enabled:
                 row["c12"] = "c12 disabled"
             self.data.ensure()
@@ -1546,6 +1639,8 @@ class SidecarApp:
     def session_activity(self, params: Mapping[str, Any]) -> dict[str, Any]:
         sess = self._session(params)
         self.meta[sess.session_id]["last_activity_at"] = self.clock()
+        if params.get("active") is not True:  # the plugin's idle hook: the episode ended (C11 hooks' wall bound)
+            self.meta[sess.session_id]["hooks_idle"] = True
         self._foreground(sess.session_id, params)
         self._persist(sess.session_id)
         return {"captureEnabled": sess.settings.features.capture, "idleMinutes": self.config.idle_minutes,
@@ -1901,10 +1996,6 @@ class SidecarApp:
         sub-calls dispatched, answered and refused and of linked / unlinked checks (`subcalls_dispatched`, ...),
         and the sub-call checks with their ground-truth labels. A `path` input may name this session's saved tool output.
         """
-        from .ledger import ObservableUnits, ReportedUsageLedger
-        from .programs import CHARS_PER_TOKEN, ProgramRuntime, locality_input_bound, program_provider_output_limit
-        from .rlm_runtime import GatewaySubCallBridge
-
         sess = self._session(params)
         sid = sess.session_id
         if PROGRAM_TOOL not in sess.settings.tools():
@@ -1915,6 +2006,32 @@ class SidecarApp:
             known = ", ".join(sorted(self.programs)) or "none delivered"
             raise RpcError("not_found", f"C11 program {prog_name!r} not found (available: {known})")
         prog_args = params.get("args") if isinstance(params.get("args"), Mapping) else {}
+        # The executor's own call ordinal (hook calls are numbered apart: `-hook-<name>-<n>`), the same with hooks off.
+        call_no = sum(1 for c in self.meta[sid]["program_calls"] if c.get("invoked_by", "executor") == "executor") + 1
+        res, record = self._execute_program(sess, spec, prog_args,
+                                            rollout_id=f"prog-{hashlib.sha256(sid.encode()).hexdigest()[:8]}-{call_no}",
+                                            saved_outputs=list(self.meta[sid].get("saved_outputs") or ()), invoked_by="executor")
+        self._record_program_call(sid, spec, res, record, application=True)
+        # Only accepted output reaches the executor; a rejected answer becomes an explicit abstention. The sub-call
+        # check rows (ground-truth labels and answers) stay in the session record, never in the reply.
+        reply = {k: v for k, v in res.to_dict().items() if k not in PRIVATE_RESULT_FIELDS} | {
+            "cost_usd": record["cost_usd"], "result_digest": record["result_digest"],
+            "output": json.dumps(res.executor_view(), indent=1, default=str)}
+        if not res.accepted:
+            reply["pointers"] = []
+        return reply
+
+    def _execute_program(self, sess: ExecutorSession, spec: Any, prog_args: Mapping[str, Any], *, rollout_id: str,
+                         saved_outputs: list[str], invoked_by: str,
+                         extra: Mapping[str, Any] | None = None) -> tuple[Any, dict[str, Any]]:
+        """Run one C11 program for session `sess` and build its record (`call` is set when it is recorded): the one
+        execution path of `evoh_program` and of hooks (same runtime, sandbox, limits, ledger, envelope, locality and
+        oracle gating). The caller holds `_rlm_lock`; no session bookkeeping is read or written here."""
+        from .ledger import ObservableUnits, ReportedUsageLedger
+        from .programs import CHARS_PER_TOKEN, ProgramRuntime, locality_input_bound, program_provider_output_limit
+        from .rlm_runtime import GatewaySubCallBridge
+
+        sid = sess.session_id
         lim = spec.limits
         provider_limit = program_provider_output_limit(lim)
         locality = self.program_locality
@@ -1996,16 +2113,16 @@ class SidecarApp:
             system_prompt=system_prompt or "C11 program sub-call.",
             replayed=False,
         )
-        call_no = len(self.meta[sid]["program_calls"]) + 1
-        res = ProgramRuntime().execute(spec, args=prog_args, workspace_root=sess.root,
-                                       bridge=bridge, rollout_id=f"prog-{hashlib.sha256(sid.encode()).hexdigest()[:8]}-{call_no}",
-                                       locality=locality, saved_outputs=list(self.meta[sid].get("saved_outputs") or ()))
+        res = ProgramRuntime().execute(spec, args=prog_args, workspace_root=sess.root, bridge=bridge, rollout_id=rollout_id,
+                                       locality=locality, saved_outputs=list(saved_outputs))
         self.data.ensure()
         self.data.record_spend("program", spend["usd"], session_id=sid, program=spec.name, program_hash=spec.content_hash,
                                cost_unknown_calls=spend["unknown"], unknown_cost_charged=True)
         committed = ledger.committed()
         record = {
-            "at": self.clock(), "call": call_no, "program": spec.name, "program_hash": spec.content_hash, "source": spec.source,
+            "at": self.clock(), "call": None, "program": spec.name, "program_hash": spec.content_hash, "source": spec.source,
+            # Who chose this call: the executor (`evoh_program`) or a harness hook (`hook:<name>`, Q2a).
+            "invoked_by": invoked_by,
             # `ok` is the accepted outcome (an oracle rejection is a failed call); `executed_ok` is execution.
             "ok": res.accepted, "accepted": res.accepted, "executed_ok": res.ok, "oracle_rejected": res.oracle_rejected,
             "abstained": res.abstained, "oracle_verified": res.oracle_verified, "oracle_kind": res.oracle_kind,
@@ -2024,26 +2141,31 @@ class SidecarApp:
             **{k: int(res.subcall_counts.get(k, 0)) for k in ("subcalls_dispatched", "subcalls_answered", "subcalls_refused",
                                                               "checks_linked", "checks_unlinked")},
             "artifacts": dict((res.sources or {}).get("artifacts") or {}),
+            **dict(extra or {}),
         }
+        return res, record
+
+    def _record_program_call(self, sid: str, spec: Any, res: Any, record: dict[str, Any], *, application: bool) -> None:
+        """Append one program record (numbered here) and its telemetry; for the executor's own call also the observed
+        application (§2.3). A hook's call is not an application: the executor did not choose it. The caller holds the
+        session lock."""
         m = self.meta[sid]
+        record["call"] = len(m["program_calls"]) + 1
         if len(m["program_calls"]) < MAX_PROGRAM_RECORDS:
             m["program_calls"].append(record)
-        # Observed application (§2.3): the executor called the program; outcome association comes later.
-        application = {"at": record["at"], "item": f"program:{spec.name}@{spec.content_hash}", "kind": "application",
-                       "via": PROGRAM_TOOL, "call": call_no, "ok": res.accepted}
-        if len(m["applications"]) < MAX_PROGRAM_RECORDS:
-            m["applications"].append(application)
+        app_row = None
+        if application:
+            # Observed application (§2.3): the executor called the program; outcome association comes later.
+            app_row = {"at": record["at"], "item": f"program:{spec.name}@{spec.content_hash}", "kind": "application",
+                       "via": PROGRAM_TOOL, "call": record["call"], "ok": res.accepted}
+            if len(m["applications"]) < MAX_PROGRAM_RECORDS:
+                m["applications"].append(app_row)
         if self._telemetry_on():
             self.data.append_telemetry(sid, {"kind": "program_call", **record})
-            self.data.append_telemetry(sid, {**application, "kind": "observed_application", "channel": "application"})
+            if app_row is not None:
+                self.data.append_telemetry(sid, {**app_row, "kind": "observed_application", "channel": "application"})
         m["last_activity_at"] = self.clock()
         self._persist(sid)
-        # Only accepted output reaches the executor; a rejected answer becomes an explicit abstention.
-        reply = res.to_dict() | {"cost_usd": record["cost_usd"], "result_digest": record["result_digest"],
-                                 "output": json.dumps(res.executor_view(), indent=1, default=str)}
-        if not res.accepted:
-            reply["pointers"] = []
-        return reply
 
     def sources_load(self, params: Mapping[str, Any]) -> dict[str, Any]:
         """Workspace files for a Code Mode script (RQ-A2 `codemode` arm): rlm_query's loader, read-only.
@@ -2062,6 +2184,522 @@ class SidecarApp:
         m["codemode_source_calls"] = int(m.get("codemode_source_calls", 0)) + 1
         self._persist(sess.session_id)
         return {"files": files, "omitted": omitted}
+
+    # ---- C11 hooks (pre-Stage-B Q2a; policy, triggers, caps and the C10 interaction: `core/c11_hooks.py`) ----------
+    #
+    # Locks: `_hooks_lock` guards only the invocation counts and the journal (a leaf lock). A hook's bookkeeping runs
+    # under the session lock and its program under `_rlm_lock`, never both at once (an executor `program.run` takes
+    # them in the order session -> rlm), so a hook cannot deadlock with the executor and never blocks renders.
+
+    def _load_hooks(self) -> None:
+        """Freeze the run's hooks policy: controlled runs only, never with the forced `c11_hooks: false`. The first
+        sidecar of a run validates the delivered policy against the delivered programs and pins it in the run
+        journal; a restarted sidecar uses the pinned policy. The document must be the launcher's validated tree's
+        (its digest is the forced `c11_hooks_sha256`). An invalid or foreign document is refused as a whole."""
+        from . import c11_hooks as H
+
+        if not self.forced:
+            self.hooks_provenance = {"source": "inactive", "reason": "hooks run only in controlled runs"}
+            return
+        if self.forced.get("c11_hooks") is False:
+            self.hooks_provenance = {"source": "disabled", "reason": "forced setting c11_hooks: false"}
+            return
+        if not self._settings("").features.programs:
+            self.hooks_provenance = {"source": "inactive", "reason": "C11 programs are off in this run"}
+            return
+        path = self.directory / H.DELIVERED_C11_HOOKS_REL
+        journal = self.data.root / H.HOOKS_JOURNAL
+        rows = H.read_hook_journal(journal)
+        pinned = H.pinned_policy_doc(rows)
+        prov: dict[str, Any] = {"path": str(path), "schema": H.C11_HOOKS_SCHEMA, "errors": [],
+                                "expected_sha256": self.forced.get("c11_hooks_sha256")}
+        delivered: Any = None
+        read_error = None
+        if path.is_file():
+            try:
+                delivered = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+                read_error = f"unreadable: {type(exc).__name__}: {str(exc)[:200]}"
+        expected = self.forced.get("c11_hooks_sha256")
+        if pinned is not None:
+            doc, pinned_sha = pinned
+            prov["source"] = "pinned"
+            if not (isinstance(delivered, Mapping) and H.policy_sha256(delivered) == pinned_sha):
+                prov["errors"].append("the delivered policy changed after the run started; the policy pinned at "
+                                      "start-up is used")
+        elif not path.is_file():
+            self.hooks_provenance = {**prov, "source": "refused" if expected else "absent",
+                                     **({"errors": [f"the validated tree's policy (sha256 {expected}) was not delivered"]}
+                                        if expected else {})}
+            return
+        elif read_error is not None:
+            self.hooks_provenance = {**prov, "source": "refused", "errors": [read_error]}
+            return
+        else:
+            doc = delivered
+            prov["source"] = "delivered"
+        # Only the launcher's validated tree's policy runs (L1): a document with another digest is refused whole.
+        got = H.policy_sha256(doc) if isinstance(doc, Mapping) else ""
+        if not isinstance(expected, str) or got != expected:
+            why = ("the launcher passed no digest of the validated tree's policy (forced c11_hooks_sha256)" if expected is None
+                   else "the validated tree has no hooks policy" if expected == ""
+                   else f"the policy's sha256 {got or 'none'} is not the validated tree's {expected}")
+            self.hooks_provenance = {**prov, "source": "refused", "errors": prov["errors"] + [why]}
+            return
+        inputs = {name: spec.contract.inputs for name, spec in self.programs.items() if spec.contract is not None}
+        errs = H.validate_c11_hooks_policy(doc, programs=inputs)
+        if errs:
+            self.hooks_provenance = {**prov, "source": "refused", "errors": prov["errors"] + errs}
+            return
+        policy = H.c11_hooks_policy_from_doc(doc, programs=inputs)
+        if pinned is None:
+            self.data.ensure()
+            H.append_hook_journal(journal, {"event": "policy_pinned", "at": self.clock(), "doc": doc, "sha256": policy.sha256})
+        self.hooks_policy = policy
+        self._hook_counts = H.invocation_counts(rows)
+        failing = self.forced.get("baseline_failing_tests")
+        self._hook_start_failures = H.baseline_identities(failing) if failing is not None else None
+        self.hooks_provenance = {**prov, "sha256": policy.sha256, "c10_active": self._c10_active(),
+                                 "start_state_failures": len(self._hook_start_failures) if failing is not None else None}
+        if policy.hook_for("finish_requested") is not None and self._c10_active():
+            self._hooks_baseline = self._load_hooks_baseline(first=pinned is None)
+
+    def _c10_active(self) -> bool:
+        """C10 runs for this run: the launcher froze a valid C10 policy with C10 on (forced `c10_active: true`). Only
+        then can a finish-hook result reach the executor (in a C10 continuation)."""
+        return self.forced.get("c10_active") is True
+
+    def _load_hooks_baseline(self, *, first: bool) -> dict[str, str] | None:
+        """The start state's non-test Java sources (rel path -> text), snapshotted by the run's FIRST sidecar at start-up
+        and pinned (gzip) beside the journal, so a restarted sidecar compares with the state its run started from.
+        None (and a provenance error) when a later sidecar finds no readable snapshot: snapshotting then would capture
+        the executor's edits."""
+        import gzip
+
+        from . import c11_hooks as H
+        from .programs import collect_java_sources
+
+        path = self.data.root / H.HOOKS_BASELINE
+        if not first:
+            try:
+                doc = json.loads(gzip.decompress(path.read_bytes()).decode("utf-8"))
+                if doc.get("schema") == H.BASELINE_SCHEMA and isinstance(doc.get("files"), dict):
+                    return {str(k): str(v) for k, v in doc["files"].items()}
+            except (OSError, EOFError, UnicodeDecodeError, ValueError, AttributeError):
+                pass
+            self.hooks_provenance.setdefault("errors", []).append("the pinned start-state snapshot is missing or unreadable; "
+                                                                   "finish hooks have no input")
+            return None
+        files, report = collect_java_sources(self._session_root())
+        files = {rel: text for rel, text in files.items() if not H._is_test_path(rel)}
+        self.data.ensure()
+        _write_private(path, gzip.compress(json.dumps({"schema": H.BASELINE_SCHEMA, "at": self.clock(), "files": files,
+                                                       "report": report}, sort_keys=True).encode("utf-8"), mtime=0))
+        return files
+
+    def _hooks_view(self) -> dict[str, Any]:
+        """Provenance of the run's hooks policy and the invocations so far (hello, session records)."""
+        with self._hooks_lock:
+            counts = dict(self._hook_counts)
+        pol = self.hooks_policy
+        out: dict[str, Any] = {**self.hooks_provenance, "enabled": pol is not None}
+        if pol is not None:
+            out.update(policy=pol.to_dict(), invocations={h.name: counts.get(h.name, 0) for h in pol.hooks},
+                       baseline_files=len(self._hooks_baseline) if self._hooks_baseline is not None else None)
+        return out
+
+    def _hook_triggers(self, sess: ExecutorSession) -> list[str]:
+        """The triggers active for this session: none unless the run froze a valid policy and the session has
+        `evoh_program` (programs on); only enabled hooks whose program was delivered."""
+        pol = self.hooks_policy
+        if pol is None or PROGRAM_TOOL not in sess.settings.tools():
+            return []
+        return sorted({h.trigger for h in pol.enabled_hooks() if h.program in self.programs})
+
+    def _hook_used(self, hook: Any) -> int:
+        with self._hooks_lock:
+            return self._hook_counts.get(hook.name, 0)
+
+    def _reserve_hook(self, sid: str, hook: Any) -> int | None:
+        """Claim one invocation of `hook` (its ordinal), journaled durably BEFORE the program runs; None at the cap.
+        A failed journal write raises: the program then does not run (a cap is never exceeded unrecorded)."""
+        from . import c11_hooks as H
+
+        with self._hooks_lock:
+            n = self._hook_counts.get(hook.name, 0)
+            if n >= hook.max_per_run:
+                return None
+            self.data.ensure()
+            H.append_hook_journal(self.data.root / H.HOOKS_JOURNAL, {
+                "event": "invoked", "at": self.clock(), "session_id": sid, "hook": hook.name, "trigger": hook.trigger,
+                "program": hook.program, "n": n + 1, "max_per_run": hook.max_per_run})
+            self._hook_counts[hook.name] = n + 1
+            return n + 1
+
+    def _hook_event(self, sid: str, row: Mapping[str, Any]) -> None:
+        """One hook event in the session record (bounded) and the telemetry; the caller holds the session lock."""
+        ev = {"at": self.clock(), **row}
+        log = self.meta[sid].setdefault("hook_events", [])
+        if len(log) < MAX_HOOK_EVENTS:
+            log.append(ev)
+        if self._telemetry_on():
+            self.data.ensure()
+            self.data.append_telemetry(sid, {"kind": "c11_hook", **ev})
+
+    def _clear_hook_slot(self, sid: str, name: str, reason: str) -> None:
+        slot = self.meta[sid].setdefault("hook_slots", {}).pop(name, None)
+        if slot is not None:
+            self._hook_event(sid, {"hook": name, "trigger": slot.get("trigger"), "event": "cleared", "reason": reason,
+                                   "deliveries": int(slot.get("deliveries") or 0), "calls": slot.get("calls")})
+
+    def _hooks_on_observe(self, sess: ExecutorSession, checks: list[dict[str, Any]], params: Mapping[str, Any],
+                          saved: list[str]) -> int | None:
+        """`test_command_failed`: a newer test or build result clears the triage slot; a failed one queues the hook
+        (its inputs: the call's saved full output, else its observed output). Returns the session's queued triggers
+        (None when hooks are inactive for the session). The caller holds the session lock."""
+        from . import c11_hooks as H
+
+        triggers = self._hook_triggers(sess)
+        if not triggers:
+            return None
+        sid = sess.session_id
+        m = self.meta[sid]
+        build = [c for c in checks if c.get("kind") in ("compile", "tests")]
+        hook = self.hooks_policy.hook_for("test_command_failed")
+        if hook is not None and "test_command_failed" in triggers and build:
+            gen = m.setdefault("hook_generation", {})
+            gen[hook.trigger] = int(gen.get(hook.trigger, 0)) + 1
+            self._clear_hook_slot(sid, hook.name, "a newer test or build result")
+            if any(c.get("status") == "failed" for c in build):
+                tool_input = params.get("input") if isinstance(params.get("input"), Mapping) else {}
+                command = str(tool_input.get("command") or "")[:200]
+                offers = H.test_failure_offers(output=str(params.get("output") or ""), saved_outputs=saved)
+                spec = self.programs[hook.program]
+                declared = spec.contract.inputs if spec.contract else ()
+                args = H.program_args(hook.trigger, offers, declared)
+                base = {"hook": hook.name, "trigger": hook.trigger, "program": hook.program}
+                missing = H.missing_required(declared, args)
+                if not args or missing:
+                    self._hook_event(sid, {**base, "event": "skipped", "reason": "no_input",
+                                           "detail": f"missing required input(s) {missing}" if args else
+                                           "the failing command left no output to triage"})
+                elif (counts := self._start_state_only(sess, spec, args, saved)) is not None:
+                    self._hook_event(sid, {**base, "event": "skipped", "reason": "baseline_only", **counts,
+                                           "detail": "every failure of the command is a start-state failure"})
+                elif self._hook_used(hook) >= hook.max_per_run:
+                    self._hook_event(sid, {**base, "event": "skipped", "reason": "cap_reached",
+                                           "max_per_run": hook.max_per_run})
+                else:
+                    source = "saved_output" if "log_path" in args else "observed_output"
+                    m.setdefault("hook_pending", []).append({
+                        **base, "args": args, "command": command, "generation": gen[hook.trigger],
+                        "inputs": {"source": source, "log_chars": len(str(args.get("log_text") or ""))}})
+                    self._hook_event(sid, {**base, "event": "queued", "inputs": {"source": source},
+                                           "start_state_failures": "known" if self._hook_start_failures is not None else "unknown"})
+        return len(m.get("hook_pending") or ())
+
+    def _start_state_only(self, sess: ExecutorSession, spec: Any, args: Mapping[str, Any],
+                          saved: list[str]) -> dict[str, int] | None:
+        """`{records, start_state}` when the kernel's parse of the log the program would read holds failure records
+        and every one is a start-state failure (decision 2a: the hook does not fire); else None (some failure is
+        new, nothing parses, or the start state's failing tests are unknown)."""
+        from . import c11_hooks as H
+        from .programs import load_program_artifacts, program_log_text
+
+        if not self._hook_start_failures:
+            return None
+        try:
+            log = program_log_text(args, load_program_artifacts(spec, args, sess.root, saved_outputs=saved))
+        except (OSError, ValueError):
+            return None
+        records, old = H.failure_counts(log, self._hook_start_failures)
+        return {"records": records, "start_state": old} if records and old == records else None
+
+    def session_hooks(self, params: Mapping[str, Any]) -> dict[str, Any]:
+        """Run this session's queued hook triggers (`event: "observed"`, after `session.observe` returned
+        `hooksPending`), or first derive the finish trigger (`event: "finish_requested"`, from the plugin's idle
+        hook, before the session goes idle and so before the C10 decision). Takes the session lock only for
+        bookkeeping; programs run under `_rlm_lock` like `evoh_program`."""
+        sid = str(params.get("sessionID") or "")
+        if not sid:
+            raise RpcError("bad_request", "sessionID required")
+        event = str(params.get("event") or "observed")
+        if event not in ("observed", "finish_requested"):
+            raise RpcError("bad_request", f"unknown hook event {event!r}")
+        with self.lock_for(sid):
+            sess = self._session(params)
+            if not self._hook_triggers(sess):
+                return {"active": False, "ran": [], "harnessGeneration": self.harness_generation}
+            if event == "finish_requested":
+                self._queue_finish(sess)
+            work = list(self.meta[sid].pop("hook_pending", None) or ())
+            self._persist(sid)
+        ran = [self._run_hook_item(sess, item) for item in work]
+        return {"active": True, "ran": ran, "harnessGeneration": self.harness_generation}
+
+    def _queue_finish(self, sess: ExecutorSession) -> None:
+        """`finish_requested`: at most once per turn (a second idle without a render in between is skipped); a later
+        finish request clears the slot shown in the turn before; inputs are the production methods the change edited
+        since the start state. The caller holds the session lock."""
+        from . import c11_hooks as H
+        from .programs import collect_java_sources
+
+        hook = self.hooks_policy.hook_for("finish_requested")
+        if hook is None or hook.program not in self.programs:
+            return
+        sid = sess.session_id
+        m = self.meta[sid]
+        base = {"hook": hook.name, "trigger": hook.trigger, "program": hook.program}
+        renders = int(m.get("hooks_renders") or 0)
+        if m.get("hooks_finish_render") is not None and m["hooks_finish_render"] == renders:
+            self._hook_event(sid, {**base, "event": "skipped", "reason": "same_turn",
+                                   "detail": "no model request since the last finish request"})
+            return
+        m["hooks_finish_render"] = renders
+        self._clear_hook_slot(sid, hook.name, "the next finish request")
+        if not self._c10_active():
+            self._hook_event(sid, {**base, "event": "skipped", "reason": "no_c10_policy",
+                                   "detail": "C10 is off or the tree delivers no C10 policy: no continuation could show "
+                                             "the result"})
+            return
+        if self._hook_used(hook) >= hook.max_per_run:
+            self._hook_event(sid, {**base, "event": "skipped", "reason": "cap_reached", "max_per_run": hook.max_per_run})
+            return
+        if self._hooks_baseline is None:
+            self._hook_event(sid, {**base, "event": "skipped", "reason": "no_input", "detail": "no start-state snapshot"})
+            return
+        current, _report = collect_java_sources(sess.root)
+        cands = H.edited_methods(self._hooks_baseline, current)
+        if not cands:
+            self._hook_event(sid, {**base, "event": "skipped", "reason": "no_input",
+                                   "detail": "the change edits no production Java method"})
+            return
+        m.setdefault("hook_pending", []).append({**base, "candidates": [c.to_dict() for c in cands]})
+        self._hook_event(sid, {**base, "event": "queued", "candidates": len(cands)})
+
+    def _run_hook_item(self, sess: ExecutorSession, item: Mapping[str, Any]) -> dict[str, Any]:
+        """Invoke one queued hook: one program call (a test failure) or one per edited method up to the cap (a finish
+        request). Each call is reserved and journaled first, runs like `evoh_program`, is recorded with
+        `invoked_by: "hook:<name>"`, and only accepted output becomes the hook's slot."""
+        from . import c11_hooks as H
+
+        sid = sess.session_id
+        hook = next(h for h in self.hooks_policy.hooks if h.name == item["hook"])
+        spec = self.programs.get(hook.program)
+        base = {"hook": hook.name, "trigger": hook.trigger, "program": hook.program}
+        declared = spec.contract.inputs if spec is not None and spec.contract is not None else ()
+        lines: list[str] = []
+        calls: list[int] = []
+        outcomes: list[dict[str, Any]] = []
+        targets: list[Any] = list(item.get("candidates") or [None])
+        for cand in targets:
+            with self.lock_for(sid):
+                if spec is None:
+                    self._hook_event(sid, {**base, "event": "skipped", "reason": "program_unavailable"})
+                    self._persist(sid)
+                    break
+                remaining = self._hook_remaining_s(sid)
+                timeout = H.hook_timeout_s(spec.limits.timeout_s, remaining_s=remaining)
+                if timeout is None:
+                    self._hook_event(sid, {**base, "event": "skipped", "reason": "no_time",
+                                           "remaining_s": round(remaining, 3) if remaining is not None else None,
+                                           "detail": "too little of the episode's wall time is left for a hook run"})
+                    self._persist(sid)
+                    break
+                try:
+                    n = self._reserve_hook(sid, hook)
+                except OSError as exc:
+                    self._hook_event(sid, {**base, "event": "skipped", "reason": "journal_error",
+                                           "detail": f"{type(exc).__name__}: {str(exc)[:160]}"})
+                    self._persist(sid)
+                    break
+                if n is None:
+                    self._hook_event(sid, {**base, "event": "skipped", "reason": "cap_reached", "max_per_run": hook.max_per_run})
+                    self._persist(sid)
+                    break
+                if cand is None:
+                    args = dict(item.get("args") or {})
+                    inputs = dict(item.get("inputs") or {})
+                else:
+                    target = H.EditedMethod(**cand)
+                    args = H.program_args(hook.trigger, H.finish_offers(target), declared)
+                    inputs = {"class_name": args["class_name"], "method_name": args["method_name"], "file": cand["file"],
+                              "line": cand["line"], "change": cand["change"]}
+                saved = list(self.meta[sid].get("saved_outputs") or ())
+                self._hook_event(sid, {**base, "event": "invoked", "n": n, "max_per_run": hook.max_per_run, "inputs": inputs,
+                                       "timeout_s": timeout})
+                self._persist(sid)
+            res: Any = None
+            record: dict[str, Any] | None = None
+            error = ""
+            t0 = time.monotonic()
+            try:
+                with self._rlm_lock:
+                    res, record = self._execute_program(
+                        sess, self._wall_bounded(spec, timeout), args,
+                        rollout_id=f"prog-{hashlib.sha256(sid.encode()).hexdigest()[:8]}-hook-{hook.name}-{n}",
+                        saved_outputs=saved, invoked_by=f"hook:{hook.name}",
+                        extra={"hook": hook.name, "trigger": hook.trigger, "hook_invocation": n, "hook_inputs": inputs,
+                               "hook_timeout_s": timeout})
+            except Exception as exc:  # recorded; a hook never fails the executor's request
+                error = f"{type(exc).__name__}: {str(exc)[:200]}"
+            outcome, new_lines, reason, shown = self._hook_outcome(sess, hook, spec, args, saved, res, error, item, cand)
+            wall = round(time.monotonic() - t0, 3)
+            with self.lock_for(sid):
+                if record is not None:
+                    if shown is not None:  # decision 2a: what the block showed of the answer's records
+                        record["hook_records"] = dict(shown)
+                    self._record_program_call(sid, spec, res, record, application=False)
+                    calls.append(int(record["call"]))
+                self._hook_event(sid, {**base, "event": "completed" if outcome in ("verified", "abstained") else "withheld",
+                                       "n": n, "call": record["call"] if record is not None else None, "outcome": outcome,
+                                       "presented": bool(new_lines), "reason": reason, "wall_s": wall,
+                                       **({"records": dict(shown)} if shown is not None else {})})
+                self._persist(sid)
+            lines.extend(new_lines)
+            outcomes.append({"n": n, "call": record["call"] if record is not None else None, "outcome": outcome,
+                             "presented": bool(new_lines), "wall_s": wall})
+        if lines:
+            with self.lock_for(sid):
+                m = self.meta[sid]
+                if item.get("generation") is not None and (m.get("hook_generation") or {}).get(hook.trigger) != item["generation"]:
+                    self._hook_event(sid, {**base, "event": "cleared", "reason": "a newer test or build result arrived "
+                                           "while the hook ran", "deliveries": 0, "calls": calls})
+                else:
+                    budget = self.hooks_policy.max_injected_chars - len(H.HOOK_BLOCK_HEADER) - 1
+                    kept, omitted = H.bound_lines(lines, budget)
+                    if kept:
+                        m.setdefault("hook_slots", {})[hook.name] = {
+                            **base, "calls": calls, "lines": kept, "chars": len("\n".join(kept)), "omitted_lines": omitted,
+                            "ready_at": self.clock(), "deliveries": 0, "first_delivered_turn": None}
+                    self._hook_event(sid, {**base, "event": "ready" if kept else "omitted", "calls": calls,
+                                           "chars": len("\n".join(kept)), "omitted_lines": omitted,
+                                           **({} if kept else {"reason": "the slot does not fit max_injected_chars"})})
+                self._persist(sid)
+        return {**base, "calls": calls, "presented": bool(lines), "outcomes": outcomes}
+
+    def _hook_remaining_s(self, sid: str) -> float | None:
+        """Seconds left of the current episode's wall time: the launcher's `run_wall_s` (each `opencode run` episode,
+        a C10 continuation included, has its own) less the time since the episode's first model request; None
+        without the setting. The caller holds the session lock."""
+        wall = self.forced.get("run_wall_s")
+        if wall is None:
+            return None
+        started = self.meta[sid].get("hooks_episode_at")
+        return float(wall) - (self.clock() - float(started)) if started is not None else float(wall)
+
+    @staticmethod
+    def _wall_bounded(spec: Any, timeout_s: float) -> Any:
+        """`spec` with its contract's `timeout_s` lowered to `timeout_s` (the sandbox, the sub-calls and the wall check
+        all read it); the content hash is unchanged, so records still name the delivered program."""
+        if spec.contract is None or spec.limits.timeout_s <= timeout_s:
+            return spec
+        return replace(spec, contract=replace(spec.contract, limits=replace(spec.limits, timeout_s=float(timeout_s))))
+
+    def _hook_outcome(self, sess: ExecutorSession, hook: Any, spec: Any, args: Mapping[str, Any], saved: list[str], res: Any,
+                      error: str, item: Mapping[str, Any], cand: Any) -> tuple[str, list[str], str, dict[str, int] | None]:
+        """`(outcome, lines, reason, records)`: lines only from a VERIFIED answer and only from values the kernel
+        recomputes, never the program's own text: a `build_log_triage` answer to a test failure
+        (`c11_hooks.triage_lines`, over the log as the runtime loaded it, new failures only; `records` = its
+        listed / shown / start-state counts), a `java_entry_point` answer at a finish request (`finish_lines`), or
+        another oracle's answer to a test failure (`pointer_lines`). An abstention or an answer without a record is
+        `no_answer` (decision 2a: never a line), an answer listing only start-state failures `baseline_only`; a
+        rejected answer, an execution error or a kernel view that fails yields no lines either (recorded)."""
+        from . import c11_hooks as H
+        from .programs import load_program_artifacts, program_log_text
+
+        if res is None:
+            return "error", [], error or "the program did not run", None
+        if not res.accepted:
+            if res.oracle_rejected:
+                return "oracle_rejected", [], "the kernel oracle rejected the answer; nothing is shown", None
+            return "execution_error", [], (str(res.error)[:200] or "the program failed") + "; nothing is shown", None
+        out = res.output if isinstance(res.output, Mapping) else {}
+        command = str(item.get("command") or "")
+        view = H.KERNEL_VIEW_ORACLES.get(hook.trigger)
+        if res.abstained:
+            return "abstained", [], "no_answer", None
+        if res.oracle_verified is not True:
+            return "unverified", [], "accepted without a verified answer; nothing is shown", None
+        records: dict[str, int] | None = None
+        try:
+            if hook.trigger == "test_command_failed" and res.oracle_kind == view:
+                log = program_log_text(args, load_program_artifacts(spec, args, sess.root, saved_outputs=saved))
+                lines, records = H.triage_lines(hook, out, workspace_root=sess.root, log_text=log, command=command,
+                                                locality=self.program_locality,
+                                                baseline=self._hook_start_failures or frozenset())
+            elif hook.trigger == "test_command_failed":
+                lines = H.pointer_lines(hook, res.verified_pointers, workspace_root=sess.root, oracle=res.oracle_kind,
+                                        command=command)
+            elif res.oracle_kind == view:
+                lines = H.finish_lines(hook, out, target=H.EditedMethod(**cand), workspace_root=sess.root,
+                                       verified_pointers=res.verified_pointers)
+            else:
+                return "verified", [], f"no kernel view of a {res.oracle_kind!r} answer at the finish request; nothing is shown", None
+        except Exception as exc:  # noqa: BLE001 - a failed kernel view shows nothing; the run goes on
+            return "verified", [], f"the kernel view failed ({type(exc).__name__}: {str(exc)[:160]}); nothing is shown", None
+        if lines:
+            return "verified", lines, "", records
+        if records is not None and records["baseline"]:
+            return "verified", [], "baseline_only", records
+        if hook.trigger == "finish_requested":
+            return "verified", [], "no related method is listed", records
+        return "verified", [], "no_answer", records
+
+    def _hooks_block(self, sess: ExecutorSession) -> tuple[BudgetBlock, list[tuple[str, str]]] | None:
+        """The current hook slots as ONE tail block (whole slots as items; the C12 `hooks` section caps it at
+        `max_injected_chars`; with C12 off the hook mechanism keeps whole slots within the same cap itself), and
+        the (slot, item) pairs it offered. Counts the session's renders (the finish hook runs once per turn)."""
+        from . import c11_hooks as H
+
+        if not self._hook_triggers(sess):
+            return None
+        m = self.meta[sess.session_id]
+        m["hooks_renders"] = int(m.get("hooks_renders") or 0) + 1
+        if m.get("hooks_episode_at") is None or m.get("hooks_idle"):
+            # The first model request of an episode (the session's first, or the first after it went idle: a C10
+            # continuation is a new `opencode run`, with its own wall time): the hooks' wall bound counts from here.
+            m["hooks_episode_at"], m["hooks_idle"] = self.clock(), False
+        slots = sorted(((name, s) for name, s in (m.get("hook_slots") or {}).items() if isinstance(s, Mapping) and s.get("lines")),
+                       key=lambda kv: (float(kv[1].get("ready_at") or 0), kv[0]))
+        if not slots:
+            return None
+        offered = [(name, "\n".join(str(x) for x in s["lines"])) for name, s in slots]
+        items = [text for _name, text in offered]
+        if not self.c12_enabled:
+            cap, used, kept = self.hooks_policy.max_injected_chars, len(H.HOOK_BLOCK_HEADER), []
+            for text in items:
+                if used + 1 + len(text) <= cap:
+                    kept.append(text)
+                    used += 1 + len(text)
+            items = kept
+        block = BudgetBlock(H.HOOK_BLOCK_KEY, H.HOOK_BLOCK_SECTION, StatePlacement.TAIL.value, header=H.HOOK_BLOCK_HEADER,
+                            items=tuple(items))
+        return block, offered
+
+    def _hooks_delivered(self, sess: ExecutorSession, turn: int, res: Any, offered: list[tuple[str, str]]) -> None:
+        """Record which slots this request carried (`injected`, at the first delivery) and which the cap left out
+        (`omitted`, once per slot). The caller holds the session lock."""
+        from . import c11_hooks as H
+
+        sid = sess.session_id
+        kept = set((res.kept_items or {}).get(H.HOOK_BLOCK_KEY, ()))
+        slots = self.meta[sid].get("hook_slots") or {}
+        for name, text in offered:
+            slot = slots.get(name)
+            if slot is None:
+                continue
+            if text in kept:
+                slot["deliveries"] = int(slot.get("deliveries") or 0) + 1
+                if slot.get("first_delivered_turn") is None:
+                    slot["first_delivered_turn"] = turn
+                    self._hook_event(sid, {"hook": name, "trigger": slot.get("trigger"), "event": "injected", "turn": turn,
+                                           "chars": len(text), "calls": slot.get("calls")})
+            elif not slot.get("omitted_logged"):
+                slot["omitted_logged"] = True
+                self._hook_event(sid, {"hook": name, "trigger": slot.get("trigger"), "event": "omitted", "turn": turn,
+                                       "chars": len(text), "reason": "the hooks block cap (max_injected_chars) was used "
+                                                                     "by earlier slots"})
 
 
 # --------------------------------------------------------------------------------------------------
@@ -2087,15 +2725,17 @@ class SubcallBudget:
 
 
 def plan_subcall_envelope(forced: Mapping[str, Any], *, program_limits: Any = (), budget: SubcallBudget | None = None,
-                          run_wall_s: float | None = None) -> dict[str, Any]:
+                          run_wall_s: float | None = None, hook_sub_calls: int = 0) -> dict[str, Any]:
     """Observable units and dollar cap of a run's sub-call envelope, from its forced settings.
 
     Only the kinds the forced profile enables count: programs (`+programs` / `programs: true`), rlm
     (`evoh-rlm`, `evoh-full`) and distillation (capture on). Output tokens are PROVIDER limits: the
     program sub-call limit is `program_provider_output_limit` (floored at
     `PROGRAM_SUB_MIN_OUTPUT_TOKENS`), the rlm root/sub limits and the distill limit. The wall bound is
-    the sum of per-call timeouts, at most the run's wall cap. Returns `{"requests", "max_output_tokens",
-    "wall_seconds", "cap_usd", "unknown_allowance_usd", "by_kind"}`.
+    the sum of per-call timeouts, at most the run's wall cap. `hook_sub_calls` adds the program sub-calls the
+    tree's C11 hooks may make (the launcher passes `c11_hooks.hook_subcall_demand(tree)`; ignored with
+    `c11_hooks: false`), so the envelope holds the hooks' demand on top of the executor's `SubcallBudget.program_sub_calls`. Returns `{"requests",
+    "max_output_tokens", "wall_seconds", "cap_usd", "unknown_allowance_usd", "by_kind"}`.
     """
     from .programs import program_provider_output_limit
     from .rlm_tool import MAX_ROOT_TURNS, MAX_SUB_CALLS, RLM_ROOT_MAX_OUTPUT_TOKENS, RLM_SUB_MAX_OUTPUT_TOKENS
@@ -2110,7 +2750,7 @@ def plan_subcall_envelope(forced: Mapping[str, Any], *, program_limits: Any = ()
         lims = list(program_limits)
         per_tok = max([program_provider_output_limit(lim) for lim in lims] or [PROGRAM_SUB_MIN_OUTPUT_TOKENS])
         per_wall = max([min(120.0, max(5.0, float(lim.timeout_s))) for lim in lims] or [120.0])
-        n = max(0, int(b.program_sub_calls))
+        n = max(0, int(b.program_sub_calls)) + (max(0, int(hook_sub_calls)) if forced.get("c11_hooks") is not False else 0)
         cap = b.program_cap_usd if b.program_cap_usd is not None else float(forced.get("program_cap_usd", 0.25))
         kinds["program"] = {"requests": n, "max_output_tokens": n * per_tok, "wall_seconds": n * per_wall, "cap_usd": float(cap),
                             "per_call_output_tokens": per_tok}
@@ -2306,7 +2946,7 @@ class StdioServer:
 
     def _dispatch_fast(self, rid: Any, method: str, params: Mapping[str, Any]) -> None:
         sid = params.get("sessionID")
-        if not isinstance(sid, str) or not sid:
+        if not isinstance(sid, str) or not sid or method in UNLOCKED_SESSION_METHODS:
             self._respond(rid, method, params)
             return
         lock = self.app.lock_for(sid)
@@ -2375,7 +3015,9 @@ def main_sidecar(argv: list[str] | None = None) -> int:
     ap.add_argument("--forced-json", default=None,
                     help="Controlled-run settings: profile (or spec, e.g. evoh-views+programs), arm, capture, persist, rlm_cap_usd, "
                          "state_placement, codemode_sources, programs, seed_programs, program_cap_usd, exec_readonly, c12, "
-                         "subcall_envelope, program_sub_model, rlm_root_model, rlm_sub_model, distill_model")
+                         "c11_hooks, c10_active, c11_hooks_sha256, run_wall_s, baseline_failing_tests, subcall_envelope, "
+                         "program_sub_model, rlm_root_model, "
+                         "rlm_sub_model, distill_model")
     ap.add_argument("--exec-store", default=None)
     ap.add_argument("--exec-scope", default=None, help="Default: evoh/exec/<language> of the directory's profile")
     ap.add_argument("--exec-snapshot", default=None)

@@ -79,7 +79,9 @@ class Live:
     """One repository with a real sidecar; the clock is advanced explicitly."""
 
     def __init__(self, tmp_path: Path, *, git: bool = False) -> None:
-        self.t = NOW
+        # The live clock starts at the wall clock when the repository is made (not at import): parts of the sidecar
+        # stamp operator actions with the wall clock, and a long suite must not open a gap between the two.
+        self.t = time.time()
         self.repo = tmp_path / "repo"
         (self.repo / ".evoh").mkdir(parents=True)
         (self.repo / ".evoh/config.toml").write_text(

@@ -1,0 +1,252 @@
+{
+ "condition1_margin": {
+  "id_minus_ood": 0.0737,
+  "margin": 0.0368,
+  "rule": "m_C1 = half the arm-weighted mean difference between DEV in-distribution (leave-one-task-out) and DEV out-of-distribution (a1) similarity in the primary representation; 0.05 when that difference is not positive"
+ },
+ "created": "2026-12-18",
+ "digest": "293fab23b78b6fc7d2f1d2aee22106c9393234f72b32c09175e64844dd5a8b03",
+ "fit_data": {
+  "sources": [
+   "${HOME}/scratch/evoh-lid-eval-private/evals/a5-pilot",
+   "${HOME}/scratch/evoh-lid-eval-private/evals/a4-h0p",
+   "${HOME}/scratch/evoh-lid-eval-private/evals/a4-h0-unbounded",
+   "${HOME}/scratch/evoh-lid-eval-private/evals/a4-stock"
+  ],
+  "splits": [
+   "DEV"
+  ]
+ },
+ "fit_rule": "youden (sensitivity + specificity - 1), midpoint between adjacent DEV scores",
+ "id_families": [
+  "fault"
+ ],
+ "k": 3,
+ "length_controls": {
+  "prefix_abstract": {
+   "len_calls_knn_success": {
+    "auc": 0.4801,
+    "ci95": [
+     0.4238,
+     0.5366
+    ]
+   },
+   "len_tokens_knn_success": {
+    "auc": 0.462,
+    "ci95": [
+     0.402,
+     0.5254
+    ]
+   }
+  },
+  "prefix_surface": {
+   "len_calls_knn_success": {
+    "auc": 0.4801,
+    "ci95": [
+     0.4238,
+     0.5366
+    ]
+   },
+   "len_tokens_knn_success": {
+    "auc": 0.4308,
+    "ci95": [
+     0.3436,
+     0.5076
+    ]
+   }
+  }
+ },
+ "lid1_auc_at_least_min": true,
+ "measure": "sim_knn_success",
+ "min_auc": 0.6,
+ "note": "Stage A refit (A4 DEV reference + A5 pilot), proposed at the checkpoint",
+ "ood_families": [
+  "raf",
+  "logprof"
+ ],
+ "prefix": {
+  "k": 11,
+  "median_pre_edit_calls": 11.0,
+  "n_runs": 320,
+  "quartiles": [
+   8.0,
+   15.0
+  ],
+  "rule": "k = the median number of tool calls before the first edit over completed DEV single-fault runs of all arms (rounded up, at least 3), fitted on DEV/pilot data before the freeze",
+  "share_never_editing": 0.009375
+ },
+ "prefix_k": 11,
+ "primary_representation": "prefix_abstract",
+ "primary_rule": "primary representation = the prefix candidate with the highest arm-stratified LID-1 AUC on DEV data (ties: prefix_abstract); LID-1 needs that AUC >= 0.6; length controls and full-trajectory representations are reported, never chosen",
+ "provisional": false,
+ "reference_families": [
+  "fault"
+ ],
+ "schema": "evoh.lid_thresholds/v1",
+ "thresholds": {
+  "abstract": {
+   "auc": 0.753,
+   "available": true,
+   "by_arm": {
+    "h0": {
+     "sensitivity": 0.8875,
+     "specificity": 0.85,
+     "threshold": 0.67175,
+     "youden_j": 0.7375
+    },
+    "h0p": {
+     "sensitivity": 0.6667,
+     "specificity": 0.7167,
+     "threshold": 0.65245,
+     "youden_j": 0.3833
+    },
+    "h0p-unbounded": {
+     "sensitivity": 0.8625,
+     "specificity": 0.6,
+     "threshold": 0.63995,
+     "youden_j": 0.4625
+    },
+    "stock": {
+     "sensitivity": 0.85,
+     "specificity": 0.6,
+     "threshold": 0.6585,
+     "youden_j": 0.45
+    }
+   },
+   "ci95": [
+    0.6601,
+    0.8391
+   ],
+   "p_perm_one_sided": 0.0005,
+   "pooled": {
+    "sensitivity": 0.7688,
+    "specificity": 0.7063,
+    "threshold": 0.6585,
+    "youden_j": 0.475
+   }
+  },
+  "prefix_abstract": {
+   "auc": 0.6883,
+   "available": true,
+   "by_arm": {
+    "h0": {
+     "sensitivity": 0.8875,
+     "specificity": 0.5,
+     "threshold": 0.60465,
+     "youden_j": 0.3875
+    },
+    "h0p": {
+     "sensitivity": 0.8,
+     "specificity": 0.5333,
+     "threshold": 0.53035,
+     "youden_j": 0.3333
+    },
+    "h0p-unbounded": {
+     "sensitivity": 0.8,
+     "specificity": 0.575,
+     "threshold": 0.5575,
+     "youden_j": 0.375
+    },
+    "stock": {
+     "sensitivity": 0.9,
+     "specificity": 0.65,
+     "threshold": 0.59235,
+     "youden_j": 0.55
+    }
+   },
+   "ci95": [
+    0.5877,
+    0.79
+   ],
+   "p_perm_one_sided": 0.0005,
+   "pooled": {
+    "sensitivity": 0.7844,
+    "specificity": 0.5687,
+    "threshold": 0.5782,
+    "youden_j": 0.3531
+   }
+  },
+  "prefix_surface": {
+   "auc": 0.6768,
+   "available": true,
+   "by_arm": {
+    "h0": {
+     "sensitivity": 0.9,
+     "specificity": 0.5,
+     "threshold": 0.59065,
+     "youden_j": 0.4
+    },
+    "h0p": {
+     "sensitivity": 0.7583,
+     "specificity": 0.5667,
+     "threshold": 0.5846,
+     "youden_j": 0.325
+    },
+    "h0p-unbounded": {
+     "sensitivity": 0.6875,
+     "specificity": 0.675,
+     "threshold": 0.6163,
+     "youden_j": 0.3625
+    },
+    "stock": {
+     "sensitivity": 0.9,
+     "specificity": 0.6,
+     "threshold": 0.58815,
+     "youden_j": 0.5
+    }
+   },
+   "ci95": [
+    0.571,
+    0.7782
+   ],
+   "p_perm_one_sided": 0.001499,
+   "pooled": {
+    "sensitivity": 0.8063,
+    "specificity": 0.5437,
+    "threshold": 0.58755,
+    "youden_j": 0.35
+   }
+  },
+  "surface": {
+   "auc": 0.7173,
+   "available": true,
+   "by_arm": {
+    "h0": {
+     "sensitivity": 0.8875,
+     "specificity": 0.65,
+     "threshold": 0.66125,
+     "youden_j": 0.5375
+    },
+    "h0p": {
+     "sensitivity": 0.7083,
+     "specificity": 0.65,
+     "threshold": 0.6453,
+     "youden_j": 0.3583
+    },
+    "h0p-unbounded": {
+     "sensitivity": 0.6875,
+     "specificity": 0.775,
+     "threshold": 0.66865,
+     "youden_j": 0.4625
+    },
+    "stock": {
+     "sensitivity": 0.8,
+     "specificity": 0.6,
+     "threshold": 0.6313,
+     "youden_j": 0.4
+    }
+   },
+   "ci95": [
+    0.6117,
+    0.8194
+   ],
+   "p_perm_one_sided": 0.0005,
+   "pooled": {
+    "sensitivity": 0.6625,
+    "specificity": 0.7375,
+    "threshold": 0.6694,
+    "youden_j": 0.4
+   }
+  }
+ }
+}

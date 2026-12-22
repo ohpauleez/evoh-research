@@ -458,7 +458,8 @@ def test_program_sub_call_refused_by_the_envelope_is_never_dispatched(tmp_path: 
     out = app.handle("program.run", {"sessionID": "s1", "name": "locate_entry_points", "args": {"class_name": "JsonWriter"}})
     assert seen == [] and out["abstained"]  # the program saw an llm_query error and abstained
     shown = json.loads(out["output"])
-    assert shown["abstained"] is True and "refused before dispatch" in shown["summary"]
+    # The program's abstention summary (here the sub-call's error reply) is its own text: never shown (review M2).
+    assert shown["abstained"] is True and "summary" not in shown and "refused" not in out["output"]
     rec = json.loads(next((tmp_path / "d").glob("repos/*/sessions/s1.json")).read_text())["program_calls"][0]
     assert rec["refused_sub_calls"] == 1 and rec["cost_unknown_calls"] == 0 and rec["cost_usd"] == 0.0
     assert collect_subcall_costs(tmp_path / "d")["calls"] == 0
@@ -512,7 +513,10 @@ def test_oracle_rejected_program_output_never_reaches_the_executor(tmp_path: Pat
     good = ProgramRuntime().execute(ProgramSpec.from_texts("locate_entry_points", SEED_PY, SEED_MD),
                                     args={"class_name": "JsonWriter", "method_name": "value"}, workspace_root=ws, bridge=bridge)
     assert good.accepted and good.oracle_verified is True and good.oracle_claims["complete"] is True
-    assert good.executor_view() == {**good.output, "oracle_claims": dict(good.oracle_claims)}
+    # Shown: the verified entry points; not the sub-model's answers or the private `complete` claim (decision 2c).
+    view = good.executor_view()
+    assert view["entry_points"] and view["pointers"] == good.output["pointers"]
+    assert "complete" not in view["oracle_claims"] and "lm_same_change" not in json.dumps(view)
 
 
 # --------------------------------------------------------------------------------------------------

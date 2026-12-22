@@ -35,7 +35,7 @@ hot method with its own Java declaration parser. Each listed hotspot must be a p
 kernel's project-self-time sample count; its `declaration` and `hot_line` pointers must equal the kernel's (null when the
 kernel has none). Every pointer must be one of those verified locations. Any unverified hotspot or pointer makes the
 whole result unverified; `complete` (reported) says whether the hotspots are exactly the most sampled project methods.
-Each sub-call is checked as `hotspot_declaration` against the kernel's declaration line (LID condition b), parsed by
+Each sub-call is checked as `hotspot_declaration` against the kernel's declaration line, parsed by
 the kernel from the reply the broker returned. A check counts only when its sub-call's input contains the line
 `Hot frame: <method>` for the hotspot it is declared for; otherwise it is recorded unlinked and never counts.
 
@@ -54,9 +54,9 @@ tool and the hot methods' sources directly.
 - `timeout_s`: 60
 
 Locality: in the `bounded` mode each sub-call receives the hot frame, its most sampled line, and the numbered
-signatures of the same-named methods of its class (at most 8); in the `unbounded` mode (the LID-5 ablation, a run
-setting) it receives the hot frame, its most sampled line and the whole numbered source file, within the kernel's
-declared ablation bound. The question is the same.
+signatures of the same-named methods of its class (at most 8); in the `unbounded` mode (a run
+setting) it receives all of that, then the whole numbered source file, within the kernel's declared bound for that
+mode. The question is the same.
 
 ## Sub-call Contract
 You map one hot frame from a Java CPU profile to its method declaration in the source shown. The frame is written as
@@ -67,7 +67,7 @@ LINE: <line number, or NONE if the declaration is not shown>
 
 ## Tests
 The cases below are fixtures for the contract checks, not production defaults: each runs only when a workspace is
-supplied for its task reference (here a recorded Gson DEV workspace), and the profiles name that fixture's sources.
+supplied for its task reference (here a recorded Gson workspace), and the profiles name that fixture's sources.
 - known_local gson-dev: args={"profile_text": "120\tjava.util.ArrayList.add(Object) line: 496 <- com.google.gson.JsonArray.add(JsonElement) line: 129 <- com.google.gson.internal.bind.JsonElementTypeAdapter.read(JsonReader) line: 111\n30\tjava.util.Arrays.copyOf(Object[], int) line: 3482 <- com.google.gson.JsonArray.add(JsonElement) line: 129\n5\tcom.google.gson.stream.JsonReader.peek() line: 420\n"} expect={"entries_key": "hotspots", "min_entries": 1, "pointer_contains": "com/google/gson/JsonArray.java:"}
 - known_local gson-dev: args={"profile_text": "50\tjava.util.HashMap.get(Object) line: 556\n"} expect={"abstained": true}
 - unseen_composition gson-dev-composite: args=[{"profile_text": "com/google/gson/JsonArray.add;java/util/ArrayList.add 40\ncom/google/gson/stream/JsonWriter.close 7\n"}, {"profile_text": "     35  com.google.gson.JsonArray.add(JsonElement)\n      9  com.google.gson.stream.JsonReader.peek()\n"}] expect={"entries_key": "hotspots", "min_entries": 1, "pointer_contains": "com/google/gson/"}

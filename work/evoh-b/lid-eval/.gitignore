@@ -1,0 +1,8 @@
+# lid-eval evidence: keep definitions, specs, the sealed task archives and their manifests, and content-free result
+# summaries. Stream records and raw run material are result data and are not kept (2026-12-22): the stream directories
+# are ignored as a whole; the stream task lists stay.
+# Evaluation run directories (trajectories of held-out tasks) never live here: they stay in the private directory
+# outside the repository (see stage-a.md).
+/streams/*/
+stream.lock
+ledger.jsonl.lock

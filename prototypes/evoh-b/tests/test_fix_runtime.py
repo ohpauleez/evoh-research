@@ -871,6 +871,9 @@ def test_capped_queue_marks_unchanged_revisions_done_and_drops_only_model_work(t
     # The same session captured again with nothing new (only the live Belief summary moved).
     capture_session(data, sid, {**body, "state_summary": {"session_id": sid, "belief": {"tests": "stale"}}},
                     reason="operator", secret=SECRET, now=NOW + 2)
+    # Pin the repository's ledger clock to this test's timeline: the spend below and the sidecar's "today" check
+    # (`spend_on_day` without a day) then agree with the NOW-based passes even if the suite crosses a UTC midnight.
+    data.clock = lambda: NOW + 4
     data.record_spend("distill", 1.0)  # today's cap is spent
     app.queue_distill(sid, 2, start=False)
     changed = "ses_changed"
@@ -887,4 +890,5 @@ def test_capped_queue_marks_unchanged_revisions_done_and_drops_only_model_work(t
     assert [(d["session_id"], d["reason"]) for d in dropped] == [(changed, "daily_cap")]
     assert not app.distill_queue_status()["jobs"] and not calls
     # distill_pending agrees: nothing left to do for the unchanged revision.
-    assert distill_pending(data, lambda *_: pytest.fail("no model call"), cap_usd_per_day=1.0, now=NOW + 5)["skipped_done"] >= 1
+    assert distill_pending(data, lambda *_: pytest.fail("no model call"), cap_usd_per_day=1.0, now=NOW + 4,
+                           clock=lambda: NOW + 4)["skipped_done"] >= 1
