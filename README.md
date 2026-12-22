@@ -306,6 +306,10 @@ commit, the held-out rows of the fault-injection supply logs moved into `heldout
 held-out bug locations named in the fault-injection run logs were replaced by a placeholder. Commit
 ids therefore differ from those recorded in study files (`code_version.jsonl`).
 
+## General setup
+
+Make sure to `python3 -m venv .venv` and `.venv/bin/pip install /path/to/universal-evolve`
+
 ## License
 
 Code is licensed under the [Apache License 2.0](LICENSE). Data, results and documents are licensed under
