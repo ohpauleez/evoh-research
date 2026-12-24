@@ -1,7 +1,7 @@
 ---
 name: do-work
 description: Execute the approved plan in work/<slug>/README.md (status ready), write outputs into work/<slug>/data/, record what happened in the Results section, then hand off to review-work. Use when there is a ready work item.
-allowed-tools: Read(work/**) Read(project.md) Edit(work/**) Write(work/**) Bash(*) Skill(asta-assistant:review-work) Skill(asta-assistant:save-work) Skill(asta-tools:*) Skill(asta-evolve:*)
+allowed-tools: Read(work/**) Read(project.md) Edit(work/**) Write(work/**) Bash(*) Skill(asta-assistant:review-work) Skill(asta-assistant:save-work) Skill(asta-tools:*) Skill(asta-flows:*) Skill(asta-evolve:*)
 ---
 
 # Do Work
@@ -27,7 +27,8 @@ Executes a single ready work item end-to-end. The plan in `# Instructions` is th
 2. **Read the plan.** Open `# Instructions`. If it is empty or vague, set `status: needs-input` and stop — the plan should have been concrete coming out of **plan-work**/**review-plan**. Do not improvise design decisions here.
 
 3. **Execute step-by-step.** For each step:
-   - Run the named tool/command/skill with the specified inputs.
+   - Run the named tool/command/skill with the specified inputs. When a step names a specific workflow within a multi-workflow skill (such as `asta-flows:run-workflow` or `asta-evolve:*`), invoke that skill and follow the named workflow; when using a specific operation from a skill, follow the skill's core procedure.
+   - If an invoked workflow reaches a mandatory user check-in or approval gate not already pre-authorized in `# Instructions` (for example, `autodiscovery-exploration` seed-prompt or publication review, `theory-generation` step 4a/4b check-in, or unapproved `heldout` finalization), do **not** bypass it silently: stop, set `status: needs-input`, and record in `# Results` what completed, what decision or approval is needed, and exactly how to resume.
    - Save artifacts under `work/<slug>/data/` using the names from the plan.
    - For `asta-evolve` work items, follow the contract for the item's phase:
      - **Launch item (long unattended Headless `asta evolve run`):** start `run` in the background, verify clean startup (`run.json` exists, preflight succeeded), save the launch metadata (run path, process/job handle, log path, effective model/budgets/profiles) under `work/<slug>/data/` and `# Results`, and note explicitly that development and final scores are deferred to the dependent inspect/finalize work item.

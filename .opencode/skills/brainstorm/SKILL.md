@@ -36,6 +36,10 @@ Conversational skill. Examines the project state and helps the user decide what 
 1. **Read state.** Open `project.md` if it exists, plus `work/index.yaml` and any READMEs it references. If `project.md` is missing, ask the user about the goal and background and draft a first version — do **not** invent goals or background.
 
 2. **Converse.** Discuss what would be most productive to do next given the goal, what is already complete, and what is pending. Ask clarifying questions when scope is ambiguous. Surface tradeoffs rather than picking unilaterally.
+   - Consider the full range of available Asta research workflows when suggesting next steps:
+    * multi-step literature, AutoDS, and Theorizer workflows via `asta-flows:run-workflow` (`theory-generation`, `data-driven-theory-generation`, `secondary-reproduction`, `autodiscovery-exploration`);
+    * scored evolutionary setup, search, and research chains via `asta-evolve:evolve-setup` (templates, `evaluator-red-team`), `asta-evolve:evolve` (`in-session`, `headless`, `literature-in-the-loop`, exports), and `asta-evolve:evolve-inspect` (`model-discovery`, `falsify`, `reproduce-published`, `replicate`, `certify-claim`, `explain-with-theorizer`, `lineage-analysis`);
+    * single-step literature, data analysis, unscored experiments, and claim checking via `asta-tools:*`.
 
 3. **Propose work items.** Each new unit of work should be small enough that a single planning pass can describe it concretely. For each:
    - Slug (kebab-case, unique under `work/`)
