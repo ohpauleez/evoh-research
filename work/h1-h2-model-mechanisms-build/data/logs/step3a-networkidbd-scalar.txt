@@ -1,0 +1,125 @@
+W1223 16:42:53.512730    5357 dxg_topology.cpp:70] wsl topology: dlopen(librocdxg.so) failed: librocdxg.so: cannot open shared object file: No such file or directory. GPU agents cannot be enumerated without the DXG thunk, which the HSA runtime also requires for GPU operation.
+W1223 16:42:53.512766    5357 agent.cpp:477] wsl::enumerate: the DXG thunk reported no GPU nodes; no GPU agents will be published. GPU operation through the HSA runtime requires the same thunk, so this environment cannot profile GPU work.
+W1223 16:42:53.513083    5357 agent.cpp:677] wsl::enumerate: discarding adapter 0 (vendor=0x1002 device=0x744c): no DXG topology node matched it by LUID or device id, so its compute topology is unknown
+E1223 16:42:53.540431    5357 agent.cpp:768] rocprofiler-sdk could not read the WSL topology for 1 of the 1 GPUs the HSA runtime reports (KMT node ids: 1). Profiling is unavailable on those GPUs; the application continues and the 0 GPU(s) that were mapped remain profilable. See the earlier 'wsl topology:' diagnostics for the exact symbol or adapter that was rejected, and update the WSL ROCm runtime package to a version matching this rocprofiler-sdk.
+=== Step 3a (Hardened): Gates 1(i)/(ii)/(iii) + Trial A on cuda:0 ===
+[1/4] Gate 1(i): 4,096-feature noisy linear stream (3 seeds x 7 variants)...
+E1223 16:42:53.603882    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:42:53.635740    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:42:53.647346    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:42:53.660546    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:42:53.663626    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:42:53.671259    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:42:53.683900    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:42:54.308216    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:42:54.338753    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:42:54.345321    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:42:54.361199    5433 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:42:54.376206    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:42:56.945836    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:42:56.951083    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:42:56.971577    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:43:02.089774    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:43:02.095798    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:43:02.101869    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:43:02.126771    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:43:02.133232    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:43:12.043632    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:43:12.052972    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:43:12.065776    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:43:12.094320    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:43:12.110859    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:43:12.117443    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+  Gate 1(i) passed=True | IDBD alpha_ratio=167.267333 mse=0.008239
+[2/4] Gate 1(ii): NoisyGlyph28x28 spatial-selectivity diagnostic (3 seeds x 7 variants)...
+E1223 16:44:13.820681    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:44:13.834372    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:44:13.855438    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:44:13.859582    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:44:14.080132    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:44:14.096956    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:44:14.117381    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:44:14.123700    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:44:14.129880    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:44:14.144493    5433 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:44:19.144464    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:44:24.720062    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:44:29.764712    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:44:35.313076    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:44:40.875222    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:44:46.441590    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:45:06.863227    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:45:11.879596    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:45:16.904300    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:45:21.944427    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:45:28.097270    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:45:33.673438    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:45:39.242889    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:45:59.689734    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:46:04.772070    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:46:09.815857    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:46:14.873344    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:46:20.459805    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:46:26.049655    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:46:32.209813    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+  Gate 1(ii) passed=True | IDBD alpha_ratio=24.094667 outer>2e-4=0.002934
+[3/4] Gate 1(iii): Provably nonlinear NoisyXOR64x64 stream (3 seeds x 7 variants)...
+E1223 16:46:51.956978    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:46:58.051887    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:47:04.747415    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:47:10.775303    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:47:17.382722    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:47:24.004283    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:47:30.609682    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:47:54.854033    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:48:00.960309    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:48:07.073456    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:48:13.702887    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:48:20.406021    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:48:27.027470    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:48:33.652437    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:48:58.394791    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:49:04.558936    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:49:10.597214    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:49:17.095848    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:49:23.740881    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:49:30.348754    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:49:36.935014    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+  Gate 1(iii) passed=True (lin_min_mse=1.0) | IDBD alpha_ratio=52.214333 sig_mse=0.162885 outer>2e-4=0.010134
+[4/4] Trial A: MemoryGatingHead (3 seeds x 8 variants, verbatim Dohare Eq.1 + distractor intervention)...
+E1223 16:50:01.114287    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:50:01.153380    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:50:01.156365    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:50:05.073474    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:50:08.531936    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:50:11.980351    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:50:15.999718    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:50:19.951194    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:50:24.489393    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:50:38.222201    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:50:38.591078    5357 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 16:50:55.451813    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:50:58.951103    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:51:02.360380    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:51:05.749886    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:51:09.665498    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:51:13.560233    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:51:17.468432    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:51:31.692164    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:51:48.085524    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:51:51.516077    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:51:54.937286    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:51:58.350282    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:52:02.872485    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:52:06.818892    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:52:10.718693    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+E1223 16:52:24.121533    5357 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=920768448
+  Trial A [sgd_2e-3            ]: mse=0.8027 post_shift=0.8470 func_noise_mse=0.001830 dist_w=0.00504
+  Trial A [sgd_5e-3            ]: mse=0.6074 post_shift=0.8533 func_noise_mse=0.008469 dist_w=0.00505
+  Trial A [sgd_2e-2            ]: mse=0.3691 post_shift=0.6950 func_noise_mse=0.024893 dist_w=0.00675
+  Trial A [adamw_1e-4          ]: mse=0.6333 post_shift=0.9167 func_noise_mse=0.014270 dist_w=0.00646
+  Trial A [adamw_3e-4          ]: mse=0.4671 post_shift=0.8271 func_noise_mse=0.035802 dist_w=0.01271
+  Trial A [adamw_1e-3          ]: mse=0.3721 post_shift=0.6564 func_noise_mse=0.068987 dist_w=0.04190
+  Trial A [networkidbd         ]: mse=0.5028 post_shift=0.7251 func_noise_mse=0.000687 dist_w=0.00500
+  Trial A [networkidbd_cbp_eq1 ]: mse=0.5065 post_shift=0.7253 func_noise_mse=0.000742 dist_w=0.00501
+Done in 578.18s -> ${REPO_ROOT}/work/h1-h2-model-mechanisms-build/data/networkidbd-scalar.json (gate1_passed=True)

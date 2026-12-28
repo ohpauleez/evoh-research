@@ -1,0 +1,67 @@
+{
+  "schema": "evoh.h1_h2_rocm_probe/v1",
+  "timestamp_utc": "2026-12-23T13:29:09Z",
+  "python": "3.12.3",
+  "torch_version": "2.15.0+rocm10.2.0",
+  "hip_version": "7.17.26434",
+  "cuda_available": true,
+  "device_count": 1,
+  "device": {
+    "name": "AMD Radeon RX 7900 XTX",
+    "gcn_arch_name": "gfx1100",
+    "total_vram_gib": 23.961,
+    "free_vram_gib_initial": 23.196,
+    "multi_processor_count": 48
+  },
+  "gemm_4096": {
+    "fp16": {
+      "status": "ok",
+      "ms_per_matmul": 1.545,
+      "tflops": 88.94
+    },
+    "bf16": {
+      "status": "ok",
+      "ms_per_matmul": 1.611,
+      "tflops": 85.32
+    },
+    "fp32": {
+      "status": "ok",
+      "ms_per_matmul": 6.309,
+      "tflops": 21.79
+    }
+  },
+  "sdpa_backends_bf16": {
+    "math": {
+      "status": "ok",
+      "fwd_bwd": true
+    },
+    "flash_attention": {
+      "status": "ok",
+      "fwd_bwd": true
+    },
+    "efficient_attention": {
+      "status": "ok",
+      "fwd_bwd": true
+    },
+    "cudnn_attention": {
+      "status": "unsupported",
+      "error": "No available kernel. Aborting execution."
+    }
+  },
+  "peft_lora_sanity": {
+    "status": "ok",
+    "trainable_params": 13312,
+    "total_params": 340992,
+    "losses": [
+      1.03125,
+      1.02344,
+      1.01562,
+      1.00781,
+      1.0
+    ],
+    "loss_decreased": true
+  },
+  "peak_vram_allocated_gib": 0.578,
+  "peak_host_ram_vmhwm_mib": 1637.96,
+  "status": "ok"
+}

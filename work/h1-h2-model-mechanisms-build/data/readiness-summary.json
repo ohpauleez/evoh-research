@@ -1,0 +1,260 @@
+{
+  "schema": "evoh.item2a.readiness_summary/v3",
+  "timestamp_utc": "2026-12-23T22:25:00Z",
+  "runtime_standard": {
+    "transformers_version": "5.27.1",
+    "torch_local": "2.15.0+rocm10.2.0",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "unified_single_venv_ready": true,
+    "cuda_note": "Pass use_kernels=False (and USE_HUB_KERNELS=0) on CUDA hosts with transformers==5.27.1 to avoid untrusted kernels-community/rotary auto-fetch."
+  },
+  "storage_and_spend": {
+    "tooling_bytes": 34893806014,
+    "tooling_gib": 32.497,
+    "storage_cap_gib": 100.0,
+    "within_storage_cap": true,
+    "local_rocm_spend_usd": 0.0,
+    "runpod_run1_finalized_usd": 1.729,
+    "runpod_run2_estimated_usd": 3.76,
+    "total_cloud_spend_estimated_usd": 5.49,
+    "posted_day_bucket_billing_as_of_audit_usd": 4.3309,
+    "live_prepaid_balance_verified_at_audit_usd": 44.4634,
+    "implied_cumulative_balance_deduction_usd": 5.5366,
+    "spend_cap_usd": 15.0,
+    "runpod_resources_remaining": {
+      "pods": 0,
+      "network_volumes": 0
+    }
+  },
+  "mechanisms": {
+    "metis_4b_tf527": {
+      "status": "ready_for_tier1_with_documented_upstream_drift_acceptance",
+      "promote_to_item2b": true,
+      "missing_keys": 0,
+      "unexpected_keys": 0,
+      "same_version_prefill_max_abs_logit_diff": 0.0,
+      "same_version_cached_decode2_max_abs_logit_diff": 0.0,
+      "cross_version_540_vs_527_max_of_phase_means": 0.031561,
+      "cross_version_540_vs_527_mean_of_phase_means": 0.029431,
+      "cross_version_540_vs_527_max_abs_logit_diff": 0.226562,
+      "cross_version_min_cosine_similarity": 0.9998485,
+      "top1_argmax_match_rate": 1.0,
+      "full_answer_exact_match_rate": 1.0,
+      "operator_accepted_0_2266_upstream_drift": true,
+      "state_disk_mib": 16.0214,
+      "only_state_and_key_state_serialized": true,
+      "eval_frozen_guard_passed": true,
+      "all_state_isolation_guards_passed": true,
+      "verified_guard_count": 9,
+      "restore_canonical_16key_staged_atomic": true,
+      "apply_dtype_transfer_verified": true,
+      "commit_s_tf527": 0.2068,
+      "commit_s_tf540": 0.777,
+      "commit_speedup_tf527_vs_tf540": 3.76,
+      "five_fact_stress_recall_both_versions": "1/5",
+      "five_fact_overwrite_both_versions": false,
+      "license_note": "Weights Apache-2.0; MemTensor/Metis modeling code PolyForm Noncommercial 1.0.0 (research-only)."
+    },
+    "networkidbd_scalar_and_cbp": {
+      "status": "ready_for_gating_head_only",
+      "cbp_equation": "verbatim_dohare_nature_2024_eq1_abs_h_times_sum_abs_w_out",
+      "gate1_passed": true,
+      "gate1_linear_alpha_ratio_mean": 167.267333,
+      "gate1_linear_alpha_ratio_std": 51.619688,
+      "gate1_linear_tail_clean_mse": {
+        "networkidbd": 0.008239,
+        "best_sgd_2e-3": 0.068272,
+        "best_adamw_1e-4": 0.013424
+      },
+      "gate1_noisy_glyph_diagnostic": {
+        "passed_vs_learning_baselines_sig_mse_lt_0_95": true,
+        "included_learning_baselines": ["sgd_1e-2", "adamw_1e-4", "adamw_3e-4"],
+        "excluded_non_learning_baselines": ["sgd_2e-3", "sgd_3e-2", "adamw_1e-3"],
+        "alpha_ratio_mean": 24.094667,
+        "outer_leakage_gt_2e4": {
+          "networkidbd": 0.002934,
+          "sgd_2e-3_excluded_nonlearning": 0.000079,
+          "sgd_1e-2": 0.357425,
+          "adamw_1e-4": 0.980889,
+          "adamw_3e-4": 0.99324
+        }
+      },
+      "gate1_noisy_xor_provably_nonlinear": {
+        "passed": true,
+        "signal_prob": 0.15,
+        "zero_predictor_population_clean_mse": 0.15,
+        "conditional_on_signal_present_optimal_linear_mse_with_bias": 1.0,
+        "unconditional_mixed_stream_optimal_linear_mse": 0.15,
+        "optimal_linear_r2": 0.0,
+        "included_learning_baselines": ["sgd_2e-3", "sgd_1e-2", "adamw_1e-4", "adamw_3e-4", "adamw_1e-3"],
+        "excluded_non_learning_baselines": ["sgd_3e-2"],
+        "networkidbd_alpha_ratio_mean": 52.214333,
+        "networkidbd_signal_only_mse": 0.162885,
+        "networkidbd_clean_mse": 0.024677,
+        "networkidbd_outer_leakage_gt_2e4": 0.010134,
+        "adamw_1e-4_clean_mse": 0.02146,
+        "adamw_1e-4_outer_leakage_gt_2e4": 0.982657,
+        "sgd_2e-3_clean_mse": 0.060269,
+        "sgd_2e-3_outer_leakage_gt_2e4": 0.205474
+      },
+      "trial_a_gating_head": {
+        "promote_to_item2b_item4": true,
+        "overall_clean_mse": {
+          "sgd_2e-2": 0.369069,
+          "adamw_1e-3": 0.372077,
+          "adamw_3e-4": 0.467055,
+          "networkidbd": 0.502793,
+          "networkidbd_cbp_eq1": 0.506489,
+          "sgd_5e-3": 0.607428,
+          "adamw_1e-4": 0.63329,
+          "sgd_2e-3": 0.802721
+        },
+        "functional_distractor_sensitivity_mse": {
+          "networkidbd": 0.000687,
+          "networkidbd_cbp_eq1": 0.000742,
+          "sgd_2e-3": 0.00183,
+          "sgd_5e-3": 0.008469,
+          "adamw_1e-4": 0.01427,
+          "sgd_2e-2": 0.024893,
+          "adamw_3e-4": 0.035802,
+          "adamw_1e-3": 0.068987
+        },
+        "functional_distractor_reduction_vs_adamw_range": {
+          "networkidbd_ratio_range": [20.77, 100.42],
+          "networkidbd_cbp_eq1_ratio_range": [19.23, 92.97]
+        },
+        "late_regime4_tail_mse": {
+          "sgd_2e-2": {"mean": 0.16138, "std": 0.083275},
+          "networkidbd_cbp_eq1": {"mean": 0.188583, "std": 0.059686},
+          "networkidbd": {"mean": 0.190006, "std": 0.055258},
+          "adamw_1e-3": {"mean": 0.191025, "std": 0.092218},
+          "note": "Statistically indistinguishable across 3 seeds (CBP lost to adamw_1e-3 on 2/3 paired seeds); IDBD's primary advantage is 19x-100x lower functional distractor sensitivity."
+        },
+        "networkidbd_alpha_ratio": 11.161733,
+        "networkidbd_cbp_eq1_alpha_ratio": 9.781633
+      },
+      "trial_b_experimental_lora_optimizer": {
+        "promote_to_item2b_primary_lora": false,
+        "verdict": "Do not promote the tested unpreconditioned NormalizedMetaStepLoRAOptimizer configuration (alpha_max=3e-3, no RMS preconditioning/momentum); 3-seed mean final loss stalled at p1=6.528 / p3=5.5737 (0.000 recall) vs AdamW p1=0.811 / p3=0.6165 (0.270833 Phase-3 recall). Note: benchmark had 0% Phase-2 overwrite across all variants and does not falsify RMS-preconditioned meta-step LoRA in general.",
+        "three_seed_mean_final_loss": {
+          "sgd": {"p1": 2.3146, "p3": 1.1462},
+          "adamw": {"p1": 0.811, "p3": 0.6165},
+          "adamw_sp": {"p1": 0.811, "p3": 0.7127},
+          "meta_step_lora": {"p1": 6.528, "p3": 5.5737},
+          "meta_step_lora_cbp": {"p1": 6.538, "p3": 5.6928},
+          "fresh_phase3_adamw": {"p3": 0.8706}
+        },
+        "phase3_new_acc": {
+          "sgd": 0.0104,
+          "adamw": 0.270833,
+          "adamw_sp": 0.1354,
+          "meta_step_lora": 0.0,
+          "meta_step_lora_cbp": 0.0,
+          "fresh_phase3_adamw": 0.0208
+        }
+      }
+    },
+    "mem1_1.5b_local_rocm": {
+      "status": "diagnostic_capacity_floor_comparator_do_not_promote_as_primary",
+      "promote_to_item2b": false,
+      "model_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+      "cloud_spend_usd": 0.0,
+      "train_wall_s": 602.51,
+      "active_grpo_steps": "35/40",
+      "peak_train_reward": 0.4375,
+      "peak_vram_gib": 4.958,
+      "behavior_matches_raw_softmax_verified": true,
+      "active_logits_processors": [],
+      "max_abs_log_ratio": 3.28729,
+      "kl_clip_fraction": 0.0,
+      "scoring": "strict_exact_match_no_substring",
+      "pre_full_history_sub_acc": 0.2882,
+      "pre_full_history_em": 0.25,
+      "pre_pruned_sub_acc": 0.0,
+      "post_pruned_sub_acc": 0.1667,
+      "post_pruned_em": 0.1389,
+      "k2_post_sub_acc": 0.5,
+      "k2_post_em": 0.4167,
+      "peak_prompt_token_ratios": {
+        "k2": 0.8004,
+        "k4": 0.6531,
+        "k8": 0.5367
+      },
+      "external_is_compressor_sub_acc": {
+        "observations_per_task": 6,
+        "no_memory": 0.0417,
+        "untrained_base_is": 0.875,
+        "trained_mem1_is": 0.8542,
+        "rl_compressor_gain_vs_untrained": -0.0208,
+        "unpruned_raw": 0.9688,
+        "token_compression_ratio": 0.9826
+      },
+      "adapter_sha256": "6551d9a0fd1c64ceddf5779aa33ea8f3baafcc854a42a56a174c9fac6e0afbdd"
+    },
+    "mem1_4b_runpod_h100": {
+      "status": "ready_for_tier1_primary_compact_state",
+      "promote_to_item2b": true,
+      "model_id": "Qwen/Qwen3-4B",
+      "enable_thinking": false,
+      "train_ks": [3, 4],
+      "n_training_seeds": 1,
+      "n_eval_tasks_per_k": 12,
+      "active_grpo_steps": "17/40",
+      "train_wall_s": 1056.68,
+      "peak_vram_gib": 12.2027,
+      "sampling_config_disclosure": "Trained under temperature=1.0, top_p=1.0 with Qwen/Qwen3-4B's inherited HF generation_config.json default top_k=20 (repetition_penalty=1.0 / none). Hardened src/mem1_grpo.py now explicitly enforces top_k=0 and active_logits_processors=[] for all Item 2b RL runs.",
+      "scoring": "strict_exact_match_no_substring",
+      "pre_full_history_sub_acc": 0.9861,
+      "pre_full_history_em": 0.9722,
+      "pre_pruned_sub_acc": 0.5833,
+      "pre_pruned_em": 0.4167,
+      "post_pruned_sub_acc": 0.7639,
+      "post_pruned_em": 0.6667,
+      "paired_em_wins_vs_regressions": {"wins": 9, "regressions": 0},
+      "k2_post_em": 1.0,
+      "k4_post_sub_acc": 0.9583,
+      "k4_post_em": 0.9167,
+      "k8_post_sub_acc": 0.3333,
+      "k8_post_em": 0.0833,
+      "peak_prompt_token_ratios": {
+        "k2": 0.882,
+        "k4": 0.6267,
+        "k8": 0.3747
+      },
+      "external_is_compressor_sub_acc": {
+        "observations_per_task": 6,
+        "no_memory": 0.0312,
+        "untrained_base_is": 0.9479,
+        "trained_mem1_is": 0.9479,
+        "rl_compressor_gain_vs_untrained": 0.0,
+        "unpruned_raw": 1.0,
+        "token_compression_ratio": 0.8696
+      },
+      "adapter_sha256": "983b8456434aba1838c05ea5a13260bdff364b6e759a94f09da8cc1c454ef53d"
+    }
+  },
+  "item1_bookkeeping_resolutions_for_item2b": {
+    "memory_service_contract_operations": [
+      "write",
+      "consolidate",
+      "query",
+      "set_mode",
+      "reset",
+      "snapshot",
+      "restore",
+      "cost_telemetry"
+    ],
+    "memory_service_contract_op_count": 8,
+    "active_executive_strata": [
+      "github-copilot/gpt-6.1-sol",
+      "github-copilot/gpt-6-luna",
+      "Qwen/Qwen3-4B"
+    ],
+    "h1_2x_sampling_weak_exec_episode_accounting": {
+      "six_arm_episodes": 700,
+      "seven_arm_with_mem1_episodes": 800,
+      "note": "Corrects Item 1's 6*100=600 local weak-exec tally to (arms+1)*100 to count the 2x repeated-sampling H1 arm accurately."
+    }
+  }
+}

@@ -1,0 +1,230 @@
+{
+  "schema": "evoh.h1_h2_state_and_idbd_bench/v1",
+  "timestamp_utc": "2026-12-23T15:13:21Z",
+  "device": "AMD Radeon RX 7900 XTX (gfx1100, WSL2 ROCm 10.2.0)",
+  "metis_native_state": {
+    "repo_id": "IAAR-Shanghai/Metis-4B",
+    "family": "2_native_dynamic_state",
+    "license_note": "Weights: Apache-2.0; MemTensor/Metis repo code: PolyForm Noncommercial 1.0.0",
+    "size_note": "4.97B total params (Qwen3.5-4B text backbone + 80 Metis block tensors); slightly exceeds strict 4.0B cap and exceeds <=1B ideal.",
+    "status": "ok",
+    "transformers_version_used": "5.4.0",
+    "transformers_5_27_1_blocker": "Bare transformers 5.27.1 fails (removed Qwen3_5ModelOutputWithPast, changed create_causal_mask signature, and refactored Qwen3_5 key prefixes); pinning transformers==5.4.0 resolves cleanly on local ROCm 10.2.0.",
+    "param_count": 4967375888,
+    "param_count_b": 4.967,
+    "load_s": 27.502,
+    "vram_after_load_gib": 9.346,
+    "peak_vram_allocated_gib": 9.515,
+    "peak_host_ram_vmhwm_mib": 9870.73,
+    "reset_s": 0.00161,
+    "commit_tokens": 52,
+    "commit_forward_s": 6.6103,
+    "query_generate_s": 1.3513,
+    "active_metis_memory_layers": 8,
+    "state_tensor_count": 16,
+    "state_tensor_shapes_sample": {
+      "layer_3._state": [
+        1,
+        1024,
+        1024
+      ],
+      "layer_3._key_state": [
+        1,
+        1024,
+        1
+      ],
+      "layer_7._state": [
+        1,
+        1024,
+        1024
+      ],
+      "layer_7._key_state": [
+        1,
+        1024,
+        1
+      ]
+    },
+    "state_raw_mib": 16.016,
+    "state_snapshot_disk_mib": 16.021,
+    "snapshot_save_s": 0.0355,
+    "snapshot_restore_s": 0.0295,
+    "mechanical_sanity_check_not_h2_efficacy": {
+      "planted_token": "ORION-7391",
+      "recalled_after_commit": true,
+      "absent_after_reset": true,
+      "recalled_after_restore": true,
+      "answer_with_mem": "The answer is ORION-7391.",
+      "answer_after_reset": "I don't have any memory of past conversations or specific requests you may have made, as each session is independent and I don't retain information between inte",
+      "answer_after_restore": "The answer is ORION-7391."
+    }
+  },
+  "mem1_compact_state": {
+    "family": "3_compact_context_state",
+    "status": "ok_overhead_proxy",
+    "base_model_used": "Qwen/Qwen3-0.6B",
+    "released_checkpoint_note": "Official MEM1 checkpoint (Mem-Lab/Qwen2.5-7B-RL-RAG-Q2-EM-Release) is 7.6B FP32 (30.48 GB), exceeding the <=4B memory-model cap; RL updater training requires veRL PPO + flash-attn on Cloud CUDA.",
+    "compact_state_turns": [
+      {
+        "turn": 1,
+        "input_tokens": 147,
+        "latency_s": 1.6395
+      },
+      {
+        "turn": 2,
+        "input_tokens": 199,
+        "latency_s": 1.2117
+      },
+      {
+        "turn": 3,
+        "input_tokens": 197,
+        "latency_s": 1.2272
+      },
+      {
+        "turn": 4,
+        "input_tokens": 198,
+        "latency_s": 1.2227
+      },
+      {
+        "turn": 5,
+        "input_tokens": 197,
+        "latency_s": 1.2795
+      },
+      {
+        "turn": 6,
+        "input_tokens": 197,
+        "latency_s": 1.2561
+      },
+      {
+        "turn": 7,
+        "input_tokens": 197,
+        "latency_s": 1.2263
+      },
+      {
+        "turn": 8,
+        "input_tokens": 197,
+        "latency_s": 1.2127
+      }
+    ],
+    "full_history_turns": [
+      {
+        "turn": 1,
+        "input_tokens": 123,
+        "latency_s": 1.2319
+      },
+      {
+        "turn": 2,
+        "input_tokens": 238,
+        "latency_s": 1.2322
+      },
+      {
+        "turn": 3,
+        "input_tokens": 353,
+        "latency_s": 1.2424
+      },
+      {
+        "turn": 4,
+        "input_tokens": 468,
+        "latency_s": 1.2644
+      },
+      {
+        "turn": 5,
+        "input_tokens": 583,
+        "latency_s": 1.3616
+      },
+      {
+        "turn": 6,
+        "input_tokens": 698,
+        "latency_s": 1.2312
+      },
+      {
+        "turn": 7,
+        "input_tokens": 813,
+        "latency_s": 1.2144
+      },
+      {
+        "turn": 8,
+        "input_tokens": 928,
+        "latency_s": 1.2239
+      }
+    ],
+    "turn8_input_token_ratio_compact_vs_full": 0.212,
+    "mean_compact_update_s": 1.2845,
+    "peak_vram_allocated_gib": 1.306,
+    "peak_host_ram_vmhwm_mib": 11203.94
+  },
+  "networkidbd_continual": {
+    "family": "4_online_continual_plasticity",
+    "status": "ok_mechanical_probe",
+    "note": "Standalone pure-PyTorch IDBD-family meta-step-size + Dohare continual-backprop probe on a 262K-param adapter head (Oak Lab has not published official NetworkIDBD equations/code). Mechanical overhead & shift-tracking probe only, not H1/H2 agent efficacy.",
+    "variants": [
+      {
+        "mode": "sgd",
+        "param_count": 262144,
+        "param_mib": 1.0,
+        "optimizer_state_mib": 0.0,
+        "state_overhead_multiplier": 0.0,
+        "total_steps": 600,
+        "wall_s": 0.5535,
+        "ms_per_step": 0.922,
+        "regime_tail_mse": [
+          0.27414,
+          0.26113,
+          0.2489
+        ]
+      },
+      {
+        "mode": "adamw",
+        "param_count": 262144,
+        "param_mib": 1.0,
+        "optimizer_state_mib": 2.0,
+        "state_overhead_multiplier": 2.0,
+        "total_steps": 600,
+        "wall_s": 0.5635,
+        "ms_per_step": 0.939,
+        "regime_tail_mse": [
+          0.27544,
+          0.31075,
+          0.29486
+        ]
+      },
+      {
+        "mode": "networkidbd",
+        "param_count": 262144,
+        "param_mib": 1.0,
+        "optimizer_state_mib": 2.0,
+        "state_overhead_multiplier": 2.0,
+        "total_steps": 600,
+        "wall_s": 0.635,
+        "ms_per_step": 1.058,
+        "regime_tail_mse": [
+          0.277,
+          0.2636,
+          0.2509
+        ],
+        "mean_alpha_signal_cols": 0.02,
+        "mean_alpha_noise_cols": 0.02,
+        "signal_to_noise_alpha_ratio": 1.0
+      },
+      {
+        "mode": "networkidbd_cbp",
+        "param_count": 262144,
+        "param_mib": 1.0,
+        "optimizer_state_mib": 2.004,
+        "state_overhead_multiplier": 2.0,
+        "total_steps": 600,
+        "wall_s": 0.9412,
+        "ms_per_step": 1.569,
+        "regime_tail_mse": [
+          0.27636,
+          0.26305,
+          0.25027
+        ],
+        "mean_alpha_signal_cols": 0.02,
+        "mean_alpha_noise_cols": 0.02,
+        "signal_to_noise_alpha_ratio": 1.0,
+        "cbp_units_reinitialized": 514
+      }
+    ],
+    "peak_host_ram_vmhwm_mib": 11203.94
+  }
+}

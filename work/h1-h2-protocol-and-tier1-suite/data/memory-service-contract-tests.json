@@ -1,0 +1,69 @@
+{
+  "schema": "evoh.item2b.memory_service_contract_tests/v1",
+  "timestamp_utc": "2026-12-28T20:45:17Z",
+  "all_passed": true,
+  "total_wall_s": 119.0,
+  "pytest_contract_suite": {
+    "returncode": 0,
+    "passed": true
+  },
+  "live_rocm_adaptive_backends": {
+    "memo_lora_0.5b": {
+      "ok": true,
+      "frozen_blocked": true,
+      "continuation_identity_exact": true,
+      "loss_uninterrupted": 4.353861,
+      "loss_restored": 4.353861,
+      "stages_nonempty": {
+        "retrieve": true,
+        "verify": true,
+        "apply": true
+      },
+      "peak_vram_gib": 1.2405,
+      "local_gpu_s": 27.186
+    },
+    "sleep_replay_0.5b": {
+      "ok": true,
+      "continuation_identity_exact": true,
+      "replay_items_trained": 4,
+      "peak_vram_gib": 1.4847,
+      "local_gpu_s": 16.084
+    },
+    "networkidbd_gating": {
+      "ok": true,
+      "continuation_identity_exact": true,
+      "decisions_recorded": 4,
+      "top_score": 8e-06,
+      "local_gpu_s": 0.2613
+    },
+    "mem1_4b": {
+      "ok": true,
+      "frozen_query_gpu_loaded": false,
+      "frozen_blocked": true,
+      "snapshot_restore_exact": true,
+      "is_chars": 145,
+      "peak_vram_gib": 7.6934,
+      "local_gpu_s": 2.668
+    },
+    "mem1_1.5b": {
+      "ok": true,
+      "frozen_query_gpu_loaded": false,
+      "frozen_blocked": true,
+      "snapshot_restore_exact": true,
+      "is_chars": 154,
+      "peak_vram_gib": 2.9797,
+      "local_gpu_s": 2.025
+    },
+    "metis_4b": {
+      "ok": true,
+      "empty_state_snapshot_restore_ok": true,
+      "frozen_blocked": true,
+      "recalled_orion": true,
+      "restore_recall_exact": true,
+      "answer_sample": "The answer is ORION-7391.",
+      "code_license": "PolyForm-Noncommercial-1.0.0 (research-only; weights Apache-2.0)",
+      "peak_vram_gib": 9.5067,
+      "local_gpu_s": 6.069
+    }
+  }
+}

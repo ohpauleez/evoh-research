@@ -1,0 +1,12 @@
+{
+  "schema": "evoh.h1_h2_cloud_runs/v1",
+  "recorded_at_utc": "2026-12-23T15:25:00Z",
+  "escalated": false,
+  "escalation_triggered": false,
+  "trigger_reason": null,
+  "blocked_by": null,
+  "hard_spend_cap_usd": 10.0,
+  "total_spend_usd": 0.0,
+  "runs": [],
+  "summary_note": "All primary Step 4 local WSL2 ROCm (gfx1100, torch 2.15.0+rocm10.2.0) micro-benchmarks succeeded locally (GEMM/SDPA/LoRA probe, 0.5B/0.6B/0.85B/DR-Tulu2-4B serving + co-residency/swap, MeMo-LoRA + Sleep-consolidation proxy, Metis-4B native dynamic state under transformers==5.4.0, MEM1 compact-state overhead, and NetworkIDBD+CBP). Cloud credentials (AWS/RunPod/Vast) are not currently configured on this host; ready-to-run Cloud CUDA probe commands for optional future L40S/RTX PRO 6000/Dory2.0/veRL sweeps are documented in work/h1-h2-memory-feasibility/data/cloud-probe-spec.md."
+}

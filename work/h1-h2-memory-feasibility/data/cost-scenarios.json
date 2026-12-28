@@ -1,0 +1,433 @@
+{
+  "schema": "evoh.h1_h2_cost_scenarios/v1",
+  "inputs_consumed": [
+    "work/h1-h2-memory-feasibility/data/candidate-models.json",
+    "work/h1-h2-memory-feasibility/data/benchmarks/rocm-probe.json",
+    "work/h1-h2-memory-feasibility/data/benchmarks/serving.json",
+    "work/h1-h2-memory-feasibility/data/benchmarks/memo-lora.json",
+    "work/h1-h2-memory-feasibility/data/benchmarks/state-and-idbd.json",
+    "work/h1-h2-memory-feasibility/data/cloud-runs.json",
+    "work/h1-h2-memory-feasibility/data/cloud-pricing.json",
+    "work/h1-h2-memory-feasibility/data/provider-pricing.json"
+  ],
+  "item1_actual_cloud_spend_usd": 0.0,
+  "measured_unit_timings_s": {
+    "qwen25_0.5b_2k_gen_s": 1.1313,
+    "drtulu2_4b_2k_gen_s": 2.35,
+    "memo_lora_0.5b_r16_64pairs_5ep_s": 7.451,
+    "memo_lora_4b_r16_64pairs_3ep_s": 114.086,
+    "sleep_proxy_0.5b_r16_128pairs_4ep_s": 13.526,
+    "metis_4b_commit_52tok_s": 6.6103,
+    "metis_4b_query_32tok_s": 1.3513,
+    "mem1_0.6b_turn_update_s": 1.2845,
+    "networkidbd_cbp_step_s": 0.0015689999999999999
+  },
+  "reference_episode_costs_usd": {
+    "strong_api_executive_per_ep_claude_sonnet_5_5_or_gpt62_sol": 0.053,
+    "local_weak_4b_executive_per_ep_at_0.25_gpu_hr": 0.001306,
+    "cloud_l40s_hourly_rates_usd": {
+      "vast_median": 0.73,
+      "runpod_secure": 1.09,
+      "aws_g6e_xlarge_ondemand": 1.861
+    }
+  },
+  "mechanisms_overhead_usd": {
+    "no_memory": {
+      "fixed_setup_usd": 0.0,
+      "per_episode_write_and_update_usd": 0.0,
+      "per_episode_query_usd": 0.0,
+      "notes": "Zero cross-task memory overhead."
+    },
+    "h1_equal_compute_2x_sampling_strong_api": {
+      "fixed_setup_usd": 0.0,
+      "per_episode_write_and_update_usd": 0.0,
+      "per_episode_query_usd": 0.053,
+      "notes": "Spends +1x full executive inference per task immediately (no retained cross-task state)."
+    },
+    "episodic_rag": {
+      "fixed_setup_usd": 0.0,
+      "per_episode_write_and_update_usd": 5e-05,
+      "per_episode_query_usd": 0.004,
+      "notes": "Near-zero local write/retrieval cost; dominant cost is ~2K extra uncached prompt tokens per episode."
+    },
+    "structured_procedural_docs": {
+      "fixed_setup_usd": 0.0,
+      "per_episode_write_and_update_usd": 0.0014,
+      "per_episode_query_usd": 0.002,
+      "notes": "One cheap synthesizer call (~8K in, 1.2K out on gpt-6-luna) + ~1K compact phase-doc tokens at query."
+    },
+    "memo_lora_0.5b_local_rocm": {
+      "fixed_setup_usd": 0.0,
+      "per_episode_write_and_update_usd": 0.001402,
+      "per_episode_query_usd": 0.002536,
+      "breakdown": {
+        "synth_api_usd": 0.00135,
+        "lora_gpu_usd": 5.2e-05,
+        "query_gpu_usd": 0.000236,
+        "query_exec_protocol_usd": 0.0023
+      },
+      "notes": "Measured 7.45s LoRA update on 0.5B RX 7900 XTX is tiny ($0.00005/ep); reflection synthesis + executive sub-query tokens dominate."
+    },
+    "sleep_consolidation_proxy_0.5b_local_rocm": {
+      "fixed_setup_usd": 0.0,
+      "per_episode_write_and_update_usd": 0.001444,
+      "per_episode_query_usd": 0.002536,
+      "notes": "128-pair mixed replay consolidation every 10 episodes takes 13.53s locally ($0.00009/ep GPU)."
+    },
+    "metis_4b_native_state_local_rocm": {
+      "fixed_setup_usd": 0.0,
+      "per_episode_write_and_update_usd": 0.000459,
+      "per_episode_query_usd": 0.001988,
+      "notes": "Zero synthesis API cost (direct forward commit); 6.61s commit + 1.35s query on ROCm pure-PyTorch fallback; 16.02 MiB fixed state."
+    },
+    "mem1_compact_state_0.6b_rl_cloud_amortized": {
+      "fixed_setup_usd": 4.38,
+      "per_episode_write_and_update_usd": 0.000357,
+      "per_episode_query_usd": 0.0,
+      "notes": "Includes illustrative 6h Vast.ai L40S ($4.38) upfront RL updater training cost; 0.6B local inference overhead is ~$0.00035/ep."
+    },
+    "networkidbd_cbp_adapter_local_rocm": {
+      "fixed_setup_usd": 0.0,
+      "per_episode_write_and_update_usd": 0.001351,
+      "per_episode_query_usd": 0.002536,
+      "notes": "1.57 ms/step online GPU cost is negligible; dominant cost remains reflection/target preparation and query tokens."
+    }
+  },
+  "parametric_breakeven_amortization_grid_not_measured_efficacy": {
+    "episodic_rag": [
+      {
+        "assumed_exec_cost_reduction_frac": 0.1,
+        "gross_saving_per_ep_usd": 0.0053,
+        "memory_overhead_per_ep_usd": 0.00405,
+        "net_saving_per_ep_usd": 0.00125,
+        "breakeven_tasks_N_star": 1,
+        "cumulative_net_usd_by_horizon": {
+          "20": 0.025,
+          "50": 0.0625,
+          "100": 0.125,
+          "250": 0.3125,
+          "500": 0.625
+        }
+      },
+      {
+        "assumed_exec_cost_reduction_frac": 0.2,
+        "gross_saving_per_ep_usd": 0.0106,
+        "memory_overhead_per_ep_usd": 0.00405,
+        "net_saving_per_ep_usd": 0.00655,
+        "breakeven_tasks_N_star": 1,
+        "cumulative_net_usd_by_horizon": {
+          "20": 0.131,
+          "50": 0.3275,
+          "100": 0.655,
+          "250": 1.6375,
+          "500": 3.275
+        }
+      },
+      {
+        "assumed_exec_cost_reduction_frac": 0.35,
+        "gross_saving_per_ep_usd": 0.01855,
+        "memory_overhead_per_ep_usd": 0.00405,
+        "net_saving_per_ep_usd": 0.0145,
+        "breakeven_tasks_N_star": 1,
+        "cumulative_net_usd_by_horizon": {
+          "20": 0.29,
+          "50": 0.725,
+          "100": 1.45,
+          "250": 3.625,
+          "500": 7.25
+        }
+      }
+    ],
+    "structured_procedural_docs": [
+      {
+        "assumed_exec_cost_reduction_frac": 0.1,
+        "gross_saving_per_ep_usd": 0.0053,
+        "memory_overhead_per_ep_usd": 0.0034,
+        "net_saving_per_ep_usd": 0.0019,
+        "breakeven_tasks_N_star": 1,
+        "cumulative_net_usd_by_horizon": {
+          "20": 0.038,
+          "50": 0.095,
+          "100": 0.19,
+          "250": 0.475,
+          "500": 0.95
+        }
+      },
+      {
+        "assumed_exec_cost_reduction_frac": 0.2,
+        "gross_saving_per_ep_usd": 0.0106,
+        "memory_overhead_per_ep_usd": 0.0034,
+        "net_saving_per_ep_usd": 0.0072,
+        "breakeven_tasks_N_star": 1,
+        "cumulative_net_usd_by_horizon": {
+          "20": 0.144,
+          "50": 0.36,
+          "100": 0.72,
+          "250": 1.8,
+          "500": 3.6
+        }
+      },
+      {
+        "assumed_exec_cost_reduction_frac": 0.35,
+        "gross_saving_per_ep_usd": 0.01855,
+        "memory_overhead_per_ep_usd": 0.0034,
+        "net_saving_per_ep_usd": 0.01515,
+        "breakeven_tasks_N_star": 1,
+        "cumulative_net_usd_by_horizon": {
+          "20": 0.303,
+          "50": 0.7575,
+          "100": 1.515,
+          "250": 3.7875,
+          "500": 7.575
+        }
+      }
+    ],
+    "memo_lora_0.5b_local_rocm": [
+      {
+        "assumed_exec_cost_reduction_frac": 0.1,
+        "gross_saving_per_ep_usd": 0.0053,
+        "memory_overhead_per_ep_usd": 0.003938,
+        "net_saving_per_ep_usd": 0.001362,
+        "breakeven_tasks_N_star": 1,
+        "cumulative_net_usd_by_horizon": {
+          "20": 0.0272,
+          "50": 0.0681,
+          "100": 0.1362,
+          "250": 0.3405,
+          "500": 0.681
+        }
+      },
+      {
+        "assumed_exec_cost_reduction_frac": 0.2,
+        "gross_saving_per_ep_usd": 0.0106,
+        "memory_overhead_per_ep_usd": 0.003938,
+        "net_saving_per_ep_usd": 0.006662,
+        "breakeven_tasks_N_star": 1,
+        "cumulative_net_usd_by_horizon": {
+          "20": 0.1332,
+          "50": 0.3331,
+          "100": 0.6662,
+          "250": 1.6655,
+          "500": 3.331
+        }
+      },
+      {
+        "assumed_exec_cost_reduction_frac": 0.35,
+        "gross_saving_per_ep_usd": 0.01855,
+        "memory_overhead_per_ep_usd": 0.003938,
+        "net_saving_per_ep_usd": 0.014612,
+        "breakeven_tasks_N_star": 1,
+        "cumulative_net_usd_by_horizon": {
+          "20": 0.2922,
+          "50": 0.7306,
+          "100": 1.4612,
+          "250": 3.653,
+          "500": 7.306
+        }
+      }
+    ],
+    "sleep_consolidation_proxy_0.5b_local_rocm": [
+      {
+        "assumed_exec_cost_reduction_frac": 0.1,
+        "gross_saving_per_ep_usd": 0.0053,
+        "memory_overhead_per_ep_usd": 0.00398,
+        "net_saving_per_ep_usd": 0.00132,
+        "breakeven_tasks_N_star": 1,
+        "cumulative_net_usd_by_horizon": {
+          "20": 0.0264,
+          "50": 0.066,
+          "100": 0.132,
+          "250": 0.33,
+          "500": 0.66
+        }
+      },
+      {
+        "assumed_exec_cost_reduction_frac": 0.2,
+        "gross_saving_per_ep_usd": 0.0106,
+        "memory_overhead_per_ep_usd": 0.00398,
+        "net_saving_per_ep_usd": 0.00662,
+        "breakeven_tasks_N_star": 1,
+        "cumulative_net_usd_by_horizon": {
+          "20": 0.1324,
+          "50": 0.331,
+          "100": 0.662,
+          "250": 1.655,
+          "500": 3.31
+        }
+      },
+      {
+        "assumed_exec_cost_reduction_frac": 0.35,
+        "gross_saving_per_ep_usd": 0.01855,
+        "memory_overhead_per_ep_usd": 0.00398,
+        "net_saving_per_ep_usd": 0.01457,
+        "breakeven_tasks_N_star": 1,
+        "cumulative_net_usd_by_horizon": {
+          "20": 0.2914,
+          "50": 0.7285,
+          "100": 1.457,
+          "250": 3.6425,
+          "500": 7.285
+        }
+      }
+    ],
+    "metis_4b_native_state_local_rocm": [
+      {
+        "assumed_exec_cost_reduction_frac": 0.1,
+        "gross_saving_per_ep_usd": 0.0053,
+        "memory_overhead_per_ep_usd": 0.002447,
+        "net_saving_per_ep_usd": 0.002853,
+        "breakeven_tasks_N_star": 1,
+        "cumulative_net_usd_by_horizon": {
+          "20": 0.0571,
+          "50": 0.1427,
+          "100": 0.2853,
+          "250": 0.7133,
+          "500": 1.4265
+        }
+      },
+      {
+        "assumed_exec_cost_reduction_frac": 0.2,
+        "gross_saving_per_ep_usd": 0.0106,
+        "memory_overhead_per_ep_usd": 0.002447,
+        "net_saving_per_ep_usd": 0.008153,
+        "breakeven_tasks_N_star": 1,
+        "cumulative_net_usd_by_horizon": {
+          "20": 0.1631,
+          "50": 0.4077,
+          "100": 0.8153,
+          "250": 2.0383,
+          "500": 4.0765
+        }
+      },
+      {
+        "assumed_exec_cost_reduction_frac": 0.35,
+        "gross_saving_per_ep_usd": 0.01855,
+        "memory_overhead_per_ep_usd": 0.002447,
+        "net_saving_per_ep_usd": 0.016103,
+        "breakeven_tasks_N_star": 1,
+        "cumulative_net_usd_by_horizon": {
+          "20": 0.3221,
+          "50": 0.8051,
+          "100": 1.6103,
+          "250": 4.0257,
+          "500": 8.0515
+        }
+      }
+    ],
+    "mem1_compact_state_0.6b_rl_cloud_amortized": [
+      {
+        "assumed_exec_cost_reduction_frac": 0.1,
+        "gross_saving_per_ep_usd": 0.0053,
+        "memory_overhead_per_ep_usd": 0.000357,
+        "net_saving_per_ep_usd": 0.004943,
+        "breakeven_tasks_N_star": 887,
+        "cumulative_net_usd_by_horizon": {
+          "20": -4.2811,
+          "50": -4.1328,
+          "100": -3.8857,
+          "250": -3.1442,
+          "500": -1.9085
+        }
+      },
+      {
+        "assumed_exec_cost_reduction_frac": 0.2,
+        "gross_saving_per_ep_usd": 0.0106,
+        "memory_overhead_per_ep_usd": 0.000357,
+        "net_saving_per_ep_usd": 0.010243,
+        "breakeven_tasks_N_star": 428,
+        "cumulative_net_usd_by_horizon": {
+          "20": -4.1751,
+          "50": -3.8678,
+          "100": -3.3557,
+          "250": -1.8192,
+          "500": 0.7415
+        }
+      },
+      {
+        "assumed_exec_cost_reduction_frac": 0.35,
+        "gross_saving_per_ep_usd": 0.01855,
+        "memory_overhead_per_ep_usd": 0.000357,
+        "net_saving_per_ep_usd": 0.018193,
+        "breakeven_tasks_N_star": 241,
+        "cumulative_net_usd_by_horizon": {
+          "20": -4.0161,
+          "50": -3.4703,
+          "100": -2.5607,
+          "250": 0.1683,
+          "500": 4.7165
+        }
+      }
+    ],
+    "networkidbd_cbp_adapter_local_rocm": [
+      {
+        "assumed_exec_cost_reduction_frac": 0.1,
+        "gross_saving_per_ep_usd": 0.0053,
+        "memory_overhead_per_ep_usd": 0.003887,
+        "net_saving_per_ep_usd": 0.001413,
+        "breakeven_tasks_N_star": 1,
+        "cumulative_net_usd_by_horizon": {
+          "20": 0.0283,
+          "50": 0.0707,
+          "100": 0.1413,
+          "250": 0.3533,
+          "500": 0.7065
+        }
+      },
+      {
+        "assumed_exec_cost_reduction_frac": 0.2,
+        "gross_saving_per_ep_usd": 0.0106,
+        "memory_overhead_per_ep_usd": 0.003887,
+        "net_saving_per_ep_usd": 0.006713,
+        "breakeven_tasks_N_star": 1,
+        "cumulative_net_usd_by_horizon": {
+          "20": 0.1343,
+          "50": 0.3357,
+          "100": 0.6713,
+          "250": 1.6783,
+          "500": 3.3565
+        }
+      },
+      {
+        "assumed_exec_cost_reduction_frac": 0.35,
+        "gross_saving_per_ep_usd": 0.01855,
+        "memory_overhead_per_ep_usd": 0.003887,
+        "net_saving_per_ep_usd": 0.014663,
+        "breakeven_tasks_N_star": 1,
+        "cumulative_net_usd_by_horizon": {
+          "20": 0.2933,
+          "50": 0.7332,
+          "100": 1.4663,
+          "250": 3.6658,
+          "500": 7.3315
+        }
+      }
+    ]
+  },
+  "local_gpu_rate_sensitivity_100ep": [
+    {
+      "local_gpu_usd_per_hr": 0.05,
+      "tier1_100ep_weak_exec_4b_usd": 0.0261,
+      "tier1_100ep_memo_0.5b_gpu_usd": 0.0057,
+      "tier1_100ep_metis_4b_gpu_usd": 0.0129
+    },
+    {
+      "local_gpu_usd_per_hr": 0.15,
+      "tier1_100ep_weak_exec_4b_usd": 0.0783,
+      "tier1_100ep_memo_0.5b_gpu_usd": 0.0172,
+      "tier1_100ep_metis_4b_gpu_usd": 0.0388
+    },
+    {
+      "local_gpu_usd_per_hr": 0.3,
+      "tier1_100ep_weak_exec_4b_usd": 0.1567,
+      "tier1_100ep_memo_0.5b_gpu_usd": 0.0345,
+      "tier1_100ep_metis_4b_gpu_usd": 0.0776
+    }
+  ],
+  "tier1_budget_projection": {
+    "scenario": "100-task Tier-1 stream, 6 arms (no-mem, H1 2x-sampling, RAG, REM-docs, MeMo-LoRA-0.5B, Metis-4B), strong API executive + local 4B weak executive",
+    "estimated_strong_api_spend_usd": 38.48,
+    "estimated_local_gpu_hours_weak_exec_and_memory": 3.51,
+    "fits_daily_100_usd_provider_budget": true,
+    "fits_daily_30_usd_rented_gpu_budget": true
+  }
+}

@@ -1,0 +1,25 @@
+=== STEP 1 ENV CHECK 2026-12-23T16:33:34Z ===
+W1223 11:33:36.838338   25900 dxg_topology.cpp:70] wsl topology: dlopen(librocdxg.so) failed: librocdxg.so: cannot open shared object file: No such file or directory. GPU agents cannot be enumerated without the DXG thunk, which the HSA runtime also requires for GPU operation.
+W1223 11:33:36.838374   25900 agent.cpp:477] wsl::enumerate: the DXG thunk reported no GPU nodes; no GPU agents will be published. GPU operation through the HSA runtime requires the same thunk, so this environment cannot profile GPU work.
+W1223 11:33:36.838795   25900 agent.cpp:677] wsl::enumerate: discarding adapter 0 (vendor=0x1002 device=0x744c): no DXG topology node matched it by LUID or device id, so its compute topology is unknown
+E1223 11:33:36.871145   25900 agent.cpp:768] rocprofiler-sdk could not read the WSL topology for 1 of the 1 GPUs the HSA runtime reports (KMT node ids: 1). Profiling is unavailable on those GPUs; the application continues and the 0 GPU(s) that were mapped remain profilable. See the earlier 'wsl topology:' diagnostics for the exact symbol or adapter that was rejected, and update the WSL ROCm runtime package to a version matching this rocprofiler-sdk.
+torch: 2.15.0+rocm10.2.0 hip: 7.17.26434 cuda_avail: True dev: AMD Radeon RX 7900 XTX transformers: 5.27.1 peft: 0.22.0 accelerate: 1.16.0 safetensors: 0.8.0
+tooling_bytes: 31713070627
+30G	tooling
+runpodctl: runpodctl not found
+MISSING
+ssh_keygen: /usr/bin/ssh-keygen
+scp: /usr/bin/scp
+dot_ssh_exists: false
+total 148
+drwxr-xr-x 3 paul paul  4096 Dec 23 10:10 .
+drwxr-xr-x 4 paul paul  4096 Dec 23 10:10 ..
+-rw-r--r-- 1 paul paul 13387 Dec 23 10:10 Qwen3_5_wrapper.py
+-rw-r--r-- 1 paul paul     0 Dec 23 10:09 __init__.py
+drwxr-xr-x 2 paul paul  4096 Dec 23 10:11 __pycache__
+-rw-r--r-- 1 paul paul  2639 Dec 23 10:09 configuration_metis.py
+-rw-r--r-- 1 paul paul 23206 Dec 23 10:10 metis_block.py
+-rw-r--r-- 1 paul paul 68361 Dec 23 10:10 metis_hyper_memory.py
+-rw-r--r-- 1 paul paul 10274 Dec 23 10:10 metis_local_memory.py
+-rw-r--r-- 1 paul paul  5382 Dec 23 10:10 modeling_metis.py
+-rw-r--r-- 1 paul paul  2738 Dec 23 10:10 utils.py

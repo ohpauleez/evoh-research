@@ -1,0 +1,148 @@
+{
+  "schema": "evoh.h1_h2_feasibility_matrix/v1",
+  "generated_at_utc": "2026-12-23T15:40:00Z",
+  "operator_constraints": {
+    "memory_model_hard_max_params_b": 4.0,
+    "memory_model_ideal_params_b": 1.0,
+    "isolated_from_evoh_a_and_b": true
+  },
+  "mechanisms": [
+    {
+      "id": "no-memory",
+      "family": "baseline_control",
+      "verdict": "go-local-rocm",
+      "update_location": "none",
+      "fits_4b_cap": true,
+      "fits_1b_ideal": true,
+      "co_residency_guidance": "No memory model VRAM required.",
+      "evidence": ["work/h1-h2-memory-feasibility/data/benchmarks/serving.json"],
+      "notes": "Mandatory H1/H2 no-cross-task-memory control for every executive stratum."
+    },
+    {
+      "id": "equal-compute-inference",
+      "family": "baseline_h1_control",
+      "verdict": "go-local-rocm",
+      "update_location": "none (immediate inference only, adaptation paused)",
+      "fits_4b_cap": true,
+      "fits_1b_ideal": true,
+      "co_residency_guidance": "Executive only; repeat sampling / verify-and-revise matched to memory+adaptation compute.",
+      "evidence": ["references/papers/h1-h2-memory/manifest.json", "work/h1-h2-memory-feasibility/data/cost-scenarios.json"],
+      "notes": "Mandatory H1 comparator (Large Language Monkeys, S43). Also notes NVIDIA Nemotron Dory2.0 (4B) loop dial k=1..4 as a future variable-compute H1 executive once llama.cpp+HIP merges."
+    },
+    {
+      "id": "episodic-rag",
+      "family": "baseline_h2_nonparametric",
+      "verdict": "go-local-rocm",
+      "update_location": "explicit_episodic_store (BM25 / dense index)",
+      "fits_4b_cap": true,
+      "fits_1b_ideal": true,
+      "co_residency_guidance": "CPU BM25 or tiny (<0.3B) embedding model; negligible VRAM.",
+      "evidence": ["work/h1-h2-memory-feasibility/data/mechanism-audit.json", "work/h1-h2-memory-feasibility/data/cost-scenarios.json"],
+      "notes": "Mandatory conventional retrieval comparator ($0.00405/ep dominated by 2K extra prompt tokens)."
+    },
+    {
+      "id": "structured-procedural-docs",
+      "family": "baseline_h2_nonparametric",
+      "verdict": "go-local-rocm",
+      "update_location": "explicit_procedural_documents (REM/ExpeL/ACE)",
+      "fits_4b_cap": true,
+      "fits_1b_ideal": true,
+      "co_residency_guidance": "Zero dedicated memory VRAM; uses cheap API or local distiller + structured store.",
+      "evidence": ["work/h1-h2-memory-feasibility/source-and-repo-audit.md", "work/h1-h2-memory-feasibility/data/cost-scenarios.json"],
+      "notes": "Mandatory strong inexpensive baseline ($0.00340/ep); REM (S32) has no public repo so Item 2 implements its 4-phase document schema & optional struggle-gate directly."
+    },
+    {
+      "id": "memo-lora-sft",
+      "family": "1_gradient_parametric",
+      "verdict": "go-local-rocm",
+      "update_location": "auxiliary_parameters (LoRA r=8/16 on <=1B-1.5B Transformer base)",
+      "recommended_base_models": ["Qwen/Qwen2.5-Coder-0.5B-Instruct (0.49B)", "Qwen/Qwen3-0.6B (0.60B)", "Qwen/Qwen2.5-Coder-1.5B-Instruct (1.54B fallback)"],
+      "fits_4b_cap": true,
+      "fits_1b_ideal": true,
+      "co_residency_guidance": "Co-resides simultaneously on single 24 GiB RX 7900 XTX with 4B local executive (measured 9.62 GiB peak VRAM total) AND analytically with Muse Glimmer 1.5 30B Q4_K (~18.3 GiB total). Prefer standard Transformer bases over Qwen3.5 hybrid on ROCm (20x faster LoRA: 7.45s vs 151.2s).",
+      "evidence": ["work/h1-h2-memory-feasibility/data/benchmarks/memo-lora.json", "work/h1-h2-memory-feasibility/data/benchmarks/serving.json", "work/h1-h2-memory-feasibility/data/cost-scenarios.json"],
+      "notes": "Primary H2 Family 1 arm for Item 2. MIT upstream repo (arunv3rma/MeMo); paper Table 4-5 directly supports 1B-1.5B viability."
+    },
+    {
+      "id": "sleep-consolidation",
+      "family": "1_gradient_parametric",
+      "verdict": "deferred-custom-build",
+      "update_location": "offline_consolidated_low_rank_replay_parameters",
+      "recommended_base_models": ["Qwen/Qwen2.5-Coder-0.5B-Instruct (0.49B)"],
+      "fits_4b_cap": true,
+      "fits_1b_ideal": true,
+      "co_residency_guidance": "Identical 1.71 GiB VRAM footprint to MeMo-LoRA 0.5B; 128-pair offline replay consolidation takes 13.53s locally on RX 7900 XTX.",
+      "evidence": ["work/h1-h2-memory-feasibility/data/mechanism-audit.json", "work/h1-h2-memory-feasibility/data/benchmarks/memo-lora.json"],
+      "notes": "No official Google Research code for arXiv:2606.03979v2. Clean-room Sleep-inspired offline mixed-replay/distillation consolidation on <=1B LoRA is fast and locally viable for Item 4 (closed-loop long-horizon study), labeled explicitly as Sleep-inspired rather than an upstream reproduction."
+    },
+    {
+      "id": "metis-native-state",
+      "family": "2_native_dynamic_state",
+      "verdict": "go-local-rocm",
+      "update_location": "native_dynamic_memory_state (frozen weights, gradient-free forward commit)",
+      "recommended_base_models": ["IAAR-Shanghai/Metis-4B (4.97B total; Qwen3.5-4B text backbone + 80 Metis tensors)"],
+      "fits_4b_cap": "borderline_4.97b_total_on_4b_backbone",
+      "fits_1b_ideal": false,
+      "co_residency_guidance": "9.52 GiB peak VRAM, 9.64 GiB host RAM, 16.02 MiB fixed native state (35 ms save / 30 ms restore). Co-resides locally with API executive or (tightly, ~19 GiB) with a 4B local executive; requires sequential swap (~9-27s) if paired with local 30B Q4 executive. REQUIRES isolated transformers==5.4.0 env (breaks on transformers 5.27.1). Repo code is PolyForm Noncommercial 1.0.0.",
+      "evidence": ["work/h1-h2-memory-feasibility/data/benchmarks/state-and-idbd.json", "work/h1-h2-memory-feasibility/data/mechanism-audit.json"],
+      "notes": "Primary H2 Family 2 arm for Item 2. Only public pretrained native-memory checkpoint near 4B; sub-1B Metis would require custom mid-training on Cloud CUDA using Qwen3_5_wrapper.py / Qwen3_wrapper.py."
+    },
+    {
+      "id": "titans-ttt-fallback",
+      "family": "2_native_dynamic_state",
+      "verdict": "no-go",
+      "update_location": "test_time_hidden_state_weights",
+      "fits_4b_cap": true,
+      "fits_1b_ideal": true,
+      "co_residency_guidance": "N/A",
+      "evidence": ["work/h1-h2-memory-feasibility/data/mechanism-audit.json"],
+      "notes": "No official Google Titans repo/weights; TTT lacks pretrained instruction-following cross-task agent memory checkpoints and pure-PyTorch training is explicitly discouraged. Superseded by Metis-4B."
+    },
+    {
+      "id": "mem1-compact-state",
+      "family": "3_compact_context_state",
+      "verdict": "go-hybrid-cloud-train-local-serve",
+      "update_location": "compact_generated_context_state (<IS>)",
+      "recommended_base_models": ["Qwen/Qwen3-0.6B (0.60B) or Qwen/Qwen2.5-Coder-0.5B-Instruct (0.49B) for prompted/RL-retrained <=1B; released 7.6B FP32 ckpt excluded by <=4B cap"],
+      "fits_4b_cap": "prompted_or_cloud_rl_retrained_only",
+      "fits_1b_ideal": "prompted_or_cloud_rl_retrained_only",
+      "co_residency_guidance": "0.6B local inference uses only 1.31 GiB VRAM (co-resides with any local executive); RL updater training requires veRL PPO + flash-attn on Cloud CUDA (~$4.38+ on Vast L40S, N*=241-887 tasks to amortize).",
+      "evidence": ["work/h1-h2-memory-feasibility/data/benchmarks/state-and-idbd.json", "work/h1-h2-memory-feasibility/data/cost-scenarios.json"],
+      "notes": "Include prompted bounded-<IS> compaction in Item 2 as an inexpensive compact-state comparator (labeled non-RL); defer Cloud CUDA RL training of a <=1B MEM1 updater until fixed-bank attribution shows value."
+    },
+    {
+      "id": "networkidbd-continual",
+      "family": "4_online_continual_plasticity",
+      "verdict": "deferred-custom-build",
+      "update_location": "online_meta_step_size_adapter_plus_continual_backprop",
+      "recommended_base_models": ["Adapter/LoRA head on Qwen/Qwen2.5-Coder-0.5B-Instruct (0.49B) or Qwen/Qwen3-0.6B (0.60B)"],
+      "fits_4b_cap": true,
+      "fits_1b_ideal": true,
+      "co_residency_guidance": "2.0x parameter memory on trainable adapter weights only (~34-67 MiB for r=16 on 0.5B); 1.06-1.57 ms/step locally on ROCm.",
+      "evidence": ["work/h1-h2-memory-feasibility/data/benchmarks/state-and-idbd.json", "work/h1-h2-memory-feasibility/data/mechanism-audit.json"],
+      "notes": "No official Oak Lab code/equations exist. Include as a custom PyTorch online optimizer arm (NetworkIDBD meta-step-size + Dohare continual backprop vs AdamW/SGD) specifically in closed-loop plasticity/shift testing (Item 4) after calibrating meta_lr normalization in Item 2."
+    },
+    {
+      "id": "muse-glimmer-1.5-30b-executive",
+      "family": "executive_local_strong",
+      "verdict": "go-hybrid-cloud-train-local-serve",
+      "update_location": "frozen_executive_recipient",
+      "fits_4b_cap": false,
+      "fits_1b_ideal": false,
+      "co_residency_guidance": "NOT a memory model (30B). Local Q4_K GGUF (15.69 GB, ~16.7 GiB VRAM @ 32K) co-resides with <=1B BF16 memory model (~18.3 GiB total) once prebuilt ROCm/Vulkan llama-server or ROCm 10.2 devel packages are installed; BF16 (59.6 GB) requires 96 GB Cloud CUDA (RTX PRO 6000).",
+      "evidence": ["work/h1-h2-memory-feasibility/data/benchmarks/serving.json", "work/h1-h2-memory-feasibility/data/candidate-models.json"],
+      "notes": "Top local strong-executive candidate; local llama.cpp HIP source build blocked only by missing /opt/rocm CMake devel configs."
+    },
+    {
+      "id": "nemotron-dory2.0-4b-executive",
+      "family": "executive_variable_compute_h1",
+      "verdict": "go-cloud-cuda",
+      "update_location": "frozen_executive_with_loop_compute_dial_k_1_to_4",
+      "fits_4b_cap": true,
+      "fits_1b_ideal": false,
+      "co_residency_guidance": "Deferred on local ROCm until ggml-org/llama.cpp#32766 merges with HIP rectangular GDN support (currently CPU/CUDA/Metal only). Runnable today on Cloud CUDA via NVIDIA pinned branch.",
+      "evidence": ["work/h1-h2-memory-feasibility/data/benchmarks/serving.json", "work/h1-h2-memory-feasibility/data/candidate-models.json"],
+      "notes": "High-value H1 variable-inference-compute comparator once llama.cpp + HIP support lands or on Cloud CUDA."
+    }
+  ]
+}

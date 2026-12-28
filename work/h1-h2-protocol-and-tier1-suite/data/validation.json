@@ -1,0 +1,128 @@
+{
+  "schema": "evoh.item2b.validation/v2",
+  "timestamp_utc": "2026-12-28T21:55:10Z",
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "json_validity_and_schema_completeness",
+      "ok": true,
+      "detail": {
+        "parsed": [
+          "dev-smoke-qualification.json",
+          "environment.json",
+          "memory-service-contract-tests.json",
+          "plugin-and-driver-tests.json",
+          "protocol-spec.json",
+          "suite-integrity-audit.json"
+        ],
+        "bad": [],
+        "missing": [],
+        "schema_bad": []
+      }
+    },
+    {
+      "name": "python_compile_and_live_pytest_and_node_tests",
+      "ok": true,
+      "detail": {
+        "py_count": 26,
+        "compile_errors": [],
+        "pytest_rc": 0,
+        "pytest_tail": [
+          "11 passed in 25.18s"
+        ],
+        "node_test_rc": 0
+      }
+    },
+    {
+      "name": "step1_env_and_step2_memory_service_backends",
+      "ok": true,
+      "detail": {
+        "gpu_backends": [
+          "mem1_1.5b",
+          "mem1_4b",
+          "memo_lora_0.5b",
+          "metis_4b",
+          "networkidbd_gating",
+          "sleep_replay_0.5b"
+        ]
+      }
+    },
+    {
+      "name": "step3_opencode_v2_plugin_and_driver",
+      "ok": true,
+      "detail": {
+        "dist_present": true,
+        "lock_present": true,
+        "checks": {
+          "tsc_strict_check_passed": true,
+          "node_plugin_unit_tests_passed": true,
+          "dist_index_js_present": true,
+          "package_lock_present": true,
+          "pytest_isolation_grader_fallback_passed": true
+        }
+      }
+    },
+    {
+      "name": "step4_tier1_suite_108_integrity_and_williams",
+      "ok": true,
+      "detail": {
+        "manifest_self_hash_ok": true,
+        "total": 108,
+        "gold_passes": 108,
+        "holdout_gap": 34,
+        "vault_gap": 14
+      }
+    },
+    {
+      "name": "step5_dev_smoke_3_strata_accounting_and_swaps",
+      "ok": true,
+      "detail": {
+        "paid_calls": 8,
+        "paid_shadow_usd": 0.070554,
+        "paid_accounting_ok": true,
+        "metis_ledger_and_sigkill_restore_ok": true,
+        "local_eps": 16,
+        "strata_seen": [
+          "github-copilot/gpt-6-luna#medium",
+          "github-copilot/gpt-6.1-sol#medium",
+          "local/Qwen/Qwen3-4B"
+        ],
+        "leftover_sandboxes": []
+      }
+    },
+    {
+      "name": "step6_preregistration_sha256_sealed",
+      "ok": true,
+      "detail": {
+        "protocol_self_hash_ok": true,
+        "mismatches": []
+      }
+    },
+    {
+      "name": "markdown_links_resolve",
+      "ok": true,
+      "detail": {
+        "broken": []
+      }
+    },
+    {
+      "name": "secret_scan_and_evoh_ab_code_isolation",
+      "ok": true,
+      "detail": {
+        "secret_hits": [],
+        "evoh_ab_code_hits": []
+      }
+    },
+    {
+      "name": "git_hygiene_and_storage_cap",
+      "ok": true,
+      "detail": {
+        "tooling_ignored": true,
+        "diff_check_ok": true,
+        "bad_tracked": [],
+        "tooling_gib": 40.369,
+        "cap_gib": 100.0
+      }
+    }
+  ]
+}

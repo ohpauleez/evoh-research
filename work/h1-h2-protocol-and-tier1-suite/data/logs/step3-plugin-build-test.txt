@@ -1,0 +1,54 @@
+=== Step 3: OpenCode V2 Plugin Build/Test & Isolation/Grader Verification ===
+
+> evoh-h1-h2-memory-plugin@0.1.0 check
+> tsc --noEmit
+
+ 
+
+> evoh-h1-h2-memory-plugin@0.1.0 test
+> npm run build && node --test test/*.test.mjs
+
+
+> evoh-h1-h2-memory-plugin@0.1.0 build
+> tsc
+
+✔ registers exact memory_query & memory_status IDs, enforces eval_frozen, query cap, bwrap hook, budget interrupt & redacted telemetry (64.387774ms)
+✔ skips <memory_context> injection when backend abstains (17.129987ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 351.760379
+ 
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- ${REPO_ROOT}/tooling/h1-h2-feasibility/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: ${REPO_ROOT}
+plugins: anyio-4.16.0, huggingface_hub-2.8.0
+collecting ... collected 4 items
+
+work/h1-h2-protocol-and-tier1-suite/tests/test_isolation_and_driver.py::test_opencode_standalone_debug_config_isolation PASSED [ 25%]
+work/h1-h2-protocol-and-tier1-suite/tests/test_isolation_and_driver.py::test_bwrap_negative_filesystem_isolation PASSED [ 50%]
+work/h1-h2-protocol-and-tier1-suite/tests/test_isolation_and_driver.py::test_adversarial_conftest_and_pytest_ini_cannot_cheat_grader PASSED [ 75%]
+work/h1-h2-protocol-and-tier1-suite/tests/test_isolation_and_driver.py::test_headless_cli_fallback_real_v245_part_format_and_paid_h1 PASSED [100%]
+
+============================== 4 passed in 1.25s ===============================
+ 
+{
+  "schema": "evoh.item2b.plugin_and_driver_tests/v1",
+  "timestamp_utc": "2026-12-28T21:20:17Z",
+  "all_passed": true,
+  "total_wall_s": 4.72,
+  "opencode_plugin_version_pinned": "2.4.5",
+  "network_mode": "online_logged",
+  "checks": {
+    "tsc_strict_check_passed": true,
+    "node_plugin_unit_tests_passed": true,
+    "dist_index_js_present": true,
+    "package_lock_present": true,
+    "pytest_isolation_grader_fallback_passed": true
+  }
+}

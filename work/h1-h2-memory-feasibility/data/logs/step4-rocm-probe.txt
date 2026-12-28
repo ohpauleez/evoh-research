@@ -1,0 +1,116 @@
+W1223 08:29:09.565651   14382 dxg_topology.cpp:70] wsl topology: dlopen(librocdxg.so) failed: librocdxg.so: cannot open shared object file: No such file or directory. GPU agents cannot be enumerated without the DXG thunk, which the HSA runtime also requires for GPU operation.
+W1223 08:29:09.565687   14382 agent.cpp:477] wsl::enumerate: the DXG thunk reported no GPU nodes; no GPU agents will be published. GPU operation through the HSA runtime requires the same thunk, so this environment cannot profile GPU work.
+W1223 08:29:09.566029   14382 agent.cpp:677] wsl::enumerate: discarding adapter 0 (vendor=0x1002 device=0x744c): no DXG topology node matched it by LUID or device id, so its compute topology is unknown
+E1223 08:29:09.591350   14382 agent.cpp:768] rocprofiler-sdk could not read the WSL topology for 1 of the 1 GPUs the HSA runtime reports (KMT node ids: 1). Profiling is unavailable on those GPUs; the application continues and the 0 GPU(s) that were mapped remain profilable. See the earlier 'wsl topology:' diagnostics for the exact symbol or adapter that was rejected, and update the WSL ROCm runtime package to a version matching this rocprofiler-sdk.
+E1223 08:29:09.680230   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:09.846365   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:09.873284   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:09.888875   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:09.952418   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.009010   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.175039   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.187879   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.194560   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.201248   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.216179   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.230606   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.244597   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.285645   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.291163   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.295579   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.307189   14490 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.314878   14490 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.343993   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.350017   14490 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.353929   14490 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.358862   14490 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+${REPO_ROOT}/work/h1-h2-memory-feasibility/scripts/probe_rocm.py:97: UserWarning: Memory efficient kernel not used because: (Triggered internally at /__w/rockrel/rockrel/external-builds/pytorch/pytorch/aten/src/ATen/native/transformers/hip/sdp_utils.cpp:1388.)
+  out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+${REPO_ROOT}/work/h1-h2-memory-feasibility/scripts/probe_rocm.py:97: UserWarning: Memory Efficient attention has been runtime disabled. (Triggered internally at /__w/rockrel/rockrel/external-builds/pytorch/pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:618.)
+  out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+${REPO_ROOT}/work/h1-h2-memory-feasibility/scripts/probe_rocm.py:97: UserWarning: Flash attention kernel not used because: (Triggered internally at /__w/rockrel/rockrel/external-builds/pytorch/pytorch/aten/src/ATen/native/transformers/hip/sdp_utils.cpp:1390.)
+  out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+${REPO_ROOT}/work/h1-h2-memory-feasibility/scripts/probe_rocm.py:97: UserWarning: Flash attention has been runtime disabled. (Triggered internally at /__w/rockrel/rockrel/external-builds/pytorch/pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:606.)
+  out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+${REPO_ROOT}/work/h1-h2-memory-feasibility/scripts/probe_rocm.py:97: UserWarning: cuDNN attention kernel not used because: (Triggered internally at /__w/rockrel/rockrel/external-builds/pytorch/pytorch/aten/src/ATen/native/transformers/hip/sdp_utils.cpp:1392.)
+  out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+${REPO_ROOT}/work/h1-h2-memory-feasibility/scripts/probe_rocm.py:97: UserWarning: Torch was not compiled with cuDNN attention. (Triggered internally at /__w/rockrel/rockrel/external-builds/pytorch/pytorch/aten/src/ATen/native/transformers/hip/sdp_utils.cpp:1115.)
+  out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+E1223 08:29:10.393914   14382 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=973118400
+E1223 08:29:10.430295   14382 async_copy.cpp:462] failed to find destination rocprofiler agent for hsa agent with handle=973118400
+E1223 08:29:10.615304   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.627988   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.653530   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.679245   14490 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.687228   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.690129   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.695959   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.721316   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+E1223 08:29:10.728022   14382 code_object.cpp:812] hsa agent (handle=0) did not map to a rocprofiler agent
+{
+  "schema": "evoh.h1_h2_rocm_probe/v1",
+  "timestamp_utc": "2026-12-23T13:29:09Z",
+  "python": "3.12.3",
+  "torch_version": "2.15.0+rocm10.2.0",
+  "hip_version": "7.17.26434",
+  "cuda_available": true,
+  "device_count": 1,
+  "device": {
+    "name": "AMD Radeon RX 7900 XTX",
+    "gcn_arch_name": "gfx1100",
+    "total_vram_gib": 23.961,
+    "free_vram_gib_initial": 23.196,
+    "multi_processor_count": 48
+  },
+  "gemm_4096": {
+    "fp16": {
+      "status": "ok",
+      "ms_per_matmul": 1.545,
+      "tflops": 88.94
+    },
+    "bf16": {
+      "status": "ok",
+      "ms_per_matmul": 1.611,
+      "tflops": 85.32
+    },
+    "fp32": {
+      "status": "ok",
+      "ms_per_matmul": 6.309,
+      "tflops": 21.79
+    }
+  },
+  "sdpa_backends_bf16": {
+    "math": {
+      "status": "ok",
+      "fwd_bwd": true
+    },
+    "flash_attention": {
+      "status": "ok",
+      "fwd_bwd": true
+    },
+    "efficient_attention": {
+      "status": "ok",
+      "fwd_bwd": true
+    },
+    "cudnn_attention": {
+      "status": "unsupported",
+      "error": "No available kernel. Aborting execution."
+    }
+  },
+  "peft_lora_sanity": {
+    "status": "ok",
+    "trainable_params": 13312,
+    "total_params": 340992,
+    "losses": [
+      1.03125,
+      1.02344,
+      1.01562,
+      1.00781,
+      1.0
+    ],
+    "loss_decreased": true
+  },
+  "peak_vram_allocated_gib": 0.578,
+  "peak_host_ram_vmhwm_mib": 1637.96,
+  "status": "ok"
+}

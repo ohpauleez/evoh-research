@@ -1,0 +1,494 @@
+{
+  "schema": "evoh.item2a.metis_tf527_parity/v1",
+  "timestamp_utc": "2026-12-23T21:40:36Z",
+  "repo_id": "IAAR-Shanghai/Metis-4B",
+  "parity_passed": true,
+  "parity_summary": {
+    "same_version_wrapper_vs_stock_qwen35_max_abs_logit_diff": 0.0,
+    "same_version_cached_decode2_max_abs_logit_diff": 0.0,
+    "same_version_wrapper_bit_exact": true,
+    "cross_version_overall_max_abs_logit_diff": 0.226562,
+    "cross_version_overall_mean_abs_logit_diff": 0.031561,
+    "cross_version_min_cosine_similarity": 0.9998485,
+    "cross_version_drift_root_cause": "Upstream transformers==5.27.1 upgraded Qwen3_5GatedDeltaNet.torch_chunk_gated_delta_rule (FP32 l2norm matching FLA kernel + torch.linalg.solve_triangular), introducing 1-ULP BF16 delta at non-Metis linear-attention layer 0 (hs[0]=0.0, hs[1]=0.001953) that accumulates to max_abs_logit_diff=0.226562 (mean=0.031561, cos=0.99985) across 32 layers with 100% top-1 argmax parity and exact recall parity; same-version prefill and cached decode diffs against stock Qwen3_5TextModel are both 0.0.",
+    "top1_argmax_match_rate": 1.0,
+    "answer_exact_match_rate": 1.0,
+    "recall_phases_exact_match": true,
+    "missing_keys": 0,
+    "unexpected_keys": 0,
+    "active_memory_layer_count": 8,
+    "state_tensor_count": 16,
+    "only_state_and_key_state_serialized": true,
+    "eval_frozen_guard_passed": true,
+    "lifecycle_checks": {
+      "recalled_orion_after_commit": true,
+      "forgot_orion_after_reset": true,
+      "recalled_orion_after_restore": true,
+      "empty_has_no_orion": true
+    },
+    "five_fact_parity_tf540_vs_tf527": {
+      "tf540_pre_overwrite_recall": "1/5",
+      "tf527_pre_overwrite_recall": "1/5",
+      "tf540_fact2_updated": false,
+      "tf527_fact2_updated": false
+    }
+  },
+  "early_hidden_state_drift_attribution": [
+    {
+      "hs_index": 0,
+      "stage": "embed",
+      "max_abs_diff": 0.0,
+      "mean_abs_diff": 0.0
+    },
+    {
+      "hs_index": 1,
+      "stage": "linear_attention_layer_0",
+      "max_abs_diff": 0.001953,
+      "mean_abs_diff": 8.1e-05
+    },
+    {
+      "hs_index": 2,
+      "stage": "linear_attention_layer_1",
+      "max_abs_diff": 0.015625,
+      "mean_abs_diff": 0.000173
+    },
+    {
+      "hs_index": 3,
+      "stage": "linear_attention_layer_2",
+      "max_abs_diff": 0.039062,
+      "mean_abs_diff": 0.000295
+    },
+    {
+      "hs_index": 4,
+      "stage": "full_attention_layer_3",
+      "max_abs_diff": 0.09375,
+      "mean_abs_diff": 0.00048
+    }
+  ],
+  "phase_parity": {
+    "empty": {
+      "max_abs_logit_diff": 0.21875,
+      "mean_abs_logit_diff": 0.031561,
+      "cosine_similarity": 0.9998525,
+      "ref_top1_token_id": 40,
+      "port_top1_token_id": 40,
+      "top1_argmax_match": true,
+      "ref_answer": "I don't have any memory of past conversations or specific requests you may have made, as each session is independent and I don't retain information between interactions. Additionally",
+      "port_answer": "I don't have any memory of past conversations or specific requests you may have made, as each session is independent and I don't retain information between interactions. Additionally",
+      "answer_exact_match": true
+    },
+    "post_commit": {
+      "max_abs_logit_diff": 0.226562,
+      "mean_abs_logit_diff": 0.027301,
+      "cosine_similarity": 0.9998485,
+      "ref_top1_token_id": 760,
+      "port_top1_token_id": 760,
+      "top1_argmax_match": true,
+      "ref_answer": "The answer is ORION-7391.",
+      "port_answer": "The answer is ORION-7391.",
+      "answer_exact_match": true
+    },
+    "post_reset": {
+      "max_abs_logit_diff": 0.21875,
+      "mean_abs_logit_diff": 0.031561,
+      "cosine_similarity": 0.9998525,
+      "ref_top1_token_id": 40,
+      "port_top1_token_id": 40,
+      "top1_argmax_match": true,
+      "ref_answer": "I don't have any memory of past conversations or specific requests you may have made, as each session is independent and I don't retain information between interactions. Additionally",
+      "port_answer": "I don't have any memory of past conversations or specific requests you may have made, as each session is independent and I don't retain information between interactions. Additionally",
+      "answer_exact_match": true
+    },
+    "post_restore": {
+      "max_abs_logit_diff": 0.226562,
+      "mean_abs_logit_diff": 0.027301,
+      "cosine_similarity": 0.9998485,
+      "ref_top1_token_id": 760,
+      "port_top1_token_id": 760,
+      "top1_argmax_match": true,
+      "ref_answer": "The answer is ORION-7391.",
+      "port_answer": "The answer is ORION-7391.",
+      "answer_exact_match": true
+    }
+  },
+  "reference_tf540": {
+    "transformers_version": "5.4.0",
+    "load_s": 10.173,
+    "param_count": 4967375888,
+    "peak_vram_allocated_gib": 9.5155,
+    "peak_host_ram_vmhwm_mib": 10138.9,
+    "state_tensor_count": 16,
+    "answers": {
+      "empty": "I don't have any memory of past conversations or specific requests you may have made, as each session is independent and I don't retain information between interactions. Additionally",
+      "post_commit": "The answer is ORION-7391.",
+      "post_reset": "I don't have any memory of past conversations or specific requests you may have made, as each session is independent and I don't retain information between interactions. Additionally",
+      "post_restore": "The answer is ORION-7391."
+    },
+    "latencies": {
+      "empty_generate_s": 2.1333,
+      "commit_s": 0.777,
+      "post_commit_generate_s": 0.9598,
+      "post_reset_generate_s": 1.7695,
+      "post_restore_generate_s": 1.0946
+    },
+    "five_fact_stress_test": {
+      "commit_times_s": [
+        0.5212,
+        0.5132,
+        0.5196,
+        0.499,
+        0.5243
+      ],
+      "overwrite_commit_s": 0.3439,
+      "pre_overwrite_recall_count": 1,
+      "pre_overwrite_total": 5,
+      "pre_overwrite_results": [
+        {
+          "id": "fact_1",
+          "expected": "8412",
+          "recalled": true,
+          "answer": "The default port for repo_alpha is 8412."
+        },
+        {
+          "id": "fact_2",
+          "expected": "X-Vault-Token-V1",
+          "recalled": false,
+          "answer": "The answer is repo_beta requires auth header X-Vault-Token."
+        },
+        {
+          "id": "fact_3",
+          "expected": "duckdb-mmap",
+          "recalled": false,
+          "answer": "The answer is repo_gamma uses cache backend 'x-vault-v1'."
+        },
+        {
+          "id": "fact_4",
+          "expected": "pytest -q tests/smoke",
+          "recalled": false,
+          "answer": "The repo_delta smoke tests are run with the command: repo delta --vault TOKEN -I workspaces/ -P ."
+        },
+        {
+          "id": "fact_5",
+          "expected": "7",
+          "recalled": false,
+          "answer": "The retry limit for repo_epsilon is 8."
+        }
+      ],
+      "post_overwrite_fact2_updated": false,
+      "post_overwrite_fact2_old_absent": false,
+      "post_overwrite_other_4_retained": 1,
+      "post_overwrite_results": [
+        {
+          "id": "fact_1",
+          "expected": "8412",
+          "recalled": true,
+          "answer": "The default port for repo_alpha is 8412."
+        },
+        {
+          "id": "fact_2",
+          "expected": "X-Vault-Token-V2",
+          "recalled": false,
+          "answer": "The answer is repo_beta requires auth header X-Vault-Token-V1.",
+          "old_value_still_mentioned": true
+        },
+        {
+          "id": "fact_3",
+          "expected": "duckdb-mmap",
+          "recalled": false,
+          "answer": "The answer is repo_gamma uses cache backend X-Vault-Token."
+        },
+        {
+          "id": "fact_4",
+          "expected": "pytest -q tests/smoke",
+          "recalled": false,
+          "answer": "The answer is repo_delta runs smoke tests with the command: repo_alpha -v --vault=repo_alpha.Vault."
+        },
+        {
+          "id": "fact_5",
+          "expected": "7",
+          "recalled": false,
+          "answer": "The retry limit for repo_epsilon is 8."
+        }
+      ]
+    }
+  },
+  "ported_tf527": {
+    "transformers_version": "5.27.1",
+    "load_s": 6.539,
+    "load_report": {
+      "repo_id": "IAAR-Shanghai/Metis-4B",
+      "snapshot_dir": "${REPO_ROOT}/tooling/h1-h2-feasibility/hf_cache/hub/models--IAAR-Shanghai--Metis-4B/snapshots/9242174b9adfb05261433a9d1ce8cd75098a9f95",
+      "raw_checkpoint_keys": 507,
+      "model_state_dict_keys": 507,
+      "missing_keys": 0,
+      "unexpected_keys": 0,
+      "active_memory_layer_indices": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31
+      ],
+      "active_memory_layer_count": 8,
+      "param_count": 4967375888
+    },
+    "same_version_wrapper_vs_stock_qwen35_max_abs_logit_diff": 0.0,
+    "same_version_cached_decode2_max_abs_logit_diff": 0.0,
+    "peak_vram_allocated_gib": 9.6144,
+    "peak_host_ram_vmhwm_mib": 10660.36,
+    "state_info": {
+      "active_metis_memory_layers": 8,
+      "active_layer_indices": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31
+      ],
+      "state_tensor_count": 16,
+      "state_tensor_shapes": {
+        "layer_3._state": [
+          1,
+          1024,
+          1024
+        ],
+        "layer_3._key_state": [
+          1,
+          1024,
+          1
+        ],
+        "layer_7._state": [
+          1,
+          1024,
+          1024
+        ],
+        "layer_7._key_state": [
+          1,
+          1024,
+          1
+        ],
+        "layer_11._state": [
+          1,
+          1024,
+          1024
+        ],
+        "layer_11._key_state": [
+          1,
+          1024,
+          1
+        ],
+        "layer_15._state": [
+          1,
+          1024,
+          1024
+        ],
+        "layer_15._key_state": [
+          1,
+          1024,
+          1
+        ],
+        "layer_19._state": [
+          1,
+          1024,
+          1024
+        ],
+        "layer_19._key_state": [
+          1,
+          1024,
+          1
+        ],
+        "layer_23._state": [
+          1,
+          1024,
+          1024
+        ],
+        "layer_23._key_state": [
+          1,
+          1024,
+          1
+        ],
+        "layer_27._state": [
+          1,
+          1024,
+          1024
+        ],
+        "layer_27._key_state": [
+          1,
+          1024,
+          1
+        ],
+        "layer_31._state": [
+          1,
+          1024,
+          1024
+        ],
+        "layer_31._key_state": [
+          1,
+          1024,
+          1
+        ]
+      },
+      "state_raw_bytes": 16793600,
+      "state_raw_mib": 16.0156
+    },
+    "snapshot_meta": {
+      "path": "${REPO_ROOT}/tooling/h1-h2-feasibility/item2a_artifacts/metis/metis_orion_snapshot.pt",
+      "sha256": "388548972b3b8a19e04d0003ab20ace7e6c8844fac7c48e36f1b1f7fee4a300f",
+      "disk_bytes": 16799633,
+      "disk_mib": 16.0214,
+      "tensor_count": 16,
+      "keys": [
+        "layer_11._key_state",
+        "layer_11._state",
+        "layer_15._key_state",
+        "layer_15._state",
+        "layer_19._key_state",
+        "layer_19._state",
+        "layer_23._key_state",
+        "layer_23._state",
+        "layer_27._key_state",
+        "layer_27._state",
+        "layer_3._key_state",
+        "layer_3._state",
+        "layer_31._key_state",
+        "layer_31._state",
+        "layer_7._key_state",
+        "layer_7._state"
+      ]
+    },
+    "restore_meta": {
+      "path": "${REPO_ROOT}/tooling/h1-h2-feasibility/item2a_artifacts/metis/metis_orion_snapshot.pt",
+      "sha256": "388548972b3b8a19e04d0003ab20ace7e6c8844fac7c48e36f1b1f7fee4a300f",
+      "restored_tensor_count": 16,
+      "restored_batch_size": 1,
+      "restored_keys": [
+        "layer_11._key_state",
+        "layer_11._state",
+        "layer_15._key_state",
+        "layer_15._state",
+        "layer_19._key_state",
+        "layer_19._state",
+        "layer_23._key_state",
+        "layer_23._state",
+        "layer_27._key_state",
+        "layer_27._state",
+        "layer_3._key_state",
+        "layer_3._state",
+        "layer_31._key_state",
+        "layer_31._state",
+        "layer_7._key_state",
+        "layer_7._state"
+      ]
+    },
+    "eval_frozen_guard": {
+      "commit_turn_blocked": true,
+      "forward_commit_memory_blocked": true,
+      "all_blocked": true
+    },
+    "answers": {
+      "empty": "I don't have any memory of past conversations or specific requests you may have made, as each session is independent and I don't retain information between interactions. Additionally",
+      "post_commit": "The answer is ORION-7391.",
+      "post_reset": "I don't have any memory of past conversations or specific requests you may have made, as each session is independent and I don't retain information between interactions. Additionally",
+      "post_restore": "The answer is ORION-7391."
+    },
+    "latencies": {
+      "empty_generate_s": 1.1097,
+      "commit_s": 0.2068,
+      "snapshot_save_s": 0.0393,
+      "post_commit_generate_s": 0.4096,
+      "reset_s": 0.000112,
+      "post_reset_generate_s": 1.0385,
+      "snapshot_restore_s": 0.0195,
+      "post_restore_generate_s": 0.4138
+    },
+    "five_fact_stress_test": {
+      "commit_times_s": [
+        0.0704,
+        0.0707,
+        0.0707,
+        0.0709,
+        0.0583
+      ],
+      "overwrite_commit_s": 0.077,
+      "pre_overwrite_recall_count": 1,
+      "pre_overwrite_total": 5,
+      "pre_overwrite_results": [
+        {
+          "id": "fact_1",
+          "expected": "8412",
+          "recalled": true,
+          "answer": "The default port for repo_alpha is 8412."
+        },
+        {
+          "id": "fact_2",
+          "expected": "X-Vault-Token-V1",
+          "recalled": false,
+          "answer": "The answer is repo_beta requires auth header X-Vault-Token."
+        },
+        {
+          "id": "fact_3",
+          "expected": "duckdb-mmap",
+          "recalled": false,
+          "answer": "The answer is repo_gamma uses cache backend 'x-vault-v1'."
+        },
+        {
+          "id": "fact_4",
+          "expected": "pytest -q tests/smoke",
+          "recalled": false,
+          "answer": "The repo_delta smoke tests are run with the command: repo delta --vault TOKEN -I workspaces."
+        },
+        {
+          "id": "fact_5",
+          "expected": "7",
+          "recalled": false,
+          "answer": "The retry limit for repo_epsilon is 8."
+        }
+      ],
+      "post_overwrite_fact2_updated": false,
+      "post_overwrite_fact2_old_absent": false,
+      "post_overwrite_other_4_retained": 1,
+      "post_overwrite_results": [
+        {
+          "id": "fact_1",
+          "expected": "8412",
+          "recalled": true,
+          "answer": "The default port for repo_alpha is 8412."
+        },
+        {
+          "id": "fact_2",
+          "expected": "X-Vault-Token-V2",
+          "recalled": false,
+          "answer": "The answer is repo_beta requires auth header X-Vault-Token-V1.",
+          "old_value_still_mentioned": true
+        },
+        {
+          "id": "fact_3",
+          "expected": "duckdb-mmap",
+          "recalled": false,
+          "answer": "The answer is repo_gamma uses cache backend X-Vault-Token."
+        },
+        {
+          "id": "fact_4",
+          "expected": "pytest -q tests/smoke",
+          "recalled": false,
+          "answer": "The answer is repo_delta runs smoke tests with the command: repo_alpha -v --vault=repo_alpha.Vault."
+        },
+        {
+          "id": "fact_5",
+          "expected": "7",
+          "recalled": false,
+          "answer": "The retry limit for repo_epsilon is 8."
+        }
+      ],
+      "snapshot_disk_mib_after_5_commits": 16.0215,
+      "snapshot_disk_mib_after_overwrite": 16.0216,
+      "fixed_state_size_preserved": true
+    }
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "schema": "evoh.item2b.protocol_spec/v1",
+  "timestamp_utc": "2026-12-28T21:51:53Z",
+  "isolated_from_evoh_a_and_b": true,
+  "runtime_standard": {
+    "transformers_version": "5.27.1",
+    "opencode_version": "2.4.5",
+    "opencode_plugin_version": "2.4.5",
+    "network_mode_primary": "online_logged"
+  },
+  "executive_strata": [
+    {
+      "stratum": "strong_paid",
+      "model_ref": "github-copilot/gpt-6.1-sol#medium",
+      "transport": "opencode_v2_plugin",
+      "shadow_rates_usd_per_mtok": {
+        "input": 2.0,
+        "output": 10.0,
+        "cache_read": 0.1
+      }
+    },
+    {
+      "stratum": "mid_paid",
+      "model_ref": "github-copilot/gpt-6-luna#medium",
+      "transport": "opencode_v2_plugin",
+      "shadow_rates_usd_per_mtok": {
+        "input": 0.1,
+        "output": 0.5,
+        "cache_read": 0.01
+      }
+    },
+    {
+      "stratum": "weak_local_4b",
+      "model_ref": "local/Qwen/Qwen3-4B",
+      "enable_thinking": false,
+      "transport": "local_rocm_worker",
+      "shadow_rates_usd_per_mtok": {
+        "input": 0.0,
+        "output": 0.0,
+        "cache_read": 0.0
+      }
+    }
+  ],
+  "transport_pooling_policy": {
+    "pool_plugin_and_headless_fallback": false,
+    "headless_cli_fallback_item2b_status": "unit_and_mock_qualified_only"
+  },
+  "arms": {
+    "item3_fixed_bank_core": [
+      "no_memory",
+      "h1_2x_immediate_inference",
+      "h1_budget_matched_inference",
+      "episodic_rag",
+      "structured_procedural_docs",
+      "shuffled_experience",
+      "memo_lora_0.5b",
+      "metis_4b",
+      "mem1_4b",
+      "networkidbd_gating"
+    ],
+    "item3_arm_count": 10,
+    "item4_closed_loop_core": [
+      "no_memory",
+      "h1_2x_immediate_inference",
+      "h1_budget_matched_inference",
+      "episodic_rag",
+      "structured_procedural_docs",
+      "shuffled_experience",
+      "memo_lora_0.5b",
+      "metis_4b",
+      "mem1_4b",
+      "networkidbd_gating",
+      "sleep_replay_0.5b"
+    ],
+    "item4_arm_count": 11,
+    "dev_only_diagnostic": [
+      "oracle_dev_only"
+    ],
+    "optional_sensitivity": [
+      "memo_lora_1.5b",
+      "mem1_1.5b"
+    ],
+    "excluded_per_item2a_trial_b": [
+      "normalized_meta_step_lora_unpreconditioned"
+    ]
+  },
+  "item2a_verified_setup_costs_usd": {
+    "mem1_4b_run2_authoritative_est_usd": 3.76,
+    "mem1_4b_cumulative_est_usd": 5.49,
+    "local_rocm_spend_usd": 0.0
+  },
+  "cost_accounting": {
+    "total_cost_formula": "C_total,arm(N) = C_exec,arm + C_setup / N + C_write+consolidate + C_query",
+    "gpu_rate_sensitivity_usd_per_hr": [
+      0.0,
+      0.25,
+      1.09
+    ],
+    "amortization_horizons_n": [
+      20,
+      50,
+      100,
+      250,
+      500
+    ],
+    "h1_budget_match_tolerance_frac": 0.1,
+    "h1_unmatched_fallback": "pareto_quality_cost_frontier_no_equal_compute_claim",
+    "item3_single_pass_executions_n48": 624,
+    "item3_reference_executions_n100": 1300,
+    "item4_single_order_executions_n48": 672,
+    "item4_per_stratum_f6_fresh_controls_7_memory_arms_n8": 56,
+    "item4_reference_executions_n100_plus_7arm_f6_reset": 1512,
+    "item4_williams_orders": {
+      "weak_local_4b": 10,
+      "mid_paid_luna": 10,
+      "strong_paid_sol": 2,
+      "strong_paid_sol_design_label": "mirrored_reversed_2_sequence_pair"
+    }
+  },
+  "statistical_plan": {
+    "within_suite_primary_inference": "paired_order_block_permutation_and_family_block_bootstrap_95ci",
+    "multiplicity_correction": "holm_bonferroni",
+    "family_cluster_count": {
+      "early_families": 5,
+      "late_plasticity_families": 1
+    },
+    "singleton_task_clustering_forbidden": true,
+    "secondary_descriptive_item3": "mcnemar_exact",
+    "separate_newly_solved_and_regressions": true
+  },
+  "tier1_to_tier2_promotion_rules": {
+    "min_strata_net_positive_vs_no_memory": 2,
+    "max_regression_rate_of_baseline_solved": 0.1,
+    "min_v1_to_v2_migration_accuracy": 0.5,
+    "max_breakeven_horizon_n": 250,
+    "metis_research_only_license": "PolyForm-Noncommercial-1.0.0"
+  },
+  "sealed_artifact_sha256": {
+    "suite/manifest.json": "18139cf1ddb6da8805995ee41f3afa5c6cdd3629a0866d45dd305515956e108e",
+    "suite/dev_oracle_hints.json": "ea3194c4330396a37977e501b2b17ebac05e8c2616708dd08a73bc43696eec72",
+    "suite/streams/item3_fixed_bank_dev.json": "fe79c992f3eb58627f4da7db983def06b5115800f4b6fd1961c39bc2611d2841",
+    "suite/streams/item4_holdout_orders.json": "5153e83391c0c33e542344a551cb3bab02885d436b807df431dd3857819be977",
+    "suite/streams/item4_vault_orders.json": "26713e55ae26900be4058d20602a378aaf57a0a15500288c7f4b90aad2d1d9cb",
+    "preregistration-protocol.md": "1248524ca4751d7e1c762eb078c56ca9bfd98392d2e6dd6ea2fdcd68e034e202",
+    "tier2-transfer-boundary.md": "22c7fb60adcd98a42502596f904b50e16b556e49a9a1fd9b994ac1d61ce09141"
+  },
+  "protocol_spec_sha256": "32fdbb69d186a646e2758c3feaa6a43738371ffb28af71c1b718e324bb006ff0"
+}

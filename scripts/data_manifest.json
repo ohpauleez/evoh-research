@@ -118,6 +118,20 @@
    "bytes": 93950343,
    "sha256": "167dde8d5a205607c2dbbae1f1ecd00874170b4c39ec7c1a02765f1cd04e0c20",
    "description": "evoh-b Step 9 live check (2026-12-11): the 2-block stream of Steps 2-5 (fixed ablations, add-one contrasts, first own lessons)"
+  },
+  {
+   "name": "h1-h2-item2a-artifacts.tar.zst",
+   "path": "tooling/h1-h2-feasibility/h1-h2-item2a-artifacts.tar.zst",
+   "bytes": 73392006,
+   "sha256": "a060ae50d925a9ed05fd15f27daf527c5ddb6c0e98ebd225e2c029d2cc9a0d79",
+   "description": "H1+H2 Item 2a verified binary artifacts: RunPod H100 Qwen3-4B MEM1 LoRA adapter, local Qwen2.5-Coder-1.5B MEM1 LoRA adapter, and Metis-4B transformers==5.27.1 memory-state snapshot"
+  },
+  {
+   "name": "h1-h2-dev-smoke-v1.tar.zst",
+   "path": "work/h1-h2-protocol-and-tier1-suite/data/runs/h1-h2-dev-smoke-v1.tar.zst",
+   "bytes": 71008,
+   "sha256": "c3bc61071b88ee093a9e6676f419d2d5080a8403d8f127f06acfac34c2fa5fa9",
+   "description": "H1+H2 Item 2b Step 5 DEV smoke raw runs (30 sanitized run directories across GPT-6 Luna, GPT-6.1 Sol, and local Qwen3-4B)"
   }
  ],
  "in_repository": [
@@ -174,6 +188,21 @@
    "extract_into": "work/evoh-b/lid-eval/tasks/dev-composites",
    "bytes": 557194,
    "sha256": "a8bdfd54f4606a07e861e738bb8820611c5044853c1212079dac833133059592"
+  },
+  {
+   "path": "work/h1-h2-protocol-and-tier1-suite/suite-dev.tar.zst",
+   "description": "H1+H2 Tier-1 Python DEV evaluation set: 36 DEV starter workspaces, DEV hidden oracles, and DEV reference patches across 6 synthetic package families (manifest suite/manifest.json)",
+   "extract_into": "work/h1-h2-protocol-and-tier1-suite",
+   "bytes": 13798,
+   "sha256": "14a3b906b79fae6e94e5506d5184d3157fe215ce142d36635bfe645b31ed22e6"
+  },
+  {
+   "path": "work/h1-h2-protocol-and-tier1-suite/suite-heldout.tar.zst",
+   "description": "H1+H2 Tier-1 Python HOLDOUT (48) and VAULT (24) starter workspaces, hidden oracles, reference patches, and suite/families/ generator definitions (kept compressed to prevent plain-text exposure)",
+   "extract_into": "work/h1-h2-protocol-and-tier1-suite",
+   "heldout": true,
+   "bytes": 46079,
+   "sha256": "b7d9604d4a20fa2506f272e6ed6f1f53ff82e974edbbe1d24e29a41987e63116"
   }
  ],
  "public_data_revision": {

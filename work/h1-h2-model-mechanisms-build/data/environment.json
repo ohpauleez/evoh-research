@@ -1,0 +1,39 @@
+{
+  "schema": "evoh.item2a.environment/v1",
+  "timestamp_utc": "2026-12-23T16:33:34Z",
+  "python": "tooling/h1-h2-feasibility/.venv/bin/python",
+  "packages": {
+    "torch": "2.15.0+rocm10.2.0",
+    "hip": "7.17.26434",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "safetensors": "0.8.0"
+  },
+  "local_gpu": {
+    "cuda_available": true,
+    "device_name": "AMD Radeon RX 7900 XTX",
+    "arch": "gfx1100",
+    "vram_gib": 23.96
+  },
+  "storage": {
+    "tooling_bytes": 31713070627,
+    "tooling_gib": 29.535,
+    "cap_gib": 100.0,
+    "within_cap": true,
+    "cache_root": "tooling/h1-h2-feasibility"
+  },
+  "cli_and_ssh": {
+    "runpodctl": null,
+    "ssh_keygen": "/usr/bin/ssh-keygen",
+    "scp": "/usr/bin/scp",
+    "dot_ssh_exists": false
+  },
+  "runpod_mcp": {
+    "connected": true,
+    "existing_pods": 0,
+    "existing_network_volumes": 0,
+    "existing_ssh_keys": 0
+  },
+  "metis_cached_snapshot": "tooling/h1-h2-feasibility/hf_cache/modules/transformers_modules/IAAR_hyphen_Shanghai/Metis_hyphen_4B/9242174b9adfb05261433a9d1ce8cd75098a9f95"
+}

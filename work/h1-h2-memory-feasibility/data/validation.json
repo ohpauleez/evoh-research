@@ -1,0 +1,51 @@
+{
+  "schema": "evoh.h1_h2_validation/v1",
+  "overall_pass": true,
+  "checks": {
+    "json_validity": {
+      "pass": true,
+      "checked_count": 13,
+      "missing": [],
+      "errors": []
+    },
+    "manifest_sha256": {
+      "pass": true,
+      "verified_hashes": 44,
+      "mismatches": [],
+      "missing_tracked_snapshots": []
+    },
+    "scope_coverage": {
+      "pass": true,
+      "missing_h2_families": [],
+      "missing_baselines": [],
+      "missing_required_models": [],
+      "has_sub1b_memory_candidates": true,
+      "has_coresidency_and_swap_evidence": true,
+      "matrix_mechanism_count": 12
+    },
+    "markdown_links": {
+      "pass": true,
+      "checked_links": 66,
+      "broken": []
+    },
+    "python_syntax": {
+      "pass": true,
+      "checked_scripts": 6,
+      "errors": []
+    },
+    "secret_scan": {
+      "pass": true,
+      "scanned_files": 30,
+      "hits": []
+    },
+    "scoped_git_and_storage": {
+      "pass": true,
+      "tooling_gitignored": true,
+      "git_diff_check_ok": true,
+      "git_diff_check_output": "",
+      "forbidden_unignored_files": [],
+      "tooling_storage_gib": 40.37,
+      "under_100gb_cap": true
+    }
+  }
+}

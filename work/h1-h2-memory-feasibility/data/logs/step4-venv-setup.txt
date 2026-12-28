@@ -1,0 +1,237 @@
+=== STEP 4 VENV SETUP 2026-12-23T13:27:02Z ===
+Requirement already satisfied: pip in ./tooling/h1-h2-feasibility/.venv/lib/python3.12/site-packages (24.0)
+Collecting pip
+  Downloading pip-26.3.1-py3-none-any.whl.metadata (4.6 kB)
+Collecting wheel
+  Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+Collecting setuptools
+  Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+Collecting packaging>=24.0 (from wheel)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Downloading pip-26.3.1-py3-none-any.whl (2.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 26.6 MB/s eta 0:00:00
+Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 72.5 MB/s eta 0:00:00
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 140.0/140.0 kB 24.9 MB/s eta 0:00:00
+Installing collected packages: setuptools, pip, packaging, wheel
+  Attempting uninstall: pip
+    Found existing installation: pip 24.0
+    Uninstalling pip-24.0:
+      Successfully uninstalled pip-24.0
+Successfully installed packaging-26.4 pip-26.3.1 setuptools-84.2.1 wheel-0.48.0
+=== Installing torch[device-gfx1100]==2.15.0+rocm10.2.0 from stable.repo.amd.com/rocm/whl-next/ ===
+Looking in indexes: https://stable.repo.amd.com/rocm/whl-next/, https://pypi.org/simple
+Collecting torch==2.15.0+rocm10.2.0 (from torch[device-gfx1100]==2.15.0+rocm10.2.0)
+  Downloading torch-2.15.0%2Brocm10.2.0-cp312-cp312-linux_x86_64.whl (228.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 228.1/228.1 MB 93.4 MB/s  0:00:02
+Collecting filelock (from torch==2.15.0+rocm10.2.0->torch[device-gfx1100]==2.15.0+rocm10.2.0)
+  Downloading filelock-4.7.0-py3-none-any.whl.metadata (2.3 kB)
+Collecting typing-extensions>=4.13.0 (from torch==2.15.0+rocm10.2.0->torch[device-gfx1100]==2.15.0+rocm10.2.0)
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Requirement already satisfied: setuptools>=77.0.3 in ./tooling/h1-h2-feasibility/.venv/lib/python3.12/site-packages (from torch==2.15.0+rocm10.2.0->torch[device-gfx1100]==2.15.0+rocm10.2.0) (84.2.1)
+Collecting sympy>=1.13.3 (from torch==2.15.0+rocm10.2.0->torch[device-gfx1100]==2.15.0+rocm10.2.0)
+  Downloading sympy-1.14.0-py3-none-any.whl.metadata (12 kB)
+Collecting networkx>=2.5.1 (from torch==2.15.0+rocm10.2.0->torch[device-gfx1100]==2.15.0+rocm10.2.0)
+  Downloading networkx-3.7-py3-none-any.whl.metadata (6.7 kB)
+Collecting jinja2 (from torch==2.15.0+rocm10.2.0->torch[device-gfx1100]==2.15.0+rocm10.2.0)
+  Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+Collecting fsspec>=0.8.5 (from torch==2.15.0+rocm10.2.0->torch[device-gfx1100]==2.15.0+rocm10.2.0)
+  Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+Collecting rocm~=10.2.0 (from rocm[libraries]~=10.2.0->torch==2.15.0+rocm10.2.0->torch[device-gfx1100]==2.15.0+rocm10.2.0)
+  Downloading rocm-10.2.0.tar.gz (29 kB)
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting triton==3.9.0+git0a6e13e6.rocm10.2.0 (from torch==2.15.0+rocm10.2.0->torch[device-gfx1100]==2.15.0+rocm10.2.0)
+  Downloading triton-3.9.0%2Bgit0a6e13e6.rocm10.2.0-cp312-cp312-linux_x86_64.whl (466.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 466.7/466.7 MB 69.0 MB/s  0:00:06
+Collecting rocm-bootstrap>=0.3.0 (from torch==2.15.0+rocm10.2.0->torch[device-gfx1100]==2.15.0+rocm10.2.0)
+  Downloading rocm_bootstrap-0.3.0-py3-none-any.whl.metadata (5.3 kB)
+Collecting amd-torch-device-gfx1100==2.15.0+rocm10.2.0 (from torch[device-gfx1100]==2.15.0+rocm10.2.0)
+  Downloading amd_torch_device_gfx1100-2.15.0%2Brocm10.2.0-cp312-cp312-linux_x86_64.whl (51.5 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 51.5/51.5 MB 86.2 MB/s  0:00:00
+Collecting amd-torch-device-gfx110x==2.15.0+rocm10.2.0 (from torch[device-gfx1100]==2.15.0+rocm10.2.0)
+  Downloading amd_torch_device_gfx110x-2.15.0%2Brocm10.2.0-cp312-cp312-linux_x86_64.whl (307.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 307.0/307.0 MB 73.8 MB/s  0:00:04
+Collecting rocm-sdk-device-gfx1100~=10.2.0 (from amd-torch-device-gfx1100==2.15.0+rocm10.2.0->torch[device-gfx1100]==2.15.0+rocm10.2.0)
+  Downloading rocm_sdk_device_gfx1100-10.2.0-py3-none-linux_x86_64.whl (239.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 239.1/239.1 MB 74.4 MB/s  0:00:03
+Collecting rocm-sdk-core==10.2.0 (from rocm~=10.2.0->rocm[libraries]~=10.2.0->torch==2.15.0+rocm10.2.0->torch[device-gfx1100]==2.15.0+rocm10.2.0)
+  Downloading rocm_sdk_core-10.2.0-py3-none-linux_x86_64.whl (480.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 480.1/480.1 MB 77.4 MB/s  0:00:06
+Collecting rocm-sdk-libraries==10.2.0 (from rocm-sdk-device-gfx1100~=10.2.0->amd-torch-device-gfx1100==2.15.0+rocm10.2.0->torch[device-gfx1100]==2.15.0+rocm10.2.0)
+  Downloading rocm_sdk_libraries-10.2.0-py3-none-linux_x86_64.whl (287.8 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 287.8/287.8 MB 79.6 MB/s  0:00:03
+Collecting mpmath<1.4,>=1.1.0 (from sympy>=1.13.3->torch==2.15.0+rocm10.2.0->torch[device-gfx1100]==2.15.0+rocm10.2.0)
+  Downloading mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)
+Collecting MarkupSafe>=2.0 (from jinja2->torch==2.15.0+rocm10.2.0->torch[device-gfx1100]==2.15.0+rocm10.2.0)
+  Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+Downloading networkx-3.7-py3-none-any.whl (2.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 50.6 MB/s  0:00:00
+Downloading rocm_bootstrap-0.3.0-py3-none-any.whl (30 kB)
+Downloading sympy-1.14.0-py3-none-any.whl (6.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.3/6.3 MB 100.1 MB/s  0:00:00
+Downloading mpmath-1.3.0-py3-none-any.whl (536 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 536.2/536.2 kB 33.0 MB/s  0:00:00
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading filelock-4.7.0-py3-none-any.whl (250 kB)
+Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+Building wheels for collected packages: rocm
+  Building wheel for rocm (pyproject.toml): started
+  Building wheel for rocm (pyproject.toml): finished with status 'done'
+  Created wheel for rocm: filename=rocm-10.2.0-py3-none-any.whl size=35318 sha256=f7bedba7cfe90e469c380764d3f3bde1695794cfb16ea87e1d82393a7dbaa936
+  Stored in directory: ${REPO_ROOT}/tooling/h1-h2-feasibility/pip_cache/wheels/82/98/42/0699133d02ed639f881c17ab4edab638d0966eb2789108475e
+Successfully built rocm
+Installing collected packages: rocm-sdk-libraries, rocm-sdk-core, mpmath, typing-extensions, triton, sympy, rocm-sdk-device-gfx1100, rocm-bootstrap, rocm, networkx, MarkupSafe, fsspec, filelock, jinja2, torch, amd-torch-device-gfx110x, amd-torch-device-gfx1100
+
+Successfully installed MarkupSafe-3.0.4 amd-torch-device-gfx1100-2.15.0+rocm10.2.0 amd-torch-device-gfx110x-2.15.0+rocm10.2.0 filelock-4.7.0 fsspec-2026.9.0 jinja2-3.1.6 mpmath-1.3.0 networkx-3.7 rocm-10.2.0 rocm-bootstrap-0.3.0 rocm-sdk-core-10.2.0 rocm-sdk-device-gfx1100-10.2.0 rocm-sdk-libraries-10.2.0 sympy-1.14.0 torch-2.15.0+rocm10.2.0 triton-3.9.0+git0a6e13e6.rocm10.2.0 typing-extensions-4.16.0
+=== Installing transformers, peft, accelerate, safetensors, einops, sentencepiece, protobuf ===
+Collecting transformers>=5.0
+  Downloading transformers-5.27.1-py3-none-any.whl.metadata (27 kB)
+Collecting peft
+  Downloading peft-0.22.0-py3-none-any.whl.metadata (15 kB)
+Collecting accelerate
+  Downloading accelerate-1.16.0-py3-none-any.whl.metadata (19 kB)
+Collecting safetensors
+  Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.2 kB)
+Collecting einops
+  Downloading einops-0.8.2-py3-none-any.whl.metadata (13 kB)
+Collecting sentencepiece
+  Downloading sentencepiece-0.2.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (34 kB)
+Collecting protobuf
+  Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl.metadata (587 bytes)
+Collecting huggingface-hub<3.0,>=2.4.0 (from transformers>=5.0)
+  Downloading huggingface_hub-2.8.0-py3-none-any.whl.metadata (16 kB)
+Collecting numpy>=1.17 (from transformers>=5.0)
+  Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Requirement already satisfied: packaging>=20.0 in ./tooling/h1-h2-feasibility/.venv/lib/python3.12/site-packages (from transformers>=5.0) (26.4)
+Collecting pyyaml>=5.1 (from transformers>=5.0)
+  Downloading pyyaml-6.0.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+Collecting regex>=2025.10.22 (from transformers>=5.0)
+  Downloading regex-2026.12.19-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (42 kB)
+Collecting tokenizers<0.24.0,>=0.23.1 (from transformers>=5.0)
+  Downloading tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (9.8 kB)
+Collecting typer (from transformers>=5.0)
+  Downloading typer-0.29.5-py3-none-any.whl.metadata (16 kB)
+Collecting tqdm>=4.60 (from transformers>=5.0)
+  Downloading tqdm-4.70.2-py3-none-any.whl.metadata (57 kB)
+Collecting kernels<0.20,>=0.19.1 (from transformers>=5.0)
+  Downloading kernels-0.19.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.2 kB)
+Collecting click<9.0.0,>=8.4.2 (from huggingface-hub<3.0,>=2.4.0->transformers>=5.0)
+  Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Requirement already satisfied: filelock>=3.10.0 in ./tooling/h1-h2-feasibility/.venv/lib/python3.12/site-packages (from huggingface-hub<3.0,>=2.4.0->transformers>=5.0) (4.7.0)
+Requirement already satisfied: fsspec>=2023.5.0 in ./tooling/h1-h2-feasibility/.venv/lib/python3.12/site-packages (from huggingface-hub<3.0,>=2.4.0->transformers>=5.0) (2026.9.0)
+Collecting hf-xet<2.0.0,>=1.8.0 (from huggingface-hub<3.0,>=2.4.0->transformers>=5.0)
+  Downloading hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+Collecting httpx2<3,>=2.0.0 (from huggingface-hub<3.0,>=2.4.0->transformers>=5.0)
+  Downloading httpx2-2.18.1-py3-none-any.whl.metadata (9.7 kB)
+Requirement already satisfied: typing-extensions>=4.1.0 in ./tooling/h1-h2-feasibility/.venv/lib/python3.12/site-packages (from huggingface-hub<3.0,>=2.4.0->transformers>=5.0) (4.16.0)
+Collecting anyio>=4.10 (from httpx2<3,>=2.0.0->huggingface-hub<3.0,>=2.4.0->transformers>=5.0)
+  Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting httpcore2==2.18.1 (from httpx2<3,>=2.0.0->huggingface-hub<3.0,>=2.4.0->transformers>=5.0)
+  Downloading httpcore2-2.18.1-py3-none-any.whl.metadata (31 kB)
+Collecting idna>=3.18 (from httpx2<3,>=2.0.0->huggingface-hub<3.0,>=2.4.0->transformers>=5.0)
+  Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+Collecting truststore>=0.10 (from httpx2<3,>=2.0.0->huggingface-hub<3.0,>=2.4.0->transformers>=5.0)
+  Downloading truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)
+Collecting h11>=0.16 (from httpcore2==2.18.1->httpx2<3,>=2.0.0->huggingface-hub<3.0,>=2.4.0->transformers>=5.0)
+  Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting tomlkit>=0.13.3 (from kernels<0.20,>=0.19.1->transformers>=5.0)
+  Downloading tomlkit-0.15.3-py3-none-any.whl.metadata (3.4 kB)
+Collecting psutil (from peft)
+  Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl.metadata (22 kB)
+Requirement already satisfied: torch>=1.13.0 in ./tooling/h1-h2-feasibility/.venv/lib/python3.12/site-packages (from peft) (2.15.0+rocm10.2.0)
+Requirement already satisfied: setuptools>=77.0.3 in ./tooling/h1-h2-feasibility/.venv/lib/python3.12/site-packages (from torch>=1.13.0->peft) (84.2.1)
+Requirement already satisfied: sympy>=1.13.3 in ./tooling/h1-h2-feasibility/.venv/lib/python3.12/site-packages (from torch>=1.13.0->peft) (1.14.0)
+Requirement already satisfied: networkx>=2.5.1 in ./tooling/h1-h2-feasibility/.venv/lib/python3.12/site-packages (from torch>=1.13.0->peft) (3.7)
+Requirement already satisfied: jinja2 in ./tooling/h1-h2-feasibility/.venv/lib/python3.12/site-packages (from torch>=1.13.0->peft) (3.1.6)
+Requirement already satisfied: rocm~=10.2.0 in ./tooling/h1-h2-feasibility/.venv/lib/python3.12/site-packages (from rocm[libraries]~=10.2.0->torch>=1.13.0->peft) (10.2.0)
+Requirement already satisfied: triton==3.9.0+git0a6e13e6.rocm10.2.0 in ./tooling/h1-h2-feasibility/.venv/lib/python3.12/site-packages (from torch>=1.13.0->peft) (3.9.0+git0a6e13e6.rocm10.2.0)
+Requirement already satisfied: rocm-bootstrap>=0.3.0 in ./tooling/h1-h2-feasibility/.venv/lib/python3.12/site-packages (from torch>=1.13.0->peft) (0.3.0)
+Requirement already satisfied: rocm-sdk-core==10.2.0 in ./tooling/h1-h2-feasibility/.venv/lib/python3.12/site-packages (from rocm~=10.2.0->rocm[libraries]~=10.2.0->torch>=1.13.0->peft) (10.2.0)
+Requirement already satisfied: rocm-sdk-libraries==10.2.0 in ./tooling/h1-h2-feasibility/.venv/lib/python3.12/site-packages (from rocm[libraries]~=10.2.0->torch>=1.13.0->peft) (10.2.0)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in ./tooling/h1-h2-feasibility/.venv/lib/python3.12/site-packages (from sympy>=1.13.3->torch>=1.13.0->peft) (1.3.0)
+Requirement already satisfied: MarkupSafe>=2.0 in ./tooling/h1-h2-feasibility/.venv/lib/python3.12/site-packages (from jinja2->torch>=1.13.0->peft) (3.0.4)
+Collecting pydantic>=2.5.3 (from typer->transformers>=5.0)
+  Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+Collecting shellingham>=1.3.0 (from typer->transformers>=5.0)
+  Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+Collecting rich>=13.8.0 (from typer->transformers>=5.0)
+  Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+Collecting annotated-doc>=0.0.2 (from typer->transformers>=5.0)
+  Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+Collecting annotated-types>=0.6.0 (from pydantic>=2.5.3->typer->transformers>=5.0)
+  Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+Collecting pydantic-core==2.50.5 (from pydantic>=2.5.3->typer->transformers>=5.0)
+  Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+Collecting typing-inspection>=0.4.4 (from pydantic>=2.5.3->typer->transformers>=5.0)
+  Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+Collecting markdown-it-py>=2.2.0 (from rich>=13.8.0->typer->transformers>=5.0)
+  Downloading markdown_it_py-4.4.0-py3-none-any.whl.metadata (8.1 kB)
+Collecting pygments<3.0.0,>=2.13.0 (from rich>=13.8.0->typer->transformers>=5.0)
+  Downloading pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)
+Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.8.0->typer->transformers>=5.0)
+  Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+Downloading transformers-5.27.1-py3-none-any.whl (14.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 14.0/14.0 MB 89.9 MB/s  0:00:00
+Downloading huggingface_hub-2.8.0-py3-none-any.whl (874 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 874.9/874.9 kB 61.4 MB/s  0:00:00
+Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Downloading hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.4/4.4 MB 95.1 MB/s  0:00:00
+Downloading httpx2-2.18.1-py3-none-any.whl (99 kB)
+Downloading httpcore2-2.18.1-py3-none-any.whl (87 kB)
+Downloading kernels-0.19.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.7/2.7 MB 89.9 MB/s  0:00:00
+Downloading tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.4/3.4 MB 93.3 MB/s  0:00:00
+Downloading peft-0.22.0-py3-none-any.whl (886 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 886.7/886.7 kB 50.0 MB/s  0:00:00
+Downloading accelerate-1.16.0-py3-none-any.whl (389 kB)
+Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (516 kB)
+Downloading einops-0.8.2-py3-none-any.whl (65 kB)
+Downloading sentencepiece-0.2.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (1.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.7/1.7 MB 78.4 MB/s  0:00:00
+Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl (360 kB)
+Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Downloading idna-3.22-py3-none-any.whl (70 kB)
+Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 107.0 MB/s  0:00:00
+Downloading pyyaml-6.0.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (848 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 848.8/848.8 kB 62.8 MB/s  0:00:00
+Downloading regex-2026.12.19-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (829 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 829.4/829.4 kB 58.6 MB/s  0:00:00
+Downloading tomlkit-0.15.3-py3-none-any.whl (55 kB)
+Downloading tqdm-4.70.2-py3-none-any.whl (80 kB)
+Downloading truststore-0.10.5-py3-none-any.whl (19 kB)
+Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)
+Downloading typer-0.29.5-py3-none-any.whl (124 kB)
+Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 85.3 MB/s  0:00:00
+Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 71.5 MB/s  0:00:00
+Downloading markdown_it_py-4.4.0-py3-none-any.whl (100 kB)
+Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Installing collected packages: typing-inspection, truststore, tqdm, tomlkit, shellingham, sentencepiece, safetensors, regex, pyyaml, pygments, pydantic-core, psutil, protobuf, numpy, mdurl, idna, hf-xet, h11, einops, click, annotated-types, annotated-doc, pydantic, markdown-it-py, httpcore2, anyio, rich, httpx2, typer, huggingface-hub, tokenizers, kernels, accelerate, transformers, peft
+
+Successfully installed accelerate-1.16.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 click-8.5.1 einops-0.8.2 h11-0.16.0 hf-xet-1.8.2 httpcore2-2.18.1 httpx2-2.18.1 huggingface-hub-2.8.0 idna-3.22 kernels-0.19.3 markdown-it-py-4.4.0 mdurl-0.1.2 numpy-2.5.5 peft-0.22.0 protobuf-7.37.1 psutil-7.2.2 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.1 pyyaml-6.0.5 regex-2026.12.19 rich-15.0.0 safetensors-0.8.0 sentencepiece-0.2.3 shellingham-1.5.4 tokenizers-0.23.3 tomlkit-0.15.3 tqdm-4.70.2 transformers-5.27.1 truststore-0.10.5 typer-0.29.5 typing-inspection-0.4.5
+=== Quick GPU verification ===
+W1223 08:28:19.132228   14115 dxg_topology.cpp:70] wsl topology: dlopen(librocdxg.so) failed: librocdxg.so: cannot open shared object file: No such file or directory. GPU agents cannot be enumerated without the DXG thunk, which the HSA runtime also requires for GPU operation.
+W1223 08:28:19.132262   14115 agent.cpp:477] wsl::enumerate: the DXG thunk reported no GPU nodes; no GPU agents will be published. GPU operation through the HSA runtime requires the same thunk, so this environment cannot profile GPU work.
+W1223 08:28:19.132602   14115 agent.cpp:677] wsl::enumerate: discarding adapter 0 (vendor=0x1002 device=0x744c): no DXG topology node matched it by LUID or device id, so its compute topology is unknown
+E1223 08:28:19.158086   14115 agent.cpp:768] rocprofiler-sdk could not read the WSL topology for 1 of the 1 GPUs the HSA runtime reports (KMT node ids: 1). Profiling is unavailable on those GPUs; the application continues and the 0 GPU(s) that were mapped remain profilable. See the earlier 'wsl topology:' diagnostics for the exact symbol or adapter that was rejected, and update the WSL ROCm runtime package to a version matching this rocprofiler-sdk.
+torch: 2.15.0+rocm10.2.0 hip: 7.17.26434 cuda_avail: True dev: AMD Radeon RX 7900 XTX transformers: 5.27.1 peft: 0.22.0

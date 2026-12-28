@@ -308,7 +308,8 @@ ids therefore differ from those recorded in study files (`code_version.jsonl`).
 
 ## General setup
 
-Make sure to `python3 -m venv .venv` and `.venv/bin/pip install /path/to/universal-evolve`
+Make sure to `python3 -m venv .venv` and `.venv/bin/pip install /path/to/universal-evolve`,
+or install it with `uv tool install /path/to/universal-evolve`
 
 ## License
 

@@ -1,0 +1,179 @@
+{
+  "schema": "evoh.h1_h2_mechanism_audit/v1",
+  "audited_at_utc": "2026-12-23T13:30:00Z",
+  "operator_memory_size_constraint": {
+    "hard_max_params_billions": 4.0,
+    "ideal_target_params_billions": 1.0,
+    "note": "Operator refinement during execution: memory model should be <= 4B parameters, ideally <= 1B parameters if assessment shows viability."
+  },
+  "h2_adaptive_memory_families": [
+    {
+      "id": "memo-lora-sft",
+      "family": "1_gradient_parametric",
+      "name": "MeMo (Memory as a Model — SFT / LoRA + Optional Merging)",
+      "paper": "arXiv:2605.15156v2 (S04)",
+      "repo_url": "https://github.com/arunv3rma/MeMo",
+      "repo_head": "a679d322cf7723185f14603a67595bf0bdf98c69",
+      "license": "MIT",
+      "public_weights": true,
+      "hf_collection": "https://huggingface.co/collections/Glow-AI/memo-memory-as-a-model",
+      "small_model_evidence": "Paper §5.3-5.4 & Table 4-5 evaluate 1.0B (Gemma3-1B-IT), 1.2B (LFM2.5-1.2B-Instruct), and 1.5B (Qwen2.5-1.5B-Instruct) vs 14B. Under Gemini-3-Flash Executive, Qwen2.5-1.5B achieves 59.70% vs 60.20% (14B) on MuSiQue and Gemma3-1B achieves 48.81% on NarrativeQA (>2x HippoRAG2 23.21%). Supports <=1B-4B viability directly.",
+      "update_location": "Auxiliary memory-model parameters (LoRA adapters or full SFT weights); executive stays frozen.",
+      "state_persistence_and_reset": "Disk-persisted LoRA adapter / checkpoint directory; deterministic reset to base checkpoint; incremental continual integration via TIES/DARE model merging (paper §5.5 notes 11-19% accuracy gap vs full retraining on NarrativeQA).",
+      "fact_correction_semantics": "Requires targeted replay/unlearning or adapter replacement/re-synthesis; plain additive SFT or merging can retain stale facts unless overwritten or re-trained.",
+      "framework_dependencies": ["PyTorch", "Transformers", "PEFT", "DeepSpeed ZeRO-2 (upstream full SFT)", "vLLM (upstream synthesis/serving)"],
+      "rocm_gfx1100_compatibility": "High for PyTorch + PEFT LoRA on <=1B-4B models (pure PyTorch/SDPA); upstream vLLM/DeepSpeed scripts require adaptation or Cloud CUDA for large-scale sweeps.",
+      "fits_4b_cap": true,
+      "fits_1b_ideal": true,
+      "key_risks": [
+        "Upstream 5-step reflection synthesis + full SFT on NarrativeQA took ~72 8xH100 GPU-hours; coding-episode synthesis must be bounded and counted in full-cost ledger.",
+        "Model merging (TIES) degrades accuracy 11-19% relative to full retrain on multi-corpus NarrativeQA."
+      ]
+    },
+    {
+      "id": "sleep-consolidation",
+      "family": "1_gradient_parametric",
+      "name": "Sleep Framework (Knowledge Seeding + Dreaming Consolidation)",
+      "paper": "arXiv:2606.03979v2 (Google Research, Behrouz et al.)",
+      "repo_url": null,
+      "repo_head": null,
+      "license": "Paper CC BY 4.0; no official Google Research public repository released (note: github.com/sangyun884/llm-sleep is a different paper, arXiv:2605.26099).",
+      "public_weights": false,
+      "hf_collection": null,
+      "small_model_evidence": "Conceptually applies to any base scale; mechanism uses pre-allocated low-rank/MoE memory blocks + Generalized Knowledge Distillation (on-policy distillation + RL imitation learning) + random-expert Dreaming.",
+      "update_location": "Expanded low-rank/MoE parametric memory blocks consolidated offline during sleep phase, followed by resetting high-frequency short-term memory.",
+      "state_persistence_and_reset": "Consolidated low-rank experts persist across wake cycles; short-term active memory resets after each sleep cycle.",
+      "fact_correction_semantics": "Offline rehearsal + distillation allows selective consolidation, but without official code, correction dynamics must be defined in a custom implementation.",
+      "framework_dependencies": ["Custom PyTorch / TRL GKD + RL trainer (no official implementation)"],
+      "rocm_gfx1100_compatibility": "Custom LoRA/replay offline consolidation proxy runs on ROCm PyTorch for <=1B-4B models; full MoE expansion + RL Dreaming requires custom engineering and likely Cloud CUDA.",
+      "fits_4b_cap": true,
+      "fits_1b_ideal": true,
+      "key_risks": [
+        "No official upstream repository or checkpoints; any Item 2 implementation is a clean-room Sleep-inspired offline replay/distillation adaptation rather than an exact upstream reproduction."
+      ]
+    },
+    {
+      "id": "metis-native-state",
+      "family": "2_native_dynamic_state",
+      "name": "Metis (Memory Foundation Model — Native Dynamic Memory State)",
+      "paper": "arXiv:2607.26760v2 (S52)",
+      "repo_url": "https://github.com/MemTensor/Metis",
+      "repo_head": "22f7aabc8d3e9c39fcea676b11a10007bc8b3748",
+      "license": "Weights: Apache-2.0 (HF cardData); Repo code: PolyForm Noncommercial 1.0.0; Paper: CC BY-NC-SA 4.0.",
+      "public_weights": true,
+      "hf_collection": "https://huggingface.co/collections/IAAR-Shanghai/metis",
+      "small_model_evidence": "Smallest released checkpoint is IAAR-Shanghai/Metis-4B (4.97B total params = Qwen3.5-4B text backbone without vision tower + 80 Metis block tensors on full-attention layers, 9.93 GB BF16). Exceeds 4.0B strict count slightly (~4.97B with Metis overhead on 4B backbone) and exceeds <=1B ideal, though repo ships Qwen3_5_wrapper.py and Qwen3_wrapper.py enabling future mid-training on Qwen3.5-0.8B or Qwen3-0.6B.",
+      "update_location": "Native persistent model-internal memory matrix & normalization state updated via gradient-free forward pass (`commit_memory=True`), while all learned weights stay frozen.",
+      "state_persistence_and_reset": "Explicit `model.reset()` clears local memory states; internal `_state` / `_key_state` tensors on each `MetisBlock.local_memory` can be snapshotted/restored via PyTorch tensor serialization.",
+      "fact_correction_semantics": "Gated Delta Network (GDN) state updates natively learn write/forget/update operations, but fixed-size compression risks interference/blending over long horizons (paper §1).",
+      "framework_dependencies": ["PyTorch", "Transformers >=5.4 (qwen3_5)", "Optional CUDA accelerators in upstream env: flash-attn==2.7.3, causal-conv1d==1.6.0, flash-linear-attention==0.2.2"],
+      "rocm_gfx1100_compatibility": "Promising for inference! Source audit of metis_local_memory.py, metis_hyper_memory.py, and Qwen3_5_wrapper.py shows pure PyTorch `torch.matmul` + transformers attention fallback (no hard import of flash_attn or causal_conv1d in Metis blocks). Must verify live on ROCm in Step 4.",
+      "fits_4b_cap": "borderline_4.97B_on_4B_backbone",
+      "fits_1b_ideal": false,
+      "key_risks": [
+        "Non-commercial software license (PolyForm Noncommercial 1.0.0) restricts commercial deployment (acceptable for open research evaluation).",
+        "4.97B total params slightly exceeds strict 4.0B ceiling and leaves less single-GPU co-residency headroom with a 30B local executive (~9.9 GB BF16 vs ~1.8 GB for a 0.8B model).",
+        "Upstream Qwen3.5 linear-attention fallback without causal-conv1d/fla may be slower on ROCm; requires Step 4 timing."
+      ]
+    },
+    {
+      "id": "titans-ttt-fallback",
+      "family": "2_native_dynamic_state",
+      "name": "Titans / TTT (Test-Time Neural Memory Fallbacks)",
+      "paper": "Titans arXiv:2501.00663v1 (S57); TTT arXiv:2407.04620v4 (S56)",
+      "repo_url": "https://github.com/test-time-training/ttt-lm-pytorch (official TTT); https://github.com/lucidrains/titans-pytorch (community Titans)",
+      "repo_head": "ttt: cd831db10c8c9a0f6340f02da5613316a8a92b67; titans-pytorch: 114bc44cbc0d2e5062ac702f7941e5f86c1356b4",
+      "license": "MIT (ttt-lm-pytorch, titans-pytorch); no official Google Titans repo.",
+      "public_weights": false,
+      "hf_collection": null,
+      "small_model_evidence": "TTT released 125M-1.3B language-modeling research checkpoints trained from scratch on Pile/Books (not instruction-following coding memory models); Titans has no official weights.",
+      "update_location": "Hidden state itself is a fast neural module updated via test-time gradient steps within sequence forward pass.",
+      "state_persistence_and_reset": "Fast hidden-state weights reset at sequence boundaries unless custom persistence wrapper is built.",
+      "fact_correction_semantics": "Within-sequence online gradient update; not pretrained as a cross-task instruction-following memory oracle.",
+      "framework_dependencies": ["Pure PyTorch (ttt-lm-pytorch; README explicitly warns slow for training)", "Custom CUDA kernels in ttt-lm-kernels / JAX in ttt-lm-jax"],
+      "rocm_gfx1100_compatibility": "Pure PyTorch reference runs slowly on ROCm; custom CUDA kernels (ttt-lm-kernels) are CUDA-only.",
+      "fits_4b_cap": true,
+      "fits_1b_ideal": true,
+      "key_risks": [
+        "Neither Titans nor TTT provides a pretrained instruction-following cross-task agent memory model; Metis-4B is far more actionable for Family 2."
+      ]
+    },
+    {
+      "id": "mem1-compact-state",
+      "family": "3_compact_context_state",
+      "name": "MEM1 (Trained Compact Reasoning & Memory State <IS>)",
+      "paper": "arXiv:2506.15841v2 (S05)",
+      "repo_url": "https://github.com/MIT-MI/MEM1",
+      "repo_head": "7571dccad9cbabc95ac7f46de4998e48a5472a19",
+      "license": "MIT",
+      "public_weights": true,
+      "hf_collection": "https://huggingface.co/Mem-Lab/Qwen2.5-7B-RL-RAG-Q2-EM-Release",
+      "small_model_evidence": "Only released official checkpoint is Qwen2.5-7B (7.6B params, stored in FP32 = 30.48 GB on HF!), which violates the <=4B memory-model cap and exceeds 24 GiB VRAM in FP32 without bf16 casting. Applying MEM1 to a <=1B-4B model requires RL (PPO via veRL) training or using prompted bounded-<IS> compaction as a non-RL comparator.",
+      "update_location": "Generated bounded text internal state `<IS_t>` replacing prior prompt history each turn (distinct from parametric auxiliary memory per Claim Audit C04); updater policy itself requires offline RL training.",
+      "state_persistence_and_reset": "Plain-text `<IS>` state string; trivial JSON serialization and reset, zero GPU state coupling.",
+      "fact_correction_semantics": "Editable/overwritable in text each turn, but bounded-length compression can drop details silently across long horizons.",
+      "framework_dependencies": ["PyTorch", "vLLM", "veRL (PPO RL training)", "flash-attn", "faiss-gpu (optional retriever)"],
+      "rocm_gfx1100_compatibility": "Inference with standard Qwen2/Qwen3 <=4B base works on ROCm PyTorch; upstream veRL + flash-attn PPO training requires Cloud CUDA.",
+      "fits_4b_cap": "prompted_or_retrained_only_released_ckpt_is_7B",
+      "fits_1b_ideal": "prompted_or_retrained_only",
+      "key_risks": [
+        "Released 7B checkpoint exceeds the <=4B memory-model limit and is tailored to multi-objective QA/web-search rather than coding.",
+        "Prompted `<IS>` compaction without RL training must be labeled as a heuristic compact-state baseline, not RL-trained MEM1."
+      ]
+    },
+    {
+      "id": "networkidbd-continual",
+      "family": "4_online_continual_plasticity",
+      "name": "NetworkIDBD + Continual Backprop / Plasticity Controls",
+      "paper": "Oak Lab NetworkIDBD (S14); Dohare et al. Nature 2024 (S36); Nikishin et al. ICML 2022 (S37); Fedus et al. ICML 2020 (S58)",
+      "repo_url": "NetworkIDBD: no official Oak Lab code repo; Dohare et al.: https://github.com/shibhansh/loss-of-plasticity; Fedus et al.: https://github.com/google-research/google-research/tree/master/experience_replay",
+      "repo_head": "loss-of-plasticity: 3138c5556859e0e2918d40699b6575cfa",
+      "license": "loss-of-plasticity: MIT; NetworkIDBD: blog exposition only (no released code/equations).",
+      "public_weights": false,
+      "hf_collection": null,
+      "small_model_evidence": "Oak Lab demonstrates NetworkIDBD on toy linear streams and 10k-unit ReLU NoisyMNIST (batch-size-1 online learning). Directly feasible in PyTorch as a custom online optimizer/meta-step-size rule over a small memory head or LoRA adapter (<=1B-4B base) paired with Dohare et al. continual-backprop unit reinitialization / shrink-and-perturb.",
+      "update_location": "Online per-parameter log step-sizes (`beta_i`) + eligibility/sensitivity trace (`h_i`) + weights (`w_i`) updated at batch-size-1 on a lightweight adapter or auxiliary memory head (2x-3x parameter-memory overhead for `beta` and `h` on trainable params only).",
+      "state_persistence_and_reset": "Serializable optimizer + adapter state dict (`w`, `beta`, `h`, utility/age trackers); exact reset supported.",
+      "fact_correction_semantics": "Adaptive step-sizes amplify stably predictive features and suppress noisy features while maintaining plasticity under non-stationary distribution shifts (requires empirical verification on LLM adapters).",
+      "framework_dependencies": ["Pure PyTorch (custom optimizer/adapter module; zero custom CUDA kernels needed)"],
+      "rocm_gfx1100_compatibility": "100% compatible with local ROCm PyTorch (standard elementwise tensor ops).",
+      "fits_4b_cap": true,
+      "fits_1b_ideal": true,
+      "key_risks": [
+        "Oak Lab has not published official NetworkIDBD equations or code; our implementation is a principled IDBD-family (Sutton 1992 + neural sensitivity trace) + Dohare continual-backprop adaptation whose LLM-adapter behavior is an open research question."
+      ]
+    }
+  ],
+  "mandatory_nonparametric_and_h1_baselines": [
+    {
+      "id": "no-memory",
+      "role": "Control (H1/H2)",
+      "description": "Frozen executive with zero cross-task memory.",
+      "source": "hypothesis-map.md"
+    },
+    {
+      "id": "equal-compute-inference",
+      "role": "H1 immediate-inference control",
+      "description": "Repeated sampling / extra inference turns matched to total adaptation+query compute with adaptation paused.",
+      "source": "Large Language Monkeys arXiv:2407.21787v3 (S43)"
+    },
+    {
+      "id": "episodic-rag",
+      "role": "H2 conventional retrieval baseline",
+      "description": "BM25 + dense embedding retrieval over raw or lightly normalized past trajectories.",
+      "source": "hypothesis-map.md; S33"
+    },
+    {
+      "id": "structured-procedural-docs",
+      "role": "H2 strong inexpensive baseline",
+      "description": "REM-style phase-structured documents (localize/understand/fix/verify + optional struggle-gated eviction), ExpeL distilled insights, and ACE incremental playbooks.",
+      "source": "REM arXiv:2610.27377v1 (S32, no public repo); ExpeL arXiv:2308.10144v3 (S38); ACE arXiv:2510.04618v3 (S39)"
+    },
+    {
+      "id": "interference-and-oracle-diagnostics",
+      "role": "H2 negative-transfer & retrieval diagnostic",
+      "description": "Shuffled/irrelevant experience control, partial-overlap procedural-mismatch traps, and DEV-only oracle retrieval separating retrieval error from harmful reuse.",
+      "source": "S32, S33 (2604.27003v1), S34 (2505.16067v2), S35 (2610.07311v1), SWEContextBench (S63, commit 12ad6ab14e18e9378e1e293c9edbc3f7ce43d27b)"
+    }
+  ]
+}

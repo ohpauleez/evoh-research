@@ -1,0 +1,80 @@
+{
+  "schema": "evoh.h1_h2_provider_pricing/v1",
+  "captured_at_utc": "2026-12-23T15:36:00Z",
+  "daily_budget_target_usd": 100.0,
+  "copilot_reconciliation_note": "Per project.md, GitHub Copilot is manually monitored on a subscription/quota basis and tied to OpenCode. For isolated, reproducible standalone H1+H2 full-cost accounting, this table records official direct pay-per-token API list prices (USD per 1M tokens) alongside a separate non-token Copilot quota note; neither is treated as zero marginal cost.",
+  "direct_api_models": [
+    {
+      "provider": "openai",
+      "model_id": "gpt-6-luna",
+      "tier": "small_fast_api",
+      "input_usd_per_1m": 0.10,
+      "cached_input_usd_per_1m": 0.01,
+      "cache_write_usd_per_1m": 0.125,
+      "output_usd_per_1m": 0.50,
+      "status": "active",
+      "source": "https://developers.openai.com/api/docs/pricing (checked 2026-12-22..23)"
+    },
+    {
+      "provider": "openai",
+      "model_id": "gpt-6.1-terra",
+      "tier": "mid_api",
+      "input_usd_per_1m": 1.00,
+      "cached_input_usd_per_1m": 0.05,
+      "cache_write_usd_per_1m": 1.25,
+      "output_usd_per_1m": 5.00,
+      "status": "active",
+      "source": "https://developers.openai.com/api/docs/pricing (checked 2026-12-22..23)"
+    },
+    {
+      "provider": "openai",
+      "model_id": "gpt-6.2-sol",
+      "tier": "strong_executive_api",
+      "input_usd_per_1m": 2.00,
+      "cached_input_usd_per_1m": 0.10,
+      "cache_write_usd_per_1m": 2.50,
+      "output_usd_per_1m": 10.00,
+      "status": "active",
+      "source": "https://developers.openai.com/api/docs/pricing (checked 2026-12-22..23)"
+    },
+    {
+      "provider": "anthropic",
+      "model_id": "claude-haiku-5-5",
+      "tier": "small_fast_api",
+      "input_usd_per_1m": 0.10,
+      "cached_input_usd_per_1m": 0.01,
+      "cache_write_usd_per_1m": 0.125,
+      "output_usd_per_1m": 0.50,
+      "status": "active (<=100K prompt tier)",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing (checked 2026-12-22..23)"
+    },
+    {
+      "provider": "anthropic",
+      "model_id": "claude-sonnet-5-5",
+      "tier": "strong_executive_api",
+      "input_usd_per_1m": 2.00,
+      "cached_input_usd_per_1m": 0.10,
+      "cache_write_usd_per_1m": 2.50,
+      "output_usd_per_1m": 10.00,
+      "status": "active (replaced retired claude-sonnet-4-5)",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing (checked 2026-12-22..23)"
+    },
+    {
+      "provider": "anthropic",
+      "model_id": "claude-opus-5-5",
+      "tier": "frontier_executive_api",
+      "input_usd_per_1m": 4.00,
+      "cached_input_usd_per_1m": 0.20,
+      "cache_write_usd_per_1m": 5.00,
+      "output_usd_per_1m": 20.00,
+      "status": "active (replaced deprecated claude-opus-4-5)",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing (checked 2026-12-22..23)"
+    }
+  ],
+  "copilot_subscription_note": {
+    "provider": "github_copilot",
+    "billing_mode": "manual_monitoring_quota",
+    "standalone_api_compatible": false,
+    "implication": "Track requests/turns/wall-time/tokens separately when running OpenCode-mediated Tier-2 work; use direct pay-per-token API or local GPU rates for standalone Tier-1 cost-amortization curves."
+  }
+}

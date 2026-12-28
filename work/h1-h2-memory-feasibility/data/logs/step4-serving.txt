@@ -1,0 +1,202 @@
+=== Benchmarking Qwen/Qwen2.5-Coder-0.5B-Instruct ===
+{
+  "repo_id": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "status": "ok",
+  "loader_class": "AutoModelForCausalLM",
+  "architectures": [
+    "Qwen2ForCausalLM"
+  ],
+  "param_count": 494032768,
+  "param_count_b": 0.494,
+  "cold_load_to_gpu_s": 1.761,
+  "vram_after_load_gib": 0.928,
+  "peak_vram_allocated_gib": 3.453,
+  "total_gpu_vram_gib": 23.961,
+  "peak_host_ram_vmhwm_mib": 2226.79,
+  "contexts": {
+    "2048": {
+      "context_tokens": 2048,
+      "generated_tokens": 64,
+      "prefill_s": 0.0799,
+      "prefill_tok_per_s": 25640.61,
+      "total_gen_s": 1.1313,
+      "decode_s_est": 1.0515,
+      "decode_tok_per_s_est": 60.87,
+      "peak_vram_allocated_gib": 1.632,
+      "host_rss_mib": 1614.06,
+      "host_hwm_mib": 2226.79
+    },
+    "8192": {
+      "context_tokens": 8192,
+      "generated_tokens": 64,
+      "prefill_s": 0.1854,
+      "prefill_tok_per_s": 44193.34,
+      "total_gen_s": 1.0348,
+      "decode_s_est": 0.8495,
+      "decode_tok_per_s_est": 75.34,
+      "peak_vram_allocated_gib": 3.453,
+      "host_rss_mib": 1621.66,
+      "host_hwm_mib": 2226.79
+    }
+  },
+  "subprocess_wall_s": 7.6
+}
+=== Benchmarking Qwen/Qwen3-0.6B ===
+{
+  "repo_id": "Qwen/Qwen3-0.6B",
+  "status": "ok",
+  "loader_class": "AutoModelForCausalLM",
+  "architectures": [
+    "Qwen3ForCausalLM"
+  ],
+  "param_count": 596049920,
+  "param_count_b": 0.596,
+  "cold_load_to_gpu_s": 2.292,
+  "vram_after_load_gib": 1.11,
+  "peak_vram_allocated_gib": 4.422,
+  "total_gpu_vram_gib": 23.961,
+  "peak_host_ram_vmhwm_mib": 2648.58,
+  "contexts": {
+    "2048": {
+      "context_tokens": 2048,
+      "generated_tokens": 64,
+      "prefill_s": 0.0958,
+      "prefill_tok_per_s": 21381.86,
+      "total_gen_s": 1.2783,
+      "decode_s_est": 1.1825,
+      "decode_tok_per_s_est": 54.12,
+      "peak_vram_allocated_gib": 2.016,
+      "host_rss_mib": 1581.18,
+      "host_hwm_mib": 2648.58
+    },
+    "8192": {
+      "context_tokens": 8192,
+      "generated_tokens": 64,
+      "prefill_s": 0.3186,
+      "prefill_tok_per_s": 25711.06,
+      "total_gen_s": 1.6976,
+      "decode_s_est": 1.3789,
+      "decode_tok_per_s_est": 46.41,
+      "peak_vram_allocated_gib": 4.422,
+      "host_rss_mib": 1588.43,
+      "host_hwm_mib": 2648.58
+    }
+  },
+  "subprocess_wall_s": 9.1
+}
+=== Benchmarking Qwen/Qwen3.5-0.8B ===
+{
+  "repo_id": "Qwen/Qwen3.5-0.8B",
+  "status": "ok",
+  "loader_class": "AutoModelForMultimodalLM",
+  "architectures": [
+    "Qwen3_5ForConditionalGeneration"
+  ],
+  "param_count": 852985920,
+  "param_count_b": 0.853,
+  "cold_load_to_gpu_s": 20.897,
+  "vram_after_load_gib": 1.617,
+  "peak_vram_allocated_gib": 5.661,
+  "total_gpu_vram_gib": 23.961,
+  "peak_host_ram_vmhwm_mib": 3316.73,
+  "contexts": {
+    "2048": {
+      "context_tokens": 2048,
+      "generated_tokens": 64,
+      "prefill_s": 0.2865,
+      "prefill_tok_per_s": 7148.02,
+      "total_gen_s": 1.7821,
+      "decode_s_est": 1.4955,
+      "decode_tok_per_s_est": 42.79,
+      "peak_vram_allocated_gib": 2.737,
+      "host_rss_mib": 3312.19,
+      "host_hwm_mib": 3312.19
+    },
+    "8192": {
+      "context_tokens": 8192,
+      "generated_tokens": 64,
+      "prefill_s": 0.9394,
+      "prefill_tok_per_s": 8720.47,
+      "total_gen_s": 1.9763,
+      "decode_s_est": 1.0369,
+      "decode_tok_per_s_est": 61.72,
+      "peak_vram_allocated_gib": 5.661,
+      "host_rss_mib": 3316.73,
+      "host_hwm_mib": 3316.73
+    }
+  },
+  "subprocess_wall_s": 34.79
+}
+=== Benchmarking allenai/DR-Tulu2-4B ===
+{
+  "repo_id": "allenai/DR-Tulu2-4B",
+  "status": "ok",
+  "loader_class": "AutoModelForMultimodalLM",
+  "architectures": [
+    "Qwen3_5ForConditionalGeneration"
+  ],
+  "param_count": 4539265536,
+  "param_count_b": 4.539,
+  "cold_load_to_gpu_s": 87.095,
+  "vram_after_load_gib": 8.55,
+  "peak_vram_allocated_gib": 12.836,
+  "total_gpu_vram_gib": 23.961,
+  "peak_host_ram_vmhwm_mib": 6015.25,
+  "contexts": {
+    "2048": {
+      "context_tokens": 2048,
+      "generated_tokens": 64,
+      "prefill_s": 0.5244,
+      "prefill_tok_per_s": 3905.25,
+      "total_gen_s": 2.35,
+      "decode_s_est": 1.8256,
+      "decode_tok_per_s_est": 35.06,
+      "peak_vram_allocated_gib": 9.777,
+      "host_rss_mib": 2728.16,
+      "host_hwm_mib": 6015.25
+    },
+    "8192": {
+      "context_tokens": 8192,
+      "generated_tokens": 64,
+      "prefill_s": 2.3618,
+      "prefill_tok_per_s": 3468.47,
+      "total_gen_s": 3.7404,
+      "decode_s_est": 1.3785,
+      "decode_tok_per_s_est": 46.43,
+      "peak_vram_allocated_gib": 12.836,
+      "host_rss_mib": 2736.85,
+      "host_hwm_mib": 6015.25
+    }
+  },
+  "subprocess_wall_s": 102.76
+}
+=== Benchmarking co-residency & sequential swap ===
+{
+  "exec_model": "allenai/DR-Tulu2-4B",
+  "mem_model_primary": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "mem_model_secondary": "Qwen/Qwen3.5-0.8B",
+  "coresident_4b_plus_0.5b": {
+    "status": "ok",
+    "vram_allocated_gib": 9.478,
+    "peak_vram_allocated_gib": 9.623,
+    "vram_free_remaining_gib": 13.155,
+    "host_rss_mib": 3231.8,
+    "host_hwm_mib": 6024.4
+  },
+  "coresident_4b_plus_0.87b": {
+    "status": "ok",
+    "vram_allocated_gib": 10.173,
+    "peak_vram_allocated_gib": 10.316,
+    "vram_free_remaining_gib": 12.452,
+    "host_rss_mib": 3318.94,
+    "host_hwm_mib": 6024.4
+  },
+  "sequential_swap": {
+    "status": "ok",
+    "unload_s": 0.251,
+    "warm_reload_4b_s": 9.028,
+    "warm_reload_0.5b_s": 2.323,
+    "peak_host_ram_vmhwm_mib": 7441.41
+  }
+}
+Wrote work/h1-h2-memory-feasibility/data/benchmarks/serving.json

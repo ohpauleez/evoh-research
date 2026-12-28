@@ -1,0 +1,160 @@
+{
+  "schema": "evoh.item2a.validation/v3",
+  "timestamp_utc": "2026-12-28T21:55:41Z",
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "json_validity_and_completeness",
+      "ok": true,
+      "detail": {
+        "parsed": [
+          "environment.json",
+          "mem1-1.5b-local.json",
+          "mem1-4b-runpod.json",
+          "metis-guards.json",
+          "metis-tf527-parity.json",
+          "networkidbd-lora.json",
+          "networkidbd-scalar.json",
+          "readiness-summary.json",
+          "runpod-runs.json"
+        ],
+        "bad": [],
+        "missing": []
+      }
+    },
+    {
+      "name": "python_compile_and_math_unit_checks",
+      "ok": true,
+      "detail": {
+        "py_count": 11,
+        "errors": [],
+        "kl_unit_ok": true,
+        "strict_em_ok": true
+      }
+    },
+    {
+      "name": "step2_metis_tf527_parity_and_9_guards",
+      "ok": true,
+      "detail": {
+        "parity": {
+          "same_version_wrapper_vs_stock_qwen35_max_abs_logit_diff": 0.0,
+          "same_version_cached_decode2_max_abs_logit_diff": 0.0,
+          "same_version_wrapper_bit_exact": true,
+          "cross_version_overall_max_abs_logit_diff": 0.226562,
+          "cross_version_overall_mean_abs_logit_diff": 0.031561,
+          "cross_version_min_cosine_similarity": 0.9998485,
+          "cross_version_drift_root_cause": "Upstream transformers==5.27.1 upgraded Qwen3_5GatedDeltaNet.torch_chunk_gated_delta_rule (FP32 l2norm matching FLA kernel + torch.linalg.solve_triangular), introducing 1-ULP BF16 delta at non-Metis linear-attention layer 0 (hs[0]=0.0, hs[1]=0.001953) that accumulates to max_abs_logit_diff=0.226562 (mean=0.031561, cos=0.99985) across 32 layers with 100% top-1 argmax parity and exact recall parity; same-version prefill and cached decode diffs against stock Qwen3_5TextModel are both 0.0.",
+          "top1_argmax_match_rate": 1.0,
+          "answer_exact_match_rate": 1.0,
+          "recall_phases_exact_match": true,
+          "missing_keys": 0,
+          "unexpected_keys": 0,
+          "active_memory_layer_count": 8,
+          "state_tensor_count": 16,
+          "only_state_and_key_state_serialized": true,
+          "eval_frozen_guard_passed": true,
+          "lifecycle_checks": {
+            "recalled_orion_after_commit": true,
+            "forgot_orion_after_reset": true,
+            "recalled_orion_after_restore": true,
+            "empty_has_no_orion": true
+          },
+          "five_fact_parity_tf540_vs_tf527": {
+            "tf540_pre_overwrite_recall": "1/5",
+            "tf527_pre_overwrite_recall": "1/5",
+            "tf540_fact2_updated": false,
+            "tf527_fact2_updated": false
+          }
+        },
+        "guards": {
+          "schema": "evoh.item2a.metis_guards/v2",
+          "timestamp_utc": "2026-12-23T21:39:19Z",
+          "all_guards_passed": true,
+          "singleton_state_intact_after_b2_eval_frozen_generate": true,
+          "b2_answers": [
+            "The answer is ORION-7391.",
+            "The answer is ORION-7391."
+          ],
+          "generate_commit_memory_blocked": true,
+          "atomic_restore_bad_snapshot_rejected": true,
+          "state_intact_after_bad_restore": true,
+          "atomic_restore_partial_key_rejected": true,
+          "state_intact_after_partial_key_restore": true,
+          "atomic_restore_mismatched_batch_rejected": true,
+          "state_intact_after_mismatched_batch_restore": true,
+          "atomic_restore_meta_conversion_failure_rejected": true,
+          "state_intact_after_meta_conversion_failure": true,
+          "apply_dtype_transfer_moved_state_and_recalled": true,
+          "answer_after_apply_dtype_roundtrip": "The answer is ORION-7391.",
+          "mismatched_multibatch_read_blocked": true,
+          "train_eval_propagated_to_wrappers": true
+        }
+      }
+    },
+    {
+      "name": "step3_networkidbd_gates_xor_and_trials",
+      "ok": true,
+      "detail": {
+        "gate1_passed": true,
+        "linear_alpha_ratio": 167.267333,
+        "glyph_alpha_ratio": 24.094667,
+        "xor_alpha_ratio": 52.214333,
+        "xor_zero_pred_mse_0_15": true,
+        "xor_signal_only_mse": 0.162885,
+        "trial_a_variant_count": 8,
+        "trial_b_variant_count": 6
+      }
+    },
+    {
+      "name": "step4_mem1_1.5b_local_adapter_and_unwarped_eval",
+      "ok": true,
+      "detail": {
+        "exists": true,
+        "sha256_match": true,
+        "unwarped_sampling_verified": true
+      }
+    },
+    {
+      "name": "step5_mem1_4b_runpod_adapter_teardown_and_spend",
+      "ok": true,
+      "detail": {
+        "local_adapter_exists": true,
+        "sha256_match": true,
+        "teardown_verified": true,
+        "total_spend_usd": 5.49
+      }
+    },
+    {
+      "name": "markdown_links_resolve",
+      "ok": true,
+      "detail": {
+        "broken": []
+      }
+    },
+    {
+      "name": "secret_scan_clean",
+      "ok": true,
+      "detail": {
+        "hits": []
+      }
+    },
+    {
+      "name": "git_hygiene_and_storage_cap",
+      "ok": true,
+      "detail": {
+        "tooling_ignored": true,
+        "diff_check_ok": true,
+        "bad_binary_files_in_work": [],
+        "tooling_gib": 40.369,
+        "cap_gib": 100.0
+      }
+    },
+    {
+      "name": "readiness_summary_matches_raw_jsons",
+      "ok": true,
+      "detail": {
+        "mismatches": []
+      }
+    }
+  ]
+}

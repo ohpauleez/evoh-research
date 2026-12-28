@@ -223,6 +223,20 @@ Identify critical properties before choosing formal tools. Keep claims connected
 - Implementation schedule and research horizon for the selected first milestone: unchanged OpenCode on validated development tasks with independent outcomes, raw traces and full-cost records, followed by an experience-reuse comparison.
 - The initial source map resolved “cg-harness” to MIT CSAIL's `harness-cg`, also the concept's linked neurosymbolic-harness paper; future work should use that canonical identity.
 - Which additional candidate experiments should become separate work items after the initial research foundation.
+- **Isolated H1+H2 research track (approved 2026-12-22):** Distinct, isolated effort focused specifically on H1 (experience-driven computation vs. equal-budget immediate inference, retention vs. plasticity, amortization) and H2 (small adaptive models as memory vs. non-parametric episodic retrieval and structured procedural documents), grounded in `concept.md`, `work/research-hypothesis-map/`, and `docs/lit-survey-and-experimental-review.md`, intentionally ignoring `evoh-a` and `evoh-b` results.
+  - **Scope & mechanisms:** Keep all four H2 adaptive-model families as separate update locations — gradient parametric (MeMo/LoRA/Sleep), native dynamic memory state with frozen weights (Metis/TTT/Titans), compact context state (MEM1), and online continual learning (NetworkIDBD/plasticity) — compared against mandatory non-parametric baselines (no-memory, H1 equal-compute immediate inference, episodic RAG, REM/ExpeL/ACE structured procedural documents, shuffled-experience and DEV-only oracle-retrieval diagnostics).
+  - **Compute & model pool:** Hybrid local + cloud split. Local workstation exposes an AMD Radeon RX 7900 XTX (`gfx1100`, 24 GiB VRAM) via `/dev/dxg` and ROCm (`/opt/rocm`) on WSL2 (32 logical CPUs, ~15.5 GiB WSL2 RAM visible) for serving and prototyping; larger training/evaluation runs (and Item 1 probes where local ROCm is problematic or Cloud CUDA is materially advantageous) use rented CUDA GPUs on AWS EC2, RunPod, or Vast.ai (e.g., L40 48 GB or RTX PRO 6000 MAX-Q), accounted separately. Recent local models include Muse Glimmer 1.5 (30B) and Ai2 DR-Tulu-2 (4B); Item 1 (`h1-h2-memory-feasibility`) proposes concrete memory-model and weak/strong executive candidates.
+  - **Architecture & two-tier evaluation:** Start with a standalone executive harness behind a unified memory-service contract (pluggable into OpenCode later), evaluated first on a fast, high-power Tier-1 controlled longitudinal coding/API-evolution suite and then on Tier-2 grounded repository-SE transfer.
+  - **2026-12-23 operator refinements (after Item 1 closeout):**
+    - Split Item 2 into **Item 2a (`h1-h2-model-mechanisms-build`)** and **Item 2b (`h1-h2-protocol-and-tier1-suite`)**.
+    - Standardize all new experiment/analysis code on **`transformers==5.27.1`** and port **`IAAR-Shanghai/Metis-4B`** onto `transformers 5.27.1` with strict parity verification against `5.4.0`; include `Metis-4B` in Tier 1.
+    - Build and run a faithful **1B–4B MEM1** multi-turn RL (`<IS>` state-consolidation) implementation both **locally on RX 7900 XTX ROCm (1.5B–1.7B GRPO+LoRA)** and **on RunPod CUDA (3B–4B, credentials/tooling to be supplied)**.
+    - Implement faithful **NetworkIDBD** (validated on noisy-feature / NoisyMNIST selectivity) and trial it both on a **lightweight memory gating/value head** and as an **experimental normalized meta-step-size optimizer on LoRA adapters**.
+    - Build **Tier 1 in Python**, evaluate **`github-copilot/gpt-6-luna`**, **`github-copilot/gpt-6.1-sol`**, and a **local 4B executive (`Qwen/Qwen3-4B`)**, and build an **OpenCode V2 plugin** supporting all required agent-memory interactions during `opencode run` (with `headless-cli` fallback if needed).
+  - **Documented unqueued follow-on horizon (Items 3–5 — NOT currently queued in Pending Work):**
+    - *Item 3 (unqueued):* Tier-1 **fixed-bank attribution study** — head-to-head comparison of no-memory, H1 equal-compute immediate inference, RAG, structured procedural documents, and feasible H2 model-memory arms across weak/strong recipients, plus DEV-only oracle-retrieval diagnostics, measuring newly solved cases separately from memory-induced regressions and mid-stream fact correction.
+    - *Item 4 (unqueued):* Tier-1 **closed-loop long-horizon study** — longitudinal own-experience accumulation measuring forgetting, retrieval dilution, fact/API correction, late-stream fresh-learning plasticity / primacy-bias probes, replay capacity vs. replay ratio, Sleep/NetworkIDBD consolidation, and complete-cost amortization curves.
+    - *Item 5 (unqueued):* **Tier-2 grounded repository-SE transfer** — validate surviving Tier-1 mechanisms on real repository maintenance tasks (independent of `evoh-a`/`evoh-b`) and optionally expose winning backends through an OpenCode V2 plugin adapter.
 
 # Completed Work
 
@@ -236,111 +250,13 @@ Identify critical properties before choosing formal tools. Keep claims connected
 - [concurrency-grader-audit](work/concurrency-grader-audit/README.md) — Resolved the supplied review's findings, qualified CON1-v2 and six exact-candidate regrades, shared lifecycle/text capture and compact checkpoints. Twenty-nine zero-provider controller cases, eleven integrity controls and thirty-two byte-exact historical tree round-trips pass; independent outcome review accepted the audit and daily-memory handoff.
 - [evoh-a-pilot](work/evoh-a-pilot/) & [prototypes/evoh-a](prototypes/evoh-a/HANDOFF.md) — Built an initial naive evolutionary harness for baseline comparisons, "Prototype A" (OpenCode v2.4.4 gateway, bitemporal store, Harness2 sequential port, B1/B2/B3 hooks, author study, symptom probe); frozen as historical artifact after live pilot, author study, and lean author study (126 recorded runs).
   * [evoh-p-track](work/evoh-p-track/README.md) — Extensions of the "Prototype A" work; Completed parallel track P1–P3 and 6-hour Phase 4 + Phase 4b pilot: daily memory tool (`evoh daily`), Belief/Progress/Experience extensions, T1 signal calibration (174 rows / 33 tasks), task supply & frozen DEV/HOLDOUT/VAULT manifest (`work/evoh-p-track/assignment/manifest.json`), and Phase 4 studies (RQ-A1, Experience 2×2, RQ-A2).
+- [evoh-b implementation](prototypes/evoh-b/HANDOFF.md) — Built "Prototype B" (`prototypes/evoh-b/`) from the [design specification](docs/evoh_prototypeB.md) (rev. 2.2), an archive-based evolutionary harness with OpenCode plugin, Python sidecar, TLA+-checked immutable state commits, Bubblewrap sandboxing, C10/C11 hooks, and general-harness configuration/TaskSpec support. Completed L1 review remediations and live L2/L3 qualification across [2026-12-09 L2 checks](work/evoh-b/live-qual-20261209/README.md) ($16.86: C10 and two-block stream inheritance), [2026-12-10 lifecycle evaluation](work/evoh-b/live-lifecycle-20261210/README.md) ($78.58: C11 program states, forced vs. B3 ablations, and improver-library lifecycle), and [2026-12-11 review remediation & Steps 7–9](work/evoh-b/review-remediation-20261211.md) ($20.72: [B1 v2 L3](work/evoh-b/b1-l3-20261211-r2/README.md) completed 9/9 analyses at mean $0.222; [Opus `#high` vs. `#xhigh` replay](work/evoh-b/opus-replay-20261211/README.md) achieved 0.45× cost with tied outcomes on 5/6 pairs and became the default improver author; [2-block live check](work/evoh-b/live-check-20261211/README.md) produced the first stream-authored lessons and 3 `intervention-supported` components via add-one contrasts).
+  * **Daily-work tranche, remediation & harness gate redesign (2026-12-16)** — Hardened daily capture/distillation/resume, privacy, operator-confirmed dispatch, foreground-aware scheduling, git-identity/personal memory, declared task environments, and bounded recommendations at zero provider spend ([handoff §1e–§1g](prototypes/evoh-b/HANDOFF.md), [daily contract](prototypes/evoh-b/DAILY_CONTRACT.md), [install guide](prototypes/evoh-b/INSTALL.md)). Remediated all read-only review findings (1 Critical, 5 unintended stream-lane changes, 14 High, ~45 Medium/Low), restoring C10 replay parity (`docs/evoh_prototypeB.md` Appendix G), and replaced the miscalibrated daily promotion gate with an exact permutation test under Luna `#medium` (3 trials, looks at 12/20/30 tasks, immutable accumulated evidence, daily-model insight and transfer report, ~$6–8 expected per candidate; Appendix H). Not a production-readiness or retained-learning claim.
+  * [evoh-b LID evaluation](work/evoh-b/lid-eval/README.md) (2026-12-17 to 2026-12-22) — Tested whether `harness-cg`'s locally in-distribution (LID) hypothesis holds in `evoh-b`'s adaptation (explicit C11 programs + hooks), along with causal contribution (L4), retained improvement on held-out tasks (L5), and compositional generalization, using a fresh sealed prospective pool of single faults and composites ([literature](work/evoh-b/lid-eval/literature.md), [pre-registration](work/evoh-b/lid-eval/protocol/preregistration.md)). Across Stage A ($70.22), pre-Stage-B program hooks and probe-mode updates, Stage A′ ($14.62), Pilot B ($9.13), and Stage B Slices 1–4 (S2 dropped), the pre-registered verdict is **Falsified (Condition 2, micro family)** ([final report](work/evoh-b/lid-eval/results/stage-b/final.md)): Condition 1 and transfer (LID-3a) hold, while program sub-calls lose reliability on new tasks (exploratory HOLDOUT probe points to generator shift), whole-file context beats bounded slices (reversing LID-5), and no mechanism (LID-4), composition (CG-1), causal (CAUS-1/CAUS-2), or retained-learning (RET-1:s1, +0.025) claim was shown. Re-sealed task pools and repaired committed task archives are retained while raw evaluation results were deleted ([data record](work/evoh-b/DATA.md)).
+- [h1-h2-memory-feasibility](work/h1-h2-memory-feasibility/README.md) — Isolated H1+H2 feasibility foundation: audited all four H2 adaptive-memory families + mandatory non-parametric/H1 baselines (15 newly archived primary PDFs, 44 verified SHA-256 hashes), evaluated <=4B/<=1B memory models plus Muse Glimmer 1.5 (30B), Ai2 DR-Tulu-2 (4B), and NVIDIA Nemotron Dory2.0 (4B), measured live local WSL2 ROCm (`gfx1100` RX 7900 XTX) serving, co-residency/swap, <=1B LoRA (7.45 s/64 pairs), Sleep-proxy, live `Metis-4B` native state (under `transformers==5.4.0`, 16.02 MiB fixed state), MEM1 `<IS>` overhead, and NetworkIDBD+CBP at $0.00 cloud spend and 29.54 GiB storage, and delivered the unified full-cost/parametric amortization model, Go/No-Go Matrix, standalone Memory-Service Contract draft, and Item 2 handoff. Independent fresh-context review accepted (`accomplished`).
+- [h1-h2-model-mechanisms-build](work/h1-h2-model-mechanisms-build/README.md) — Unified `transformers==5.27.1` mechanism engineering, parity, faithfulness gates, and bounded trials (strictly isolated from `evoh-a`/`evoh-b`, `32.50 GiB` < `100 GiB` under gitignored `tooling/`, `~$5.49` cumulative est. RunPod spend < `$15`, `0` pods / `0` volumes remaining): (1) ported `Metis-4B` onto `transformers==5.27.1` with `0` missing/unexpected keys, `0.0` same-version prefill/decode parity, `100%` (`4/4`) top-1 argmax & character-exact answer parity vs. `5.4.0` (`3.76×` faster commit, operator-accepted `0.2266` upstream FP32 `l2norm` BF16 drift), and all 9 hardened state-isolation/staged-atomicity/`_apply()` guards verified (**promoted**); (2) built faithful `ScalarNetworkIDBD` + verbatim Dohare Eq. (1) CBP passing all 3 Gate 1 streams vs. 6-LR sweeps including provably linearly inseparable `NoisyXOR64x64` (`sig_mse=0.1629`, `52.21×` alpha ratio, `1.01%` outer leakage) and proving `19×–100×` lower counterfactual distractor sensitivity in Trial A (**promoted** for gating heads), while honestly rejecting unpreconditioned `NormalizedMetaStepLoRAOptimizer` in Trial B (`0.000` recall); (3) built faithful multi-turn MEM1 RL (clipped tokenwise Schulman KL, exact rollout token IDs, `TagStoppingCriteria`, strict `p == g` EM, verified `top_k=0` / `active_logits_processors=[]` on local 1.5B unlocking `K=2: 0.0000 → 0.5000` sub-acc / `0.4167` EM with `0.0%` KL clipping as diagnostic comparator; RunPod H100 `Qwen/Qwen3-4B` `0.5833 → 0.7639` sub-acc / `0.4167 → 0.6667` EM, `9` wins / `0` regressions, `K=4: 0.9167` EM, `K=8: 0.37×` peak tokens — **promoted** as primary Family-3 arm). Delivered [`mechanism-readiness-report.md`](work/h1-h2-model-mechanisms-build/mechanism-readiness-report.md), resolved all Item 1 bookkeeping items, passed 10/10 tightened validator checks, and closed out after independent `review-work` + `gpt-6.1-sol#high` audits and `$0.00` local closeout fixes.
+- [h1-h2-protocol-and-tier1-suite](work/h1-h2-protocol-and-tier1-suite/README.md) — Isolated H1+H2 experimental infrastructure & pre-registration natively on `transformers==5.27.1` and `opencode v2.4.5` (`40.30 GiB < 100 GiB` under gitignored `tooling/`, `$0.00` cloud GPU spend, `$0.070554` reconciled paid DEV smoke spend across 8 calls, zero HOLDOUT/VAULT exposure): delivered (1) dual-token `RLock`-serialized 8-operation Memory-Service HTTP sidecar covering all non-parametric baselines (incl. BM25 + MIT `BAAI/bge-small-en-v1.5` dense RRF) and all 6 live ROCm GPU adaptive backends (`memo_lora_0.5b` 3-stage, `sleep_replay_0.5b`, `networkidbd_gating`, `mem1_4b`/`mem1_1.5b` 0-VRAM frozen CPU queries, `metis_4b` w/ empty-state snapshot fix); (2) strict TypeScript OpenCode V2 memory plugin (`@opencode/plugin@2.4.5`, exact `memory_query`/`memory_status` IDs, `ctx.shell.hook("create.before")` `bwrap` filesystem isolation preserving realistic `online_logged` networking, `era` & `retrieval_decisions` wiring, hard input-char & complete `cache.write`+`reasoning` shadow-USD guards), hardened `/grader_ro`+`/grader_out` oracle grader, `GPUCoordinator` stateful `metis_4b` swap + `SIGKILL` restore, symmetrical local & paid H1 multi-attempt controllers, and unit-tested `headless-cli` fallback; (3) 108-episode Python Tier-1 longitudinal suite (`36` DEV / `48` HOLDOUT / `24` VAULT across 6 novel synthetic packages, `0/108` starter false passes, `108/108` gold passes in `0.157s` median, `28/28` migration/interference distractors rejected, exact Williams $2k=10$ balance and `34`/`14` retention gaps); (4) isolated [`tier2-transfer-boundary.md`](work/h1-h2-protocol-and-tier1-suite/tier2-transfer-boundary.md) and SHA-256-sealed [`preregistration-protocol.md`](work/h1-h2-protocol-and-tier1-suite/preregistration-protocol.md) + `data/protocol-spec.json`. Closed out after two independent `review-work` audits, `$0.00` accounting/grader/wiring remediations, and 10/10 hardened live `validate-artifacts.py` v2 pass.
 
 # Pending Work
 
-**2026-12-17 final evoh-b evaluation (in progress):** [`work/evoh-b/lid-eval/`](work/evoh-b/lid-eval/README.md)
-tests whether the locally in-distribution (LID) hypothesis of harness-cg holds in evoh-b's adaptation (explicit,
-evolved C11 programs instead of trained orchestration), and measures causal contribution (L4), retained improvement on
-held-out tasks (L5) and compositional generalization. Operator decisions:
-- spend $100 first (Stage A), then review; plan for under $500 in total, with a slice of every evaluation (two DEV
-  streams, a faithful Harness² stream, recursion arms on held-out tasks);
-- a fresh, sealed held-out pool of single faults and composites (`PROSPECTIVE` split) for the primary tests; the
-  existing 12 HOLDOUT tasks as a secondary set; VAULT unused;
-- three more seed programs with ground-truth oracles, and seed programs as inheritable tree components;
-- add-ons: the faithful Harness² comparator stream and in-stream randomized lesson inclusion.
-
-The [evaluation literature](work/evoh-b/lid-eval/literature.md) records the Asta searches (2026-12-17) behind the
-design; its 2026 sources are abstract-level and not yet in the source register.
-
-Status (2026-12-18): Phase 0a built, reviewed twice and tested; Stage A complete at $70.22 with a feasibility-only
-[checkpoint](work/evoh-b/lid-eval/checkpoint.md). Four of five go criteria hold; the fifth fails because programs
-are rarely exercised in natural use (≈ 0.3 LM sub-calls per run, no program edited by any editor), so Condition 2 of
-the LID hypothesis needs a different test before Stage B. Stage B waits for the operator's decisions.
-
-Status (2026-12-19): the pre-Stage-B round adjusted the program integration (semantic sub-tasks, harness-driven
-program hooks, editor program authoring; new stream epoch) and added program probe mode as the primary Condition-2
-measurement ([plan](work/evoh-b/lid-eval/pre-stage-b-plan.md)); two reviews, all findings fixed. Stage A′ ($14.62;
-[checkpoint](work/evoh-b/lid-eval/checkpoint-a-prime.md)): Condition 2 is now measurable but not powered (LID-2
-expected inconclusive unless effects are small); LID-1 AUC 0.757; stream task cost $1.83. Stage B waits for the
-operator.
-
-Status (2026-12-19, later): pilot B ($9.13; [analysis](work/evoh-b/lid-eval/pilot-b/analysis.md)) ran 21 much harder
-tasks: harnesses separate there, but `h0p` (programs plus hooks) never beat `h0` and lost on 4 tasks; whole-file
-sub-call inputs beat bounded ones (against LID-5); composing independent faults adds no difficulty; hard-task streams
-are slow (2+ hours per block). Stage B waits for the operator's decisions on the fixes and design changes listed
-there.
-
-Status (2026-12-20): the pre-Stage-B decisions are carried out ([record](work/evoh-b/lid-eval/pre-stage-b-decisions.md)):
-the `h0p` loss did not replicate; the harness fixes and their review fixes define the final epoch; the probe-only
-panel is sealed; re-qualification holds (LID-1 0.734; Condition 2 measurable, not powered). Stage B waits for the
-operator's go and the open items in the [Stage B runbook](work/evoh-b/lid-eval/stage-b-runbook.md).
-
-Status (2026-12-20): Stage B runs in slices after the freeze. Slice 1 ($18.14;
-[report](work/evoh-b/lid-eval/results/stage-b/slice-1.md)): **Condition 2 of the LID hypothesis is falsified** in
-evoh-b's adaptation (program sub-calls are materially less reliable on new tasks), and **locality is not the active
-ingredient** (whole-file context helps); composition itself costs the sub-calls little. The executor-run tests
-(Condition 1, programs induce LID, CG-1) and the evolution tests (streams) are not yet run. Slice 2 ($16.39; [report](work/evoh-b/lid-eval/results/stage-b/slice-2.md);
-total $138.56): best-of-4, prep, paused recursion and the `stock`/`h0p-nohooks` arms dropped; the seed-arm evaluation
-that decides Condition 1 is 10% done; an exploratory HOLDOUT probe points to a generator shift behind the Condition-2
-drop. Slice 3a (2026-12-22): **Condition 1 and transfer hold** (the executor stays in distribution on
-new tasks), while programs plus hooks do not induce LID (LID-4) and sub-call error does not explain the reward drop
-(LID-3b); the LID verdict will be Falsified (Condition 2, micro family). S1′ is complete. Slice 3b: retained improvement (RET-1:s1, +0.025) and causal
-contribution (CAUS-1) are not shown. Spend $231.40 of $500. **Stage B closed (2026-12-22; S2 dropped):** the final
-pre-registered verdict is **Falsified (Condition 2, micro family)**, with Condition 1 and transfer holding and no
-mechanism, composition, causal or retention claim shown ([final report](work/evoh-b/lid-eval/results/stage-b/final.md)). Only the tasks are kept (re-sealed for publication); the result data were deleted, and the committed task
-archives that an earlier path-normalization had altered were repaired ([data record](work/evoh-b/DATA.md)).
-
-**2026-12-16 harness gate redesign:** compared the daily harness gate with EvoHarness-RL, Harness2 and harness-cg,
-none of which has a promotion gate, and simulated the 12-16 gate, which proved miscalibrated. Per the
-[gate plan](improve-gate-plan.md), the gate now:
-- decides under Luna `#medium` with an exact permutation test on mean change, 3 trials and looks at 12/20/30 tasks;
-- accumulates its evidence, which stays immutable once final;
-- adds a daily-model insight that is shown as data only, and a Luna-to-daily-model transfer report.
-
-Expected cost is about $6–8 per candidate. Stream-internal gates are unchanged and documented (design Appendix H).
-
-**2026-12-16 daily-work remediation:** a read-only review of the daily-work tranche found:
-- 1 Critical defect: scheduled jobs could import a repository's own `core` package;
-- 5 unintended stream-lane changes: C10 quiet passes, the C11 oracle, and harness files in deliverable diffs;
-- 14 High findings;
-- about 45 Medium and Low findings.
-
-All are fixed per the [remediation spec](improve-daily-fixes.md) and its six operator decisions:
-- report-based quiet test passes;
-- the C11 oracle follows the program;
-- graded harness-gate evidence;
-- repository config can only lower spend and tighten limits;
-- shell deny rules and terminal-only confirmation;
-- a new repository-identity scheme.
-
-Recorded C10 decisions again replay identically to `f2d3efb`. Results and remaining limits are in the
-[handoff](prototypes/evoh-b/HANDOFF.md) §1f/§7, the [daily contract](prototypes/evoh-b/DAILY_CONTRACT.md) and design
-Appendix G. This is still not a production-readiness or retained-learning result.
-
-**2026-12-16 daily-work tranche:** implemented the [daily improvement plan](improve-daily-plan.md) in
-`prototypes/evoh-b`, preserving the existing general-harness work. Daily capture/distillation/resume, privacy,
-spend estimates, honest check state, interactive capabilities and removal contracts are hardened. Added
-operator-confirmed dispatch, a durable foreground-aware scheduler, git-identity/personal memory, declared task
-environments and report/metric deliverables, and bounded recommendations with computed gates and rollback.
-Recommendations/imports do not modify stream state; stream-internal learning remains automatic. Qualification
-uses mock providers, real OpenCode/Git/Bubblewrap and fault controls at zero provider spend. Exact results and
-remaining limitations are in the [handoff](prototypes/evoh-b/HANDOFF.md) §1e/§7 and
-[daily contract](prototypes/evoh-b/DAILY_CONTRACT.md). Representative daily usefulness and real container-service
-qualification remain separate; this is not a production-readiness or retained-learning result.
-
-**2026-12-11 implementation-review update:** the [EvoH-B review remediation](work/evoh-b/review-remediation-20261211.md)
-addresses the six Steps 1–6 findings and the main-arm selection audit recommendations. It adds
-content-bound intervention evidence, continued-stream operation identities and spend-cap preservation.
-Focused and broad fast L1 checks, real Maven scoring and both end-to-end mock checks pass, with no paid calls. Steps 7–9 and the later
-research tranche remain pending; this update claims no new live usefulness or retained improvement. A second review's ten findings (intervention runs in the executor bank and fitness pools, repeated tasks in
-continued streams, reflection inputs with ablations off, frontmatter-aware stripping, cap order, the leave-one-out
-reference, add-one gating) are fixed with tests before the live check. Steps 7–9 then ran live ($18.73):
-- B1 v2 answered 8 of 9 recorded analyses after a root output-limit fix, but missed the completeness and cost gates;
-- Opus `#high` authored at 0.45× the cost of `#xhigh` with tied outcomes on 6 paired stages;
-- a 2-block stream produced its first own lessons through add-one contrasts.
-
-Opus `#high` is now the default improver author. After the B1 follow-ups, a second L3 run completed 9 of 9 analyses
-and named the decisive difference in 8, at a mean $0.222 ($1.99).
-
-- [evoh-b implementation](prototypes/evoh-b/HANDOFF.md) — Implement `prototypes/evoh-b/` from the [revised plan](docs/evoh_prototypeB.md) (revision 2.2) and operator decisions. **L1 remediation complete; L2 live checks passed (2026-12-09, $16.86 of the $75 budget; [report](work/evoh-b/live-qual-20261209/README.md)).** Phase 6 C10 and Phase 8 two-block qualification (a promoted generic parent, then agg k=2 from it) passed live; three defects found live (C10 against start-state failures, a genericity tag-marker mismatch, seeded credential left in kept gateway state) are fixed with tests. **Lifecycle evaluation of C11 programs and the improver library (2026-12-10, $78.58 of an approved $82; [report](work/evoh-b/live-lifecycle-20261210/README.md)):** every C11 call state ran live and the seed program was oracle-verified in natural use; forced ablations produced the only intervention evidence (B3 never bought an ablation: its trigger, B1 divergence, was 0 in every live context); a targeted check ran the improver lifecycle live from reflection through admission, retrieval, exposure and editor citation. Ten defects found live or while preparing live runs are fixed with tests, among them an idle block-end gateway losing its plugin, genericity layer 3 dropping skill descriptions and triggers, the B2 reflector seeing 500 characters of a diff, model-written lessons never retrieved, editor citations never detected, and a crash leaving seeded credentials and undercounting spend. Open: application and outcome association are shown by replay on the live data, not live; outcome association counts only a full pass; editors never wrote C11 programs. Two implementation reviews ([`review_a.md`](review_a.md): 13 findings; [`followup_review.md`](followup_review.md): 9 findings and 4 feedback-path gaps) were confirmed and remediated with tests on the production paths. The fixes cover: kernel-run code in Bubblewrap; one stream owner taking the lock before the ledger; immutable state versions plus a journal of commit-time model decisions (crash injection at every write, and a TLA+ model whose F1–F3 findings are fixed); persisted stream definitions with task-content digests; per-attempt artifacts; a budget envelope for executor-side sub-calls reserved before dispatch; delta-settled C10 continuations; oracle-gated C11 output; missing outcomes kept as missing; three-valued LID; task-level visibility rows; and improver-lesson channels. Remaining: the model-dependent L3 measurements (Phases 2–5) and the next tranche (agg-mode testing, persistent-archive streams, tuning visibility control, the experience bank and C11 programs). Deferred: TaskSpec stream tasks, PIT and conditioned-test purchases, sandboxing the executor's own shell; HOLDOUT/VAULT and causal levels 4–5 per `docs/evoh_prototypeB.md` §5.
+*(No pending work items currently queued; unqueued follow-on H1+H2 horizon Items 3–5 are documented above under Open decisions and ready for operator selection via `brainstorm`.)*

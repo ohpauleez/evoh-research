@@ -1,0 +1,76 @@
+{
+  "schema": "evoh.item2a.runpod_runs/v3",
+  "timestamp_utc": "2026-12-23T21:42:00Z",
+  "status": "completed",
+  "teardown_verified": true,
+  "spend_label": "combined_finalized_run1_plus_estimated_run2_reconciled_with_live_balance_and_day_bucket_billing",
+  "total_spend_usd": 5.49,
+  "total_spend_breakdown_usd": {
+    "run1_finalized_pod_billing": 1.7253,
+    "run1_finalized_volume_billing": 0.0038,
+    "run2_estimated_pod_and_storage_from_runtime_uptime_3081s": 3.76,
+    "run2_posted_day_bucket_billing_as_of_audit": 2.6019,
+    "total_posted_day_bucket_billing_as_of_audit": 4.3309,
+    "live_prepaid_balance_verified_at_audit_usd": 44.4634,
+    "implied_cumulative_balance_deduction_from_50_usd": 5.5366
+  },
+  "spend_cap_usd": 15.0,
+  "option_chosen": "Option A (direct SSH/SCP local adapter pull + immediate Pod and temporary Network Volume deletion)",
+  "remaining_account_resources_verified": {
+    "pods": 0,
+    "network_volumes": 0
+  },
+  "local_adapter_verification": {
+    "local_dir": "tooling/h1-h2-feasibility/item2a_artifacts/mem1/qwen3-4b-runpod-lora",
+    "safetensors_path": "tooling/h1-h2-feasibility/item2a_artifacts/mem1/qwen3-4b-runpod-lora/adapter_model.safetensors",
+    "remote_sha256": "983b8456434aba1838c05ea5a13260bdff364b6e759a94f09da8cc1c454ef53d",
+    "local_sha256": "983b8456434aba1838c05ea5a13260bdff364b6e759a94f09da8cc1c454ef53d",
+    "sha256_match": true
+  },
+  "runs": [
+    {
+      "run_label": "run1_initial_pre_remediation_superseded",
+      "pod_id": "0f2oxiig93lqtn",
+      "volume_id": "9oqo1z2509",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "data_center": "US-MO-1",
+      "hourly_rate_usd": 4.39,
+      "observed_uptime_s": 1406,
+      "finalized_pod_billing_usd": 1.7253,
+      "finalized_volume_billing_usd": 0.0038,
+      "delete_pod_status": 204,
+      "delete_vol_status": 204,
+      "note": "Superseded by run2 after adversarial review remediated tokenwise KL, strict exact-match scoring, exact rollout token IDs, harder K in {3,4} train mix, and 192-tok K=8 cap."
+    },
+    {
+      "run_label": "run2_requalified_v2_authoritative",
+      "pod_id": "4b4n8bottyxe2w",
+      "volume_id": "nuff144r5s",
+      "failed_l40s_attempt_cleaned_vol_id": "0hkp5ja847",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "cloud": "SECURE",
+      "data_center": "US-MO-1",
+      "template_id": "runpod-torch-v280",
+      "image": "runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404",
+      "cuda_version": "13.2",
+      "hourly_rate_usd": 4.39,
+      "created_at_utc": "2026-12-23T19:49:09Z",
+      "deleted_at_utc": "2026-12-23T20:40:25Z",
+      "utc_wall_elapsed_s": 3076,
+      "observed_runtime_uptime_s": 3081,
+      "estimated_spend_usd": 3.76,
+      "posted_day_bucket_pod_billing_usd": 2.5981,
+      "posted_day_bucket_vol_billing_usd": 0.0038,
+      "delete_pod_status": 204,
+      "delete_vol_status": 204,
+      "verified_absent_via_list_pods": true,
+      "verified_absent_via_list_network_volumes": true,
+      "model_id": "Qwen/Qwen3-4B",
+      "transformers_version": "5.27.1",
+      "sampling_config_disclosure": "Executed with temperature=1.0, top_p=1.0 under Qwen/Qwen3-4B's inherited HF generation_config.json default top_k=20 (repetition_penalty=1.0 / none). Following cross-model review, src/mem1_grpo.py was additionally hardened with explicit top_k=0 and zero-logits-processor verification (verified live on local 1.5B); operator approved keeping this verified Run 2 4B adapter without additional cloud spend.",
+      "metrics_json": "work/h1-h2-model-mechanisms-build/data/mem1-4b-runpod.json",
+      "log_file": "work/h1-h2-model-mechanisms-build/data/logs/step5-mem1-4b-runpod.txt",
+      "note": "EU-NL-1 L40S returned 400 no capacity (temp vol 0hkp5ja847 deleted immediately); fell back to operator-authorized H100 US-MO-1. Uptime includes ~14 min idle window while operator's local PC rebooted."
+    }
+  ]
+}

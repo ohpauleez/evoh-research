@@ -1,0 +1,742 @@
+{
+  "schema": "evoh.item2a.networkidbd_lora/v1",
+  "timestamp_utc": "2026-12-23T21:19:09Z",
+  "note": "Experimental project-authored cross-entropy LoRA extension (NormalizedMetaStepLoRAOptimizer), explicitly NOT verbatim Oak Lab scalar NetworkIDBD.",
+  "model_id": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "transformers_version": "5.27.1",
+  "device": "AMD Radeon RX 7900 XTX",
+  "peak_vram_allocated_gib": 1.9692,
+  "seeds": [
+    101,
+    202,
+    303
+  ],
+  "epochs_per_phase": 6,
+  "batch_size": 8,
+  "total_wall_s": 147.87,
+  "variants": {
+    "sgd": {
+      "p1_acc_after_p1": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "p2_overwrite_acc_after_p2": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "p2_stale_old_rate_after_p2": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "p1_unchanged_retention_after_p2": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "phase3_new_acc": {
+        "mean": 0.0104,
+        "std": 0.018013
+      },
+      "p2_overwrite_retention_after_p3": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "p1_unchanged_retention_after_p3": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "total_wall_s": {
+        "mean": 8.1,
+        "std": 1.391044
+      },
+      "runs": [
+        {
+          "variant": "sgd",
+          "seed": 101,
+          "phase1_train": {
+            "steps": 24,
+            "final_loss": 2.37495,
+            "mean_loss": 4.23615,
+            "wall_s": 3.382
+          },
+          "phase2_train": {
+            "steps": 24,
+            "final_loss": 1.16113,
+            "mean_loss": 2.43923,
+            "wall_s": 1.842
+          },
+          "phase3_train": {
+            "steps": 24,
+            "final_loss": 1.11448,
+            "mean_loss": 2.47578,
+            "wall_s": 1.759
+          },
+          "p1_acc_after_p1": 0.0,
+          "p2_overwrite_acc_after_p2": 0.0,
+          "p2_stale_old_rate_after_p2": 0.0,
+          "p1_unchanged_retention_after_p2": 0.0,
+          "phase3_new_acc": 0.0,
+          "p2_overwrite_retention_after_p3": 0.0,
+          "p1_unchanged_retention_after_p3": 0.0,
+          "total_wall_s": 9.706
+        },
+        {
+          "variant": "sgd",
+          "seed": 202,
+          "phase1_train": {
+            "steps": 24,
+            "final_loss": 2.25136,
+            "mean_loss": 4.26999,
+            "wall_s": 1.881
+          },
+          "phase2_train": {
+            "steps": 24,
+            "final_loss": 1.17093,
+            "mean_loss": 2.3525,
+            "wall_s": 1.82
+          },
+          "phase3_train": {
+            "steps": 24,
+            "final_loss": 1.1955,
+            "mean_loss": 2.38926,
+            "wall_s": 1.806
+          },
+          "p1_acc_after_p1": 0.0,
+          "p2_overwrite_acc_after_p2": 0.0,
+          "p2_stale_old_rate_after_p2": 0.0,
+          "p1_unchanged_retention_after_p2": 0.0,
+          "phase3_new_acc": 0.0,
+          "p2_overwrite_retention_after_p3": 0.0,
+          "p1_unchanged_retention_after_p3": 0.0,
+          "total_wall_s": 7.273
+        },
+        {
+          "variant": "sgd",
+          "seed": 303,
+          "phase1_train": {
+            "steps": 24,
+            "final_loss": 2.31749,
+            "mean_loss": 4.28769,
+            "wall_s": 1.912
+          },
+          "phase2_train": {
+            "steps": 24,
+            "final_loss": 1.04997,
+            "mean_loss": 2.32523,
+            "wall_s": 1.821
+          },
+          "phase3_train": {
+            "steps": 24,
+            "final_loss": 1.12872,
+            "mean_loss": 2.69289,
+            "wall_s": 1.773
+          },
+          "p1_acc_after_p1": 0.0,
+          "p2_overwrite_acc_after_p2": 0.0,
+          "p2_stale_old_rate_after_p2": 0.0,
+          "p1_unchanged_retention_after_p2": 0.0,
+          "phase3_new_acc": 0.0312,
+          "p2_overwrite_retention_after_p3": 0.0,
+          "p1_unchanged_retention_after_p3": 0.0,
+          "total_wall_s": 7.321
+        }
+      ]
+    },
+    "adamw": {
+      "p1_acc_after_p1": {
+        "mean": 0.0729,
+        "std": 0.047757
+      },
+      "p2_overwrite_acc_after_p2": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "p2_stale_old_rate_after_p2": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "p1_unchanged_retention_after_p2": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "phase3_new_acc": {
+        "mean": 0.270833,
+        "std": 0.147692
+      },
+      "p2_overwrite_retention_after_p3": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "p1_unchanged_retention_after_p3": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "total_wall_s": {
+        "mean": 7.103,
+        "std": 0.065184
+      },
+      "runs": [
+        {
+          "variant": "adamw",
+          "seed": 101,
+          "phase1_train": {
+            "steps": 24,
+            "final_loss": 0.77679,
+            "mean_loss": 1.61063,
+            "wall_s": 1.932
+          },
+          "phase2_train": {
+            "steps": 24,
+            "final_loss": 0.84589,
+            "mean_loss": 1.89185,
+            "wall_s": 1.858
+          },
+          "phase3_train": {
+            "steps": 24,
+            "final_loss": 0.63454,
+            "mean_loss": 1.69673,
+            "wall_s": 1.796
+          },
+          "p1_acc_after_p1": 0.0625,
+          "p2_overwrite_acc_after_p2": 0.0,
+          "p2_stale_old_rate_after_p2": 0.0,
+          "p1_unchanged_retention_after_p2": 0.0,
+          "phase3_new_acc": 0.2188,
+          "p2_overwrite_retention_after_p3": 0.0,
+          "p1_unchanged_retention_after_p3": 0.0,
+          "total_wall_s": 7.12
+        },
+        {
+          "variant": "adamw",
+          "seed": 202,
+          "phase1_train": {
+            "steps": 24,
+            "final_loss": 0.81639,
+            "mean_loss": 1.63056,
+            "wall_s": 1.869
+          },
+          "phase2_train": {
+            "steps": 24,
+            "final_loss": 1.07659,
+            "mean_loss": 1.8813,
+            "wall_s": 1.822
+          },
+          "phase3_train": {
+            "steps": 24,
+            "final_loss": 0.64356,
+            "mean_loss": 1.37331,
+            "wall_s": 1.811
+          },
+          "p1_acc_after_p1": 0.125,
+          "p2_overwrite_acc_after_p2": 0.0,
+          "p2_stale_old_rate_after_p2": 0.0,
+          "p1_unchanged_retention_after_p2": 0.0,
+          "phase3_new_acc": 0.1562,
+          "p2_overwrite_retention_after_p3": 0.0,
+          "p1_unchanged_retention_after_p3": 0.0,
+          "total_wall_s": 7.031
+        },
+        {
+          "variant": "adamw",
+          "seed": 303,
+          "phase1_train": {
+            "steps": 24,
+            "final_loss": 0.83969,
+            "mean_loss": 1.65285,
+            "wall_s": 1.899
+          },
+          "phase2_train": {
+            "steps": 24,
+            "final_loss": 0.86205,
+            "mean_loss": 1.75257,
+            "wall_s": 1.876
+          },
+          "phase3_train": {
+            "steps": 24,
+            "final_loss": 0.57126,
+            "mean_loss": 1.65997,
+            "wall_s": 1.829
+          },
+          "p1_acc_after_p1": 0.0312,
+          "p2_overwrite_acc_after_p2": 0.0,
+          "p2_stale_old_rate_after_p2": 0.0,
+          "p1_unchanged_retention_after_p2": 0.0,
+          "phase3_new_acc": 0.4375,
+          "p2_overwrite_retention_after_p3": 0.0,
+          "p1_unchanged_retention_after_p3": 0.0,
+          "total_wall_s": 7.158
+        }
+      ]
+    },
+    "adamw_sp": {
+      "p1_acc_after_p1": {
+        "mean": 0.0729,
+        "std": 0.047757
+      },
+      "p2_overwrite_acc_after_p2": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "p2_stale_old_rate_after_p2": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "p1_unchanged_retention_after_p2": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "phase3_new_acc": {
+        "mean": 0.1354,
+        "std": 0.126267
+      },
+      "p2_overwrite_retention_after_p3": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "p1_unchanged_retention_after_p3": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "total_wall_s": {
+        "mean": 7.134333,
+        "std": 0.098653
+      },
+      "runs": [
+        {
+          "variant": "adamw_sp",
+          "seed": 101,
+          "phase1_train": {
+            "steps": 24,
+            "final_loss": 0.77679,
+            "mean_loss": 1.61063,
+            "wall_s": 1.96
+          },
+          "phase2_train": {
+            "steps": 24,
+            "final_loss": 0.89898,
+            "mean_loss": 1.86847,
+            "wall_s": 1.889
+          },
+          "phase3_train": {
+            "steps": 24,
+            "final_loss": 0.76492,
+            "mean_loss": 1.69225,
+            "wall_s": 1.841
+          },
+          "p1_acc_after_p1": 0.0625,
+          "p2_overwrite_acc_after_p2": 0.0,
+          "p2_stale_old_rate_after_p2": 0.0,
+          "p1_unchanged_retention_after_p2": 0.0,
+          "phase3_new_acc": 0.0625,
+          "p2_overwrite_retention_after_p3": 0.0,
+          "p1_unchanged_retention_after_p3": 0.0,
+          "total_wall_s": 7.248
+        },
+        {
+          "variant": "adamw_sp",
+          "seed": 202,
+          "phase1_train": {
+            "steps": 24,
+            "final_loss": 0.81639,
+            "mean_loss": 1.63056,
+            "wall_s": 1.893
+          },
+          "phase2_train": {
+            "steps": 24,
+            "final_loss": 1.05966,
+            "mean_loss": 1.86536,
+            "wall_s": 1.84
+          },
+          "phase3_train": {
+            "steps": 24,
+            "final_loss": 0.60646,
+            "mean_loss": 1.17253,
+            "wall_s": 1.813
+          },
+          "p1_acc_after_p1": 0.125,
+          "p2_overwrite_acc_after_p2": 0.0,
+          "p2_stale_old_rate_after_p2": 0.0,
+          "p1_unchanged_retention_after_p2": 0.0,
+          "phase3_new_acc": 0.2812,
+          "p2_overwrite_retention_after_p3": 0.0,
+          "p1_unchanged_retention_after_p3": 0.0,
+          "total_wall_s": 7.084
+        },
+        {
+          "variant": "adamw_sp",
+          "seed": 303,
+          "phase1_train": {
+            "steps": 24,
+            "final_loss": 0.83969,
+            "mean_loss": 1.65285,
+            "wall_s": 1.888
+          },
+          "phase2_train": {
+            "steps": 24,
+            "final_loss": 0.89304,
+            "mean_loss": 1.73117,
+            "wall_s": 1.847
+          },
+          "phase3_train": {
+            "steps": 24,
+            "final_loss": 0.76669,
+            "mean_loss": 1.87929,
+            "wall_s": 1.812
+          },
+          "p1_acc_after_p1": 0.0312,
+          "p2_overwrite_acc_after_p2": 0.0,
+          "p2_stale_old_rate_after_p2": 0.0,
+          "p1_unchanged_retention_after_p2": 0.0,
+          "phase3_new_acc": 0.0625,
+          "p2_overwrite_retention_after_p3": 0.0,
+          "p1_unchanged_retention_after_p3": 0.0,
+          "total_wall_s": 7.071
+        }
+      ]
+    },
+    "meta_step_lora": {
+      "p1_acc_after_p1": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "p2_overwrite_acc_after_p2": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "p2_stale_old_rate_after_p2": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "p1_unchanged_retention_after_p2": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "phase3_new_acc": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "p2_overwrite_retention_after_p3": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "p1_unchanged_retention_after_p3": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "total_wall_s": {
+        "mean": 9.775,
+        "std": 0.084042
+      },
+      "runs": [
+        {
+          "variant": "meta_step_lora",
+          "seed": 101,
+          "phase1_train": {
+            "steps": 24,
+            "final_loss": 6.65775,
+            "mean_loss": 6.44485,
+            "wall_s": 2.35
+          },
+          "phase2_train": {
+            "steps": 24,
+            "final_loss": 5.51061,
+            "mean_loss": 5.7246,
+            "wall_s": 2.246
+          },
+          "phase3_train": {
+            "steps": 24,
+            "final_loss": 5.55652,
+            "mean_loss": 5.78864,
+            "wall_s": 2.201
+          },
+          "p1_acc_after_p1": 0.0,
+          "p2_overwrite_acc_after_p2": 0.0,
+          "p2_stale_old_rate_after_p2": 0.0,
+          "p1_unchanged_retention_after_p2": 0.0,
+          "phase3_new_acc": 0.0,
+          "p2_overwrite_retention_after_p3": 0.0,
+          "p1_unchanged_retention_after_p3": 0.0,
+          "total_wall_s": 9.821,
+          "meta_step_stats": {
+            "mean_alpha": 0.001991735305637121,
+            "min_alpha": 0.00020378043700475246,
+            "max_alpha": 0.0029999997932463884,
+            "p90_alpha": 0.0029999997932463884,
+            "p10_alpha": 0.0006026978953741491
+          }
+        },
+        {
+          "variant": "meta_step_lora",
+          "seed": 202,
+          "phase1_train": {
+            "steps": 24,
+            "final_loss": 6.29551,
+            "mean_loss": 6.47446,
+            "wall_s": 2.342
+          },
+          "phase2_train": {
+            "steps": 24,
+            "final_loss": 5.39709,
+            "mean_loss": 5.7067,
+            "wall_s": 2.26
+          },
+          "phase3_train": {
+            "steps": 24,
+            "final_loss": 5.4142,
+            "mean_loss": 5.82263,
+            "wall_s": 2.204
+          },
+          "p1_acc_after_p1": 0.0,
+          "p2_overwrite_acc_after_p2": 0.0,
+          "p2_stale_old_rate_after_p2": 0.0,
+          "p1_unchanged_retention_after_p2": 0.0,
+          "phase3_new_acc": 0.0,
+          "p2_overwrite_retention_after_p3": 0.0,
+          "p1_unchanged_retention_after_p3": 0.0,
+          "total_wall_s": 9.826,
+          "meta_step_stats": {
+            "mean_alpha": 0.0019699132535606623,
+            "min_alpha": 0.0001801241305656731,
+            "max_alpha": 0.0029999997932463884,
+            "p90_alpha": 0.0029999997932463884,
+            "p10_alpha": 0.0006032571545802057
+          }
+        },
+        {
+          "variant": "meta_step_lora",
+          "seed": 303,
+          "phase1_train": {
+            "steps": 24,
+            "final_loss": 6.6308,
+            "mean_loss": 6.49746,
+            "wall_s": 2.255
+          },
+          "phase2_train": {
+            "steps": 24,
+            "final_loss": 5.54685,
+            "mean_loss": 5.72134,
+            "wall_s": 2.226
+          },
+          "phase3_train": {
+            "steps": 24,
+            "final_loss": 5.75031,
+            "mean_loss": 5.81432,
+            "wall_s": 2.194
+          },
+          "p1_acc_after_p1": 0.0,
+          "p2_overwrite_acc_after_p2": 0.0,
+          "p2_stale_old_rate_after_p2": 0.0,
+          "p1_unchanged_retention_after_p2": 0.0,
+          "phase3_new_acc": 0.0,
+          "p2_overwrite_retention_after_p3": 0.0,
+          "p1_unchanged_retention_after_p3": 0.0,
+          "total_wall_s": 9.678,
+          "meta_step_stats": {
+            "mean_alpha": 0.0019680957775563,
+            "min_alpha": 0.0001907989935716614,
+            "max_alpha": 0.0029999997932463884,
+            "p90_alpha": 0.0029999997932463884,
+            "p10_alpha": 0.0006026642513461411
+          }
+        }
+      ]
+    },
+    "meta_step_lora_cbp": {
+      "p1_acc_after_p1": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "p2_overwrite_acc_after_p2": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "p2_stale_old_rate_after_p2": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "p1_unchanged_retention_after_p2": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "phase3_new_acc": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "p2_overwrite_retention_after_p3": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "p1_unchanged_retention_after_p3": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "total_wall_s": {
+        "mean": 12.187333,
+        "std": 0.104002
+      },
+      "runs": [
+        {
+          "variant": "meta_step_lora_cbp",
+          "seed": 101,
+          "phase1_train": {
+            "steps": 24,
+            "final_loss": 6.66611,
+            "mean_loss": 6.44723,
+            "wall_s": 2.984
+          },
+          "phase2_train": {
+            "steps": 24,
+            "final_loss": 5.59329,
+            "mean_loss": 5.76607,
+            "wall_s": 3.088
+          },
+          "phase3_train": {
+            "steps": 24,
+            "final_loss": 5.68037,
+            "mean_loss": 5.875,
+            "wall_s": 3.036
+          },
+          "p1_acc_after_p1": 0.0,
+          "p2_overwrite_acc_after_p2": 0.0,
+          "p2_stale_old_rate_after_p2": 0.0,
+          "p1_unchanged_retention_after_p2": 0.0,
+          "phase3_new_acc": 0.0,
+          "p2_overwrite_retention_after_p3": 0.0,
+          "p1_unchanged_retention_after_p3": 0.0,
+          "total_wall_s": 12.188,
+          "meta_step_stats": {
+            "mean_alpha": 0.0016310828505083919,
+            "min_alpha": 0.00021377565280999988,
+            "max_alpha": 0.0029999997932463884,
+            "p90_alpha": 0.0029999997932463884,
+            "p10_alpha": 0.0005986964679323137
+          },
+          "cbp_rank_channels_reinitialized": 2016
+        },
+        {
+          "variant": "meta_step_lora_cbp",
+          "seed": 202,
+          "phase1_train": {
+            "steps": 24,
+            "final_loss": 6.3061,
+            "mean_loss": 6.47652,
+            "wall_s": 3.026
+          },
+          "phase2_train": {
+            "steps": 24,
+            "final_loss": 5.47808,
+            "mean_loss": 5.74655,
+            "wall_s": 3.064
+          },
+          "phase3_train": {
+            "steps": 24,
+            "final_loss": 5.5238,
+            "mean_loss": 5.91363,
+            "wall_s": 2.982
+          },
+          "p1_acc_after_p1": 0.0,
+          "p2_overwrite_acc_after_p2": 0.0,
+          "p2_stale_old_rate_after_p2": 0.0,
+          "p1_unchanged_retention_after_p2": 0.0,
+          "phase3_new_acc": 0.0,
+          "p2_overwrite_retention_after_p3": 0.0,
+          "p1_unchanged_retention_after_p3": 0.0,
+          "total_wall_s": 12.083,
+          "meta_step_stats": {
+            "mean_alpha": 0.001601415453478694,
+            "min_alpha": 0.00016922742361202836,
+            "max_alpha": 0.0029999997932463884,
+            "p90_alpha": 0.0029999997932463884,
+            "p10_alpha": 0.0005986850010231137
+          },
+          "cbp_rank_channels_reinitialized": 2016
+        },
+        {
+          "variant": "meta_step_lora_cbp",
+          "seed": 303,
+          "phase1_train": {
+            "steps": 24,
+            "final_loss": 6.64192,
+            "mean_loss": 6.49942,
+            "wall_s": 3.029
+          },
+          "phase2_train": {
+            "steps": 24,
+            "final_loss": 5.61473,
+            "mean_loss": 5.75997,
+            "wall_s": 3.12
+          },
+          "phase3_train": {
+            "steps": 24,
+            "final_loss": 5.87413,
+            "mean_loss": 5.90272,
+            "wall_s": 3.098
+          },
+          "p1_acc_after_p1": 0.0,
+          "p2_overwrite_acc_after_p2": 0.0,
+          "p2_stale_old_rate_after_p2": 0.0,
+          "p1_unchanged_retention_after_p2": 0.0,
+          "phase3_new_acc": 0.0,
+          "p2_overwrite_retention_after_p3": 0.0,
+          "p1_unchanged_retention_after_p3": 0.0,
+          "total_wall_s": 12.291,
+          "meta_step_stats": {
+            "mean_alpha": 0.0016057343455031514,
+            "min_alpha": 0.0002144699392374605,
+            "max_alpha": 0.0029999997932463884,
+            "p90_alpha": 0.0029999997932463884,
+            "p10_alpha": 0.0005986864562146366
+          },
+          "cbp_rank_channels_reinitialized": 2016
+        }
+      ]
+    },
+    "fresh_phase3_adamw": {
+      "phase3_new_acc": {
+        "mean": 0.0208,
+        "std": 0.018013
+      },
+      "total_wall_s": {
+        "mean": 2.163667,
+        "std": 0.025106
+      },
+      "runs": [
+        {
+          "variant": "fresh_phase3_adamw",
+          "seed": 101,
+          "phase3_train": {
+            "steps": 24,
+            "final_loss": 0.93303,
+            "mean_loss": 1.67194,
+            "wall_s": 1.905
+          },
+          "phase3_new_acc": 0.0,
+          "total_wall_s": 2.14
+        },
+        {
+          "variant": "fresh_phase3_adamw",
+          "seed": 202,
+          "phase3_train": {
+            "steps": 24,
+            "final_loss": 0.87989,
+            "mean_loss": 1.66162,
+            "wall_s": 1.929
+          },
+          "phase3_new_acc": 0.0312,
+          "total_wall_s": 2.161
+        },
+        {
+          "variant": "fresh_phase3_adamw",
+          "seed": 303,
+          "phase3_train": {
+            "steps": 24,
+            "final_loss": 0.79893,
+            "mean_loss": 1.63579,
+            "wall_s": 1.954
+          },
+          "phase3_new_acc": 0.0312,
+          "total_wall_s": 2.19
+        }
+      ]
+    }
+  }
+}

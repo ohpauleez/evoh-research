@@ -1,0 +1,80 @@
+{
+  "schema": "evoh.item2b.environment/v1",
+  "timestamp_utc": "2026-12-28T20:33:21Z",
+  "python": "tooling/h1-h2-feasibility/.venv/bin/python",
+  "python_version": "3.12.3",
+  "packages": {
+    "torch": "2.15.0+rocm10.2.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "pydantic": "2.14.4",
+    "pytest": "9.2.0"
+  },
+  "local_gpu": {
+    "cuda_available": true,
+    "device_name": "AMD Radeon RX 7900 XTX",
+    "vram_total_gib": 23.96
+  },
+  "cli_tools": {
+    "opencode": "opencode v2.4.5",
+    "node": "v24.24.0",
+    "npm": "11.21.3",
+    "bwrap_version": "bubblewrap 0.9.0",
+    "bwrap_smoke": "OK",
+    "pytest": "pytest 9.2.0"
+  },
+  "item2a_artifacts_verified": {
+    "metis_orion_snapshot": {
+      "path": "tooling/h1-h2-feasibility/item2a_artifacts/metis/metis_orion_snapshot.pt",
+      "bytes": 16799633,
+      "sha256": "388548972b3b8a19e04d0003ab20ace7e6c8844fac7c48e36f1b1f7fee4a300f",
+      "match": true
+    },
+    "mem1_4b_lora": {
+      "path": "tooling/h1-h2-feasibility/item2a_artifacts/mem1/qwen3-4b-runpod-lora/adapter_model.safetensors",
+      "bytes": 47224624,
+      "sha256": "983b8456434aba1838c05ea5a13260bdff364b6e759a94f09da8cc1c454ef53d",
+      "match": true
+    },
+    "mem1_1.5b_lora": {
+      "path": "tooling/h1-h2-feasibility/item2a_artifacts/mem1/qwen25-1.5b-grpo-lora/adapter_model.safetensors",
+      "bytes": 17462432,
+      "sha256": "6551d9a0fd1c64ceddf5779aa33ea8f3baafcc854a42a56a174c9fac6e0afbdd",
+      "match": true
+    }
+  },
+  "cached_models": {
+    "bge_small_en_v1_5": {
+      "model_id": "BAAI/bge-small-en-v1.5",
+      "license": "MIT",
+      "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+      "embedding_dim": 384,
+      "load_s": 3.245,
+      "encode_2_sentences_s": 0.4366,
+      "sample_cosine_sim": 0.528617
+    },
+    "qwen3_4b": {
+      "model_id": "Qwen/Qwen3-4B",
+      "license": "Apache-2.0",
+      "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+      "dtype": "bfloat16",
+      "enable_thinking": false,
+      "load_s": 98.123,
+      "gen_16tok_s": 0.464,
+      "sample_reply": "READY-QWEN3-4B",
+      "peak_vram_allocated_gib": 7.6287,
+      "host_memory_stats": {
+        "vm_hwm_mib": 6181.61,
+        "vm_rss_mib": 2300.62,
+        "mem_available_gib": 13.58
+      }
+    }
+  },
+  "storage": {
+    "tooling_bytes": 43091290360,
+    "tooling_gib": 40.132,
+    "cap_gib": 100.0,
+    "within_cap": true
+  }
+}

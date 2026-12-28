@@ -1,0 +1,39 @@
+=== Step 5 [Phase 1/2]: Paid OpenCode V2 Plugin Live Smoke (<= 8 calls, <= $2.00 cap) ===
+  [Paid 1/8] luna_no_memory (github-copilot/gpt-6-luna#medium) ep=f1_dev_01_banker_round_v1 rc=0 pass=True q_tools=0 pre_inj=0 bwrap=1 usd=$0.00023 (cum=$0.00023)
+  [Paid 2/8] luna_docs_pre_inject (github-copilot/gpt-6-luna#medium) ep=f1_dev_03_round_migration_v2 rc=0 pass=True q_tools=0 pre_inj=1 bwrap=1 usd=$0.00024 (cum=$0.00047)
+  [Paid 3/8] luna_docs_tool_only (github-copilot/gpt-6-luna#medium) ep=f1_dev_04_reversal_migration_v2 rc=0 pass=False q_tools=1 pre_inj=0 bwrap=1 usd=$0.00038 (cum=$0.00086)
+  [Paid 4/8] luna_memo_3stage (github-copilot/gpt-6-luna#medium) ep=f4_dev_03_frame_pack_migration_v2 rc=0 pass=True q_tools=3 pre_inj=0 bwrap=1 usd=$0.00067 (cum=$0.00152)
+  [Paid 5/8] luna_metis_4b_hybrid (github-copilot/gpt-6-luna#medium) ep=f2_dev_01_topo_priority_max rc=0 pass=True q_tools=1 pre_inj=1 bwrap=1 usd=$0.00046 (cum=$0.00198)
+  [Paid 6/8] luna_mem1_4b_hybrid (github-copilot/gpt-6-luna#medium) ep=f5_dev_01_explicit_deny_eval rc=0 pass=True q_tools=0 pre_inj=1 bwrap=1 usd=$0.00029 (cum=$0.00227)
+  [Paid 7/8] sol_no_memory (github-copilot/gpt-6.1-sol#medium) ep=f3_dev_01_sql_3vl_and_or rc=0 pass=True q_tools=0 pre_inj=0 bwrap=1 usd=$0.00844 (cum=$0.01070)
+  [Paid 8/8] sol_docs_tool_only (github-copilot/gpt-6.1-sol#medium) ep=f4_dev_04_frame_unpack_migration_v2 rc=0 pass=True q_tools=1 pre_inj=0 bwrap=1 usd=$0.01314 (cum=$0.02384)
+=== Step 5 [Phase 2/2]: Local Qwen/Qwen3-4B Live Smoke & Closed-Loop Qualification ($0.00) ===
+  [Local] no_memory ep=f1_dev_01_banker_round_v1 pass=False gpu_s=4.369
+  [Local] no_memory ep=f3_dev_02_count_col_ignores_null pass=False gpu_s=1.382
+  [Local] h1_2x ep=f1_dev_01_banker_round_v1 pass=False attempts=2 gpu_s=9.085
+  [Local] h1_2x ep=f3_dev_02_count_col_ignores_null pass=False attempts=2 gpu_s=2.785
+  [Local] h1_budget_matched ep=f1_dev_01_banker_round_v1 pass=False status=unmatched
+  [Local] h1_budget_matched ep=f3_dev_02_count_col_ignores_null pass=False status=unmatched
+  [Local] episodic_rag ep=f1_dev_01_banker_round_v1 pass=False
+  [Local] episodic_rag ep=f3_dev_02_count_col_ignores_null pass=False
+  [Local] memo_lora_0.5b ep=f1_dev_01_banker_round_v1 pass=False
+  [Local] memo_lora_0.5b ep=f3_dev_02_count_col_ignores_null pass=False
+  [Local] networkidbd_gating closed-loop OK: ep1_pass=False decs=6 ep2_pass=False
+  [Local] mem1_4b ep=f5_dev_01_explicit_deny_eval pass=False swap=[]
+  [Local] mem1_4b ep=f5_dev_02_role_dag_expand pass=False swap=[]
+  [Local] metis_4b_swap ep=f2_dev_01_topo_priority_max pass=False swaps=['metis_snapshotted:51dc75c83419', 'metis_shutdown_for_exec', 'worker_stopped_after_exec', 'metis_respawned_and_restored']
+  [Local] metis_4b_swap ep=f2_dev_02_exp_backoff_cap pass=True swaps=['metis_snapshotted:a275f4f3264b', 'metis_shutdown_for_exec', 'worker_stopped_after_exec', 'metis_respawned_and_restored']
+Step 5 summary: all_passed=True paid_calls=8 paid_usd=$0.02384 local_eps=16 leftover=0
+=== [1/2] Offline-reconciling 8 preserved paid DEV smoke logs ($0.00) ===
+  Reconciled luna_no_memory: in=15 out=252 reas=125 cache_w=7036 native=$0.001173 shadow=$0.001173
+  Reconciled luna_docs_pre_inject: in=15 out=257 reas=27 cache_w=7533 native=$0.001197 shadow=$0.001197
+  Reconciled luna_docs_tool_only: in=18 out=449 reas=166 cache_w=7781 native=$0.001439 shadow=$0.001439
+  Reconciled luna_memo_3stage: in=24 out=787 reas=130 cache_w=8720 native=$0.001820 shadow=$0.001820
+  Reconciled luna_metis_4b_hybrid: in=18 out=584 reas=910 cache_w=8532 native=$0.001976 shadow=$0.001976
+  Reconciled luna_mem1_4b_hybrid: in=15 out=360 reas=43 cache_w=7344 native=$0.001229 shadow=$0.001229
+  Reconciled sol_no_memory: in=15 out=732 reas=64 cache_w=7521 native=$0.027880 shadow=$0.027880
+  Reconciled sol_docs_tool_only: in=24 out=1080 reas=24 cache_w=8185 native=$0.033840 shadow=$0.033840
+=== [2/2] Re-running 2 local ($0.00) metis_4b_swap episodes w/ merged CostLedger + SIGKILL restore ===
+  metis_4b_swap ep=f2_dev_01_topo_priority_max pass=False sidecar_gpu_s=6.1344 queries=1 swap_wall_s=37.411 sigkill_recall_match=None
+  metis_4b_swap ep=f2_dev_02_exp_backoff_cap pass=True sidecar_gpu_s=7.0511 queries=2 swap_wall_s=30.14 sigkill_recall_match=True
+Done in 85.7s | paid_shadow=$0.070554 (native=$0.070554) | local_vram=7.6568-7.8998 GiB | mem_avail=12.719-14.897 GiB

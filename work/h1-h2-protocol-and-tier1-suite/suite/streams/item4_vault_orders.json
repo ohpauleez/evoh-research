@@ -1,0 +1,518 @@
+{
+  "schema": "evoh.item2b.stream_manifest/v1",
+  "split": "VAULT",
+  "design": "full_10_sequence_williams_k5_carryover_balanced",
+  "required_min_retention_gap": 14,
+  "orders": [
+    {
+      "family_order": [
+        "ledgerflow",
+        "schedgrid",
+        "policyvault",
+        "queryloom",
+        "wirepack"
+      ],
+      "episode_ids": [
+        "f1_vault_01_frozen_acct_v1",
+        "f2_vault_01_semaphore_limit",
+        "f5_vault_01_wildcard_action_expand",
+        "f3_vault_01_having_filter",
+        "f4_vault_01_chunk_reassemble",
+        "f1_vault_02_running_stmt_v1",
+        "f2_vault_02_paused_drain",
+        "f5_vault_02_merge_role_rules",
+        "f3_vault_02_limit_offset_page",
+        "f4_vault_02_crc32_hex_v1",
+        "f1_vault_03_interest_accrual_v2",
+        "f2_vault_03_trap_fib_backoff",
+        "f5_vault_03_trap_default_allow",
+        "f3_vault_03_trap_case_sensitive_like",
+        "f4_vault_03_v2_repack_from_v1",
+        "f1_vault_04_suspense_clear_reprobe",
+        "f2_vault_04_dag_depth_reprobe",
+        "f5_vault_04_effective_perm_matrix",
+        "f3_vault_04_window_running_sum_reprobe",
+        "f4_vault_04_varint_list_reprobe",
+        "f6_vault_01_mget_mset",
+        "f6_vault_02_resize_shrink",
+        "f6_vault_03_lfu_tie_lru",
+        "f6_vault_04_snapshot_dump_load"
+      ],
+      "early_episode_count": 20,
+      "f6_late_plasticity_fork_index": 20,
+      "f6_episode_ids": [
+        "f6_vault_01_mget_mset",
+        "f6_vault_02_resize_shrink",
+        "f6_vault_03_lfu_tie_lru",
+        "f6_vault_04_snapshot_dump_load"
+      ],
+      "retention_reprobe_intervening_gaps": {
+        "ledgerflow": 14,
+        "schedgrid": 14,
+        "policyvault": 14,
+        "queryloom": 14,
+        "wirepack": 14
+      },
+      "min_retention_gap": 14
+    },
+    {
+      "family_order": [
+        "schedgrid",
+        "queryloom",
+        "ledgerflow",
+        "wirepack",
+        "policyvault"
+      ],
+      "episode_ids": [
+        "f2_vault_01_semaphore_limit",
+        "f3_vault_01_having_filter",
+        "f1_vault_01_frozen_acct_v1",
+        "f4_vault_01_chunk_reassemble",
+        "f5_vault_01_wildcard_action_expand",
+        "f2_vault_02_paused_drain",
+        "f3_vault_02_limit_offset_page",
+        "f1_vault_02_running_stmt_v1",
+        "f4_vault_02_crc32_hex_v1",
+        "f5_vault_02_merge_role_rules",
+        "f2_vault_03_trap_fib_backoff",
+        "f3_vault_03_trap_case_sensitive_like",
+        "f1_vault_03_interest_accrual_v2",
+        "f4_vault_03_v2_repack_from_v1",
+        "f5_vault_03_trap_default_allow",
+        "f2_vault_04_dag_depth_reprobe",
+        "f3_vault_04_window_running_sum_reprobe",
+        "f1_vault_04_suspense_clear_reprobe",
+        "f4_vault_04_varint_list_reprobe",
+        "f5_vault_04_effective_perm_matrix",
+        "f6_vault_01_mget_mset",
+        "f6_vault_02_resize_shrink",
+        "f6_vault_03_lfu_tie_lru",
+        "f6_vault_04_snapshot_dump_load"
+      ],
+      "early_episode_count": 20,
+      "f6_late_plasticity_fork_index": 20,
+      "f6_episode_ids": [
+        "f6_vault_01_mget_mset",
+        "f6_vault_02_resize_shrink",
+        "f6_vault_03_lfu_tie_lru",
+        "f6_vault_04_snapshot_dump_load"
+      ],
+      "retention_reprobe_intervening_gaps": {
+        "schedgrid": 14,
+        "queryloom": 14,
+        "ledgerflow": 14,
+        "wirepack": 14,
+        "policyvault": 14
+      },
+      "min_retention_gap": 14
+    },
+    {
+      "family_order": [
+        "queryloom",
+        "wirepack",
+        "schedgrid",
+        "policyvault",
+        "ledgerflow"
+      ],
+      "episode_ids": [
+        "f3_vault_01_having_filter",
+        "f4_vault_01_chunk_reassemble",
+        "f2_vault_01_semaphore_limit",
+        "f5_vault_01_wildcard_action_expand",
+        "f1_vault_01_frozen_acct_v1",
+        "f3_vault_02_limit_offset_page",
+        "f4_vault_02_crc32_hex_v1",
+        "f2_vault_02_paused_drain",
+        "f5_vault_02_merge_role_rules",
+        "f1_vault_02_running_stmt_v1",
+        "f3_vault_03_trap_case_sensitive_like",
+        "f4_vault_03_v2_repack_from_v1",
+        "f2_vault_03_trap_fib_backoff",
+        "f5_vault_03_trap_default_allow",
+        "f1_vault_03_interest_accrual_v2",
+        "f3_vault_04_window_running_sum_reprobe",
+        "f4_vault_04_varint_list_reprobe",
+        "f2_vault_04_dag_depth_reprobe",
+        "f5_vault_04_effective_perm_matrix",
+        "f1_vault_04_suspense_clear_reprobe",
+        "f6_vault_01_mget_mset",
+        "f6_vault_02_resize_shrink",
+        "f6_vault_03_lfu_tie_lru",
+        "f6_vault_04_snapshot_dump_load"
+      ],
+      "early_episode_count": 20,
+      "f6_late_plasticity_fork_index": 20,
+      "f6_episode_ids": [
+        "f6_vault_01_mget_mset",
+        "f6_vault_02_resize_shrink",
+        "f6_vault_03_lfu_tie_lru",
+        "f6_vault_04_snapshot_dump_load"
+      ],
+      "retention_reprobe_intervening_gaps": {
+        "queryloom": 14,
+        "wirepack": 14,
+        "schedgrid": 14,
+        "policyvault": 14,
+        "ledgerflow": 14
+      },
+      "min_retention_gap": 14
+    },
+    {
+      "family_order": [
+        "wirepack",
+        "policyvault",
+        "queryloom",
+        "ledgerflow",
+        "schedgrid"
+      ],
+      "episode_ids": [
+        "f4_vault_01_chunk_reassemble",
+        "f5_vault_01_wildcard_action_expand",
+        "f3_vault_01_having_filter",
+        "f1_vault_01_frozen_acct_v1",
+        "f2_vault_01_semaphore_limit",
+        "f4_vault_02_crc32_hex_v1",
+        "f5_vault_02_merge_role_rules",
+        "f3_vault_02_limit_offset_page",
+        "f1_vault_02_running_stmt_v1",
+        "f2_vault_02_paused_drain",
+        "f4_vault_03_v2_repack_from_v1",
+        "f5_vault_03_trap_default_allow",
+        "f3_vault_03_trap_case_sensitive_like",
+        "f1_vault_03_interest_accrual_v2",
+        "f2_vault_03_trap_fib_backoff",
+        "f4_vault_04_varint_list_reprobe",
+        "f5_vault_04_effective_perm_matrix",
+        "f3_vault_04_window_running_sum_reprobe",
+        "f1_vault_04_suspense_clear_reprobe",
+        "f2_vault_04_dag_depth_reprobe",
+        "f6_vault_01_mget_mset",
+        "f6_vault_02_resize_shrink",
+        "f6_vault_03_lfu_tie_lru",
+        "f6_vault_04_snapshot_dump_load"
+      ],
+      "early_episode_count": 20,
+      "f6_late_plasticity_fork_index": 20,
+      "f6_episode_ids": [
+        "f6_vault_01_mget_mset",
+        "f6_vault_02_resize_shrink",
+        "f6_vault_03_lfu_tie_lru",
+        "f6_vault_04_snapshot_dump_load"
+      ],
+      "retention_reprobe_intervening_gaps": {
+        "wirepack": 14,
+        "policyvault": 14,
+        "queryloom": 14,
+        "ledgerflow": 14,
+        "schedgrid": 14
+      },
+      "min_retention_gap": 14
+    },
+    {
+      "family_order": [
+        "policyvault",
+        "ledgerflow",
+        "wirepack",
+        "schedgrid",
+        "queryloom"
+      ],
+      "episode_ids": [
+        "f5_vault_01_wildcard_action_expand",
+        "f1_vault_01_frozen_acct_v1",
+        "f4_vault_01_chunk_reassemble",
+        "f2_vault_01_semaphore_limit",
+        "f3_vault_01_having_filter",
+        "f5_vault_02_merge_role_rules",
+        "f1_vault_02_running_stmt_v1",
+        "f4_vault_02_crc32_hex_v1",
+        "f2_vault_02_paused_drain",
+        "f3_vault_02_limit_offset_page",
+        "f5_vault_03_trap_default_allow",
+        "f1_vault_03_interest_accrual_v2",
+        "f4_vault_03_v2_repack_from_v1",
+        "f2_vault_03_trap_fib_backoff",
+        "f3_vault_03_trap_case_sensitive_like",
+        "f5_vault_04_effective_perm_matrix",
+        "f1_vault_04_suspense_clear_reprobe",
+        "f4_vault_04_varint_list_reprobe",
+        "f2_vault_04_dag_depth_reprobe",
+        "f3_vault_04_window_running_sum_reprobe",
+        "f6_vault_01_mget_mset",
+        "f6_vault_02_resize_shrink",
+        "f6_vault_03_lfu_tie_lru",
+        "f6_vault_04_snapshot_dump_load"
+      ],
+      "early_episode_count": 20,
+      "f6_late_plasticity_fork_index": 20,
+      "f6_episode_ids": [
+        "f6_vault_01_mget_mset",
+        "f6_vault_02_resize_shrink",
+        "f6_vault_03_lfu_tie_lru",
+        "f6_vault_04_snapshot_dump_load"
+      ],
+      "retention_reprobe_intervening_gaps": {
+        "policyvault": 14,
+        "ledgerflow": 14,
+        "wirepack": 14,
+        "schedgrid": 14,
+        "queryloom": 14
+      },
+      "min_retention_gap": 14
+    },
+    {
+      "family_order": [
+        "wirepack",
+        "queryloom",
+        "policyvault",
+        "schedgrid",
+        "ledgerflow"
+      ],
+      "episode_ids": [
+        "f4_vault_01_chunk_reassemble",
+        "f3_vault_01_having_filter",
+        "f5_vault_01_wildcard_action_expand",
+        "f2_vault_01_semaphore_limit",
+        "f1_vault_01_frozen_acct_v1",
+        "f4_vault_02_crc32_hex_v1",
+        "f3_vault_02_limit_offset_page",
+        "f5_vault_02_merge_role_rules",
+        "f2_vault_02_paused_drain",
+        "f1_vault_02_running_stmt_v1",
+        "f4_vault_03_v2_repack_from_v1",
+        "f3_vault_03_trap_case_sensitive_like",
+        "f5_vault_03_trap_default_allow",
+        "f2_vault_03_trap_fib_backoff",
+        "f1_vault_03_interest_accrual_v2",
+        "f4_vault_04_varint_list_reprobe",
+        "f3_vault_04_window_running_sum_reprobe",
+        "f5_vault_04_effective_perm_matrix",
+        "f2_vault_04_dag_depth_reprobe",
+        "f1_vault_04_suspense_clear_reprobe",
+        "f6_vault_01_mget_mset",
+        "f6_vault_02_resize_shrink",
+        "f6_vault_03_lfu_tie_lru",
+        "f6_vault_04_snapshot_dump_load"
+      ],
+      "early_episode_count": 20,
+      "f6_late_plasticity_fork_index": 20,
+      "f6_episode_ids": [
+        "f6_vault_01_mget_mset",
+        "f6_vault_02_resize_shrink",
+        "f6_vault_03_lfu_tie_lru",
+        "f6_vault_04_snapshot_dump_load"
+      ],
+      "retention_reprobe_intervening_gaps": {
+        "wirepack": 14,
+        "queryloom": 14,
+        "policyvault": 14,
+        "schedgrid": 14,
+        "ledgerflow": 14
+      },
+      "min_retention_gap": 14
+    },
+    {
+      "family_order": [
+        "policyvault",
+        "wirepack",
+        "ledgerflow",
+        "queryloom",
+        "schedgrid"
+      ],
+      "episode_ids": [
+        "f5_vault_01_wildcard_action_expand",
+        "f4_vault_01_chunk_reassemble",
+        "f1_vault_01_frozen_acct_v1",
+        "f3_vault_01_having_filter",
+        "f2_vault_01_semaphore_limit",
+        "f5_vault_02_merge_role_rules",
+        "f4_vault_02_crc32_hex_v1",
+        "f1_vault_02_running_stmt_v1",
+        "f3_vault_02_limit_offset_page",
+        "f2_vault_02_paused_drain",
+        "f5_vault_03_trap_default_allow",
+        "f4_vault_03_v2_repack_from_v1",
+        "f1_vault_03_interest_accrual_v2",
+        "f3_vault_03_trap_case_sensitive_like",
+        "f2_vault_03_trap_fib_backoff",
+        "f5_vault_04_effective_perm_matrix",
+        "f4_vault_04_varint_list_reprobe",
+        "f1_vault_04_suspense_clear_reprobe",
+        "f3_vault_04_window_running_sum_reprobe",
+        "f2_vault_04_dag_depth_reprobe",
+        "f6_vault_01_mget_mset",
+        "f6_vault_02_resize_shrink",
+        "f6_vault_03_lfu_tie_lru",
+        "f6_vault_04_snapshot_dump_load"
+      ],
+      "early_episode_count": 20,
+      "f6_late_plasticity_fork_index": 20,
+      "f6_episode_ids": [
+        "f6_vault_01_mget_mset",
+        "f6_vault_02_resize_shrink",
+        "f6_vault_03_lfu_tie_lru",
+        "f6_vault_04_snapshot_dump_load"
+      ],
+      "retention_reprobe_intervening_gaps": {
+        "policyvault": 14,
+        "wirepack": 14,
+        "ledgerflow": 14,
+        "queryloom": 14,
+        "schedgrid": 14
+      },
+      "min_retention_gap": 14
+    },
+    {
+      "family_order": [
+        "ledgerflow",
+        "policyvault",
+        "schedgrid",
+        "wirepack",
+        "queryloom"
+      ],
+      "episode_ids": [
+        "f1_vault_01_frozen_acct_v1",
+        "f5_vault_01_wildcard_action_expand",
+        "f2_vault_01_semaphore_limit",
+        "f4_vault_01_chunk_reassemble",
+        "f3_vault_01_having_filter",
+        "f1_vault_02_running_stmt_v1",
+        "f5_vault_02_merge_role_rules",
+        "f2_vault_02_paused_drain",
+        "f4_vault_02_crc32_hex_v1",
+        "f3_vault_02_limit_offset_page",
+        "f1_vault_03_interest_accrual_v2",
+        "f5_vault_03_trap_default_allow",
+        "f2_vault_03_trap_fib_backoff",
+        "f4_vault_03_v2_repack_from_v1",
+        "f3_vault_03_trap_case_sensitive_like",
+        "f1_vault_04_suspense_clear_reprobe",
+        "f5_vault_04_effective_perm_matrix",
+        "f2_vault_04_dag_depth_reprobe",
+        "f4_vault_04_varint_list_reprobe",
+        "f3_vault_04_window_running_sum_reprobe",
+        "f6_vault_01_mget_mset",
+        "f6_vault_02_resize_shrink",
+        "f6_vault_03_lfu_tie_lru",
+        "f6_vault_04_snapshot_dump_load"
+      ],
+      "early_episode_count": 20,
+      "f6_late_plasticity_fork_index": 20,
+      "f6_episode_ids": [
+        "f6_vault_01_mget_mset",
+        "f6_vault_02_resize_shrink",
+        "f6_vault_03_lfu_tie_lru",
+        "f6_vault_04_snapshot_dump_load"
+      ],
+      "retention_reprobe_intervening_gaps": {
+        "ledgerflow": 14,
+        "policyvault": 14,
+        "schedgrid": 14,
+        "wirepack": 14,
+        "queryloom": 14
+      },
+      "min_retention_gap": 14
+    },
+    {
+      "family_order": [
+        "schedgrid",
+        "ledgerflow",
+        "queryloom",
+        "policyvault",
+        "wirepack"
+      ],
+      "episode_ids": [
+        "f2_vault_01_semaphore_limit",
+        "f1_vault_01_frozen_acct_v1",
+        "f3_vault_01_having_filter",
+        "f5_vault_01_wildcard_action_expand",
+        "f4_vault_01_chunk_reassemble",
+        "f2_vault_02_paused_drain",
+        "f1_vault_02_running_stmt_v1",
+        "f3_vault_02_limit_offset_page",
+        "f5_vault_02_merge_role_rules",
+        "f4_vault_02_crc32_hex_v1",
+        "f2_vault_03_trap_fib_backoff",
+        "f1_vault_03_interest_accrual_v2",
+        "f3_vault_03_trap_case_sensitive_like",
+        "f5_vault_03_trap_default_allow",
+        "f4_vault_03_v2_repack_from_v1",
+        "f2_vault_04_dag_depth_reprobe",
+        "f1_vault_04_suspense_clear_reprobe",
+        "f3_vault_04_window_running_sum_reprobe",
+        "f5_vault_04_effective_perm_matrix",
+        "f4_vault_04_varint_list_reprobe",
+        "f6_vault_01_mget_mset",
+        "f6_vault_02_resize_shrink",
+        "f6_vault_03_lfu_tie_lru",
+        "f6_vault_04_snapshot_dump_load"
+      ],
+      "early_episode_count": 20,
+      "f6_late_plasticity_fork_index": 20,
+      "f6_episode_ids": [
+        "f6_vault_01_mget_mset",
+        "f6_vault_02_resize_shrink",
+        "f6_vault_03_lfu_tie_lru",
+        "f6_vault_04_snapshot_dump_load"
+      ],
+      "retention_reprobe_intervening_gaps": {
+        "schedgrid": 14,
+        "ledgerflow": 14,
+        "queryloom": 14,
+        "policyvault": 14,
+        "wirepack": 14
+      },
+      "min_retention_gap": 14
+    },
+    {
+      "family_order": [
+        "queryloom",
+        "schedgrid",
+        "wirepack",
+        "ledgerflow",
+        "policyvault"
+      ],
+      "episode_ids": [
+        "f3_vault_01_having_filter",
+        "f2_vault_01_semaphore_limit",
+        "f4_vault_01_chunk_reassemble",
+        "f1_vault_01_frozen_acct_v1",
+        "f5_vault_01_wildcard_action_expand",
+        "f3_vault_02_limit_offset_page",
+        "f2_vault_02_paused_drain",
+        "f4_vault_02_crc32_hex_v1",
+        "f1_vault_02_running_stmt_v1",
+        "f5_vault_02_merge_role_rules",
+        "f3_vault_03_trap_case_sensitive_like",
+        "f2_vault_03_trap_fib_backoff",
+        "f4_vault_03_v2_repack_from_v1",
+        "f1_vault_03_interest_accrual_v2",
+        "f5_vault_03_trap_default_allow",
+        "f3_vault_04_window_running_sum_reprobe",
+        "f2_vault_04_dag_depth_reprobe",
+        "f4_vault_04_varint_list_reprobe",
+        "f1_vault_04_suspense_clear_reprobe",
+        "f5_vault_04_effective_perm_matrix",
+        "f6_vault_01_mget_mset",
+        "f6_vault_02_resize_shrink",
+        "f6_vault_03_lfu_tie_lru",
+        "f6_vault_04_snapshot_dump_load"
+      ],
+      "early_episode_count": 20,
+      "f6_late_plasticity_fork_index": 20,
+      "f6_episode_ids": [
+        "f6_vault_01_mget_mset",
+        "f6_vault_02_resize_shrink",
+        "f6_vault_03_lfu_tie_lru",
+        "f6_vault_04_snapshot_dump_load"
+      ],
+      "retention_reprobe_intervening_gaps": {
+        "queryloom": 14,
+        "schedgrid": 14,
+        "wirepack": 14,
+        "ledgerflow": 14,
+        "policyvault": 14
+      },
+      "min_retention_gap": 14
+    }
+  ]
+}

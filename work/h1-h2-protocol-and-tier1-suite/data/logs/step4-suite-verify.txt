@@ -1,0 +1,51 @@
+Built 108 Tier-1 episodes -> ${REPO_ROOT}/work/h1-h2-protocol-and-tier1-suite/suite/manifest.json (sha256=ee2e15ec60fcd147...)
+=== Step 4: Verifying 108 Tier-1 Episodes on Isolated Temp Copies ===
+{
+  "schema": "evoh.item2b.suite_integrity_audit/v1",
+  "timestamp_utc": "2026-12-28T20:52:59Z",
+  "qualification_scope_note": "Qualifies structural integrity, oracle correctness, migration/interference controls, anti-duplication, and longitudinal slot math ONLY; difficulty calibration belongs to Item 3 DEV.",
+  "all_passed": true,
+  "total_wall_s": 40.09,
+  "total_episodes": 108,
+  "split_counts": {
+    "DEV": 36,
+    "HOLDOUT": 48,
+    "VAULT": 24
+  },
+  "zero_split_overlap": true,
+  "dev_oracle_hints_strictly_dev_only": true,
+  "starter_false_passes": [],
+  "gold_passes": 108,
+  "gold_failures": [],
+  "median_oracle_pytest_s": 0.1572,
+  "distractors_checked": {
+    "v1_stale_patch": 10,
+    "sibling_trap_patch": 18
+  },
+  "distractor_false_passes": [],
+  "oracle_leak_hits": [],
+  "ast_semantic_dedup": {
+    "passed": true,
+    "max_cross_split_jaccard": 0.875,
+    "closest_cross_split_pair": [
+      "f1_holdout_04_fee_rounding_v2",
+      "f1_vault_03_interest_accrual_v2"
+    ]
+  },
+  "streams_verification": {
+    "all_streams_valid": true,
+    "item3_dev_bank_count": 30,
+    "williams_holdout": {
+      "n_sequences": 10,
+      "position_balanced_exact_2x": true,
+      "carryover_balanced_exact_2x": true
+    },
+    "williams_vault": {
+      "n_sequences": 10,
+      "position_balanced_exact_2x": true,
+      "carryover_balanced_exact_2x": true
+    },
+    "holdout_min_retention_gap": 34,
+    "vault_min_retention_gap": 14
+  }
+}

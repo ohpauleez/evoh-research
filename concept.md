@@ -108,6 +108,7 @@ The goal is a useful daily-working prototype throughout this process. [project.m
 
 ## Related references
 
+- [Reference list on Semantic Scholar](https://www.semanticscholar.org/shared/library/folder/15713739)
 - [OptiLLM](https://github.com/algorithmicsuperintelligence/optillm) - Optimizing inference proxy for LLMs
 - [A Survey of Self-Evolving Agents: What, When, How, and Where to Evolve on the Path to Artificial Super Intelligence](https://arxiv.org/pdf/2507.21046) ([arXiv](https://arxiv.org/abs/2507.21046))
 - Godel Agent: A Self-Referential Agent Framework for Recursive Self-Improvement. Single-agent self-rewriting through prompting and Python monkey-patching ([arXiv](https://arxiv.org/abs/2410.04444), [GitHub](https://github.com/Arvid-pku/Godel_Agent))

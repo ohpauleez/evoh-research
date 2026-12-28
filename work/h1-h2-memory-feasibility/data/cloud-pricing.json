@@ -1,0 +1,115 @@
+{
+  "schema": "evoh.h1_h2_cloud_pricing/v1",
+  "captured_at_utc": "2026-12-23T15:35:00Z",
+  "daily_budget_target_usd": 30.0,
+  "local_workstation_reference": {
+    "gpu": "AMD Radeon RX 7900 XTX (24 GiB VRAM)",
+    "power_delta_watts": 450,
+    "electricity_usd_per_kwh": 0.15,
+    "electricity_usd_per_gpu_hr": 0.0675,
+    "hardware_capex_usd_est": 2400.0,
+    "depreciation_years": 3.0,
+    "assumed_duty_cycle": 0.5,
+    "depreciation_usd_per_gpu_hr": 0.1826,
+    "baseline_local_usd_per_gpu_hr": 0.25,
+    "sensitivity_usd_per_gpu_hr": [0.05, 0.15, 0.30],
+    "note": "Explicitly charges electricity + amortized hardware depreciation so local GPU compute is never treated as zero cost (Claim Audit C14)."
+  },
+  "aws_ec2": [
+    {
+      "instance_type": "g6.xlarge",
+      "gpu": "1x NVIDIA L4 (24 GB VRAM)",
+      "vcpus": 4,
+      "ram_gib": 16,
+      "regions": {
+        "us-east-1": {"on_demand_usd_hr": 0.8048, "spot_range_usd_hr": [0.105, 0.6946]},
+        "us-west-2": {"on_demand_usd_hr": 0.8048, "spot_range_usd_hr": [0.1046, 0.6946]}
+      },
+      "ebs_gp3_usd_gb_mo": 0.08,
+      "egress_usd_gb": 0.09,
+      "est_cold_start_min": 3.0,
+      "hours_within_30_usd_day_ondemand": 37.28,
+      "source": "https://aws.amazon.com/ec2/pricing/on-demand/ & verified aggregators (2026-12-20..23)"
+    },
+    {
+      "instance_type": "g5.xlarge",
+      "gpu": "1x NVIDIA A10G (24 GB VRAM)",
+      "vcpus": 4,
+      "ram_gib": 16,
+      "regions": {
+        "us-east-1": {"on_demand_usd_hr": 1.006, "spot_range_usd_hr": [0.5006, 0.7219]},
+        "us-west-2": {"on_demand_usd_hr": 1.006, "spot_range_usd_hr": [0.4461, 0.5503]}
+      },
+      "ebs_gp3_usd_gb_mo": 0.08,
+      "egress_usd_gb": 0.09,
+      "est_cold_start_min": 3.0,
+      "hours_within_30_usd_day_ondemand": 29.82,
+      "source": "https://aws.amazon.com/ec2/pricing/on-demand/ (2026-12-20..23)"
+    },
+    {
+      "instance_type": "g6e.xlarge",
+      "gpu": "1x NVIDIA L40S (48 GB VRAM)",
+      "vcpus": 4,
+      "ram_gib": 32,
+      "regions": {
+        "us-east-1": {"on_demand_usd_hr": 1.861, "spot_range_usd_hr": [1.454, 1.53]},
+        "us-west-2": {"on_demand_usd_hr": 1.861, "spot_range_usd_hr": [1.64, 1.71]}
+      },
+      "ebs_gp3_usd_gb_mo": 0.08,
+      "egress_usd_gb": 0.09,
+      "est_cold_start_min": 3.5,
+      "hours_within_30_usd_day_ondemand": 16.12,
+      "source": "AWS Price List API / verified aggregators (2026-12-17..23)"
+    }
+  ],
+  "runpod": [
+    {
+      "sku": "NVIDIA L40 (48 GB VRAM)",
+      "community_usd_hr": 0.69,
+      "secure_usd_hr": 0.82,
+      "storage_usd_gb_mo": 0.10,
+      "est_cold_start_min": 2.0,
+      "hours_within_30_usd_day_secure": 36.59,
+      "source": "https://runpod.io/pricing & ComputePrices (2026-12-19..23)"
+    },
+    {
+      "sku": "NVIDIA L40S (48 GB VRAM)",
+      "community_usd_hr": 0.79,
+      "secure_usd_hr": 1.09,
+      "storage_usd_gb_mo": 0.10,
+      "est_cold_start_min": 2.0,
+      "hours_within_30_usd_day_secure": 27.52,
+      "source": "https://www.runpod.io/gpu-models/l40s & ComputePrices (2026-12-23)"
+    },
+    {
+      "sku": "NVIDIA RTX PRO 6000 Blackwell Max-Q / Server (96 GB VRAM)",
+      "community_usd_hr": 1.64,
+      "secure_usd_hr": 2.69,
+      "storage_usd_gb_mo": 0.10,
+      "est_cold_start_min": 2.5,
+      "hours_within_30_usd_day_community": 18.29,
+      "hours_within_30_usd_day_secure": 11.15,
+      "source": "https://www.runpod.io/gpu-models/rtx-pro-6000 & Rewindex/ComputePrices (2026-12-19..23)"
+    }
+  ],
+  "vast_ai": [
+    {
+      "sku": "NVIDIA L40S (48 GB VRAM)",
+      "min_usd_hr": 0.57,
+      "median_usd_hr": 0.73,
+      "storage_and_bandwidth_note": "Storage (~$0.15-$0.30/GB-mo) and ingress/egress bandwidth billed separately by host.",
+      "est_cold_start_min": 3.0,
+      "hours_within_30_usd_day_median": 41.10,
+      "source": "https://vast.ai/pricing & AI Compute Radar / ComputePrices (2026-12-23)"
+    },
+    {
+      "sku": "NVIDIA RTX PRO 6000 Max-Q / Blackwell (96 GB VRAM)",
+      "min_usd_hr": 1.00,
+      "median_usd_hr": 1.50,
+      "storage_and_bandwidth_note": "Storage and bandwidth billed separately; marketplace stock/interruptibility varies.",
+      "est_cold_start_min": 3.0,
+      "hours_within_30_usd_day_median": 20.00,
+      "source": "ComputePrices & OperationRange / Tandiu (2026-12-19..23)"
+    }
+  ]
+}

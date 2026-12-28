@@ -1,0 +1,93 @@
+=== Step 2: Memory-Service Contract, Security, Concurrency & Live GPU Verification ===
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- ${REPO_ROOT}/tooling/h1-h2-feasibility/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: ${REPO_ROOT}
+plugins: anyio-4.16.0, huggingface_hub-2.8.0
+collecting ... collected 7 items
+
+work/h1-h2-protocol-and-tier1-suite/tests/test_memory_service.py::test_synthesis_failed_episode_never_emits_positive_rem_or_qa PASSED [ 14%]
+work/h1-h2-protocol-and-tier1-suite/tests/test_memory_service.py::test_cold_outside_repo_subprocess_import PASSED [ 28%]
+work/h1-h2-protocol-and-tier1-suite/tests/test_memory_service.py::test_dual_token_role_separation_and_eval_frozen PASSED [ 42%]
+work/h1-h2-protocol-and-tier1-suite/tests/test_memory_service.py::test_oracle_dev_only_split_isolation PASSED [ 57%]
+work/h1-h2-protocol-and-tier1-suite/tests/test_memory_service.py::test_episodic_rag_bm25_bge_bitemporal_and_tamper_detection PASSED [ 71%]
+work/h1-h2-protocol-and-tier1-suite/tests/test_memory_service.py::test_concurrent_set_mode_serialization_race PASSED [ 85%]
+work/h1-h2-protocol-and-tier1-suite/tests/test_memory_service.py::test_no_memory_and_shuffled_experience PASSED [100%]
+
+============================== 7 passed in 24.16s ==============================
+
+  [GPU 1/6] memo_lora_0.5b (3-stage active interrogation + continuation identity)...
+  [GPU 2/6] sleep_replay_0.5b (mixed replay + continuation identity)...
+  [GPU 3/6] networkidbd_gating (RetrievalDecision supervision + continuation identity)...
+  [GPU 4/6] mem1_4b (lazy GPU write -> eval_frozen unload -> 0-VRAM CPU query)...
+  [GPU 5/6] mem1_1.5b (lazy GPU write -> eval_frozen unload -> 0-VRAM CPU query)...
+  [GPU 6/6] metis_4b (empty-state snapshot/restore + commit_turn + eval_frozen + recall)...
+{
+  "schema": "evoh.item2b.memory_service_contract_tests/v1",
+  "timestamp_utc": "2026-12-28T20:45:17Z",
+  "all_passed": true,
+  "total_wall_s": 119.0,
+  "pytest_contract_suite": {
+    "returncode": 0,
+    "passed": true
+  },
+  "live_rocm_adaptive_backends": {
+    "memo_lora_0.5b": {
+      "ok": true,
+      "frozen_blocked": true,
+      "continuation_identity_exact": true,
+      "loss_uninterrupted": 4.353861,
+      "loss_restored": 4.353861,
+      "stages_nonempty": {
+        "retrieve": true,
+        "verify": true,
+        "apply": true
+      },
+      "peak_vram_gib": 1.2405,
+      "local_gpu_s": 27.186
+    },
+    "sleep_replay_0.5b": {
+      "ok": true,
+      "continuation_identity_exact": true,
+      "replay_items_trained": 4,
+      "peak_vram_gib": 1.4847,
+      "local_gpu_s": 16.084
+    },
+    "networkidbd_gating": {
+      "ok": true,
+      "continuation_identity_exact": true,
+      "decisions_recorded": 4,
+      "top_score": 8e-06,
+      "local_gpu_s": 0.2613
+    },
+    "mem1_4b": {
+      "ok": true,
+      "frozen_query_gpu_loaded": false,
+      "frozen_blocked": true,
+      "snapshot_restore_exact": true,
+      "is_chars": 145,
+      "peak_vram_gib": 7.6934,
+      "local_gpu_s": 2.668
+    },
+    "mem1_1.5b": {
+      "ok": true,
+      "frozen_query_gpu_loaded": false,
+      "frozen_blocked": true,
+      "snapshot_restore_exact": true,
+      "is_chars": 154,
+      "peak_vram_gib": 2.9797,
+      "local_gpu_s": 2.025
+    },
+    "metis_4b": {
+      "ok": true,
+      "empty_state_snapshot_restore_ok": true,
+      "frozen_blocked": true,
+      "recalled_orion": true,
+      "restore_recall_exact": true,
+      "answer_sample": "The answer is ORION-7391.",
+      "code_license": "PolyForm-Noncommercial-1.0.0 (research-only; weights Apache-2.0)",
+      "peak_vram_gib": 9.5067,
+      "local_gpu_s": 6.069
+    }
+  }
+}

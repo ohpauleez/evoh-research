@@ -1,0 +1,243 @@
+{
+  "schema": "evoh.h1_h2_serving_bench/v1",
+  "timestamp_utc": "2026-12-23T13:34:38Z",
+  "device": "AMD Radeon RX 7900 XTX (gfx1100, WSL2 ROCm 10.2.0)",
+  "models": [
+    {
+      "repo_id": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+      "status": "ok",
+      "loader_class": "AutoModelForCausalLM",
+      "architectures": [
+        "Qwen2ForCausalLM"
+      ],
+      "param_count": 494032768,
+      "param_count_b": 0.494,
+      "cold_load_to_gpu_s": 1.761,
+      "vram_after_load_gib": 0.928,
+      "peak_vram_allocated_gib": 3.453,
+      "total_gpu_vram_gib": 23.961,
+      "peak_host_ram_vmhwm_mib": 2226.79,
+      "contexts": {
+        "2048": {
+          "context_tokens": 2048,
+          "generated_tokens": 64,
+          "prefill_s": 0.0799,
+          "prefill_tok_per_s": 25640.61,
+          "total_gen_s": 1.1313,
+          "decode_s_est": 1.0515,
+          "decode_tok_per_s_est": 60.87,
+          "peak_vram_allocated_gib": 1.632,
+          "host_rss_mib": 1614.06,
+          "host_hwm_mib": 2226.79
+        },
+        "8192": {
+          "context_tokens": 8192,
+          "generated_tokens": 64,
+          "prefill_s": 0.1854,
+          "prefill_tok_per_s": 44193.34,
+          "total_gen_s": 1.0348,
+          "decode_s_est": 0.8495,
+          "decode_tok_per_s_est": 75.34,
+          "peak_vram_allocated_gib": 3.453,
+          "host_rss_mib": 1621.66,
+          "host_hwm_mib": 2226.79
+        }
+      },
+      "subprocess_wall_s": 7.6
+    },
+    {
+      "repo_id": "Qwen/Qwen3-0.6B",
+      "status": "ok",
+      "loader_class": "AutoModelForCausalLM",
+      "architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "param_count": 596049920,
+      "param_count_b": 0.596,
+      "cold_load_to_gpu_s": 2.292,
+      "vram_after_load_gib": 1.11,
+      "peak_vram_allocated_gib": 4.422,
+      "total_gpu_vram_gib": 23.961,
+      "peak_host_ram_vmhwm_mib": 2648.58,
+      "contexts": {
+        "2048": {
+          "context_tokens": 2048,
+          "generated_tokens": 64,
+          "prefill_s": 0.0958,
+          "prefill_tok_per_s": 21381.86,
+          "total_gen_s": 1.2783,
+          "decode_s_est": 1.1825,
+          "decode_tok_per_s_est": 54.12,
+          "peak_vram_allocated_gib": 2.016,
+          "host_rss_mib": 1581.18,
+          "host_hwm_mib": 2648.58
+        },
+        "8192": {
+          "context_tokens": 8192,
+          "generated_tokens": 64,
+          "prefill_s": 0.3186,
+          "prefill_tok_per_s": 25711.06,
+          "total_gen_s": 1.6976,
+          "decode_s_est": 1.3789,
+          "decode_tok_per_s_est": 46.41,
+          "peak_vram_allocated_gib": 4.422,
+          "host_rss_mib": 1588.43,
+          "host_hwm_mib": 2648.58
+        }
+      },
+      "subprocess_wall_s": 9.1
+    },
+    {
+      "repo_id": "Qwen/Qwen3.5-0.8B",
+      "status": "ok",
+      "loader_class": "AutoModelForMultimodalLM",
+      "architectures": [
+        "Qwen3_5ForConditionalGeneration"
+      ],
+      "param_count": 852985920,
+      "param_count_b": 0.853,
+      "cold_load_to_gpu_s": 20.897,
+      "vram_after_load_gib": 1.617,
+      "peak_vram_allocated_gib": 5.661,
+      "total_gpu_vram_gib": 23.961,
+      "peak_host_ram_vmhwm_mib": 3316.73,
+      "contexts": {
+        "2048": {
+          "context_tokens": 2048,
+          "generated_tokens": 64,
+          "prefill_s": 0.2865,
+          "prefill_tok_per_s": 7148.02,
+          "total_gen_s": 1.7821,
+          "decode_s_est": 1.4955,
+          "decode_tok_per_s_est": 42.79,
+          "peak_vram_allocated_gib": 2.737,
+          "host_rss_mib": 3312.19,
+          "host_hwm_mib": 3312.19
+        },
+        "8192": {
+          "context_tokens": 8192,
+          "generated_tokens": 64,
+          "prefill_s": 0.9394,
+          "prefill_tok_per_s": 8720.47,
+          "total_gen_s": 1.9763,
+          "decode_s_est": 1.0369,
+          "decode_tok_per_s_est": 61.72,
+          "peak_vram_allocated_gib": 5.661,
+          "host_rss_mib": 3316.73,
+          "host_hwm_mib": 3316.73
+        }
+      },
+      "subprocess_wall_s": 34.79
+    },
+    {
+      "repo_id": "allenai/DR-Tulu2-4B",
+      "status": "ok",
+      "loader_class": "AutoModelForMultimodalLM",
+      "architectures": [
+        "Qwen3_5ForConditionalGeneration"
+      ],
+      "param_count": 4539265536,
+      "param_count_b": 4.539,
+      "cold_load_to_gpu_s": 87.095,
+      "vram_after_load_gib": 8.55,
+      "peak_vram_allocated_gib": 12.836,
+      "total_gpu_vram_gib": 23.961,
+      "peak_host_ram_vmhwm_mib": 6015.25,
+      "contexts": {
+        "2048": {
+          "context_tokens": 2048,
+          "generated_tokens": 64,
+          "prefill_s": 0.5244,
+          "prefill_tok_per_s": 3905.25,
+          "total_gen_s": 2.35,
+          "decode_s_est": 1.8256,
+          "decode_tok_per_s_est": 35.06,
+          "peak_vram_allocated_gib": 9.777,
+          "host_rss_mib": 2728.16,
+          "host_hwm_mib": 6015.25
+        },
+        "8192": {
+          "context_tokens": 8192,
+          "generated_tokens": 64,
+          "prefill_s": 2.3618,
+          "prefill_tok_per_s": 3468.47,
+          "total_gen_s": 3.7404,
+          "decode_s_est": 1.3785,
+          "decode_tok_per_s_est": 46.43,
+          "peak_vram_allocated_gib": 12.836,
+          "host_rss_mib": 2736.85,
+          "host_hwm_mib": 6015.25
+        }
+      },
+      "subprocess_wall_s": 102.76
+    }
+  ],
+  "coresidency_and_swap": {
+    "exec_model": "allenai/DR-Tulu2-4B",
+    "mem_model_primary": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+    "mem_model_secondary": "Qwen/Qwen3.5-0.8B",
+    "coresident_4b_plus_0.5b": {
+      "status": "ok",
+      "vram_allocated_gib": 9.478,
+      "peak_vram_allocated_gib": 9.623,
+      "vram_free_remaining_gib": 13.155,
+      "host_rss_mib": 3231.8,
+      "host_hwm_mib": 6024.4
+    },
+    "coresident_4b_plus_0.87b": {
+      "status": "ok",
+      "vram_allocated_gib": 10.173,
+      "peak_vram_allocated_gib": 10.316,
+      "vram_free_remaining_gib": 12.452,
+      "host_rss_mib": 3318.94,
+      "host_hwm_mib": 6024.4
+    },
+    "sequential_swap": {
+      "status": "ok",
+      "unload_s": 0.251,
+      "warm_reload_4b_s": 9.028,
+      "warm_reload_0.5b_s": 2.323,
+      "peak_host_ram_vmhwm_mib": 7441.41
+    }
+  },
+  "muse_glimmer_1_5_30b": {
+    "status": "analytical_sizing_after_local_cmake_devel_gap",
+    "hf_repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+    "bf16_repo": "meta-models/Muse-Glimmer-1.5-30B",
+    "gguf_text_q4k_file": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+    "gguf_text_q4k_gb": 15.686,
+    "gguf_dflash2_gb": 1.884,
+    "gguf_mmproj_gb": 1.664,
+    "bf16_total_gb": 59.58,
+    "local_llama_cpp_build_attempt": {
+      "repo_commit": "962e7fd9a5a23501c02f6e3f36b02622f70566a3",
+      "log_path": "work/h1-h2-memory-feasibility/data/logs/step4-llamacpp-build.txt",
+      "outcome": "cmake_configure_failed_missing_rocm_devel_cmake",
+      "error_summary": "Host /opt/rocm/core-10.2 lacks hip-lang-config.cmake and rocblas-config.cmake (runtime/compiler present, ROCm CMake devel packages absent); prebuilt llama-server/llama-cli binaries are also not installed.",
+      "remediation_for_item2": "Install a prebuilt ROCm/Vulkan llama.cpp release binary or ROCm 10.2 devel packages (`rocm[devel]` / apt devel pkg) before local 30B GGUF serving; no download attempted to conserve storage."
+    },
+    "analytical_vram_and_ram_sizing": {
+      "weights_q4k_text_only_gib": 14.61,
+      "kv_cache_32k_ctx_bf16_gib": 1.59,
+      "kv_cache_32k_ctx_q8_0_gib": 0.85,
+      "compute_scratch_and_overhead_gib": 1.2,
+      "est_total_vram_32k_q8kv_gib": 16.66,
+      "est_total_vram_with_dflash2_gib": 18.42,
+      "fits_local_24gib_vram": true,
+      "local_vram_headroom_for_memory_model_gib": 7.3,
+      "co_residency_with_sub1b_bf16_memory_model": {
+        "example_memory_model": "Qwen/Qwen2.5-Coder-0.5B-Instruct (measured 0.928 GiB loaded, 1.632 GiB @ 2K ctx)",
+        "combined_vram_est_gib": 18.3,
+        "fits_24gib_rx7900xtx": true,
+        "wsl2_host_ram_warning": "15.69 GB GGUF mmap streams from disk into VRAM when -ngl 999 is used, avoiding full 15.69 GB resident host-RAM copy, but --no-mmap would exceed the 15.5 GiB WSL2 host-RAM ceiling; verify mmap RSS once prebuilt llama-server is installed."
+      },
+      "cloud_cuda_fit": "Q4_K/NVFP4 fits single 24-48 GB CUDA GPU (L4/L40S); full BF16 (59.6 GB) requires 80-96 GB GPU (e.g., RTX PRO 6000 MAX-Q 96 GB)."
+    }
+  },
+  "nemotron_dory2_0_4b": {
+    "status": "deferred_upstream_llama_cpp_hip",
+    "hf_repo": "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF",
+    "gguf_bf16_gb": 8.244,
+    "blocker": "ggml-org/llama.cpp PR #32766 (draft, pending #32765 rectangular GDN) restricts rectangular GDN to CPU, CUDA, and Metal (commit a3bf0b8); no ROCm/HIP backend yet."
+  }
+}
