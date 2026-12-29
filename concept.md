@@ -49,7 +49,7 @@ Notable prior work in runtime learning and memory coordination includes
 - MemRL: Self-evolving agents via runtime reinforcement learning on episodic memory ([arXiv](https://arxiv.org/abs/2601.03192), [GitHub](https://github.com/MemTensor/MemRL)) (Note: The triples should be extended into bitemporal quads)
 - [MEM1: Learning to synergize memory and reasoning for efficient long-horizon agents](https://mit-mi.github.io/mem1-site/) ([arXiv](https://arxiv.org/abs/2506.15841), [GitHub](https://github.com/MIT-MI/MEM1))
 
-Memory policies can also be learned, providing a "learned" integration for the harness and agent itself. This has been illustrated in work like Mem-alpha: Learning memory construction via reinforcement learning ([arXiv](https://arxiv.org/abs/2509.25911), [GitHub](https://github.com/wangyu-ustc/Mem-alpha)).
+Memory policies can also be learned, providing a "learned" integration for the harness and agent itself. This has been illustrated in work like Mem-alpha: Learning memory construction via reinforcement learning ([arXiv](https://arxiv.org/abs/2509.25911), [GitHub](https://github.com/wangyu-ustc/Mem-alpha)) and [MemRSI: Learning Self-Improving Memory Agents via Recursive Policy-Harness Evolution](https://litong-liu.github.io/MemRSI/) ([arXiv](https://arxiv.org/abs/2611.36706), [GitHub](https://github.com/Litong-Liu/MemRSI)).
 
 Experience can also be distilled into reusable examples and procedures without parameter updates. [ExpeL: LLM Agents Are Experiential Learners](https://arxiv.org/abs/2308.10144) and [Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models](https://arxiv.org/abs/2510.04618) provide practical directions for experience reuse and incremental lesson construction. The study will distinguish reflection that improves another attempt at the current task from retained experience that improves a new task, and will evaluate learned memory policies and parameter updates as separate interventions.
 
@@ -96,7 +96,7 @@ But the harness itself also has a recursive self-improvement construction, follo
 - Harness-cg ([arXiv](https://arxiv.org/abs/2611.28298), [GitHub](https://github.com/alexzhang13/harness-cg))
 - [Meta-Harness](https://yoonholee.com/meta-harness/) ([arXiv](https://arxiv.org/abs/2603.28052), [GitHub](https://github.com/stanford-iris-lab/meta-harness))
 
-Archive-based harness evolution is another direction, informed by [Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents](https://arxiv.org/abs/2505.22954) and [Automated Design of Agentic Systems](https://arxiv.org/abs/2408.08435). Candidate solutions and harness variants may be retained as research stepping stones even when they are not selected for active use. Research-archive retention and promotion to the active harness are distinct decisions whose effects will be studied.
+Archive-based harness evolution is another direction, informed by [Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents](https://arxiv.org/abs/2505.22954), [Hyperagents](https://arxiv.org/abs/2603.19461) ([GitHub](https://github.com/facebookresearch/HyperAgents)), and [Automated Design of Agentic Systems](https://arxiv.org/abs/2408.08435). Candidate solutions and harness variants may be retained as research stepping stones even when they are not selected for active use. Research-archive retention and promotion to the active harness are distinct decisions whose effects will be studied.
 
 Retained improvements must demonstrate value on subsequent tasks after discovery stops. [Large Language Monkeys: Scaling Inference Compute with Repeated Sampling](https://arxiv.org/abs/2407.21787) motivates equal-budget repeated-sampling comparisons to distinguish additional current-task search from learning retained for future work.
 
@@ -120,3 +120,8 @@ The goal is a useful daily-working prototype throughout this process. [project.m
 - Small RLM models like [RLM-27B](https://huggingface.co/a1zhang/RLM-27B) (built on top of Qwen 3.8 27B)
 - [Don't train the model, evolve the harness](https://huggingface.co/spaces/joelniklaus/harness-optimization) by Joel Niklaus, July 2026
 - [Harness adapters at scale](https://huggingface.co/blog/harness-adapters-at-scale)
+- [RSI-Compass](https://hypervolve-ai.github.io/rsi-compass/) - Extensible evaluation framework and benchmark suite for autonomous research, self-improvement, and recursive self-improvement ([arXiv](https://arxiv.org/abs/2612.18769), [GitHub](https://github.com/hypervolve-ai/rsi-compass))
+- CoEvoBench - Benchmark evaluating LLM researchers co-evolving both model weights and agent harnesses ([arXiv](https://arxiv.org/abs/2611.27116), [GitHub](https://github.com/AlibabaResearch/CoEvoBench))
+- [RoVeRSI](https://roversi-paper.github.io/) ([arXiv](https://arxiv.org/abs/2612.25282), [GitHub](https://github.com/roversi-paper/RoVeRSI))
+- [Sage Evolve](https://sage-evolve.github.io/) ([arXiv](https://arxiv.org/abs/2612.24800), [GitHub](https://github.com/InternLM/Sage-Evolve))
+

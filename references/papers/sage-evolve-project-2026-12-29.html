@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9fbfe">
+  <meta name="description" content="Sage Evolve：以黑盒动态观测驱动模型自进化，连接能力诊断、针对性优化与效果验证。">
+  <title>Sage Evolve</title>
+  <link rel="icon" href="./assets/shusheng-logo-transparent.png?v=transparent-20261201" type="image/png">
+  <link rel="stylesheet" href="./styles.css?v=resource-links-20261222">
+  <link rel="stylesheet" href="./observation-native.css?v=unified-section-intros-20261201">
+  <link rel="stylesheet" href="./math-case.css?v=smaller-case-headings-20261203">
+  <link rel="stylesheet" href="./reading-case.css?v=smaller-case-headings-20261203">
+  <link rel="stylesheet" href="./reading-feedback.css?v=failure-red-1">
+  <link rel="stylesheet" href="./math-evolution.css?v=failure-red-1">
+  <link rel="stylesheet" href="./demo-interaction.css?v=book-a-1">
+  <link rel="stylesheet" href="./reading-materials.css?v=material-cards-2">
+  <link rel="stylesheet" href="./evolution.css?v=policy-continuation-20261203">
+  <link rel="stylesheet" href="./policy-integration.css?v=strategy-lab-20261201">
+  <link rel="stylesheet" href="./comparison.css?v=original-evaluation-notes-20261203">
+  <link rel="stylesheet" href="./overview-benchmarks.css?v=qwen-axis-labels-20261203">
+  <link rel="stylesheet" href="./citation.css?v=arxiv-20261216">
+  <script src="./i18n.js?v=report-arxiv-20261216-v2" type="module"></script>
+  <script src="./app.js?v=report-arxiv-20261216-v2" type="module"></script>
+  <script src="./cover.js?v=report-arxiv-20261216-v2" type="module"></script>
+  <script src="./observation-figures.js?v=report-arxiv-20261216-v2" type="module"></script>
+  <script src="./interactive-i18n.js?v=report-arxiv-20261216-v2" type="module"></script>
+  <script src="./math-case.js?v=report-arxiv-20261216-v2" type="module"></script>
+  <script src="./reading-case.js?v=report-arxiv-20261216-v2" type="module"></script>
+  <script src="./evolution.js?v=report-arxiv-20261216-v2" type="module"></script>
+  <script src="./policy-lab/mount.js?v=report-arxiv-20261216-v2" type="module"></script>
+  <script src="./comparison.js?v=report-arxiv-20261216-v2" type="module"></script>
+  <script src="./overview-benchmarks.js?v=report-arxiv-20261216-v2" type="module"></script>
+</head>
+<body class="cover-opening">
+  <a class="skip-link" href="#main">跳转到主要内容</a>
+  <header class="site-header">
+    <div class="nav-shell">
+      <a class="brand" href="#overview" aria-label="Sage Evolve 首页">
+        <svg class="brand-mark" viewBox="60 55 1500 1500" aria-hidden="true"><image href="./assets/shusheng-logo.png" width="1690" height="1602"/></svg>
+        <span>Sage Evolve</span>
+      </a>
+      <button class="toc-toggle" id="toc-toggle" type="button" aria-controls="page-toc" aria-expanded="false">目录</button>
+      <div class="resource-links">
+        <a class="resource-link" href="https://github.com/InternLM/Sage-Evolve" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+          <img src="./assets/github-mark.svg" width="18" height="18" alt="">
+          <span>GitHub</span>
+        </a>
+        <a class="resource-link" href="https://arxiv.org/abs/2612.24800" target="_blank" rel="noopener noreferrer" aria-label="arXiv" title="arXiv">
+          <img src="./assets/arxiv-mark.svg" width="18" height="18" alt="">
+          <span>Arxiv</span>
+        </a>
+        <a class="resource-link" href="https://huggingface.co/internlm/Sage-Evolve-35B" target="_blank" rel="noopener noreferrer" aria-label="Hugging Face Model" title="Hugging Face Model">
+          <img src="./assets/huggingface-mark.svg" width="20" height="20" alt="">
+          <span>Model</span>
+        </a>
+        <a class="resource-link daily-paper-link" href="https://huggingface.co/papers/2612.24800" target="_blank" rel="noopener noreferrer" aria-label="Hugging Face Daily Papers" title="Hugging Face Daily Papers">
+          <img src="./assets/huggingface-mark.svg" width="20" height="20" alt="">
+          <span>Daily Paper</span>
+        </a>
+        <a class="resource-link" href="https://x.com/SageEvolveOFFL" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)" title="X (Twitter)">
+          <img src="./assets/x-mark.svg" width="18" height="18" alt="">
+          <span>Twitter</span>
+        </a>
+      </div>
+      <div class="language-switch" role="group" aria-label="页面语言">
+        <button type="button" data-language="zh" lang="zh-CN" aria-label="中文" aria-pressed="true">中文</button>
+        <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="toc-backdrop" id="toc-backdrop" hidden></div>
+  <aside class="page-toc" id="page-toc" aria-labelledby="toc-title">
+    <div class="toc-heading"><h2 id="toc-title">目录</h2><button class="toc-close" id="toc-close" type="button" aria-label="关闭目录">×</button></div>
+    <nav class="toc-nav" aria-label="页面章节">
+      <a class="toc-link active" href="#overview" aria-current="location">概览</a>
+      <a class="toc-link" href="#introduction">框架介绍</a>
+      <a class="toc-link" href="#mechanism">双循环机制</a>
+      <a class="toc-link" href="#observation">动态观测</a>
+      <a class="toc-link" href="#policy-exploration">策略探索</a>
+      <div class="toc-group">
+        <a class="toc-link" href="#demos">任务案例</a>
+        <div class="toc-subnav" role="group" aria-label="任务案例子目录">
+          <a class="toc-link toc-sublink" href="#math-case" data-toc-parent="#demos">书籍导航与应用</a>
+          <a class="toc-link toc-sublink" href="#reading-case" data-toc-parent="#demos">跨文档整合与推理</a>
+        </div>
+      </div>
+      <a class="toc-link" href="#results">评测结果</a>
+    </nav>
+  </aside>
+
+  <section id="overview" class="intro-shell" aria-labelledby="hero-title">
+    <div class="intro-pin">
+      <div class="intro-card" id="intro-card">
+        <h1 id="hero-title" class="cover-sr">Sage Evolve</h1>
+        <p id="cover-instructions" class="cover-sr">向下滚动，书生粒子圆环收拢为 Sage Evolve 标题中的 o，副标题渐显。首屏底部的箭头提示向下浏览，点击可进入框架介绍。继续滚动，主标题缩小，主副标题跟随滚轮向上移出画面，离场后显示菜单栏；三段框架介绍随页面自然滚动。向上滚动可还原。聚焦动画后按空格暂停或继续。</p>
+        <canvas id="cover-canvas" role="img" tabindex="0" aria-describedby="cover-instructions" aria-label="书生粒子顺时针外环循环，随滚动逐渐呈现 Sage Evolve"></canvas>
+        <a id="cover-entry-hint" class="cover-scroll-hint cover-entry-hint" href="#introduction" aria-label="向下浏览框架介绍">
+          <svg viewBox="0 0 32 46" aria-hidden="true">
+            <path d="M5 6l11 10L27 6"/>
+            <path d="M5 18l11 10 11-10"/>
+            <path d="M5 30l11 10 11-10"/>
+          </svg>
+        </a>
+        <p id="cover-subtitle" class="cover-subtitle" aria-hidden="true">让动态观测驱动模型自进化</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="page-content">
+  <main id="main">
+    <section id="introduction" class="research-introduction container" aria-label="Sage Evolve 框架介绍">
+      <div class="introduction-copy">
+        <p>我们推出后训练自进化框架 Sage Evolve 1.0，通过模型优化与动态观测相互驱动的双循环，持续发现能力短板、验证优化方案。框架将能力诊断、实验规划、数据构建、模型训练与效果验证组织为持续迭代的研究闭环，并将每轮后训练经验沉淀为可追溯、可复用的实验记忆和技能。</p>
+        <p>Sage Evolve 将评测从一套固定考题升级为由动态题库、能力矩阵与黑盒隔离共同支撑的观测体系。动态能力观测组件 Sage Atlas 以细粒度能力矩阵定位覆盖盲区与饱和考点，在模型进入平台期时触发题库更新、抬升任务难度。观测独立于训练反馈，对训练侧屏蔽题目、出题策略与评分细节，为下一轮优化提供独立、动态、可信的评测反馈。</p>
+        <p>基于 Sage Evolve 框架，我们在 35B 规模模型上开展后训练实践，推出 Sage-Evolve-35B-A3B。以公开可复现的 35B 量级基座模型为起点，该模型在长上下文、多文档任务、指令遵循、代码生成等多项通用能力任务上，相比多个版本对照模型取得稳定且显著的性能提升。框架支持接入不同 harness 与训练引擎，便于研究团队在既有流程上接入自进化闭环。</p>
+      </div>
+      <figure id="overview-benchmarks" class="overview-benchmarks" aria-label="Sage-Evolve-35B-A3B 与其他模型的十二项评测对比" aria-describedby="overview-benchmark-instructions">
+        <div class="ov-benchmark-grid"></div>
+        <div class="ov-benchmark-legend" aria-label="模型图例"></div>
+        <figcaption id="overview-benchmark-instructions" class="cover-sr">各子图从左到右的模型顺序与图例一致。悬浮或聚焦柱体查看完整模型名与分数，其他柱体保持原样；在各评测中使用左右方向键切换模型。点击图例可高亮同一模型在所有评测中的表现。RebuttalBench 已换算为百分制，全部分数保留一位小数。</figcaption>
+      </figure>
+    </section>
+    <section id="mechanism" class="mechanism section-pad" aria-labelledby="mechanism-title">
+      <div class="container">
+        <div class="section-heading mechanism-heading">
+          <h2 id="mechanism-title">模型在进化，<span class="muted-heading">观测也在进化。</span></h2>
+          <p class="section-intro">模型围绕能力缺口持续优化。当优化进入平台期时，系统拓展观测范围、升级挑战难度，发现新的能力缺口，再将反馈带回下一轮模型优化，形成模型与观测共同进化的双循环。</p>
+        </div>
+        <div class="engine" id="engine">
+          <div class="engine-toolbar">
+            <strong class="engine-caption">双循环机制演示</strong>
+            <div class="engine-controls">
+              <button type="button" id="play-toggle" class="control-button" aria-pressed="true"><span id="play-icon" aria-hidden="true">Ⅱ</span><span id="play-label">暂停</span></button>
+              <button type="button" id="step-next" class="control-button">下一步</button>
+              <button type="button" id="speed-toggle" class="control-button speed-control" aria-label="切换动画速度，当前 1 倍速">1×</button>
+              <button type="button" id="engine-reset" class="control-button">重置</button>
+            </div>
+          </div>
+          <div class="diagram-frame">
+            <svg id="loop-diagram" viewBox="0 0 1120 490" role="group" aria-label="双循环机制演示：两轮模型优化后进入一轮动态观测，新的缺口反馈返回能力诊断，持续循环">
+              <defs>
+                <marker id="arrow-model" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 9 5 1 9" fill="none" stroke="#4c7fb9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+                <marker id="arrow-observation" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 9 5 1 9" fill="none" stroke="#7d82b7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+              </defs>
+              <ellipse class="loop-track model-track" cx="280" cy="244" rx="198" ry="164"/>
+              <ellipse class="loop-track obs-track" cx="840" cy="244" rx="198" ry="164"/>
+              <ellipse class="loop-flow model-flow" cx="280" cy="244" rx="198" ry="164"/>
+              <ellipse class="loop-flow obs-flow" cx="840" cy="244" rx="198" ry="164"/>
+              <g id="loop-directions" aria-hidden="true"></g>
+              <path id="plateau-bridge" class="bridge plateau-bridge" data-source-step="4" data-target-step="5" marker-end="url(#arrow-observation)"/>
+              <path id="feedback-bridge" class="bridge feedback-bridge" data-source-step="9" data-target-step="0" marker-end="url(#arrow-model)"/>
+              <text x="560" y="99" class="bridge-label plateau-label" text-anchor="middle">进入平台期</text>
+              <text x="560" y="402" class="bridge-label feedback-label" text-anchor="middle">新观测反馈</text>
+              <g class="loop-center model-center"><rect x="258" y="202" width="44" height="36" rx="9"/><path d="M270 214h20m-20 6h14m-14 6h20"/><text x="280" y="278" text-anchor="middle" class="center-title">模型优化</text></g>
+              <g class="loop-center obs-center"><circle cx="840" cy="220" r="20"/><circle cx="840" cy="220" r="9"/><path d="M840 194v8m0 36v8m-26-26h8m36 0h8"/><text x="840" y="278" text-anchor="middle" class="center-title">动态观测</text></g>
+              <g id="diagram-nodes"></g>
+              <circle id="signal-halo" r="10" fill="#3b73bb" opacity=".13" pointer-events="none"/>
+              <circle id="signal-particle" r="4" fill="#3b73bb" pointer-events="none"/>
+            </svg>
+            <div class="compact-loop-map" id="compact-loop-map" aria-label="双循环机制步骤"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="observation" class="observation-story" aria-labelledby="observation-title">
+      <div class="observation-pin">
+        <div class="container observation-content">
+          <div class="observation-heading">
+            <h2 id="observation-title">从固定考卷，<span>走向动态题库。</span></h2>
+            <p class="section-intro observation-intro">Sage Evolve 的核心组件 Sage Atlas 以能力矩阵定位观测盲区，在模型进入平台期时拓展覆盖、升级题库，持续发现新的能力缺口。评测细节对训练侧保持黑盒，为下一轮优化提供可信反馈。</p>
+          </div>
+
+          <div class="observation-board">
+            <div class="observation-performance">
+              <div class="observation-panel-heading">
+                <h3>观测雷达图</h3>
+                <span class="observation-version" id="observation-radar-version">V1</span>
+              </div>
+              <svg class="observation-radar" id="observation-radar" viewBox="0 0 420 350" role="img" aria-label="V1 五维观测雷达图"></svg>
+            </div>
+
+            <div class="observation-coverage">
+              <div class="observation-panel-heading">
+                <h3>能力观测矩阵</h3>
+                <span class="observation-version" id="observation-version">V1</span>
+              </div>
+              <div class="observation-matrix" id="observation-matrix" role="img" aria-label="V1 能力观测矩阵，颜色由浅至深表示题少到题多。"></div>
+              <p class="observation-matrix-caption">补齐覆盖盲区，让挑战随模型能力升级。</p>
+              <div class="observation-density-key" aria-label="颜色由浅至深表示题少到题多"><span>题少</span><i aria-hidden="true"></i><span>题多</span></div>
+            </div>
+          </div>
+
+          <p class="observation-sr" id="observation-announcement" aria-live="polite" aria-atomic="true">V1 观测版本。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="policy-exploration" class="policy-story section-pad" aria-labelledby="policy-story-title">
+      <div class="container">
+        <div class="section-heading policy-story-heading"><div>
+          <h2 id="policy-story-title">实验可追溯，经验可复用。</h2>
+          <p class="section-intro policy-story-intro">Sage Evolve 已在 Qwen3.5-35B-A3B-Base 上完成自进化流程验证。实验树记录每轮假设、策略分叉与验证结果，通过复现检查与收益校准区分单次高分与稳定改进，并将有效方法沉淀为可复用技能，指导后续探索。</p>
+        </div></div>
+        <div id="policy-observatory" class="strategy-lab-host" lang="zh-CN" aria-label="策略探索实验全景" aria-busy="true"></div>
+        <p class="policy-integration-note">模块内滚动回放 · 移出可继续浏览页面 · 点击节点追溯经验</p>
+        <div id="evolution" class="evolution" role="group" aria-label="各项基准的迭代表现" aria-describedby="evolution-intro">
+          <p id="evolution-intro" class="section-intro evolution-intro">在多项能力观测与基准测试中，Sage Evolve 推动模型在长上下文、指令遵循和代码生成等任务上持续提升，展现了自进化框架跨任务的有效性。</p>
+          <div class="evolution-key">
+            <div class="evolution-legend" aria-label="图例"><span><i class="evolution-legend-blue" aria-hidden="true"></i><span id="evolution-legend-label">历轮最高</span></span><span><i class="evolution-legend-base" aria-hidden="true"></i>Qwen3.5-35B-A3B-Base 起点</span></div>
+            <button type="button" id="evolution-view-toggle" class="evolution-view-toggle" aria-label="显示每轮实际表现" aria-pressed="false" aria-controls="evolution-grid">查看每轮表现</button>
+          </div>
+          <div class="evolution-grid" id="evolution-grid"></div>
+          <noscript><p class="evolution-note">请开启 JavaScript 以查看八项基准的迭代曲线。</p></noscript>
+        </div>
+      </div>
+    </section>
+
+    <section id="demos" class="demos math-case-section" aria-labelledby="demos-title">
+      <div class="container">
+        <div class="section-heading">
+          <h2 id="demos-title">模型能力案例</h2>
+          <p class="section-intro">Sage Evolve 将真实任务中的能力缺口，转化为可诊断、可优化、可复评的训练实验。以下通过书籍导航与跨文档推理两个案例，展示模型如何在反馈驱动下改进知识获取、证据整合与推理应用能力。</p>
+        </div>
+        <article id="math-demo" class="math-demo" lang="zh-CN" aria-labelledby="math-case">
+          <header class="math-case-heading"><h3 id="math-case">书籍导航与知识应用</h3></header>
+          <p class="math-case-background">面对新问题，模型需要沿目录定位相关章节，理解关键定理，并将书中知识用于推理求解。Sage Evolve 针对章节定位、定理选择与证明衔接中的具体失误开展优化，推动模型从找到知识走向可靠应用。</p>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="math-i-book" viewBox="0 0 24 24"><path d="M12 5c-3-2-7-2-10-1v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3-1-7-1-10 1Zm0 0v15"/></symbol>
+      <symbol id="math-i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z"/></symbol>
+      <symbol id="math-i-puzzle" viewBox="0 0 24 24"><path d="M4 4h6a2 2 0 1 1 4 0h6v6a2 2 0 1 0 0 4v6h-6a2 2 0 1 0-4 0H4v-6a2 2 0 1 1 0-4V4Z"/></symbol>
+      <symbol id="math-i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+      <symbol id="math-i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="math-i-verify" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 0 0-2 2v14h18V6a2 2 0 0 0-2-2h-4M9 3h6v4H9V3Zm-2 11 3 3 7-7"/></symbol>
+      <symbol id="math-i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Zm0 0v6h6M8 13h8m-8 4h5"/></symbol>
+      <symbol id="math-i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+      <symbol id="math-i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    </defs>
+  </svg>
+
+    <article class="problem" aria-labelledby="case-question-title">
+      <span class="section-label">问题</span>
+      <h4 id="case-question-title">格点随机游走：二维与三维的返回行为为何不同？</h4>
+      <div class="disclosure-content problem-details">
+        <p>从 ℤ<sup>d</sup> 的原点出发，每一步独立地、以 1/(2d) 的概率沿某个坐标轴的正向或负向移动一格。记 S<sub>n</sub> 为第 n 步的位置。</p>
+        <p>证明：当 d = 1, 2 时，几乎必然<span data-task-target="infinite">无穷多次返回原点</span>；当 d ≥ 3 时，几乎必然<span data-task-target="finite">只访问原点有限多次</span>。</p>
+      </div>
+    </article>
+
+    <section id="math-learning-case" class="learning-case" aria-labelledby="math-player-title" data-scene="0">
+      <h2 id="math-player-title" class="sr-only">从教材目录到完整证明</h2>
+      <div class="player-toolbar">
+        <nav class="player-tabs" role="tablist" aria-label="数学教材学习阶段">
+          <button type="button" id="math-tab-0" role="tab" data-phase="0" aria-selected="true" aria-controls="math-player-panel">读题</button>
+          <button type="button" id="math-tab-1" role="tab" data-phase="1" aria-selected="false" aria-controls="math-player-panel" tabindex="-1">定位</button>
+          <button type="button" id="math-tab-2" role="tab" data-phase="2" aria-selected="false" aria-controls="math-player-panel" tabindex="-1">证据</button>
+          <button type="button" id="math-tab-3" role="tab" data-phase="3" aria-selected="false" aria-controls="math-player-panel" tabindex="-1">推理</button>
+          <button type="button" id="math-tab-4" role="tab" data-phase="4" aria-selected="false" aria-controls="math-player-panel" tabindex="-1">答案</button>
+        </nav>
+        <div class="player-controls"><button type="button" data-play aria-label="播放数学案例">播放</button><button type="button" data-replay aria-label="重播数学案例">重播</button></div>
+        <div class="player-meter" aria-hidden="true"><i></i></div>
+      </div>
+      <div id="math-player-panel" role="tabpanel" aria-labelledby="math-tab-0">
+        <section class="model-analysis" aria-label="模型分析">
+          <div class="analysis-heading"><span>模型分析</span><h3 id="math-analysis-title">明确证明目标</h3><button type="button" class="reader-toggle" data-reader-toggle aria-expanded="false" aria-controls="math-reader-pane"><span>查看教材原文</span><svg class="icon" aria-hidden="true"><use href="#math-i-chevron"/></svg></button></div>
+          <p id="math-analysis-copy">目标是判断返回原点的次数，先寻找适用于本题的返回判据。</p>
+          <div id="math-analysis-sources" class="analysis-sources"></div>
+        </section>
+        <div class="textbook-workspace">
+          <nav id="math-textbook-pane" class="textbook-pane" aria-label="教材目录">
+            <div class="pane-heading"><svg class="icon" aria-hidden="true"><use href="#math-i-book"/></svg><h3>教材目录</h3><span class="toc-scope">二级节选</span></div>
+            <div id="math-textbook-tree" class="textbook-tree" tabindex="0" aria-label="两卷教材的全部章名和部分二级目录，可展开章节"></div>
+          </nav>
+          <div class="canvas-column">
+            <div class="tool-action"><svg class="icon" aria-hidden="true"><use href="#math-i-compass"/></svg><span id="math-action-name">明确证明任务</span><code id="math-tool-command" hidden></code></div>
+            <div id="math-learning-scroll" class="learning-scroll" tabindex="0" role="region" aria-label="滚动画布，推进读题、查书、证据、推理和答案">
+              <div class="scroll-space"><div class="stage-window"><div id="math-scene" class="math-scene"></div></div></div>
+            </div>
+          </div>
+          <aside id="math-reader-pane" class="reader-pane" aria-labelledby="math-reader-label" hidden>
+            <div class="reader-pane-heading"><h3 id="math-reader-label">教材原文</h3><button type="button" data-reader-close aria-label="收起教材原文">收起</button></div>
+            <div id="math-source-reader" class="source-reader" tabindex="0" role="region" aria-label="教材原文详情，可滚动阅读"></div>
+          </aside>
+        </div>
+      </div>
+      <p class="sr-only" id="math-stage-announcement" role="status" aria-live="polite">当前展示：读题。</p>
+    </section>
+
+    <article id="math-case-answer" class="answer" aria-labelledby="case-answer-title">
+      <h4 id="case-answer-title" class="section-label">最终回复</h4>
+      <p class="answer-summary">一维和二维几乎必然无穷多次返回原点；三维及以上几乎必然只访问原点有限多次。</p>
+      <details class="disclosure">
+        <summary><span class="when-closed">证明详情</span><span class="when-open">收起证明</span><svg class="icon" aria-hidden="true"><use href="#math-i-chevron"/></svg></summary>
+        <div class="disclosure-content proof">
+          <p>记 p<sub>n</sub> = Pr(S<sub>n</sub> = 0)，N 为访问原点的总次数（含起点），q 为出发后至少返回一次的概率。由强马尔可夫性，Pr(N ≥ k) = q<sup>k−1</sup>，因此 ∑<sub>n≥0</sub> p<sub>n</sub> = E[N] = ∑<sub>j≥0</sub> q<sup>j</sup>。该和发散时 q = 1，几乎必然无穷多次返回；收敛时 q &lt; 1，访问次数几乎必然有限。</p>
+          <p>本题每一步只沿一个坐标轴移动一格，各坐标之和在奇数与偶数之间交替。因此，只有移动 2、4、6……步后才可能返回原点，p<sub>2n+1</sub> = 0。该游走的单步均值为零、协方差为 I<sub>d</sub>/d、步长有界且周期为 2，满足相应局部中心极限定理的条件。</p>
+          <p>由局部概率估计，对充分大的 n，存在只依赖于 d 的正常数 c<sub>d</sub>、C<sub>d</sub>，使 c<sub>d</sub>n<sup>−d/2</sup> ≤ p<sub>2n</sub> ≤ C<sub>d</sub>n<sup>−d/2</sup>。因此，∑<sub>n≥0</sub> p<sub>n</sub> 与 ∑<sub>n≥1</sub> n<sup>−d/2</sup> 同敛散：d = 1, 2 时发散；d ≥ 3 时收敛，结论随之成立。</p>
+        </div>
+      </details>
+    </article>
+
+          <noscript><p class="math-noscript">请开启 JavaScript 以播放数学教材学习案例；题目和完整证明仍可展开阅读。</p></noscript>
+        </article>
+        <article class="reading-case" id="reading-case" lang="zh-CN" aria-labelledby="reading-case-title">
+          <header class="reading-case-heading"><h3 id="reading-case-title">跨文档整合与推理</h3><span class="reading-case-kind">案例回放</span></header>
+          <p class="reading-case-intro">面对分散甚至相互冲突的材料，模型需要跨文档定位信息、比对证据，形成有依据的综合判断。Sage Evolve 将定位偏差、证据遗漏与推理断点拆解为具体能力缺口，通过针对性训练与复评，提升跨文档推理的可靠性。</p>
+          <div class="reading-question">
+            <span class="reading-question-label">题目</span>
+            <p class="reading-question-background">背景：一些金融服务通过用户提供的银行登录凭据读取账户数据，这种方式称为“屏幕抓取”（screen scraping）。</p>
+            <div class="reading-question-main">
+              <h4>Sameer 说，屏幕抓取没有受到规制。David 不同意，并引用《隐私法审查》（Privacy Act Review）作为反例。谁的说法更准确？</h4>
+            </div>
+            <section class="reading-material-library" aria-label="题目附带的阅读材料">
+              <div class="reading-material-library-heading"><h5>阅读材料 <span>22 份</span></h5><p><span class="reading-material-swipe">左右滑动浏览 · </span>点击阅读全文</p></div>
+              <div class="reading-material-thumbnails" role="group" aria-label="22 份材料缩略图"></div>
+            </section>
+          </div>
+          <dialog class="reading-material-dialog" id="reading-material-dialog" aria-labelledby="reading-material-title">
+            <header class="reading-material-dialog-header"><span>阅读材料</span><button type="button" data-material-close aria-label="关闭材料预览">×</button></header>
+            <div class="reading-material-dialog-body">
+              <nav class="reading-material-nav" aria-label="切换阅读材料"></nav>
+              <section class="reading-material-content" tabindex="0" aria-label="材料内容，可滚动阅读">
+                <p class="reading-material-meta"></p><h2 id="reading-material-title"></h2><p class="reading-material-subtitle"></p><p class="reading-material-issuer" hidden></p>
+                <div class="reading-material-text"><h3 data-material-format></h3><div lang="en" data-material-body></div></div>
+                <section class="reading-material-topics" aria-label="材料主题"><h3>相关主题</h3><ul></ul></section>
+              </section>
+            </div>
+            <footer class="reading-material-dialog-footer"><button type="button" data-material-previous>上一份</button><span data-material-position></span><button type="button" data-material-next>下一份</button></footer>
+          </dialog>
+          <div class="reading-player">
+            <div class="reading-toolbar">
+              <div class="reading-tabs" role="tablist" aria-label="阅读理解案例阶段">
+                <button id="reading-tab-0" type="button" role="tab" data-reading-stage="0" aria-selected="true" aria-controls="reading-panel">读题</button>
+                <button id="reading-tab-1" type="button" role="tab" data-reading-stage="1" aria-selected="false" aria-controls="reading-panel" tabindex="-1">定位</button>
+                <button id="reading-tab-2" type="button" role="tab" data-reading-stage="2" aria-selected="false" aria-controls="reading-panel" tabindex="-1">证据</button>
+                <button id="reading-tab-3" type="button" role="tab" data-reading-stage="3" aria-selected="false" aria-controls="reading-panel" tabindex="-1">推理</button>
+                <button id="reading-tab-4" type="button" role="tab" data-reading-stage="4" aria-selected="false" aria-controls="reading-panel" tabindex="-1">答案</button>
+              </div>
+              <div class="reading-controls"><button type="button" data-reading-play aria-label="播放阅读理解案例">播放</button><button type="button" data-reading-replay aria-label="重播阅读理解案例">重播</button></div>
+            </div>
+            <div id="reading-panel" role="tabpanel" aria-labelledby="reading-tab-0">
+              <div class="reading-stage-heading"><section class="reading-analysis" aria-label="模型分析摘要"><div class="reading-analysis-heading"><span>模型分析</span><h4 class="reading-stage-title">任务计划</h4></div><p class="reading-stage-subtitle">我需要分别查证专门规制、一般隐私义务，以及审查提案的法律状态。</p><div class="reading-analysis-sources" aria-label="分析摘要关联材料"></div></section><span class="reading-stage-count">22 份材料</span></div>
+              <div class="reading-workspace">
+                <div class="reading-board" tabindex="0" role="region" aria-label="滚动画布，展开材料、证据、推理和回复">
+                  <div class="reading-intro-board">
+                    <div class="reading-viewpoint"><h5>Sameer</h5><p>“屏幕抓取没有受到规制。”</p></div>
+                    <div class="reading-viewpoint"><h5>David</h5><p>“这不对，《隐私法审查》就是一个例子。”</p></div>
+                    <p class="reading-viewpoint-question">两种说法，是否在谈论同一个范围、同一种法律状态？</p>
+                  </div>
+                  <div class="reading-document-grid" aria-label="22 份案例文档，可点击查看证据" hidden></div>
+                  <div class="reading-reasoning-board" hidden><p class="reading-frame-intro">将四份材料放回三个判断维度。</p><div class="reading-claims"></div></div>
+                  <div class="reading-answer-board" hidden>
+                    <div class="reading-qualified-answer"><strong>Sameer 更准确，但需要限定。</strong><p>就材料所述时期而言，缺少针对屏幕抓取的专门规制，并不意味着一般隐私义务不适用。《隐私法审查》提出的是改革建议，不能据此认定专门禁令已生效。</p></div>
+                    <div class="reading-answer-list"></div>
+                    <div class="reading-answer-checks"><span>结论有据</span><span>保留必要限定</span><span>区分提案状态</span></div>
+                  </div>
+                </div>
+                <aside class="reading-evidence" tabindex="0" aria-label="所选文档的证据与判断，可滚动阅读"></aside>
+              </div>
+            </div>
+          </div>
+          <div class="reading-case-footer"><span>滚动画布推进；向上滚动可回看</span></div>
+          <p class="reading-case-live" aria-live="polite" aria-atomic="true"></p>
+          <noscript><p>请开启 JavaScript 以播放阅读理解案例。</p></noscript>
+        </article>
+      </div>
+    </section>
+
+    <section id="results" class="results section-pad" aria-labelledby="results-title">
+      <div class="container">
+        <div class="section-heading comparison-section-heading"><h2 id="results-title"><span class="results-number">35B</span> 模型，<span class="comparison-headline-detail">跨版本能力突破。</span></h2></div>
+        <div class="comparison-panel">
+          <p class="comparison-scroll-hint">横向滑动查看完整模型对比</p>
+          <div class="comparison-table-wrap" tabindex="0" role="region" aria-label="七个模型在十三项基准上的完整分数，可横向滚动">
+            <table class="comparison-table" id="comparison-table"><caption class="comparison-sr">七个模型在所选 13 项基准上的分数对比，模型顺序与上方柱状图一致。</caption></table>
+          </div>
+        </div>
+        <ol class="comparison-evaluation-notes" aria-label="评测口径速览">
+          <li><strong>LongBench v2</strong> 基于 OpenCompass 在全量 503 道多选题上进行单次评测，最大输出长度为 64K tokens，超长输入采用中间截断策略，使用规则匹配评分并上报整体准确率 accuracy。</li>
+          <li><strong>RULER 128K</strong> 基于 OpenCompass 在 128K 长度档全量 13 个子任务共 1,300 道题上进行评测，最大输出长度为 256K tokens，使用规则匹配评分并上报 13 个子任务得分的算术平均。</li>
+          <li><strong>MRCR v2 256K</strong> 基于 OpenCompass 在 128K 至 256K 长度区间内 2-needle、4-needle 与 8-needle 共 641 道题上进行评测，最大输出长度为 128K tokens，采用官方字符序列相似度规则评分并上报三档得分的算术平均。</li>
+          <li><strong>AA-LCR</strong> 基于 OpenCompass 在全量 100 道题上独立运行 3 次，最大输出长度为 64K tokens，由 Qwen3.8-Flash-Next 配合 AA-LCR 专用判分系统模板作为 LLM Judge 进行评分，最终上报 3 次运行的平均准确率 accuracy。</li>
+          <li><strong>SummHay Joint</strong> 遵循官方 Full 长上下文协议在全量 92 道题上独立运行 3 次，最大输出长度为 64K tokens；Coverage 由 GPT-6-Luna 按官方提示词逐 insight 判分，Citation F1 由确定性规则解析引用编号计算，最终按官方口径汇总上报 3 次运行的平均 Joint Score。</li>
+          <li><strong>AdvancedIF</strong> 基于 OpenCompass 在 CIF、CC 与 SS 三个子集全量共 1,645 道题上进行评测，最大输出长度为 64K tokens，由 Qwen3.8-Flash-Next 作为 LLM Judge 进行逐条标准判分，最终上报三个子集 Prompt 级严格准确率的算术平均。</li>
+          <li><strong>IFBench</strong> 基于 OpenCompass 在全量 294 道题上进行单次评测，最大输出长度为 128K tokens，使用确定性规则打分，最终上报 Prompt 级与指令级严格和宽松四项准确率的算术平均。</li>
+          <li><strong>LiveCodeBench v6</strong> 基于 OpenCompass 在全量 175 道编程题上进行单次评测，最大输出长度为 512K tokens，在代码沙箱中执行测试用例打分并上报 pass@1。</li>
+          <li><strong>LiveCodeBench Pro</strong> 基于 OpenCompass 在全量 706 道编程题上进行单次评测，最大输出长度为 512K tokens，在代码沙箱中执行测试用例打分并上报 pass@1。</li>
+          <li><strong>HardMTBench XCOMET</strong> 覆盖 Technology 领域的中英双向共 1,668 条样本，最大输出长度为 64K tokens，采用基于参考译文的 Unbabel/XCOMET-XXL 模型打分并上报整体均分。</li>
+          <li><strong>RebuttalBench</strong> 遵循官方 RAR-Direct 协议在 2,891 条有效样本上进行单次评测，最大输出长度为 64K tokens，由官方专用奖励模型 Rebuttal-RM 按 SYS4 协议进行四维度打分，最终上报 1 至 10 分制的整体均分 Mean Score。</li>
+          <li><strong>WritingBench</strong> 遵循官方评测协议在全量 1,000 道中英文写作题上进行单次评测，最大输出长度为 64K tokens，由 GPT-OSS-120B 按官方评分提示词对每题 5 条实例级标准逐条独立打分，最终按百分制换算并上报整体均分。</li>
+        </ol>
+        <noscript><p class="comparison-footer">请开启 JavaScript 以查看模型评测分数。</p></noscript>
+      </div>
+    </section>
+
+    <section id="citation" class="citation-section" aria-labelledby="citation-title">
+      <div class="container">
+        <div class="citation-heading"><h2 id="citation-title"><span lang="zh-CN">引用</span><span lang="en">Citation</span></h2></div>
+        <pre class="citation-block"><code lang="en">@article{cheng2026sageevolve,
+  title={Sage Evolve: A Self-Evolving Framework Driven by Blackbox Dynamic Observation},
+  author={Cheng, Guangran and Fang, Youqing and Hu, Xincong and Kong, Lingkai and Shen, Xintian and Sun, Hanyu and Sun, Yanan and Tang, Yinhao and Wu, Yue and Xu, Yicheng and Yang, Lin and Zhang, Zhuo and Zhang, Qi},
+  journal={arXiv preprint arXiv:2612.24800},
+  year={2026},
+  url={https://arxiv.org/abs/2612.24800}
+}</code></pre>
+      </div>
+    </section>
+
+  </main>
+  <footer class="site-footer container"><a class="brand footer-brand" href="#">Sage Evolve</a></footer>
+  </div>
+
+  <dialog id="demo-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-header"><h2 id="dialog-title">案例展示结构</h2><button id="dialog-close" class="dialog-close" type="button" aria-label="关闭案例展示结构">×</button></div>
+    <p class="dialog-description">展示结构预览，真实案例待补充。</p>
+    <div id="dialog-stages" class="dialog-stages"></div>
+    <button id="dialog-done" class="button button-primary" type="button">返回页面</button>
+  </dialog>
+  <!-- Cloudflare Web Analytics -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7f22e8773025488dac90230f880490c8"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>

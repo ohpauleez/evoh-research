@@ -18,6 +18,7 @@ These repositories are Git submodules pinned for research. The [source register]
 | [dr-tulu2](dr-tulu2/) | https://github.com/allenai/dr-tulu2 | `b2ab734c3dc6c3a3925002249b392cd0c769aedc` | Compact research policy and DR-Anything local-environment training reference (S66); selected READMEs/recipes inspected, no training or inference run. |
 | [EvoHarness-RL](EvoHarness-RL/) | https://github.com/EvoHarnessRL/EvoHarness-RL | `1c1e63a22351ee7d4cf06d339e7115ac70a6f33a` | Learned BPE workspace coordination and experience-bank reference (S24); matches the selected source snapshots inspected for the focused review. |
 | [meta-harness](meta-harness/) | https://github.com/stanford-iris-lab/meta-harness | `430235011563837090d9c608f8ab4a72dc053de4` | Outer-loop harness-code search using filesystem access to prior candidates, scores and execution traces (S67; added 2026-12-07); root README inspected, implementation not audited or run. |
+| [HyperAgents](HyperAgents/) | https://github.com/facebookresearch/HyperAgents | `59a68f672dfb92c74aeb7e61535d776fb36e172d` | Self-referential task-agent and meta-agent evolution extending DGM with metacognitive self-modification (S68; added 2026-12-29); root README inspected, implementation not audited or run. |
 
 After cloning the parent project, initialize its references:
 

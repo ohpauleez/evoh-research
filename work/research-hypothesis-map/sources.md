@@ -1,6 +1,6 @@
 # Source register
 
-Initial access 2026-11-29, with H-JEPA added on 2026-11-30, the supplementary literature review on 2026-12-01, the directly archived DR Tulu 2/DR-Anything source S66 added the same day, and Meta-Harness (S67) cataloged on 2026-12-07. This is a bounded evidence map, not a reproduction study. Paper results below are author-reported; source inspection establishes what a source says, not that this project reproduced it. Local code citations refer to the pinned commits below. Web documentation is an access-date snapshot unless a revision is explicitly pinned.
+Initial access 2026-11-29, with H-JEPA added on 2026-11-30, the supplementary literature review on 2026-12-01, the directly archived DR Tulu 2/DR-Anything source S66 added the same day, Meta-Harness (S67) cataloged on 2026-12-07, and S68–S73 cataloged on 2026-12-29. This is a bounded evidence map, not a reproduction study. Paper results below are author-reported; source inspection establishes what a source says, not that this project reproduced it. Local code citations refer to the pinned commits below. Web documentation is an access-date snapshot unless a revision is explicitly pinned.
 
 Evidence levels: **code inspected**, **selected full text inspected**, **abstract and targeted primary-source passages inspected**, **abstract inspected**, **official documentation inspected**, and **secondary/unverified**. Targeted passages can be primary-source excerpts returned by search and do not imply direct inspection of the complete paper. Mathematical deductions in the claim audit are distinct from literature evidence.
 
@@ -510,9 +510,211 @@ The Asta focused result was recovered in memory for REM (corpus 293809761), memo
   Java/VEK transfer, independent evaluation and complete discovery cost remain project research questions;
   no architecture change or new experiment is approved by this source addition.
 
+## S68 — Hyperagents: metacognitive self-modification
+
+- Jenny Zhang, Bingchen Zhao, Wannan Yang, Jakob Foerster, Jeff Clune, Minqi Jiang, Sam Devlin and
+  Tatiana Shavrina, *Hyperagents*. Paper: https://arxiv.org/abs/2603.19461v2, submitted 2026-03-19,
+  revised 2026-11-01; [publication page](https://ai.meta.com/research/publications/hyperagents/).
+  Accessed **2026-12-29**. **Abstract, introduction and official documentation inspected**; no
+  implementation audit or reproduction.
+- [Local PDF](../../references/papers/hyperagents-2603.19461v2.pdf) /
+  [extracted text](../../references/papers/hyperagents-2603.19461v2.txt).
+  PDF SHA-256: `ad3e7ec49f316e0feb00e9994785b618308e47ea5c3ed53b90cd4642d3af2619`.
+  The [provenance manifest](../../references/papers/rsi-catalog-2026-12-29-sources.json) also records
+  hashes for the versioned abstract page, text extract, Meta publication-page HTML and pinned root
+  README. Text extraction completed with a non-fatal Poppler font-mismatch warning; the PDF remains
+  authoritative for layout.
+- Repository: https://github.com/facebookresearch/HyperAgents;
+  [local submodule](../../references/projects/HyperAgents/) pinned to
+  `59a68f672dfb92c74aeb7e61535d776fb36e172d`, verified against the checkout and parent Git index;
+  [archived root README](../../references/papers/hyperagents-README-59a68f672dfb.txt) byte-matches
+  the checkout.
+- **Locators:** paper abstract and §1 Introduction (PDF pp. 1–3; extracted-text lines 11–44, 49–118);
+  [root README](../../references/projects/HyperAgents/README.md) lines 6–15, 59–68 and 73–75.
+- **Mechanism and scope:** integrates a task agent and an editable meta agent into a single
+  self-referential program (instantiated as DGM-Hyperagents, DGM-H, extending S41) so the
+  modification procedure itself can evolve (metacognitive self-modification, e.g., persistent memory
+  and performance tracking) across coding, paper review, robotics reward design and math grading.
+  §1 explicitly notes that reported results use finite benchmarks, fixed task distributions, frozen
+  closed FMs, fixed evaluation protocols and fixed parent selection in main experiments, and do not
+  yet establish unbounded or self-accelerating improvement. The repository is licensed CC BY-NC-SA 4.0
+  and warns that it executes untrusted model-generated code.
+- **Relevance and limits:** H6/H7/H8 comparator directly addressing S41/S42's fixed outer-improver
+  limitation, distinct from fixed-improver harness search (S02/S67). Complete compute cost, safety
+  isolation, Java/VEK transfer and evaluation protocols were not audited or reproduced here; no
+  architecture change or new experiment is approved by this catalog entry.
+
+## S69 — CoEvoBench: recursive model-harness co-evolution benchmark
+
+- Chuan Xiao, Baojie Wang, Haizhao Fan, Hongzhe Du and Xander Xu, *CoEvoBench: Can LLMs Drive
+  Recursive Co-Evolution of Agentic Systems?*. Paper: https://arxiv.org/abs/2611.27116v1, submitted
+  2026-11-20. Accessed **2026-12-29**. **Abstract, introduction/Figures 1–2 and official documentation
+  inspected**; no implementation audit or reproduction.
+- [Local PDF](../../references/papers/coevobench-2611.27116v1.pdf) /
+  [extracted text](../../references/papers/coevobench-2611.27116v1.txt).
+  PDF SHA-256: `7555e5f8f2041a7ea2fa8904643a73ab21f986f5685b12fafefd9451fd8a45b8`.
+  The [provenance manifest](../../references/papers/rsi-catalog-2026-12-29-sources.json) records hashes
+  for the versioned abstract page, text extract and pinned HTTP repository snapshots. Text extraction
+  completed with a non-fatal Poppler font-mismatch warning; the PDF remains authoritative.
+- Repository: https://github.com/AlibabaResearch/CoEvoBench (MIT license), pinned via HTTP snapshot
+  to `d39a924c8985806933c94777d8e969d6e756262c` (not a Git submodule);
+  [archived root README](../../references/papers/coevobench-README-d39a924c8985.txt).
+- **Locators:** paper abstract and §1 Introduction/Figures 1–2 (PDF pp. 1–3; extracted-text lines
+  21–38, 43–175); archived root README lines 6–30, 110–146 and 201–203.
+- **Mechanism and scope:** evaluates LLM researchers driving CLI agents (Docker runtime includes
+  Claude Code, Codex and OpenCode V2) to jointly co-evolve both a target base model (Qwen3.5-9B-Base
+  or MiniCPM5-2B-Base) and its execution harness across five domains (SWE-bench Verified subset,
+  TB-Lite, AppWorld easy, τ²-bench Telecom, BFCL-V4) within a 24-hour / 4-GPU / USD 100 teacher
+  reference budget using Visible, aggregate-only Selection and operator-only Test splits. Author
+  results report strong first improvements on interaction tasks, rare co-evolution gains on
+  long-horizon coding and difficulty turning feedback from an improved system into subsequent rounds.
+  The archived README explicitly notes that current image recipes have not completed Docker/GPU
+  acceptance and that operator `final-eval` and `comparison` still have wiring and integrity gaps.
+- **Relevance and limits:** H1/H7/H8 benchmark reference for joint model-plus-harness update
+  locations and multi-round recursion limits. Evaluation protocols, contamination controls and
+  codebase behavior were not audited or reproduced here; no benchmark adoption or experiment is
+  approved by this catalog entry.
+
+## S70 — MemRSI: recursive policy-harness evolution for memory agents
+
+- Litong Liu, Tianxin Wei, Yuanchen Bei, Sikai Cheng, Xuying Ning, Zihao Li, Zhining Liu, Jiaru Zou,
+  Haonan Wang, Zhenrui Yue, Dongqi Fu, Jianhui Sun, Haixu Ma, Yao Zhang, Qifei Wang, Ruiyi Li,
+  Serena Li, Xiangjun Fan, Bo Peng, Weiwei Li and Lizhu Zhang, *MemRSI: Learning Self-Improving
+  Memory Agents via Recursive Policy-Harness Evolution*. Paper: https://arxiv.org/abs/2611.36706v2,
+  submitted 2026-11-26, revised 2026-12-07; [project site](https://litong-liu.github.io/MemRSI/).
+  Accessed **2026-12-29**. **Abstract, introduction/Figure 1 and official documentation inspected**;
+  no implementation audit or reproduction.
+- [Local PDF](../../references/papers/memrsi-2611.36706v2.pdf) /
+  [extracted text](../../references/papers/memrsi-2611.36706v2.txt).
+  PDF SHA-256: `961d01c9bbd69cb2cf3e5d7de180ad455ed4441551de9d28ee87c013db4a74a5`.
+  The [provenance manifest](../../references/papers/rsi-catalog-2026-12-29-sources.json) records hashes
+  for the versioned abstract page, text extract, project-page HTML and pinned HTTP repository
+  snapshots. Text extraction completed with a non-fatal Poppler font-mismatch warning; the PDF remains
+  authoritative.
+- Repository: https://github.com/Litong-Liu/MemRSI (MIT license), pinned via HTTP snapshot to
+  `c294fbe0f6236469a53ce9d9f27b3901942e189d` (not a Git submodule);
+  [archived root README](../../references/papers/memrsi-README-c294fbe0f623.txt).
+- **Locators:** paper abstract and §1 Introduction/Figure 1 (PDF pp. 1–3; extracted-text lines
+  12–37, 42–145); archived root README lines 34–84, 99–100 and 146–166.
+- **Mechanism and scope:** pairs a stateful three-layer multimodal Memory Environment (`State`,
+  `History`, `Records`) and deterministic transaction executor (`ADD`/`UPDATE`/`DELETE`/`NOOP`) with
+  SFT plus State-Conditioned GRPO (SC-GRPO) training of a 4B/9B/27B memory manager, followed by
+  recursive policy–harness evolution in which the manager diagnoses failures, revises its training
+  harness (the four retained paper revisions redistribute credit via executor replay) and keeps a
+  revision only when further learning improves validation memory utility under a fixed reader.
+  Reported runs used CUDA 12.8 and H200 GPUs on conversational/multimodal QA benchmarks scored by a
+  Llama-3.3-70B judge, with LoRA adapters noted as pending Hugging Face publication in the README.
+- **Relevance and limits:** H2/H3/H7/H8 comparator bridging RL-trained memory-management policies
+  (S06/S07/S24) and recursive training-harness edits. Judge bias, local 16–24 GB VRAM training
+  feasibility, coding-agent applicability and complete compute costs were not audited or reproduced
+  here; no architecture change or experiment is approved by this catalog entry.
+
+## S71 — RSI-Compass: tiered evaluation of research, SI, and RSI
+
+- Lucian Gu, Hugo Liu, Phoenix Yang, Qianjun Pan, Harold Liu, Daniel Zhao, Tong Li, Bob Ye,
+  Cyrus Lin, Gilfoyle Xu, Yan Qiao, Orleans Ou and Kai Chen, *RSI-Compass: An Extensible Framework
+  for Evaluating Autonomous Research, Self-Improvement, and Recursive Self-Improvement*. Paper:
+  https://arxiv.org/abs/2612.18769v1, submitted 2026-12-11 (report dated 2026-12-14);
+  [leaderboard site](https://hypervolve-ai.github.io/rsi-compass/). Accessed **2026-12-29**.
+  **Abstract, introduction/Figures 1–2/Table 1 and official documentation inspected**; no
+  implementation audit or reproduction.
+- [Local PDF](../../references/papers/rsi-compass-2612.18769v1.pdf) /
+  [extracted text](../../references/papers/rsi-compass-2612.18769v1.txt).
+  PDF SHA-256: `d69ff752ea1bb8613477ffbdcbd8068714ca5c64d285adde233313a730ddcbbd`.
+  The [provenance manifest](../../references/papers/rsi-catalog-2026-12-29-sources.json) records hashes
+  for the versioned abstract page, text extract, leaderboard-page HTML and pinned HTTP repository
+  snapshots. Text extraction exited 0 with non-fatal Poppler syntax/font diagnostics; the PDF remains
+  authoritative.
+- Repository: https://github.com/hypervolve-ai/rsi-compass (Apache-2.0 license), pinned via HTTP
+  snapshot to `55d44d759a29bfe409c20884061279a72abeffe7` (not a Git submodule);
+  [archived root README](../../references/papers/rsi-compass-README-55d44d759a29.txt).
+- **Locators:** paper abstract and §1 Introduction/Figures 1–2/Table 1 (PDF pp. 1–4; extracted-text
+  lines 19–51, 54–250); archived root README lines 47–96 and 209–235.
+- **Mechanism and scope:** Harbor-containerized benchmark suite spanning ten long-horizon (2–8 h)
+  research tasks across five coupled Base–Near families (three Target Model families, two Target
+  Harness families) separating Tier 0 Research (`R0 -> T`), Tier 1 Self-Improvement (`R0 -> R1`,
+  in-task and near-transfer, evaluated in v0.1) and Tier 2 Recursive Self-Improvement (`Δ_RSI`,
+  two-branch controlled difference-in-differences on held-out tasks, specified as a locked protocol
+  in v0.1). Evaluates six frontier systems and three evolution paradigms (`skills_evolve`,
+  `hill_climb`, DGM-H `hyperagent`), reporting Tier 1 gains alongside failure modes: aggressive
+  structural updates trigger negative transfer when target models scale up and harness gains
+  attenuate across execution environments.
+- **Relevance and limits:** H1/H6/H7/H8 evaluation-methodology reference for separating target
+  optimization, single-round SI and controlled second-order RSI, and for recipient-scale negative
+  transfer (compare S32/S33). Task scoring, multi-judge audits and container setups were not audited
+  or reproduced here; no benchmark adoption or experiment is approved by this catalog entry.
+
+## S72 — Sage Evolve: blackbox dynamic observation for self-evolving post-training
+
+- Guangran Cheng, Youqing Fang, Xincong Hu, Lingkai Kong, Xintian Shen, Hanyu Sun, Yanan Sun,
+  Yinhao Tang, Yue Wu, Yicheng Xu, Lin Yang, Zhuo Zhang and Qi Zhang (Shanghai Artificial
+  Intelligence Laboratory), *Sage Evolve: A Self-Evolving Framework Driven by Blackbox Dynamic
+  Observation*. Paper: https://arxiv.org/abs/2612.24800v1, submitted 2026-12-15;
+  [project site](https://sage-evolve.github.io/). Accessed **2026-12-29**. **Abstract,
+  introduction/Figures 1–2 and official documentation inspected**; no implementation audit or
+  reproduction.
+- [Local PDF](../../references/papers/sage-evolve-2612.24800v1.pdf) /
+  [extracted text](../../references/papers/sage-evolve-2612.24800v1.txt).
+  PDF SHA-256: `ff5c28587aef0e593cec24f577229ddcff70d3a0829107feec4191cee1ca99f6`.
+  The [provenance manifest](../../references/papers/rsi-catalog-2026-12-29-sources.json) records hashes
+  for the versioned abstract page, text extract, project-page HTML and pinned HTTP repository
+  snapshots. Text extraction completed with a non-fatal Poppler font-mismatch warning; the PDF remains
+  authoritative.
+- Repository: https://github.com/InternLM/Sage-Evolve (README cites Apache-2.0; GitHub API license
+  field reports `NOASSERTION`), pinned via HTTP snapshot to `0a5c9e3b78d52dbdbf1088b9fefb8c427675553f`
+  (not a Git submodule); [archived root README](../../references/papers/sage-evolve-README-0a5c9e3b78d5.txt).
+- **Locators:** paper abstract and §1 Introduction/Figures 1–2 (PDF pp. i, 1–3; extracted-text lines
+  5–27, 119–246); archived root README lines 40–77 and 102–126.
+- **Mechanism and scope:** dual-loop post-training framework pairing a seven-stage model-optimization
+  loop (SFT entry point, experiment-tree memory, four mandatory data admission gates, deterministic
+  recoverable state machine and round-boundary harness/skill evolution) with Sage Atlas blackbox
+  dynamic evaluation (capability matrices, plateau-triggered difficulty escalation, fixed anchors,
+  versioned read-only archival and blackbox score/summary isolation). Validated on production clusters
+  at 35B-A3B MoE scale; repository includes adapters for Codex, Claude Code, OpenCode and DeepSeek
+  harnesses, and explicitly states it is currently a partial release due to ongoing review restrictions.
+- **Relevance and limits:** H6/H7/H8/H9 reference for combating adaptive evaluator overfitting
+  (compare S49–S51), separating within-round frozen harnesses from cross-round updates, and staged
+  infrastructure recovery. Cluster-scale 35B post-training economics, dynamic-item validity and
+  local/Java transfer were not audited or reproduced here; no architecture change or experiment is
+  approved by this catalog entry.
+
+## S73 — RoVeRSI: rolling-verified RSI from noisy batched feedback
+
+- Hui Liu, Ziwei Wu, Ziwei Dong, Yan Han, Juanhui Li, Xing Wu, Hongye Sun, Rui Mao, Zhiji Liu and
+  Qi He (Microsoft), *RoVeRSI: Rolling-Verified Recursive Self-Improvement from Noisy Feedback in
+  Batched Data Streams*. Paper: https://arxiv.org/abs/2612.25282v1, submitted 2026-12-15;
+  [project site](https://roversi-paper.github.io/). Accessed **2026-12-29**. **Abstract,
+  introduction/Figure 1 and official documentation inspected**; no implementation audit or
+  reproduction.
+- [Local PDF](../../references/papers/roversi-2612.25282v1.pdf) /
+  [extracted text](../../references/papers/roversi-2612.25282v1.txt).
+  PDF SHA-256: `7ee5070b55a766558232da1a84f523ea100a491b56bfcdd865bacb57db630603`.
+  The [provenance manifest](../../references/papers/rsi-catalog-2026-12-29-sources.json) records hashes
+  for the versioned abstract page, text extract, project-page HTML and pinned HTTP repository
+  snapshots. Text extraction completed with a non-fatal Poppler font-mismatch warning; the PDF remains
+  authoritative.
+- Repository: https://github.com/roversi-paper/RoVeRSI (no repository license file detected via GitHub
+  API at pinned commit), pinned via HTTP snapshot to `0e1f5e80d9265f770705e7a8d2f88038a0ad9230` (not
+  a Git submodule); [archived root README](../../references/papers/roversi-README-0e1f5e80d926.txt).
+- **Locators:** paper abstract and §1 Introduction/Figure 1 (PDF pp. 1–3; extracted-text lines
+  17–39, 43–156); archived root README lines 3–81 and 157–164.
+- **Mechanism and scope:** rolling-verified RSI over batched deployment streams with noisy everyday
+  feedback and no separate clean validation set: keeps agent configuration fixed within each batch,
+  proposes scoped component edits (`ADD`/`REPLACE`/`REMOVE` of short appended system-prompt rules in
+  the public implementation), excludes proposal-source tasks from verification, runs paired future-batch
+  comparisons (`A+u` vs `A`) to merge or reject candidates, and continuously monitors merged changes
+  (`A` vs `A-u`) with dependency-aware removal when later evidence turns adverse. Evaluated on an
+  internal industrial RCA dataset and the public ServeLearnBench Banking L1 dataset (the public repo
+  ships ServeLearnBench Banking L1 only), against GEPA (S30), ACE (S39), Meta-Harness (S67), RRSI and
+  DREAM-RSI.
+- **Relevance and limits:** H1/H3/H7/H9 comparator for noisy daily-work feedback, batch-boundary
+  promotion gating and dependency-aware rollback without clean supervision. Evaluation protocols,
+  noise-model assumptions, verification-run overhead and software-engineering transfer were not audited
+  or reproduced here; no architecture change or experiment is approved by this catalog entry.
+
 ## Deferred evidence and retrieval boundaries
 
-The initial pass deferred LEVI, LoongFlow, EvoHarness-RL, ShinkaEvolve, OpenEvolve, and other evolutionary/harness references. The focused second pass covers these as S19–S30; see [review](evolutionary-harness-review.md). The 2026-12-01 supplement adds Metis selected full text (S52), LIFE/EB-JEPA/Program-as-Weights abstracts (S53–S55), and memory, continual-learning, search, planning, orchestration and evaluation comparators (S32–S65). OptiLLM, Strands, original IBM blueprint full text and other broader references remain deferred. HLE, AIME/Math-500, and physical simulators are potential auxiliary diagnostics, not selected primary project domains. The [domain-selection handoff](../initial-domain-selection/README.md) records bounded benchmark/resource checks; model feasibility, current deployment pricing and final experiment thresholds remain baseline inputs. S32–S65 supplementary web sources have no registered local primary-source archives and should not be presented as version-pinned reproduction evidence. S66 has a separate primary-source archive and pinned recipe/card identities as recorded above; it remains source inspection, not reproduction.
+The initial pass deferred LEVI, LoongFlow, EvoHarness-RL, ShinkaEvolve, OpenEvolve, and other evolutionary/harness references. The focused second pass covers these as S19–S30; see [review](evolutionary-harness-review.md). The 2026-12-01 supplement adds Metis selected full text (S52), LIFE/EB-JEPA/Program-as-Weights abstracts (S53–S55), and memory, continual-learning, search, planning, orchestration and evaluation comparators (S32–S65). OptiLLM, Strands, original IBM blueprint full text and other broader references remain deferred. HLE, AIME/Math-500, and physical simulators are potential auxiliary diagnostics, not selected primary project domains. The [domain-selection handoff](../initial-domain-selection/README.md) records bounded benchmark/resource checks; model feasibility, current deployment pricing and final experiment thresholds remain baseline inputs. S32–S65 supplementary web sources have no registered local primary-source archives and should not be presented as version-pinned reproduction evidence. S66 has a separate primary-source archive and pinned recipe/card identities as recorded above; it remains source inspection, not reproduction. S67 and S68–S73 have separate provenance manifests and bounded catalog inspections (abstract, introduction/overview figures and root README only), not implementation audits or reproductions.
 
 ## Local reference copies
 
@@ -539,5 +741,11 @@ Per the user's storage instruction, downloaded papers and similar references liv
 | S18 | [Secondary autonomic survey PDF](../../references/papers/autonomic-computing-survey.pdf) |
 | S66 | [DR Tulu 2 report and primary-source archive](../../references/papers/dr-tulu2-2026-12-01/README.md) |
 | S67 | [Meta-Harness PDF](../../references/papers/meta-harness-2603.28052v1.pdf), [provenance manifest](../../references/papers/meta-harness-sources.json), [pinned code](../../references/projects/meta-harness/) |
+| S68 | [Hyperagents PDF](../../references/papers/hyperagents-2603.19461v2.pdf), [provenance manifest](../../references/papers/rsi-catalog-2026-12-29-sources.json), [pinned code](../../references/projects/HyperAgents/) |
+| S69 | [CoEvoBench PDF](../../references/papers/coevobench-2611.27116v1.pdf), [provenance manifest](../../references/papers/rsi-catalog-2026-12-29-sources.json), [pinned README](../../references/papers/coevobench-README-d39a924c8985.txt) |
+| S70 | [MemRSI PDF](../../references/papers/memrsi-2611.36706v2.pdf), [provenance manifest](../../references/papers/rsi-catalog-2026-12-29-sources.json), [pinned README](../../references/papers/memrsi-README-c294fbe0f623.txt) |
+| S71 | [RSI-Compass PDF](../../references/papers/rsi-compass-2612.18769v1.pdf), [provenance manifest](../../references/papers/rsi-catalog-2026-12-29-sources.json), [pinned README](../../references/papers/rsi-compass-README-55d44d759a29.txt) |
+| S72 | [Sage Evolve PDF](../../references/papers/sage-evolve-2612.24800v1.pdf), [provenance manifest](../../references/papers/rsi-catalog-2026-12-29-sources.json), [pinned README](../../references/papers/sage-evolve-README-0a5c9e3b78d5.txt) |
+| S73 | [RoVeRSI PDF](../../references/papers/roversi-2612.25282v1.pdf), [provenance manifest](../../references/papers/rsi-catalog-2026-12-29-sources.json), [pinned README](../../references/papers/roversi-README-0e1f5e80d926.txt) |
 
 Fulltext parsing may lose equation layout; equations above were checked against adjacent prose. The three Markdown deliverables are the research synthesis, with original references preserved in the shared reference directory.

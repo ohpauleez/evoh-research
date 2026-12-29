@@ -146,6 +146,27 @@ to the abstract, introduction/Figure 2 and official documentation, not an implem
 benchmark reproduction. Existing hypotheses, work statuses and historical collection counts are
 unchanged. This catalog addition does not inherit the historical outcome-review verdict below.
 
+## Direct RSI, memory-harness, and evaluation catalog addition — 2026-12-29
+
+At the user's request, added [S68](sources.md#s68--hyperagents-metacognitive-self-modification)
+through [S73](sources.md#s73--roversi-rolling-verified-rsi-from-noisy-batched-feedback) for six new
+arXiv references (Hyperagents, CoEvoBench, MemRSI, RSI-Compass, Sage Evolve and RoVeRSI). All six
+versioned paper PDFs/text extracts are registered in
+[`papers-manifest.json`](../../references/papers/papers-manifest.json) for recreation via
+`scripts/fetch_papers.py --text`, with abstract pages, project-page HTML snapshots and pinned root
+README snapshots recorded in a
+[separate provenance manifest](../../references/papers/rsi-catalog-2026-12-29-sources.json). The
+[HyperAgents submodule](../../references/projects/HyperAgents/) is pinned to
+`59a68f672dfb92c74aeb7e61535d776fb36e172d`; the other five repositories are pinned via HTTP metadata,
+branch-head commit and root README snapshots without adding new Git submodules (and may be added as
+submodules later if needed).
+
+Updated the reference catalogs, `concept.md` citations and dated literature-inventory addendum.
+Inspection is limited to each paper's abstract, introduction/overview figures and archived root
+README, not an implementation audit or benchmark reproduction. Existing hypotheses, work statuses and
+historical collection counts are unchanged. This catalog addition does not inherit the historical
+outcome-review verdict below.
+
 # Assessment
 
 ## Verdict

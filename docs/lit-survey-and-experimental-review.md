@@ -376,3 +376,55 @@ not evidence of policy-parameter RL or this project's future-task/Java transfer.
 abstract, introduction/Figure 2 and official documentation, not the implementation or evaluation protocols.
 No benchmark was run. This is a catalog addition, not a new experimental recommendation or architecture
 revision; the original citation inventory, search record and inspection counts above remain historical.
+
+## 10. Dated catalog addition — Recursive self-improvement, memory-harness evolution, and evaluation (2026-12-29)
+
+Six additional arXiv references were cataloged at the user's request as
+[S68–S73 in the source register](../work/research-hypothesis-map/sources.md#s68--hyperagents-metacognitive-self-modification),
+with all versioned paper PDFs/text extracts registered in
+[`papers-manifest.json`](../references/papers/papers-manifest.json) and full URLs, versions, commit
+pins, hashes and extraction diagnostics recorded in the
+[provenance manifest](../references/papers/rsi-catalog-2026-12-29-sources.json):
+
+- **Hyperagents (S68)** — Zhang et al. ([arXiv:2603.19461v2](https://arxiv.org/abs/2603.19461v2),
+  [PDF](../references/papers/hyperagents-2603.19461v2.pdf),
+  [text](../references/papers/hyperagents-2603.19461v2.txt);
+  [submodule](../references/projects/HyperAgents/) pinned to `59a68f672dfb92c74aeb7e61535d776fb36e172d`):
+  integrates a task agent and an editable meta agent into a single self-referential program (DGM-H)
+  for metacognitive self-modification; H6/H7/H8 comparator extending DGM (S41).
+- **CoEvoBench (S69)** — Xiao et al. ([arXiv:2611.27116v1](https://arxiv.org/abs/2611.27116v1),
+  [PDF](../references/papers/coevobench-2611.27116v1.pdf),
+  [text](../references/papers/coevobench-2611.27116v1.txt); HTTP snapshot pinned to
+  `d39a924c8985806933c94777d8e969d6e756262c`): evaluates LLM researchers jointly co-evolving both
+  model weights and harness code across five agentic domains (including OpenCode V2 as a CLI runtime);
+  H1/H7/H8 benchmark reference highlighting long-horizon coding and multi-round recursion bottlenecks.
+- **MemRSI (S70)** — Liu et al. ([arXiv:2611.36706v2](https://arxiv.org/abs/2611.36706v2),
+  [PDF](../references/papers/memrsi-2611.36706v2.pdf),
+  [text](../references/papers/memrsi-2611.36706v2.txt); HTTP snapshot pinned to
+  `c294fbe0f6236469a53ce9d9f27b3901942e189d`): pairs a stateful multimodal memory environment and
+  State-Conditioned GRPO with recursive policy–harness evolution; H2/H3/H7/H8 comparator bridging
+  learned memory policies and harness revision.
+- **RSI-Compass (S71)** — Gu et al. ([arXiv:2612.18769v1](https://arxiv.org/abs/2612.18769v1),
+  [PDF](../references/papers/rsi-compass-2612.18769v1.pdf),
+  [text](../references/papers/rsi-compass-2612.18769v1.txt); HTTP snapshot pinned to
+  `55d44d759a29bfe409c20884061279a72abeffe7`): Harbor-based evaluation suite across five coupled
+  Base–Near task families separating Tier 0 Research, Tier 1 Self-Improvement and a locked Tier 2
+  difference-in-differences RSI protocol; H1/H6/H7/H8 evaluation reference documenting target-scale
+  negative transfer and cross-environment attenuation.
+- **Sage Evolve (S72)** — Cheng et al. ([arXiv:2612.24800v1](https://arxiv.org/abs/2612.24800v1),
+  [PDF](../references/papers/sage-evolve-2612.24800v1.pdf),
+  [text](../references/papers/sage-evolve-2612.24800v1.txt); HTTP snapshot pinned to
+  `0a5c9e3b78d52dbdbf1088b9fefb8c427675553f`): dual-loop self-evolving post-training paired with Sage
+  Atlas blackbox dynamic capability matrices, fixed anchors and cross-round harness/skill evolution;
+  H6/H7/H8/H9 reference for leakage-resistant dynamic evaluation and staged recovery infrastructure.
+- **RoVeRSI (S73)** — Liu et al. ([arXiv:2612.25282v1](https://arxiv.org/abs/2612.25282v1),
+  [PDF](../references/papers/roversi-2612.25282v1.pdf),
+  [text](../references/papers/roversi-2612.25282v1.txt); HTTP snapshot pinned to
+  `0e1f5e80d9265f770705e7a8d2f88038a0ad9230`): rolling-verified batched RSI from noisy deployment
+  feedback using source-task exclusion, future-batch paired verification and dependency-aware removal;
+  H1/H3/H7/H9 comparator for noisy-stream harness gating and rollback.
+
+Inspection covers each paper's abstract, introduction/overview figures and archived root README, not
+an implementation audit or benchmark reproduction. No benchmark was run. This is a catalog addition,
+not a new experimental recommendation or architecture revision; the original citation inventory, search
+record and inspection counts above remain historical.

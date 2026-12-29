@@ -69,3 +69,39 @@ giving its proposer filesystem access to prior source, scores and traces. Implem
 experiment reproduction are deferred. Upstream links the optimized TerminalBench-2 harness as a
 [separate artifact repository](https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact);
 that repository was not cloned or inspected.
+
+## Dated addition — Recursive self-improvement, memory-harness evolution, and evaluation (2026-12-29)
+
+[S68–S73 in the source register](../../work/research-hypothesis-map/sources.md#s68--hyperagents-metacognitive-self-modification)
+catalog six additional arXiv papers accessed on **2026-12-29**. This addition is separate from the
+historical 2026-11-29 collection and its 96-file manifest above; all URLs, versions, commit SHAs, byte
+sizes, SHA-256 digests and `pdftotext` diagnostics are recorded in the
+[separate provenance manifest](rsi-catalog-2026-12-29-sources.json).
+
+| Source | Local copy / abstract snapshot | Original URL | PDF SHA-256 |
+| --- | --- | --- | --- |
+| Hyperagents (S68) | [PDF](hyperagents-2603.19461v2.pdf) / [text](hyperagents-2603.19461v2.txt) / [abstract](hyperagents-2603.19461v2-abstract.html) | https://arxiv.org/pdf/2603.19461v2 | `ad3e7ec49f316e0feb00e9994785b618308e47ea5c3ed53b90cd4642d3af2619` |
+| CoEvoBench (S69) | [PDF](coevobench-2611.27116v1.pdf) / [text](coevobench-2611.27116v1.txt) / [abstract](coevobench-2611.27116v1-abstract.html) | https://arxiv.org/pdf/2611.27116v1 | `7555e5f8f2041a7ea2fa8904643a73ab21f986f5685b12fafefd9451fd8a45b8` |
+| MemRSI (S70) | [PDF](memrsi-2611.36706v2.pdf) / [text](memrsi-2611.36706v2.txt) / [abstract](memrsi-2611.36706v2-abstract.html) | https://arxiv.org/pdf/2611.36706v2 | `961d01c9bbd69cb2cf3e5d7de180ad455ed4441551de9d28ee87c013db4a74a5` |
+| RSI-Compass (S71) | [PDF](rsi-compass-2612.18769v1.pdf) / [text](rsi-compass-2612.18769v1.txt) / [abstract](rsi-compass-2612.18769v1-abstract.html) | https://arxiv.org/pdf/2612.18769v1 | `d69ff752ea1bb8613477ffbdcbd8068714ca5c64d285adde233313a730ddcbbd` |
+| Sage Evolve (S72) | [PDF](sage-evolve-2612.24800v1.pdf) / [text](sage-evolve-2612.24800v1.txt) / [abstract](sage-evolve-2612.24800v1-abstract.html) | https://arxiv.org/pdf/2612.24800v1 | `ff5c28587aef0e593cec24f577229ddcff70d3a0829107feec4191cee1ca99f6` |
+| RoVeRSI (S73) | [PDF](roversi-2612.25282v1.pdf) / [text](roversi-2612.25282v1.txt) / [abstract](roversi-2612.25282v1-abstract.html) | https://arxiv.org/pdf/2612.25282v1 | `7ee5070b55a766558232da1a84f523ea100a491b56bfcdd865bacb57db630603` |
+
+### Pinned repositories and project pages (2026-12-29)
+
+| Source | Repository | Pinned commit | Tracking mode & archived root README |
+| --- | --- | --- | --- |
+| Hyperagents (S68) | https://github.com/facebookresearch/HyperAgents | `59a68f672dfb92c74aeb7e61535d776fb36e172d` | [Local submodule](../projects/HyperAgents/) + byte-matched [README](hyperagents-README-59a68f672dfb.txt) |
+| CoEvoBench (S69) | https://github.com/AlibabaResearch/CoEvoBench | `d39a924c8985806933c94777d8e969d6e756262c` | Pinned HTTP [repo](coevobench-repository-2026-12-29.json) / [head](coevobench-head-2026-12-29.json) / [README](coevobench-README-d39a924c8985.txt) |
+| MemRSI (S70) | https://github.com/Litong-Liu/MemRSI | `c294fbe0f6236469a53ce9d9f27b3901942e189d` | Pinned HTTP [repo](memrsi-repository-2026-12-29.json) / [head](memrsi-head-2026-12-29.json) / [README](memrsi-README-c294fbe0f623.txt) |
+| RSI-Compass (S71) | https://github.com/hypervolve-ai/rsi-compass | `55d44d759a29bfe409c20884061279a72abeffe7` | Pinned HTTP [repo](rsi-compass-repository-2026-12-29.json) / [head](rsi-compass-head-2026-12-29.json) / [README](rsi-compass-README-55d44d759a29.txt) |
+| Sage Evolve (S72) | https://github.com/InternLM/Sage-Evolve | `0a5c9e3b78d52dbdbf1088b9fefb8c427675553f` | Pinned HTTP [repo](sage-evolve-repository-2026-12-29.json) / [head](sage-evolve-head-2026-12-29.json) / [README](sage-evolve-README-0a5c9e3b78d5.txt) |
+| RoVeRSI (S73) | https://github.com/roversi-paper/RoVeRSI | `0e1f5e80d9265f770705e7a8d2f88038a0ad9230` | Pinned HTTP [repo](roversi-repository-2026-12-29.json) / [head](roversi-head-2026-12-29.json) / [README](roversi-README-0e1f5e80d926.txt) |
+
+The five HTTP-snapshotted repositories were intentionally archived without creating new Git submodules;
+they may be promoted to submodules later if deeper research requires local checkouts. Project-page HTML
+snapshots are archived for [Hyperagents](hyperagents-project-2026-12-29.html),
+[MemRSI](memrsi-project-2026-12-29.html), [RSI-Compass](rsi-compass-project-2026-12-29.html),
+[Sage Evolve](sage-evolve-project-2026-12-29.html) and [RoVeRSI](roversi-project-2026-12-29.html).
+Bounded inspection covers each paper's abstract, introduction/overview figures and root README;
+implementation audits and benchmark reproductions are deferred.

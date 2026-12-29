@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfdfc">
+  <meta name="description" content="RoVeRSI: Rolling-Verified Recursive Self-Improvement from Noisy Feedback in Batched Data Streams. A research project from Microsoft.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="RoVeRSI | Learn from feedback. Verify on what comes next.">
+  <meta property="og:description" content="Recursive self-improvement from noisy feedback, with verification on later tasks and continued monitoring of merged changes.">
+  <meta property="og:image" content="./assets/method-overview.png?v=f3f960c5">
+  <title>RoVeRSI | Rolling-Verified Recursive Self-Improvement</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f6655'/%3E%3Ctext x='32' y='46' text-anchor='middle' fill='white' font-family='Georgia,serif' font-style='italic' font-size='48'%3ER%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css?v=d4ce5fa5">
+  <script src="./assets/vendor/lucide.min.js" defer></script>
+  <script src="./site.config.js?v=c53c321d" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="navigation container" aria-label="Main navigation">
+      <a class="wordmark" href="#top" aria-label="RoVeRSI home"><i data-lucide="git-pull-request" aria-hidden="true"></i><span class="brand">RoVeRSI</span></a>
+      <div class="nav-links" id="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#analysis">Analysis</a>
+        <a href="#citation">Cite</a>
+      </div>
+      <div class="nav-actions">
+        <a class="nav-paper" data-paper-link aria-disabled="true" tabindex="-1" title="Paper link coming soon">Paper <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+        <button class="icon-button" id="theme-toggle" aria-label="Switch to dark theme" title="Switch to dark theme"><i data-lucide="moon" aria-hidden="true"></i></button>
+        <button class="icon-button menu-button" id="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="nav-links"><i data-lucide="menu" aria-hidden="true"></i></button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <header class="paper-masthead container" id="top">
+      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Microsoft <span class="eyebrow-divider">/</span> Research Paper <span class="eyebrow-divider">/</span> 2026</p>
+      <h1><span class="paper-name brand">RoVeRSI</span><span class="paper-title">Rolling-Verified Recursive Self-Improvement<br class="desktop-break"> from Noisy Feedback in Batched Data Streams</span></h1>
+      <div class="authors" aria-label="Authors">
+        <span><a href="https://huil.io/" target="_blank" rel="noopener">Hui Liu</a><sup>&dagger;</sup></span><span>Ziwei Wu<sup>*</sup></span><span>Ziwei Dong<sup>*</sup></span><span>Yan Han<sup>*</sup></span><span>Juanhui Li<sup>*</sup></span><span>Xing Wu</span><span>Hongye Sun</span><span>Rui Mao</span><span>Zhiji Liu</span><span>Qi He</span>
+      </div>
+      <p class="author-notes"><span class="affiliation"><img class="microsoft-symbol" src="./assets/microsoft-logo.png" width="22" height="22" alt="" aria-hidden="true">Microsoft</span><span><sup>&dagger;</sup> Project lead &amp; corresponding author</span><span><sup>*</sup> Equal contribution</span></p>
+      <div class="paper-actions">
+        <a class="button button-primary" data-paper-link aria-disabled="true" tabindex="-1" title="Paper link coming soon"><i data-lucide="file-text" aria-hidden="true"></i> Read the paper <i class="button-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+        <a class="button button-secondary" href="#method"><i data-lucide="workflow" aria-hidden="true"></i> The method</a>
+        <a class="button button-secondary" id="code-link" href="#resources" aria-disabled="true" title="Code release pending"><i data-lucide="github" aria-hidden="true"></i> Code <span class="coming-soon">coming soon</span></a>
+        <a class="button button-secondary arxiv-link" hidden href="#" target="_blank" rel="noopener"><i data-lucide="book-open" aria-hidden="true"></i> arXiv</a>
+      </div>
+      <p class="masthead-takeaway">Learn from noisy feedback.<br class="small-break"> <strong>Verify on what comes next.</strong></p>
+    </header>
+
+    <section class="takeaways container" aria-label="At a glance">
+      <article><span class="step-number">01</span><h2>Propose from experience.</h2><p>Turn incoming feedback into traceable changes to the agent.</p></article>
+      <article><span class="step-number">02</span><h2>Verify on later tasks.</h2><p>Seek evidence beyond the tasks that produced a change.</p></article>
+      <article><span class="step-number">03</span><h2>Revisit what stays.</h2><p>Keep checking merged changes as the configuration evolves.</p></article>
+    </section>
+
+    <section class="section container" id="overview">
+      <div class="section-heading"><span class="section-index">01 / THE PROBLEM</span><h2>Feedback is plentiful.<br>Reliable feedback is not.</h2></div>
+      <div class="prose two-columns">
+        <p>Everyday user interactions give industrial agents a continuing source of experience. But the feedback can be incomplete, inconsistent, or simply wrong. A change that agrees with this feedback may reproduce the error rather than improve the agent.</p>
+        <p>That risk becomes persistent in self-improvement: one mistaken interaction can turn into a rule for many later decisions. <span class="brand">RoVeRSI</span> separates the evidence used to propose a change from the later evidence used to adopt it.</p>
+      </div>
+      <figure class="paper-figure">
+        <button class="figure-button" data-zoom="assets/feedback-example.png" data-caption="Useful corrections and misleading feedback in an email assistant. The feedback-quality annotations are for the reader, not the agent." aria-label="Enlarge the feedback example">
+          <img src="./assets/feedback-example.png" width="2380" height="927" alt="An email assistant learns useful invoice handling from a corrected archive action, but an accidental junk action can encourage a harmful rule." loading="lazy">
+          <span class="figure-expand" title="Enlarge figure"><i data-lucide="maximize-2" aria-hidden="true"></i></span>
+        </button>
+        <figcaption><span class="figure-label">THE SETTING</span> A useful correction can improve later decisions. An accidental action can instead encourage a harmful rule. Feedback-quality annotations are for the reader, not the agent.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section section-rule" id="method">
+      <div class="container">
+        <div class="section-heading"><span class="section-index">02 / THE METHOD</span><h2>A change is a proposal.<br>Not yet an improvement.</h2></div>
+        <p class="section-lead">The same arriving feedback stream supports both learning and verification. What changes is which tasks supply the evidence for each decision.</p>
+        <figure class="paper-figure method-figure">
+          <button class="figure-button" data-zoom="assets/method-overview.png?v=f3f960c5" data-caption="The RoVeRSI workflow: propose traceable changes, verify candidates on later tasks, and monitor merged changes with dependency-aware removal." aria-label="Enlarge the RoVeRSI method overview">
+            <img src="./assets/method-overview.png?v=f3f960c5" width="4400" height="2800" alt="RoVeRSI holds the agent fixed within each batch. Later tasks compare the agent with and without a candidate change. Accumulated evidence controls merging, and continued monitoring can remove a change with its dependents." loading="lazy">
+            <span class="figure-expand" title="Enlarge figure"><i data-lucide="maximize-2" aria-hidden="true"></i></span>
+          </button>
+          <figcaption><span class="figure-label">THE WORKFLOW</span> Updates take effect at batch boundaries. Tasks used to generate or select a candidate do not count as evidence for verifying that candidate.</figcaption>
+        </figure>
+        <div class="method-tabs" role="tablist" aria-label="Method stages">
+          <button class="method-tab" id="tab-propose" role="tab" aria-selected="true" aria-controls="stage-propose" data-stage="propose"><span>01</span> Propose <i data-lucide="git-branch" aria-hidden="true"></i></button>
+          <button class="method-tab" id="tab-verify" role="tab" aria-selected="false" aria-controls="stage-verify" data-stage="verify" tabindex="-1"><span>02</span> Verify <i data-lucide="git-pull-request" aria-hidden="true"></i></button>
+          <button class="method-tab" id="tab-monitor" role="tab" aria-selected="false" aria-controls="stage-monitor" data-stage="monitor" tabindex="-1"><span>03</span> Monitor <i data-lucide="activity" aria-hidden="true"></i></button>
+        </div>
+        <div class="method-stage" id="stage-propose" role="tabpanel" aria-labelledby="tab-propose">
+          <div><h3>Make each change traceable.</h3><p>Incoming task feedback and previous verification outcomes inform proposed edits. Each candidate records what it changes, its prerequisites, and every task used to generate or select it.</p></div>
+          <div class="stage-detail"><span class="detail-label">THE RECORD</span><p class="record-line"><span>Add / Replace / Remove</span><span>Source tasks</span><span>Prerequisites</span></p><p>Source tasks help construct the candidate. They cannot also verify it.</p></div>
+        </div>
+        <div class="method-stage" id="stage-verify" role="tabpanel" aria-labelledby="tab-verify" hidden>
+          <div><h3>Ask whether the change helps elsewhere.</h3><p>On later tasks, run the current agent with and without the candidate. Score both outputs against the same observed feedback and accumulate the differences before merging, rejecting, or dropping the candidate.</p></div>
+          <div class="stage-detail"><span class="detail-label">PAIRED COMPARISON</span><p class="equation">D = score(A + u) &minus; score(A)</p><p>A candidate needs support beyond the tasks that produced it. The feedback may still contain errors.</p></div>
+        </div>
+        <div class="method-stage" id="stage-monitor" role="tabpanel" aria-labelledby="tab-monitor" hidden>
+          <div><h3>Reconsider earlier changes as the agent evolves.</h3><p>Compare the current configuration with a version that removes a merged change and its dependents. Accumulated adverse evidence can trigger selective removal while retaining unrelated changes.</p></div>
+          <div class="stage-detail"><span class="detail-label">CONTINUED VERIFICATION</span><p class="equation">W &larr; max(0, W &minus; D)</p><p>Dependency records and component histories support reconstructing the alternative configuration.</p></div>
+        </div>
+        <p class="method-boundary"><i data-lucide="info" aria-hidden="true"></i> Feedback must supply a reusable evaluation target for both outputs. A reaction specific to the served response alone is not sufficient.</p>
+      </div>
+    </section>
+
+    <section class="section container" id="results">
+      <div class="section-heading heading-with-aside"><div><span class="section-index">03 / MAIN RESULTS</span><h2>Competitive with clean feedback.<br><span class="accent-text">Leading under noise.</span></h2></div><a class="text-link" data-paper-link aria-disabled="true" tabindex="-1" title="Paper link coming soon">Experimental details <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div>
+      <p class="section-lead"><span class="brand">RoVeRSI</span> achieves the highest noisy-feedback test score among the evaluated methods on both datasets, while remaining competitive with clean feedback.</p>
+      <div class="results-toolbar">
+        <div class="segmented" role="group" aria-label="Results dataset"><button class="is-selected" data-dataset="rca" aria-pressed="true">Industrial RCA</button><button data-dataset="banking" aria-pressed="false">Banking L1</button></div>
+        <div class="chart-legend"><span><i class="legend-swatch noisy"></i>Noisy feedback</span><span><i class="legend-swatch clean"></i>Clean feedback</span></div>
+      </div>
+      <div class="results-grid">
+        <div class="score-chart" id="score-chart" role="img" aria-label="Clean and noisy feedback scores by method on industrial RCA"></div>
+        <aside class="result-summary" aria-live="polite" aria-atomic="true">
+          <span class="detail-label" id="result-dataset">INDUSTRIAL RCA</span>
+          <div class="result-number" id="result-score">64.25</div>
+          <p class="result-number-label">Test score after noisy-feedback evolution</p>
+          <div class="summary-rule"></div>
+          <p class="result-finding"><strong id="result-margin">+2.41 points</strong><span>over the strongest noisy-feedback baseline in these runs.</span></p>
+          <p class="result-finding"><strong id="result-retention">76.8%</strong><span>of the clean-feedback improvement over the initial agent retained.</span></p>
+          <p class="initial-score">Initial agent <span id="initial-score">50.44</span></p>
+        </aside>
+      </div>
+      <div class="dataset-note" id="dataset-note">Industrial RCA: 148 clean-feedback observations; the noisy stream adds 48 feedback variants. Evaluation uses 76 test cases, with three inference runs per fixed agent.</div>
+      <details class="results-details">
+        <summary>All reported scores <i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+        <div class="table-scroll">
+          <table class="data-table"><caption class="sr-only">Main results on both datasets. Best scores are bold; second-best scores are underlined.</caption><thead><tr><th rowspan="2" scope="col">Method</th><th colspan="2" scope="colgroup">Industrial RCA</th><th colspan="2" scope="colgroup">ServeLearnBench Banking L1</th></tr><tr><th scope="col">Noisy</th><th scope="col">Clean</th><th scope="col">Noisy</th><th scope="col">Clean</th></tr></thead><tbody>
+            <tr><th scope="row">GEPA</th><td>53.95</td><td>57.24</td><td>69.10</td><td>93.26</td></tr>
+            <tr><th scope="row">ACE</th><td>58.99</td><td>61.18</td><td>52.81</td><td>52.81</td></tr>
+            <tr><th scope="row">RRSI</th><td><u>61.84</u></td><td><strong>70.18</strong></td><td>70.22</td><td>84.83</td></tr>
+            <tr><th scope="row">Meta-Harness</th><td>57.89</td><td>67.98</td><td>88.20</td><td><strong>98.31</strong></td></tr>
+            <tr><th scope="row">DREAM-RSI</th><td>55.92</td><td>61.84</td><td><u>89.89</u></td><td><strong>98.31</strong></td></tr>
+            <tr class="our-row"><th scope="row"><span class="brand">RoVeRSI</span></th><td><strong>64.25</strong></td><td><u>68.42</u></td><td><strong>92.70</strong></td><td><u>97.75</u></td></tr>
+            <tr class="initial-row"><th scope="row">Initial agent</th><td colspan="2">50.44</td><td colspan="2">49.44</td></tr>
+          </tbody></table>
+        </div>
+        <p class="table-note">Noisy and clean refer to feedback during evolution; test references are clean. Scores are mean scores &times; 100. Bold and underlined entries indicate the best and second-best scores in each column.</p>
+      </details>
+    </section>
+
+    <section class="section section-rule" id="analysis">
+      <div class="container">
+        <div class="section-heading"><span class="section-index">04 / A CLOSER LOOK</span><h2>What gets merged matters.</h2></div>
+        <p class="section-lead">A candidate can pass screening by matching incorrect feedback. Requiring evidence from later tasks changes which proposals enter the agent.</p>
+        <figure class="paper-figure">
+          <button class="figure-button" data-zoom="assets/change-lifecycle.png" data-caption="Observed change dynamics on noisy ServeLearnBench: proposals, pending verification, merges, and rejection, expiry, or removal decisions." aria-label="Enlarge the change lifecycle figure">
+            <img src="./assets/change-lifecycle.png" width="2001" height="686" alt="Four line charts show that RoVeRSI merges 14 changes compared with 21 without candidate verification and 22 without either verification stage; seven candidates remain pending." loading="lazy">
+            <span class="figure-expand" title="Enlarge figure"><i data-lucide="maximize-2" aria-hidden="true"></i></span>
+          </button>
+          <figcaption><span class="figure-label">THE EVOLUTION PROCESS</span> Observed trajectories on the noisy Banking stream. Expiry means a candidate reached its verification budget without a decision; it does not mean the candidate was shown to be harmful.</figcaption>
+        </figure>
+        <div class="analysis-findings">
+          <article><span class="finding-number">14 <span>vs. 21 / 22</span></span><h3>More selective merging.</h3><p><span class="brand">RoVeRSI</span> merges fewer changes than either variant without candidate verification, rather than automatically adopting every screened proposal.</p></article>
+          <article><span class="finding-number">2 <span>batches</span></span><h3>Evidence without a standstill.</h3><p>Merged candidates wait a median of two batches. Other candidates remain under verification while supported changes continue to enter the agent.</p></article>
+          <article><span class="finding-number">4 <span>of 14</span></span><h3>Incorrect feedback is not enough.</h3><p>Of the 30 screened candidates, 14 had errors in their source feedback. Only four of this subset are merged; the other ten merges come from the 16 candidates with correct source feedback.</p></article>
+        </div>
+        <div class="ablation-header"><div><span class="detail-label">ABLATION STUDY</span><h3>Without the checks, noisy-feedback scores fall.</h3></div><div class="segmented" role="group" aria-label="Ablation dataset"><button class="is-selected" data-ablation="rca" aria-pressed="true">Industrial RCA</button><button data-ablation="banking" aria-pressed="false">Banking L1</button></div></div>
+        <div class="table-scroll"><table class="data-table ablation-table"><caption class="sr-only">Ablation scores for the selected dataset.</caption><thead><tr><th scope="col">Variant</th><th scope="col">Noisy feedback</th><th scope="col">Clean feedback</th></tr></thead><tbody id="ablation-body"></tbody></table></div>
+        <p class="table-note">Changes in parentheses are relative to the full method. Without verification: merge after screening, without later-task checks. Without monitoring: disable post-merge checks and removal.</p>
+        <p class="analysis-conclusion">The checks do not improve the reported clean-feedback scores. Their observed benefit is in evolution from imperfect feedback, not higher performance under every condition.</p>
+      </div>
+    </section>
+
+    <section class="section container" id="cost">
+      <div class="section-heading"><span class="section-index">05 / COMPUTATIONAL COST</span><h2>Verification has a cost.<br>So does learning the wrong rule.</h2></div>
+      <p class="section-lead">Under noisy feedback, <span class="brand">RoVeRSI</span> occupies the highest-scoring point on the observed performance-cost frontier on both datasets.</p>
+      <figure class="paper-figure">
+        <button class="figure-button" data-zoom="assets/cost-performance.png" data-caption="Cost-performance trade-offs from the paper. Different marker shapes identify methods. Dashed lines connect the observed Pareto-optimal points." aria-label="Enlarge the cost-performance figure">
+          <img src="./assets/cost-performance.png" width="2004" height="633" alt="Four scatterplots compare test scores and evolution tokens under noisy and clean feedback on RCA and Banking. RoVeRSI is marked with a star and leads noisy-feedback scores without using the largest token budget." loading="lazy">
+          <span class="figure-expand" title="Enlarge figure"><i data-lucide="maximize-2" aria-hidden="true"></i></span>
+        </button>
+        <figcaption><span class="figure-label">PERFORMANCE &amp; COST</span> Evolution cost includes task execution and improvement, verification, monitoring, and judging where applicable. Test evaluation is excluded. Each method uses its own search budget; these are observed operating points, not a common-budget comparison.</figcaption>
+      </figure>
+      <div class="cost-findings"><p><strong>37% fewer tokens</strong><span>than Meta-Harness on noisy Banking L1.</span></p><p><strong>63% fewer tokens</strong><span>than DREAM-RSI on noisy Banking L1.</span></p><p><strong>No clean validation set</strong><span>for proposing or verifying changes during evolution.</span></p></div>
+    </section>
+
+    <section class="section section-rule citation-section" id="citation">
+      <div class="container citation-layout">
+        <div><span class="section-index">06 / CITE THIS WORK</span><h2>BibTeX</h2><p>If you build on this work, please cite the paper.</p><a class="text-link" data-paper-link aria-disabled="true" tabindex="-1" title="Paper link coming soon">Read the full paper <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div>
+        <div class="citation-block"><div class="citation-toolbar"><span>RoVeRSI &middot; 2026</span><button class="icon-button" id="copy-citation" aria-label="Copy BibTeX" title="Copy BibTeX"><i data-lucide="copy" aria-hidden="true"></i></button></div><pre><code id="bibtex">@misc{liu2026roversi,
+  title  = {RoVeRSI: Rolling-Verified Recursive
+            Self-Improvement from Noisy Feedback
+            in Batched Data Streams},
+  author = {Liu, Hui and Wu, Ziwei and Dong, Ziwei
+            and Han, Yan and Li, Juanhui and Wu, Xing
+            and Sun, Hongye and Mao, Rui and Liu, Zhiji
+            and He, Qi},
+  year   = {2026},
+  eprint = {2612.25282},
+  archivePrefix = {arXiv},
+  url    = {https://arxiv.org/abs/2612.25282}
+}</code></pre><span id="copy-status" class="copy-status" role="status" aria-live="polite"></span></div>
+      </div>
+    </section>
+    <section class="container resources" id="resources" aria-label="Project resources"><p><span class="brand">RoVeRSI</span> <span>Research from Microsoft</span></p><div><a data-paper-link aria-disabled="true" tabindex="-1" title="Paper link coming soon">Paper <i data-lucide="arrow-up-right" aria-hidden="true"></i></a><a data-contact-link href="mailto:huiliu1@microsoft.com">Contact <i data-lucide="mail" aria-hidden="true"></i></a><a href="#top">Back to top <i data-lucide="arrow-up" aria-hidden="true"></i></a></div></section>
+  </main>
+  <footer class="site-footer container"><span>RoVeRSI &middot; 2026</span><span>Rolling-verified self-improvement from noisy feedback.</span></footer>
+  <dialog class="figure-dialog" id="figure-dialog" aria-label="Expanded figure">
+    <div class="dialog-toolbar"><span id="dialog-title">Paper figure</span><button class="icon-button" id="close-figure" aria-label="Close figure" title="Close figure"><i data-lucide="x" aria-hidden="true"></i></button></div>
+    <img id="dialog-image" alt="">
+    <p id="dialog-caption"></p>
+  </dialog>
+</body>
+</html>
