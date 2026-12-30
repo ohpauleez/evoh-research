@@ -1,0 +1,37 @@
+{
+  "schema": "evoh.v2.archive_roundtrip/v1",
+  "timestamp_utc": "2026-12-29T22:25:17Z",
+  "dev_archive": {
+    "path": "suite-v2-dev.tar.zst",
+    "bytes": 23711,
+    "sha256": "1fa62ade785fa30cff2854a63d62cb7cfc33e5c31f2d53ae5625317931aae328"
+  },
+  "heldout_archive": {
+    "path": "suite-v2-heldout.tar.zst",
+    "bytes": 108743,
+    "sha256": "50477ceff38abfce972afbe7fa8e8fa5806b26176dede4ea99ded7f7af70eaa8"
+  },
+  "roundtrip_verification": {
+    "ok": true,
+    "checked_files": 561,
+    "mismatches": [],
+    "families_archived": [
+      "__init__.py",
+      "f1_ledgerflow.py",
+      "f2_schedgrid.py",
+      "f3_queryloom.py",
+      "f4_wirepack.py",
+      "f5_policyvault.py",
+      "f6_fluxcache.py"
+    ]
+  },
+  "removed_before_step5": [
+    "suite_v2/episodes/holdout",
+    "suite_v2/episodes/vault",
+    "suite_v2/oracles/holdout",
+    "suite_v2/oracles/vault",
+    "suite_v2/reference_patches/holdout",
+    "suite_v2/reference_patches/vault",
+    "suite_v2/families"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schema": "evoh.v2.nagini_toolchain/v1",
+  "timestamp_utc": "2026-12-29T18:04:11Z",
+  "all_passed": true,
+  "nagini_version": "1.3.1",
+  "nagini_license": "MPL-2.0",
+  "nagini_venv_rel": "tooling/h1-h2-feasibility/toolchains/nagini-venv",
+  "nagini_venv_mib": 173.7,
+  "java17_home": "/usr/lib/jvm/java-17-openjdk-amd64",
+  "bundled_z3_rel": "tooling/h1-h2-feasibility/toolchains/nagini-venv/bin/z3",
+  "bundled_z3_version": "Z3 version 4.8.7 - 64 bit",
+  "bundled_z3_sha256": "7723e0a7e522fa04876159814fac5ed8de04ec8067ddf20a5c282abe378926e0",
+  "viper_backend_jars": [
+    "silicon-sif-extension.jar",
+    "silver-sif-extension.jar",
+    "viperserver.jar"
+  ],
+  "controls": {
+    "direct_positive_ok": true,
+    "direct_positive_wall_s": 10.016,
+    "bwrap_positive_ok": true,
+    "bwrap_positive_wall_s": 8.721,
+    "bwrap_negative_ok": true,
+    "bwrap_negative_wall_s": 8.031,
+    "raw_pytest_crashes_as_expected": true,
+    "ast_erased_pytest_bwrap_ok": true,
+    "erased_provenance_files": 3
+  },
+  "item2b_venv_intact": true,
+  "resources": {
+    "tooling_bytes": 43633389607,
+    "tooling_gib": 40.6368,
+    "tooling_cap_gib": 100.0,
+    "mem_available_gib": 15.5393
+  }
+}

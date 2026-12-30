@@ -1,0 +1,99 @@
+{
+  "schema": "evoh.v2.validation/v1",
+  "mode": "full",
+  "timestamp_utc": "2026-12-30T00:38:25Z",
+  "all_passed": true,
+  "passed_count": 8,
+  "total_checks": 8,
+  "checks": [
+    {
+      "name": "required_artifacts_and_schemas",
+      "ok": true,
+      "detail": {
+        "mode": "full",
+        "issues": []
+      }
+    },
+    {
+      "name": "protocol_seals_and_archive_roundtrip",
+      "ok": true,
+      "detail": {
+        "mode": "full",
+        "self_ok": true,
+        "man_self_ok": true,
+        "seal_mismatches": [],
+        "rt_checked": 561,
+        "rt_mismatches": []
+      }
+    },
+    {
+      "name": "certification_admission_and_budget",
+      "ok": true,
+      "detail": {
+        "mode": "full",
+        "cert_ok": true,
+        "admission": {
+          "evaluated": true,
+          "admitted": true,
+          "reasons": []
+        },
+        "spend_journal": {
+          "exists": true,
+          "reconciled_usd": 3.988572,
+          "unknown_topup_usd": 1.173606,
+          "dangling_reservations": 0,
+          "total_committed_usd": 5.162178
+        }
+      }
+    },
+    {
+      "name": "isolation_and_clean_working_trees",
+      "ok": true,
+      "detail": {
+        "lingering": [],
+        "ho_va_hits": [],
+        "forbid_exec": []
+      }
+    },
+    {
+      "name": "upstream_immutability_and_rocm_venv",
+      "ok": true,
+      "detail": {
+        "edited_2b": [],
+        "edited_i3": [],
+        "i3_val_ok": true,
+        "venv_rc": 0
+      }
+    },
+    {
+      "name": "python_compile_pytest_and_isolation",
+      "ok": true,
+      "detail": {
+        "py_files": 12,
+        "comp_errs": [],
+        "evoh_hits": [],
+        "pytest_rc": 0,
+        "pytest_tail": ".....                                                                    [100%]\n5 passed in 62.01s (0:01:02)"
+      }
+    },
+    {
+      "name": "secrets_sandboxes_and_storage",
+      "ok": true,
+      "detail": {
+        "sec_hits": [],
+        "leftover": [],
+        "tooling_gib": 40.6368
+      }
+    },
+    {
+      "name": "markdown_links_and_git_hygiene",
+      "ok": true,
+      "detail": {
+        "broken": [],
+        "gi_ok": true,
+        "leaked": [],
+        "diff_rc": 0
+      }
+    }
+  ]
+}
