@@ -1,6 +1,6 @@
 # Source register
 
-Initial access 2026-11-29, with H-JEPA added on 2026-11-30, the supplementary literature review on 2026-12-01, the directly archived DR Tulu 2/DR-Anything source S66 added the same day, Meta-Harness (S67) cataloged on 2026-12-07, and S68–S73 cataloged on 2026-12-29. This is a bounded evidence map, not a reproduction study. Paper results below are author-reported; source inspection establishes what a source says, not that this project reproduced it. Local code citations refer to the pinned commits below. Web documentation is an access-date snapshot unless a revision is explicitly pinned.
+Initial access 2026-11-29, with H-JEPA added on 2026-11-30, the supplementary literature review on 2026-12-01, the directly archived DR Tulu 2/DR-Anything source S66 added the same day, Meta-Harness (S67) cataloged on 2026-12-07, S68–S73 cataloged on 2026-12-29, and Freehand (S74) integrated on 2026-12-30. This is a bounded evidence map, not a reproduction study. Paper results below are author-reported; source inspection establishes what a source says, not that this project reproduced it. Local code citations refer to the pinned commits below. Web documentation is an access-date snapshot unless a revision is explicitly pinned.
 
 Evidence levels: **code inspected**, **selected full text inspected**, **abstract and targeted primary-source passages inspected**, **abstract inspected**, **official documentation inspected**, and **secondary/unverified**. Targeted passages can be primary-source excerpts returned by search and do not imply direct inspection of the complete paper. Mathematical deductions in the claim audit are distinct from literature evidence.
 
@@ -712,9 +712,70 @@ The Asta focused result was recovered in memory for REM (corpus 293809761), memo
   noise-model assumptions, verification-run overhead and software-engineering transfer were not audited
   or reproduced here; no architecture change or experiment is approved by this catalog entry.
 
+## S74 — Freehand: minimalist model-directed harness comparator
+
+- Zezi Zeng, Yuke Zhao, Muzhao Tian, Yifan Yang, Qi Dai, Bei Liu, Kai Qiu, Zhaoxin Luo, Ji Li,
+  Rao Fu, Carlos Castro, Shengyu Fu, Bohan Zhuang, Jihua Zhu and Chong Luo (Xi'an Jiaotong
+  University, Zhejiang University, Fudan University and Microsoft), *Freehand: The Bitter Lesson Comes
+  to Agent Harnesses*. Paper: https://arxiv.org/abs/2612.02442v2, submitted 2026-12-01, revised
+  2026-12-09; [project site](https://microsoft.github.io/FreeHand/). Accessed **2026-12-30**.
+  **Selected full text and official documentation inspected**; no implementation audit or reproduction.
+- [Local PDF](../../references/papers/freehand-2612.02442v2.pdf) /
+  [extracted text](../../references/papers/freehand-2612.02442v2.txt).
+  PDF SHA-256: `d86dd62ea21442511cd430adc47ccdd12975ec77171474e63d6c3a4cab080408`.
+  The [provenance manifest](../../references/papers/freehand-sources.json) records hashes for the
+  versioned abstract page, text extract, project-page HTML and pinned HTTP repository snapshots. Text
+  extraction completed with a non-fatal Poppler font-mismatch warning; the PDF remains authoritative.
+- Repository: https://github.com/microsoft/FreeHand (MIT license; part of Microsoft Research's
+  AgentOpt series), pinned via HTTP snapshot to `0a88f41e7122cc23be9a9f427f999850f8e4ae7f` (not a Git
+  submodule); [archived root README](../../references/papers/freehand-README-0a88f41e7122.txt).
+- **Locators:** paper abstract and §§1–3 (PDF pp. 1–6; extracted-text lines 19–302), §4–5.4/Tables
+  1–2/Figures 1–7 (PDF pp. 6–13; lines 303–796), §§6–7 and Impact Statement (PDF pp. 13–14; lines
+  797–867), Appendix A/Table 3 nine-harness audit (lines 1000–1092), Appendix B verbatim prompt and
+  `transcript.json`/meter protocol (lines 1093–1143), Appendix C/Tables 4–5 versions and sensitivity
+  analysis (lines 1144–1245), Appendix E/Tables 7–8 ablations and lower-tier runs (lines 1320–1381),
+  Appendix G/Tables 10–14 statistical tests and DiD capability-reversal tests (lines 1443–1797),
+  Appendix H/Tables 15–16 normalized and 5-way lockstep runtimes (lines 1798–1905), Appendix I/Table
+  17 minimalist-harness comparators (lines 1907–1989); archived root README lines 29–44, 145–208 and
+  238–279.
+- **Mechanism:** replaces behavioral prompt workflows, multi-tool wrappers and fixed-threshold
+  auto-compaction with three model-controlled levers: (A1) a ~200-word purely descriptive runtime
+  prompt (`~0.35K`-token static prefix vs. `5.2K–15.1K` in audited harnesses), (A2) a single
+  `bash(command, timeout_s?)` primitive (default 120 s, model-settable 1–86,400 s), and (A3) direct
+  editing of the active conversation stored as native-schema `transcript.json` (including base64
+  native image blocks) paired with a one-line per-turn status meter reporting turn, active context
+  tokens, cumulative input/cached/output tokens, cost and elapsed time. Safety boundaries (sandboxing
+  and permissions) are explicitly delegated to host containers/VMs; Freehand itself has no sandbox or
+  approval prompts (README lines 41–43, 240–245).
+- **Author-reported evidence and bounds:** across 11 frontier settings (five benchmarks × GPT-6-astra,
+  Claude Opus 5.5 and Gemini 4 Carbon, high effort; 191 evaluation rounds), Freehand outscores
+  first-party harnesses (Codex, Claude Code, Gemini CLI) in 11/11 settings by +5.1 pp macro average
+  (`p < 0.001`) at 45.4% lower mean cost (`p < 0.001`), and outperforms OpenCode `1.19.0` (+6.4 pp,
+  −32.7% cost across 10 settings; +4.8 pp in Table 5's fatal-error sensitivity check), Pi (+3.9 pp,
+  −25.9% cost), DeepSeek Harness (+5.8 pp, −74.4% cost) and minimalist baselines (`mini-swe-agent`,
+  `Terminus-2`, `DeepSeek Harness Minimal`, Table 17). Controlled ablations (Tables 7, 13) show
+  removing `transcript.json` self-management leaves accuracy statistically unchanged (−0.3 pp TB4;
+  +0.3 pp ALE, ±3 pp TOST-equivalent) while raising cost (+18% ALE `p < 0.001`, +6% TB4), whereas
+  restoring Codex's prompt and 22 tools lowers accuracy (−3.8 pp ALE `p = 0.016`; −2.5 pp TB4) and
+  raises cost +52% to +67% (`p < 0.001`). On three lower-tier models on Terminal-Bench 4 (Table 8,
+  Table 14), first-party harnesses beat Freehand by 5.1–6.7 pp (GPT-6 Sol, Claude Sonnet 5.5,
+  DeepSeek V4.1 Flash), yielding a statistically significant +11.0 pp pooled capability × harness DiD
+  reversal (`95% CI [+3.7, +18.6]`, `p < 0.001`). Scope caveats: evaluated OpenCode is `1.19.0`/`1.19.5`
+  (not OpenCode V2 `v2.4.4`/`v2.4.5`); all evaluations are single-episode tasks without cross-task
+  memory or Java repository streams; main-table runtimes use dual-factor normalization (corroborated
+  on 44 common tasks by 5-way lockstep Table 15–16, though Codex/Pi ran faster on small TB4/TB-Science
+  Astra lockstep cells).
+- **Implication:** H2 gains a within-episode model-managed context comparator distinct from cross-task
+  persistent memory; H5 gains empirical motivation to pair harness complexity to recipient model tier
+  when routing between weak local and frontier models; H7 and A5 gain a mandatory minimalist
+  model-directed comparator and motivation to allow subtractive/pruning edits alongside additive
+  harness evolution; H8 must justify composed overhead over minimalist baselines; H9 gains a cheap
+  per-turn status-meter observability baseline while preserving host-level sandboxing and explicit
+  invariants. No harness replacement or new experiment is approved by this integration alone.
+
 ## Deferred evidence and retrieval boundaries
 
-The initial pass deferred LEVI, LoongFlow, EvoHarness-RL, ShinkaEvolve, OpenEvolve, and other evolutionary/harness references. The focused second pass covers these as S19–S30; see [review](evolutionary-harness-review.md). The 2026-12-01 supplement adds Metis selected full text (S52), LIFE/EB-JEPA/Program-as-Weights abstracts (S53–S55), and memory, continual-learning, search, planning, orchestration and evaluation comparators (S32–S65). OptiLLM, Strands, original IBM blueprint full text and other broader references remain deferred. HLE, AIME/Math-500, and physical simulators are potential auxiliary diagnostics, not selected primary project domains. The [domain-selection handoff](../initial-domain-selection/README.md) records bounded benchmark/resource checks; model feasibility, current deployment pricing and final experiment thresholds remain baseline inputs. S32–S65 supplementary web sources have no registered local primary-source archives and should not be presented as version-pinned reproduction evidence. S66 has a separate primary-source archive and pinned recipe/card identities as recorded above; it remains source inspection, not reproduction. S67 and S68–S73 have separate provenance manifests and bounded catalog inspections (abstract, introduction/overview figures and root README only), not implementation audits or reproductions.
+The initial pass deferred LEVI, LoongFlow, EvoHarness-RL, ShinkaEvolve, OpenEvolve, and other evolutionary/harness references. The focused second pass covers these as S19–S30; see [review](evolutionary-harness-review.md). The 2026-12-01 supplement adds Metis selected full text (S52), LIFE/EB-JEPA/Program-as-Weights abstracts (S53–S55), and memory, continual-learning, search, planning, orchestration and evaluation comparators (S32–S65). OptiLLM, Strands, original IBM blueprint full text and other broader references remain deferred. HLE, AIME/Math-500, and physical simulators are potential auxiliary diagnostics, not selected primary project domains. The [domain-selection handoff](../initial-domain-selection/README.md) records bounded benchmark/resource checks; model feasibility, current deployment pricing and final experiment thresholds remain baseline inputs. S32–S65 supplementary web sources have no registered local primary-source archives and should not be presented as version-pinned reproduction evidence. S66 has a separate primary-source archive and pinned recipe/card identities as recorded above; it remains source inspection, not reproduction. S67 and S68–S73 have separate provenance manifests and bounded catalog inspections (abstract, introduction/overview figures and root README only), not implementation audits or reproductions. S74 has a separate provenance manifest and selected full-text plus README inspection; it remains source synthesis, not code audit or reproduction.
 
 ## Local reference copies
 
@@ -747,5 +808,6 @@ Per the user's storage instruction, downloaded papers and similar references liv
 | S71 | [RSI-Compass PDF](../../references/papers/rsi-compass-2612.18769v1.pdf), [provenance manifest](../../references/papers/rsi-catalog-2026-12-29-sources.json), [pinned README](../../references/papers/rsi-compass-README-55d44d759a29.txt) |
 | S72 | [Sage Evolve PDF](../../references/papers/sage-evolve-2612.24800v1.pdf), [provenance manifest](../../references/papers/rsi-catalog-2026-12-29-sources.json), [pinned README](../../references/papers/sage-evolve-README-0a5c9e3b78d5.txt) |
 | S73 | [RoVeRSI PDF](../../references/papers/roversi-2612.25282v1.pdf), [provenance manifest](../../references/papers/rsi-catalog-2026-12-29-sources.json), [pinned README](../../references/papers/roversi-README-0e1f5e80d926.txt) |
+| S74 | [Freehand PDF](../../references/papers/freehand-2612.02442v2.pdf), [provenance manifest](../../references/papers/freehand-sources.json), [pinned README](../../references/papers/freehand-README-0a88f41e7122.txt) |
 
 Fulltext parsing may lose equation layout; equations above were checked against adjacent prose. The three Markdown deliverables are the research synthesis, with original references preserved in the shared reference directory.

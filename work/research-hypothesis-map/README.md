@@ -167,6 +167,26 @@ README, not an implementation audit or benchmark reproduction. Existing hypothes
 historical collection counts are unchanged. This catalog addition does not inherit the historical
 outcome-review verdict below.
 
+## Direct Freehand source integration — 2026-12-30
+
+At the user's request, added and synthesized [S74](sources.md#s74--freehand-minimalist-model-directed-harness-comparator)
+for Microsoft's Freehand (*Freehand: The Bitter Lesson Comes to Agent Harnesses*, arXiv:2612.02442v2).
+The versioned paper PDF/text are registered in
+[`papers-manifest.json`](../../references/papers/papers-manifest.json), and the abstract page,
+project-page HTML and pinned HTTP repository metadata/head/README snapshots for `microsoft/FreeHand`
+(`0a88f41e7122cc23be9a9f427f999850f8e4ae7f`, MIT) are preserved with a
+[separate provenance manifest](../../references/papers/freehand-sources.json); no Git submodule was
+added. Inspection covers selected full text (§§1–7 and Appendices A–I) plus official project/README
+documentation, not a code audit or benchmark reproduction.
+
+Updated `concept.md`, `project.md`, the source register, `hypothesis-map.md` (H2/H5/H7/H8/H9 and A5
+minimalist-harness, context self-management, observability-meter and model-tier reversal comparators),
+and the literature survey (§11 dated addendum). Recorded key scope boundaries explicitly: Freehand's
+OpenCode comparison targets OpenCode `1.19.0`/`1.19.5` (not OpenCode V2 `v2.4.4`/`v2.4.5`), evaluates
+single-episode tasks rather than cross-task durable learning, and intentionally delegates sandboxing
+and approvals to the host container/VM. Existing hypothesis IDs, work statuses and historical collection
+counts are unchanged. This direct integration does not inherit the historical outcome-review verdict below.
+
 # Assessment
 
 ## Verdict

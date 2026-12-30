@@ -105,3 +105,29 @@ snapshots are archived for [Hyperagents](hyperagents-project-2026-12-29.html),
 [Sage Evolve](sage-evolve-project-2026-12-29.html) and [RoVeRSI](roversi-project-2026-12-29.html).
 Bounded inspection covers each paper's abstract, introduction/overview figures and root README;
 implementation audits and benchmark reproductions are deferred.
+
+## Dated addition — Freehand (2026-12-30)
+
+[S74 in the source register](../../work/research-hypothesis-map/sources.md#s74--freehand-minimalist-model-directed-harness-comparator)
+integrates Zeng et al., *Freehand: The Bitter Lesson Comes to Agent Harnesses*, arXiv:2612.02442v2.
+This addition is separate from the historical 2026-11-29 collection and its 96-file manifest above.
+
+- Paper: [PDF](freehand-2612.02442v2.pdf), [text](freehand-2612.02442v2.txt),
+  [versioned abstract snapshot](freehand-2612.02442v2-abstract.html);
+  original https://arxiv.org/pdf/2612.02442v2.
+- PDF SHA-256: `d86dd62ea21442511cd430adc47ccdd12975ec77171474e63d6c3a4cab080408`.
+- Repository: https://github.com/microsoft/FreeHand (MIT), pinned via HTTP
+  [repository metadata](freehand-repository-2026-12-30.json),
+  [branch-head commit](freehand-head-2026-12-30.json) (`0a88f41e7122cc23be9a9f427f999850f8e4ae7f`), and
+  [archived root README](freehand-README-0a88f41e7122.txt); not added as a Git submodule (may be
+  promoted later if needed).
+- [Project-page HTML snapshot](freehand-project-2026-12-30.html): https://microsoft.github.io/FreeHand/.
+- [Separate provenance manifest](freehand-sources.json): source URLs, paper version, repository commit,
+  byte counts, SHA-256 digests and `pdftotext` diagnostics for all seven source/derived files.
+
+Selected full text (§§1–7 and Appendices A–I) and root documentation were inspected for hypothesis-map
+synthesis. Freehand strips mainstream harness prescriptions down to a ~200-word descriptive prompt, one
+`bash` tool with model-set timeouts, a mutable `transcript.json` file for runtime context self-management,
+and a per-turn resource meter — beating first-party harnesses and OpenCode 1.19.0 across 11 frontier
+settings while reversing in favor of first-party harnesses on three lower-tier models. Implementation
+audit and benchmark reproduction remain outside this source integration.

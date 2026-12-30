@@ -98,6 +98,8 @@ But the harness itself also has a recursive self-improvement construction, follo
 
 Archive-based harness evolution is another direction, informed by [Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents](https://arxiv.org/abs/2505.22954), [Hyperagents](https://arxiv.org/abs/2603.19461) ([GitHub](https://github.com/facebookresearch/HyperAgents)), and [Automated Design of Agentic Systems](https://arxiv.org/abs/2408.08435). Candidate solutions and harness variants may be retained as research stepping stones even when they are not selected for active use. Research-archive retention and promotion to the active harness are distinct decisions whose effects will be studied.
 
+At the opposite end of harness complexity, [Freehand: The Bitter Lesson Comes to Agent Harnesses](https://microsoft.github.io/FreeHand/) ([arXiv](https://arxiv.org/abs/2612.02442), [GitHub](https://github.com/microsoft/FreeHand)) demonstrates that stripping preset workflows, specialized tools, and fixed-threshold compaction down to a minimal descriptive prompt, a self-timed shell, model-managed context, and a per-turn resource meter can outperform heavier harnesses on frontier models while trailing them on weaker models. This provides an essential minimalist comparator—and motivates evaluating subtractive as well as additive harness changes across model tiers.
+
 Retained improvements must demonstrate value on subsequent tasks after discovery stops. [Large Language Monkeys: Scaling Inference Compute with Repeated Sampling](https://arxiv.org/abs/2407.21787) motivates equal-budget repeated-sampling comparisons to distinguish additional current-task search from learning retained for future work.
 
 ## Evidence-guided integration

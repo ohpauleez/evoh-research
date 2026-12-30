@@ -30,6 +30,12 @@ reproduction; HyperAgents code lives in the [HyperAgents submodule](../projects/
 the other five repositories are tracked via pinned HTTP metadata/head/README snapshots and may be added
 as submodules later if needed.
 
+The **2026-12-30** Freehand source integration (S74) preserves the versioned paper PDF/text, abstract
+page, project-page HTML and pinned HTTP repository metadata/head/README snapshots for `microsoft/FreeHand`.
+Its [provenance manifest](freehand-sources.json) records URLs, version/commit, hashes and extraction
+diagnostics. Selected full text and root documentation were inspected for hypothesis-map synthesis; this
+is not an implementation audit or benchmark reproduction, and no Git submodule was added.
+
 ## Papers and slides
 
 | Source | Local PDF / extracted text | Original URL | PDF SHA-256 |
@@ -43,6 +49,7 @@ as submodules later if needed.
 | RSI-Compass (S71; accessed 2026-12-29) | [PDF](rsi-compass-2612.18769v1.pdf) / [text](rsi-compass-2612.18769v1.txt) | https://arxiv.org/pdf/2612.18769v1 | `d69ff752ea1bb8613477ffbdcbd8068714ca5c64d285adde233313a730ddcbbd` |
 | Sage Evolve (S72; accessed 2026-12-29) | [PDF](sage-evolve-2612.24800v1.pdf) / [text](sage-evolve-2612.24800v1.txt) | https://arxiv.org/pdf/2612.24800v1 | `ff5c28587aef0e593cec24f577229ddcff70d3a0829107feec4191cee1ca99f6` |
 | RoVeRSI (S73; accessed 2026-12-29) | [PDF](roversi-2612.25282v1.pdf) / [text](roversi-2612.25282v1.txt) | https://arxiv.org/pdf/2612.25282v1 | `7ee5070b55a766558232da1a84f523ea100a491b56bfcdd865bacb57db630603` |
+| Freehand (S74; accessed 2026-12-30) | [PDF](freehand-2612.02442v2.pdf) / [text](freehand-2612.02442v2.txt) | https://arxiv.org/pdf/2612.02442v2 | `d86dd62ea21442511cd430adc47ccdd12975ec77171474e63d6c3a4cab080408` |
 | MeMo | [PDF](memo-2605.15156v2.pdf) / [text](memo-2605.15156v2.txt) | https://arxiv.org/pdf/2605.15156v2 | `cc920588c0f2049e9fb02b8e5073a8ef9814f401db216e5ad91e65e3744d0e9f` |
 | MEM1 | [PDF](mem1-2506.15841v2.pdf) / [text](mem1-2506.15841v2.txt) | https://arxiv.org/pdf/2506.15841v2 | `9fd4873473d5721d3e3622021188ceca4021f614a60bfc38351ad4a05929168f` |
 | MemRL | [PDF](memrl-2601.03192v2.pdf) / [text](memrl-2601.03192v2.txt) | https://arxiv.org/pdf/2601.03192v2 | `4567d8e740a56d72d242e0038f54c20db76dee5716876b8c4afd5cc91d469571` |
@@ -75,3 +82,4 @@ HTML files are archival source snapshots, not instructions or executable project
 | [RSI-Compass leaderboard page (2026-12-29)](rsi-compass-project-2026-12-29.html) | https://hypervolve-ai.github.io/rsi-compass/ | `4e77cf6c1af02930f9cf72585973ea27ccb09d816794b1a81563425d208bc799` |
 | [Sage Evolve project page (2026-12-29)](sage-evolve-project-2026-12-29.html) | https://sage-evolve.github.io/ | `81b19696dad83b75c111c8622482de06d5d5aed27bb3ce1a0dadee240a9dcf4d` |
 | [RoVeRSI project page (2026-12-29)](roversi-project-2026-12-29.html) | https://roversi-paper.github.io/ | `4756415f57fa13365a88f16ad41882b548503bd7ff61436eaa9495d9063d7430` |
+| [Freehand project page (2026-12-30)](freehand-project-2026-12-30.html) | https://microsoft.github.io/FreeHand/ | `e854c309179446a800b2adc37cb8166526eb00a29eb3f0994a93019c4c0e76c9` |

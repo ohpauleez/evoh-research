@@ -428,3 +428,81 @@ Inspection covers each paper's abstract, introduction/overview figures and archi
 an implementation audit or benchmark reproduction. No benchmark was run. This is a catalog addition,
 not a new experimental recommendation or architecture revision; the original citation inventory, search
 record and inspection counts above remain historical.
+
+## 11. Dated addition — Freehand: minimalist model-directed harnesses (2026-12-30)
+
+Added and synthesized directly at the user's request. This supplements the original survey above;
+earlier citation inventories, search records and inspection counts remain historical.
+[S74 in the source register](../work/research-hypothesis-map/sources.md#s74--freehand-minimalist-model-directed-harness-comparator)
+and the [provenance manifest](../references/papers/freehand-sources.json) record identities, pinned
+commit (`0a88f41e7122cc23be9a9f427f999850f8e4ae7f`), hashes, exact locators and inspection limits.
+Selected full text (§§1–7, Tables 1–2, Figures 1–7, Appendices A–I) and root documentation were
+inspected; this is source synthesis, not an implementation audit or benchmark reproduction.
+
+### Mechanism and author-reported findings
+
+Freehand (*Freehand: The Bitter Lesson Comes to Agent Harnesses*, Zeng et al.,
+[arXiv:2612.02442v2](https://arxiv.org/abs/2612.02442v2), [project site](https://microsoft.github.io/FreeHand/),
+[GitHub](https://github.com/microsoft/FreeHand)) tests whether fixed harness presets help weaker models
+("crutch") while degrading frontier models ("cage"). Its model-facing surface removes behavioral
+workflows, specialized tool suites and fixed-threshold auto-compaction simultaneously, leaving three
+levers (§3, Appendix B):
+
+1. **Purely descriptive ~200-word prompt (`~0.35K` static prefix vs. `5.2K–15.1K` in audited harnesses):**
+   explains the loop, shell, editable transcript and status meter without prescribing workflow rules or
+   injecting runtime reminders.
+2. **Single self-timed `bash(command, timeout_s?)` tool:** default 120 s timeout, model-settable from
+   1 to 86,400 s, enabling custom scripts, detached execution and direct filtering on disk rather than
+   preset tool wrappers or fixed-timeout polling.
+3. **Model-managed context (`transcript.json`) plus a one-line per-turn meter:** serializes active
+   history in the provider's native message format (including native base64 image blocks) so the model
+   prunes stale logs or screenshots at subtask boundaries using `bash`, informed by a per-turn status
+   footer reporting turn count, context tokens, cumulative tokens (with cached count), cost and elapsed
+   time.
+
+Across 11 frontier settings (five benchmarks — Terminal-Bench 4, TB-Science, Agents' Last Exam, OSWorld
+2.1, AutomationBench — across GPT-6-astra, Claude Opus 5.5 and Gemini 4 Carbon at high effort),
+Freehand outscores first-party harnesses in 11/11 settings by **+5.1 pp** macro average (`p < 0.001`)
+at **45.4% lower mean cost** (`p < 0.001`), and outperforms OpenCode (`1.19.0`), Pi, DeepSeek Harness
+and bash-only `mini-swe-agent` (Table 2, Table 10, Appendix I Table 17). Controlled ablations on
+GPT-6-astra (Tables 7 and 13) separate the axes: removing `transcript.json` self-management and the
+meter leaves accuracy statistically unchanged (−0.3 pp TB4 `p = 1.00`; +0.3 pp ALE `p = 0.820`, within
+±3 pp TOST equivalence on ALE) while raising cost (+18% ALE `p < 0.001`, +6% TB4 `p = 0.132`), whereas
+re-introducing Codex's prompt and 22 tools drops accuracy (−3.8 pp ALE `p = 0.016`; −2.5 pp TB4) and
+inflates cost by +52% to +67% (`p < 0.001`).
+
+Crucially, **the effect reverses on lower-tier models** on Terminal-Bench 4 (Figure 5, Tables 8 and 14):
+first-party harnesses lead Freehand by +5.7 pp on GPT-6 Sol, +6.7 pp on Claude Sonnet 5.5 and +5.1 pp
+on DeepSeek V4.1 Flash (even while Freehand stays cheaper), yielding a statistically confirmed **+11.0 pp
+pooled capability × harness DiD reversal** (`95% CI [+3.7, +18.6]`, `p < 0.001`; +13.7 pp Claude family,
++8.3 pp GPT-6 family).
+
+### Scope boundaries and caveats
+
+- **OpenCode version gap:** Freehand audited and benchmarked **OpenCode `1.19.0`/`1.19.5`** (`anomalyco/opencode`,
+  10 built-in tools, `~5.2K` prefix, pruning off by default; Tables 3–4), **not OpenCode V2
+  (`v2.4.4`/`v2.4.5`)** used in EvoH. Direct OpenCode V2 parity remains unmeasured.
+- **Single-episode scope, not cross-task learning:** All five benchmarks evaluate independent single
+  episodes with frozen models. Freehand does not test cross-task persistent memory (H1–H3), fact
+  correction, forgetting or retained harness learning across longitudinal repository streams.
+- **Delegated safety boundary:** Freehand ships with **no built-in sandbox or approval prompts**
+  (README lines 41–43, 240–245; Impact Statement), explicitly assigning permissions and isolation to OS
+  containers/VMs. Minimal prompt freedom does not replace environment-level or invariant shielding.
+- **Sensitivity and runtime caveats:** Excluding tasks where any harness suffered fatal API
+  payload/image-limit or classifier-refusal terminations narrows Freehand's macro lead over OpenCode
+  from +6.4 pp to +4.8 pp and over Pi to +2.4 pp while preserving its advantage (Table 5). Main-table
+  runtimes use dual-factor normalization; the 44-task 5-way lockstep rerun confirms Freehand fastest
+  overall (`1.00×` vs. Pi `1.17×`, first-party `1.22×`, OpenCode `1.62×`, Tables 15–16), though Codex
+  and Pi ran faster on the small 2–4 task TB4/TB-Science Astra lockstep cells.
+
+### Experimental consequences within existing hypotheses
+
+| Hypothesis | Useful input | Distinction to preserve |
+| --- | --- | --- |
+| H2 | Model-edited native `transcript.json` supplies a strong within-episode working-memory comparator alongside fixed-threshold compaction | Within-episode context pruning reduces long-horizon cost without changing accuracy in S74; it is distinct from cross-task persistent memory or parametric retention |
+| H5 | Empirical capability × harness interaction ("crutch" for weaker models, "cage" for frontier models) | Local/weak tiers and escalated frontier tiers may require different harness complexity; do not assume one fixed scaffold is optimal across model tiers |
+| H7 (and A5) | Mandatory **minimalist model-directed comparator** alongside static stock OpenCode, plus **subtractive/pruning** harness edits | Harness recursion must beat stripping presets down to a descriptive shell/context/meter baseline, not only static heavyweight scaffolds, and must stratify transfer by recipient model tier |
+| H8 | Removing conflicting preset tools/rules can beat adding mechanisms on frontier models | Composed mechanisms must demonstrate positive net value over minimalist single-primitive baselines, not merely over bloated scaffolds |
+| H9 | Per-turn status meter (context, cached/uncached tokens, cost, elapsed time) as a minimal self-awareness baseline; OS-level sandboxing as the explicit boundary | Exposing telemetry directly to the model is a cheap comparator before adding a learned external MAPE-K controller; minimal autonomy still requires host-enforced isolation and invariants |
+
+No new hypothesis ID or work item is created; existing work statuses remain unchanged.

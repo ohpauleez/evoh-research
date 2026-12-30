@@ -18,6 +18,7 @@ Construction follows the same discovery-driven process that the harness is inten
 - The [focused evolutionary-search and harness-improvement review](work/research-hypothesis-map/evolutionary-harness-review.md) supplements the initial map with S19–S30 evidence and E1–E8 experiment candidates. These candidates refine existing hypotheses and do not constitute separately approved implementation work items.
 - The [supplementary literature survey and experimental review](docs/lit-survey-and-experimental-review.md), dated 2026-12-01, adds evidence on memory interference, learning capacity, experience-reuse baselines, planning, routing, harness archives and adaptive evaluation. The [source register](work/research-hypothesis-map/sources.md) records inspection depth, versions, locators and archival gaps. Published findings and Asta search results are literature evidence, not reproduced project results; the review's search and export limitations remain explicit.
 - The [DR Tulu 2 / DR-Anything source addition](references/papers/dr-tulu2-2026-12-01/README.md) (S66) supplies a compact research-specialist and locally served RL-environment example for H1/H5 and environment-design comparisons. Search-service savings are distinct from training cost; learned world-model prediction and specialist composition remain separate questions. The archived report/card and pinned release recipes disagree on domain-training order. This is source synthesis, not a local-model feasibility result, a selected model pool or approved training work.
+- The [Freehand source integration](references/papers/freehand-sources.json) (S74, `arXiv:2612.02442v2`, `microsoft/FreeHand` pinned via HTTP snapshot) supplies a minimalist model-directed harness comparator (descriptive ~200-word prompt, single self-timed `bash` tool, editable `transcript.json` context and per-turn resource meter) for H2/H5/H7/H8/H9. Author-reported frontier gains over first-party harnesses and OpenCode `1.19.0` reverse in favor of structured first-party harnesses on lower-tier models (+11.0 pp pooled DiD reversal on Terminal-Bench 4). This motivates testing subtractive harness simplification and recipient-tier stratification alongside additive evolution; OpenCode V2 parity, cross-task persistent learning and host-level sandboxing remain separate project requirements. This is source synthesis, not a reproduction or an approved harness replacement.
 - No completed experimental work is recorded at project initialization.
 - The user approved the initial thesis, nine-hypothesis framing, and three initial work items. Additional hypotheses below are research candidates, not established findings or separately approved work items.
 
@@ -99,10 +100,10 @@ A task-directed background discovery loop produces verified improvements that ju
 
 Evolving harness policies and mechanisms improves future tasks beyond task-level solution search alone.
 
-- Which parts should evolve: prompts, tools, workflows, routing, memory policies, learning rules, or harness code?
+- Which parts should evolve: prompts, tools, workflows, routing, memory policies, learning rules, or harness code? When does subtracting or simplifying preset rules and tools outperform additive harness growth?
 - When does retaining non-improving candidates as research stepping stones help future search? Separate research-archive retention from promotion to the active harness.
 - How can improvements be distinguished from task-specific overfitting and evaluation changes?
-- Do improvements transfer across tasks and models after counting their discovery cost?
+- Do improvements transfer across tasks and models—including across weaker local models versus frontier models—after counting their discovery cost?
 
 ### H8 — Composed learned components produce positive interactions
 

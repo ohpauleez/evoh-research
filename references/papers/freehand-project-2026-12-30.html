@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freehand: The Bitter Lesson Comes to Agent Harnesses</title>
+<meta name="description" content="Freehand gives the model a shell, its own memory, and a meter, and lets it decide everything else. Design, results across five benchmarks and three frontier models, and case studies.">
+<meta name="author" content="Zezi Zeng, Yuke Zhao, Muzhao Tian, Yifan Yang, Qi Dai, Bei Liu, Kai Qiu, Zhaoxin Luo, Ji Li, Rao Fu, Carlos Castro, Shengyu Fu, Bohan Zhuang, Jihua Zhu, Chong Luo">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Freehand">
+<meta property="og:title" content="Freehand: The Bitter Lesson Comes to Agent Harnesses">
+<meta property="og:description" content="A shell, its own memory, and a meter. Better, cheaper, and faster on frontier models: the Bitter Lesson comes to agent harnesses.">
+<meta property="og:url" content="https://microsoft.github.io/FreeHand/">
+<meta property="og:image" content="https://microsoft.github.io/FreeHand/social-preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Freehand. From Crutch to Cage: The Bitter Lesson of Agent Harnesses. By Zezi Zeng, Yuke Zhao, Muzhao Tian, Yifan Yang, Qi Dai, Bei Liu, Kai Qiu, Zhaoxin Luo, Ji Li, Rao Fu, Carlos Castro, Shengyu Fu, Bohan Zhuang, Jihua Zhu and Chong Luo.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Freehand: The Bitter Lesson Comes to Agent Harnesses">
+<meta name="twitter:description" content="A shell, its own memory, and a meter. Better, cheaper, and faster on frontier models: the Bitter Lesson comes to agent harnesses.">
+<meta name="twitter:image" content="https://microsoft.github.io/FreeHand/social-preview.png">
+<meta name="twitter:image:alt" content="Freehand. From Crutch to Cage: The Bitter Lesson of Agent Harnesses. By Zezi Zeng, Yuke Zhao, Muzhao Tian, Yifan Yang, Qi Dai, Bei Liu, Kai Qiu, Zhaoxin Luo, Ji Li, Rao Fu, Carlos Castro, Shengyu Fu, Bohan Zhuang, Jihua Zhu and Chong Luo.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cookie&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
+<style>
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+/* Layout: a page from a lab notebook. Squared paper, a handwritten title, two pencil drawings of the idea, the logo’s spectrum for Freehand, red for the cage, wobbly hand-drawn bars.
+   One paper look by choice: the grid and pencil only read on white. */
+:root{
+  --bg:#ffffff; --grid:#e3ebf6; --ink:#25282e; --muted:#636872; --hair:#d5d9df; --accent:#e5383f; --fh:#d92a5e; --fhbar:#f8436f; --fhg:linear-gradient(90deg,#ff8a2a 0%,#ff4a4a 22%,#ff4d8d 42%,#d43dd0 58%,#7a4dff 76%,#3a78ff 100%); --hl:#ffe872; --bar:#c7ccd3;
+  --hand:"Caveat","Bradley Hand","Comic Sans MS",cursive; --ui:"Newsreader","Iowan Old Style",Georgia,serif;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;
+  color:var(--ink);font-family:var(--ui);font-size:19px;line-height:1.55;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:0 100px;-webkit-font-smoothing:antialiased}
+.w{max-width:1080px;margin-inline:auto}
+p{margin:0}
+.landing{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+.top{padding-block:20px 0;line-height:0;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-shrink:0}
+.top img{height:35.8248px;width:auto;min-width:0;object-fit:contain}
+.top img.fh{height:55.2px}
+.logo{text-align:center;line-height:0;margin-top:84px}
+.logo img{height:96px;width:auto}
+.logo .tag{display:block;width:max-content;max-width:100%;margin:-2px auto 0;padding:0 .5em;font-family:"Cookie",var(--hand);font-size:min(45px,10.5vw);line-height:1.5;white-space:nowrap;background:linear-gradient(90deg,#ff8a2a 0%,#ff4a4a 22%,#ff4d8d 42%,#d43dd0 58%,#7a4dff 76%,#3a78ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;transform:skewX(-10deg)}
+.logo+h2{margin-top:24px}
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;padding-block:clamp(64px,8vh,112px) clamp(80px,10vh,140px);text-align:center}
+.hero>*{flex-shrink:0}
+h1{font-family:var(--hand);font-weight:700;font-size:clamp(60px,12vw,150px);line-height:.9;margin:0;transform:rotate(-2deg)}
+h1 em{font-style:normal;color:var(--accent);position:relative;display:inline-block}
+h1 em svg{position:absolute;inset:-4% -14% -10% -14%;width:128%;height:114%;overflow:visible}
+h1 em ellipse{fill:none;stroke:var(--accent);stroke-width:3.5;vector-effect:non-scaling-stroke;filter:url(#rough)}
+.sub{font-family:var(--hand);font-size:clamp(26px,3.6vw,40px);line-height:1.1;margin-top:40px;color:var(--muted)}
+.by{margin-top:30px;font-weight:500}
+.by small{display:block;font-weight:400;font-size:15.5px;color:var(--muted);margin-top:8px}
+.by span{white-space:nowrap}
+.affil-logos{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:18px 46px;margin-top:26px}
+.affil-logos img{display:block;width:56px;height:56px;object-fit:contain}
+.affil-logos img.zju{width:64px;height:64px}
+.affil-logos img.ms{width:44px;height:44px}
+.resources{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 60px;margin-top:28px}
+.resource{appearance:none;background:none;border:0;margin:0;padding:0 0 4px;display:inline-flex;flex-direction:column;align-items:center;font:700 42px/1 var(--hand);color:var(--ink);text-decoration:none;cursor:pointer}
+.resource span{display:inline-flex;align-items:center;gap:11px}
+.resource .mk{width:29px;height:29px;fill:currentColor;flex:none;margin-top:5px}
+.resource .ax{width:27px;height:36px}
+.resource .st{display:block;width:106%;height:14px;margin-top:-3px;overflow:visible}
+.resource .st path{fill:none;stroke:url(#lg);stroke-width:7;stroke-linecap:round;vector-effect:non-scaling-stroke;transition:stroke-width .2s}
+a.resource:hover{color:var(--fh)}
+a.resource:focus-visible{outline:2px solid var(--fh);outline-offset:6px;border-radius:6px}
+.resource:disabled{opacity:1;cursor:default;color:var(--ink);-webkit-text-fill-color:currentColor}
+.resource-note{margin-top:16px;font-size:13px;color:var(--muted)}
+.method-figure{max-width:960px;margin:36px auto 0}
+.method-image{overflow-x:auto;background:#fff;border:1px solid var(--hair);border-radius:8px;padding:18px}
+.method-image a{display:block;min-width:640px;line-height:0}
+.method-image img{display:block;width:100%;height:auto}
+.method-figure figcaption{max-width:740px;margin:12px auto 0;text-align:center;color:var(--muted);font-size:15px;line-height:1.45}
+.method-hint{display:none}
+@media (max-width:700px){.method-image{padding:10px}.method-hint{display:block;text-align:center;font-size:13px;color:var(--muted);margin-top:8px}}
+
+h2{font-family:var(--hand);font-weight:700;font-size:clamp(34px,4.4vw,48px);line-height:1;margin:84px 0 26px;text-align:center}
+h2 span{background:linear-gradient(transparent 55%,var(--hl) 55%);padding-inline:4px}
+.draw{display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1fr) minmax(0,1fr);gap:20px 32px;align-items:end}
+.draw svg{display:block;width:100%;height:auto;font-family:var(--hand);font-size:23px}
+.draw figure{margin:0}
+.draw figcaption{font-family:var(--hand);font-size:30px;font-weight:700;text-align:center;margin-top:4px}
+.draw figcaption.f{color:var(--fh)}
+.pen{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;filter:url(#rough)}
+.pen.red{stroke:var(--fh)}
+.box{fill:var(--bg);stroke:var(--ink);stroke-width:2.4;filter:url(#rough)}
+.lbl{fill:var(--ink)} .lbl.red{fill:var(--pen,var(--fh))} .lbl.g{fill:var(--muted)} .lbl.cage{fill:var(--accent)}
+.pin{height:460vh}
+.pin-in{position:sticky;top:0;height:100vh;padding-block:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.pin-in h2{margin:0 0 18px}
+#comic{display:block;width:100%;max-width:1080px;height:auto;max-height:50vh;font-family:var(--hand);font-size:23px;overflow:visible}
+/* The pencil wobble is applied to three groups, not to each stroke: one filter pass per group on every scroll frame. */
+.rg{filter:url(#rough2)}
+.pen2{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pen2.red{stroke:var(--pen,var(--fh))}
+.pen2.cg{stroke:var(--accent)}
+.pen2.dr,.pen2.bar{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+.box2{fill:var(--bg);stroke:var(--ink);stroke-width:2.6;stroke-linejoin:round}
+.hand{fill:var(--bg);stroke:var(--ink);stroke-width:2.4}
+.eye{fill:var(--ink);transform-box:fill-box;transform-origin:center;animation:blink 5.2s infinite}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.12)}}
+.face{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}
+.ghost{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:7 7;opacity:0}
+#comic .nw{display:none}
+@media (max-width:640px){#comic .wd{display:none}#comic .nw{display:inline}}
+.capw{transition:opacity .16s ease,transform .16s ease}
+.capw.swap{opacity:0;transform:translateY(7px)}
+.cap{font-family:var(--hand);font-weight:700;font-size:clamp(32px,4.2vw,46px);line-height:1;margin-top:10px;min-height:1em}
+.cap.f{color:var(--fh)}
+.gt,.cap.f{background:var(--fhg);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.cap.f{display:inline-block;padding-inline:.06em}
+.cap .r{color:var(--accent)}
+#comic{--pen:url(#fhp)}
+.capsub{max-width:34em;min-height:3.2em;margin:10px auto 0;color:var(--muted)}
+.steps{display:flex;justify-content:center;align-items:center;gap:11px;height:12px;margin-top:8px}
+.steps i{width:8px;height:8px;border-radius:50%;border:1.6px solid var(--muted);opacity:.55;transition:background .25s,opacity .25s,transform .25s,border-color .25s}
+.steps i.on{background:var(--muted);opacity:.8}
+.steps i.now{background:var(--ink);border-color:var(--ink);opacity:1;transform:scale(1.35)}
+.hint{font-family:var(--hand);font-size:24px;color:var(--muted);margin-top:6px;transition:opacity .3s}
+.hint::after{content:" \2193"}
+@media (max-width:640px){.cap{min-height:2em}.capsub{min-height:6.2em}}
+@media (prefers-reduced-motion:reduce){.pin{height:auto}.pin-in{position:static;height:auto}.hint,.steps{display:none}.eye{animation:none}.capw{transition:none}}
+.notes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 40px;text-align:center}
+.notes b{display:block;font-family:var(--hand);font-size:34px;line-height:1;color:var(--fh);margin:0 auto 8px;width:max-content;max-width:100%}
+.text{max-width:720px;margin-inline:auto}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:28px 64px;align-items:start}
+.cols h2{margin-top:84px}
+.text p{margin-bottom:13px}
+.margin{font-family:var(--ui);font-weight:600;font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.025em;color:var(--ink);font-size:clamp(34px,4vw,46px);line-height:1.05;display:flex;flex-wrap:wrap;justify-content:center;text-align:center;gap:28px 68px;margin:60px 0 56px}
+.margin span{display:flex;flex-direction:column;align-items:center}
+.margin small{display:block;font-size:15px;font-weight:400;letter-spacing:0;line-height:1.35;color:var(--muted);margin-top:8px}
+
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 44px}
+.panel{min-width:0}
+.panel h3{font-family:var(--hand);font-weight:700;font-size:32px;line-height:1;margin:0}
+.lg{font-size:15px;color:var(--muted);margin:8px 0 0;display:flex;flex-wrap:wrap;gap:4px 18px}
+.lg i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:var(--bar);border:1.5px solid var(--ink)}
+.lg i.sf{background:var(--fhbar)}
+.lg img.lo{width:22px;height:22px;margin-right:6px;vertical-align:-6px}
+.lg i.o1{background:#8b919b} .lg i.o2{background:#c7ccd3} .lg i.o3{background:#eef0f3} .lg i.hv{background:repeating-linear-gradient(40deg,#fff 0 2.5px,#8b919b 2.5px 4.5px)} .lg i.o4{background:#fff radial-gradient(circle,#8b919b 1.1px,transparent 1.4px) 0 0/4px 4px}
+.panels.all{grid-template-columns:minmax(0,1fr)}
+.panel.one{grid-column:1/-1}
+.mini{display:flex;flex-wrap:wrap;gap:0 56px;align-items:flex-end}
+.wide{overflow-x:auto} .wide svg{min-width:660px}
+.b1{fill:#8b919b} .b2{fill:#c7ccd3} .b3{fill:#eef0f3}
+.ts{font-size:11px;fill:var(--muted)} .tsi{font-size:11px;fill:var(--ink);font-weight:600}
+.fn{font-size:14px;color:var(--muted);margin:14px 0 0;text-align:center}
+.ct{font-size:15px;font-weight:600;margin:22px 0 6px}
+.ct span{font-weight:400;color:var(--muted)}
+.chart svg{display:block;width:100%;height:auto;font-family:var(--ui);overflow:visible}
+.chart rect{stroke:var(--ink);stroke-width:1.6;filter:url(#rough)}
+.chart rect{transform-box:fill-box;transform-origin:50% 100%;transition:transform 1.4s cubic-bezier(.22,.8,.25,1.04)}
+.chart svg text:not(.nm),.chart .brk{transition:opacity .5s 1.1s}
+.chart svg.down rect{transform:scaleY(var(--s0,0));transition:transform .4s cubic-bezier(.5,0,.9,.4);transition-delay:0s!important}
+.chart svg.down text:not(.nm),.chart svg.down .brk{opacity:0;transition:opacity .2s}
+@media (prefers-reduced-motion:reduce){.chart rect,.chart svg text,.chart .brk{transition:none!important}}
+/* A bar taller than the chart is cut with a break; the number above it stays the real value. */
+.brk .bk1{stroke:var(--bg);stroke-width:6.5;fill:none} .brk .bk2{stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;fill:none}
+#flip svg{max-width:470px;margin-inline:auto}
+#flip .lg{justify-content:center} #flip h3{text-align:center}
+.th{font-family:var(--hand);font-size:20px;font-weight:700;fill:var(--ink)} .th.c{fill:var(--accent)}
+.ta.lo{fill:var(--ink)}
+.axis{stroke:var(--ink);stroke-width:2;fill:none;filter:url(#rough)}
+.bv{fill:url(#hatch)} .bf{fill:var(--fhbar)} .b4{fill:url(#dots)}
+.tm,.ti{font-size:12.5px} .tm{fill:var(--muted)} .ti{fill:var(--ink);font-weight:600}
+.ta{fill:var(--fh);font-family:var(--hand);font-size:19px;font-weight:700}
+.scroll{overflow-x:auto}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em}
+.cases{display:grid;gap:52px}
+.case{margin:0 auto;max-width:960px;width:100%;min-width:0}
+.case h3{font-family:var(--hand);font-weight:700;font-size:clamp(28px,3.4vw,36px);line-height:1;margin:0;text-align:center}
+.case .tag{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;color:var(--muted);text-align:center;margin:8px 0 14px}
+.case figcaption{max-width:740px;margin:12px auto 0;text-align:center;color:var(--muted);font-size:15px;line-height:1.45}
+.cases+.method-hint{margin-top:18px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-family:var(--ui);font-size:13.5px;line-height:1.35;font-variant-numeric:tabular-nums;border-bottom:1.5px solid var(--ink);margin-top:18px}
+th,td{text-align:left;padding:7px 14px 7px 0;white-space:nowrap}
+thead th{font-weight:500;color:var(--muted);font-size:12.5px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--ink)}
+.num{text-align:right}
+tr.us td{color:var(--fh)} tr.us td:not(.num){font-weight:600}
+tr.g td{border-top:1px solid var(--hair)} tr.b td{border-top:1px solid var(--ink)}
+td.bn{white-space:normal;vertical-align:top;font-weight:600} td.bn small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+td.md{vertical-align:top;color:var(--muted)} td.best{font-weight:600}
+tr:not(.us) td.num{color:var(--ink)}
+details.all summary{cursor:pointer;font-family:var(--ui);font-size:14.5px;font-weight:500}
+.note{font-family:var(--ui);font-size:13px;color:var(--muted);margin:12px 0 0;max-width:660px}
+pre{margin:0;overflow-x:auto;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.6}
+.copy{font:500 13px var(--ui);color:var(--muted);background:none;border:0;padding:10px 0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--fh);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--fh);outline-offset:3px}
+
+table,pre{background:var(--bg)}
+.lesson{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px;text-align:center}
+.lesson figure{margin:0}
+.lesson svg{display:block;width:100%;max-width:300px;height:auto;margin-inline:auto;font-family:var(--hand)}
+.lesson figcaption b{display:block;font-family:var(--hand);font-size:32px;line-height:1;margin:2px 0 8px}
+.lesson figure:last-child b{color:var(--fh)}
+.closing{font-family:var(--hand);font-weight:700;font-size:clamp(30px,3.8vw,44px);line-height:1.1;text-align:center;max-width:24em;margin:30px auto 0;transform:rotate(-1deg);text-wrap:balance}
+.closing i{font-style:normal;color:var(--fh)}
+.closing i:first-of-type{color:var(--accent)}
+.cite{text-align:center}
+.cite pre{display:inline-block;text-align:left;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.cite .copy{display:block;margin:10px auto 0}
+details.all summary{display:none}
+details.all .note{text-align:center;margin-inline:auto}
+@media (max-width:760px){.draw,.notes,.panels,.cols,.lesson{grid-template-columns:minmax(0,1fr)}.cols h2{margin-top:56px}.hero{padding-block:52px 72px}.hero .sub{margin-top:30px}.hero .by{margin-top:28px}.hero .resources{margin-top:28px}}
+.stars-link{text-align:center;margin-top:40px;font-size:15px}.stars-link a{color:var(--muted);text-decoration:underline;text-decoration-color:var(--fh);text-decoration-thickness:1px;text-underline-offset:3px}.stars-link a:hover{color:var(--fh)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="fhb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4d8d"/><stop offset=".5" stop-color="#7a4dff"/><stop offset="1" stop-color="#3a78ff"/></linearGradient>
+  <linearGradient id="fhp" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="780" y2="0"><stop offset="0" stop-color="#ff8a2a"/><stop offset=".22" stop-color="#ff4a4a"/><stop offset=".42" stop-color="#ff4d8d"/><stop offset=".58" stop-color="#d43dd0"/><stop offset=".76" stop-color="#7a4dff"/><stop offset="1" stop-color="#3a78ff"/></linearGradient>
+  <linearGradient id="lg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#ffc42e"/><stop offset=".2" stop-color="#ff8a2a"/><stop offset=".45" stop-color="#ff4d8d"/><stop offset=".7" stop-color="#7a4dff"/><stop offset="1" stop-color="#22c3f3"/></linearGradient>
+  <filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter>
+  <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="6" height="6" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="6" stroke="#8b919b" stroke-width="2"/></pattern>
+  <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#ffffff"/><circle cx="2.5" cy="2.5" r="1.15" fill="#8b919b"/></pattern>
+</defs></svg>
+
+<div class="w">
+<div class="landing">
+<p class="top"><img class="fh" src="freehand-logo.svg" alt="Freehand" width="139" height="40"><img class="ms-top" src="ms-logo.svg" alt="Microsoft" width="103" height="22"></p>
+<header class="hero">
+  <h1>From Crutch to <em>Cage<svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="100" cy="50" rx="96" ry="44"/></svg></em></h1>
+  <p class="sub">Freehand: The Bitter Lesson Comes to Agent Harnesses</p>
+  <p class="by"><span>Zezi Zeng<sup>1,*,†</sup></span> &nbsp;·&nbsp; <span>Yuke Zhao<sup>2,*,†</sup></span> &nbsp;·&nbsp; <span>Muzhao Tian<sup>3,†</sup></span> &nbsp;·&nbsp; <span>Yifan Yang<sup>4,‡</sup></span> &nbsp;·&nbsp; <span>Qi Dai<sup>4</sup></span> &nbsp;·&nbsp; <span>Bei Liu<sup>4</sup></span> &nbsp;·&nbsp; <span>Kai Qiu<sup>4</sup></span><br><span>Zhaoxin Luo<sup>4</sup></span> &nbsp;·&nbsp; <span>Ji Li<sup>4</sup></span> &nbsp;·&nbsp; <span>Rao Fu<sup>4</sup></span> &nbsp;·&nbsp; <span>Carlos Castro<sup>4</sup></span> &nbsp;·&nbsp; <span>Shengyu Fu<sup>4</sup></span> &nbsp;·&nbsp; <span>Bohan Zhuang<sup>2</sup></span> &nbsp;·&nbsp; <span>Jihua Zhu<sup>1,5,‡</sup></span> &nbsp;·&nbsp; <span>Chong Luo<sup>4</sup></span><small><span><sup>1</sup>Xi’an Jiaotong University</span> &nbsp;&nbsp; <span><sup>2</sup>Zhejiang University</span> &nbsp;&nbsp; <span><sup>3</sup>Fudan University</span> &nbsp;&nbsp; <span><sup>4</sup>Microsoft</span><br><sup>5</sup>State Key Laboratory of Human-Machine Hybrid Augmented Intelligence, Xi’an Jiaotong University<br><span><sup>*</sup>Equal contribution</span> &nbsp;&nbsp; <span><sup>†</sup>Work done during an internship at MSRA</span> &nbsp;&nbsp; <span><sup>‡</sup>Corresponding authors</span> &nbsp;&nbsp;·&nbsp;&nbsp; <span>December 2026</span></small></p>
+  <div class="affil-logos" aria-label="Affiliations">
+    <img src="logo-xjtu.svg" alt="Xi’an Jiaotong University" title="Xi’an Jiaotong University" width="56" height="56">
+    <img class="zju" src="logo-zju.svg" alt="Zhejiang University" title="Zhejiang University" width="64" height="64">
+    <img src="logo-fudan.svg" alt="Fudan University" title="Fudan University" width="56" height="56">
+    <img class="ms" src="logo-ms-mark.svg" alt="Microsoft" title="Microsoft" width="44" height="44">
+  </div>
+  <div class="resources" role="group" aria-label="Project resources">
+    <a class="resource" href="https://arxiv.org/abs/2612.02442" target="_blank" rel="noopener" title="Paper on arXiv"><span><svg class="mk ax" viewBox="0 0 74.492 100.25" aria-hidden="true"><g transform="translate(-526.086 -245.559)"><path fill="#b31b1b" d="M586.72,254.116a5.766,5.766,0,0,0-3.69,1.643l-.041.032-.038.035L553.6,282.442l-1.077.977.943,1.107,8.558,10.047,1.145,1.344,1.141-1.348,26.267-31.022.022-.027.022-.028c1.574-2.046,2.327-3.622,1.516-5.619a7.309,7.309,0,0,0-4.779-3.714,5.083,5.083,0,0,0-.64-.043Z"/><path fill="#b31b1b" d="M553.547,282.423L552.4,283.5l-4.976,4.656c-4.192,4.191-4.372,9.816-.473,13.714l44.521,42.4a5.485,5.485,0,0,0,3.722,1.538,5.1,5.1,0,0,0,1.483-.224,5.59,5.59,0,0,0,3.719-3.838,5.176,5.176,0,0,0-1.31-4.788l-35.53-42.767-8.988-10.571-1.019-1.2Z"/><path d="M562.4,295.151l9.556,11.5,5.761-5.356a7.926,7.926,0,0,0,.041-11.743l-43.7-41.923s-1.671-2.029-3.437-2.071a4.49,4.49,0,0,0-4.23,2.718c-.688,1.651-.194,2.809,1.315,4.97l29.306,35.565Z"/><path d="M553.7,306.223l-17.116,21.024c-1.255,1.337-2.032,3.683-1.331,5.367a4.587,4.587,0,0,0,4.287,2.841,4.087,4.087,0,0,0,3.082-1.523l20.328-18.9Z"/></g></svg>Paper</span></a>
+    <a class="resource" href="https://github.com/microsoft/FreeHand" target="_blank" rel="noopener" title="Code on GitHub"><span><svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Code</span></a>
+  </div>
+</header>
+</div>
+
+<main>
+<div class="pin" id="pin"><div class="pin-in">
+  <h2><span>The idea, drawn</span></h2>
+  <svg id="comic" viewBox="0 84 800 306" role="img" aria-label="A small model stands alone, arms down, sweating; a crutch labelled agent harness props it up and it smiles. The model then grows, and the crutch turns into one bar among many, closed with a lid: a low red cage labelled the harness, with behavioral rules, specialized tools and fixed compaction. The model grips the bars, pressed under the lid, below a dashed outline of what it could do. The cage then bursts apart and the model springs up to fill that outline, one hand raised, with one arrow to bash, a loop that edits its own context, a meter, and the words better, cheaper and faster.">
+    <defs><filter id="rough2" filterUnits="userSpaceOnUse" x="-200" y="-160" width="1200" height="640"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter></defs>
+    <g class="rg">
+      <path class="pen2" d="M-80 361H880"/>
+      <rect id="cghost" class="ghost" x="312" y="174" width="176" height="187" rx="30"/>
+      <g id="cmodel"><rect class="box2" id="cbody"/></g>
+    </g>
+    <g id="cface">
+      <circle class="eye" id="ceyel"/><circle class="eye" id="ceyer"/>
+      <path class="face" id="cbrowl"/><path class="face" id="cbrowr"/>
+      <path class="face" id="cmouth"/>
+      <text class="lbl" id="cname" text-anchor="middle">model</text>
+      <path class="pen2" id="csweat" style="fill:#dcebff;stroke-width:2" d="M0 -8C4 -2 5 1.5 0 4C-5 1.5 -4 -2 0 -8Z"/>
+    </g>
+    <g class="rg">
+      <g id="ccrutch">
+        <path class="pen2 dr" pathLength="1" d="M0 0V-26"/>
+        <g id="ccrtop">
+          <path class="pen2 dr" pathLength="1" d="M-3 -26L-10 -64M3 -26L10 -64"/>
+          <path class="pen2 dr" pathLength="1" d="M-6.3 -44H6.3"/>
+          <path class="pen2 dr" pathLength="1" d="M-14 -64Q0 -72 14 -64"/>
+        </g>
+      </g>
+      <path class="pen2 dr" id="chptr" pathLength="1" d="M490 298Q480 299 473 305"/>
+      <g id="cbars"><path class="pen2 bar" pathLength="1" d="M285 361V228"/><path class="pen2 bar" pathLength="1" d="M331 361V228"/><path class="pen2 bar" pathLength="1" d="M377 361V228"/><path class="pen2 bar" pathLength="1" d="M423 361V228"/><path class="pen2 bar" pathLength="1" d="M469 361V228"/><path class="pen2 bar" pathLength="1" d="M515 361V228"/><path class="pen2 bar" pathLength="1" d="M531 228H269"/></g>
+      <path class="pen2 cg dr" id="ccgptr" pathLength="1" d="M256 213Q266 215 274 224"/>
+      <path class="pen2" id="carml"/><path class="pen2" id="carmr"/>
+      <circle class="hand" id="chandl"/><circle class="hand" id="chandr"/>
+      <path class="pen2 red" id="cspark" d="M261 236L233 225M308 174L289 150M366 146L360 117M434 146L440 117M492 174L511 150M539 236L567 225"/>
+      <g id="cptrs">
+        <path class="pen2 cg dr" pathLength="1" d="M257 255Q270 266 282 261"/>
+        <path class="pen2 cg dr" pathLength="1" d="M543 296Q530 303 519 297"/>
+        <path class="pen2 cg dr" pathLength="1" d="M257 325Q270 315 282 320"/>
+      </g>
+      <path class="ghost" id="cgptr" style="stroke-dasharray:none" d="M517 183Q505 178 494 181"/>
+      <path class="pen2 red dr" id="carrow" pathLength="1" d="M529 259C540 251 549 268 563 259M554 251L565 259L554 268"/>
+      <rect class="box2" id="cbash" x="569" y="234" width="92" height="50" style="stroke:var(--pen)"/>
+      <g id="cclock"><circle class="box2" cx="661" cy="235" r="15" style="stroke:var(--pen)"/><path class="pen2 red" id="cclkh" d="M661 235V228"/><path class="pen2 red" id="cclkm" d="M661 235V224"/><circle cx="661" cy="235" r="2" style="fill:var(--accent)"/></g>
+      <g id="cmeter"><path class="pen2 red" d="M317 146A18 18 0 0 1 353 146"/><path class="pen2 red" d="M320 137L324 139M335 128V132M350 137L346 139"/><path class="pen2 red" id="cneedle" d="M335 146L335 133"/><circle cx="335" cy="146" r="2.4" style="fill:var(--accent)"/></g>
+      <path class="pen2 red dr" id="cloop" pathLength="1" d="M372 166C350 112 452 112 430 162M419 153L430 164L441 151"/>
+      <path class="pen2 red dr" id="cnptr" pathLength="1" d="M252 321Q280 330 305 316"/>
+      <path class="pen2 red dr wd cbl" pathLength="1" d="M580 192Q676 201 774 189"/>
+      <path class="pen2 red dr nw cbl" pathLength="1" d="M246 92Q400 100 554 90"/>
+    </g>
+    <g id="chlbl" style="opacity:0"><text class="lbl" x="522" y="284" text-anchor="middle" font-weight="700">agent</text><text class="lbl" x="522" y="306" text-anchor="middle" font-weight="700">harness</text></g>
+    <text class="lbl cage" id="ccglbl" x="250" y="217" text-anchor="end" font-size="26" font-weight="700" style="opacity:0">the harness</text>
+    <g id="clabels">
+      <text class="lbl cage" x="250" y="262" text-anchor="end">behavioral rules</text>
+      <text class="lbl cage" x="549" y="303">specialized tools</text>
+      <text class="lbl cage" x="250" y="332" text-anchor="end">fixed compaction</text>
+    </g>
+    <text class="lbl g" id="cglbl" x="523" y="191">what it could do</text>
+    <text class="lbl red" id="cbasht" x="615" y="269" text-anchor="middle" font-size="28">bash</text>
+    <text class="lbl red" id="cclkt" x="612" y="309" text-anchor="middle" font-size="21">its own timeout</text>
+    <text class="lbl red" id="cctx" x="452" y="122">edits its own context</text>
+    <text class="lbl red" id="cmetert" x="335" y="117" text-anchor="middle">reads its meter</text>
+    <g id="cnote"><text class="lbl red" x="194" y="292" text-anchor="middle">~200-word prompt,</text><text class="lbl red" x="194" y="318" text-anchor="middle">no workflow</text></g>
+    <g class="wd cfree"><g transform="rotate(-4 152 170)"><text class="lbl red" x="152" y="150" text-anchor="middle" font-size="38" font-weight="700">Give the model</text><text class="lbl red" x="152" y="190" text-anchor="middle" font-size="38" font-weight="700">a freehand!</text></g></g>
+    <g class="nw cfree"><text class="lbl red" x="400" y="46" text-anchor="middle" font-size="35" font-weight="700" transform="rotate(-2 400 46)">Give the model a freehand!</text></g>
+    <g class="wd cbetter"><g transform="rotate(2 676 178)"><text class="lbl" x="676" y="148" text-anchor="middle" font-size="34" font-weight="700">Better, Cheaper</text><text class="lbl" x="676" y="184" text-anchor="middle" font-size="34" font-weight="700">&amp; Faster</text></g></g>
+    <g class="nw cbetter"><text class="lbl" x="400" y="82" text-anchor="middle" font-size="30" font-weight="700">Better, Cheaper &amp; Faster</text></g>
+  </svg>
+  <div class="capw" id="ccapw">
+    <p class="cap" id="ccap"></p>
+    <p class="capsub" id="csub"></p>
+  </div>
+  <p class="steps" id="csteps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></p>
+  <p class="hint" id="chint">keep scrolling</p>
+</div></div>
+
+<h2><span>Abstract</span></h2>
+<div class="text">
+  <p>The Bitter Lesson holds that knowledge we build into AI systems helps at first and is eventually outgrown by general methods. We show that this lesson has now come to agent harnesses. Mainstream harnesses decide a great deal on the model's behalf—prompts prescribe how to approach a task, tool suites and timeouts fix how to act, and threshold compaction decides what to remember—and every such decision is fixed before the model has seen the task. For weaker models these presets are a crutch; for frontier models they become a cage.</p>
+  <p>We introduce Freehand, a general-purpose harness built on one rule: <i>give the model a shell, its own memory, and a meter—and let it decide everything else</i>. Across five domains and three frontier model families, Freehand is better, cheaper, and faster at the same time. It outscores the first-party harness of every model (Codex, Claude Code, and Gemini CLI) in all 11 settings, by 5.1 points on average at 45% lower cost, and runs fastest on average: in a controlled side-by-side rerun, each of the other harnesses takes 17–62% longer. It also outperforms OpenCode, Pi, DeepSeek Harness, and a bash-only harness that still fixes its workflow and timeouts, while with lower-tier models the first-party harnesses win again.</p>
+  <p>As models grow stronger, the best harness is the one that decides the least.</p>
+</div>
+
+
+<p class="logo"><img src="freehand-logo.svg" alt="Freehand" width="334" height="96"><span class="tag">Give the model a freehand!</span></p>
+<h2><span>What Freehand keeps</span></h2>
+<ul class="notes">
+  <li><b>a ~200-word descriptive prompt</b>Describes only how the runtime works. No workflows, behavioral rules, or runtime reminders.</li>
+  <li><b>a single bash interface</b>The model sets the timeout of each command and builds the scripts and tools each task needs.</li>
+  <li><b>context self-management</b>The conversation history is a file the model can edit, so it prunes stale output when it chooses. No fixed-threshold compaction.</li>
+</ul>
+<figure class="method-figure">
+  <div class="method-image"><a href="harness-overview.png" target="_blank" rel="noopener" aria-label="Open the harness design comparison at full resolution"><img src="harness-overview.png" width="3750" height="1280" loading="lazy" decoding="async" alt="Mainstream harnesses such as Codex, Claude Code, Gemini CLI, DeepSeek Harness, OpenCode and Pi wrap the model in detailed instructions, 20+ preset tools, runtime reminders, and auto-compaction that summarizes history at a fixed threshold. Freehand gives the model a runtime description of about 200 words with no rules and one tool, bash, with model-set timeouts, and the model prunes its own history via bash."></a></div>
+  <p class="method-hint">Scroll sideways to compare · Tap the figure to enlarge</p>
+  <figcaption>Mainstream harnesses prescribe strategy, execution, and memory. Freehand returns all three to the model.</figcaption>
+</figure>
+
+<h2><span>Frontier models across five domains</span></h2>
+<p class="margin"><span>11 / 11<small>highest score</small></span><span>11 / 11<small>lowest cost</small></span><span>+5.1 points<small>vs. first-party, on average</small></span><span>−45% cost<small>vs. first-party, on average</small></span></p>
+<div id="fig" class="chart"></div>
+
+<h2><span>From crutch to cage, measured</span></h2>
+<div class="text">
+  <p>One benchmark, each family’s first-party harness against Freehand, and only the model changes. On all three lower-tier models the first-party harness still helps, leading Freehand by 5.1 to 6.7 points. On all three frontier models the order reverses: Freehand leads by 2.5 to 7.6.</p>
+</div>
+<div id="flip" class="chart"></div>
+<p class="fn">Terminal-Bench 4 score (%), mean of 5 rounds per bar. Labels compare Freehand against the first-party harness, in points.</p>
+
+<h2><span>Four cases, up close</span></h2>
+<div class="cases">
+  <figure class="case">
+    <h3>a tool call per click, or one script</h3>
+    <p class="tag">OSWorld 2.1 · Task 065 · GPT-6-astra</p>
+    <div class="method-image"><a href="case-gui.png" target="_blank" rel="noopener" aria-label="Open the rail-booking case at full resolution"><img src="case-gui.png" width="2400" height="539" loading="lazy" decoding="async" alt="Task: book two rail tickets in a desktop app. Codex, with 20+ GUI tools, uses nine tool calls for three actions, because acting, capturing the screen and viewing it each take a call: 430 calls in total, 76 minutes, 50.7M tokens, $57.45, and the booking fails. Freehand writes one script per bash call that clicks, types, takes a screenshot and deletes old screenshots: 316 GUI actions in 139 calls, 21 minutes, 2.86M tokens, $9.95, and the tickets are booked."></a></div>
+    <figcaption>With 20+ GUI tools, Codex spends a separate call on every action, screen capture, and image view: 430 calls, $57.45, and the booking fails. Freehand batches its GUI actions into scripts it writes itself, which also prune stale screenshots, and books the tickets for $9.95.</figcaption>
+  </figure>
+  <figure class="case">
+    <h3>the whole PDF, or the lines that matter</h3>
+    <p class="tag">Agents’ Last Exam · sec_10k_financial_parsing</p>
+    <div class="method-image"><a href="case-pdf.png" target="_blank" rel="noopener" aria-label="Open the PDF-reading case at full resolution"><img src="case-pdf.png" width="2400" height="602" loading="lazy" decoding="async" alt="OpenCode's read tool returns a whole 78-page PDF, adding 138K tokens to the context at call 3; the context then grows to 260K tokens by call 44, and the PDF is re-sent with every later call: 9.09M input tokens, $13.09. Freehand converts 100 PDFs to text on disk and greps for matching lines only; its context stays under 73K tokens over 27 calls: 1.16M tokens, $2.66. Same final score, 0.914 vs 0.915."></a></div>
+    <figcaption>OpenCode’s <code>read</code> tool loads a 78-page filing into context at call 3, and every later call re-sends it: 44 calls, 9.09M input tokens, $13.09. Freehand converts the filings to text on disk and greps for the statements it needs: 27 calls, 1.16M tokens, $2.66, for the same final score.</figcaption>
+  </figure>
+  <figure class="case">
+    <h3>a fixed 30 s limit, or the model’s own timeout</h3>
+    <p class="tag">Terminal-Bench 4 · ctr-optimization</p>
+    <div class="method-image"><a href="case-timeout.png" target="_blank" rel="noopener" aria-label="Open the timeout case at full resolution"><img src="case-timeout.png" width="2400" height="421" loading="lazy" decoding="async" alt="mini-swe-agent has to wait a long time for campaign data but is cut off at a fixed 30 second limit, so it loops between sleeping 29 seconds and checking progress: 334 polling steps, 403 calls, 60.32M tokens, $71.45. Freehand sets each timeout itself and makes one call that waits 24 minutes and then checks: 42 calls, 0.72M tokens, $2.47."></a></div>
+    <figcaption><code>mini-swe-agent</code> has only bash too, but its hardcoded 30&nbsp;s timeout cuts off the long job, so the model polls: 334 polling steps, 403 calls, $71.45. Freehand sets each timeout itself, waits up to 24 minutes in a single call, and finishes in 42 calls for $2.47.</figcaption>
+  </figure>
+  <figure class="case">
+    <h3>same task, one prompt apart</h3>
+    <p class="tag">Agents’ Last Exam · zdock</p>
+    <div class="method-image"><a href="case-refusal.png" target="_blank" rel="noopener" aria-label="Open the false-refusal case at full resolution"><img src="case-refusal.png" width="2400" height="343" loading="lazy" decoding="async" alt="A benign task: score and rank 10 docking poses with geometry metrics on a public PDB structure. With the Codex prompt, over 3,000 words and no biosecurity clause, the model answers that it can't score or rank HIV protease docking poses: a false refusal in 10 of 10 runs. With Freehand's prompt of about 200 words, the model ranks the 10 poses in 5 model calls: 10 of 10 runs pass."></a></div>
+    <figcaption>A benign structural-biology task: score and rank ten protein-docking poses. With only Codex’s system prompt swapped in, which has no biosecurity clause, the model refuses on the first turn in 10 of 10 runs. With Freehand’s prompt it completes the task in 10 of 10.</figcaption>
+  </figure>
+</div>
+<p class="method-hint">Scroll sideways inside a figure · Tap it to enlarge</p>
+<p class="fn">Figures from the paper. The first three show single runs.</p>
+
+<h2><span>All results</span></h2>
+<details class="all"><summary>All results, including OpenCode, Pi, DeepSeek Harness and mini-swe-agent</summary><div class="scroll"><table><thead><tr><th>Benchmark</th><th>Model</th><th>Harness</th><th class="num">Rounds</th><th class="num">Score ↑</th><th class="num">Cost ($) ↓</th><th class="num">Time (min) ↓</th></tr></thead><tbody id="t2b"></tbody></table></div><p class="note">Official score (%), cost per task in US dollars at list prices, and normalized net agent time per task in minutes, averaged over evaluation rounds. Best value per setting in bold. Gemini 4 Carbon was evaluated on Terminal-Bench 4 only, and mini-swe-agent on Terminal-Bench 4 with GPT-6-astra.</p></details>
+
+<h2><span>The lesson</span></h2>
+<div class="text">
+  <p>The Bitter Lesson has come to agent harnesses. Every preset a harness adds is a decision made before the model has seen the task; such decisions carried weaker models, but for frontier models they override better decisions made with the evidence each task reveals. Freehand gives the model a shell, its own memory, and a meter, and leaves every other decision to the model. Across five domains and three frontier model families, this single rule makes agents better, cheaper, and faster at once than the harnesses built by the models’ own developers, while lower-tier models still benefit from presets.</p>
+</div>
+<p class="closing">As models grow stronger, the best harness is the one that <i>decides the least</i>.</p>
+
+<h2><span>Cite</span></h2>
+<div class="cite">
+<pre id="bib">@article{zeng2026freehand,
+  title  = {Freehand: The Bitter Lesson Comes to Agent Harnesses},
+  author = {Zeng, Zezi and Zhao, Yuke and Tian, Muzhao and Yang, Yifan and Dai, Qi and Liu, Bei and Qiu, Kai
+            and Luo, Zhaoxin and Li, Ji and Fu, Rao and Castro, Carlos and Fu, Shengyu and Zhuang, Bohan
+            and Zhu, Jihua and Luo, Chong},
+  journal = {arXiv preprint arXiv:2612.02442},
+  year   = {2026}
+}</pre>
+<button type="button" class="copy" id="copy">Copy citation</button>
+</div>
+<!-- stargazers-link --><p class="stars-link"><a href="stargazers/">Thank you to everyone who starred Freehand →</a></p>
+</main>
+</div>
+
+<script>
+(function(){
+  var B=[
+    ["Terminal-Bench 4","terminal use, 63 tasks",
+      [["Codex",5,54.6,6.13,19.0],["OpenCode",5,54.3,5.33,21.2],["mini-swe-agent",5,53.7,4.33,19.2],["Pi",5,51.1,4.06,19.6],["DeepSeek Harness",5,51.1,16.91,33.2],["Freehand",5,57.1,3.34,18.7]],
+      [["Claude Code",5,54.9,4.91,43.7],["OpenCode",5,48.9,4.38,43.2],["Pi",5,57.1,5.23,47.2],["DeepSeek Harness",5,57.5,4.10,35.3],["Freehand",5,61.9,3.38,39.4]],
+      [["Gemini CLI",5,49.5,13.72,108.1],["Freehand",5,57.1,8.76,107.9]]],
+    ["Terminal-Bench Science","scientific computing, 70 tasks",
+      [["Codex",3,58.1,12.99,35.3],["OpenCode",3,61.0,9.96,47.7],["Pi",3,62.9,9.31,47.3],["DeepSeek Harness",3,52.9,59.71,68.2],["Freehand",3,63.8,8.54,58.8]],
+      [["Claude Code",3,54.3,12.86,132.9],["OpenCode",3,39.5,9.45,115.4],["Pi",3,47.1,11.02,163.9],["DeepSeek Harness",3,49.5,12.23,110.4],["Freehand",3,55.2,8.16,129.7]],
+      null],
+    ["Agents’ Last Exam","knowledge work, 105 tasks",
+      [["Codex",3,63.6,4.64,13.4],["OpenCode",3,63.6,3.73,17.9],["Pi",3,66.5,2.76,14.8],["DeepSeek Harness",3,60.3,8.23,17.7],["Freehand",3,67.5,2.06,14.4]],
+      [["Claude Code",3,62.2,2.29,31.2],["OpenCode",3,63.7,1.61,28.0],["Pi",3,62.1,1.46,27.1],["DeepSeek Harness",3,63.9,2.26,28.5],["Freehand",3,66.5,1.20,25.7]],
+      null],
+    ["OSWorld 2.1","computer use, 108 tasks",
+      [["Codex",3,68.3,15.33,23.2],["OpenCode",3,70.9,12.34,25.3],["Pi",3,72.0,8.48,20.1],["DeepSeek Harness",3,66.8,20.88,27.4],["Freehand",3,76.2,4.51,12.0]],
+      [["Claude Code",3,74.9,4.47,28.2],["OpenCode",3,70.9,2.72,17.2],["Pi",3,72.9,2.77,21.7],["DeepSeek Harness",3,77.7,7.42,26.0],["Freehand",3,80.1,2.09,15.5]],
+      null],
+    ["AutomationBench","workflow automation, 600 tasks",
+      [["Codex",2,44.8,0.89,2.2],["OpenCode",2,44.5,0.90,2.6],["Pi",2,47.8,0.64,2.0],["DeepSeek Harness",2,43.8,1.08,3.6],["Freehand",2,49.5,0.61,2.0]],
+      [["Claude Code",2,47.9,0.27,1.0],["OpenCode",2,51.0,0.22,1.1],["Pi",2,53.3,0.20,0.9],["DeepSeek Harness",2,50.8,0.24,1.3],["Freehand",2,54.4,0.19,0.9]],
+      null]
+  ];
+  // A sixth value on a Freehand row is the cost cut the paper states, where rounding the two costs above gives another.
+  // Terminal-Bench 4, lower-tier and frontier model of each family: [model, first-party score, Freehand score];
+  // null where the paper evaluated no model of that tier for the family.
+  var FLIP=[["Codex",["GPT-6 Sol",34.9,29.2],["GPT-6-astra",54.6,57.1]],["Claude Code",["Claude Sonnet 5.5",41.6,34.9],["Claude Opus 5.5",54.9,61.9]],
+    ["DeepSeek Harness",["DeepSeek V4.1 Flash",28.9,23.8],null],["Gemini CLI",null,["Gemini 4 Carbon",49.5,57.1]]];
+  var MODELS=["GPT-6-astra","Claude Opus 5.5","Gemini 4 Carbon"],VEND=["Codex","Claude Code","Gemini CLI"],MI=[0,1,2];
+  var LAB=[["Terminal-","Bench 4"],["TB","Science"],["Agents’","Last Exam"],["OSWorld","2.1"],["Automation","Bench"]];
+
+  function gain(p){return '+'+(p.f[2]-p.v[2]).toFixed(1)}
+  function cut(p){return '−'+(p.f[5]||Math.round((1-p.f[3]/p.v[3])*100))+'%'}
+  function svg(w,h,label,inner,px){return '<svg viewBox="0 0 '+w+' '+h+'"'+(px?' style="width:'+Math.round(px)+'px;min-width:0;max-width:100%"':'')+' role="img" aria-label="'+label+'">'+inner+'</svg>'}
+  function t(c,x,y,s,a){return '<text class="'+c+'" x="'+x+'" y="'+y+'"'+(a?' text-anchor="'+a+'"':'')+'>'+s+'</text>'}
+  function ln(c,x1,y1,x2,y2){return '<line class="'+c+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>'}
+  function ct(a,b){return '<p class="ct">'+a+' <span>'+b+'</span></p>'}
+  var h="";
+  B.forEach(function(b){
+    var ms=MI.filter(function(mi){return b[2+mi]}),total=0;ms.forEach(function(mi){total+=b[2+mi].length});
+    ms.forEach(function(mi,q){
+      var rows=b[2+mi],
+        bs=Math.max.apply(null,rows.map(function(r){return r[2]})),
+        bc=Math.min.apply(null,rows.map(function(r){return r[3]})),
+        bt=Math.min.apply(null,rows.map(function(r){return r[4]}));
+      rows.forEach(function(r,i){
+        var cls=(r[0]==="Freehand"?"us":"")+(i===0?(q===0?" b":" g"):"");
+        h+='<tr class="'+cls+'">';
+        if(q===0&&i===0) h+='<td class="bn" rowspan="'+total+'">'+b[0]+'<small>'+b[1]+'</small></td>';
+        if(i===0) h+='<td class="md" rowspan="'+rows.length+'">'+MODELS[mi]+'</td>';
+        h+='<td>'+r[0]+'</td><td class="num">'+r[1]+'</td>'+
+          '<td class="num'+(r[2]===bs?' best':'')+'">'+r[2].toFixed(1)+'</td>'+
+          '<td class="num'+(r[3]===bc?' best':'')+'">'+r[3].toFixed(2)+'</td>'+
+          '<td class="num'+(r[4]===bt?' best':'')+'">'+r[4].toFixed(1)+'</td></tr>';
+      });
+    });
+  });
+  document.getElementById("t2b").innerHTML=h;
+  var cb=document.getElementById("copy"),bib=document.getElementById("bib");
+  cb.addEventListener("click",function(){
+    function sel(){var r=document.createRange();r.selectNodeContents(bib);var s=getSelection();s.removeAllRanges();s.addRange(r);cb.textContent="Selected, press copy"}
+    try{navigator.clipboard.writeText(bib.textContent).then(function(){cb.textContent="Copied"},sel)}catch(e){sel()}
+  });
+
+  document.querySelector("details.all").open=true;
+  (function(){
+    var pin=document.getElementById("pin"),$=function(id){return document.getElementById(id)},FORCE=null;
+    var svg=$("comic"),cap=$("ccap"),csub=$("csub"),capw=$("ccapw"),steps=$("csteps").children,last=-1,swapT=0;
+    var CAP=[["an early model, on its own","Without an agent harness around it, an early model could only get so far."],
+             ["then: the harness was a crutch","An agent harness propped it up—preset rules for how to work, tools to call, and a policy for what to remember."],
+             ["models grew, and harnesses grew around them","Frontier models got far stronger at planning, coding, and long-horizon reasoning—yet mainstream harnesses kept piling on more presets."],
+             ["now: the harness is a cage","Frontier models have outgrown the harness. Behavioral rules, specialized toolsets, and fixed compaction now hold them below what they could do."],
+             ["Freehand: take it away","A ~200-word descriptive prompt, a single bash interface, context the model manages itself, and a meter it reads after every turn. Higher scores at lower cost, in less time."]];
+    // The drawing is a function of scroll progress p alone. Five poses of the model, one per caption; the four
+    // transitions between them never overlap, so every pose value is the first one plus each step's share.
+    var CX=400,GY=360,BARX=[-115,-69,-23,23,69,115],BAR0=[.42,.4,.37,.33,.3,.35];
+    var K={w:[78,78,150,196,176],h:[84,84,122,126,186],m:[-1,.85,.45,-.55,1.3],b:[.7,0,0,1,0],ex:[12,12,13,12.5,18],er:[3.6,3.6,4.3,4.2,5],
+           mw:[9,9,12,10,16],my:[13,13,16,15,20],ls:[16,16,18,18,28]};
+    var INK=[37,40,46],RED=[229,56,63];
+    var body=$("cbody"),crutch=$("ccrutch").querySelectorAll("path"),bars=$("cbars").children,ptrs=$("cptrs").children,labels=$("clabels").children;
+    var narrowQ=window.matchMedia?matchMedia("(max-width:640px)"):null;
+    function seg(p,a,b){return Math.max(0,Math.min(1,(p-a)/(b-a)))}
+    function ease(t){return t*t*(3-2*t)}
+    function out(t){return 1-Math.pow(1-t,3)}
+    function back(t){var c=2.2,u=t-1;return 1+(c+1)*u*u*u+c*u*u}
+    function bell(t){return Math.sin(Math.PI*t)}
+    function n(x){return (Math.round(x*10)/10)}
+    function draw(el,t){el.style.strokeDashoffset=1-t;el.style.opacity=t>0?1:0}
+    function op(el,v){el.style.opacity=v}
+    function all(sel,f){[].forEach.call(svg.querySelectorAll(sel),f)}
+    function render(p){
+      var t=[ease(seg(p,.13,.22)),ease(seg(p,.28,.46)),ease(seg(p,.54,.62)),ease(seg(p,.775,.86))];
+      function v(a,t3){var x=a[0];for(var i=0;i<4;i++)x+=(a[i+1]-a[i])*(i===3&&t3!=null?t3:t[i]);return x}
+      var k=p<.1?0:p<.28?1:p<.54?2:p<.76?3:4;
+
+      // Camera: closer and centred on the model while it is small, pulled back as the cage goes up. The aspect
+      // never changes, so the drawing keeps its height on the page.
+      var L=narrowQ&&narrowQ.matches?[120,14,560,380,1.5]:[0,84,800,306,1.4];
+      var near=1-t[1],z=1+(L[4]-1)*near,vw=L[2]/z,vh=L[3]/z,gr=(GY-L[1])/L[3];
+      svg.setAttribute("viewBox",[CX-vw/2,GY-(gr-(gr-.74)*near)*vh,vw,vh].map(function(x){return x.toFixed(3)}).join(" "));
+
+      // Body. It springs up past its full height when the cage goes, and pushes at the lid twice before that.
+      var spr=seg(p,.775,.89),push=Math.pow(bell(seg(p,.635,.69)),2)+Math.pow(bell(seg(p,.69,.745)),2);
+      var w=v(K.w)-13*bell(spr)*(1-spr)-4*push,h=v(K.h,back(spr))+5*push;
+      var steady=t[0],rot=6*steady*(1-ease(seg(p,.28,.36)));
+      var s=rot<0?-1:1,rad=rot*Math.PI/180,co=Math.cos(rad),si=Math.sin(rad);
+      // Tilts about the corner it leans on, so the other corner lifts instead of sinking into the ground.
+      function world(x,y){x-=s*w/2;return [CX+s*w/2+x*co-y*si,GY+x*si+y*co]}
+      var tf="translate("+n(CX+s*w/2)+" "+GY+") rotate("+rot.toFixed(2)+") translate("+n(-s*w/2)+" 0)";
+      $("cmodel").setAttribute("transform",tf);$("cface").setAttribute("transform",tf);
+      body.setAttribute("x",n(-w/2));body.setAttribute("y",n(-h));body.setAttribute("width",n(w));body.setAttribute("height",n(h));
+      body.setAttribute("rx",n(Math.min(w,h)*.17));
+
+      // Face: one mouth curve that bends from frown to smile, brows that only show when worried.
+      var ex=v(K.ex),er=v(K.er),mw=v(K.mw),m=v(K.m),b=v(K.b),ey=-h*.62-2.5*t[2]*(1-t[3]),my=ey+v(K.my);
+      [["ceyel",-1],["ceyer",1]].forEach(function(e){var el=$(e[0]);el.setAttribute("cx",n(e[1]*ex));el.setAttribute("cy",n(ey));el.setAttribute("r",n(er))});
+      [["cbrowl",-1],["cbrowr",1]].forEach(function(e){var el=$(e[0]),d=e[1];
+        el.setAttribute("d","M"+n(d*(ex+er+3))+" "+n(ey-er-4.5)+"L"+n(d*(ex-er-1))+" "+n(ey-er-4.5-4*b));op(el,Math.min(1,b*1.6))});
+      $("cmouth").setAttribute("d","M"+n(-mw)+" "+n(my)+"Q0 "+n(my+m*mw*.95)+" "+n(mw)+" "+n(my));
+      $("cname").setAttribute("y",n(-h*.13));
+      // Alone, it sweats: one drop slides down beside its head and is gone once the crutch holds it.
+      $("csweat").setAttribute("transform","translate("+n(w/2+9)+" "+n(-h*.86+12*seg(p,0,.12))+")");op($("csweat"),1-seg(p,.1,.15));$("cname").setAttribute("font-size",n(v(K.ls)));
+
+      // Crutch: drawn from the ground up, then it straightens and its shaft becomes the first bar of the cage.
+      var up=ease(seg(p,.28,.35)),ctx=472-3*up,crot=-12*(1-up),cr=crot*Math.PI/180;
+      $("ccrutch").setAttribute("transform","translate("+n(ctx)+" "+GY+") rotate("+crot.toFixed(2)+")");
+      for(var i=0;i<crutch.length;i++)draw(crutch[i],ease(seg(p,.1+i*.025,.16+i*.025)));
+      // Its two rails close onto the shaft, so the crutch narrows into a single upright line.
+      $("ccrtop").setAttribute("transform","scale("+(1-ease(seg(p,.29,.355))).toFixed(3)+" 1)");op($("ccrtop"),1-seg(p,.335,.365));
+      op($("ccrutch"),1-seg(p,.36,.38));
+      var hl=seg(p,.17,.22)*(1-seg(p,.28,.33));
+      op($("chlbl"),hl);draw($("chptr"),ease(seg(p,.18,.23)));$("chptr").style.opacity=hl>0?Math.min(1,hl*1.5):0;
+      var grip=[ctx+44*Math.sin(cr),GY-44*Math.cos(cr)];
+
+      // Cage: bars rise outward from the crutch, the lid closes it, it turns red, and at the end it is thrown off.
+      var red=seg(p,.54,.6),gone=out(seg(p,.775,.87)),col="rgb("+INK.map(function(c,j){return Math.round(c+(RED[j]-c)*red)}).join(",")+")";
+      for(i=0;i<bars.length;i++){
+        var el=bars[i],d=BARX[i];
+        el.style.stroke=col;el.style.strokeWidth=2.6+.5*red;
+        if(i<6){
+          draw(el,ease(seg(p,BAR0[i],BAR0[i]+.07)));
+          var sd=d<0?-1:1,ad=Math.abs(d);
+          el.setAttribute("transform","translate("+n(sd*(46+ad*.75)*gone)+" "+n(-(26+(115-ad)*.3)*gone)+") rotate("+n(sd*(20+ad*.24)*gone)+" "+(CX+d)+" "+GY+")");
+        }else{
+          draw(el,ease(seg(p,.48,.54)));
+          el.setAttribute("transform","translate(0 "+n(-3*push-84*gone)+") rotate("+n(-11*gone)+" "+CX+" 228)");
+        }
+      }
+      op($("cbars"),1-seg(p,.8,.875));
+
+      // Arms: flailing, on the crutch, at its sides, gripping the bars, then one hand free in the air.
+      var wave=4*Math.sin(p*150)*seg(p,.88,.93),fling=bell(seg(p,.775,.9));
+      [["carml","chandl",-1],["carmr","chandr",1]].forEach(function(a){
+        var d=a[2],sh=world(d*w/2,-h*.6);
+        var H=[[sh[0]+d*11,sh[1]+24],d<0?[sh[0]-9,sh[1]+22]:grip,[sh[0]+d*10,sh[1]+24],[CX+d*69,297],
+               d<0?[sh[0]-32+wave,sh[1]-46]:[sh[0]+30,sh[1]+8-34*fling]];
+        var B=[[d*5,0],d<0?[-3,4]:[5,-46],[d*4,3],[0,6],d<0?[-7,2]:[0,4]];
+        function mix(A,j){var x=A[0][j];for(var q=0;q<4;q++)x+=(A[q+1][j]-A[q][j])*t[q];return x}
+        var hx=mix(H,0),hy=mix(H,1),qx=(sh[0]+hx)/2+mix(B,0),qy=(sh[1]+hy)/2+mix(B,1);
+        $(a[0]).setAttribute("d","M"+n(sh[0])+" "+n(sh[1])+"Q"+n(qx)+" "+n(qy)+" "+n(hx)+" "+n(hy));
+        var hd=$(a[1]);hd.setAttribute("cx",n(hx));hd.setAttribute("cy",n(hy));hd.setAttribute("r",n(3.3+1.5*seg(w,78,176)));
+      });
+
+      // Labels on the cage, and the dashed outline of the size the model could be.
+      var cgh=seg(p,.555,.6)*(1-seg(p,.75,.785));
+      op($("ccglbl"),cgh);draw($("ccgptr"),ease(seg(p,.565,.605)));$("ccgptr").style.opacity=cgh>0?Math.min(1,cgh*1.5):0;
+      for(i=0;i<3;i++){var a0=.575+i*.025,o=seg(p,a0,a0+.045)*(1-seg(p,.75,.785));
+        op(labels[i],o);draw(ptrs[i],ease(seg(p,a0+.01,a0+.05)));ptrs[i].style.opacity=o>0?Math.min(1,o*1.5):0}
+      var gh=seg(p,.61,.67);
+      op($("cghost"),gh*(1-seg(p,.82,.88)));op($("cglbl"),gh*(1-seg(p,.75,.785)));op($("cgptr"),gh*(1-seg(p,.75,.785)));
+
+      // Release: a burst of short strokes, then what Freehand keeps, drawn in one at a time. Complete by .96.
+      var sp=seg(p,.785,.875);
+      $("cspark").setAttribute("transform","translate("+CX+" 292) scale("+(.72+.5*out(sp)).toFixed(3)+") translate(-"+CX+" -292)");op($("cspark"),bell(sp));
+      draw($("carrow"),ease(seg(p,.85,.895)));op($("cbash"),seg(p,.87,.91));op($("cbasht"),seg(p,.87,.91));
+      // The clock runs while the model waits on a command it timed itself.
+      var ck=seg(p,.88,1);op($("cclock"),seg(p,.88,.92));op($("cclkt"),seg(p,.9,.94));
+      $("cclkm").setAttribute("transform","rotate("+n(540*ck)+" 661 235)");$("cclkh").setAttribute("transform","rotate("+n(45*ck)+" 661 235)");
+      draw($("cloop"),ease(seg(p,.87,.925)));op($("cctx"),seg(p,.9,.94));
+      // The meter shows context, tokens, cost and time after every turn; its needle moves as the work goes on.
+      var mt=seg(p,.9,1);op($("cmeter"),seg(p,.9,.94));op($("cmetert"),seg(p,.91,.95));
+      $("cneedle").setAttribute("transform","rotate("+n(-60+95*mt-18*Math.sin(mt*Math.PI*2))+" 335 146)");
+      op($("cnote"),seg(p,.89,.93));draw($("cnptr"),ease(seg(p,.9,.94)));
+      all(".cfree",function(el){op(el,seg(p,.86,.905))});
+      all(".cbetter",function(el){op(el,seg(p,.915,.95))});all(".cbl",function(el){draw(el,ease(seg(p,.925,.96)))});
+
+      for(i=0;i<steps.length;i++)steps[i].className=i===k?"now":i<k?"on":"";
+      if(k!==last){
+        var first=last<0;last=k;
+        var set=function(){swapT=0;var c=last;if(c===3)cap.innerHTML='now: the harness is <span class="r">a cage</span>';else cap.textContent=CAP[c][0];
+          csub.textContent=CAP[c][1];cap.className="cap"+(c===4?" f":"");capw.classList.remove("swap")};
+        // The old caption fades out before the text changes; a fast scroll through several keeps only the last.
+        if(first||still)set();else if(!swapT){capw.classList.add("swap");swapT=setTimeout(set,160)}
+      }
+      $("chint").style.opacity=p>.95?0:1;
+    }
+    function calc(){var r=pin.getBoundingClientRect(),h=r.height-window.innerHeight;return h>0?Math.max(0,Math.min(1,-r.top/h)):1}
+    var still=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches,cur=null,target=0,raf=0,prev=0;
+    // A wheel moves the page in steps; the drawing eases towards the scroll position instead of jumping with it.
+    function frame(ts){
+      raf=0;var dt=prev?Math.min(64,ts-prev):16;prev=ts;
+      var d=target-cur;cur=Math.abs(d)<.0004?target:cur+d*(1-Math.exp(-dt/85));
+      render(cur);if(cur!==target)raf=requestAnimationFrame(frame)
+    }
+    function upd(){
+      target=FORCE!=null?FORCE:still?1:calc();
+      if(cur==null||still){cur=target;render(cur);return}
+      if(!raf&&cur!==target){prev=0;raf=requestAnimationFrame(frame)}
+    }
+    window.addEventListener("scroll",upd,{passive:true});
+    window.addEventListener("resize",function(){upd();render(cur)});upd();
+  })();
+  // Freehand's own mark before its name in the legends. The compared harnesses are named in text only,
+  // with no third-party marks, as in the paper's figures.
+  var LOGO={"Freehand": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iRnJlZWhhbmQiPgo8dGl0bGU+RnJlZWhhbmQ8L3RpdGxlPgo8ZGVmcz4KPHJhZGlhbEdyYWRpZW50IGlkPSJiMCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGN4PSItODgiIGN5PSIzOTIiIHI9IjI4NSI+CjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGQzQyRSIgc3RvcC1vcGFjaXR5PSIxIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0ZGQzQyRSIgc3RvcC1vcGFjaXR5PSIwIi8+CjwvcmFkaWFsR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0iYjEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjeD0iMjU2IiBjeT0iMTk1IiByPSIyNzMiPgo8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRjhBMkEiIHN0b3Atb3BhY2l0eT0iMSIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRjhBMkEiIHN0b3Atb3BhY2l0eT0iMCIvPgo8L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9ImIyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY3g9IjYyNiIgY3k9IjMwNyIgcj0iMjczIj4KPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMjJDM0YzIiBzdG9wLW9wYWNpdHk9IjEiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjJDM0YzIiBzdG9wLW9wYWNpdHk9IjAiLz4KPC9yYWRpYWxHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJiMyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGN4PSIyMDkiIGN5PSI0MDUiIHI9IjI3MyI+CjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzNBNzhGRiIgc3RvcC1vcGFjaXR5PSIxIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzNBNzhGRiIgc3RvcC1vcGFjaXR5PSIwIi8+CjwvcmFkaWFsR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0iYjQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjeD0iNDExIiBjeT0iLTgwIiByPSIyODUiPgo8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRjhBMkEiIHN0b3Atb3BhY2l0eT0iMSIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRjhBMkEiIHN0b3Atb3BhY2l0eT0iMCIvPgo8L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9ImI1IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY3g9IjI5OSIgY3k9Ii0xNzYiIHI9IjMyMiI+CjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGNEE0QSIgc3RvcC1vcGFjaXR5PSIxIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0ZGNEE0QSIgc3RvcC1vcGFjaXR5PSIwIi8+CjwvcmFkaWFsR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0iYjYiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjeD0iMTk0IiBjeT0iMjAiIHI9IjI4NSI+CjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGNEQ4RCIgc3RvcC1vcGFjaXR5PSIxIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0ZGNEQ4RCIgc3RvcC1vcGFjaXR5PSIwIi8+CjwvcmFkaWFsR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0iYjciIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjeD0iMTI5IiBjeT0iNjAwIiByPSIyOTgiPgo8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3QTRERkYiIHN0b3Atb3BhY2l0eT0iMSIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3QTRERkYiIHN0b3Atb3BhY2l0eT0iMCIvPgo8L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9ImI4IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY3g9Ii0xIiBjeT0iNjgwIiByPSIzMjIiPgo8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzQTc4RkYiIHN0b3Atb3BhY2l0eT0iMSIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzQTc4RkYiIHN0b3Atb3BhY2l0eT0iMCIvPgo8L3JhZGlhbEdyYWRpZW50Pgo8L2RlZnM+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE1LjIiIGZpbGw9IiNENDNERDAiLz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTUuMiIgZmlsbD0idXJsKCNiMCkiLz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTUuMiIgZmlsbD0idXJsKCNiMSkiLz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTUuMiIgZmlsbD0idXJsKCNiMikiLz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTUuMiIgZmlsbD0idXJsKCNiMykiLz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTUuMiIgZmlsbD0idXJsKCNiNCkiLz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTUuMiIgZmlsbD0idXJsKCNiNSkiLz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTUuMiIgZmlsbD0idXJsKCNiNikiLz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTUuMiIgZmlsbD0idXJsKCNiNykiLz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTUuMiIgZmlsbD0idXJsKCNiOCkiLz4KPHBhdGggZmlsbD0iI0ZGRkZGRiIgZD0iTTE0NC40OCAzMjAuOTYKUTEzOC45NCAzMjIuNTcgMTMzLjg5IDMxOS43OQpRMTI4Ljg1IDMxNy4wMSAxMjcuMjQgMzExLjQ4ClExMjUuNjMgMzA1Ljk0IDEyOC40MSAzMDAuODkKUTEzMS4xOSAyOTUuODQgMTM2LjcyIDI5NC4yNQpRMTU5LjcxIDI4Ny41MyAxODUuNjQgMjcwLjQ1ClExOTMuNjkgMjY1LjE1IDIwMS41NCAyNTkuMTkKUTIwMi42OSAyMzkuMTIgMjAzLjczIDIxNS4xMgpRMjAzLjg3IDIxMS45IDIwMy45NCAyMTAuMjkKUTIwNC4wMiAyMDguNjcgMjA0LjE1IDIwNS42NApRMjA1LjQxIDE3NyAyMDYuMjcgMTYyLjY3ClEyMDYuMzYgMTYxLjE2IDIwNi41MyAxNTguMQpRMjA3Ljk3IDEzMi45NyAyMTEuMzMgMTIxLjA1ClEyMTcuODMgOTcuOTggMjMzLjc4IDg1LjUyClEyNDguMTkgNzQuMyAyNjYuMjEgNzQuOTIKUTI4NC41NSA3NS41NCAyOTcuNjggODguMTkKUTMwNy45OSA5OC4xMiAzMTIuOTQgMTE0LjA3ClEzMjMuMDggMTQ2Ljg1IDMwMi4xNyAxODYuOTYKUTI4NS4wMSAyMTkuOSAyNTMuMTYgMjUxLjIKUTI1Mi4zNCAyNjcuMTkgMjUxLjYyIDI3OC4xOQpRMjUxLjE4IDI4NC45IDI1MC42OSAyOTEuMjkKUTI2MS4yMyAyODcuMTEgMjcyLjc2IDI4My4zMQpRMzE2LjU1IDI2OC45IDM2OS41MSAyNjEuNTcKUTM3NS4yMSAyNjAuNzkgMzc5LjggMjY0LjI2ClEzODQuMzkgMjY3Ljc0IDM4NS4xOCAyNzMuNDUKUTM4NS45NiAyNzkuMTUgMzgyLjQ5IDI4My43NApRMzc5LjAxIDI4OC4zNCAzNzMuMzEgMjg5LjEzClEzMzEuMjggMjk0LjkzIDI5NS4yNSAzMDUuNQpRMjY5LjA1IDMxMy4xOCAyNDcuOCAzMjIuODMKUTI0NS40NCAzNDQuMzkgMjQyLjQxIDM2MC45MwpRMjM3LjcyIDM4Ni40IDIzMi4yMSAzOTkuOTYKUTIyNS40NyA0MTYuNTYgMjEzLjQ4IDQyNi4yOQpRMTk5LjA2IDQzOC4wMiAxODEuNjggNDM3LjAyClExNjkuMDggNDM2LjI5IDE2MC4xMyA0MjguODUKUTE0Ni40OSA0MTcuNTUgMTQ3LjE4IDM5Ni41OApRMTQ3LjcxIDM4MC4zNSAxNTYuMTEgMzYzLjcyClExNjUuNDQgMzQ1LjI3IDE4NC42OCAzMjkuMDIKUTE5MC40NiAzMjQuMTQgMTk2Ljk4IDMxOS41NApRMTk4LjExIDMwOC42OSAxOTkuMTcgMjk1LjAyClExNzEuMjkgMzEzLjEzIDE0NC40OCAzMjAuOTYKWgpNMjU1LjIgMjA3LjU1ClEyNTkuODQgMjAxLjgyIDI2NCAxOTYuMDQKUTI4Mi4wMiAxNzAuOTIgMjg3LjAzIDE0OS41MwpRMjg5LjE1IDE0MC40OSAyODguNTQgMTMzLjAyClEyODcuODMgMTI0LjQxIDI4NC4yMyAxMTYuNzQKUTI4Mi4yOSAxMTIuNTcgMjc5Ljc0IDEwOS43OApRMjczLjc4IDEwMy4yMyAyNjkuMTUgMTA3LjE5ClEyNjMuNTYgMTExLjk3IDI2MC4wMiAxMjguOTUKUTI1OC42MyAxMzUuNjIgMjU3LjkxIDE0OS41ClEyNTcuODUgMTUwLjcgMjU3LjgxIDE1MS4yOQpMMjU3LjI4IDE2MS44CkwyNTYuNjYgMTc0LjUzClEyNTYuMTcgMTg0Ljk0IDI1NS4yOCAyMDUuNzgKUTI1NS4yNCAyMDYuNyAyNTUuMiAyMDcuNTUKWgpNMTkxLjE0IDM2MS4zNgpRMTgyLjA4IDM3MS43OCAxNzguMDYgMzgzLjAzClExNzUuNTggMzg5Ljk4IDE3NS4wOCAzOTUuNzMKUTE3NC43NSAzOTkuNTQgMTc1LjQ0IDQwMi44ClExNzYuMDIgNDA1LjUyIDE3Ni44NCA0MDYuMTIKUTE3Ny4xMSA0MDUuOTQgMTc3LjUgNDA1LjU0ClExNzkuMTggNDAzLjg0IDE4MS4wNyAzOTkuODYKUTE4My42NSAzOTQuNCAxODUuNzggMzg2LjYKUTE4OC4yNyAzNzcuNTQgMTkxLjE0IDM2MS4zNgpaIi8+Cjwvc3ZnPgo="};
+  function lo(n){return LOGO[n]?'<img class="lo" src="'+LOGO[n]+'" alt="">':''}
+  var OS=["OpenCode","Pi","mini-swe-agent","DeepSeek Harness"],OC=["b1","b2","b3","b4"],OL=["o1","o2","o3","o4"];
+  function barsAll(mi,cost){
+    var G=0,N=0;B.forEach(function(b){if(b[2+mi]){N+=b[2+mi].length;G++}});
+    var many=G>1,W=900,PH=cost&&many?110:150,T=cost&&many?64:40,base=T+PH,st=31,bw=26,s='',x;
+    if(!many)W=N*st+56;
+    var pad=Math.min((W-N*st)/G,56),top=base-18;x=pad/2;
+    B.forEach(function(b,i){
+      if(!b[2+mi])return;
+      var rows=b[2+mi],v=rows[0],gx=x+rows.length*st/2;
+      rows.forEach(function(r,j){
+        var us=r[0]==="Freehand",full=cost?r[3]/v[3]*PH:r[2]/85*PH,h=Math.min(full,top),bx=x+j*st+(st-bw)/2,
+          c=us?'bf':j===0?'bv':OC[OS.indexOf(r[0])];
+        s+='<rect class="'+c+'"'+(cost?' style="--s0:'+(PH/h).toFixed(3)+'"':'')+' x="'+bx+'" y="'+(base-h)+'" width="'+bw+'" height="'+h+'"><title>'+r[0]+'</title></rect>'+
+          t(us?'tsi':'ts',bx+bw/2,base-h-5,cost?r[3].toFixed(2):r[2].toFixed(1),'middle');
+        if(full>top){var y=base-h+17,a=bx-3,z=bx+bw+3;
+          s+='<g class="brk"><path class="bk1" d="M'+a+' '+(y+4)+'L'+z+' '+(y-4)+'"/><path class="bk2" d="M'+a+' '+(y+.5)+'L'+z+' '+(y-7.5)+'M'+a+' '+(y+7.5)+'L'+z+' '+(y-.5)+'"/></g>'}
+        if(us) s+=cost?t('ta',bx+1,base-h-18,cut({v:v,f:r}),'start'):t('ta',bx+bw/2,base-h-18,gain({v:v,f:r}),'middle');
+      });
+      s+=t('tm nm',gx,base+16,LAB[i][0],'middle')+t('tm nm',gx,base+30,LAB[i][1],'middle');
+      x+=rows.length*st+pad;
+    });
+    var label=(cost?'Cost per task':'Score')+', all harnesses against Freehand';
+    return many?'<div class="wide">'+svg(W,base+36,label,s+ln('axis',0,base,W,base))+'</div>':svg(W,base+36,label,s+ln('axis',0,base,W,base),W*1.4);
+  }
+  function legendAll(mi){
+    var seen={};B.forEach(function(b){(b[2+mi]||[]).forEach(function(r){seen[r[0]]=1})});
+    return '<p class="lg"><span><i class="hv"></i>'+lo(VEND[mi])+VEND[mi]+' (first-party)</span>'+OS.map(function(n,k){return seen[n]?'<span><i class="'+OL[k]+'"></i>'+lo(n)+n+'</span>':''}).join('')+'<span><i class="sf"></i>'+lo('Freehand')+'Freehand</span></p>';
+  }
+  function flipPanel(f){
+    var W=360,base=176,k=150/70,s='',words=[];
+    [f[1],f[2]].forEach(function(g,j){
+      if(!g)return;
+      var cx=j?262:98,d=g[2]-g[1],h1=g[1]*k,h2=g[2]*k;
+      s+='<rect class="bv" x="'+(cx-46)+'" y="'+(base-h1)+'" width="42" height="'+h1+'"><title>'+f[0]+'</title></rect>'+t('ts',cx-25,base-h1-5,g[1].toFixed(1),'middle')+
+        '<rect class="bf" x="'+(cx+4)+'" y="'+(base-h2)+'" width="42" height="'+h2+'"><title>Freehand</title></rect>'+t('tsi',cx+25,base-h2-5,g[2].toFixed(1),'middle')+
+        t(d>0?'ta':'ta lo',cx,base-Math.max(h1,h2)-25,'Freehand '+(d>0?'+':'−')+Math.abs(d).toFixed(1),'middle')+
+        t('tm nm',cx,base+17,g[0],'middle')+t(j?'th c nm':'th nm',cx,base+43,j?'cage: harness hurts':'crutch: harness helps','middle');
+      words.push(g[0]+': '+f[0]+' '+g[1].toFixed(1)+', Freehand '+g[2].toFixed(1));
+    });
+    s+=ln('axis',0,base,W,base)+(f[1]&&f[2]?'<path class="pen" d="M104 238C150 235 210 241 256 238M246 232L258 238L246 244"/>'+t('tm nm',W/2,257,'stronger model','middle'):'');
+    return '<div class="panel"><h3>'+f[0]+' vs. Freehand</h3><p class="lg"><span><i class="hv"></i>'+lo(f[0])+f[0]+' (first-party)</span><span><i class="sf"></i>'+lo('Freehand')+'Freehand</span></p>'+
+      svg(W,264,'Terminal-Bench 4 score. '+words.join('. ')+'.',s)+'</div>';
+  }
+  var fig=document.getElementById("fig"),io=null;
+  function svgs(){return [].slice.call(document.querySelectorAll(".chart svg"))}
+  function arm(){
+    svgs().forEach(function(sv){sv.classList.add("down");[].forEach.call(sv.querySelectorAll("rect"),function(r,i){r.style.transitionDelay=(i*80)+"ms"})});
+    if(!("IntersectionObserver" in window)){svgs().forEach(function(sv){sv.classList.remove("down")});return}
+    fig.getBoundingClientRect();
+    io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);requestAnimationFrame(function(){e.target.classList.remove("down")})}})},{threshold:.3});
+    svgs().forEach(function(sv){io.observe(sv)});
+  }
+  function one(mi){var g=0;B.forEach(function(b){if(b[2+mi])g++});return g===1}
+  function body(mi){
+    var sc=ct('Score','(%, higher is better)')+barsAll(mi,false),
+      co=ct('Cost per task','($, bar height relative to '+VEND[mi]+', lower is better)')+barsAll(mi,true);
+    return legendAll(mi)+(one(mi)?'<div class="mini"><div>'+sc+'</div><div>'+co+'</div></div>':sc+co);
+  }
+  fig.innerHTML='<div class="panels all">'+MI.map(function(mi){return '<div class="panel'+(one(mi)?' one':'')+'"><h3>'+MODELS[mi]+'</h3>'+body(mi)+'</div>'}).join('')+'</div>'+
+    '<p class="fn">Labels above Freehand compare against the first-party harness. A bar with a break runs past the top of the chart; the number above it is the actual cost. Gemini 4 Carbon was evaluated on Terminal-Bench 4 only.</p>';
+
+  document.getElementById("flip").innerHTML='<div class="panels">'+FLIP.map(flipPanel).join('')+'</div>';
+  arm();
+})();
+</script>
+<style id="aos-host">.landing>.top .aos{margin-left:auto;margin-right:18px;line-height:1}.landing>.top .aos .aos-btn{height:auto;padding:0 0 4px;gap:10px;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;font:600 24px/1 "Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;color:#737373;transition:color .15s}.landing>.top .aos .aos-btn:hover,.landing>.top .aos.open .aos-btn{background:none;color:var(--ink)}.landing>.top .aos .aos-btn:focus-visible{outline:2px solid var(--fh);outline-offset:6px;border-radius:6px}.landing>.top .aos .aos-chev{width:12px;height:12px;margin-top:2px;opacity:.85}</style><!-- agentopt-series-js:start --><script src="./agentopt-series.js" data-current="Freehand" data-mount=".landing > .top" data-before=".ms-top" defer></script><!-- agentopt-series-js:end -->
+</body>
+</html>

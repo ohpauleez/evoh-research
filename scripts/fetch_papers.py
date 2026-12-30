@@ -3,7 +3,7 @@
 
 The paper PDFs and their `pdftotext -layout` extracts are not redistributed in this repository.
 `references/papers/papers-manifest.json` records, for each paper, its original URL, the SHA-256 of the
-PDF that was read (accessed 2026-11-29 to 2026-12-29) and of the text extract that the research notes
+PDF that was read (accessed 2026-11-29 to 2026-12-30) and of the text extract that the research notes
 cite. This script downloads each PDF to its original path, checks it against the recorded hash and,
 with `--text`, rebuilds the extract (Poppler `pdftotext -layout`; the recorded extracts came from
 Poppler 24.02.0, so another version may give a different, still usable, text).
